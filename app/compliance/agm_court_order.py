@@ -67,6 +67,10 @@ class AgmCourtOrderEvidence:
                 raise ValueError("verified_at must be an ISO datetime") from exc
         if raw_verified_at is not None and not isinstance(raw_verified_at, datetime):
             raise ValueError("verified_at must be a datetime")
+        if raw_verified_at is not None and (
+            raw_verified_at.tzinfo is None or raw_verified_at.utcoffset() is None
+        ):
+            raise ValueError("verified_at must include a timezone offset")
 
         status = value.get("order_status", "UNKNOWN")
         if status not in ORDER_STATUSES:
@@ -152,6 +156,8 @@ class AgmLawyerDecision:
                 raise ValueError("decided_at must be an ISO datetime") from exc
         if not isinstance(decided_at, datetime):
             raise ValueError("decided_at is required")
+        if decided_at.tzinfo is None or decided_at.utcoffset() is None:
+            raise ValueError("decided_at must include a timezone offset")
         if parsed["outcome"] not in LAWYER_OUTCOMES:
             raise ValueError("outcome is not recognized")
 
@@ -187,6 +193,13 @@ class AgmLawyerDecision:
                 ) from exc
         if not isinstance(qualification_verified_at, datetime):
             raise ValueError("reviewer_qualification_verified_at is required")
+        if (
+            qualification_verified_at.tzinfo is None
+            or qualification_verified_at.utcoffset() is None
+        ):
+            raise ValueError(
+                "reviewer_qualification_verified_at must include a timezone offset"
+            )
         if value.get("reviewer_qualification_verified") is not True:
             raise ValueError("qualified counsel verification is required")
         if effective_until is not None and effective_until < effective_from:
