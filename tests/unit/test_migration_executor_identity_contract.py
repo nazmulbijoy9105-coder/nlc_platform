@@ -69,3 +69,13 @@ def test_migration_owner_cannot_reintroduce_default_runtime_delete_grants():
     assert "aclexplode(d.defaclacl)" in source
     assert "acl.privilege_type = 'DELETE'" in source
     assert "nlc_migration_owner has a global/public default DELETE grant" in source
+
+
+def test_plaintext_migration_exception_is_ci_loopback_only():
+    source = ALEMBIC_ENV.read_text(encoding="utf-8")
+    assert 'NLC_TEST_ALLOW_LOOPBACK_PLAINTEXT_MIGRATIONS' in source
+    assert 'os.environ.get("CI", "").strip().lower() == "true"' in source
+    assert 'not is_render' in source
+    assert 'migration_host in {"localhost", "127.0.0.1", "::1"}' in source
+    assert 'migration_host' in source
+    assert 'prepare_asyncpg_connection(' in source
