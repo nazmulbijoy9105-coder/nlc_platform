@@ -621,7 +621,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
         } - {"company_id", "company_name"}
         for fact in current_facts:
             if fact.fact_key in profile_field_names:
-                if fact.fact_key == "first_agm_date":
+                if fact.fact_key in {"first_agm_date", "last_agm_date", "agm_count"}:
                     continue
                 profile_data[fact.fact_key] = coerce_company_profile_fact_value(fact.fact_key, fact.fact_value)
                 used_facts.append(fact)
