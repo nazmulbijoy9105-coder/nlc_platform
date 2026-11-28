@@ -184,3 +184,17 @@ def test_explicit_null_params_are_rejected():
         json={"jsonrpc": "2.0", "id": 11, "method": "ping", "params": None},
     )
     assert response.json()["error"]["code"] == -32600
+
+
+def test_explicit_zero_quality_overrides_wildcard_accept():
+    client = _client()
+    response = client.post(
+        "/api/v1/mcp",
+        headers={
+            "Content-Type": "application/json",
+            "Accept": "application/json;q=0, text/event-stream, */*;q=1",
+            "MCP-Protocol-Version": "2025-11-25",
+        },
+        json={"jsonrpc": "2.0", "id": 14, "method": "ping", "params": {}},
+    )
+    assert response.status_code == 406
