@@ -513,7 +513,8 @@ def validate_production_migration_role(connection: Connection) -> None:
                        WHEN audit_table.oid IS NULL THEN NULL
                        ELSE audit_table.relowner = r.oid
                    END AS owns_rescue_audit_log,
-                   version_table.relowner = r.oid AS owns_alembic_version,
+                   CASE WHEN version_table.oid IS NULL THEN NULL
+                        ELSE version_table.relowner = r.oid END AS owns_alembic_version,
                    has_database_privilege(r.oid, current_database(), 'CREATE')
                        AS can_create_in_database,
                    has_schema_privilege(r.oid, 'public', 'CREATE')
@@ -521,7 +522,7 @@ def validate_production_migration_role(connection: Connection) -> None:
               FROM pg_roles AS r
               LEFT JOIN pg_class AS audit_table
                 ON audit_table.oid = to_regclass('public.rescue_audit_log')
-              JOIN pg_class AS version_table
+              LEFT JOIN pg_class AS version_table
                 ON version_table.oid = to_regclass('public.alembic_version')
              WHERE r.rolname = current_user
             """
@@ -564,7 +565,7 @@ def validate_production_migration_role(connection: Connection) -> None:
             "nlc_migration_owner does not own public.rescue_audit_log. "
             "Reconcile object ownership before running migrations."
         )
-    if not owns_alembic_version:
+    if owns_alembic_version is False:
         raise RuntimeError(
             "nlc_migration_owner must own public.alembic_version before "
             "Alembic can safely maintain its revision table."
