@@ -1,5 +1,6 @@
 """Contract tests for the authenticated NLC MCP HTTP endpoint."""
 import json
+from datetime import UTC, datetime
 from types import SimpleNamespace
 
 from fastapi.testclient import TestClient
@@ -95,14 +96,16 @@ def test_tools_call_returns_rule_metadata_with_explicit_legal_limitations(monkey
     rule = SimpleNamespace(
         rule_id="AGM-001",
         rule_name="Sample AGM rule",
-        rule_type="GOVERNANCE",
+        rule_type="AGM",
         statutory_basis="Sample statutory reference",
         description="Sample description",
-        verification_status="PENDING",
-        statutory_effective_date=None,
+        default_severity="YELLOW",
+        revenue_tier="COMPLIANCE_PACKAGE",
         is_active=True,
         rule_version="1.0",
-        score_impact=0,
+        score_impact=10,
+        created_at=datetime(2026, 1, 1, tzinfo=UTC),
+        updated_at=None,
     )
 
     class FakeRulesService:
@@ -141,7 +144,7 @@ def test_non_initialize_requests_require_protocol_version():
     client = _client()
     response = client.post(
         "/api/v1/mcp",
-        headers={"Content-Type": "application/json", "Accept": "application/json"},
+        headers={"Content-Type": "application/json", "Accept": "application/json, text/event-stream"},
         json={"jsonrpc": "2.0", "id": 5, "method": "tools/list", "params": {}},
     )
     assert response.status_code == 200
