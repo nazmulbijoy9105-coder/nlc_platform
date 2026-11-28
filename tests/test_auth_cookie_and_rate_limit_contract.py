@@ -110,3 +110,20 @@ def test_refresh_and_logout_enforce_allowed_browser_origin():
     for name in ("refresh_token", "logout"):
         source = ast.get_source_segment(SOURCE, functions[name])
         assert "_require_same_origin(request)" in source
+
+
+def test_auth_sensitive_routes_have_route_specific_shared_rate_limits():
+    functions = {
+        node.name: node for node in TREE.body
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+    }
+    expected = {
+        "login": "10/minute",
+        "verify_2fa": "5/minute",
+        "confirm_2fa_setup": "5/minute",
+        "refresh_token": "10/minute",
+        "signup": "3/hour",
+    }
+    for name, limit in expected.items():
+        decorators = [ast.get_source_segment(SOURCE, item) for item in functions[name].decorator_list]
+        assert any(limit in decorator for decorator in decorators), name
