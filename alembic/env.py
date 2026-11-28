@@ -20,6 +20,7 @@ import os
 import sys
 from logging.config import fileConfig
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from alembic import context
 import alembic.ddl.impl as alembic_ddl_impl
@@ -686,13 +687,24 @@ async def run_async_migrations() -> None:
     configuration = config.get_section(config.config_ini_section, {})
     is_render = is_render_runtime(os.environ)
     environment = os.environ.get("ENVIRONMENT", "").strip().lower()
-    require_tls = is_render or environment in {"prod", "production"}
+    migration_url = get_database_url()
+    migration_host = (urlsplit(migration_url).hostname or "").lower()
+    allow_ci_loopback_plaintext = (
+        os.environ.get("CI", "").strip().lower() == "true"
+        and os.environ.get("NLC_TEST_ALLOW_LOOPBACK_PLAINTEXT_MIGRATIONS", "").strip().lower() == "true"
+        and not is_render
+        and migration_host in {"localhost", "127.0.0.1", "::1"}
+    )
+    require_tls = (
+        is_render or environment in {"prod", "production"}
+    ) and not allow_ci_loopback_plaintext
 
-    # Keep Alembic's connection policy explicit and fail closed:
-    # strip libpq-only URL parameters, then pass a verified SSLContext through
-    # SQLAlchemy's asyncpg connect_args. Neon and Render must never use plaintext.
+    # The only plaintext exception is an explicitly opted-in, disposable
+    # GitHub Actions PostgreSQL service on loopback. Neon always enforces TLS
+    # in prepare_asyncpg_connection regardless of this flag; Render and all
+    # non-loopback production connections remain TLS-required.
     db_url, connect_args = prepare_asyncpg_connection(
-        get_database_url(),
+        migration_url,
         require_tls=require_tls,
     )
 
