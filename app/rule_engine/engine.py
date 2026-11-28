@@ -1754,7 +1754,7 @@ class NLCRuleEngine:
             decision_context = (
                 getattr(c, "verified_fact_context", {}) or {}
             ).get("agm_court_order_lawyer_decision", {})
-            qualified_counsel_ids: set[str] | None = None
+            qualified_counsel_ids: frozenset[str] | None = None
             if (
                 "agm_court_order_lawyer_decision" in verified_keys
                 and isinstance(lawyer_decision, dict)
