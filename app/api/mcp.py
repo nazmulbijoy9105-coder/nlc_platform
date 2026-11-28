@@ -86,10 +86,6 @@ def _rpc_error(
     )
 
 
-def _enum_value(value: Any) -> Any:
-    return getattr(value, "value", value)
-
-
 def _rule_payload(rule: Any) -> dict[str, Any]:
     # Reuse the public REST serializer so MCP cannot bypass legal-data safeguards.
     payload = _rule_to_response(rule).model_dump(mode="json")
