@@ -124,7 +124,7 @@ def test_scoped_lawyer_decision_still_withholds_scoring_until_rule_logic_is_impl
     engine = _run_agm(profile)
 
     flag = engine._flags[0]
-    assert flag.state is RuleState.UNKNOWN
+    assert flag.state is RuleState.REQUIRES_LAWYER_JUDGMENT
     assert flag.eval_state == "UNKNOWN"
     assert flag.severity is Severity.NOT_EVALUATED
     assert flag.score_impact == 0
@@ -249,10 +249,12 @@ def test_verified_order_does_not_skip_independent_agm_notice_check():
 
 def test_stale_previously_verified_order_still_withholds_numeric_score(monkeypatch):
     profile = _profile_with_order(verified=False)
-    profile.verified_fact_context["agm_court_order_evidence"].update({
-        "verification_status": "VERIFIED",
-        "freshness_status": "STALE",
-    })
+    profile.verified_fact_context = {
+        "agm_court_order_evidence": {
+            "verification_status": "VERIFIED",
+            "freshness_status": "STALE",
+        }
+    }
     engine = _run_agm(profile)
     review = next(
         item for item in engine._flags
