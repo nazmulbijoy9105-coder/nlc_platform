@@ -481,7 +481,7 @@ def create_app() -> FastAPI:
         return {
             "service": "Neum Lex Counsel API",
             "version": settings.app_version,
-            "docs": "/api/v1/docs" if not settings.is_production else "disabled in production",
+            "docs": "/api/v1/docs" if not settings.is_production_runtime else "disabled in production",
             "health": "/api/v1/health/live",
         }
 
