@@ -91,11 +91,13 @@ before merge; that mode does not run the live audit and does not require every
 item to be CLOSED. The dated 25 November report below remains historical
 evidence and is not a substitute for the live release-time audit.
 
-The project owner recorded the NLC Platform proprietary license decision
-on 2026-11-27. The project metadata declares `LicenseRef-Proprietary`, and
-`docs/DEPENDENCY_LICENSE_POLICY.md` explicitly accepts PSFL-licensed
-dependencies subject to applicable license-text, attribution, and notice
-obligations. Finding 4 below records the specific Defusedxml disposition.
+The repository contains a dependency-license policy document that asserts
+PSFL acceptance, but the project owner has not confirmed approval of third-party
+license terms for this release. The Defusedxml metadata records
+`project_license_policy_approval: NOT CONFIRMED`. The policy document's asserted
+owner decision is therefore disputed and must not be treated as authorization.
+Finding 4 remains OPEN until the project owner explicitly confirms the applicable
+policy and the required license-text, attribution, and notice obligations.
 
 1. **Pillow's bundled Brotli copy:** the production target is pinned to the
    reviewed CPython 3.11/Linux x86_64 wheel and the final-image Dockerfile
@@ -130,24 +132,23 @@ obligations. Finding 4 below records the specific Defusedxml disposition.
    suite in CI before the release gate.
 4. **Defusedxml license classifier:** the reported item is a license-
    identification finding, not by itself a demonstrated exploitable security
-   vulnerability. The package's wheel metadata identifies the PSFL license,
-   and the project owner explicitly accepts PSFL dependencies under the
-   dependency-license policy, subject to the applicable license text,
-   attribution, and notice obligations.
+   vulnerability. The package wheel metadata identifies PSFL, but metadata
+   does not establish project-owner approval or license compatibility for NLC.
+   The metadata evidence explicitly records
+   `project_license_policy_approval: NOT CONFIRMED`. A repository policy file
+   asserts PSFL acceptance and an owner decision; that assertion conflicts with
+   the current project-owner instruction and is not accepted as authorization
+   for this release. The policy file is not amended by this change.
    Evidence: [Defusedxml license metadata and policy review](security-evidence/2026-11-26-security-closure.md),
-   [project dependency-license policy](DEPENDENCY_LICENSE_POLICY.md),
+   [repository dependency-license policy (approval claim unverified)](DEPENDENCY_LICENSE_POLICY.md),
    [proprietary project license](../LICENSE), and
    [project license metadata](../pyproject.toml).
-   Status: CLOSED
-   Closed 2026-11-27: the `defusedxml==0.7.1` wheel metadata declares
-   `Python Software Foundation License` (recorded in
-   `docs/security-evidence/2026-11-26-defusedxml-license-metadata.json`).
-   NLC Platform is proprietary / All rights reserved; the root `LICENSE`
-   and `pyproject.toml` record that project decision. The project owner
-   expressly accepts PSFL-licensed dependencies under
-   `docs/DEPENDENCY_LICENSE_POLICY.md`, subject to the applicable license
-   text, attribution, and notice obligations. This is the recorded approval
-   for this specific license finding.
+   Status: OPEN
+   Release remains blocked until the project owner explicitly confirms whether
+   PSFL terms are acceptable for this product and the applicable license text,
+   attribution, notice, and redistribution obligations are documented. No
+   third-party license approval is inferred from a scanner classification,
+   repository text, or this remediation.
 5. **Tornado:** upgraded to 6.6.1. This is required because 6.5.10 remains
    affected by the October/November 2026 RedirectHandler open-redirect and
    related advisories; 6.6.1 includes the subsequent triple-slash redirect fix.
@@ -158,10 +159,12 @@ obligations. Finding 4 below records the specific Defusedxml disposition.
    dependency graph in CI.
 
 No production deployment is claimed by this document alone. The Python
-dependency audit must still pass live at release time. **All five numbered
-closure items are CLOSED.** Remaining release blockers are operational
-(green CI, isolated migration rehearsal, protected production environment),
-not open security-closure document items.
+dependency audit must still pass live at release time. Finding 4 remains OPEN,
+so the security-acceptance closure gate must block production release. The
+repository's dependency-license policy assertion is not treated as project-owner
+approval for this release. Remaining release blockers include dependency-license
+authorization, a fresh live dependency audit, successful isolated Neon migration
+rehearsal, and protected production environment verification.
 dependency audit is clean against both PyPI and OSV for the resolved 222-package
 graph; this is not a whole-system scan and does not replace operating-system or
 bundled-native-library verification. Pillow's bundled Brotli payload and the

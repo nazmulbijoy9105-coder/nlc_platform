@@ -621,6 +621,8 @@ class ComplianceService(BaseService[ComplianceFlag]):
         } - {"company_id", "company_name"}
         for fact in current_facts:
             if fact.fact_key in profile_field_names:
+                if fact.fact_key in {"first_agm_date", "last_agm_date", "agm_count"}:
+                    continue
                 profile_data[fact.fact_key] = coerce_company_profile_fact_value(fact.fact_key, fact.fact_value)
                 used_facts.append(fact)
         evaluation_date = getattr(rule_engine, "today", business_date_today())
@@ -665,14 +667,36 @@ class ComplianceService(BaseService[ComplianceFlag]):
         profile.verified_fact_keys = verified_document_fact_keys(
             used_facts, as_of=evaluation_date
         )
+        if (
+            profile.first_agm_date is not None
+            and profile.first_agm_date_verified is True
+            and profile.first_agm_date_evidence_ref
+            and profile.first_agm_date_verified_at is not None
+            and profile.first_agm_date_verified_by
+            and profile.agm_history_verified is True
+        ):
+            profile.verified_fact_keys = frozenset(
+                set(profile.verified_fact_keys) | {"first_agm_date"}
+            )
         profile.verified_fact_context = {
             fact.fact_key: {
                 "document_id": str(fact.document_id) if fact.document_id else None,
                 "source_reference": fact.source_reference,
+                "verification_status": getattr(fact.verification_status, "value", fact.verification_status),
+                "freshness_status": fact_freshness_status(fact.fact_key, fact.observed_on, evaluation_date),
+                "observed_on": fact.observed_on.isoformat(),
+                "verified_by": str(fact.verified_by) if fact.verified_by else None,
+                "verified_at": fact.verified_at.isoformat() if fact.verified_at else None,
             }
             for fact in used_facts
-            if fact.fact_key in profile.verified_fact_keys
         }
+        if "first_agm_date" in profile.verified_fact_keys:
+            profile.verified_fact_context["first_agm_date"] = {
+                "source": "VERIFIED_AGM_HISTORY",
+                "source_reference": profile.first_agm_date_evidence_ref,
+                "verified_by": profile.first_agm_date_verified_by,
+                "verified_at": str(profile.first_agm_date_verified_at),
+            }
 
         # Bind the evaluator to the exact active/inactive catalogue snapshot
         # used for this run. Engine logic remains deployed Python; DB metadata
@@ -1210,6 +1234,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
                     flag.description if approved
                     else "Internal review signal only. No legal conclusion, breach, liability, penalty or compliance status is determined."
                 )
+                existing_flag.rule_version = str(engine_version)
                 existing_flag.exposure_band = (
                     getattr(flag, "exposure_band", None) if approved else None
                 )
@@ -1224,7 +1249,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
                     id=uuid.uuid4(),
                     company_id=company_id,
                     rule_id=flag.rule_id,
-                    rule_version=str(getattr(flag, 'rule_version', None) or engine_version),
+                    rule_version=str(engine_version),
                     flag_code=flag.rule_id,
                     statutory_basis=(
                         flag.statutory_basis
@@ -1340,6 +1365,13 @@ class ComplianceService(BaseService[ComplianceFlag]):
             flags_snapshot.append({
                 "scope_version": RJSC_SCOPE_VERSION,
                 "rule_id": flag.rule_id,
+                # This is the engine rule-definition version, not proof of an
+                # approved effective-dated statutory revision. Keep that
+                # distinction explicit until LegalRuleRevision rows are bound.
+                "rule_version": str(engine_version),
+                "catalogue_rule_version": str(getattr(flag, "rule_version", None) or ""),
+                "legal_source_revision_id": None,
+                "legal_revision_binding_status": "NOT_BOUND_TO_EFFECTIVE_DATED_LEGAL_REVISION",
                 "severity": severity_value,
                 "rescue_disposition": rescue_disposition.get("disposition"),
                 "rescue_reason": rescue_disposition.get("reason"),
@@ -1362,6 +1394,12 @@ class ComplianceService(BaseService[ComplianceFlag]):
         score_breakdown_snapshot = (
             {
                 "snapshot_schema_version": 1,
+                # Version identity remains auditable even when all score data
+                # is withheld. Never make a NOT_RELEASED run look unversioned.
+                "engine_version": engine_version,
+                "rjsc_scope_version": RJSC_SCOPE_VERSION,
+                "scoring_spec_version": SCORING_SPEC_VERSION,
+                "ilrmf_version": str(getattr(output, "ilrmf_version", "") or ""),
                 "status": "NOT_RELEASED",
                 "reason": (
                     UNRELEASED_REASON_GATE_CLOSED

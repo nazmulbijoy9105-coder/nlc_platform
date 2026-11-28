@@ -21,6 +21,7 @@ from canonical_architecture.rjsc_scope import (
     RJSC_SCOPE_VERSION,
     is_rjsc_rule_in_scope,
 )
+from canonical_architecture.scoring_spec import SCORING_SPEC_VERSION
 
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 _UNMAPPED_SOURCE = "ENGINE_FINDING_WITHOUT_ACTIVE_CATALOGUE_RULE"
@@ -245,6 +246,7 @@ def evaluation_run_integrity_problems(run: Any) -> list[str]:
     if not isinstance(fact_provenance_snapshot, list):
         problems.append("FACT_PROVENANCE_SNAPSHOT_MALFORMED")
 
+    engine_version = getattr(run, "engine_version", None)
     score_breakdown_snapshot = getattr(run, "score_breakdown_snapshot", None)
     evaluation_status = getattr(run, "evaluation_status", None)
     if score_breakdown_snapshot is None and evaluation_status == "NOT_RELEASED":
@@ -275,6 +277,10 @@ def evaluation_run_integrity_problems(run: Any) -> list[str]:
             # scores, raw total, coverage or inferred risk classification.
             expected_unreleased_fields = {
                 "snapshot_schema_version",
+                "engine_version",
+                "rjsc_scope_version",
+                "scoring_spec_version",
+                "ilrmf_version",
                 "status",
                 "reason",
                 "score",
@@ -285,6 +291,11 @@ def evaluation_run_integrity_problems(run: Any) -> list[str]:
                 set(score_breakdown_snapshot) != expected_unreleased_fields
                 or type(score_breakdown_snapshot.get("snapshot_schema_version")) is not int
                 or score_breakdown_snapshot["snapshot_schema_version"] != 1
+                or score_breakdown_snapshot.get("engine_version") != engine_version
+                or score_breakdown_snapshot.get("rjsc_scope_version") != RJSC_SCOPE_VERSION
+                or score_breakdown_snapshot.get("scoring_spec_version") != SCORING_SPEC_VERSION
+                or not isinstance(score_breakdown_snapshot.get("ilrmf_version"), str)
+                or not score_breakdown_snapshot.get("ilrmf_version")
                 or score_breakdown_snapshot.get("status") != "NOT_RELEASED"
                 or not isinstance(score_breakdown_snapshot.get("reason"), str)
                 or score_breakdown_snapshot["reason"] not in _UNRELEASED_REASONS
@@ -298,7 +309,6 @@ def evaluation_run_integrity_problems(run: Any) -> list[str]:
         
 
     calculated_at = getattr(run, "calculated_at", None)
-    engine_version = getattr(run, "engine_version", None)
     trigger_source = getattr(run, "trigger_source", None)
     company_id = getattr(run, "company_id", None)
     if (
