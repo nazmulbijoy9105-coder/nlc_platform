@@ -396,9 +396,9 @@ def create_app() -> FastAPI:
             "corporate rescue management, and revenue pipeline tracking."
         ),
         version=settings.app_version,
-        openapi_url="/api/v1/openapi.json",
-        docs_url="/api/v1/docs",
-        redoc_url="/api/v1/redoc",
+        openapi_url=None if settings.is_production_runtime else "/api/v1/openapi.json",
+        docs_url=None if settings.is_production_runtime else "/api/v1/docs",
+        redoc_url=None if settings.is_production_runtime else "/api/v1/redoc",
         lifespan=lifespan,
         contact={
             "name": "Neum Lex Counsel",
@@ -415,10 +415,7 @@ def create_app() -> FastAPI:
     # ------------------------------------------------------------------
     app.add_middleware(
         CORSMiddleware,
-        allow_origin_regex=(
-            r"^https://nlc-frontend(-[\w-]+)?\.vercel\.app$"
-            r"|^https?://(localhost|127\.0\.0\.1)(:\d+)?$"
-        ),
+        allow_origins=settings.allowed_origins,
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type", "X-Request-ID", "X-Requested-With", "MCP-Protocol-Version"],
