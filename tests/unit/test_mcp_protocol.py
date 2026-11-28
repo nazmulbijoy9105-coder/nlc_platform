@@ -175,7 +175,7 @@ def test_mcp_requires_existing_nlc_bearer_authentication():
     )
     assert response.status_code == 401
 
- 
+
 def test_explicit_null_params_are_rejected():
     client = _client()
     response = client.post(
@@ -213,3 +213,46 @@ def test_non_initialize_request_echoes_older_supported_protocol_version():
     )
     assert response.status_code == 200
     assert response.headers["mcp-protocol-version"] == "2025-06-18"
+
+
+def test_content_type_is_case_insensitive_and_checked_before_json_parsing():
+    client = _client()
+    response = client.post(
+        "/api/v1/mcp",
+        headers={
+            "Content-Type": "Application/JSON; charset=utf-8",
+            "Accept": "APPLICATION/JSON, TEXT/EVENT-STREAM",
+            "MCP-Protocol-Version": "2025-11-25",
+        },
+        content="{invalid-json",
+    )
+    assert response.status_code == 400
+    assert response.json()["error"]["code"] == -32700
+
+
+def test_unsupported_content_type_is_http_415_even_for_invalid_json():
+    client = _client()
+    response = client.post(
+        "/api/v1/mcp",
+        headers={
+            "Content-Type": "text/plain",
+            "Accept": "application/json, text/event-stream",
+            "MCP-Protocol-Version": "2025-11-25",
+        },
+        content="{invalid-json",
+    )
+    assert response.status_code == 415
+
+
+def test_missing_required_accept_representation_is_http_406():
+    client = _client()
+    response = client.post(
+        "/api/v1/mcp",
+        headers={
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "MCP-Protocol-Version": "2025-11-25",
+        },
+        json={"jsonrpc": "2.0", "id": 16, "method": "ping", "params": {}},
+    )
+    assert response.status_code == 406
