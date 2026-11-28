@@ -7,6 +7,8 @@ Only the existing public legal-rule catalogue is exposed in this first slice.
 from __future__ import annotations
 
 import base64
+import hashlib
+import hmac
 import json
 import math
 from typing import Any
@@ -18,6 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.rules import _rule_to_response
 from app.api.auth import limiter
+from app.core.config import get_settings
 from app.core.dependencies import get_catalog_db, get_current_user
 from app.models.enums import RuleType
 from app.models.user import User
@@ -109,17 +112,53 @@ async def _get_mcp_user(
     return current_user
 
 
-def _encode_cursor(last_rule_id: str, snapshot: str | None) -> str:
-    payload = json.dumps(
-        {"version": 1, "last_rule_id": last_rule_id, "snapshot": snapshot},
+def _cursor_signing_key() -> bytes:
+    secret = get_settings().JWT_SECRET_KEY
+    if not isinstance(secret, str) or len(secret.encode("utf-8")) < 32:
+        raise RuntimeError("MCP cursor signing requires a JWT secret of at least 32 bytes.")
+    return secret.encode("utf-8")
+
+
+def _rule_filter_digest(is_active: bool | None, rule_type: str | None, limit: int) -> str:
+    canonical = json.dumps(
+        {"is_active": is_active, "rule_type": rule_type, "limit": limit},
+        sort_keys=True,
         separators=(",", ":"),
     ).encode("utf-8")
-    return base64.urlsafe_b64encode(payload).decode("ascii").rstrip("=")
+    return hashlib.sha256(canonical).hexdigest()
+
+
+def _encode_cursor(
+    last_rule_id: str,
+    snapshot: str,
+    filters_digest: str,
+) -> str:
+    payload = json.dumps(
+        {
+            "version": 1,
+            "last_rule_id": last_rule_id,
+            "snapshot": snapshot,
+            "filters_digest": filters_digest,
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
+    encoded_payload = base64.urlsafe_b64encode(payload).decode("ascii").rstrip("=")
+    signature = hmac.new(
+        _cursor_signing_key(), encoded_payload.encode("ascii"), hashlib.sha256
+    ).hexdigest()
+    return f"{encoded_payload}.{signature}"
 
 
 def _decode_cursor(cursor: str) -> dict[str, Any] | None:
     try:
-        padded = cursor + "=" * (-len(cursor) % 4)
+        encoded_payload, signature = cursor.rsplit(".", 1)
+        expected = hmac.new(
+            _cursor_signing_key(), encoded_payload.encode("ascii"), hashlib.sha256
+        ).hexdigest()
+        if not hmac.compare_digest(signature, expected):
+            return None
+        padded = encoded_payload + "=" * (-len(encoded_payload) % 4)
         payload = json.loads(base64.urlsafe_b64decode(padded.encode("ascii")))
     except (ValueError, UnicodeError, json.JSONDecodeError):
         return None
@@ -129,6 +168,7 @@ def _decode_cursor(cursor: str) -> dict[str, Any] | None:
         or not isinstance(payload.get("last_rule_id"), str)
         or not payload["last_rule_id"]
         or not isinstance(payload.get("snapshot"), str)
+        or not isinstance(payload.get("filters_digest"), str)
     ):
         return None
     return payload
@@ -179,6 +219,12 @@ async def _call_tool(name: str, arguments: Any, db: AsyncSession) -> dict[str, A
             cursor_data = _decode_cursor(cursor_value)
             if cursor_data is None:
                 return _tool_result({"error": "Invalid pagination cursor. Restart the rule listing."}, is_error=True)
+        filters_digest = _rule_filter_digest(is_active, rule_type, limit)
+        if cursor_data is not None and cursor_data["filters_digest"] != filters_digest:
+            return _tool_result(
+                {"error": "Pagination cursor does not match these filters or page size."},
+                is_error=True,
+            )
         try:
             rules, total, has_more, snapshot = await service.get_page(
                 is_active=is_active,
@@ -193,7 +239,7 @@ async def _call_tool(name: str, arguments: Any, db: AsyncSession) -> dict[str, A
                 is_error=True,
             )
         payload = [_rule_payload(rule) for rule in rules]
-        next_cursor = _encode_cursor(rules[-1].rule_id, snapshot) if has_more and rules else None
+        next_cursor = _encode_cursor(rules[-1].rule_id, snapshot, filters_digest) if has_more and rules else None
         return _tool_result({
             "items": payload,
             "returned": len(payload),
