@@ -7,6 +7,7 @@ Only the existing public legal-rule catalogue is exposed in this first slice.
 from __future__ import annotations
 
 import json
+import math
 from typing import Any
 
 import structlog
@@ -14,7 +15,9 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.rules import _rule_to_response
 from app.core.dependencies import get_catalog_db, get_current_user
+from app.models.enums import RuleType
 from app.models.user import User
 from app.services.rules_service import RulesService
 
@@ -36,7 +39,7 @@ TOOLS = [
             "type": "object",
             "properties": {
                 "is_active": {"type": "boolean", "description": "Optional active-state filter."},
-                "rule_type": {"type": "string", "maxLength": 80},
+                "rule_type": {"type": "string", "enum": [item.value for item in RuleType]},
                 "limit": {"type": "integer", "minimum": 1, "maximum": MAX_RULE_LIMIT},
             },
             "additionalProperties": False,
@@ -88,24 +91,13 @@ def _enum_value(value: Any) -> Any:
 
 
 def _rule_payload(rule: Any) -> dict[str, Any]:
-    return {
-        "rule_id": rule.rule_id,
-        "rule_name": rule.rule_name,
-        "rule_type": str(_enum_value(rule.rule_type)),
-        "statutory_basis": rule.statutory_basis,
-        "description": rule.description,
-        "verification_status": str(_enum_value(rule.verification_status)),
-        "statutory_effective_date": (
-            rule.statutory_effective_date.isoformat()
-            if rule.statutory_effective_date else None
-        ),
-        "is_active": bool(rule.is_active),
-        "rule_version": rule.rule_version,
-        "disclaimer": (
-            "Stored catalogue metadata is not independent legal verification, "
-            "company-specific applicability analysis, or authority to release a score."
-        ),
-    }
+    # Reuse the public REST serializer so MCP cannot bypass legal-data safeguards.
+    payload = _rule_to_response(rule).model_dump(mode="json")
+    payload["disclaimer"] = (
+        "Stored catalogue metadata is not independent legal verification, "
+        "company-specific applicability analysis, or authority to release a score."
+    )
+    return payload
 
 
 def _tool_result(value: Any, *, is_error: bool = False) -> dict[str, Any]:
@@ -130,9 +122,9 @@ async def _call_tool(name: str, arguments: Any, db: AsyncSession) -> dict[str, A
         if is_active is not None and not isinstance(is_active, bool):
             return _tool_result({"error": "is_active must be boolean."}, is_error=True)
         if rule_type is not None and (
-            not isinstance(rule_type, str) or len(rule_type) > 80
+            not isinstance(rule_type, str) or rule_type not in {item.value for item in RuleType}
         ):
-            return _tool_result({"error": "rule_type must be a string of at most 80 characters."}, is_error=True)
+            return _tool_result({"error": "rule_type must be a supported catalogue rule type."}, is_error=True)
         if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= MAX_RULE_LIMIT:
             return _tool_result({"error": f"limit must be an integer between 1 and {MAX_RULE_LIMIT}."}, is_error=True)
         rules = await service.get_all(is_active=is_active, rule_type=rule_type)
@@ -175,7 +167,9 @@ async def mcp_streamable_http(
     if not isinstance(payload, dict) or payload.get("jsonrpc") != "2.0":
         return _rpc_error(None, -32600, "Invalid Request.")
     if "id" in payload and payload["id"] is not None and (
-        isinstance(payload["id"], bool) or not isinstance(payload["id"], (str, int))
+        isinstance(payload["id"], bool)
+        or not isinstance(payload["id"], (str, int, float))
+        or (isinstance(payload["id"], float) and not math.isfinite(payload["id"]))
     ):
         return _rpc_error(None, -32600, "Invalid Request.")
 
