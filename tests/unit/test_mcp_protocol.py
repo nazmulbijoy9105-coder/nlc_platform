@@ -62,7 +62,7 @@ def test_tools_list_returns_only_read_only_catalogue_tools():
         json={"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}},
     )
     assert response.status_code == 200
-    assert response.headers["mcp-protocol-version"] == "2025-06-18"
+    assert response.headers["mcp-protocol-version"] == "2025-11-25"
     tools = response.json()["result"]["tools"]
     assert {tool["name"] for tool in tools} == {"nlc.list_rules", "nlc.get_rule"}
     assert all(tool["inputSchema"]["additionalProperties"] is False for tool in tools)
@@ -198,3 +198,18 @@ def test_explicit_zero_quality_overrides_wildcard_accept():
         json={"jsonrpc": "2.0", "id": 14, "method": "ping", "params": {}},
     )
     assert response.status_code == 406
+
+
+def test_non_initialize_request_echoes_older_supported_protocol_version():
+    client = _client()
+    response = client.post(
+        "/api/v1/mcp",
+        headers={
+            "Content-Type": "application/json",
+            "Accept": "application/json, text/event-stream",
+            "MCP-Protocol-Version": "2025-06-18",
+        },
+        json={"jsonrpc": "2.0", "id": 15, "method": "tools/list", "params": {}},
+    )
+    assert response.status_code == 200
+    assert response.headers["mcp-protocol-version"] == "2025-06-18"
