@@ -64,6 +64,8 @@ Do not expose general SQL execution, arbitrary filesystem access, unrestricted t
 
 ## 5. Deterministic evaluation contract
 
+Any future evaluation tool must be a pure, non-persisting preview. A method that persists an evaluation, invalidates cached scores, appends score history, emits domain events, sends notifications or generates rescue plans is a mutation and is not eligible for the read-only MCP surface. Persisted evaluation requires a separately authorized write tool, explicit user confirmation and an auditable approval workflow.
+
 Every evaluation response must include:
 - evaluation_id, tenant_id, company_id, as_of_date
 - engine_version and commit_sha
