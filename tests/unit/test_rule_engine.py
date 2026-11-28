@@ -1428,6 +1428,44 @@ class TestEngineIntegrity:
         assert output.score_breakdown is not None
         assert output.score_breakdown.risk_band in ("BLACK", "RED", "YELLOW", "GREEN", "NOT_EVALUATED")
 
+    def test_rjsc_score_profile_inputs_include_verified_first_agm_date(self, build_profile):
+        from app.rule_engine.engine import _rjsc_score_profile_inputs
+
+        profile = build_profile(
+            company_id="first-agm-hash",
+            first_agm_date=date(2024, 10, 1),
+            first_agm_date_verified=True,
+            first_agm_date_evidence_ref="agm-minutes:verified",
+            first_agm_date_verified_at=date(2026, 11, 27),
+            first_agm_date_verified_by="independent-reviewer",
+        )
+        changed = build_profile(
+            company_id="first-agm-hash",
+            first_agm_date=date(2024, 11, 1),
+            first_agm_date_verified=True,
+            first_agm_date_evidence_ref="agm-minutes:verified-2",
+            first_agm_date_verified_at=date(2026, 11, 27),
+            first_agm_date_verified_by="independent-reviewer",
+        )
+        assert _rjsc_score_profile_inputs(profile)["first_agm_date"] == date(2024, 10, 1)
+        assert _rjsc_score_profile_inputs(changed)["first_agm_date"] == date(2024, 11, 1)
+
+    def test_unverified_first_agm_date_is_excluded_from_rjsc_score_profile_inputs(self, build_profile):
+        from app.rule_engine.engine import _rjsc_score_profile_inputs
+
+        first = build_profile(
+            company_id="unverified-first-agm-hash",
+            first_agm_date=date(2024, 10, 1),
+            first_agm_date_verified=False,
+        )
+        changed = build_profile(
+            company_id="unverified-first-agm-hash",
+            first_agm_date=date(2024, 11, 1),
+            first_agm_date_verified=False,
+        )
+        assert _rjsc_score_profile_inputs(first)["first_agm_date"] is None
+        assert _rjsc_score_profile_inputs(changed)["first_agm_date"] is None
+
     def test_score_hash_deterministic_across_runs(self, rule_engine, build_profile):
         """Same profile evaluated twice produces identical score and band."""
         profile = build_profile(company_id="deterministic-test-id")
