@@ -190,6 +190,7 @@ class CompanyFactService:
             existing is not None
             and existing.verification_status not in {"REJECTED", "SUPERSEDED"}
             and existing.fact_value == fact_value
+            and existing.observed_on == observed_on
             and existing.authorized_uploader_id == document.created_by
             and self._timestamps_equal(existing.uploaded_at, document.created_at)
         ):
