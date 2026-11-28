@@ -92,6 +92,7 @@ def test_lawyer_decision_must_match_affected_agm_event():
     result = agm_court_order_scoring_guard(
         _evidence(), _decision(affected_event="ANOTHER_AGM"),
         as_of=date(2026, 11, 28),
+        qualified_counsel_ids=frozenset({"counsel-uuid"}),
     )
     assert result["requires_lawyer_judgment"] is True
     assert result["state"] == "REQUIRES_LAWYER_JUDGMENT"
