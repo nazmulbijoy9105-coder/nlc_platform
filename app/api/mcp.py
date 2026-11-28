@@ -172,9 +172,7 @@ async def mcp_streamable_http(
     request_id = payload.get("id")
     method = payload.get("method")
     params = payload.get("params", {})
-    if params is None:
-        params = {}
-    if not isinstance(method, str) or not isinstance(params, dict):
+    if ("params" in payload and payload["params"] is None) or not isinstance(method, str) or not isinstance(params, dict):
         return _rpc_error(request_id, -32600, "Invalid Request.")
     if not method.startswith("notifications/") and (
         "id" not in payload or request_id is None
