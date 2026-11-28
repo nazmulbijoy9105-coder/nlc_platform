@@ -14,6 +14,7 @@ import calendar
 from datetime import date, timedelta
 from typing import TYPE_CHECKING
 
+from fastapi import HTTPException
 from sqlalchemy import select
 
 from app.models.company import Company
@@ -64,7 +65,7 @@ class AGMService(BaseService[AGM]):
         """
         agm_type = str(agm_type).strip().upper()
         if agm_type not in {"ANNUAL", "FIRST", "EXTRAORDINARY"}:
-            raise ValueError("agm_type must be ANNUAL, FIRST or EXTRAORDINARY.")
+            raise HTTPException(status_code=422, detail="agm_type must be ANNUAL, FIRST or EXTRAORDINARY.")
         await self.db.execute(
             select(Company.id).where(Company.id == company_id).with_for_update()
         )
@@ -75,8 +76,9 @@ class AGMService(BaseService[AGM]):
             ).limit(1)
         )
         if existing_agm.scalar_one_or_none() is not None:
-            raise ValueError(
-                f"An AGM record already exists for company {company_id} and financial year {financial_year}."
+            raise HTTPException(
+                status_code=409,
+                detail=f"An AGM record already exists for company {company_id} and financial year {financial_year}.",
             )
         if agm_deadline is None:
             agm_deadline = agm_due_date
