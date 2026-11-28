@@ -145,3 +145,30 @@ def test_first_agm_date_must_match_the_provenanced_single_event():
         first_agm_date_verified_by="reviewer-01",
     )
     assert NLCRuleEngine()._first_agm_date_is_verified(profile) is False
+
+
+def test_verified_first_agm_date_is_bound_into_rjsc_score_hash_inputs():
+    from dataclasses import replace
+
+    from app.rule_engine.engine import _rjsc_score_profile_inputs
+
+    profile = CompanyProfile(
+        company_id="first-agm-hash",
+        company_name="First AGM Hash Ltd",
+        agm_count=2,
+        first_agm_date=date(2024, 10, 1),
+        first_agm_date_verified=True,
+        first_agm_date_evidence_ref="agm-minutes:verified",
+        first_agm_date_verified_at=date(2026, 11, 27),
+        first_agm_date_verified_by="independent-reviewer",
+        verified_fact_keys=frozenset({"first_agm_date"}),
+    )
+    changed = replace(
+        profile,
+        first_agm_date=date(2024, 11, 1),
+        first_agm_date_evidence_ref="agm-minutes:verified-2",
+    )
+    assert (
+        _rjsc_score_profile_inputs(profile)["first_agm_date"]
+        != _rjsc_score_profile_inputs(changed)["first_agm_date"]
+    )
