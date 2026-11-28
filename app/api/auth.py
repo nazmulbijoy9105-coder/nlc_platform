@@ -88,6 +88,35 @@ def _build_limiter() -> Limiter:
 
 limiter = _build_limiter()
 router = APIRouter()
+
+REFRESH_COOKIE_NAME = "nlc_refresh_token"
+def _set_refresh_cookie(response: Response, token: str) -> None:
+    cfg = get_settings()
+    response.set_cookie(
+        key=REFRESH_COOKIE_NAME,
+        value=token,
+        max_age=cfg.REFRESH_TOKEN_EXPIRE_DAYS * 24 * 60 * 60,
+        httponly=True,
+        secure=cfg.is_production_runtime,
+        samesite="strict",
+        path="/api/v1/auth",
+    )
+
+def _clear_refresh_cookie(response: Response) -> None:
+    cfg = get_settings()
+    response.delete_cookie(
+        key=REFRESH_COOKIE_NAME,
+        path="/api/v1/auth",
+        httponly=True,
+        secure=cfg.is_production_runtime,
+        samesite="strict",
+    )
+
+def _require_same_origin(request: Request) -> None:
+    origin = request.headers.get("origin")
+    if origin and origin.rstrip("/") not in {value.rstrip("/") for value in get_settings().allowed_origins}:
+        raise HTTPException(status_code=403, detail="Request origin is not allowed")
+
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
 
 
@@ -97,7 +126,6 @@ class LoginBody(BaseModel):
 
 class LoginResponse(BaseModel):
     access_token: str | None = None
-    refresh_token: str | None = None
     token_type: str = "bearer"
     user: dict
     requires_2fa: bool = False
@@ -105,7 +133,8 @@ class LoginResponse(BaseModel):
 
 
 class RefreshRequest(BaseModel):
-    refresh_token: str
+    """Empty body; refresh credentials are accepted only from the HttpOnly cookie."""
+    pass
 
 
 class Verify2FARequest(BaseModel):
@@ -115,7 +144,6 @@ class Verify2FARequest(BaseModel):
 
 class RefreshResponse(BaseModel):
     access_token: str
-    refresh_token: str | None = None
     token_type: str = "bearer"
 
 
@@ -229,9 +257,9 @@ async def login(request: Request, response: Response, body: LoginBody, db=Depend
     access_token = create_access_token(jwt_payload)
     refresh_token = create_refresh_token(jwt_payload)
 
+    _set_refresh_cookie(response, refresh_token)
     return {
         "access_token": access_token,
-        "refresh_token": refresh_token,
         "token_type": "bearer",
         "user": user_dict,
         "requires_2fa": False,
@@ -357,9 +385,9 @@ async def verify_2fa(
         "is_active": user.is_active,
         "requires_2fa": True,
     }
+    _set_refresh_cookie(response, create_refresh_token(jwt_payload))
     return LoginResponse(
         access_token=create_access_token(jwt_payload),
-        refresh_token=create_refresh_token(jwt_payload),
         token_type="bearer",
         user=user_dict,
         requires_2fa=False,
@@ -367,9 +395,15 @@ async def verify_2fa(
 
 
 @router.post("/refresh", response_model=RefreshResponse)
-async def refresh_token(body: RefreshRequest, db=Depends(get_db)):
-    """Exchange a valid refresh token for a new access token."""
-    payload = decode_token(body.refresh_token, expected_type="refresh")
+async def refresh_token(
+    request: Request,
+    response: Response,
+    db=Depends(get_db),
+):
+    """Rotate the backend-managed HttpOnly refresh cookie."""
+    _require_same_origin(request)
+    cookie_token = request.cookies.get(REFRESH_COOKIE_NAME)
+    payload = decode_token(cookie_token or "", expected_type="refresh")
     if not payload or not payload.get("sub"):
         raise HTTPException(status_code=401, detail="Invalid or expired refresh token")
     await set_rls_context(db, str(payload["sub"]))
@@ -397,68 +431,41 @@ async def refresh_token(body: RefreshRequest, db=Depends(get_db)):
     jwt_payload = await UserService(db).build_jwt_payload(user)
     new_access = create_access_token(jwt_payload)
     new_refresh = create_refresh_token(jwt_payload)
-    return RefreshResponse(access_token=new_access, refresh_token=new_refresh, token_type="bearer")
-
-
-class LogoutRequest(BaseModel):
-    refresh_token: str | None = None
+    _set_refresh_cookie(response, new_refresh)
+    return RefreshResponse(access_token=new_access, token_type="bearer")
 
 
 @router.post("/logout")
 async def logout(
-    body: LogoutRequest = Body(default=LogoutRequest()),
+    request: Request,
+    response: Response,
     current_user: dict = Depends(get_current_user),
     token: str = Depends(oauth2_scheme),
 ):
-    """Revoke the current access token and, when supplied, its refresh token.
-
-    Never report a successful logout when Redis failed to persist revocation:
-    the access token would otherwise remain usable until its expiry.
-    """
+    """Revoke access and the backend-managed refresh cookie, then clear it."""
+    _require_same_origin(request)
     from app.core.token_blacklist import revoke
 
     access_payload = decode_token(token, expected_type="access") or {}
     access_jti = access_payload.get("jti")
-    if (
-        not isinstance(access_jti, str)
-        or not access_jti
-        or access_payload.get("sub") != current_user.get("sub")
-    ):
+    if not isinstance(access_jti, str) or not access_jti or access_payload.get("sub") != current_user.get("sub"):
         raise HTTPException(status_code=401, detail="Invalid access token for logout")
-
-    access_revoked = revoke(access_jti, access_payload.get("exp"))
-    if not access_revoked:
-        raise HTTPException(
-            status_code=503,
-            detail="Logout could not revoke the access token. The session may remain active; retry.",
-        )
+    if not revoke(access_jti, access_payload.get("exp")):
+        raise HTTPException(status_code=503, detail="Logout could not revoke the access token; retry.")
 
     refresh_revoked = False
-    if body.refresh_token:
-        refresh_payload = decode_token(body.refresh_token, expected_type="refresh")
+    refresh_cookie = request.cookies.get(REFRESH_COOKIE_NAME)
+    if refresh_cookie:
+        refresh_payload = decode_token(refresh_cookie, expected_type="refresh")
         if refresh_payload and refresh_payload.get("sub") == current_user.get("sub"):
             refresh_jti = refresh_payload.get("jti")
             if not isinstance(refresh_jti, str) or not refresh_jti:
-                raise HTTPException(
-                    status_code=401,
-                    detail="Invalid refresh token supplied for logout",
-                )
+                raise HTTPException(status_code=401, detail="Invalid refresh cookie")
             refresh_revoked = revoke(refresh_jti, refresh_payload.get("exp"))
             if not refresh_revoked:
-                raise HTTPException(
-                    status_code=503,
-                    detail=(
-                        "Access token was revoked, but refresh-token revocation failed. "
-                        "The refresh session may remain active; retry."
-                    ),
-                )
-
-    return {
-        "status": "logged_out",
-        "access_revoked": access_revoked,
-        "refresh_revoked": refresh_revoked,
-        "user_id": current_user.get("sub"),
-    }
+                raise HTTPException(status_code=503, detail="Refresh-token revocation failed; retry.")
+    _clear_refresh_cookie(response)
+    return {"status": "logged_out", "access_revoked": True, "refresh_revoked": refresh_revoked}
 
 class ChangePasswordRequest(BaseModel):
     current_password: str
@@ -502,7 +509,7 @@ class SignupRequest(BaseModel):
 
 
 @router.post("/signup", response_model=dict)
-async def signup(body: SignupRequest, db=Depends(get_auth_db)):
+async def signup(body: SignupRequest, response: Response, db=Depends(get_auth_db)):
     """Public signup — creates a new user account.
     
     Available roles: LEGAL_STAFF, ADMIN_STAFF, CLIENT_DIRECTOR, CLIENT_VIEW_ONLY
@@ -549,10 +556,10 @@ async def signup(body: SignupRequest, db=Depends(get_auth_db)):
         "sub": str(user.id), "user_id": str(user.id),
         "email": user.email, "role": str(user.role), "type": "refresh"
     })
+    _set_refresh_cookie(response, refresh_token)
     
     return {
         "access_token": access_token,
-        "refresh_token": refresh_token,
         "token_type": "bearer",
         "user": {
             "id": str(user.id),
