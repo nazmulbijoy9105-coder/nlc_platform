@@ -497,7 +497,7 @@ class ScoreBreakdown:
     register_score: int
     tax_score: int
     raw_total: int
-    final_score: int
+    final_score: int | None
     override_applied: bool
     override_reason: Optional[str]
     risk_band: Severity
@@ -1599,6 +1599,7 @@ class NLCRuleEngine:
     def _first_agm_date_is_verified(self, c: CompanyProfile) -> bool:
         explicit_event_provenance = (
             c.first_agm_date is not None
+            and (c.agm_count != 1 or c.first_agm_date == c.last_agm_date)
             and c.first_agm_date_verified is True
             and bool(c.first_agm_date_evidence_ref)
             and c.first_agm_date_verified_at is not None
@@ -1720,7 +1721,15 @@ class NLCRuleEngine:
                     order_evidence["verified_by"] = None
                     order_evidence["verified_at"] = None
             lawyer_decision = c.agm_court_order_lawyer_decision
-            if "agm_court_order_lawyer_decision" not in verified_keys:
+            decision_context = (getattr(c, "verified_fact_context", {}) or {}).get(
+                "agm_court_order_lawyer_decision", {}
+            )
+            decision_reviewer = lawyer_decision.get("reviewer_id") if isinstance(lawyer_decision, dict) else None
+            if (
+                "agm_court_order_lawyer_decision" not in verified_keys
+                or not decision_reviewer
+                or decision_context.get("verified_by") != decision_reviewer
+            ):
                 lawyer_decision = None
             review = agm_court_order_scoring_guard(
                 order_evidence, lawyer_decision
@@ -1775,9 +1784,8 @@ class NLCRuleEngine:
                         score_impact=0,
                         revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                         description=review_description,
-                        statutory_basis=(
-                            "Section 81(1), Companies Act 1994 (Bangladesh); "
-                            "order-specific authority requires review"
+                        statutory_basis=c.catalogue_rule_bases.get(
+                            "AGM-002", "Section 81(1), Companies Act 1994 (Bangladesh)"
                         ),
                         detail=review_detail,
                         state=review_state,
@@ -4451,7 +4459,7 @@ class NLCRuleEngine:
         # product-allowlisted findings may still elevate the final risk band below.
         score_band = (
             Severity(self._score_to_band(final, force_black=bool(critical), coverage=coverage))
-            if legal_score_is_released()
+            if legal_score_is_released() and final is not None
             else Severity.NOT_EVALUATED
         )
 
@@ -4496,6 +4504,7 @@ class NLCRuleEngine:
         # A verified order with unresolved legal effect blocks publication of
         # the overall score. Do not turn an UNKNOWN rule into an apparent GREEN.
         if court_order_review_pending:
+            final = None
             band = Severity.NOT_EVALUATED
 
         if band == Severity.NOT_EVALUATED or band in (Severity.GREEN, Severity.YELLOW):

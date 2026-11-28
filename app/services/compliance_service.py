@@ -621,6 +621,8 @@ class ComplianceService(BaseService[ComplianceFlag]):
         } - {"company_id", "company_name"}
         for fact in current_facts:
             if fact.fact_key in profile_field_names:
+                if fact.fact_key == "first_agm_date":
+                    continue
                 profile_data[fact.fact_key] = coerce_company_profile_fact_value(fact.fact_key, fact.fact_value)
                 used_facts.append(fact)
         evaluation_date = getattr(rule_engine, "today", business_date_today())
@@ -669,6 +671,8 @@ class ComplianceService(BaseService[ComplianceFlag]):
             fact.fact_key: {
                 "document_id": str(fact.document_id) if fact.document_id else None,
                 "source_reference": fact.source_reference,
+                "verified_by": str(fact.verified_by) if fact.verified_by else None,
+                "verified_at": fact.verified_at.isoformat() if fact.verified_at else None,
             }
             for fact in used_facts
             if fact.fact_key in profile.verified_fact_keys
@@ -1343,7 +1347,8 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 # This is the engine rule-definition version, not proof of an
                 # approved effective-dated statutory revision. Keep that
                 # distinction explicit until LegalRuleRevision rows are bound.
-                "rule_version": str(getattr(flag, "rule_version", None) or engine_version),
+                "rule_version": str(engine_version),
+                "catalogue_rule_version": str(getattr(flag, "rule_version", None) or ""),
                 "legal_source_revision_id": None,
                 "legal_revision_binding_status": "NOT_BOUND_TO_EFFECTIVE_DATED_LEGAL_REVISION",
                 "severity": severity_value,

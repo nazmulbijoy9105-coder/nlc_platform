@@ -194,10 +194,18 @@ def _agm_profile_evidence(latest_agm) -> dict:
 
 def _agm_history_summary(active_agms, history_marker_verified: bool) -> dict:
     """Summarize verified annual AGM history; extraordinary meetings are excluded."""
+    active_rows = list(active_agms)
+    known_types = {"ANNUAL", "FIRST", "EXTRAORDINARY"}
+    unknown_type_present = any(getattr(row, "agm_type", None) not in known_types for row in active_rows)
     annual_agms = [
-        row for row in active_agms
+        row for row in active_rows
         if getattr(row, "agm_type", "ANNUAL") in {"ANNUAL", "FIRST"}
     ]
+    financial_years = [getattr(row, "financial_year", None) for row in annual_agms]
+    duplicate_financial_year = (
+        len([year for year in financial_years if year is not None])
+        != len(set(year for year in financial_years if year is not None))
+    )
     all_cycle_statuses_verified = all(
         getattr(row, "agm_held_verified", False) is True
         and bool(getattr(row, "agm_held_evidence_ref", None))
@@ -209,7 +217,10 @@ def _agm_history_summary(active_agms, history_marker_verified: bool) -> dict:
         )
         for row in annual_agms
     )
-    history_verified = history_marker_verified and all_cycle_statuses_verified
+    history_verified = (
+        history_marker_verified and all_cycle_statuses_verified
+        and not unknown_type_present and not duplicate_financial_year
+    )
     verified_held_agms = [
         row for row in annual_agms
         if row.agm_held is True

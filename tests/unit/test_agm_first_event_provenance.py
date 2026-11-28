@@ -64,6 +64,9 @@ def test_first_agm_date_requires_source_reviewer_and_verification_time():
         incorporation_date=date(2023, 1, 1),
         agm_count=1,
         agm_history_verified=True,
+        agm_history_evidence_ref="agm-history:verified",
+        agm_history_verified_at=date(2026, 11, 27),
+        agm_history_verified_by="reviewer-01",
         last_agm_date=date(2024, 10, 1),
         first_agm_date=date(2024, 10, 1),
         first_agm_date_verified=True,
@@ -121,3 +124,22 @@ def test_verified_single_event_history_is_valid_first_agm_provenance_for_legacy_
     components = engine._subsequent_agm_deadline_components(profile)
     assert components is not None
     assert components[0] == date(2026, 1, 1)
+
+
+def test_first_agm_date_must_match_the_provenanced_single_event():
+    profile = CompanyProfile(
+        company_id="mismatched-first-event",
+        company_name="Mismatch Ltd",
+        agm_count=1,
+        agm_history_verified=True,
+        agm_history_evidence_ref="agm-history:verified",
+        agm_history_verified_at=date(2026, 11, 27),
+        agm_history_verified_by="reviewer-01",
+        last_agm_date=date(2024, 10, 1),
+        first_agm_date=date(2024, 9, 1),
+        first_agm_date_verified=True,
+        first_agm_date_evidence_ref="other-event:verified",
+        first_agm_date_verified_at=date(2026, 11, 27),
+        first_agm_date_verified_by="reviewer-01",
+    )
+    assert NLCRuleEngine()._first_agm_date_is_verified(profile) is False

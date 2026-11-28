@@ -31,6 +31,11 @@ def _decision(**overrides):
         "reasoning": "The operative order applies only to this event.",
         "affected_event": "FIRST_AGM_2026",
         "outcome": "DEADLINE_MODIFIED",
+        "order_evidence_ref": "document:verified-order-001",
+        "effective_from": "2026-10-01",
+        "effective_to": None,
+        "reviewer_qualification_reference": "bar-register:reviewed",
+        "reviewer_qualification_verified": True,
     }
     value.update(overrides)
     return value

@@ -117,6 +117,11 @@ class AgmLawyerDecision:
     reasoning: str
     affected_event: str
     outcome: str
+    order_evidence_ref: str
+    effective_from: date
+    effective_to: date | None
+    reviewer_qualification_reference: str
+    reviewer_qualification_verified: bool
 
     @classmethod
     def from_mapping(cls, value: Mapping[str, Any]) -> "AgmLawyerDecision":
@@ -124,7 +129,8 @@ class AgmLawyerDecision:
             raise ValueError("lawyer decision must be an object")
         text_fields = (
             "reviewer_id", "decision_reference", "reasoning",
-            "affected_event", "outcome",
+            "affected_event", "outcome", "order_evidence_ref",
+            "reviewer_qualification_reference",
         )
         parsed: dict[str, str] = {}
         for key in text_fields:
@@ -142,7 +148,28 @@ class AgmLawyerDecision:
             raise ValueError("decided_at is required")
         if parsed["outcome"] not in LAWYER_OUTCOMES:
             raise ValueError("outcome is not recognized")
-        return cls(decided_at=decided_at, **parsed)
+        def parse_date(key: str) -> date | None:
+            raw = value.get(key)
+            if raw is None and key == "effective_to":
+                return None
+            if isinstance(raw, datetime):
+                raw = raw.date()
+            if isinstance(raw, str):
+                try:
+                    raw = date.fromisoformat(raw)
+                except ValueError as exc:
+                    raise ValueError(f"{key} must be an ISO date") from exc
+            if not isinstance(raw, date):
+                raise ValueError(f"{key} is required")
+            return raw
+        effective_from = parse_date("effective_from")
+        effective_to = parse_date("effective_to")
+        if effective_to is not None and effective_to < effective_from:
+            raise ValueError("effective_to cannot precede effective_from")
+        if value.get("reviewer_qualification_verified") is not True:
+            raise ValueError("qualified-counsel verification is required")
+        return cls(decided_at=decided_at, effective_from=effective_from,
+                   effective_to=effective_to, reviewer_qualification_verified=True, **parsed)
 
 
 def agm_court_order_scoring_guard(
@@ -198,6 +225,9 @@ def agm_court_order_scoring_guard(
         not evidence.evidence_verified
         or decision is None
         or decision.affected_event != evidence.affected_event
+        or decision.order_evidence_ref != evidence.evidence_ref
+        or decision.effective_from > evidence.order_date
+        or (decision.effective_to is not None and evidence.order_date > decision.effective_to)
     ):
         reason = (
             "ORDER_EVIDENCE_NOT_VERIFIED"
@@ -238,6 +268,11 @@ def agm_court_order_scoring_guard(
             "reasoning": decision.reasoning,
             "affected_event": decision.affected_event,
             "outcome": decision.outcome,
+            "order_evidence_ref": decision.order_evidence_ref,
+            "effective_from": decision.effective_from.isoformat(),
+            "effective_to": decision.effective_to.isoformat() if decision.effective_to else None,
+            "reviewer_qualification_reference": decision.reviewer_qualification_reference,
+            "reviewer_qualification_verified": decision.reviewer_qualification_verified,
         },
         "reason": "DECISION_RECORDED_REQUIRES_RULE_SPECIFIC_IMPLEMENTATION",
     }

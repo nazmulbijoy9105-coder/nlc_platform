@@ -46,7 +46,13 @@ class CompanyFactService:
             )
         annotation = get_type_hints(CompanyProfile).get(normalized)
         candidates = get_args(annotation) or (annotation,)
-        if (
+        structured_order_facts = {
+            "agm_court_order_evidence", "agm_court_order_lawyer_decision"
+        }
+        is_structured_order_fact = (
+            normalized in structured_order_facts and get_origin(annotation) is dict
+        )
+        if not is_structured_order_fact and (
             annotation in (list, dict, set, tuple)
             or get_origin(annotation) in (list, dict, set, tuple)
             or any(

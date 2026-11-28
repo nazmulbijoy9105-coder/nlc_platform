@@ -244,6 +244,46 @@ async def create_rescue_plan(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Company profile data not found")
     profile = CompanyProfile(**_company_profile_kwargs(profile_data, CompanyProfile))
 
+    from dataclasses import fields as dataclass_fields
+    from app.models.company_fact import CompanyFact
+    from app.compliance.fact_provenance import (
+        business_date_today, coerce_company_profile_fact_value,
+        verified_document_fact_keys,
+    )
+    fact_rows = list((await db.execute(
+        select(CompanyFact).where(CompanyFact.company_id == body.company_id)
+        .order_by(CompanyFact.fact_key.asc(), CompanyFact.created_at.desc(), CompanyFact.id.desc())
+    )).scalars().all())
+    latest_facts = {}
+    for fact in fact_rows:
+        latest_facts.setdefault(fact.fact_key, fact)
+    current_facts = [
+        fact for fact in latest_facts.values()
+        if fact.verification_status not in {"REJECTED", "SUPERSEDED"}
+    ]
+    profile_fields = {item.name for item in dataclass_fields(CompanyProfile)}
+    used_facts = []
+    for fact in current_facts:
+        if fact.fact_key in profile_fields and fact.fact_key not in {
+            "company_id", "company_name", "first_agm_date"
+        }:
+            setattr(profile, fact.fact_key, coerce_company_profile_fact_value(
+                fact.fact_key, fact.fact_value
+            ))
+            used_facts.append(fact.to_fact_record())
+    profile.verified_fact_keys = verified_document_fact_keys(
+        used_facts, as_of=business_date_today()
+    )
+    profile.verified_fact_context = {
+        fact.fact_key: {
+            "document_id": fact.document_id,
+            "source_reference": fact.source_reference,
+            "verified_by": fact.verified_by,
+            "verified_at": fact.verified_at.isoformat() if fact.verified_at else None,
+        }
+        for fact in used_facts if fact.fact_key in profile.verified_fact_keys
+    }
+
     # Rescue-plan evaluation must use the same complete catalogue binding as
     # ordinary compliance evaluation. Never run an unbound rescue profile.
     catalogue_rows = list((
