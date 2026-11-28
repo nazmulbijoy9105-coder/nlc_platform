@@ -395,9 +395,9 @@ def create_app() -> FastAPI:
             "corporate rescue management, and revenue pipeline tracking."
         ),
         version=settings.app_version,
-        openapi_url="/api/v1/openapi.json",
-        docs_url="/api/v1/docs",
-        redoc_url="/api/v1/redoc",
+        openapi_url=None if settings.is_production_runtime else "/api/v1/openapi.json",
+        docs_url=None if settings.is_production_runtime else "/api/v1/docs",
+        redoc_url=None if settings.is_production_runtime else "/api/v1/redoc",
         lifespan=lifespan,
         contact={
             "name": "Neum Lex Counsel",
@@ -489,12 +489,7 @@ def create_app() -> FastAPI:
             "health": "/api/v1/health/live",
         }
 
-    # Wire Prometheus metrics
-    try:
-        from prometheus_fastapi_instrumentator import Instrumentator
-        Instrumentator().instrument(app).expose(app, endpoint="/metrics")
-    except ImportError:
-        pass  # prometheus not installed
+    # Metrics are disabled in production unless an explicit authenticated\n    # metrics gateway is configured; the default endpoint is never public.\n    metrics_enabled = _os.environ.get("METRICS_ENABLED", "false").strip().lower() == "true"\n    if metrics_enabled and not settings.is_production_runtime:\n        try:\n            from prometheus_fastapi_instrumentator import Instrumentator\n            Instrumentator().instrument(app).expose(app, endpoint="/metrics")\n        except ImportError:\n            pass  # prometheus not installed
 
     return app
 
