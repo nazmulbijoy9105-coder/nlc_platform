@@ -151,6 +151,7 @@ def test_decision_without_independent_qualification_evidence_does_not_close_revi
             reviewer_qualification_evidence_ref="",
         ),
         as_of=date(2026, 11, 28),
+        qualified_counsel_ids=frozenset({"counsel-uuid"}),
     )
     assert result["requires_lawyer_judgment"] is True
     assert result["state"] == "REQUIRES_LAWYER_JUDGMENT"
@@ -161,6 +162,7 @@ def test_decision_for_another_order_cannot_close_this_order_review():
         _evidence(),
         _decision(case_number="Different Company Matter"),
         as_of=date(2026, 11, 28),
+        qualified_counsel_ids=frozenset({"counsel-uuid"}),
     )
     assert result["requires_lawyer_judgment"] is True
     assert result["state"] == "REQUIRES_LAWYER_JUDGMENT"
@@ -171,6 +173,7 @@ def test_expired_lawyer_decision_does_not_close_review():
         _evidence(),
         _decision(effective_until="2026-10-31"),
         as_of=date(2026, 11, 1),
+        qualified_counsel_ids=frozenset({"counsel-uuid"}),
     )
     assert result["requires_lawyer_judgment"] is True
     assert result["state"] == "REQUIRES_LAWYER_JUDGMENT"
@@ -183,6 +186,7 @@ def test_not_yet_effective_lawyer_decision_does_not_close_review():
         _evidence(),
         _decision(effective_from="2026-11-02"),
         as_of=date(2026, 11, 1),
+        qualified_counsel_ids=frozenset({"counsel-uuid"}),
     )
     assert result["requires_lawyer_judgment"] is True
     assert result["state"] == "REQUIRES_LAWYER_JUDGMENT"
@@ -210,3 +214,14 @@ def test_document_upload_timestamp_comparison_normalizes_naive_utc():
     assert not CompanyFactService._timestamps_equal(
         naive, datetime(2026, 11, 28, 12, 30, 1, tzinfo=timezone.utc)
     )
+
+
+def test_lawyer_decision_rejects_timezone_naive_timestamps():
+    from app.compliance.agm_court_order import AgmLawyerDecision
+
+    with pytest.raises(ValueError, match="decided_at must include a timezone"):
+        AgmLawyerDecision.from_mapping(_decision(decided_at="2026-10-03T12:00:00"))
+    with pytest.raises(ValueError, match="reviewer_qualification_verified_at must include"):
+        AgmLawyerDecision.from_mapping(
+            _decision(reviewer_qualification_verified_at="2026-10-02T09:00:00")
+        )
