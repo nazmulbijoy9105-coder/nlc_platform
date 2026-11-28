@@ -339,11 +339,24 @@ class CompanyFactService:
             .where(CompanyFact.company_id == company_id)
             .order_by(CompanyFact.fact_key, CompanyFact.created_at.desc(), CompanyFact.id.desc())
         )
-        latest: dict[str, CompanyFact] = {}
+        grouped: dict[str, list[CompanyFact]] = {}
         for fact in result.scalars().all():
-            latest.setdefault(fact.fact_key, fact)
+            grouped.setdefault(fact.fact_key, []).append(fact)
+        latest: list[CompanyFact] = []
+        for fact_key, rows in grouped.items():
+            superseded_ids = {
+                row.supersedes_fact_id
+                for row in rows if row.supersedes_fact_id is not None
+            }
+            tips = [row for row in rows if row.id not in superseded_ids]
+            if len(tips) != 1:
+                raise HTTPException(
+                    status_code=409,
+                    detail=f"Company fact version chain for {fact_key} is ambiguous.",
+                )
+            latest.append(tips[0])
         return [
-            fact for fact in latest.values()
+            fact for fact in latest
             if fact.verification_status not in {"REJECTED", "SUPERSEDED"}
         ]
 
