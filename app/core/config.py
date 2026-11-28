@@ -37,6 +37,7 @@ class Settings(BaseSettings):
     FRONTEND_URL: str = os.getenv("FRONTEND_URL", "https://nlc-frontend.vercel.app")
     ALLOW_PUBLIC_SIGNUP: bool = False
     ALLOWED_ORIGINS: str = "https://nlc-frontend.vercel.app"
+    METRICS_ENABLED: bool = False
     BACKEND_URL: str = os.getenv("BACKEND_URL", "https://nlc-platform.onrender.com")
 
     # Database
