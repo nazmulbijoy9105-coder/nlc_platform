@@ -16,7 +16,6 @@ Used by:
 """
 
 
-import os
 import time
 from datetime import UTC, datetime
 
@@ -68,6 +67,7 @@ async def _check_database() -> ComponentHealth:
         status_str = "ok" if ms < 500 else "degraded"
         return ComponentHealth(status=status_str, response_ms=ms)
     except Exception as e:
+        logger.exception("database_health_check_failed")
         ms = round((time.perf_counter() - start) * 1000, 2)
         return ComponentHealth(status="error", response_ms=ms, detail=str(e)[:100])
 
@@ -87,6 +87,7 @@ async def _check_redis() -> ComponentHealth:
         ms = round((time.perf_counter() - start) * 1000, 2)
         return ComponentHealth(status="ok", response_ms=ms)
     except Exception as e:
+        logger.exception("redis_health_check_failed")
         ms = round((time.perf_counter() - start) * 1000, 2)
         return ComponentHealth(status="error", response_ms=ms, detail=str(e)[:100])
 
@@ -152,6 +153,7 @@ async def _check_s3() -> ComponentHealth:
         ms = round((time.perf_counter() - start) * 1000, 2)
         return ComponentHealth(status="ok", response_ms=ms)
     except Exception as e:
+        logger.exception("s3_health_check_failed")
         ms = round((time.perf_counter() - start) * 1000, 2)
         return ComponentHealth(status="error", response_ms=ms, detail=str(e)[:100])
 
@@ -217,8 +219,6 @@ async def full_health_check():
     response_body = {
         "status": overall,
         "version": settings.app_version,
-        "revision": os.getenv("RENDER_GIT_COMMIT") or os.getenv("GIT_SHA") or "unknown",
-        "environment": settings.environment,
         "timestamp": datetime.now(UTC).isoformat(),
         "uptime_check": True,
         "components": components,
@@ -289,7 +289,6 @@ async def readiness():
 
     response = {
         "ready": ready,
-        "revision": os.getenv("RENDER_GIT_COMMIT") or os.getenv("GIT_SHA") or "unknown",
         "timestamp": datetime.now(UTC).isoformat(),
         "database": db_health.status,
         "redis": redis_health.status,
