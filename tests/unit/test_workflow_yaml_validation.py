@@ -43,3 +43,31 @@ def test_non_mapping_jobs_fails(tmp_path: Path) -> None:
 def test_empty_jobs_mapping_fails(tmp_path: Path) -> None:
     path = _write(tmp_path, "name: CI\njobs: {}\n")
     assert "must not be empty" in MODULE.validate_workflow(path)[0]
+
+
+
+def test_valid_yaml_merge_override_is_not_reported_as_duplicate(tmp_path: Path) -> None:
+    path = _write(
+        tmp_path,
+        "name: CI\n"
+        "defaults: &defaults\n"
+        "  runs-on: ubuntu-latest\n"
+        "  timeout-minutes: 10\n"
+        "jobs:\n"
+        "  test:\n"
+        "    <<: *defaults\n"
+        "    runs-on: windows-latest\n",
+    )
+    assert MODULE.validate_workflow(path) == []
+
+
+def test_yaml_12_job_ids_on_and_yes_remain_distinct_strings(tmp_path: Path) -> None:
+    path = _write(
+        tmp_path,
+        "name: CI\n"
+        "on: [push]\n"
+        "jobs:\n"
+        "  on: {}\n"
+        "  yes: {}\n",
+    )
+    assert MODULE.validate_workflow(path) == []
