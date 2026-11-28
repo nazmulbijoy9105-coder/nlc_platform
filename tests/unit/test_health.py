@@ -103,6 +103,11 @@ async def test_full_health_handles_celery_probe_exception(monkeypatch):
     monkeypatch.setattr(health, "_check_redis", ok)
     monkeypatch.setattr(health, "_check_s3", ok)
     monkeypatch.setattr(health, "_check_celery_workers", broken_celery)
+    restricted_logs = []
+    monkeypatch.setattr(
+        health.logger, "exception",
+        lambda event, **fields: restricted_logs.append((event, fields)),
+    )
 
     response = await health.full_health_check()
 
@@ -111,6 +116,7 @@ async def test_full_health_handles_celery_probe_exception(monkeypatch):
     assert b"Celery check skipped" not in response.body
     assert b"broker probe failed" not in response.body
     assert b'"detail"' not in response.body
+    assert restricted_logs == [("celery_health_check_failed", {})]
 
 
 @pytest.mark.asyncio
