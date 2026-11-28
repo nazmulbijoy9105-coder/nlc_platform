@@ -114,7 +114,7 @@ jobs:
                               CREATE ROLE nlc_app_role LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE
                                   NOINHERIT NOREPLICATION NOBYPASSRLS;
                           END IF;
-                          IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'nlc_migrator') THEN
+                          IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'nlc_migration_user') THEN
                               CREATE ROLE nlc_migration_user LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS;
                           END IF;
                           IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'nlc_migration_owner') THEN
@@ -127,6 +127,7 @@ jobs:
                           END IF;
                           EXECUTE 'GRANT nlc_migration_owner TO nlc_migration_user WITH ADMIN FALSE, INHERIT FALSE, SET TRUE';
                           EXECUTE 'GRANT USAGE, CREATE ON SCHEMA public TO nlc_migration_owner';
+                          EXECUTE 'GRANT CREATE ON DATABASE nlc_test TO nlc_migration_owner';
                       END
                       $$;
                   """)
