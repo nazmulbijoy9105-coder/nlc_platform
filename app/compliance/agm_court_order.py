@@ -262,6 +262,7 @@ def agm_court_order_scoring_guard(
         and decision.order_date == evidence.order_date
         and decision.evidence_ref == evidence.evidence_ref
         and decision.effective_from <= as_of
+        and decision.decided_at.date() <= as_of
         and (
             decision.effective_until is None
             or as_of <= decision.effective_until
