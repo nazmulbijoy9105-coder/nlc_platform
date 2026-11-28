@@ -395,6 +395,7 @@ async def verify_2fa(
 
 
 @router.post("/refresh", response_model=RefreshResponse)
+@limiter.limit("10/minute")
 async def refresh_token(
     request: Request,
     response: Response,
@@ -509,7 +510,8 @@ class SignupRequest(BaseModel):
 
 
 @router.post("/signup", response_model=dict)
-async def signup(body: SignupRequest, response: Response, db=Depends(get_auth_db)):
+@limiter.limit("3/hour")
+async def signup(request: Request, body: SignupRequest, response: Response, db=Depends(get_auth_db)):
     """Public signup — creates a new user account.
     
     Available roles: LEGAL_STAFF, ADMIN_STAFF, CLIENT_DIRECTOR, CLIENT_VIEW_ONLY
