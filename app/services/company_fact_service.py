@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
 from fastapi import HTTPException
@@ -75,15 +75,24 @@ class CompanyFactService:
         self, company_id: uuid.UUID, fact_key: str
     ) -> uuid.UUID | None:
         result = await self.db.execute(
-            select(CompanyFact.id)
-            .where(
+            select(CompanyFact).where(
                 CompanyFact.company_id == company_id,
                 CompanyFact.fact_key == fact_key,
             )
-            .order_by(CompanyFact.created_at.desc(), CompanyFact.id.desc())
-            .limit(1)
         )
-        return result.scalar_one_or_none()
+        rows = list(result.scalars().all())
+        if not rows:
+            return None
+        superseded_ids = {
+            row.supersedes_fact_id for row in rows if row.supersedes_fact_id is not None
+        }
+        tips = [row for row in rows if row.id not in superseded_ids]
+        if len(tips) != 1:
+            raise HTTPException(
+                status_code=409,
+                detail="Company fact version chain is ambiguous; manual reconciliation is required.",
+            )
+        return tips[0].id
 
     async def assert_fact(
         self, *, company_id: uuid.UUID, fact_key: str, fact_value: Any,
@@ -283,6 +292,14 @@ class CompanyFactService:
                         status_code=422,
                         detail="A current court-order status must be checked and recorded before verification.",
                     )
+                if fact.observed_on < business_date_today() - timedelta(days=30):
+                    raise HTTPException(
+                        status_code=422,
+                        detail=(
+                            "The recorded court-order status observation is stale. "
+                            "Record a new document-backed fact after a fresh status check."
+                        ),
+                    )
                 if reviewer_id == fact.authorized_uploader_id:
                     raise HTTPException(
                         status_code=403,
@@ -294,10 +311,8 @@ class CompanyFactService:
                     "verified_at": verified_at.isoformat(),
                 })
                 fact.fact_value = jsonable_encoder(order_payload)
-                # The 30-day freshness window measures the independent
-                # operative-status check, not the historical order date or
-                # the uploader's self-reported observation date.
-                fact.observed_on = business_date_today()
+                # Preserve the original status-observation date. Verification
+                # must not refresh stale evidence merely because it was replayed.
             elif fact.fact_key == "agm_court_order_lawyer_decision":
                 from app.compliance.agm_court_order import AgmLawyerDecision
                 decision_payload = dict(fact.fact_value or {})
@@ -336,11 +351,24 @@ class CompanyFactService:
             .where(CompanyFact.company_id == company_id)
             .order_by(CompanyFact.fact_key, CompanyFact.created_at.desc(), CompanyFact.id.desc())
         )
-        latest: dict[str, CompanyFact] = {}
+        grouped: dict[str, list[CompanyFact]] = {}
         for fact in result.scalars().all():
-            latest.setdefault(fact.fact_key, fact)
+            grouped.setdefault(fact.fact_key, []).append(fact)
+        latest: list[CompanyFact] = []
+        for fact_key, rows in grouped.items():
+            superseded_ids = {
+                row.supersedes_fact_id
+                for row in rows if row.supersedes_fact_id is not None
+            }
+            tips = [row for row in rows if row.id not in superseded_ids]
+            if len(tips) != 1:
+                raise HTTPException(
+                    status_code=409,
+                    detail=f"Company fact version chain for {fact_key} is ambiguous.",
+                )
+            latest.append(tips[0])
         return [
-            fact for fact in latest.values()
+            fact for fact in latest
             if fact.verification_status not in {"REJECTED", "SUPERSEDED"}
         ]
 
