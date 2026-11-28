@@ -81,8 +81,8 @@ def test_verified_court_order_routes_first_agm_to_review_and_blocks_default_scor
     monkeypatch.setattr(engine_module, "_input_coverage", lambda _company: 1.0)
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     score = engine._calculate_score(engine._flags, profile)
-    assert score.final_score == 100
-    # A complete profile must not turn a verified unresolved order into GREEN.
+    assert score.final_score is None
+    # Neither a numeric value nor a published risk band survives pending review.
     assert score.risk_band is Severity.NOT_EVALUATED
 
 
@@ -211,3 +211,13 @@ def test_malformed_non_object_order_fact_fails_closed_in_engine():
         "INVALID_OR_INCOMPLETE_ORDER_EVIDENCE:"
     )
     assert any(item.flag_code == "FIRST_AGM_DEFAULT" for item in engine._flags)
+
+
+def test_operative_court_order_evidence_does_not_expire_by_age():
+    from app.compliance.fact_provenance import fact_freshness_status
+
+    assert fact_freshness_status(
+        "agm_court_order_evidence",
+        date(2024, 1, 1),
+        date(2026, 11, 27),
+    ) == "NOT_TIME_LIMITED"
