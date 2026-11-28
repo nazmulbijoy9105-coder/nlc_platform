@@ -41,14 +41,14 @@ def upgrade() -> None:
             "migration-owner bypass would otherwise be available to the runtime"
         )
 
-    migration_is_database_owner = bind.execute(
+    migration_has_owner_membership = bind.execute(
         sa.text(
             "SELECT pg_has_role(session_user, 'nlc_migration_owner', 'MEMBER')"
         )
     ).scalar_one()
-    if not migration_is_database_owner:
+    if not migration_has_owner_membership:
         raise RuntimeError(
-            "Legal-rule guard migration must run under the database-owner migration principal"
+            "Legal-rule guard migration must run under the scoped nlc_migration_owner membership"
         )
 
     op.execute("""
