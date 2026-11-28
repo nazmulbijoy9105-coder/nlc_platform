@@ -145,6 +145,7 @@ async def test_engine(request):
         TEST_DATABASE_MIGRATION_URL,
         echo=False,
         poolclass=NullPool,
+        connect_args={"server_settings": {"role": "nlc_migration_owner"}},
     )
 
     # These files prove tenant authorization and must never silently skip in CI.
@@ -186,6 +187,10 @@ async def test_engine(request):
             "DATABASE_URL": TEST_DATABASE_URL,
             "MIGRATION_DATABASE_URL": TEST_DATABASE_MIGRATION_URL,
             "NLC_RLS_HMAC_SECRET": TEST_RLS_HMAC_SECRET,
+            "ENVIRONMENT": (
+                "production" if os.getenv("CI", "").lower() == "true"
+                else os.getenv("ENVIRONMENT", "development")
+            ),
         },
         capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
