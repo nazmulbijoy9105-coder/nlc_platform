@@ -196,33 +196,53 @@ async def mcp_streamable_http(
         if protocol_version not in SUPPORTED_PROTOCOL_VERSIONS:
             return _rpc_error(request_id, -32600, "Missing or unsupported MCP-Protocol-Version.")
 
-    if request.headers.get("content-type", "").split(";", 1)[0].strip().lower() != "application/json":
-        return _rpc_error(
-            request_id, -32600, "Content-Type must be application/json.",
-            request.headers.get("MCP-Protocol-Version"),
-        )
-    accept = request.headers.get("accept", "")
-    if not (
-        ("application/json" in accept or "*/*" in accept)
-        and ("text/event-stream" in accept or "*/*" in accept)
-    ):
-        return _rpc_error(
-            request_id, -32600,
-            "Accept must allow both application/json and text/event-stream.",
-            request.headers.get("MCP-Protocol-Version"),
+    content_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+    if content_type != "application/json":
+        return JSONResponse({"error": "Content-Type must be application/json."}, status_code=415)
+
+    def accepts(media_type: str) -> bool:
+        for item in request.headers.get("accept", "").split(","):
+            parts = [part.strip() for part in item.split(";")]
+            media = parts[0].lower()
+            quality = 1.0
+            for parameter in parts[1:]:
+                if parameter.lower().startswith("q="):
+                    try:
+                        quality = float(parameter[2:])
+                    except ValueError:
+                        quality = 0.0
+            if quality > 0 and (media == media_type or media == "*/*"):
+                return True
+        return False
+
+    if not (accepts("application/json") and accepts("text/event-stream")):
+        return JSONResponse(
+            {"error": "Accept must allow application/json and text/event-stream."},
+            status_code=406,
         )
 
     # MCP notifications have no JSON-RPC id and must not receive a response body.
     if method.startswith("notifications/") and request_id is None:
-        return Response(status_code=202, headers={"Cache-Control": "no-store"})
+        return Response(status_code=202, headers={
+            "Cache-Control": "no-store",
+            "MCP-Protocol-Version": request.headers["MCP-Protocol-Version"],
+        })
 
     if method == "initialize":
-        requested = params.get("protocolVersion", DEFAULT_PROTOCOL_VERSION)
-        negotiated = (
-            requested
-            if isinstance(requested, str) and requested in SUPPORTED_PROTOCOL_VERSIONS
-            else DEFAULT_PROTOCOL_VERSION
-        )
+        requested = params.get("protocolVersion")
+        capabilities = params.get("capabilities")
+        client_info = params.get("clientInfo")
+        if (
+            not isinstance(requested, str)
+            or not isinstance(capabilities, dict)
+            or not isinstance(client_info, dict)
+            or not isinstance(client_info.get("name"), str)
+            or not client_info.get("name")
+            or not isinstance(client_info.get("version"), str)
+            or not client_info.get("version")
+        ):
+            return _rpc_error(request_id, -32602, "Invalid initialize parameters.")
+        negotiated = requested if requested in SUPPORTED_PROTOCOL_VERSIONS else DEFAULT_PROTOCOL_VERSION
         result = {
             "protocolVersion": negotiated,
             "capabilities": {"tools": {"listChanged": False}},
@@ -266,6 +286,7 @@ async def mcp_streamable_http(
         try:
             result = await _call_tool(name, arguments, db)
         except Exception as exc:
+            await db.rollback()
             logger.error(
                 "mcp_tool_failed",
                 tool=name,
@@ -293,7 +314,10 @@ async def mcp_streamable_http(
         )
 
     if method.startswith("notifications/") or method == "notifications/cancelled":
-        return Response(status_code=202, headers={"Cache-Control": "no-store"})
+        return Response(status_code=202, headers={
+            "Cache-Control": "no-store",
+            "MCP-Protocol-Version": request.headers["MCP-Protocol-Version"],
+        })
 
     return _rpc_error(
         request_id, -32601, "Method not found.",
