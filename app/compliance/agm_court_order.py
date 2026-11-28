@@ -67,6 +67,10 @@ class AgmCourtOrderEvidence:
                 raise ValueError("verified_at must be an ISO datetime") from exc
         if raw_verified_at is not None and not isinstance(raw_verified_at, datetime):
             raise ValueError("verified_at must be a datetime")
+        if raw_verified_at is not None and (
+            raw_verified_at.tzinfo is None or raw_verified_at.utcoffset() is None
+        ):
+            raise ValueError("verified_at must include a timezone offset")
 
         status = value.get("order_status", "UNKNOWN")
         if status not in ORDER_STATUSES:
@@ -117,11 +121,16 @@ class AgmLawyerDecision:
     reasoning: str
     affected_event: str
     outcome: str
-    order_evidence_ref: str
+    court_name: str
+    case_number: str
+    order_date: date
+    evidence_ref: str
     effective_from: date
-    effective_to: date | None
-    reviewer_qualification_reference: str
+    effective_until: date | None
     reviewer_qualification_verified: bool
+    reviewer_qualification_evidence_ref: str
+    reviewer_qualification_verified_by: str
+    reviewer_qualification_verified_at: datetime
 
     @classmethod
     def from_mapping(cls, value: Mapping[str, Any]) -> "AgmLawyerDecision":
@@ -129,8 +138,9 @@ class AgmLawyerDecision:
             raise ValueError("lawyer decision must be an object")
         text_fields = (
             "reviewer_id", "decision_reference", "reasoning",
-            "affected_event", "outcome", "order_evidence_ref",
-            "reviewer_qualification_reference",
+            "affected_event", "outcome", "court_name", "case_number",
+            "evidence_ref", "reviewer_qualification_evidence_ref",
+            "reviewer_qualification_verified_by",
         )
         parsed: dict[str, str] = {}
         for key in text_fields:
@@ -146,11 +156,14 @@ class AgmLawyerDecision:
                 raise ValueError("decided_at must be an ISO datetime") from exc
         if not isinstance(decided_at, datetime):
             raise ValueError("decided_at is required")
+        if decided_at.tzinfo is None or decided_at.utcoffset() is None:
+            raise ValueError("decided_at must include a timezone offset")
         if parsed["outcome"] not in LAWYER_OUTCOMES:
             raise ValueError("outcome is not recognized")
-        def parse_date(key: str) -> date | None:
+
+        def parse_date(key: str, *, optional: bool = False) -> date | None:
             raw = value.get(key)
-            if raw is None and key == "effective_to":
+            if raw is None and optional:
                 return None
             if isinstance(raw, datetime):
                 raw = raw.date()
@@ -162,25 +175,52 @@ class AgmLawyerDecision:
             if not isinstance(raw, date):
                 raise ValueError(f"{key} is required")
             return raw
-        effective_from_value = parse_date("effective_from")
-        if effective_from_value is None:
-            raise ValueError("effective_from is required")
-        effective_from = effective_from_value
-        effective_to = parse_date("effective_to")
-        if effective_to is not None and effective_to < effective_from:
-            raise ValueError("effective_to cannot precede effective_from")
+
+        order_date = parse_date("order_date")
+        effective_from = parse_date("effective_from")
+        effective_until = parse_date("effective_until", optional=True)
+        if order_date is None or effective_from is None:
+            raise ValueError("order_date and effective_from are required")
+        qualification_verified_at = value.get("reviewer_qualification_verified_at")
+        if isinstance(qualification_verified_at, str):
+            try:
+                qualification_verified_at = datetime.fromisoformat(
+                    qualification_verified_at
+                )
+            except ValueError as exc:
+                raise ValueError(
+                    "reviewer_qualification_verified_at must be an ISO datetime"
+                ) from exc
+        if not isinstance(qualification_verified_at, datetime):
+            raise ValueError("reviewer_qualification_verified_at is required")
+        if (
+            qualification_verified_at.tzinfo is None
+            or qualification_verified_at.utcoffset() is None
+        ):
+            raise ValueError(
+                "reviewer_qualification_verified_at must include a timezone offset"
+            )
         if value.get("reviewer_qualification_verified") is not True:
-            raise ValueError("qualified-counsel verification is required")
-        return cls(decided_at=decided_at, effective_from=effective_from,
-                   effective_to=effective_to, reviewer_qualification_verified=True, **parsed)
+            raise ValueError("qualified counsel verification is required")
+        if effective_until is not None and effective_until < effective_from:
+            raise ValueError("effective_until cannot precede effective_from")
+        return cls(
+            decided_at=decided_at,
+            order_date=order_date,
+            effective_from=effective_from,
+            effective_until=effective_until,
+            reviewer_qualification_verified=True,
+            reviewer_qualification_verified_at=qualification_verified_at,
+            **parsed,
+        )
 
 
 def agm_court_order_scoring_guard(
     evidence_payload: Mapping[str, Any] | None,
     lawyer_decision_payload: Mapping[str, Any] | None = None,
     *,
-    as_of: date | None = None,
-    qualified_counsel_ids: set[str] | frozenset[str] | None = None,
+    as_of: date,
+    qualified_counsel_ids: frozenset[str] | None = None,
 ) -> dict[str, Any]:
     """Return a safe routing disposition; never clear or score an AGM by itself.
 
@@ -227,20 +267,37 @@ def agm_court_order_scoring_guard(
         except (TypeError, ValueError) as exc:
             decision_error = str(exc)
 
+    decision_matches_order = bool(
+        decision is not None
+        and decision.affected_event == evidence.affected_event
+        and decision.court_name == evidence.court_name
+        and decision.case_number == evidence.case_number
+        and decision.order_date == evidence.order_date
+        and decision.evidence_ref == evidence.evidence_ref
+        and decision.effective_from <= as_of
+        and decision.decided_at.date() <= as_of
+        and (
+            decision.effective_until is None
+            or as_of <= decision.effective_until
+        )
+        and decision.effective_from <= decision.decided_at.date()
+        and (
+            decision.effective_until is None
+            or decision.decided_at.date() <= decision.effective_until
+        )
+        # Qualification claims in the payload are assertions, not authority.
+        # Only a trusted registry supplied by the caller can establish reviewer status.
+        and qualified_counsel_ids is not None
+        and decision.reviewer_id in qualified_counsel_ids
+        and decision.reviewer_qualification_verified
+        and decision.reviewer_qualification_evidence_ref
+        and decision.reviewer_qualification_verified_by != decision.reviewer_id
+        and decision.reviewer_qualification_verified_at <= decision.decided_at
+    )
     if (
         not evidence.evidence_verified
         or decision is None
-        or decision.affected_event != evidence.affected_event
-        or decision.order_evidence_ref != evidence.evidence_ref
-        or decision.effective_from > evidence.order_date
-        or (decision.effective_to is not None and evidence.order_date > decision.effective_to)
-        or as_of is None
-        or decision.effective_from > as_of
-        or (decision.effective_to is not None and as_of > decision.effective_to)
-        or qualified_counsel_ids is None
-        or decision.reviewer_id not in qualified_counsel_ids
-        or not decision.reviewer_qualification_verified
-        or not decision.reviewer_qualification_reference
+        or not decision_matches_order
     ):
         reason = (
             "ORDER_EVIDENCE_NOT_VERIFIED"
@@ -281,11 +338,19 @@ def agm_court_order_scoring_guard(
             "reasoning": decision.reasoning,
             "affected_event": decision.affected_event,
             "outcome": decision.outcome,
-            "order_evidence_ref": decision.order_evidence_ref,
+            "court_name": decision.court_name,
+            "case_number": decision.case_number,
+            "order_date": decision.order_date.isoformat(),
+            "evidence_ref": decision.evidence_ref,
             "effective_from": decision.effective_from.isoformat(),
-            "effective_to": decision.effective_to.isoformat() if decision.effective_to else None,
-            "reviewer_qualification_reference": decision.reviewer_qualification_reference,
+            "effective_until": (
+                decision.effective_until.isoformat()
+                if decision.effective_until else None
+            ),
             "reviewer_qualification_verified": decision.reviewer_qualification_verified,
+            "reviewer_qualification_evidence_ref": decision.reviewer_qualification_evidence_ref,
+            "reviewer_qualification_verified_by": decision.reviewer_qualification_verified_by,
+            "reviewer_qualification_verified_at": decision.reviewer_qualification_verified_at.isoformat(),
         },
         "reason": "DECISION_RECORDED_REQUIRES_RULE_SPECIFIC_IMPLEMENTATION",
     }
