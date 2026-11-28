@@ -52,7 +52,6 @@ httpcore2==2.13.1
 httptools==0.8.0
 httpx==0.28.1
 httpx2==2.13.1
-huggingface_hub==1.16.4
 humanize==4.15.0
 idna==3.20
 imagesize==1.4.1
