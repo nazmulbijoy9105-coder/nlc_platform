@@ -41,7 +41,7 @@ def test_initialize_negotiates_supported_protocol_version():
             "id": 1,
             "method": "initialize",
             "params": {
-                "protocolVersion": "2025-11-25",
+                "protocolVersion": "2025-06-18",
                 "capabilities": {},
                 "clientInfo": {"name": "test-client", "version": "1.0"},
             },
@@ -49,9 +49,9 @@ def test_initialize_negotiates_supported_protocol_version():
     )
     assert response.status_code == 200
     body = response.json()
-    assert body["result"]["protocolVersion"] == "2025-11-25"
+    assert body["result"]["protocolVersion"] == "2025-06-18"
     assert body["result"]["capabilities"]["tools"]["listChanged"] is False
-    assert response.headers["mcp-protocol-version"] == "2025-11-25"
+    assert response.headers["mcp-protocol-version"] == "2025-06-18"
 
 
 def test_tools_list_returns_only_read_only_catalogue_tools():
