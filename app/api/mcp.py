@@ -22,6 +22,7 @@ from app.api.rules import _rule_to_response
 from app.api.auth import limiter
 from app.core.config import get_settings
 from app.core.dependencies import get_catalog_db, get_current_user
+from app.core.security import decode_token
 from app.models.enums import RuleType
 from app.models.user import User
 from slowapi.util import get_remote_address
@@ -97,19 +98,16 @@ def _rpc_error(
 
 
 def _mcp_rate_limit_key(request: Request) -> str:
-    """Use the authenticated NLC user as the shared rate-limit principal."""
-    principal = getattr(request.state, "mcp_principal", None)
-    if principal:
-        return f"mcp-user:{principal}"
+    """Key limits by verified access-token subject before FastAPI dependencies run."""
+    authorization = request.headers.get("authorization", "")
+    scheme, separator, token = authorization.partition(" ")
+    if separator and scheme.lower() == "bearer" and token.strip():
+        payload = decode_token(token.strip(), expected_type="access")
+        principal = payload.get("sub") if isinstance(payload, dict) else None
+        if isinstance(principal, str) and principal:
+            return f"mcp-user:{principal}"
+    # Invalid/missing tokens are still bounded by a shared per-IP bucket.
     return f"mcp-ip:{get_remote_address(request)}"
-
-
-async def _get_mcp_user(
-    request: Request,
-    current_user: User = Depends(get_current_user),
-) -> User:
-    request.state.mcp_principal = str(current_user.id)
-    return current_user
 
 
 def _cursor_signing_key() -> bytes:
@@ -267,7 +265,7 @@ async def _call_tool(name: str, arguments: Any, db: AsyncSession) -> dict[str, A
 async def mcp_streamable_http(
     request: Request,
     response: Response,
-    current_user: User = Depends(_get_mcp_user),
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_catalog_db),
 ):
     """Handle stateless JSON-RPC MCP requests over Streamable HTTP."""
