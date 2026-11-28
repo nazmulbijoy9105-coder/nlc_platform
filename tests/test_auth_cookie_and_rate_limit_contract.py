@@ -149,3 +149,4 @@ def test_production_cors_and_operational_endpoints_fail_closed():
     assert "redoc_url=None if settings.is_production_runtime" in main
     assert "if metrics_enabled and not settings.is_production_runtime:" in main
     assert main.count("if settings.is_production_runtime:") >= 2
+    assert "client_ip=" not in main
