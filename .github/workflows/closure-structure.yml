@@ -42,16 +42,59 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check "PyYAML==6.0.2"
           python - <<'PY'
-          import pathlib, sys, yaml
+          import pathlib, re, sys, yaml
+          from yaml.constructor import ConstructorError
+          from yaml.nodes import MappingNode
+
+          class WorkflowLoader(yaml.SafeLoader):
+              pass
+
+          # GitHub workflow keys such as "on" and "yes" are strings, not YAML 1.1 booleans.
+          for first, resolvers in list(WorkflowLoader.yaml_implicit_resolvers.items()):
+              WorkflowLoader.yaml_implicit_resolvers[first] = [
+                  (tag, regex) for tag, regex in resolvers
+                  if tag != "tag:yaml.org,2002:bool"
+              ]
+          WorkflowLoader.add_implicit_resolver(
+              "tag:yaml.org,2002:bool", re.compile(r"^(?:true|false)$", re.I), list("tTfF")
+          )
+
+          def construct_unique_mapping(loader, node, deep=False):
+              if not isinstance(node, MappingNode):
+                  raise ConstructorError(None, None, "expected a mapping node", node.start_mark)
+              explicit_keys = set()
+              for key_node, _ in node.value:
+                  if key_node.tag == "tag:yaml.org,2002:merge":
+                      continue
+                  key = loader.construct_object(key_node, deep=deep)
+                  try:
+                      duplicate = key in explicit_keys
+                      explicit_keys.add(key)
+                  except TypeError as exc:
+                      raise ConstructorError(
+                          "while constructing a mapping", node.start_mark,
+                          "found an unhashable key", key_node.start_mark
+                      ) from exc
+                  if duplicate:
+                      raise ConstructorError(
+                          "while constructing a mapping", node.start_mark,
+                          f"found duplicate key {key!r}", key_node.start_mark
+                      )
+              loader.flatten_mapping(node)
+              return dict(loader.construct_pairs(node, deep=deep))
+
+          WorkflowLoader.add_constructor(
+              yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, construct_unique_mapping
+          )
           bad = []
           for path in sorted(pathlib.Path(".github/workflows").glob("*.y*ml")):
               try:
-                  doc = yaml.safe_load(path.read_text(encoding="utf-8"))
-                  if not isinstance(doc, dict) or "jobs" not in doc:
-                      bad.append(f"{path}: no top-level jobs")
+                  doc = yaml.load(path.read_text(encoding="utf-8"), Loader=WorkflowLoader)
+                  if not isinstance(doc, dict) or not isinstance(doc.get("jobs"), dict) or not doc["jobs"]:
+                      bad.append(f"{path}: top-level jobs must be a non-empty mapping")
               except yaml.YAMLError as exc:
                   bad.append(f"{path}: {exc}")
           if bad:
               sys.exit("\n".join(bad))
-          print("all workflow files parse")
+          print("all workflow files parse with unique explicit mapping keys")
           PY
