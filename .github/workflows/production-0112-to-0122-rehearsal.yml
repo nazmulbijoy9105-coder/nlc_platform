@@ -70,6 +70,7 @@ jobs:
       APP_DATABASE_URL: postgresql+asyncpg://nlc_app_role@localhost:5432/nlc_test
       REQUIRE_RLS_APP_ROLE: "true"
       ENVIRONMENT: test
+      NLC_TEST_ALLOW_LOOPBACK_PLAINTEXT_MIGRATIONS: "true"
       TESTING: "true"
       CI: "true"
       REDIS_URL: redis://localhost:6379/0
