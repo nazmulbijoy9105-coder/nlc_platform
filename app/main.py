@@ -487,7 +487,7 @@ def create_app() -> FastAPI:
 
     # Metrics are intentionally unavailable in production until an
     # authenticated metrics gateway is implemented. Non-production opt-in only.
-    metrics_enabled = _os.environ.get("METRICS_ENABLED", "false").strip().lower() == "true"
+    metrics_enabled = settings.METRICS_ENABLED
     if metrics_enabled and not settings.is_production_runtime:
         try:
             from prometheus_fastapi_instrumentator import Instrumentator
