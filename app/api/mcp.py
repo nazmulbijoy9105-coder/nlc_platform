@@ -154,6 +154,46 @@ async def mcp_streamable_http(
     db: AsyncSession = Depends(get_catalog_db),
 ):
     """Handle stateless JSON-RPC MCP requests over Streamable HTTP."""
+    # Enforce HTTP representation negotiation before attempting to parse
+    # the body. A transport failure is an HTTP error, not a JSON-RPC response.
+    content_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+    if content_type != "application/json":
+        return JSONResponse(
+            {"error": "Content-Type must be application/json."},
+            status_code=415,
+        )
+
+    def accepts(media_type: str) -> bool:
+        matches: list[tuple[int, float]] = []
+        for item in request.headers.get("accept", "").split(","):
+            parts = [part.strip() for part in item.split(";")]
+            media = parts[0].lower()
+            quality = 1.0
+            for parameter in parts[1:]:
+                if parameter.lower().startswith("q="):
+                    try:
+                        quality = float(parameter[2:])
+                    except ValueError:
+                        quality = 0.0
+            if not 0.0 <= quality <= 1.0:
+                quality = 0.0
+            if media == media_type:
+                matches.append((2, quality))
+            elif media.endswith("/*") and media_type.startswith(media[:-1]):
+                matches.append((1, quality))
+            elif media == "*/*":
+                matches.append((0, quality))
+        if not matches:
+            return False
+        specificity = max(level for level, _ in matches)
+        return max(q for level, q in matches if level == specificity) > 0.0
+
+    if not (accepts("application/json") and accepts("text/event-stream")):
+        return JSONResponse(
+            {"error": "Accept must allow application/json and text/event-stream."},
+            status_code=406,
+        )
+
     request_id: Any = None
     try:
         payload = await request.json()
@@ -183,42 +223,6 @@ async def mcp_streamable_http(
         protocol_version = request.headers.get("MCP-Protocol-Version")
         if protocol_version not in SUPPORTED_PROTOCOL_VERSIONS:
             return _rpc_error(request_id, -32600, "Missing or unsupported MCP-Protocol-Version.")
-
-    content_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
-    if content_type != "application/json":
-        return JSONResponse({"error": "Content-Type must be application/json."}, status_code=415)
-
-    def accepts(media_type: str) -> bool:
-        matches: list[tuple[int, float]] = []
-        for item in request.headers.get("accept", "").split(","):
-            parts = [part.strip() for part in item.split(";")]
-            media = parts[0].lower()
-            quality = 1.0
-            for parameter in parts[1:]:
-                if parameter.lower().startswith("q="):
-                    try:
-                        quality = float(parameter[2:])
-                    except ValueError:
-                        quality = 0.0
-            if not 0.0 <= quality <= 1.0:
-                quality = 0.0
-            if media == media_type:
-                matches.append((2, quality))
-            elif media.endswith("/*") and media_type.startswith(media[:-1]):
-                matches.append((1, quality))
-            elif media == "*/*":
-                matches.append((0, quality))
-        if not matches:
-            return False
-        # The most-specific media range takes precedence over a wildcard.
-        specificity = max(item[0] for item in matches)
-        return max(q for level, q in matches if level == specificity) > 0.0
-
-    if not (accepts("application/json") and accepts("text/event-stream")):
-        return JSONResponse(
-            {"error": "Accept must allow application/json and text/event-stream."},
-            status_code=406,
-        )
 
     # MCP notifications have no JSON-RPC id and must not receive a response body.
     if method.startswith("notifications/") and request_id is None:
