@@ -47,7 +47,7 @@ def _decision(**overrides):
 
 
 def test_absent_order_evidence_does_not_change_score():
-    result = agm_court_order_scoring_guard(None)
+    result = agm_court_order_scoring_guard(None, as_of=date(2026, 11, 27))
     assert result["state"] == "NO_ORDER_EVIDENCE"
     assert result["score_impact"] == 0
     assert result["score_uplift"] == 0
@@ -66,7 +66,7 @@ def test_absent_order_evidence_does_not_change_score():
     ],
 )
 def test_incomplete_or_unverified_order_routes_to_lawyer_without_score_change(override):
-    result = agm_court_order_scoring_guard(_evidence(**override))
+    result = agm_court_order_scoring_guard(_evidence(**override), as_of=date(2026, 11, 27))
     assert result["requires_lawyer_judgment"] is True
     assert result["state"] == "REQUIRES_LAWYER_JUDGMENT"
     assert result["eval_state"] == "UNKNOWN"
@@ -78,7 +78,7 @@ def test_incomplete_or_unverified_order_routes_to_lawyer_without_score_change(ov
 
 
 def test_verified_order_without_lawyer_decision_never_clears_default():
-    result = agm_court_order_scoring_guard(_evidence())
+    result = agm_court_order_scoring_guard(_evidence(), as_of=date(2026, 11, 27))
     assert result["evidence_verified"] is True
     assert result["requires_lawyer_judgment"] is True
     assert result["state"] == "REQUIRES_LAWYER_JUDGMENT"
@@ -89,7 +89,8 @@ def test_verified_order_without_lawyer_decision_never_clears_default():
 
 def test_lawyer_decision_must_match_affected_agm_event():
     result = agm_court_order_scoring_guard(
-        _evidence(), _decision(affected_event="ANOTHER_AGM")
+        _evidence(), _decision(affected_event="ANOTHER_AGM"),
+        as_of=date(2026, 11, 27),
     )
     assert result["requires_lawyer_judgment"] is True
     assert result["state"] == "REQUIRES_LAWYER_JUDGMENT"
