@@ -147,7 +147,7 @@ def test_non_initialize_requests_require_protocol_version():
         headers={"Content-Type": "application/json", "Accept": "application/json, text/event-stream"},
         json={"jsonrpc": "2.0", "id": 5, "method": "tools/list", "params": {}},
     )
-    assert response.status_code == 200
+    assert response.status_code == 400
     assert response.json()["error"]["code"] == -32600
 
 
@@ -226,7 +226,8 @@ def test_content_type_is_case_insensitive_and_checked_before_json_parsing():
         },
         content="{invalid-json",
     )
-    assert response.status_code == 200
+    assert response.status_code == 400
+    assert response.headers["mcp-protocol-version"] == "2025-11-25"
     assert response.json()["error"]["code"] == -32700
 
 
@@ -256,3 +257,97 @@ def test_missing_required_accept_representation_is_http_406():
         json={"jsonrpc": "2.0", "id": 16, "method": "ping", "params": {}},
     )
     assert response.status_code == 406
+
+
+def test_oversized_request_body_is_rejected_before_json_parsing():
+    client = _client()
+    response = client.post(
+        "/api/v1/mcp",
+        headers=_headers(),
+        content="x" * (mcp.MAX_MCP_REQUEST_BODY_BYTES + 1),
+    )
+    assert response.status_code == 413
+    assert "too large" in response.json()["error"].lower()
+
+
+def test_notification_with_jsonrpc_id_is_rejected():
+    client = _client()
+    response = client.post(
+        "/api/v1/mcp",
+        headers=_headers(),
+        json={"jsonrpc": "2.0", "id": 18, "method": "notifications/initialized", "params": {}},
+    )
+    assert response.status_code == 400
+    assert response.json()["error"]["code"] == -32600
+
+
+def test_notification_without_id_returns_accepted_and_protocol_header():
+    client = _client()
+    response = client.post(
+        "/api/v1/mcp",
+        headers=_headers(),
+        json={"jsonrpc": "2.0", "method": "notifications/initialized", "params": {}},
+    )
+    assert response.status_code == 202
+    assert response.headers["mcp-protocol-version"] == "2025-11-25"
+
+
+def test_list_rules_supports_snapshot_consistent_keyset_pagination(monkeypatch):
+    rules = [SimpleNamespace(rule_id="AGM-001"), SimpleNamespace(rule_id="AGM-002")]
+    calls = []
+
+    class FakeRulesService:
+        def __init__(self, db):
+            pass
+
+        async def get_page(self, **kwargs):
+            calls.append(kwargs)
+            if kwargs["after_rule_id"] is None:
+                return rules, 3, True, "2026-11-29T00:00:00+00:00"
+            return [SimpleNamespace(rule_id="AGM-003")], 3, False, "2026-11-29T00:00:00+00:00"
+
+    monkeypatch.setattr(mcp, "RulesService", FakeRulesService)
+    monkeypatch.setattr(mcp, "_rule_payload", lambda rule: {"rule_id": rule.rule_id})
+    client = _client()
+
+    first = client.post(
+        "/api/v1/mcp",
+        headers=_headers(),
+        json={
+            "jsonrpc": "2.0",
+            "id": 19,
+            "method": "tools/call",
+            "params": {
+                "name": "nlc.list_rules",
+                "arguments": {"limit": 2},
+            },
+        },
+    )
+    first_result = json.loads(first.json()["result"]["content"][0]["text"])
+    assert [item["rule_id"] for item in first_result["items"]] == ["AGM-001", "AGM-002"]
+    assert first_result["truncated"] is True
+    assert first_result["next_cursor"]
+
+    second = client.post(
+        "/api/v1/mcp",
+        headers=_headers(),
+        json={
+            "jsonrpc": "2.0",
+            "id": 20,
+            "method": "tools/call",
+            "params": {
+                "name": "nlc.list_rules",
+                "arguments": {"limit": 2, "cursor": first_result["next_cursor"]},
+            },
+        },
+    )
+    second_result = json.loads(second.json()["result"]["content"][0]["text"])
+    assert [item["rule_id"] for item in second_result["items"]] == ["AGM-003"]
+    assert second_result["truncated"] is False
+    assert calls[1]["after_rule_id"] == "AGM-002"
+    assert calls[1]["expected_snapshot"] == "2026-11-29T00:00:00+00:00"
+
+
+def test_mcp_rate_limit_key_uses_authenticated_principal():
+    request = SimpleNamespace(state=SimpleNamespace(mcp_principal="user-123"))
+    assert mcp._mcp_rate_limit_key(request) == "mcp-user:user-123"
