@@ -62,7 +62,7 @@ def test_tools_list_returns_only_read_only_catalogue_tools():
         json={"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}},
     )
     assert response.status_code == 200
-    assert response.headers["mcp-protocol-version"] == "2025-11-25"
+    assert response.headers["mcp-protocol-version"] == "2025-06-18"
     tools = response.json()["result"]["tools"]
     assert {tool["name"] for tool in tools} == {"nlc.list_rules", "nlc.get_rule"}
     assert all(tool["inputSchema"]["additionalProperties"] is False for tool in tools)
@@ -174,3 +174,13 @@ def test_mcp_requires_existing_nlc_bearer_authentication():
         json={"jsonrpc": "2.0", "id": 9, "method": "initialize", "params": {}},
     )
     assert response.status_code == 401
+
+ 
+def test_explicit_null_params_are_rejected():
+    client = _client()
+    response = client.post(
+        "/api/v1/mcp",
+        headers=_headers(),
+        json={"jsonrpc": "2.0", "id": 11, "method": "ping", "params": None},
+    )
+    assert response.json()["error"]["code"] == -32600
