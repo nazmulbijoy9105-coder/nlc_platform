@@ -529,7 +529,8 @@ async def signup(body: SignupRequest, response: Response, db=Depends(get_auth_db
     # Check if email exists
     existing = await db.execute(select(User).where(User.email == body.email.lower().strip()))
     if existing.scalar_one_or_none():
-        # Same response for existing and newly accepted addresses avoids account enumeration.\n        return {"message": "If registration is permitted, instructions will be sent to the supplied address."}
+        # Same response for existing and newly accepted addresses avoids account enumeration.
+        return {"message": "If registration is permitted, instructions will be sent to the supplied address."}
     
     # Validate password strength
     is_strong, msg = validate_password_strength(body.password)
