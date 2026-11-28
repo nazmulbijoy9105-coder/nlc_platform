@@ -188,7 +188,6 @@ class AccessLogMiddleware(BaseHTTPMiddleware):
             path=request.url.path,
             status=response.status_code,
             duration_ms=duration_ms,
-            client_ip=request.client.host if request.client else "unknown",
             request_id=getattr(request.state, "request_id", "-"),
         )
         return response  # type: ignore
