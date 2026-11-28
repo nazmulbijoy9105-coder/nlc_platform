@@ -63,13 +63,22 @@ async def test_finance_number_allocator_rejects_unapproved_sql_identifiers(
 
 
 @pytest.mark.asyncio
-async def test_finance_number_allocator_binds_prefix_as_a_parameter():
+@pytest.mark.parametrize(
+    ("prefix", "table", "column"),
+    [
+        ("INV", "invoices", "invoice_number"),
+        ("PAY", "payments", "payment_number"),
+    ],
+)
+async def test_finance_number_allocator_binds_prefix_as_a_parameter(
+    prefix, table, column
+):
     db = MagicMock()
     db.execute = AsyncMock(
         side_effect=[None, MagicMock(scalar_one=MagicMock(return_value=7))]
     )
-    await FinanceService(db)._next_number("INV", "invoices", "invoice_number")
+    await FinanceService(db)._next_number(prefix, table, column)
 
     query, parameters = db.execute.await_args_list[1].args
     assert ":prefix" in str(query)
-    assert parameters == {"prefix": f"INV-{date.today().year}-%"}
+    assert parameters == {"prefix": f"{prefix}-{date.today().year}-%"}
