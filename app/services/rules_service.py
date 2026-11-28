@@ -67,9 +67,15 @@ class RulesService(BaseService[LegalRule]):
         from sqlalchemy import func
 
         async def snapshot_token() -> str:
-            result = await self.db.execute(select(func.max(LegalRule.updated_at)))
-            value = result.scalar_one_or_none()
-            return value.isoformat() if value is not None else "__EMPTY__"
+            # Count detects catalogue insertions/deletions; max(updated_at)
+            # detects normal versioned updates and soft-deletes. LegalRule's
+            # timestamp mixin maintains updated_at on writes.
+            result = await self.db.execute(
+                select(func.count(LegalRule.id), func.max(LegalRule.updated_at))
+            )
+            row_count, latest_update = result.one()
+            timestamp = latest_update.isoformat() if latest_update is not None else "__EMPTY__"
+            return f"{int(row_count)}:{timestamp}"
 
         snapshot = await snapshot_token()
         if expected_snapshot is not None and expected_snapshot != snapshot:
