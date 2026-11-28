@@ -464,7 +464,7 @@ async def logout(
                 raise HTTPException(status_code=401, detail="Invalid refresh cookie")
             refresh_revoked = revoke(refresh_jti, refresh_payload.get("exp"))
             if not refresh_revoked:
-                raise HTTPException(status_code=503, detail="Refresh-token revocation failed; retry.")
+                raise HTTPException(status_code=503, detail="refresh-token revocation failed; retry.")
     _clear_refresh_cookie(response)
     return {"status": "logged_out", "access_revoked": True, "refresh_revoked": refresh_revoked}
 
