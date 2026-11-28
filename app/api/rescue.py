@@ -252,20 +252,30 @@ async def create_rescue_plan(
     )
     fact_rows = list((await db.execute(
         select(CompanyFact).where(CompanyFact.company_id == body.company_id)
-        .order_by(CompanyFact.fact_key.asc(), CompanyFact.created_at.desc(), CompanyFact.id.desc())
     )).scalars().all())
-    latest_facts = {}
+    grouped_facts: dict[str, list[CompanyFact]] = {}
     for fact in fact_rows:
-        latest_facts.setdefault(fact.fact_key, fact)
-    current_facts = [
-        fact for fact in latest_facts.values()
-        if fact.verification_status not in {"REJECTED", "SUPERSEDED"}
-    ]
+        grouped_facts.setdefault(fact.fact_key, []).append(fact)
+    current_facts: list[CompanyFact] = []
+    for fact_key, versions in grouped_facts.items():
+        superseded_ids = {
+            item.supersedes_fact_id
+            for item in versions if item.supersedes_fact_id is not None
+        }
+        tips = [item for item in versions if item.id not in superseded_ids]
+        if len(tips) != 1:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=f"Company fact version chain for {fact_key} is ambiguous; rescue evaluation is withheld.",
+            )
+        latest = tips[0]
+        if latest.verification_status not in {"REJECTED", "SUPERSEDED"}:
+            current_facts.append(latest)
     profile_fields = {item.name for item in dataclass_fields(CompanyProfile)}
     used_facts = []
     for fact in current_facts:
         if fact.fact_key in profile_fields and fact.fact_key not in {
-            "company_id", "company_name", "first_agm_date"
+            "company_id", "company_name", "first_agm_date", "last_agm_date", "agm_count"
         }:
             setattr(profile, fact.fact_key, coerce_company_profile_fact_value(
                 fact.fact_key, fact.fact_value
