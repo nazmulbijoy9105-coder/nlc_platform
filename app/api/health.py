@@ -183,6 +183,9 @@ async def full_health_check():
     try:
         celery_health = _check_celery_workers()
     except Exception:
+        # Exception details stay in restricted application logs; never include
+        # them in the unauthenticated health response.
+        logger.exception("celery_health_check_failed")
         celery_health = ComponentHealth(status="degraded", detail="Celery check skipped")
     s3_health = await _check_s3()
     logger.info("health_checks_done", db=db_health.status, redis=redis_health.status, s3=s3_health.status)
