@@ -421,8 +421,8 @@ def create_app() -> FastAPI:
         ),
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-        allow_headers=["Authorization", "Content-Type", "X-Request-ID", "X-Requested-With"],
-        expose_headers=["X-Request-ID", "X-Total-Count", "X-Page", "X-Page-Size"],
+        allow_headers=["Authorization", "Content-Type", "X-Request-ID", "X-Requested-With", "MCP-Protocol-Version"],
+        expose_headers=["X-Request-ID", "X-Total-Count", "X-Page", "X-Page-Size", "MCP-Protocol-Version"],
         max_age=3600,
     )
 
