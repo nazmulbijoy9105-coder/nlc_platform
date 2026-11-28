@@ -276,8 +276,46 @@ class CompanyFactService:
                     status_code=409,
                     detail="Source document uploader or upload timestamp no longer matches the recorded fact provenance.",
                 )
+            verified_at = datetime.now(timezone.utc)
+            if fact.fact_key == "agm_court_order_evidence":
+                from app.compliance.agm_court_order import AgmCourtOrderEvidence
+                order_payload = dict(fact.fact_value or {})
+                order = AgmCourtOrderEvidence.from_mapping(order_payload)
+                if order.order_status == "UNKNOWN":
+                    raise HTTPException(
+                        status_code=422,
+                        detail="A current court-order status must be checked and recorded before verification.",
+                    )
+                if fact.observed_on < business_date_today() - timedelta(days=30):
+                    raise HTTPException(
+                        status_code=422,
+                        detail="The recorded court-order status observation is stale; record a new document-backed fact after a fresh status check.",
+                    )
+                if reviewer_id == fact.authorized_uploader_id:
+                    raise HTTPException(
+                        status_code=403,
+                        detail="The document uploader cannot independently verify the court-order fact.",
+                    )
+                order_payload.update({
+                    "authenticated": True,
+                    "verified_by": str(reviewer_id),
+                    "verified_at": verified_at.isoformat(),
+                })
+                fact.fact_value = jsonable_encoder(order_payload)
+            elif fact.fact_key == "agm_court_order_lawyer_decision":
+                from app.compliance.agm_court_order import AgmLawyerDecision
+                lawyer_decision = AgmLawyerDecision.from_mapping(dict(fact.fact_value or {}))
+                if (
+                    str(reviewer_id) == lawyer_decision.reviewer_id
+                    or str(reviewer_id) != lawyer_decision.reviewer_qualification_verified_by
+                    or lawyer_decision.reviewer_qualification_verified_at > verified_at
+                ):
+                    raise HTTPException(
+                        status_code=403,
+                        detail="The decision's counsel qualification must be verified by a separate reviewer recorded as its qualification verifier.",
+                    )
             fact.verified_by = reviewer_id
-            fact.verified_at = datetime.now(timezone.utc)
+            fact.verified_at = verified_at
         else:
             fact.verified_by = None
             fact.verified_at = None
