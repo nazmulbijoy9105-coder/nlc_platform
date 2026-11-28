@@ -187,3 +187,16 @@ def test_not_yet_effective_lawyer_decision_does_not_close_review():
     assert result["state"] == "REQUIRES_LAWYER_JUDGMENT"
     assert result["score_impact"] == 0
     assert result["automatic_clearance"] is False
+
+
+def test_future_dated_counsel_decision_does_not_close_review():
+    result = agm_court_order_scoring_guard(
+        _evidence(),
+        _decision(decided_at="2026-11-29T12:00:00+06:00"),
+        as_of=date(2026, 11, 28),
+        qualified_counsel_ids=frozenset({"counsel-uuid"}),
+    )
+    assert result["requires_lawyer_judgment"] is True
+    assert result["state"] == "REQUIRES_LAWYER_JUDGMENT"
+    assert result["score_impact"] == 0
+    assert result["automatic_clearance"] is False
