@@ -3,6 +3,7 @@ from datetime import date, datetime, timezone
 import pytest
 
 from app.compliance.agm_court_order import agm_court_order_scoring_guard
+from app.services.company_fact_service import CompanyFactService
 
 
 def _evidence(**overrides):
@@ -200,3 +201,12 @@ def test_future_dated_counsel_decision_does_not_close_review():
     assert result["state"] == "REQUIRES_LAWYER_JUDGMENT"
     assert result["score_impact"] == 0
     assert result["automatic_clearance"] is False
+
+
+def test_document_upload_timestamp_comparison_normalizes_naive_utc():
+    naive = datetime(2026, 11, 28, 12, 30, 0)
+    aware = datetime(2026, 11, 28, 12, 30, 0, tzinfo=timezone.utc)
+    assert CompanyFactService._timestamps_equal(naive, aware)
+    assert not CompanyFactService._timestamps_equal(
+        naive, datetime(2026, 11, 28, 12, 30, 1, tzinfo=timezone.utc)
+    )
