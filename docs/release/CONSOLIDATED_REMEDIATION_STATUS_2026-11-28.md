@@ -75,3 +75,29 @@ The following branch-level changes were made after the historical observations a
 5. Obtain independent Bangladesh-qualified legal review and record its scope, reviewer identity, date, authorities checked, and unresolved interpretations.
 
 **Disposition remains DRAFT / NOT RELEASE-AUTHORIZED.** No production database migration, Render deployment, legal approval, `VERIFIED_RULE_IDS` change, or `LEGAL_SCORE_RELEASED` change was made.
+
+## Execution update — latest inspected heads, 28 November 2026
+
+This update supersedes earlier historical blocker descriptions where the code or test has since been changed. Workflow outcomes below are tied to the exact SHA shown; queued/in-progress results are not treated as passes.
+
+| PR | Current head | Latest evidence | Remaining gate |
+|---|---|---|---|
+| #441 AGM evidence/source register | 8900094b92a4f117b720b272e4366a25c1812627 | Security closure structure passed. CI and legal-engine assurance are running. The preceding CI exposed a mypy nullable AGM-count comparison; it was narrowed in this head. | Await exact-head CI/legal assurance; Neon migration rehearsal still fails with HTTP 423. |
+| #450 / #448 AGM deadline provenance | ad4ec9d3f26b2b3b2fa2b4a0d81e7fed2cf60961 | Security closure structure passed. Legal-engine assurance and full CI are running. The previous unit run exposed an AGM-history fixture expectation and duplicate-cycle HTTP error contract; both were corrected in this head. | Await exact-head CI; Neon rehearsal remains blocked by HTTP 423. |
+| #442 Neon rehearsal repair | b7496615481e858b83efe07ea1d048f8921b306c | CI, security closure and legal-engine assurance passed. Neon API returned HTTP 423 on the pinned non-default backup branch GET and remained locked after eight bounded retries (about five minutes). No disposable branch was created and no migration ran. | Do not rerun until the Neon project/branch lock and quota availability are resolved. |
+| #444 isolated G2 | 481af2043f570cc2bdc3196d67acf673416a4c2c | General CI passed after correcting the stale workflow contract test. Dedicated G2 PostgreSQL rehearsal, security closure and legal-engine assurance passed. | This proves isolated PostgreSQL checks only; it does not prove Neon production migration or deployed role parity. |
+| #436 dependency controls | bf49f402901bb6d57d539ac27eac43726d45095d | Full dependency security audit passed after adding the exact resolved transitive pins chardet==7.7.0 and ujson==6.1.0. | License-policy job still fails closed for certifi (MPL-2.0), pypdfium2 (BSD/Apache plus bundled dependency notices), pyphen (GPL/LGPL/MPL alternatives), python-bidi (LGPL), and tqdm (MPL-2.0 AND MIT). No license exception was added; authorized legal review is required. |
+| #449 consolidated tracker | 77fefbfd8455bb3d4cc00a089436be648ebb902e | YAML validator now handles valid merge-key overrides and YAML 1.2 job IDs such as on and yes; regression tests added. New CI/security/legal workflows are queued. | Await exact-head checks; review threads should only be resolved after CI passes. |
+
+### Corrections to earlier #441 evidence
+
+- The 85-rule JSON workpack was restored from the #441 pre-patch source inventory before synchronizing source-validation metadata. This preserves the Bangladesh Bank FEPD-2 Circular No. 09 (29 October 2026) FX-001 event, which had been lost when the main-branch JSON was copied over the PR workpack.
+- The restored inventory contains 85 rules, 78 rules with candidate exact provisions, and 7 without candidates. BSEC-001–004 candidate anchors are synchronised. All remain NOT_VALIDATED; the count is not a counsel approval.
+- Court-order status evidence is now freshness-limited to 30 days. A previously verified but stale order is carried into the evaluation context as a publication hold, rather than silently disappearing or being treated as expired.
+- Counsel decisions cannot close the order review unless an external qualified-counsel ID registry is supplied. The engine currently supplies no such registry, so decisions remain review-only and cannot automatically clear the hold.
+- First-AGM dates are included in the score-hash input only when bound to verified AGM-history provenance. The CompanyFact overlay cannot replace the date derived from the verified AGM event history.
+- Duplicate company/financial-year AGM writes now return HTTP 409; unsupported AGM types return HTTP 422. The company row lock serializes concurrent cycle creation.
+
+### Release boundary
+
+No PR in this matrix has been merged by this update. No Neon production migration, Render deployment, live database mutation, score release, VERIFIED_RULE_IDS change, or counsel approval has occurred. Neon HTTP 423 is an external infrastructure blocker, not a reason to increase retry loops or bypass target-identity checks.
