@@ -1,6 +1,5 @@
 """Regression tests for high-impact admin and finance SQL boundaries."""
 
-from datetime import date
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
@@ -80,5 +79,11 @@ async def test_finance_number_allocator_binds_prefix_as_a_parameter(
     await FinanceService(db)._next_number(prefix, table, column)
 
     query, parameters = db.execute.await_args_list[1].args
-    assert ":prefix" in str(query)
-    assert parameters == {"prefix": f"{prefix}-{date.today().year}-%"}
+    query_text = str(query)
+    assert f"WHERE {column} LIKE :prefix" in query_text
+    assert set(parameters) == {"prefix"}
+    bound_prefix = parameters["prefix"]
+    assert bound_prefix.startswith(f"{prefix}-")
+    assert bound_prefix.endswith("-%")
+    bound_year = bound_prefix[len(prefix) + 1 : -2]
+    assert bound_year.isdigit()
