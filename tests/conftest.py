@@ -138,14 +138,13 @@ async def test_engine(request):
     Async engine pointing at nlc_test database.
     NullPool ensures no connection leaks between tests.
     """
-    # Use the dedicated local migration/owner identity for ordinary fixture
-    # setup. RLS-specific tests and API requests explicitly SET LOCAL ROLE
-    # nlc_app_role with a signed principal, so this does not weaken those tests.
+    # The disposable local bootstrap role creates fixtures. Every RLS-specific
+    # test explicitly switches to nlc_app_role with a signed principal; the
+    # migration rehearsal itself uses the separate non-superuser identity.
     engine = create_async_engine(
-        TEST_DATABASE_MIGRATION_URL,
+        TEST_DATABASE_URL,
         echo=False,
         poolclass=NullPool,
-        connect_args={"server_settings": {"role": "nlc_migration_owner"}},
     )
 
     # These files prove tenant authorization and must never silently skip in CI.
@@ -266,8 +265,7 @@ async def test_engine(request):
         )
 
     # Model the narrowly scoped migration-owner role for owner-level trigger
-    # tests. The CI migration login is non-superuser and connects with SET ROLE
-    # nlc_migration_owner; this transfer is confined to the disposable *_test DB.
+    # tests. This one transfer is confined to the disposable *_test database.
     async with engine.begin() as owner_connection:
         await owner_connection.execute(
             text("ALTER TABLE public.payment_allocations OWNER TO nlc_migration_owner")
