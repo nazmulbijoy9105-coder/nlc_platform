@@ -50,7 +50,8 @@ class CompanyFactService:
             "agm_court_order_evidence", "agm_court_order_lawyer_decision"
         }
         is_structured_order_fact = (
-            normalized in structured_order_facts and get_origin(annotation) is dict
+            normalized in structured_order_facts
+            and any(candidate is dict or get_origin(candidate) is dict for candidate in candidates)
         )
         if not is_structured_order_fact and (
             annotation in (list, dict, set, tuple)

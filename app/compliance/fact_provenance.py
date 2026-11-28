@@ -236,7 +236,11 @@ def coerce_company_profile_fact_value(fact_key: str, value: Any) -> Any:
     if annotation is None:
         raise ValueError(f"Unsupported CompanyProfile fact key: {fact_key}")
     candidates = get_args(annotation) or (annotation,)
-    if get_origin(annotation) is dict or dict in candidates:
+    is_dict_annotation = (
+        get_origin(annotation) is dict
+        or any(candidate is dict or get_origin(candidate) is dict for candidate in candidates)
+    )
+    if is_dict_annotation:
         if not isinstance(value, dict):
             raise ValueError(f"Company fact {fact_key} must be an object.")
         from app.compliance.agm_court_order import AgmCourtOrderEvidence, AgmLawyerDecision
