@@ -162,7 +162,10 @@ class AgmLawyerDecision:
             if not isinstance(raw, date):
                 raise ValueError(f"{key} is required")
             return raw
-        effective_from = parse_date("effective_from")
+        effective_from_value = parse_date("effective_from")
+        if effective_from_value is None:
+            raise ValueError("effective_from is required")
+        effective_from = effective_from_value
         effective_to = parse_date("effective_to")
         if effective_to is not None and effective_to < effective_from:
             raise ValueError("effective_to cannot precede effective_from")

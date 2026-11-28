@@ -4436,7 +4436,7 @@ class NLCRuleEngine:
         
         override = False
         reason = None
-        final = raw if legal_score_is_released() else 100
+        final: int | None = raw if legal_score_is_released() else 100
         critical = []
         if legal_score_is_released():
             critical = [
