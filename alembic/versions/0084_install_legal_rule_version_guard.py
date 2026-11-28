@@ -43,7 +43,7 @@ def upgrade() -> None:
 
     migration_is_database_owner = bind.execute(
         sa.text(
-            "SELECT pg_has_role(session_user, 'pg_database_owner', 'USAGE')"
+            "SELECT pg_has_role(session_user, 'nlc_migration_owner', 'MEMBER')"
         )
     ).scalar_one()
     if not migration_is_database_owner:
@@ -61,10 +61,10 @@ def upgrade() -> None:
         DECLARE
             actor_id uuid;
         BEGIN
-            -- Trusted database-owner sessions are migration principals, not
+            -- Trusted migration-login sessions with the separately granted owner membership are migration principals, not
             -- application users. The runtime role is explicitly rejected
             -- above if it owns the database.
-            IF pg_has_role(session_user, 'pg_database_owner', 'USAGE') THEN
+            IF pg_has_role(session_user, 'nlc_migration_owner', 'MEMBER') THEN
                 RETURN NEW;
             END IF;
 
