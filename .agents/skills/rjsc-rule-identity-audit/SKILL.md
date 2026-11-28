@@ -11,8 +11,8 @@ Establish whether each rule identity is consistently represented across canonica
 ## Required method
 1. Obtain a frozen commit SHA and a read-only inventory of every rule population.
 2. Build the union of identities; never assume either typed or legacy population is authoritative.
-3. Map canonical ID, historical IDs/aliases, runtime IDs, source IDs and database primary keys.
-4. Detect collisions, duplicate semantic rules, orphan rules, missing aliases, many-to-one and one-to-many mappings.
+3. Map canonical ID, historical IDs/aliases, runtime IDs, source IDs and database primary keys. Qualify every historical alias by source namespace and applicable validity interval; an unqualified legacy string is not a globally unique identity.
+4. Detect collisions, duplicate semantic rules, orphan rules, missing aliases, many-to-one and one-to-many mappings. Preserve distinct mappings across namespaces and intervals; mark ambiguous or unresolved mappings explicitly rather than forcing them to one canonical identity.
 5. Compare legal proposition, trigger, company applicability, exceptions, evidence contract, consequence, effective dates and evaluation semantics.
 6. Trace each identity through seed/import, registry, engine, API, tenant snapshot, PDF/report and audit history.
 7. Verify deterministic behavior with fixtures and property tests. Record test command, commit, environment and result.
@@ -26,7 +26,8 @@ Also report total populations, reconciliation arithmetic, unmatched records, col
 
 ## Acceptance gates
 - No unexplained identity collision or silent overwrite.
-- Every alias resolves to exactly one canonical identity.
+- Every resolved alias is unique within its source namespace and validity interval.
+- Ambiguous or unresolved aliases remain explicitly unresolved; never collapse mappings across namespaces or validity intervals.
 - All populations reconcile with explicit inactive/historical status.
 - Runtime and report traces are demonstrated, not inferred from catalogue counts.
 - Any unresolved identity remains explicitly unresolved.
