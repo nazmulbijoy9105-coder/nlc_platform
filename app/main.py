@@ -214,7 +214,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
-        if settings.environment == "production":
+        if settings.is_production_runtime:
             response.headers["Strict-Transport-Security"] = (
                 "max-age=31536000; includeSubDomains; preload"
             )
@@ -265,7 +265,7 @@ class RedactedUnhandledExceptionMiddleware:
                 "X-Frame-Options": "DENY",
                 "Referrer-Policy": "strict-origin-when-cross-origin",
             }
-            if settings.environment == "production":
+            if settings.is_production_runtime:
                 headers["Strict-Transport-Security"] = (
                     "max-age=31536000; includeSubDomains; preload"
                 )
@@ -486,7 +486,15 @@ def create_app() -> FastAPI:
             "health": "/api/v1/health/live",
         }
 
-    # Metrics are disabled in production unless an explicit authenticated\n    # metrics gateway is configured; the default endpoint is never public.\n    metrics_enabled = _os.environ.get("METRICS_ENABLED", "false").strip().lower() == "true"\n    if metrics_enabled and not settings.is_production_runtime:\n        try:\n            from prometheus_fastapi_instrumentator import Instrumentator\n            Instrumentator().instrument(app).expose(app, endpoint="/metrics")\n        except ImportError:\n            pass  # prometheus not installed
+    # Metrics are intentionally unavailable in production until an
+    # authenticated metrics gateway is implemented. Non-production opt-in only.
+    metrics_enabled = _os.environ.get("METRICS_ENABLED", "false").strip().lower() == "true"
+    if metrics_enabled and not settings.is_production_runtime:
+        try:
+            from prometheus_fastapi_instrumentator import Instrumentator
+            Instrumentator().instrument(app).expose(app, endpoint="/metrics")
+        except ImportError:
+            pass  # prometheus not installed
 
     return app
 
