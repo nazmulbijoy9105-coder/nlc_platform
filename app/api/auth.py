@@ -1,4 +1,3 @@
-import os
 from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
@@ -7,6 +6,7 @@ from pydantic import BaseModel, EmailStr, Field
 from slowapi import Limiter
 from slowapi.util import get_remote_address
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 
 from app.core.config import get_settings
 from app.core.dependencies import get_auth_db, get_db_for_user
@@ -509,70 +509,55 @@ class SignupRequest(BaseModel):
     role: str = "LEGAL_STAFF"
 
 
-@router.post("/signup", response_model=dict)
+@router.post("/signup", status_code=202, response_model=dict)
 @limiter.limit("3/hour")
-async def signup(request: Request, body: SignupRequest, response: Response, db=Depends(get_auth_db)):
-    """Public signup — creates a new user account.
-    
-    Available roles: LEGAL_STAFF, ADMIN_STAFF, CLIENT_DIRECTOR, CLIENT_VIEW_ONLY
-    SUPER_ADMIN cannot be created via signup (only via setup-admin).
+async def signup(
+    request: Request,
+    body: SignupRequest,
+    response: Response,
+    db=Depends(get_auth_db),
+):
+    """Create an account without exposing whether an email is already registered.
+
+    Signup has one public response shape and never issues credentials. Account
+    activation/login follows the separately controlled onboarding flow.
     """
     from app.core.security import hash_password, validate_password_strength
     from app.models.enums import UserRole
-    from app.models.user import User
-    
-    # POLICY: Public signup allowed, defaults to CLIENT_VIEW_ONLY (lowest role).
-    # Role escalation blocked. SUPER_ADMIN only via env ADMIN_EMAIL/ADMIN_PASSWORD.
-    # POLICY: Public signup allowed, defaults to CLIENT_VIEW_ONLY (lowest role).
-    # Role escalation blocked. SUPER_ADMIN only via env ADMIN_EMAIL/ADMIN_PASSWORD.
-    # Production account provisioning is administrator/invitation controlled.
-    # ALLOW_PUBLIC_SIGNUP is honoured only in non-production environments.
+
     cfg = get_settings()
-    if cfg.is_production_runtime or os.environ.get("ALLOW_PUBLIC_SIGNUP", "false").lower() != "true":
+    if cfg.is_production_runtime or not cfg.ALLOW_PUBLIC_SIGNUP:
         raise HTTPException(status_code=403, detail="Signup is disabled")
 
-    # Check if email exists
-    existing = await db.execute(select(User).where(User.email == body.email.lower().strip()))
-    if existing.scalar_one_or_none():
-        # Same response for existing and newly accepted addresses avoids account enumeration.
-        return {"message": "If registration is permitted, instructions will be sent to the supplied address."}
-    
-    # Validate password strength
-    is_strong, msg = validate_password_strength(body.password)
+    normalized_email = body.email.strip().casefold()
+    if not normalized_email:
+        raise HTTPException(status_code=422, detail="A valid email address is required")
+
+    is_strong, message = validate_password_strength(body.password)
     if not is_strong:
-        raise HTTPException(status_code=422, detail=msg)
-    
-    # Create user
+        raise HTTPException(status_code=422, detail=message)
+
+    # The unique database constraint is the concurrency-safe authority. A
+    # preflight lookup is deliberately avoided: two concurrent requests can
+    # both observe no row before either commits.
     user = User(
-        email=body.email.lower().strip(),
-        full_name=body.full_name,
+        email=normalized_email,
+        full_name=body.full_name.strip(),
         role=UserRole.CLIENT_VIEW_ONLY,
         password_hash=hash_password(body.password),
-        is_active=True,
+        is_active=False,
     )
     db.add(user)
-    await db.commit()
-    
-    # Auto-login: return tokens
-    access_token = create_access_token({
-        "sub": str(user.id), "user_id": str(user.id),
-        "email": user.email, "role": str(user.role), "type": "access"
-    })
-    refresh_token = create_refresh_token({
-        "sub": str(user.id), "user_id": str(user.id),
-        "email": user.email, "role": str(user.role), "type": "refresh"
-    })
-    _set_refresh_cookie(response, refresh_token)
-    
+    try:
+        await db.commit()
+    except IntegrityError:
+        # A concurrent request may have inserted the same normalized email.
+        # Roll back before returning the same response as a successful insert.
+        await db.rollback()
+    else:
+        # No token is issued before the controlled verification/invitation flow.
+        pass
+
     return {
-        "access_token": access_token,
-        "token_type": "bearer",
-        "user": {
-            "id": str(user.id),
-            "email": user.email,
-            "full_name": user.full_name,
-            "role": str(user.role),
-            "is_active": True,
-            "requires_2fa": False,
-        }
+        "message": "If registration is permitted, instructions will be sent to the supplied address."
     }
