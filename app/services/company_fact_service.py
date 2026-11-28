@@ -19,6 +19,16 @@ from app.services.score_invalidation import invalidate_company_score
 
 
 class CompanyFactService:
+    @staticmethod
+    def _timestamps_equal(left: datetime | None, right: datetime | None) -> bool:
+        if left is None or right is None:
+            return left is right
+        # PostgreSQL TIMESTAMP columns may be returned naive even when the
+        # API supplied UTC-aware values. Normalize both to UTC before comparing.
+        left_utc = left.replace(tzinfo=timezone.utc) if left.tzinfo is None else left.astimezone(timezone.utc)
+        right_utc = right.replace(tzinfo=timezone.utc) if right.tzinfo is None else right.astimezone(timezone.utc)
+        return left_utc == right_utc
+
     def __init__(self, db: AsyncSession) -> None:
         self.db = db
 
@@ -158,6 +168,29 @@ class CompanyFactService:
         await self.db.execute(
             select(Company.id).where(Company.id == document.company_id).with_for_update()
         )
+        # A retried upload of the same fact from the same unchanged document
+        # is idempotent. Do not create an unverified successor that hides an
+        # already verified record merely because the client retried a request.
+        existing_result = await self.db.execute(
+            select(CompanyFact)
+            .where(
+                CompanyFact.company_id == document.company_id,
+                CompanyFact.fact_key == normalized_key,
+                CompanyFact.document_id == document.id,
+            )
+            .order_by(CompanyFact.created_at.desc(), CompanyFact.id.desc())
+            .limit(1)
+        )
+        existing = existing_result.scalar_one_or_none()
+        if (
+            existing is not None
+            and existing.verification_status not in {"REJECTED", "SUPERSEDED"}
+            and existing.fact_value == fact_value
+            and existing.authorized_uploader_id == document.created_by
+            and self._timestamps_equal(existing.uploaded_at, document.created_at)
+        ):
+            return existing
+
         previous_id = await self._latest_fact_id(document.company_id, normalized_key)
         fact = CompanyFact(
             company_id=document.company_id,
@@ -234,7 +267,7 @@ class CompanyFactService:
                 raise HTTPException(status_code=409, detail="Source document is no longer an active eligible vault document.")
             if (
                 source_document.created_by != fact.authorized_uploader_id
-                or source_document.created_at != fact.uploaded_at
+                or not self._timestamps_equal(source_document.created_at, fact.uploaded_at)
             ):
                 raise HTTPException(
                     status_code=409,
