@@ -40,6 +40,8 @@ async def test_risk_distribution_aggregates_only_the_authenticated_users_members
     ))
     await db.flush()
     await set_rls_context(db, str(db_client_user.id))
+    from sqlalchemy import text
+    assert await db.scalar(text("SELECT current_user")) == "nlc_app_role"
 
     rows = await CompanyService(db).get_risk_distribution(db_client_user.id)
 
