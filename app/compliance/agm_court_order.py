@@ -178,6 +178,9 @@ class AgmLawyerDecision:
 def agm_court_order_scoring_guard(
     evidence_payload: Mapping[str, Any] | None,
     lawyer_decision_payload: Mapping[str, Any] | None = None,
+    *,
+    as_of: date | None = None,
+    qualified_counsel_ids: set[str] | frozenset[str] | None = None,
 ) -> dict[str, Any]:
     """Return a safe routing disposition; never clear or score an AGM by itself.
 
@@ -231,6 +234,13 @@ def agm_court_order_scoring_guard(
         or decision.order_evidence_ref != evidence.evidence_ref
         or decision.effective_from > evidence.order_date
         or (decision.effective_to is not None and evidence.order_date > decision.effective_to)
+        or as_of is None
+        or decision.effective_from > as_of
+        or (decision.effective_to is not None and as_of > decision.effective_to)
+        or qualified_counsel_ids is None
+        or decision.reviewer_id not in qualified_counsel_ids
+        or not decision.reviewer_qualification_verified
+        or not decision.reviewer_qualification_reference
     ):
         reason = (
             "ORDER_EVIDENCE_NOT_VERIFIED"

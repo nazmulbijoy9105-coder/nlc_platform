@@ -114,6 +114,7 @@ FACT_MAX_AGE_DAYS: dict[str, int] = {
     "trade_license_expiry": 365,
     "annual_return_filed": 365,
     "annual_return_content_complete": 365,
+    "agm_court_order_evidence": 30,
 }
 
 
@@ -149,7 +150,6 @@ FACT_NO_EXPIRY_KEYS = frozenset({
     "incorporation_date",
     "company_registration_number",
     "tin_obtained",
-    "agm_court_order_evidence",
     "agm_court_order_lawyer_decision",
 })
 

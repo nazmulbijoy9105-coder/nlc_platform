@@ -248,7 +248,7 @@ async def create_rescue_plan(
     from app.models.company_fact import CompanyFact
     from app.compliance.fact_provenance import (
         business_date_today, coerce_company_profile_fact_value,
-        verified_document_fact_keys,
+        fact_freshness_status, verified_document_fact_keys,
     )
     fact_rows = list((await db.execute(
         select(CompanyFact).where(CompanyFact.company_id == body.company_id)
@@ -278,10 +278,15 @@ async def create_rescue_plan(
         fact.fact_key: {
             "document_id": fact.document_id,
             "source_reference": fact.source_reference,
+            "verification_status": getattr(fact.verification_status, "value", fact.verification_status),
+            "freshness_status": fact_freshness_status(
+                fact.fact_key, fact.observed_on, business_date_today()
+            ),
+            "observed_on": fact.observed_on.isoformat(),
             "verified_by": fact.verified_by,
             "verified_at": fact.verified_at.isoformat() if fact.verified_at else None,
         }
-        for fact in used_facts if fact.fact_key in profile.verified_fact_keys
+        for fact in used_facts
     }
 
     # Rescue-plan evaluation must use the same complete catalogue binding as

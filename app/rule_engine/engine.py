@@ -48,7 +48,7 @@ logger = logging.getLogger("nlc.rule_engine")
 # ───────────────────────────────────────────────────────────────────────
 # RULE ENGINE VERSION — Immutable in production
 # ───────────────────────────────────────────────────────────────────────
-RULE_ENGINE_VERSION = "2.3"
+RULE_ENGINE_VERSION = "2.5"
 ILRMF_VERSION = "2.3"
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -898,8 +898,25 @@ def _rjsc_score_profile_inputs(company: CompanyProfile) -> dict[str, Any]:
     intentionally excluded. Their raw findings may remain available from the
     evaluator, but they cannot perturb an RJSC score hash.
     """
+    verified_keys = set(getattr(company, "verified_fact_keys", ()) or ())
     payload: dict[str, Any] = {
         "company_id": company.company_id,
+        "first_agm_date": (
+            company.first_agm_date
+            if (
+                company.first_agm_date is not None
+                and "first_agm_date" in verified_keys
+                and company.first_agm_date_verified is True
+                and company.first_agm_date_evidence_ref
+                and company.first_agm_date_verified_at is not None
+                and company.first_agm_date_verified_by
+            )
+            else None
+        ),
+        "first_agm_date_evidence_ref": (
+            company.first_agm_date_evidence_ref
+            if "first_agm_date" in verified_keys else None
+        ),
         "company_name": company.company_name,
         "company_type": company.company_type,
         "incorporation_date": company.incorporation_date,
@@ -1604,6 +1621,8 @@ class NLCRuleEngine:
             and bool(c.first_agm_date_evidence_ref)
             and c.first_agm_date_verified_at is not None
             and bool(c.first_agm_date_verified_by)
+            and "first_agm_date" in set(getattr(c, "verified_fact_keys", ()) or ())
+            and (c.agm_count != 1 or c.first_agm_date == c.last_agm_date)
         )
         # With exactly one AGM, the verified complete AGM-history record is
         # itself the first-AGM event. This preserves older profiles whose
@@ -1613,6 +1632,7 @@ class NLCRuleEngine:
             c.agm_count == 1
             and c.last_agm_date is not None
             and self._agm_history_is_verified(c)
+            and (c.first_agm_date is None or c.first_agm_date == c.last_agm_date)
         )
         return explicit_event_provenance or history_proves_single_first_event
 
@@ -1715,11 +1735,23 @@ class NLCRuleEngine:
                 order_evidence if isinstance(order_evidence, dict) else {}
             )
             verified_keys = set(getattr(c, "verified_fact_keys", ()) or ())
+            order_fact_context = (
+                getattr(c, "verified_fact_context", {}) or {}
+            ).get("agm_court_order_evidence", {})
+            order_was_verified = order_fact_context.get("verification_status") == "VERIFIED"
+            order_status_stale = (
+                order_was_verified and order_fact_context.get("freshness_status") == "STALE"
+            )
+            order_publication_hold = (
+                "agm_court_order_evidence" in verified_keys or order_status_stale
+            )
             if "agm_court_order_evidence" not in verified_keys:
                 if isinstance(order_evidence, dict):
                     order_evidence["authenticated"] = False
                     order_evidence["verified_by"] = None
                     order_evidence["verified_at"] = None
+                    if order_status_stale:
+                        order_evidence["order_status"] = "UNKNOWN"
             lawyer_decision = c.agm_court_order_lawyer_decision
             decision_context = (getattr(c, "verified_fact_context", {}) or {}).get(
                 "agm_court_order_lawyer_decision", {}
@@ -1732,13 +1764,18 @@ class NLCRuleEngine:
             ):
                 lawyer_decision = None
             review = agm_court_order_scoring_guard(
-                order_evidence, lawyer_decision
+                order_evidence, lawyer_decision, as_of=self.today,
+                qualified_counsel_ids=None,
             )
             affected_event = str(
                 order_details.get("affected_event") or ""
             ).upper()
             if affected_event.startswith("FIRST_AGM"):
-                target_rules = ["AGM-001"] if c.agm_count in (None, 0) else []
+                target_rules = (
+                    ["AGM-001", "AGM-002"] if c.agm_count is None
+                    else ["AGM-001"] if c.agm_count == 0
+                    else ["AGM-002"]
+                )
             elif affected_event.startswith("SUBSEQUENT_AGM"):
                 target_rules = ["AGM-002"] if c.agm_count is None or c.agm_count > 0 else []
             else:
@@ -1769,6 +1806,8 @@ class NLCRuleEngine:
                     "order_status": order_details.get("order_status", "UNKNOWN"),
                     "automatic_clearance": False,
                     "score_uplift": 0,
+                    "publication_hold": order_publication_hold,
+                    "status_refresh_required": order_status_stale,
                 }
                 review_description = (
                     "Potentially relevant court-order evidence is recorded. "
@@ -1784,9 +1823,7 @@ class NLCRuleEngine:
                         score_impact=0,
                         revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                         description=review_description,
-                        statutory_basis=c.catalogue_rule_bases.get(
-                            "AGM-002", "Section 81(1), Companies Act 1994 (Bangladesh)"
-                        ),
+                        statutory_basis="Section 81(1), Companies Act 1994 (Bangladesh)",
                         detail=review_detail,
                         state=review_state,
                         eval_state="UNKNOWN",
@@ -1799,10 +1836,7 @@ class NLCRuleEngine:
                         score_impact=0,
                         revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                         description=review_description,
-                        statutory_basis=(
-                            "Section 81(1), Companies Act 1994 (Bangladesh); "
-                            "order-specific authority requires review"
-                        ),
+                        statutory_basis="Section 81(1), Companies Act 1994 (Bangladesh)",
                         detail=review_detail,
                         state=review_state,
                         eval_state="UNKNOWN",
@@ -1811,10 +1845,17 @@ class NLCRuleEngine:
                 # an UNKNOWN audit annotation but cannot suppress an otherwise
                 # evidenced default. A verified order blocks publication below
                 # until counsel review is translated into rule-specific logic.
-                if review["evidence_verified"]:
-                    return
+                # Hold only the affected Section 81 deadline track. Independent
+                # notice, consent, quorum and minutes checks still execute.
+                court_order_held_rules = (
+                    set(target_rules) if order_publication_hold else set()
+                )
+            else:
+                court_order_held_rules = set()
+        else:
+            court_order_held_rules = set()
 
-        if not self._agm_history_is_verified(c):
+        if not self._agm_history_is_verified(c) and "AGM-001" not in court_order_held_rules:
             self._add_flag(ComplianceFlag(
                 rule_id="AGM-001",
                 flag_code="AGM_HISTORY_REQUIRES_VERIFICATION",
@@ -1828,7 +1869,7 @@ class NLCRuleEngine:
                 eval_state="UNKNOWN",
             ))
         if self._agm_history_is_verified(c):
-            if c.agm_count is None:
+            if c.agm_count is None and "AGM-001" not in court_order_held_rules:
                 self._add_flag(ComplianceFlag(
                     rule_id="AGM-001", flag_code="AGM_COUNT_UNKNOWN",
                     severity=Severity.NOT_EVALUATED, score_impact=0,
@@ -1837,7 +1878,7 @@ class NLCRuleEngine:
                     statutory_basis="Section 81(1), Companies Act 1994 (Bangladesh)",
                     state=RuleState.UNKNOWN, eval_state="UNKNOWN",
                 ))
-            elif c.agm_count == 0:
+            elif c.agm_count == 0 and "AGM-001" not in court_order_held_rules:
                 if c.incorporation_date is None:
                     self._add_flag(ComplianceFlag(
                         rule_id="AGM-001", flag_code="INCORPORATION_DATE_UNKNOWN",
@@ -1867,7 +1908,7 @@ class NLCRuleEngine:
                                 "incorporation_date": c.incorporation_date.isoformat(),
                             },
                         ))
-            elif c.agm_count > 0:
+            elif c.agm_count > 0 and "AGM-002" not in court_order_held_rules:
                 if c.agm_count == 1 and not self._first_agm_date_is_verified(c):
                     self._add_flag(ComplianceFlag(
                         rule_id="AGM-002",
@@ -4468,8 +4509,7 @@ class NLCRuleEngine:
             and f.flag_code == "AGM_COURT_ORDER_REQUIRES_REVIEW"
             and bool(
                 (f.detail or {})
-                .get("court_order_review", {})
-                .get("evidence_verified")
+                .get("publication_hold")
             )
             for f in active
         )

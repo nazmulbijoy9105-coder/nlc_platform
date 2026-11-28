@@ -667,16 +667,36 @@ class ComplianceService(BaseService[ComplianceFlag]):
         profile.verified_fact_keys = verified_document_fact_keys(
             used_facts, as_of=evaluation_date
         )
+        if (
+            profile.first_agm_date is not None
+            and profile.first_agm_date_verified is True
+            and profile.first_agm_date_evidence_ref
+            and profile.first_agm_date_verified_at is not None
+            and profile.first_agm_date_verified_by
+            and profile.agm_history_verified is True
+        ):
+            profile.verified_fact_keys = frozenset(
+                set(profile.verified_fact_keys) | {"first_agm_date"}
+            )
         profile.verified_fact_context = {
             fact.fact_key: {
                 "document_id": str(fact.document_id) if fact.document_id else None,
                 "source_reference": fact.source_reference,
+                "verification_status": getattr(fact.verification_status, "value", fact.verification_status),
+                "freshness_status": fact_freshness_status(fact.fact_key, fact.observed_on, evaluation_date),
+                "observed_on": fact.observed_on.isoformat(),
                 "verified_by": str(fact.verified_by) if fact.verified_by else None,
                 "verified_at": fact.verified_at.isoformat() if fact.verified_at else None,
             }
             for fact in used_facts
-            if fact.fact_key in profile.verified_fact_keys
         }
+        if "first_agm_date" in profile.verified_fact_keys:
+            profile.verified_fact_context["first_agm_date"] = {
+                "source": "VERIFIED_AGM_HISTORY",
+                "source_reference": profile.first_agm_date_evidence_ref,
+                "verified_by": profile.first_agm_date_verified_by,
+                "verified_at": str(profile.first_agm_date_verified_at),
+            }
 
         # Bind the evaluator to the exact active/inactive catalogue snapshot
         # used for this run. Engine logic remains deployed Python; DB metadata
@@ -1214,6 +1234,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
                     flag.description if approved
                     else "Internal review signal only. No legal conclusion, breach, liability, penalty or compliance status is determined."
                 )
+                existing_flag.rule_version = str(engine_version)
                 existing_flag.exposure_band = (
                     getattr(flag, "exposure_band", None) if approved else None
                 )
@@ -1228,7 +1249,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
                     id=uuid.uuid4(),
                     company_id=company_id,
                     rule_id=flag.rule_id,
-                    rule_version=str(getattr(flag, 'rule_version', None) or engine_version),
+                    rule_version=str(engine_version),
                     flag_code=flag.rule_id,
                     statutory_basis=(
                         flag.statutory_basis

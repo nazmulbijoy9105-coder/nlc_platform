@@ -11063,7 +11063,17 @@
           "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
         },
         "provision_candidates": [],
-        "amendment_events": [],
+        "amendment_events": [
+          {
+            "instrument": "Bangladesh Bank FEPD-2 Circular No. 09, 29 October 2026 — consolidated circular on foreign exchange regulations and operations",
+            "publication_date": "2026-10-29",
+            "effective_from": "2026-10-29",
+            "effective_to": "2027-10-28",
+            "official_text_url": "https://www.bb.org.bd/mediaroom/circulars/fepd-2/oct292026fepd-209e.pdf",
+            "scope": "Issued under FERA 1947 s.20(3). Repeals GFET-2018 Vol.1 and subsequent foreign-exchange-management instructions on issuance, except monthly reporting instructions in GFET Vol.2. Circular states validity for one year; check later circulars and its enclosures.",
+            "status": "OFFICIAL_CIRCULAR_LOCATED_RULE_SPECIFIC_FX_RULE_MAPPING_REQUIRED"
+          }
+        ],
         "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
         "operative_interval": {
           "from": null,
@@ -11107,6 +11117,15 @@
             "effective_from": null,
             "effective_to": null,
             "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          },
+          {
+            "title": "Bangladesh Bank FEPD-2 Circular No. 09, 29 October 2026",
+            "url": "https://www.bb.org.bd/mediaroom/circulars/fepd-2/oct292026fepd-209e.pdf",
+            "publication_date": "2026-10-29",
+            "effective_from": "2026-10-29",
+            "effective_to": "2027-10-28",
+            "status": "OFFICIAL_CIRCULAR_LOCATED_RULE_SPECIFIC_FX_RULE_MAPPING_REQUIRED",
+            "note": "Repeals GFET-2018 Vol.1 and subsequent instructions except monthly reporting instructions in GFET Vol.2; issued under FERA s.20(3), one-year validity."
           }
         ]
       },
