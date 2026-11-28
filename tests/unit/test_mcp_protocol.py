@@ -54,6 +54,27 @@ def test_initialize_negotiates_supported_protocol_version():
     assert response.headers["mcp-protocol-version"] == "2025-06-18"
 
 
+def test_initialize_negotiates_newest_supported_protocol_version():
+    client = _client()
+    response = client.post(
+        "/api/v1/mcp",
+        headers={"Content-Type": "application/json", "Accept": "application/json, text/event-stream"},
+        json={
+            "jsonrpc": "2.0",
+            "id": 21,
+            "method": "initialize",
+            "params": {
+                "protocolVersion": "2025-11-25",
+                "capabilities": {},
+                "clientInfo": {"name": "test-client", "version": "1.0"},
+            },
+        },
+    )
+    assert response.status_code == 200
+    assert response.json()["result"]["protocolVersion"] == "2025-11-25"
+    assert response.headers["mcp-protocol-version"] == "2025-11-25"
+
+
 def test_tools_list_returns_only_read_only_catalogue_tools():
     client = _client()
     response = client.post(
