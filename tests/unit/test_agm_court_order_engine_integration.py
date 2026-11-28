@@ -129,7 +129,7 @@ def test_scoped_lawyer_decision_still_withholds_scoring_until_rule_logic_is_impl
     assert flag.severity is Severity.NOT_EVALUATED
     assert flag.score_impact == 0
     assert flag.is_black_override is False
-    assert flag.detail["court_order_review"]["state"] == "LAWYER_DECISION_RECORDED"
+    assert flag.detail["court_order_review"]["state"] == "REQUIRES_LAWYER_JUDGMENT"
     assert flag.detail["court_order_review"]["automatic_clearance"] is False
 
 
@@ -213,11 +213,55 @@ def test_malformed_non_object_order_fact_fails_closed_in_engine():
     assert any(item.flag_code == "FIRST_AGM_DEFAULT" for item in engine._flags)
 
 
-def test_operative_court_order_evidence_does_not_expire_by_age():
+def test_court_order_status_check_becomes_stale_without_erasing_order_identity():
     from app.compliance.fact_provenance import fact_freshness_status
 
     assert fact_freshness_status(
         "agm_court_order_evidence",
-        date(2024, 1, 1),
+        date(2026, 1, 1),
         date(2026, 11, 27),
-    ) == "NOT_TIME_LIMITED"
+    ) == "STALE"
+
+
+def test_first_agm_order_after_first_meeting_holds_subsequent_deadline():
+    profile = _profile_with_order(affected_event="FIRST_AGM_2026")
+    profile.agm_count = 1
+    profile.last_agm_date = date(2025, 6, 1)
+    engine = _run_agm(profile)
+    assert any(
+        item.rule_id == "AGM-002"
+        and item.flag_code == "AGM_COURT_ORDER_REQUIRES_REVIEW"
+        for item in engine._flags
+    )
+
+
+def test_verified_order_does_not_skip_independent_agm_notice_check():
+    profile = _profile_with_order()
+    profile.agm_scheduled_date = date(2026, 12, 1)
+    profile.notice_sent_date = date(2026, 11, 20)
+    engine = _run_agm(profile)
+    assert any(
+        item.rule_id == "AGM-003"
+        and item.flag_code == "AGM_SHORT_NOTICE_CONSENT_UNVERIFIED"
+        for item in engine._flags
+    )
+
+
+def test_stale_previously_verified_order_still_withholds_numeric_score(monkeypatch):
+    profile = _profile_with_order(verified=False)
+    profile.verified_fact_context["agm_court_order_evidence"].update({
+        "verification_status": "VERIFIED",
+        "freshness_status": "STALE",
+    })
+    engine = _run_agm(profile)
+    review = next(
+        item for item in engine._flags
+        if item.flag_code == "AGM_COURT_ORDER_REQUIRES_REVIEW"
+    )
+    assert review.detail["publication_hold"] is True
+    import app.rule_engine.engine as engine_module
+    monkeypatch.setattr(engine_module, "_input_coverage", lambda _company: 1.0)
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    score = engine._calculate_score(engine._flags, profile)
+    assert score.final_score is None
+    assert score.risk_band is Severity.NOT_EVALUATED

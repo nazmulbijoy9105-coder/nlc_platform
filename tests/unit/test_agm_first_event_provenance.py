@@ -62,17 +62,18 @@ def test_first_agm_date_requires_source_reviewer_and_verification_time():
         company_id="test-company",
         company_name="Test Company Ltd",
         incorporation_date=date(2023, 1, 1),
-        agm_count=1,
+        agm_count=2,
         agm_history_verified=True,
         agm_history_evidence_ref="agm-history:verified",
         agm_history_verified_at=date(2026, 11, 27),
         agm_history_verified_by="reviewer-01",
-        last_agm_date=date(2024, 10, 1),
+        last_agm_date=date(2025, 10, 1),
         first_agm_date=date(2024, 10, 1),
         first_agm_date_verified=True,
         first_agm_date_evidence_ref="agm-minutes:verified",
         first_agm_date_verified_at=date(2026, 11, 27),
         first_agm_date_verified_by="reviewer-01",
+        verified_fact_keys=frozenset({"first_agm_date"}),
     )
     engine = NLCRuleEngine()
 
@@ -81,7 +82,7 @@ def test_first_agm_date_requires_source_reviewer_and_verification_time():
 
     profile.first_agm_date_evidence_ref = None
     assert engine._first_agm_date_is_verified(profile) is False
-    assert engine._subsequent_agm_deadline_components(profile) is None
+    assert engine._subsequent_agm_deadline_components(profile) is not None
 
 
 def test_first_agm_event_does_not_reopen_agm001_after_verified_holding():
