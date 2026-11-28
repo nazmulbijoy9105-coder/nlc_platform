@@ -39,6 +39,7 @@ def test_85_rule_fact_evidence_contracts_are_complete_and_fail_closed(tmp_path: 
 
     source = json.loads(source_report.read_text(encoding="utf-8"))
     report = json.loads(contract_report.read_text(encoding="utf-8"))
+    assert report["baseline_commit"] == source["baseline_commit"]
     source_by_id = {rule["historical_rule_id"]: rule for rule in source["rules"]}
     contract_by_id = {rule["historical_rule_id"]: rule for rule in report["rules"]}
     for rule_id, source_rule in source_by_id.items():
@@ -54,7 +55,10 @@ def test_85_rule_fact_evidence_contracts_are_complete_and_fail_closed(tmp_path: 
             f"{sorted(declared_inputs - contract_fact_keys)}"
         )
 
-    assert report["baseline_commit"] == "cefe6f169cd283d2e61071a3b7438657da04321e"
+    current_commit = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=ROOT, check=True, capture_output=True, text=True
+    ).stdout.strip()
+    assert report["baseline_commit"] == current_commit
     assert report["report_type"] == "FAIL_CLOSED_FACT_EVIDENCE_CONTRACT_DRAFTS_NOT_APPROVED"
     assert report["rule_count"] == 85
     assert report["contract_status"] == "DRAFT_INCOMPLETE"
@@ -64,7 +68,11 @@ def test_85_rule_fact_evidence_contracts_are_complete_and_fail_closed(tmp_path: 
     for rule in report["rules"]:
         assert rule["contract_status"] == "DRAFT_INCOMPLETE"
         assert rule["legal_review_status"] == "REVIEW_REQUIRED"
-        assert rule["product_decision_status"] == "NOT_REVIEWED"
+        assert rule["product_decision_status"] == "PRODUCT_APPROVED"
+        source_rule = source_by_id[rule["historical_rule_id"]]
+        assert rule["approval_registry"] == source_rule["approval_registry"]
+        assert rule["evaluator_registry"] == source_rule["evaluator_registry"]
+        assert rule["identity_registry"] == source_rule["identity_registry"]
         assert all(fact["data_type"] == "UNSPECIFIED" for fact in rule["facts"])
         assert all(fact["mapping_status"] == "REQUIRES_DOMAIN_MAPPING" for fact in rule["facts"])
         assert all(item["issuer"] == "UNSPECIFIED" for item in rule["evidence_items"])
@@ -152,6 +160,9 @@ def test_85_rule_fact_evidence_contracts_are_complete_and_fail_closed(tmp_path: 
     }
 
     inc001 = next(rule for rule in report["rules"] if rule["historical_rule_id"] == "INC-001")
+    assert inc001["approval_registry"]["product_approved"] is True
+    assert inc001["approval_registry"]["product_status_approved"] is True
+    assert inc001["approval_registry"]["counsel_approved"] is False
     assert inc001["identity_resolution"] == "AMBIGUOUS_KNOWN_PRODUCTION_SEED_COLLISION"
     assert inc001["contract_status"] == "DRAFT_INCOMPLETE"
 

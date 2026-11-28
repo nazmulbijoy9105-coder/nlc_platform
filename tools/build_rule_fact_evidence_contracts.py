@@ -8,10 +8,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 from typing import Any
 
-EXPECTED_BASELINE = "cefe6f169cd283d2e61071a3b7438657da04321e"
 EXPECTED_REPORT_TYPE = "AST_SOURCE_DEFINITION_RECONCILIATION_NOT_LEGAL_APPROVAL"
 
 
@@ -146,8 +146,8 @@ def build_contract(rule: dict[str, Any]) -> dict[str, Any]:
         gaps.append("EVIDENCE_ISSUER_UNSPECIFIED")
     if any(item["verification_method"] == "UNSPECIFIED" for item in evidence_items):
         gaps.append("EVIDENCE_VERIFICATION_UNSPECIFIED")
-    if rule["runtime_evaluator_status"] != "FOUND":
-        gaps.append("RUNTIME_EVALUATOR_NOT_RESOLVED")
+    if rule["runtime_evaluator_status"] != "CONSTRUCTOR_SITE_FOUND":
+        gaps.append("RUNTIME_CONSTRUCTOR_SITE_NOT_RESOLVED")
 
     return {
         "historical_rule_id": rule["historical_rule_id"],
@@ -164,8 +164,11 @@ def build_contract(rule: dict[str, Any]) -> dict[str, Any]:
         },
         "contract_status": "DRAFT_INCOMPLETE",
         "gaps": sorted(set(gaps)),
-        "legal_review_status": "REVIEW_REQUIRED",
-        "product_decision_status": "NOT_REVIEWED",
+        "legal_review_status": rule["legal_review_status"],
+        "product_decision_status": rule["product_decision_status"],
+        "approval_registry": rule["approval_registry"],
+        "evaluator_registry": rule["evaluator_registry"],
+        "identity_registry": rule["identity_registry"],
     }
 
 
@@ -176,7 +179,8 @@ def main() -> None:
     args = parser.parse_args()
 
     source = json.loads(args.input.read_text(encoding="utf-8"))
-    if source.get("baseline_commit") != EXPECTED_BASELINE:
+    baseline_commit = source.get("baseline_commit")
+    if not isinstance(baseline_commit, str) or not re.fullmatch(r"[0-9a-f]{40}", baseline_commit):
         raise SystemExit("unexpected AST audit baseline")
     if source.get("report_type") != EXPECTED_REPORT_TYPE:
         raise SystemExit("unexpected AST audit report type")
@@ -190,7 +194,7 @@ def main() -> None:
     contracts = [build_contract(rule) for rule in rules]
     result = {
         "schema_version": "1.0.0",
-        "baseline_commit": EXPECTED_BASELINE,
+        "baseline_commit": baseline_commit,
         "report_type": "FAIL_CLOSED_FACT_EVIDENCE_CONTRACT_DRAFTS_NOT_APPROVED",
         "jurisdiction": "BD",
         "rule_count": len(contracts),
