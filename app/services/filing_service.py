@@ -62,6 +62,22 @@ class AGMService(BaseService[AGM]):
         if a deadline is provided. agm_due_date is retained as a compatibility
         alias; the canonical field is agm_deadline.
         """
+        agm_type = str(agm_type).strip().upper()
+        if agm_type not in {"ANNUAL", "FIRST", "EXTRAORDINARY"}:
+            raise ValueError("agm_type must be ANNUAL, FIRST or EXTRAORDINARY.")
+        await self.db.execute(
+            select(Company.id).where(Company.id == company_id).with_for_update()
+        )
+        existing_agm = await self.db.execute(
+            select(AGM.id).where(
+                AGM.company_id == company_id,
+                AGM.financial_year == financial_year,
+            ).limit(1)
+        )
+        if existing_agm.scalar_one_or_none() is not None:
+            raise ValueError(
+                f"An AGM record already exists for company {company_id} and financial year {financial_year}."
+            )
         if agm_deadline is None:
             agm_deadline = agm_due_date
 

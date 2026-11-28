@@ -278,6 +278,7 @@ def agm_court_order_scoring_guard(
         and decision.reviewer_qualification_verified
         and decision.reviewer_qualification_evidence_ref
         and decision.reviewer_qualification_verified_by != decision.reviewer_id
+        and decision.reviewer_qualification_verified_at <= decision.decided_at
     )
     if (
         not evidence.evidence_verified
