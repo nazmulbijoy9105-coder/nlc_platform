@@ -206,7 +206,7 @@ jobs:
       - name: Run tenant-isolation tests against restored snapshot as runtime role
         shell: bash
         env:
-          DATABASE_URL_TEST: postgresql+asyncpg://nlc_migration_user@localhost:5432/nlc_restored_test
+          DATABASE_URL_TEST: postgresql+asyncpg://nlc_test@localhost:5432/nlc_restored_test
           DATABASE_URL_TEST_MIGRATION: postgresql+asyncpg://nlc_migration_user@localhost:5432/nlc_restored_test
           MIGRATION_DATABASE_URL: postgresql+asyncpg://nlc_migration_user@localhost:5432/nlc_restored_test
         run: |
