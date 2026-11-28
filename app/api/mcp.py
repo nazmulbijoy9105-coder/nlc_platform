@@ -189,6 +189,7 @@ async def mcp_streamable_http(
         return JSONResponse({"error": "Content-Type must be application/json."}, status_code=415)
 
     def accepts(media_type: str) -> bool:
+        matches: list[tuple[int, float]] = []
         for item in request.headers.get("accept", "").split(","):
             parts = [part.strip() for part in item.split(";")]
             media = parts[0].lower()
@@ -199,9 +200,19 @@ async def mcp_streamable_http(
                         quality = float(parameter[2:])
                     except ValueError:
                         quality = 0.0
-            if quality > 0 and (media == media_type or media == "*/*"):
-                return True
-        return False
+            if not 0.0 <= quality <= 1.0:
+                quality = 0.0
+            if media == media_type:
+                matches.append((2, quality))
+            elif media.endswith("/*") and media_type.startswith(media[:-1]):
+                matches.append((1, quality))
+            elif media == "*/*":
+                matches.append((0, quality))
+        if not matches:
+            return False
+        # The most-specific media range takes precedence over a wildcard.
+        specificity = max(item[0] for item in matches)
+        return max(q for level, q in matches if level == specificity) > 0.0
 
     if not (accepts("application/json") and accepts("text/event-stream")):
         return JSONResponse(
