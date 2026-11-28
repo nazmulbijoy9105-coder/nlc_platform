@@ -1766,7 +1766,7 @@ class NLCRuleEngine:
                 and decision_context.get("verified_by") == lawyer_decision.get("reviewer_qualification_verified_by")
                 and decision_context.get("verified_at")
             ):
-                qualified_counsel_ids = {str(lawyer_decision["reviewer_id"])}
+                qualified_counsel_ids = frozenset({str(lawyer_decision["reviewer_id"])})
             else:
                 lawyer_decision = None
             review = agm_court_order_scoring_guard(
