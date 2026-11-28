@@ -1728,9 +1728,7 @@ class NLCRuleEngine:
             order_status_stale = (
                 order_was_verified and order_fact_context.get("freshness_status") == "STALE"
             )
-            order_publication_hold = (
-                "agm_court_order_evidence" in verified_keys or order_status_stale
-            )
+            order_publication_hold = False
             if "agm_court_order_evidence" not in verified_keys:
                 if isinstance(order_evidence, dict):
                     order_evidence["authenticated"] = False
@@ -1744,6 +1742,9 @@ class NLCRuleEngine:
             review = agm_court_order_scoring_guard(
                 order_evidence, lawyer_decision, as_of=self.today
             )
+            # Malformed evidence cannot create a publication hold merely
+            # because a corrupted profile carries a stale/verified key.
+            order_publication_hold = bool(review.get("evidence_verified")) or order_status_stale
             affected_event = str(
                 order_details.get("affected_event") or ""
             ).upper()

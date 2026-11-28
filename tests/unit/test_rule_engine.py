@@ -1438,6 +1438,7 @@ class TestEngineIntegrity:
             first_agm_date_evidence_ref="agm-minutes:verified",
             first_agm_date_verified_at=date(2026, 11, 27),
             first_agm_date_verified_by="independent-reviewer",
+            verified_fact_keys=frozenset({"first_agm_date"}),
         )
         changed = build_profile(
             company_id="first-agm-hash",
@@ -1446,6 +1447,7 @@ class TestEngineIntegrity:
             first_agm_date_evidence_ref="agm-minutes:verified-2",
             first_agm_date_verified_at=date(2026, 11, 27),
             first_agm_date_verified_by="independent-reviewer",
+            verified_fact_keys=frozenset({"first_agm_date"}),
         )
         assert _rjsc_score_profile_inputs(profile)["first_agm_date"] == date(2024, 10, 1)
         assert _rjsc_score_profile_inputs(changed)["first_agm_date"] == date(2024, 11, 1)
