@@ -183,3 +183,20 @@ def test_asserted_first_agm_date_without_trust_key_is_not_verified():
         verified_fact_keys=frozenset(),
     )
     assert NLCRuleEngine()._first_agm_date_is_verified(profile) is False
+
+
+def test_first_agm_is_not_latest_deadline_anchor_when_multiple_meetings_are_known():
+    profile = CompanyProfile(
+        company_id="multiple-agms-incomplete-history",
+        company_name="Multiple AGMs Ltd",
+        agm_count=2,
+        agm_history_verified=False,
+        first_agm_date=date(2024, 1, 15),
+        first_agm_date_verified=True,
+        first_agm_date_evidence_ref="first-agm:verified",
+        first_agm_date_verified_at=date(2026, 11, 27),
+        first_agm_date_verified_by="reviewer-01",
+        verified_fact_keys=frozenset({"first_agm_date"}),
+    )
+
+    assert NLCRuleEngine()._subsequent_agm_deadline_components(profile) is None
