@@ -137,3 +137,15 @@ def test_public_signup_is_disabled_for_all_production_runtimes():
     signup = ast.get_source_segment(SOURCE, functions["signup"])
     assert "cfg.is_production_runtime" in signup
     assert "ALLOW_PUBLIC_SIGNUP" in signup
+
+
+def test_production_cors_and_operational_endpoints_fail_closed():
+    config = Path("app/core/config.py").read_text(encoding="utf-8")
+    main = Path("app/main.py").read_text(encoding="utf-8")
+    assert "Production ALLOWED_ORIGINS entries must be exact HTTPS origins" in config
+    assert 'or "*" in origin' in config
+    assert "openapi_url=None if settings.is_production_runtime" in main
+    assert "docs_url=None if settings.is_production_runtime" in main
+    assert "redoc_url=None if settings.is_production_runtime" in main
+    assert "if metrics_enabled and not settings.is_production_runtime:" in main
+    assert main.count("if settings.is_production_runtime:") >= 2
