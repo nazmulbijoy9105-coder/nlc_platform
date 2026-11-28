@@ -39,7 +39,14 @@ def _profile_with_order(*, verified=True, decision=None, affected_event="FIRST_A
             "agm_court_order_evidence": {
                 "document_id": "order-document-001",
                 "source_reference": "court-order:case-12-2026",
-            }
+            },
+            **({
+                "agm_court_order_lawyer_decision": {
+                    "document_id": "decision-document-001",
+                    "source_reference": "legal-review:agm-001-2026-01",
+                    "verified_by": "counsel-uuid",
+                }
+            } if decision is not None else {}),
         } if verified else {},
     )
 
@@ -107,6 +114,11 @@ def test_scoped_lawyer_decision_still_withholds_scoring_until_rule_logic_is_impl
         "reasoning": "The operative order applies only to this event.",
         "affected_event": "FIRST_AGM_2026",
         "outcome": "DEADLINE_MODIFIED",
+        "order_evidence_ref": "document:verified-order-001",
+        "effective_from": "2026-10-01",
+        "effective_to": None,
+        "reviewer_qualification_reference": "bar-register:reviewed",
+        "reviewer_qualification_verified": True,
     }
     profile = _profile_with_order(decision=decision)
     engine = _run_agm(profile)
@@ -167,6 +179,11 @@ def test_court_order_and_lawyer_decision_are_supported_company_fact_payloads():
         "reasoning": "Scoped interpretation recorded.",
         "affected_event": "FIRST_AGM_2026",
         "outcome": "NO_EFFECT",
+        "order_evidence_ref": "document:order-001",
+        "effective_from": "2026-10-01",
+        "effective_to": None,
+        "reviewer_qualification_reference": "bar-register:reviewed",
+        "reviewer_qualification_verified": True,
     }
 
     assert coerce_company_profile_fact_value("agm_court_order_evidence", order) == order
