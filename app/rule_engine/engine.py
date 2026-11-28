@@ -1889,7 +1889,11 @@ class NLCRuleEngine:
                                 "incorporation_date": c.incorporation_date.isoformat(),
                             },
                         ))
-            elif c.agm_count > 0 and "AGM-002" not in court_order_held_rules:
+            elif (
+                c.agm_count is not None
+                and c.agm_count > 0
+                and "AGM-002" not in court_order_held_rules
+            ):
                 if (
                     c.agm_count == 1
                     and not self._first_agm_date_is_verified(c)
@@ -4465,7 +4469,7 @@ class NLCRuleEngine:
         
         override = False
         reason = None
-        final = raw if legal_score_is_released() else 100
+        final: int | None = raw if legal_score_is_released() else 100
         critical = []
         if legal_score_is_released():
             critical = [
