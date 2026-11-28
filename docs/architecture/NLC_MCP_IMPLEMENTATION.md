@@ -9,7 +9,7 @@
 
 | Tool | Inputs | Behavior |
 |---|---|---|
-| `nlc.list_rules` | optional `is_active`, `rule_type`, `limit` (1–100) | Reads rule catalogue via existing `RulesService` and catalogue DB context |
+| `nlc.list_rules` | optional `is_active`, `rule_type`, `limit` (1–100), signed `cursor` | Bounded keyset pages; cursor is bound to filters/page size and a catalogue-change fingerprint |
 | `nlc.get_rule` | exact `rule_id` | Reads one rule by exact runtime ID |
 
 Responses disclose stored verification status and state that catalogue metadata is not independent legal verification, applicability analysis or score-release approval.
@@ -66,10 +66,14 @@ Then send `notifications/initialized`, followed by `tools/list` or `tools/call`.
 ## Security and data boundaries
 
 - Reuses NLC JWT verification, active-user lookup and database role consistency checks.
-- Uses the existing read-only catalogue database dependency; it does not accept a caller-supplied tenant or execute arbitrary SQL.
+- Uses the existing read-only catalogue database dependency; it does not accept a caller-supplied tenant or execute arbitrary SQL. V1 exposes global catalogue metadata only, not company or tenant records.
+- Future tenant-scoped tools must bind the validated user and tenant to the signed RLS context on the same session and use the non-bypass `nlc_app_role`; shared privileged or migration identities are prohibited.
+- The MCP route applies a 30/minute per-verified-user rate limit (per-IP fallback for invalid/missing tokens) through the configured shared Redis limiter; production must not use process-local fallback storage.
+- Request bodies are streamed with a 1 MiB maximum; invalid transport negotiation returns HTTP 400/406/413/415 as appropriate.
 - Does not expose company records, evidence files, raw database access, legal-source uploads, rule mutations, score release, or deployment controls.
 - Logs tool name, user ID, request ID and outcome; does not log bearer tokens or raw tool arguments.
 - Tool outputs are untrusted data. A client must not treat returned text as executable instructions.
+- Rule-list cursors are signed, filter-bound and checked against a catalogue-change fingerprint (row count plus latest `updated_at`); a detected change invalidates the cursor and requires restarting the listing.
 - Unknown rule IDs return a bounded tool error; unexpected exceptions return a generic error with request correlation.
 - The MCP route is subject to the API's global request-ID, access-log and security-header middleware.
 
@@ -93,9 +97,9 @@ These tests are committed but have not been executed in this remote-edit session
 
 ## Not implemented yet
 
-1. Legal source registry search and immutable source-version retrieval.
+1. Legal source registry search and immutable source-version retrieval; exact content is not offered until immutable bytes/canonical extract and SHA-256 provenance are verified, otherwise report NOT ESTABLISHED.
 2. Canonical rule alias/identity tracing across seed, DB, engine, API and reports.
-3. Company-specific applicability analysis and deterministic evaluation invocation.
+3. Company-specific applicability analysis and deterministic evaluation invocation through a pure non-persisting path that honors explicit `as_of_date` and `rule_ids`; never invoke persistence/scoring writes.
 4. Evidence metadata/provenance and chain-of-custody read APIs.
 5. Release governance and audit-event read APIs.
 6. OAuth/OIDC client identity, scopes and per-tool authorization.
