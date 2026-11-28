@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
 from fastapi import HTTPException
@@ -19,6 +19,14 @@ from app.services.score_invalidation import invalidate_company_score
 
 
 class CompanyFactService:
+    @staticmethod
+    def _timestamps_equal(left: datetime | None, right: datetime | None) -> bool:
+        if left is None or right is None:
+            return left is right
+        left_utc = left.replace(tzinfo=timezone.utc) if left.tzinfo is None else left.astimezone(timezone.utc)
+        right_utc = right.replace(tzinfo=timezone.utc) if right.tzinfo is None else right.astimezone(timezone.utc)
+        return left_utc == right_utc
+
     def __init__(self, db: AsyncSession) -> None:
         self.db = db
 
@@ -65,15 +73,24 @@ class CompanyFactService:
         self, company_id: uuid.UUID, fact_key: str
     ) -> uuid.UUID | None:
         result = await self.db.execute(
-            select(CompanyFact.id)
-            .where(
+            select(CompanyFact).where(
                 CompanyFact.company_id == company_id,
                 CompanyFact.fact_key == fact_key,
             )
-            .order_by(CompanyFact.created_at.desc(), CompanyFact.id.desc())
-            .limit(1)
         )
-        return result.scalar_one_or_none()
+        rows = list(result.scalars().all())
+        if not rows:
+            return None
+        superseded_ids = {
+            row.supersedes_fact_id for row in rows if row.supersedes_fact_id is not None
+        }
+        tips = [row for row in rows if row.id not in superseded_ids]
+        if len(tips) != 1:
+            raise HTTPException(
+                status_code=409,
+                detail="Company fact version chain is ambiguous; manual reconciliation is required.",
+            )
+        return tips[0].id
 
     async def assert_fact(
         self, *, company_id: uuid.UUID, fact_key: str, fact_value: Any,
@@ -133,15 +150,50 @@ class CompanyFactService:
                 status_code=422,
                 detail="The source document has no recorded uploader/timestamp and cannot establish document provenance.",
             )
-        normalized_key = self._normalize_fact_key(fact_key)
-        try:
-            fact_value = coerce_company_profile_fact_value(normalized_key, fact_value)
-        except ValueError as exc:
-            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        normalized_key = fact_key.strip()
+        if normalized_key in {"agm_court_order_evidence", "agm_court_order_lawyer_decision"}:
+            if not isinstance(fact_value, dict):
+                raise HTTPException(status_code=422, detail="AGM court-order facts must be structured objects.")
+            try:
+                if normalized_key == "agm_court_order_evidence":
+                    from app.compliance.agm_court_order import AgmCourtOrderEvidence
+                    parsed_order = AgmCourtOrderEvidence.from_mapping(fact_value)
+                    if parsed_order.authenticated or parsed_order.verified_by or parsed_order.verified_at:
+                        raise ValueError("Court-order authentication metadata is assigned only by independent fact verification.")
+                else:
+                    from app.compliance.agm_court_order import AgmLawyerDecision
+                    AgmLawyerDecision.from_mapping(fact_value)
+            except (TypeError, ValueError) as exc:
+                raise HTTPException(status_code=422, detail=str(exc)) from exc
+        else:
+            normalized_key = self._normalize_fact_key(normalized_key)
+            try:
+                fact_value = coerce_company_profile_fact_value(normalized_key, fact_value)
+            except ValueError as exc:
+                raise HTTPException(status_code=422, detail=str(exc)) from exc
         fact_value = jsonable_encoder(fact_value)
         await self.db.execute(
             select(Company.id).where(Company.id == document.company_id).with_for_update()
         )
+        existing_result = await self.db.execute(
+            select(CompanyFact)
+            .where(
+                CompanyFact.company_id == document.company_id,
+                CompanyFact.fact_key == normalized_key,
+                CompanyFact.document_id == document.id,
+            )
+            .order_by(CompanyFact.created_at.desc(), CompanyFact.id.desc())
+            .limit(1)
+        )
+        existing = existing_result.scalar_one_or_none()
+        if (
+            existing is not None
+            and existing.verification_status not in {"REJECTED", "SUPERSEDED"}
+            and existing.fact_value == fact_value
+            and existing.authorized_uploader_id == document.created_by
+            and self._timestamps_equal(existing.uploaded_at, document.created_at)
+        ):
+            return existing
         previous_id = await self._latest_fact_id(document.company_id, normalized_key)
         fact = CompanyFact(
             company_id=document.company_id,
@@ -218,7 +270,7 @@ class CompanyFactService:
                 raise HTTPException(status_code=409, detail="Source document is no longer an active eligible vault document.")
             if (
                 source_document.created_by != fact.authorized_uploader_id
-                or source_document.created_at != fact.uploaded_at
+                or not self._timestamps_equal(source_document.created_at, fact.uploaded_at)
             ):
                 raise HTTPException(
                     status_code=409,
