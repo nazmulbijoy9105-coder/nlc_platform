@@ -302,7 +302,6 @@ async def create_rescue_plan(
             "verified_at": fact.verified_at.isoformat() if fact.verified_at else None,
         }
         for fact in used_facts
-        if fact.fact_key in profile.verified_fact_keys
     }
 
     # Rescue-plan evaluation must use the same complete catalogue binding as
