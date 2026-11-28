@@ -122,7 +122,7 @@ cp .env.example .env
 #   ADMIN_PASSWORD     (strong password)
 # Optional:
 #   SENTRY_DSN         (https://xxx@oXXX.ingest.sentry.io/XXX)
-#   ALLOW_PUBLIC_SIGNUP (default: true, role: CLIENT_VIEW_ONLY)
+#   ALLOW_PUBLIC_SIGNUP (default: false; set true only outside production to enable pending, inactive CLIENT_VIEW_ONLY signup)
 
 # Install + run (LOCAL DEVELOPMENT ONLY)
 pip install -r requirements.txt
@@ -258,7 +258,7 @@ docs/LEGAL_BASIS_MATRIX.md	Maps all 85 rules to statutory basis (PENDING legal r
 docs/LAWYER_LEGAL_REVIEW_PACK.md	Materials for Bangladesh lawyer to verify citations
 CHANGELOG.md	Version history (v2.2.0)
 .env.example	All configuration variables documented
-/api/v1/docs	OpenAPI Swagger UI (live)
+/api/v1/docs	OpenAPI Swagger UI (non-production only; disabled in production)
 /api/v1/redoc	ReDoc API documentation (live)
  
  
