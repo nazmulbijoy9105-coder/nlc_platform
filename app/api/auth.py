@@ -516,13 +516,13 @@ async def signup(body: SignupRequest, db=Depends(get_auth_db)):
     # Role escalation blocked. SUPER_ADMIN only via env ADMIN_EMAIL/ADMIN_PASSWORD.
     # POLICY: Public signup allowed, defaults to CLIENT_VIEW_ONLY (lowest role).
     # Role escalation blocked. SUPER_ADMIN only via env ADMIN_EMAIL/ADMIN_PASSWORD.
-    if os.environ.get("ALLOW_PUBLIC_SIGNUP", "true").lower() != "true":
+    if os.environ.get("ALLOW_PUBLIC_SIGNUP", "false").lower() != "true":
         raise HTTPException(status_code=403, detail="Signup is disabled")
 
     # Check if email exists
     existing = await db.execute(select(User).where(User.email == body.email.lower().strip()))
     if existing.scalar_one_or_none():
-        raise HTTPException(status_code=409, detail="Email already registered")
+        # Same response for existing and newly accepted addresses avoids account enumeration.\n        return {"message": "If registration is permitted, instructions will be sent to the supplied address."}
     
     # Validate password strength
     is_strong, msg = validate_password_strength(body.password)
