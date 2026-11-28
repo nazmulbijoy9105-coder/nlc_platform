@@ -139,7 +139,7 @@ def test_public_signup_is_disabled_for_all_production_runtimes():
     assert "cfg.ALLOW_PUBLIC_SIGNUP" in signup
     assert "IntegrityError" in signup
     assert "await db.rollback()" in signup
-    assert '"message": "If registration is permitted' in signup
+    assert '"message": "If registration is enabled' in signup
     assert "create_access_token" not in signup
     assert "_set_refresh_cookie" not in signup
     assert "scalar_one_or_none" not in signup
@@ -167,7 +167,7 @@ def test_signup_response_is_identical_for_insert_and_unique_conflict():
     signup = ast.get_source_segment(SOURCE, functions["signup"])
     assert "except IntegrityError:" in signup
     assert "await db.rollback()" in signup
-    assert signup.count('"message": "If registration is permitted') == 1
+    assert signup.count('"message": "If registration is enabled') == 1
     assert "return {" in signup
 
 
