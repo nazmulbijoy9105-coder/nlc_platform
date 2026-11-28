@@ -1751,19 +1751,27 @@ class NLCRuleEngine:
                     if order_status_stale:
                         order_evidence["order_status"] = "UNKNOWN"
             lawyer_decision = c.agm_court_order_lawyer_decision
-            decision_context = (getattr(c, "verified_fact_context", {}) or {}).get(
-                "agm_court_order_lawyer_decision", {}
-            )
-            decision_reviewer = lawyer_decision.get("reviewer_id") if isinstance(lawyer_decision, dict) else None
+            decision_context = (
+                getattr(c, "verified_fact_context", {}) or {}
+            ).get("agm_court_order_lawyer_decision", {})
+            qualified_counsel_ids: set[str] | None = None
             if (
-                "agm_court_order_lawyer_decision" not in verified_keys
-                or not decision_reviewer
-                or decision_context.get("verified_by") != decision_reviewer
+                "agm_court_order_lawyer_decision" in verified_keys
+                and isinstance(lawyer_decision, dict)
+                and lawyer_decision.get("reviewer_id")
+                and lawyer_decision.get("reviewer_qualification_verified") is True
+                and lawyer_decision.get("reviewer_qualification_evidence_ref")
+                and lawyer_decision.get("reviewer_qualification_verified_by")
+                and decision_context.get("verification_status") == "VERIFIED"
+                and decision_context.get("verified_by") == lawyer_decision.get("reviewer_qualification_verified_by")
+                and decision_context.get("verified_at")
             ):
+                qualified_counsel_ids = {str(lawyer_decision["reviewer_id"])}
+            else:
                 lawyer_decision = None
             review = agm_court_order_scoring_guard(
                 order_evidence, lawyer_decision, as_of=self.today,
-                qualified_counsel_ids=None,
+                qualified_counsel_ids=qualified_counsel_ids,
             )
             order_publication_hold = bool(review.get("evidence_verified")) or order_status_stale
             affected_event = str(
