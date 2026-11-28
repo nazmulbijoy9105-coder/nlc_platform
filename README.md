@@ -259,7 +259,7 @@ docs/LAWYER_LEGAL_REVIEW_PACK.md	Materials for Bangladesh lawyer to verify citat
 CHANGELOG.md	Version history (v2.2.0)
 .env.example	All configuration variables documented
 /api/v1/docs	OpenAPI Swagger UI (non-production only; disabled in production)
-/api/v1/redoc	ReDoc API documentation (live)
+/api/v1/redoc	ReDoc API documentation (non-production only; disabled in production)
  
  
 Legal Notice
