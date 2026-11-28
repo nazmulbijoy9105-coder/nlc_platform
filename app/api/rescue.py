@@ -45,6 +45,7 @@ from app.compliance.fact_provenance import (
     coerce_company_profile_fact_value,
     is_internal_profile_fact_key,
     verified_document_fact_keys,
+    fact_freshness_status,
 )
 from app.services.company_service import CompanyService
 from app.services.notification_service import ActivityService
@@ -246,6 +247,11 @@ async def create_rescue_plan(
         _reconcile_engine_output_identity_conflicts,
     )
 
+    # Serialize rescue evaluation with CompanyFact writers so the profile and
+    # fact overlay observe one committed latest-version ordering.
+    await db.execute(
+        select(Company.id).where(Company.id == body.company_id).with_for_update()
+    )
     profile_data = await company_svc.build_company_profile(body.company_id, refresh=True)
     if not profile_data:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Company profile data not found")
@@ -289,6 +295,11 @@ async def create_rescue_plan(
         fact.fact_key: {
             "document_id": str(fact.document_id) if fact.document_id else None,
             "source_reference": fact.source_reference,
+            "verification_status": getattr(fact.verification_status, "value", fact.verification_status),
+            "freshness_status": fact_freshness_status(fact.fact_key, fact.observed_on, business_date_today()),
+            "observed_on": fact.observed_on.isoformat(),
+            "verified_by": str(fact.verified_by) if fact.verified_by else None,
+            "verified_at": fact.verified_at.isoformat() if fact.verified_at else None,
         }
         for fact in used_facts
         if fact.fact_key in profile.verified_fact_keys
