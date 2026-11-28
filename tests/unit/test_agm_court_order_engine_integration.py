@@ -74,7 +74,7 @@ def test_verified_court_order_routes_first_agm_to_review_and_blocks_default_scor
     monkeypatch.setattr(engine_module, "_input_coverage", lambda _company: 1.0)
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     score = engine._calculate_score(engine._flags, profile)
-    assert score.final_score == 100
+    assert score.final_score is None
     # A complete profile must not turn a verified unresolved order into GREEN.
     assert score.risk_band is Severity.NOT_EVALUATED
 
@@ -216,3 +216,49 @@ def test_malformed_non_object_order_fact_fails_closed_in_engine():
         "INVALID_OR_INCOMPLETE_ORDER_EVIDENCE:"
     )
     assert any(item.flag_code == "FIRST_AGM_DEFAULT" for item in engine._flags)
+
+
+def test_first_agm_order_after_a_meeting_holds_subsequent_deadline():
+    profile = _profile_with_order(affected_event="FIRST_AGM_2024")
+    profile.agm_count = 1
+    profile.last_agm_date = date(2024, 10, 1)
+    engine = _run_agm(profile)
+    assert any(
+        item.rule_id == "AGM-002"
+        and item.flag_code == "AGM_COURT_ORDER_REQUIRES_REVIEW"
+        for item in engine._flags
+    )
+
+
+def test_verified_order_does_not_skip_independent_notice_review():
+    profile = _profile_with_order()
+    profile.agm_scheduled_date = date(2026, 12, 1)
+    profile.notice_sent_date = date(2026, 11, 20)
+    engine = _run_agm(profile)
+    assert any(
+        item.rule_id == "AGM-003"
+        and item.flag_code == "AGM_SHORT_NOTICE_CONSENT_UNVERIFIED"
+        for item in engine._flags
+    )
+
+
+def test_stale_previously_verified_order_still_withholds_numeric_score(monkeypatch):
+    profile = _profile_with_order(verified=False)
+    profile.verified_fact_context = {
+        "agm_court_order_evidence": {
+            "verification_status": "VERIFIED",
+            "freshness_status": "STALE",
+        }
+    }
+    engine = _run_agm(profile)
+    review = next(
+        item for item in engine._flags
+        if item.flag_code == "AGM_COURT_ORDER_REQUIRES_REVIEW"
+    )
+    assert review.detail["publication_hold"] is True
+    import app.rule_engine.engine as engine_module
+    monkeypatch.setattr(engine_module, "_input_coverage", lambda _company: 1.0)
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    score = engine._calculate_score(engine._flags, profile)
+    assert score.final_score is None
+    assert score.risk_band is Severity.NOT_EVALUATED

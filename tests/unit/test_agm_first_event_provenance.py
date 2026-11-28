@@ -64,12 +64,16 @@ def test_first_agm_date_requires_source_reviewer_and_verification_time():
         incorporation_date=date(2023, 1, 1),
         agm_count=1,
         agm_history_verified=True,
+        agm_history_evidence_ref="agm-history:verified",
+        agm_history_verified_at=date(2026, 11, 27),
+        agm_history_verified_by="history-reviewer",
         last_agm_date=date(2024, 10, 1),
         first_agm_date=date(2024, 10, 1),
         first_agm_date_verified=True,
         first_agm_date_evidence_ref="agm-minutes:verified",
         first_agm_date_verified_at=date(2026, 11, 27),
         first_agm_date_verified_by="reviewer-01",
+        verified_fact_keys=frozenset({"first_agm_date"}),
     )
     engine = NLCRuleEngine()
 
@@ -164,3 +168,18 @@ def test_verified_history_last_event_remains_valid_without_first_event_fields():
     components = engine._subsequent_agm_deadline_components(profile)
     assert components is not None
     assert components[0] == date(2026, 1, 1)
+
+
+def test_asserted_first_agm_date_without_trust_key_is_not_verified():
+    profile = CompanyProfile(
+        company_id="asserted-first-date",
+        company_name="Asserted Date Ltd",
+        agm_count=1,
+        first_agm_date=date(2024, 10, 1),
+        first_agm_date_verified=True,
+        first_agm_date_evidence_ref="asserted:untrusted",
+        first_agm_date_verified_at=date(2026, 11, 27),
+        first_agm_date_verified_by="asserted-reviewer",
+        verified_fact_keys=frozenset(),
+    )
+    assert NLCRuleEngine()._first_agm_date_is_verified(profile) is False
