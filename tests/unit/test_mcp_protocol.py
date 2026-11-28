@@ -348,6 +348,25 @@ def test_list_rules_supports_snapshot_consistent_keyset_pagination(monkeypatch):
     assert calls[1]["expected_snapshot"] == "2026-11-29T00:00:00+00:00"
 
 
-def test_mcp_rate_limit_key_uses_authenticated_principal():
-    request = SimpleNamespace(state=SimpleNamespace(mcp_principal="user-123"))
+def test_mcp_rate_limit_key_uses_verified_bearer_subject(monkeypatch):
+    monkeypatch.setattr(
+        mcp,
+        "decode_token",
+        lambda token, expected_type: {"sub": "user-123"}
+        if token == "signed-access-token" and expected_type == "access"
+        else None,
+    )
+    request = SimpleNamespace(
+        headers={"authorization": "Bearer signed-access-token"},
+        client=SimpleNamespace(host="203.0.113.5"),
+    )
     assert mcp._mcp_rate_limit_key(request) == "mcp-user:user-123"
+
+
+def test_mcp_rate_limit_key_falls_back_to_ip_for_invalid_token(monkeypatch):
+    monkeypatch.setattr(mcp, "decode_token", lambda token, expected_type: None)
+    request = SimpleNamespace(
+        headers={"authorization": "Bearer invalid-token"},
+        client=SimpleNamespace(host="203.0.113.5"),
+    )
+    assert mcp._mcp_rate_limit_key(request) == "mcp-ip:203.0.113.5"
