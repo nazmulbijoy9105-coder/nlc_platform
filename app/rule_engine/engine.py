@@ -48,7 +48,7 @@ logger = logging.getLogger("nlc.rule_engine")
 # ───────────────────────────────────────────────────────────────────────
 # RULE ENGINE VERSION — Immutable in production
 # ───────────────────────────────────────────────────────────────────────
-RULE_ENGINE_VERSION = "2.5"
+RULE_ENGINE_VERSION = "2.6"
 ILRMF_VERSION = "2.3"
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -1618,7 +1618,8 @@ class NLCRuleEngine:
             and c.first_agm_date_verified_at is not None
             and bool(c.first_agm_date_verified_by)
             and "first_agm_date" in set(getattr(c, "verified_fact_keys", ()) or ())
-            and (c.agm_count != 1 or c.first_agm_date == c.last_agm_date)
+            and c.agm_count == 1
+            and c.first_agm_date == c.last_agm_date
         )
 
     def _subsequent_agm_deadline_components(
@@ -1631,9 +1632,17 @@ class NLCRuleEngine:
         # promoted to an AGM event.
         if self._agm_history_is_verified(c) and c.last_agm_date is not None:
             preceding_agm_date = c.last_agm_date
-        elif self._first_agm_date_is_verified(c) and c.first_agm_date is not None:
+        elif (
+            c.agm_count == 1
+            and self._first_agm_date_is_verified(c)
+            and c.first_agm_date is not None
+        ):
+            # A first-event date can represent the latest known event only
+            # when the verified history establishes exactly one AGM.
             preceding_agm_date = c.first_agm_date
         else:
+            # If multiple meetings may have occurred, the first meeting is
+            # never a safe substitute for the latest event.
             return None
 
         interval_deadline = self._add_months(preceding_agm_date, 15)
