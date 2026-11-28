@@ -79,3 +79,22 @@ def test_plaintext_migration_exception_is_ci_loopback_only():
     assert 'migration_host in {"localhost", "127.0.0.1", "::1"}' in source
     assert 'migration_host' in source
     assert 'prepare_asyncpg_connection(' in source
+
+
+
+def test_0084_guard_uses_scoped_migration_owner_membership_for_migration_bypass():
+    migration = (
+        ROOT / "alembic" / "versions"
+        / "0084_install_legal_rule_version_guard.py"
+    ).read_text(encoding="utf-8")
+    assert "pg_has_role(session_user, 'nlc_migration_owner', 'MEMBER')" in migration
+    assert "pg_has_role(session_user, 'pg_database_owner', 'USAGE')" not in migration
+    assert "IF pg_has_role(session_user, 'nlc_migration_owner', 'MEMBER') THEN" in migration
+
+
+def test_g2_loopback_tls_exception_is_explicitly_enabled_only_in_ci_workflow():
+    workflow = (
+        ROOT / ".github" / "workflows"
+        / "production-0112-to-0122-rehearsal.yml"
+    ).read_text(encoding="utf-8")
+    assert 'NLC_TEST_ALLOW_LOOPBACK_PLAINTEXT_MIGRATIONS: "true"' in workflow
