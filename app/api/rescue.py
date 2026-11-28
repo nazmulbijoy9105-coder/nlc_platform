@@ -282,6 +282,10 @@ async def create_rescue_plan(
     used_facts = []
     for fact in current_facts:
         if fact.fact_key in profile_field_names:
+            # AGM history anchors come only from the verified AGM ledger;
+            # arbitrary CompanyFact assertions must not replace them.
+            if fact.fact_key in {"first_agm_date", "last_agm_date", "agm_count"}:
+                continue
             profile_data[fact.fact_key] = coerce_company_profile_fact_value(
                 fact.fact_key, fact.fact_value
             )
