@@ -128,7 +128,7 @@ def _decode_cursor(cursor: str) -> dict[str, Any] | None:
         or payload.get("version") != 1
         or not isinstance(payload.get("last_rule_id"), str)
         or not payload["last_rule_id"]
-        or (payload.get("snapshot") is not None and not isinstance(payload.get("snapshot"), str))
+        or not isinstance(payload.get("snapshot"), str)
     ):
         return None
     return payload
@@ -341,7 +341,7 @@ async def mcp_streamable_http(
             or not isinstance(client_info.get("version"), str)
             or not client_info.get("version")
         ):
-            return _rpc_error(request_id, -32602, "Invalid initialize parameters.")
+            return _rpc_error(request_id, -32602, "Invalid initialize parameters.", http_status=400)
         negotiated = requested if requested in SUPPORTED_PROTOCOL_VERSIONS else DEFAULT_PROTOCOL_VERSION
         result = {
             "protocolVersion": negotiated,
