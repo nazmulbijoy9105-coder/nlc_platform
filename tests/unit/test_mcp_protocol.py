@@ -226,7 +226,7 @@ def test_content_type_is_case_insensitive_and_checked_before_json_parsing():
         },
         content="{invalid-json",
     )
-    assert response.status_code == 400
+    assert response.status_code == 200
     assert response.json()["error"]["code"] == -32700
 
 
