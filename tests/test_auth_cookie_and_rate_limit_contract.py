@@ -81,7 +81,7 @@ def test_login_2fa_refresh_logout_and_signup_never_return_refresh_token_json():
             if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)
         }
 
-    required_cookie_issuers = {"login", "verify_2fa", "refresh_token", "signup"}
+    required_cookie_issuers = {"login", "verify_2fa", "refresh_token"}
     functions = {
         node.name: node for node in TREE.body
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
@@ -136,7 +136,14 @@ def test_public_signup_is_disabled_for_all_production_runtimes():
     }
     signup = ast.get_source_segment(SOURCE, functions["signup"])
     assert "cfg.is_production_runtime" in signup
-    assert "ALLOW_PUBLIC_SIGNUP" in signup
+    assert "cfg.ALLOW_PUBLIC_SIGNUP" in signup
+    assert "IntegrityError" in signup
+    assert "await db.rollback()" in signup
+    assert '"message": "If registration is permitted' in signup
+    assert "create_access_token" not in signup
+    assert "_set_refresh_cookie" not in signup
+    assert "scalar_one_or_none" not in signup
+    assert "status_code=202" in signup
 
 
 def test_production_cors_and_operational_endpoints_fail_closed():
@@ -150,3 +157,28 @@ def test_production_cors_and_operational_endpoints_fail_closed():
     assert "if metrics_enabled and not settings.is_production_runtime:" in main
     assert main.count("if settings.is_production_runtime:") >= 2
     assert "client_ip=" not in main
+
+
+def test_signup_response_is_identical_for_insert_and_unique_conflict():
+    functions = {
+        node.name: node for node in TREE.body
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+    }
+    signup = ast.get_source_segment(SOURCE, functions["signup"])
+    assert "except IntegrityError:" in signup
+    assert "await db.rollback()" in signup
+    assert signup.count('"message": "If registration is permitted') == 1
+    assert "return {" in signup
+
+
+def test_signup_and_cors_use_validated_settings_fields():
+    config = Path("app/core/config.py").read_text(encoding="utf-8")
+    assert "ALLOW_PUBLIC_SIGNUP: bool = False" in config
+    assert 'ALLOWED_ORIGINS: str = "https://nlc-frontend.vercel.app"' in config
+    assert "origins_str = self.ALLOWED_ORIGINS" in config
+    assert 'os.getenv("ALLOWED_ORIGINS"' not in config
+
+
+def test_root_service_descriptor_reports_runtime_docs_state():
+    main = Path("app/main.py").read_text(encoding="utf-8")
+    assert '"docs": "/api/v1/docs" if not settings.is_production_runtime else "disabled in production"' in main
