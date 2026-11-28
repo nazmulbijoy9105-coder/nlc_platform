@@ -525,7 +525,10 @@ async def signup(request: Request, body: SignupRequest, response: Response, db=D
     # Role escalation blocked. SUPER_ADMIN only via env ADMIN_EMAIL/ADMIN_PASSWORD.
     # POLICY: Public signup allowed, defaults to CLIENT_VIEW_ONLY (lowest role).
     # Role escalation blocked. SUPER_ADMIN only via env ADMIN_EMAIL/ADMIN_PASSWORD.
-    if os.environ.get("ALLOW_PUBLIC_SIGNUP", "false").lower() != "true":
+    # Production account provisioning is administrator/invitation controlled.
+    # ALLOW_PUBLIC_SIGNUP is honoured only in non-production environments.
+    cfg = get_settings()
+    if cfg.is_production_runtime or os.environ.get("ALLOW_PUBLIC_SIGNUP", "false").lower() != "true":
         raise HTTPException(status_code=403, detail="Signup is disabled")
 
     # Check if email exists
