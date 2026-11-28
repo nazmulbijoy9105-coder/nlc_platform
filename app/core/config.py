@@ -35,6 +35,8 @@ class Settings(BaseSettings):
 
     # CRITICAL: Live URLs
     FRONTEND_URL: str = os.getenv("FRONTEND_URL", "https://nlc-frontend.vercel.app")
+    ALLOW_PUBLIC_SIGNUP: bool = False
+    ALLOWED_ORIGINS: str = "https://nlc-frontend.vercel.app"
     BACKEND_URL: str = os.getenv("BACKEND_URL", "https://nlc-platform.onrender.com")
 
     # Database
@@ -172,7 +174,7 @@ class Settings(BaseSettings):
     # This allows you to control it via Render Dashboard
     @property
     def allowed_origins(self) -> List[str]:
-        origins_str = os.getenv("ALLOWED_ORIGINS", "https://nlc-frontend.vercel.app")
+        origins_str = self.ALLOWED_ORIGINS
         origins = [origin.strip().rstrip("/") for origin in origins_str.split(",") if origin.strip()]
         if self.is_production_runtime:
             if not origins:
