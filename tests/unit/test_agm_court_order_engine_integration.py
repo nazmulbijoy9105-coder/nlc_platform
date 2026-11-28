@@ -122,7 +122,7 @@ def test_scoped_lawyer_decision_still_withholds_scoring_until_rule_logic_is_impl
     engine = _run_agm(profile)
 
     flag = engine._flags[0]
-    assert flag.state is RuleState.UNKNOWN
+    assert flag.state is RuleState.REQUIRES_LAWYER_JUDGMENT
     assert flag.eval_state == "UNKNOWN"
     assert flag.severity is Severity.NOT_EVALUATED
     assert flag.score_impact == 0
