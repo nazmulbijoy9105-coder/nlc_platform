@@ -1908,7 +1908,11 @@ class NLCRuleEngine:
                                 "incorporation_date": c.incorporation_date.isoformat(),
                             },
                         ))
-            elif c.agm_count > 0 and "AGM-002" not in court_order_held_rules:
+            elif (
+                c.agm_count is not None
+                and c.agm_count > 0
+                and "AGM-002" not in court_order_held_rules
+            ):
                 if c.agm_count == 1 and not self._first_agm_date_is_verified(c):
                     self._add_flag(ComplianceFlag(
                         rule_id="AGM-002",
