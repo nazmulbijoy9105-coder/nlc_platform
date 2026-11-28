@@ -5,7 +5,7 @@
 **Machine-readable source of truth:** [85_rule_source_and_evidence_workpack_v1.json](./85_rule_source_and_evidence_workpack_v1.json)  
 **Legal approval:** 0/85; this register does not change `VERIFIED_RULE_IDS`, the legal approval register, or release gates.
 
-**Current inventory control counts:** 85/85 source records remain NOT_VALIDATED; 0 reviewers and 0 captured source hashes are recorded. **Register synchronisation note:** the rule-by-rule table below now records candidate provisions for BSEC-001–004, but the machine-readable JSON workpack has not yet been synchronised with those four candidate anchors. Its existing inventory therefore still reports eleven missing candidates; seven are not yet identified in this markdown table (FX-001, INC-005, INC-006, TL-001, TL-002, TR-002 and VAT-003). Do not use the aggregate missing-candidate count as reconciled until the JSON is updated and parity-tested. All 85 operative intervals remain unresolved.
+**Current inventory control counts:** 85/85 source records remain NOT_VALIDATED; 0 reviewers, 0 captured source hashes and 0 legal approvals are recorded. The machine-readable JSON workpack is synchronised with the four BSEC candidate anchors below. Seven rules still have no candidate exact provision: FX-001, INC-005, INC-006, TL-001, TL-002, TR-002 and VAT-003. All 85 operative intervals remain unvalidated.
 
 ## BSEC candidate-source clarification (research note; not validation)
 
