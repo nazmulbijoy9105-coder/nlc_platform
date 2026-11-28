@@ -246,6 +246,7 @@ def evaluation_run_integrity_problems(run: Any) -> list[str]:
     if not isinstance(fact_provenance_snapshot, list):
         problems.append("FACT_PROVENANCE_SNAPSHOT_MALFORMED")
 
+    engine_version = getattr(run, "engine_version", None)
     score_breakdown_snapshot = getattr(run, "score_breakdown_snapshot", None)
     evaluation_status = getattr(run, "evaluation_status", None)
     if score_breakdown_snapshot is None and evaluation_status == "NOT_RELEASED":
@@ -308,7 +309,6 @@ def evaluation_run_integrity_problems(run: Any) -> list[str]:
         
 
     calculated_at = getattr(run, "calculated_at", None)
-    engine_version = getattr(run, "engine_version", None)
     trigger_source = getattr(run, "trigger_source", None)
     company_id = getattr(run, "company_id", None)
     if (
