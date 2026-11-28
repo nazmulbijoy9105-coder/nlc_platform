@@ -127,3 +127,39 @@ def test_order_status_with_pending_or_superseding_process_requires_reference(sta
 
     with pytest.raises(ValueError, match="appeal_or_stay_reference"):
         AgmCourtOrderEvidence.from_mapping(_evidence(order_status=status))
+
+
+def test_counsel_decision_must_match_the_specific_order_and_trusted_reviewer():
+    result = agm_court_order_scoring_guard(
+        _evidence(),
+        _decision(case_number="Different Company Matter"),
+        as_of=date(2026, 11, 27),
+        qualified_counsel_ids=frozenset({"counsel-uuid"}),
+    )
+    assert result["requires_lawyer_judgment"] is True
+    assert result["state"] == "REQUIRES_LAWYER_JUDGMENT"
+    assert result["automatic_clearance"] is False
+
+
+def test_future_dated_counsel_decision_does_not_close_review():
+    result = agm_court_order_scoring_guard(
+        _evidence(),
+        _decision(decided_at="2026-11-28T12:00:00+06:00"),
+        as_of=date(2026, 11, 27),
+        qualified_counsel_ids=frozenset({"counsel-uuid"}),
+    )
+    assert result["requires_lawyer_judgment"] is True
+    assert result["state"] == "REQUIRES_LAWYER_JUDGMENT"
+    assert result["score_impact"] == 0
+    assert result["automatic_clearance"] is False
+
+
+def test_lawyer_decision_rejects_timezone_naive_timestamps():
+    from app.compliance.agm_court_order import AgmLawyerDecision
+
+    with pytest.raises(ValueError, match="decided_at must include a timezone"):
+        AgmLawyerDecision.from_mapping(_decision(decided_at="2026-10-03T12:00:00"))
+    with pytest.raises(ValueError, match="reviewer_qualification_verified_at must include"):
+        AgmLawyerDecision.from_mapping(
+            _decision(reviewer_qualification_verified_at="2026-10-02T09:00:00")
+        )
