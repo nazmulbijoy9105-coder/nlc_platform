@@ -602,17 +602,25 @@ class ComplianceService(BaseService[ComplianceFlag]):
         # evaluation and finding receives the exact explicit fact inputs plus
         # a disclosure/value snapshot for legacy profile inputs without provenance.
         fact_result = await self.db.execute(
-            select(CompanyFact).where(
-                CompanyFact.company_id == company_id,
-            ).order_by(CompanyFact.fact_key.asc(), CompanyFact.created_at.desc(), CompanyFact.id.desc())
+            select(CompanyFact).where(CompanyFact.company_id == company_id)
         )
-        latest_facts: dict[str, CompanyFact] = {}
+        grouped_facts: dict[str, list[CompanyFact]] = {}
         for fact in fact_result.scalars().all():
-            latest_facts.setdefault(fact.fact_key, fact)
-        current_facts = [
-            fact for fact in latest_facts.values()
-            if fact.verification_status not in {"REJECTED", "SUPERSEDED"}
-        ]
+            grouped_facts.setdefault(fact.fact_key, []).append(fact)
+        current_facts: list[CompanyFact] = []
+        for fact_key, versions in grouped_facts.items():
+            superseded_ids = {
+                item.supersedes_fact_id
+                for item in versions if item.supersedes_fact_id is not None
+            }
+            tips = [item for item in versions if item.id not in superseded_ids]
+            if len(tips) != 1:
+                raise ValueError(
+                    f"Company fact version chain for {fact_key} is ambiguous; evaluation is withheld."
+                )
+            latest = tips[0]
+            if latest.verification_status not in {"REJECTED", "SUPERSEDED"}:
+                current_facts.append(latest)
         used_facts = []
         profile_field_names = {
             field.name
