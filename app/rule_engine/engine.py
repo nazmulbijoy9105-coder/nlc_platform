@@ -1748,7 +1748,7 @@ class NLCRuleEngine:
             decision_context = (
                 getattr(c, "verified_fact_context", {}) or {}
             ).get("agm_court_order_lawyer_decision", {})
-            qualified_counsel_ids: set[str] | None = None
+            qualified_counsel_ids: frozenset[str] | None = None
             if (
                 "agm_court_order_lawyer_decision" in verified_keys
                 and isinstance(lawyer_decision, dict)
@@ -1763,7 +1763,7 @@ class NLCRuleEngine:
                 # CompanyFact verification independently checked the counsel
                 # qualification evidence. Only that verified record may
                 # populate the one-request trusted counsel allowlist.
-                qualified_counsel_ids = {str(lawyer_decision["reviewer_id"])}
+                qualified_counsel_ids = frozenset({str(lawyer_decision["reviewer_id"])})
             else:
                 lawyer_decision = None
             review = agm_court_order_scoring_guard(
