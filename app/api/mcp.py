@@ -6,6 +6,7 @@ Only the existing public legal-rule catalogue is exposed in this first slice.
 """
 from __future__ import annotations
 
+import base64
 import json
 import math
 from typing import Any
@@ -16,9 +17,11 @@ from fastapi.responses import JSONResponse, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.rules import _rule_to_response
+from app.api.auth import limiter
 from app.core.dependencies import get_catalog_db, get_current_user
 from app.models.enums import RuleType
 from app.models.user import User
+from slowapi.util import get_remote_address
 from app.services.rules_service import RulesService
 
 logger = structlog.get_logger(__name__)
@@ -26,6 +29,7 @@ router = APIRouter()
 SUPPORTED_PROTOCOL_VERSIONS = {"2025-06-18", "2025-11-25"}
 DEFAULT_PROTOCOL_VERSION = "2025-11-25"
 MAX_RULE_LIMIT = 100
+MAX_MCP_REQUEST_BODY_BYTES = 1_048_576
 
 TOOLS = [
     {
@@ -41,6 +45,7 @@ TOOLS = [
                 "is_active": {"type": "boolean", "description": "Optional active-state filter."},
                 "rule_type": {"type": "string", "enum": [item.value for item in RuleType]},
                 "limit": {"type": "integer", "minimum": 1, "maximum": MAX_RULE_LIMIT},
+                "cursor": {"type": "string", "maxLength": 1024},
             },
             "additionalProperties": False,
         },
@@ -68,6 +73,8 @@ def _rpc_error(
     code: int,
     message: str,
     protocol_version: str | None = None,
+    *,
+    http_status: int = 200,
 ) -> JSONResponse:
     headers = {"Cache-Control": "no-store"}
     if (
@@ -76,7 +83,7 @@ def _rpc_error(
     ):
         headers["MCP-Protocol-Version"] = protocol_version
     return JSONResponse(
-        status_code=200,
+        status_code=http_status,
         content={
             "jsonrpc": "2.0",
             "id": request_id,
@@ -84,6 +91,47 @@ def _rpc_error(
         },
         headers=headers,
     )
+
+
+def _mcp_rate_limit_key(request: Request) -> str:
+    """Use the authenticated NLC user as the shared rate-limit principal."""
+    principal = getattr(request.state, "mcp_principal", None)
+    if principal:
+        return f"mcp-user:{principal}"
+    return f"mcp-ip:{get_remote_address(request)}"
+
+
+async def _get_mcp_user(
+    request: Request,
+    current_user: User = Depends(get_current_user),
+) -> User:
+    request.state.mcp_principal = str(current_user.id)
+    return current_user
+
+
+def _encode_cursor(last_rule_id: str, snapshot: str | None) -> str:
+    payload = json.dumps(
+        {"version": 1, "last_rule_id": last_rule_id, "snapshot": snapshot},
+        separators=(",", ":"),
+    ).encode("utf-8")
+    return base64.urlsafe_b64encode(payload).decode("ascii").rstrip("=")
+
+
+def _decode_cursor(cursor: str) -> dict[str, Any] | None:
+    try:
+        padded = cursor + "=" * (-len(cursor) % 4)
+        payload = json.loads(base64.urlsafe_b64decode(padded.encode("ascii")))
+    except (ValueError, UnicodeError, json.JSONDecodeError):
+        return None
+    if (
+        not isinstance(payload, dict)
+        or payload.get("version") != 1
+        or not isinstance(payload.get("last_rule_id"), str)
+        or not payload["last_rule_id"]
+        or (payload.get("snapshot") is not None and not isinstance(payload.get("snapshot"), str))
+    ):
+        return None
+    return payload
 
 
 def _rule_payload(rule: Any) -> dict[str, Any]:
@@ -109,7 +157,7 @@ async def _call_tool(name: str, arguments: Any, db: AsyncSession) -> dict[str, A
 
     service = RulesService(db)
     if name == "nlc.list_rules":
-        allowed = {"is_active", "rule_type", "limit"}
+        allowed = {"is_active", "rule_type", "limit", "cursor"}
         if set(arguments) - allowed:
             return _tool_result({"error": "Unsupported argument."}, is_error=True)
         is_active = arguments.get("is_active")
@@ -123,14 +171,35 @@ async def _call_tool(name: str, arguments: Any, db: AsyncSession) -> dict[str, A
             return _tool_result({"error": "rule_type must be a supported catalogue rule type."}, is_error=True)
         if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= MAX_RULE_LIMIT:
             return _tool_result({"error": f"limit must be an integer between 1 and {MAX_RULE_LIMIT}."}, is_error=True)
-        rules = await service.get_all(is_active=is_active, rule_type=rule_type)
-        total = len(rules)
-        payload = [_rule_payload(rule) for rule in rules[:limit]]
+        cursor_value = arguments.get("cursor")
+        cursor_data = None
+        if cursor_value is not None:
+            if not isinstance(cursor_value, str) or not cursor_value or len(cursor_value) > 1024:
+                return _tool_result({"error": "cursor must be a non-empty opaque cursor string."}, is_error=True)
+            cursor_data = _decode_cursor(cursor_value)
+            if cursor_data is None:
+                return _tool_result({"error": "Invalid pagination cursor. Restart the rule listing."}, is_error=True)
+        try:
+            rules, total, has_more, snapshot = await service.get_page(
+                is_active=is_active,
+                rule_type=rule_type,
+                limit=limit,
+                after_rule_id=cursor_data["last_rule_id"] if cursor_data else None,
+                expected_snapshot=cursor_data["snapshot"] if cursor_data else None,
+            )
+        except ValueError:
+            return _tool_result(
+                {"error": "The rule catalogue changed during pagination. Restart the rule listing."},
+                is_error=True,
+            )
+        payload = [_rule_payload(rule) for rule in rules]
+        next_cursor = _encode_cursor(rules[-1].rule_id, snapshot) if has_more and rules else None
         return _tool_result({
             "items": payload,
             "returned": len(payload),
             "total_matching": total,
-            "truncated": total > len(payload),
+            "truncated": has_more,
+            "next_cursor": next_cursor,
         })
 
     if name == "nlc.get_rule":
@@ -148,9 +217,11 @@ async def _call_tool(name: str, arguments: Any, db: AsyncSession) -> dict[str, A
 
 
 @router.post("/mcp", include_in_schema=True, tags=["MCP"])
+@limiter.limit("30/minute", key_func=_mcp_rate_limit_key)
 async def mcp_streamable_http(
     request: Request,
-    current_user: User = Depends(get_current_user),
+    response: Response,
+    current_user: User = Depends(_get_mcp_user),
     db: AsyncSession = Depends(get_catalog_db),
 ):
     """Handle stateless JSON-RPC MCP requests over Streamable HTTP."""
@@ -194,38 +265,64 @@ async def mcp_streamable_http(
             status_code=406,
         )
 
-    request_id: Any = None
+    protocol_version_header = request.headers.get("MCP-Protocol-Version")
+    content_length = request.headers.get("content-length")
+    if content_length:
+        try:
+            if int(content_length) > MAX_MCP_REQUEST_BODY_BYTES:
+                return JSONResponse({"error": "Request body is too large."}, status_code=413)
+        except ValueError:
+            return JSONResponse({"error": "Invalid Content-Length."}, status_code=400)
+
+    body = bytearray()
     try:
-        payload = await request.json()
-    except Exception:
-        return _rpc_error(None, -32700, "Parse error.")
+        async for chunk in request.stream():
+            if len(body) + len(chunk) > MAX_MCP_REQUEST_BODY_BYTES:
+                return JSONResponse({"error": "Request body is too large."}, status_code=413)
+            body.extend(chunk)
+        payload = json.loads(body)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return _rpc_error(
+            None, -32700, "Parse error.", protocol_version_header, http_status=400
+        )
 
     if not isinstance(payload, dict) or payload.get("jsonrpc") != "2.0":
-        return _rpc_error(None, -32600, "Invalid Request.")
+        return _rpc_error(
+            None, -32600, "Invalid Request.", protocol_version_header, http_status=400
+        )
     if "id" in payload and payload["id"] is not None and (
         isinstance(payload["id"], bool)
         or not isinstance(payload["id"], (str, int, float))
         or (isinstance(payload["id"], float) and not math.isfinite(payload["id"]))
     ):
-        return _rpc_error(None, -32600, "Invalid Request.")
+        return _rpc_error(None, -32600, "Invalid Request.", protocol_version_header, http_status=400)
 
     request_id = payload.get("id")
     method = payload.get("method")
     params = payload.get("params", {})
     if ("params" in payload and payload["params"] is None) or not isinstance(method, str) or not isinstance(params, dict):
-        return _rpc_error(request_id, -32600, "Invalid Request.")
+        return _rpc_error(request_id, -32600, "Invalid Request.", protocol_version_header, http_status=400)
     if not method.startswith("notifications/") and (
         "id" not in payload or request_id is None
     ):
-        return _rpc_error(None, -32600, "Request methods require a non-null JSON-RPC id.")
+        return _rpc_error(None, -32600, "Request methods require a non-null JSON-RPC id.", protocol_version_header, http_status=400)
+
+    if method.startswith("notifications/") and "id" in payload:
+        return _rpc_error(
+            request_id, -32600, "Notifications must not include a JSON-RPC id.",
+            protocol_version_header, http_status=400,
+        )
 
     if method != "initialize":
-        protocol_version = request.headers.get("MCP-Protocol-Version")
+        protocol_version = protocol_version_header
         if protocol_version not in SUPPORTED_PROTOCOL_VERSIONS:
-            return _rpc_error(request_id, -32600, "Missing or unsupported MCP-Protocol-Version.")
+            return _rpc_error(
+                request_id, -32600, "Missing or unsupported MCP-Protocol-Version.",
+                protocol_version_header, http_status=400,
+            )
 
     # MCP notifications have no JSON-RPC id and must not receive a response body.
-    if method.startswith("notifications/") and request_id is None:
+    if method.startswith("notifications/") and "id" not in payload:
         return Response(status_code=202, headers={
             "Cache-Control": "no-store",
             "MCP-Protocol-Version": request.headers["MCP-Protocol-Version"],
@@ -316,7 +413,7 @@ async def mcp_streamable_http(
             },
         )
 
-    if method.startswith("notifications/") or method == "notifications/cancelled":
+    if method.startswith("notifications/"):
         return Response(status_code=202, headers={
             "Cache-Control": "no-store",
             "MCP-Protocol-Version": request.headers["MCP-Protocol-Version"],
