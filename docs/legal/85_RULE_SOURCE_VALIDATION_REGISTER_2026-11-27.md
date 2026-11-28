@@ -2,10 +2,10 @@
 
 **Status: OPEN — source candidates inventoried; no rule is independently source-validated or counsel-approved.**  
 **Jurisdiction:** Bangladesh (BD) · **Inventory:** 85 canonical rule identities  
-**Machine-readable source of truth:** [85_rule_source_and_evidence_workpack_v1.json](./85_rule_source_and_evidence_workpack_v1.json)  
+***Machine-readable workpack:** [85_rule_source_and_evidence_workpack_v1.json](./85_rule_source_and_evidence_workpack_v1.json) — synchronization is currently unverified; do not treat the Markdown BSEC candidate anchors as present in the JSON until the parity check passes.  
 **Legal approval:** 0/85; this register does not change `VERIFIED_RULE_IDS`, the legal approval register, or release gates.
 
-**Current inventory control counts:** 85/85 source records remain NOT_VALIDATED; 0 reviewers, 0 captured source hashes and 0 legal approvals are recorded. The machine-readable JSON workpack is synchronised with the four BSEC candidate anchors below. Seven rules still have no candidate exact provision: FX-001, INC-005, INC-006, TL-001, TL-002, TR-002 and VAT-003. All 85 operative intervals remain unvalidated.
+**Current inventory control counts:** 85/85 source records remain NOT_VALIDATED; 0 reviewers, 0 captured source hashes and 0 legal approvals are recorded. The four BSEC candidate anchors below are research notes in this Markdown register only. The JSON workpack currently has no corresponding provision candidates for BSEC-001–004 and its BSEC-001 recorded basis conflicts with the candidate source described below. The workpack must be reconciled and parity-tested before either representation is treated as synchronized. Seven rules still have no candidate exact provision: FX-001, INC-005, INC-006, TL-001, TL-002, TR-002 and VAT-003. All 85 operative intervals remain unvalidated.
 
 ## BSEC candidate-source clarification (research note; not validation)
 
