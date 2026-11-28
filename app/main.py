@@ -414,10 +414,7 @@ def create_app() -> FastAPI:
     # ------------------------------------------------------------------
     app.add_middleware(
         CORSMiddleware,
-        allow_origin_regex=(
-            r"^https://nlc-frontend(-[\w-]+)?\.vercel\.app$"
-            r"|^https?://(localhost|127\.0\.0\.1)(:\d+)?$"
-        ),
+        allow_origins=settings.allowed_origins,
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type", "X-Request-ID", "X-Requested-With"],
