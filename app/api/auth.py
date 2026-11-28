@@ -559,5 +559,5 @@ async def signup(
         pass
 
     return {
-        "message": "If registration is permitted, instructions will be sent to the supplied address."
+        "message": "If registration is enabled, the request has been received."
     }
