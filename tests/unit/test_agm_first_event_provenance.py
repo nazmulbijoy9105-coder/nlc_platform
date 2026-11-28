@@ -15,6 +15,7 @@ def _agm_row(
 ):
     return SimpleNamespace(
         agm_date=agm_date,
+        financial_year=agm_date.year,
         agm_type=agm_type,
         agm_held=held,
         agm_held_verified=verified,
