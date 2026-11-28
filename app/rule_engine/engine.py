@@ -1618,8 +1618,7 @@ class NLCRuleEngine:
             and c.first_agm_date_verified_at is not None
             and bool(c.first_agm_date_verified_by)
             and "first_agm_date" in set(getattr(c, "verified_fact_keys", ()) or ())
-            and c.agm_count == 1
-            and c.first_agm_date == c.last_agm_date
+            and (c.agm_count != 1 or c.first_agm_date == c.last_agm_date)
         )
 
     def _subsequent_agm_deadline_components(
