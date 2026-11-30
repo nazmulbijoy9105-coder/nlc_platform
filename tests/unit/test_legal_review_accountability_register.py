@@ -46,3 +46,20 @@ def test_legal_review_register_has_no_automatic_production_or_scoring_effect():
     assert controls["scoring_effect"] == "NONE"
     assert controls["migration_effect"] == "NONE"
     assert "No approval may be inferred from code, tests, CI" in controls["prohibitions"][0]
+
+
+def test_identity_and_historical_attribution_are_not_resolved_by_identifier_only():
+    data = json.loads(REGISTER.read_text(encoding="utf-8"))
+    for row in data["catalogue"]:
+        identity = row["identity_review"]
+        assert identity["engine_identity_candidate"] == "PRESENT_NOT_LEGALLY_RESOLVED"
+        assert identity["legacy_alias_resolution"] == "UNRESOLVED"
+        assert identity["historical_finding_attribution"] == "UNATTRIBUTED"
+        assert identity["effective_dated_legal_revision"] == "NOT_CREATED"
+        assert identity["legal_equivalence_decision"] == "NOT_RECORDED"
+
+    legacy = {row["historical_rule_id"]: row for row in data["legacy_identity_cases"]}
+    assert set(legacy) == {"INC-001", "INC-002"}
+    assert legacy["INC-001"]["alias_resolution"] == "UNRESOLVED"
+    assert legacy["INC-001"]["historical_finding_attribution"] == "UNATTRIBUTED"
+    assert legacy["INC-002"]["case_status"] == "SEPARATE_LEGACY_IDENTITY_OUTSIDE_CANONICAL_85"
