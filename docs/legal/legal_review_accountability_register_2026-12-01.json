@@ -1,0 +1,743 @@
+{
+  "schema_version": "1.0.0",
+  "jurisdiction": "BD",
+  "created_on": "2026-12-01",
+  "purpose": "Named accountability and review queue only. This file records no legal opinion, statutory interpretation, approval, signature, or production release.",
+  "accountable_legal_reviewer": {
+    "name": "Md. Nazmul Islam",
+    "professional_capacity": "Advocate, Supreme Court of Bangladesh",
+    "designation_status": "USER_DESIGNATED_FOR_LEGAL_REVIEW",
+    "designation_basis": "Explicit user instruction in the NLC project conversation dated 2026-12-01.",
+    "scope": [
+      "review each catalogue proposition and exact statutory provision",
+      "review source authenticity, amendment chronology, commencement, repeal, savings and effective intervals",
+      "decide legal identity equivalence, split, merge, alias and historical attribution only on recorded evidence",
+      "determine jurisdiction, company-type applicability, conditions, exceptions and required facts",
+      "distinguish statutory consequences from NLC product severity, score impact and risk bands",
+      "record unresolved questions and reasons for withholding a decision"
+    ],
+    "signature_or_opinion_recorded": false,
+    "formal_legal_opinion_recorded": false
+  },
+  "independence_and_conflict_disclosure": {
+    "reviewer_is_also_affiliated_with_product_owner_or_operator": true,
+    "disclosure": "The designated reviewer is also associated with the NLC/NB TECH product organisation. This register therefore does not describe this internal review as independent external counsel verification.",
+    "independent_external_counsel_register_remains_separate": true,
+    "external_independent_review_status": "NOT_RECORDED"
+  },
+  "decision_controls": {
+    "default_status": "REVIEW_REQUIRED",
+    "allowed_statuses": [
+      "REVIEW_REQUIRED",
+      "REVIEW_IN_PROGRESS",
+      "APPROVED",
+      "REJECTED",
+      "DEFERRED",
+      "NOT_APPLICABLE"
+    ],
+    "approval_requires": [
+      "exact source instrument and provision reference",
+      "source artifact or authenticated official capture with SHA-256",
+      "amendment, commencement, repeal, savings and operative-period analysis",
+      "reasoned legal conclusion and identified contrary authority or uncertainty",
+      "company-type and jurisdictional applicability analysis",
+      "conditions, exceptions, relief, extensions and procedural qualifications",
+      "required fact and evidence sufficiency contract",
+      "statutory consequence separated from product scoring and severity",
+      "reviewer identity, decision timestamp and attributable signature or approval record"
+    ],
+    "prohibitions": [
+      "No approval may be inferred from code, tests, CI, product-owner approval, source URL presence, or catalogue parity.",
+      "No identity alias may be resolved from a matching text ID alone.",
+      "No historical finding may be rebound without record-level provenance and a separately recorded decision.",
+      "No missing fact or evidence may be treated as proof of breach or non-applicability.",
+      "No product severity, BLACK override, score deduction, or rescue state may be represented as a statutory consequence.",
+      "No decision may be backdated or silently overwritten; corrections require a superseding decision record."
+    ],
+    "production_effect": "NONE",
+    "scoring_effect": "NONE",
+    "migration_effect": "NONE"
+  },
+  "catalogue": [
+    {
+      "rule_id": "ACC-001",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "ACC-002",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "ACC-003",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "AGM-001",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "AGM-002",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "AGM-003",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "AGM-004",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "AGM-005",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "AGM-006",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "AGM-007",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "AR-001",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "AR-002",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "AR-003",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "AR-004",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "AUD-001",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "AUD-002",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "AUD-003",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "AUD-004",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "AUD-005",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "BNK-001",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "BNK-002",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "BNK-003",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "BOD-001",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "BOD-002",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "BOD-003",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "BSEC-001",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "BSEC-002",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "BSEC-003",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "BSEC-004",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "CAP-001",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "CAP-002",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "CAP-003",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "CAP-004",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "CHG-001",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "DEF-001",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "DEF-002",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "DIR-001",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "DIR-002",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "DIR-003",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "DIR-004",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "DIR-005",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "DIR-006",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "DIR-007",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "DIR-008",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "DIR-010",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "ESC-001",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "ESC-002",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "ESC-003",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "ESC-004",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "ESC-005",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "FX-001",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "INC-001",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "INC-003",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "INC-004",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "INC-005",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "INC-006",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "INC-007",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "LBR-001",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "LBR-002",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "LBR-003",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "MEM-001",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "OFF-001",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "REG-001",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "REG-002",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "REG-003",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "SH-001",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "SH-002",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "SH-003",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "STR-001",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "STR-002",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "STR-003",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "TAX-001",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "TAX-002",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "TAX-003",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "TAX-004",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "TL-001",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "TL-002",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "TR-001",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "TR-002",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "TR-003",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "TR-004",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "TR-005",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "TR-006",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "VAT-002",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    },
+    {
+      "rule_id": "VAT-003",
+      "review_status": "REVIEW_REQUIRED",
+      "legal_decision": null,
+      "source_artifact_sha256": null,
+      "reviewed_at": null,
+      "reviewer_signature_reference": null
+    }
+  ]
+}
