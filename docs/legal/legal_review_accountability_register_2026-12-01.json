@@ -65,7 +65,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "ACC-002",
@@ -73,7 +80,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "ACC-003",
@@ -81,7 +95,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "AGM-001",
@@ -89,7 +110,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "AGM-002",
@@ -97,7 +125,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "AGM-003",
@@ -105,7 +140,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "AGM-004",
@@ -113,7 +155,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "AGM-005",
@@ -121,7 +170,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "AGM-006",
@@ -129,7 +185,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "AGM-007",
@@ -137,7 +200,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "AR-001",
@@ -145,7 +215,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "AR-002",
@@ -153,7 +230,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "AR-003",
@@ -161,7 +245,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "AR-004",
@@ -169,7 +260,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "AUD-001",
@@ -177,7 +275,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "AUD-002",
@@ -185,7 +290,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "AUD-003",
@@ -193,7 +305,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "AUD-004",
@@ -201,7 +320,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "AUD-005",
@@ -209,7 +335,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "BNK-001",
@@ -217,7 +350,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "BNK-002",
@@ -225,7 +365,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "BNK-003",
@@ -233,7 +380,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "BOD-001",
@@ -241,7 +395,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "BOD-002",
@@ -249,7 +410,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "BOD-003",
@@ -257,7 +425,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "BSEC-001",
@@ -265,7 +440,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "BSEC-002",
@@ -273,7 +455,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "BSEC-003",
@@ -281,7 +470,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "BSEC-004",
@@ -289,7 +485,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "CAP-001",
@@ -297,7 +500,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "CAP-002",
@@ -305,7 +515,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "CAP-003",
@@ -313,7 +530,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "CAP-004",
@@ -321,7 +545,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "CHG-001",
@@ -329,7 +560,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "DEF-001",
@@ -337,7 +575,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "DEF-002",
@@ -345,7 +590,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "DIR-001",
@@ -353,7 +605,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "DIR-002",
@@ -361,7 +620,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "DIR-003",
@@ -369,7 +635,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "DIR-004",
@@ -377,7 +650,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "DIR-005",
@@ -385,7 +665,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "DIR-006",
@@ -393,7 +680,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "DIR-007",
@@ -401,7 +695,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "DIR-008",
@@ -409,7 +710,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "DIR-010",
@@ -417,7 +725,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "ESC-001",
@@ -425,7 +740,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "ESC-002",
@@ -433,7 +755,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "ESC-003",
@@ -441,7 +770,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "ESC-004",
@@ -449,7 +785,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "ESC-005",
@@ -457,7 +800,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "FX-001",
@@ -465,7 +815,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "INC-001",
@@ -473,7 +830,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "INC-003",
@@ -481,7 +845,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "INC-004",
@@ -489,7 +860,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "INC-005",
@@ -497,7 +875,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "INC-006",
@@ -505,7 +890,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "INC-007",
@@ -513,7 +905,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "LBR-001",
@@ -521,7 +920,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "LBR-002",
@@ -529,7 +935,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "LBR-003",
@@ -537,7 +950,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "MEM-001",
@@ -545,7 +965,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "OFF-001",
@@ -553,7 +980,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "REG-001",
@@ -561,7 +995,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "REG-002",
@@ -569,7 +1010,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "REG-003",
@@ -577,7 +1025,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "SH-001",
@@ -585,7 +1040,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "SH-002",
@@ -593,7 +1055,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "SH-003",
@@ -601,7 +1070,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "STR-001",
@@ -609,7 +1085,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "STR-002",
@@ -617,7 +1100,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "STR-003",
@@ -625,7 +1115,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "TAX-001",
@@ -633,7 +1130,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "TAX-002",
@@ -641,7 +1145,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "TAX-003",
@@ -649,7 +1160,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "TAX-004",
@@ -657,7 +1175,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "TL-001",
@@ -665,7 +1190,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "TL-002",
@@ -673,7 +1205,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "TR-001",
@@ -681,7 +1220,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "TR-002",
@@ -689,7 +1235,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "TR-003",
@@ -697,7 +1250,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "TR-004",
@@ -705,7 +1265,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "TR-005",
@@ -713,7 +1280,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "TR-006",
@@ -721,7 +1295,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "VAT-002",
@@ -729,7 +1310,14 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
     },
     {
       "rule_id": "VAT-003",
@@ -737,7 +1325,35 @@
       "legal_decision": null,
       "source_artifact_sha256": null,
       "reviewed_at": null,
-      "reviewer_signature_reference": null
+      "reviewer_signature_reference": null,
+      "identity_review": {
+        "engine_identity_candidate": "PRESENT_NOT_LEGALLY_RESOLVED",
+        "legacy_alias_resolution": "UNRESOLVED",
+        "historical_finding_attribution": "UNATTRIBUTED",
+        "effective_dated_legal_revision": "NOT_CREATED",
+        "legal_equivalence_decision": "NOT_RECORDED"
+      }
+    }
+  ],
+  "legacy_identity_cases": [
+    {
+      "historical_rule_id": "INC-001",
+      "case_status": "SEMANTIC_COLLISION_REQUIRES_SEPARATE_IDENTITY_REVIEW",
+      "known_propositions": [
+        "Legacy production catalogue Section 9 certificate-of-incorporation proposition",
+        "Engine/seed Section 23 memorandum-and-articles registration proposition"
+      ],
+      "alias_resolution": "UNRESOLVED",
+      "historical_finding_attribution": "UNATTRIBUTED",
+      "prohibited_action": "Do not map historical findings to either proposition from the shared text ID alone."
+    },
+    {
+      "historical_rule_id": "INC-002",
+      "case_status": "SEPARATE_LEGACY_IDENTITY_OUTSIDE_CANONICAL_85",
+      "known_proposition": "Historical database-only Section 11 memorandum-and-articles proposition; exact legal validity and lineage remain for review.",
+      "alias_resolution": "UNRESOLVED",
+      "historical_finding_attribution": "UNATTRIBUTED",
+      "prohibited_action": "Do not merge into INC-001 or silently add it to the canonical 85."
     }
   ]
 }
