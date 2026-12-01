@@ -55,8 +55,9 @@ def upgrade() -> None:
         "legal_rule_provisions",
         sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True,
                   server_default=sa.text("gen_random_uuid()")),
-        sa.Column("rule_id", sa.String(50),
-                  sa.ForeignKey("legal_rules.rule_id", ondelete="RESTRICT"), nullable=False),
+        sa.Column("rule_id", sa.String(50), nullable=False),
+        sa.Column("canonical_rule_identity_id", postgresql.UUID(as_uuid=True),
+                  sa.ForeignKey("legal_rule_identities.id", ondelete="RESTRICT"), nullable=False),
         sa.Column("source_id", postgresql.UUID(as_uuid=True),
                   sa.ForeignKey("legal_sources.id", ondelete="RESTRICT"), nullable=False),
         sa.Column("mapping_role", sa.String(40), nullable=False),
@@ -120,6 +121,10 @@ def upgrade() -> None:
         ),
     )
     op.create_index("ix_legal_rule_provisions_rule", "legal_rule_provisions", ["rule_id"])
+    op.create_index(
+        "ix_legal_rule_provisions_identity",
+        "legal_rule_provisions", ["canonical_rule_identity_id"],
+    )
     op.create_index("ix_legal_rule_provisions_source", "legal_rule_provisions", ["source_id"])
     op.create_index(
         "ix_legal_rule_provisions_effective",
