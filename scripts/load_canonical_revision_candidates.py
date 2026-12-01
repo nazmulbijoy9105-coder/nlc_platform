@@ -9,6 +9,7 @@ import argparse
 import asyncio
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -30,6 +31,14 @@ from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
 EXPECTED_CONFIRMATION = "LOAD_85_CANDIDATE_RECORDS"
 EXPECTED_REVISION = "0129_canonical_rule_revision_candidate_ledger"
 EXPECTED_NAMESPACE = "NLC_STATIC_STATUTORY_REGISTRY"
+SOURCE_PATH = "canonical_architecture/statutory_rules.py"
+
+
+def _git(*args: str) -> str:
+    result = subprocess.run(
+        ["git", *args], cwd=ROOT, check=True, capture_output=True, text=True
+    )
+    return result.stdout.strip()
 
 
 def _load_manifest(path: Path) -> dict[str, Any]:
@@ -52,6 +61,10 @@ def _load_manifest(path: Path) -> dict[str, Any]:
     if len(commit) != 40 or len(blob) != 40:
         raise RuntimeError("Manifest must pin a full commit SHA and source blob SHA.")
     source_revision_key = f"git:{commit}:{blob}"
+    if _git("rev-parse", "HEAD") != commit:
+        raise RuntimeError("Manifest commit does not match the current checked-out HEAD.")
+    if _git("rev-parse", f"{commit}:{SOURCE_PATH}") != blob:
+        raise RuntimeError("Manifest source blob does not match the pinned commit.")
 
     for row in rows:
         definition = row.get("definition_json")
