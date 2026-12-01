@@ -130,7 +130,7 @@ def main() -> int:
     review_required_count = len(re.findall(
         r"^\s+status:\s*REVIEW_REQUIRED\s*$", legal_approval, re.MULTILINE
     ))
-    if "approval_policy: product_owner_authorised_legal_review" not in legal_header or counsel_approved_ids or legal_row_ids != seed or review_required_count != len(seed):
+    if "approval_policy: product_owner_authorised_legal_review" not in legal_header or approved_legal_ids or legal_row_ids != seed or review_required_count != len(seed):
         print("FAIL: legal register must retain all 85 rules as REVIEW_REQUIRED until source evidence and authorised product-owner review are recorded")
         return 1
 
