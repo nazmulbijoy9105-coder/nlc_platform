@@ -122,15 +122,80 @@ def migration_sql(tree: ast.Module) -> str:
 
 
 def sql_values_cte_rule_ids(sql: str, cte_name: str) -> set[str]:
+    """Parse every VALUES row; reject malformed values and duplicate IDs."""
     pattern = (
-        rf"WITH\s+{re.escape(cte_name)}\(rule_id\)\s+AS\s*\("
+        rf"WITH\s+{re.escape(cte_name)}\s*\(\s*rule_id\s*\)\s+AS\s*\("
         rf"\s*VALUES(?P<values>.*?)\)\s*INSERT\s+INTO\s+public\.legal_rule_identities"
     )
     match = re.search(pattern, sql, flags=re.IGNORECASE | re.DOTALL)
     if match is None:
         raise ValueError(f"identity migration CTE {cte_name!r} was not found")
-    return set(re.findall(r"\('([A-Z]+-\d{3})'\)", match.group("values")))
+    values_text = match.group("values")
+    row_pattern = re.compile(r"\s*\(\s*'([A-Z]+-\d{3})'\s*\)\s*", re.IGNORECASE)
+    rows = list(row_pattern.finditer(values_text))
+    remainder = values_text
+    for row in reversed(rows):
+        remainder = remainder[:row.start()] + remainder[row.end():]
+    if not rows or re.sub(r"[\s,]", "", remainder):
+        raise ValueError(f"identity migration CTE {cte_name!r} contains malformed SQL values")
+    ids = [row.group(1).upper() for row in rows]
+    if len(ids) != len(set(ids)):
+        duplicates = sorted({rule_id for rule_id in ids if ids.count(rule_id) > 1})
+        raise ValueError(f"identity migration CTE {cte_name!r} contains duplicate IDs: {duplicates}")
+    return set(ids)
 
+
+def alias_insert_sql(sql: str, namespace: str) -> str:
+    """Return the exact alias INSERT statement for one source namespace."""
+    statements = re.findall(
+        r"INSERT\s+INTO\s+public\.legal_rule_aliases\b.*?ON\s+CONFLICT\s*\(.*?\)\s*DO\s+NOTHING",
+        sql, flags=re.IGNORECASE | re.DOTALL,
+    )
+    matches = [statement for statement in statements if f"'{namespace}'" in statement]
+    if len(matches) != 1:
+        raise ValueError(
+            f"expected exactly one legal_rule_aliases INSERT for {namespace}; found {len(matches)}"
+        )
+    return matches[0]
+
+
+def alias_seed_rule_ids(
+    sql: str, namespace: str, candidate_ids: set[str], *, expected_exclusions: set[str]
+) -> tuple[set[str], set[str]]:
+    """Validate alias INSERT provenance and derive its static ID set independently."""
+    statement = alias_insert_sql(sql, namespace)
+    if "'UNRESOLVED'" not in statement:
+        raise ValueError(f"{namespace} aliases must be seeded UNRESOLVED")
+    if namespace == "NLC_ENGINE_REGISTRY_V2":
+        required = (
+            "FROM public.legal_rule_identities",
+            "WHERE obligation_key LIKE 'BD:NLC_ENGINE_REGISTRY_V2:%'",
+            "split_part(obligation_key, ':', 3)",
+        )
+        if not all(fragment in statement for fragment in required):
+            raise ValueError("0116 engine alias INSERT does not derive aliases from the namespaced identity key")
+        if re.search(r"legacy\.rule_id\s*<>", statement, flags=re.IGNORECASE):
+            raise ValueError("0116 engine alias INSERT contains an unexpected legacy exclusion")
+        return set(candidate_ids), set()
+    if namespace == "nlc_platform.legal_rules":
+        required = (
+            "FROM public.legal_rule_identities identity",
+            "JOIN public.legal_rules legacy",
+            "legacy.is_active IS TRUE",
+            "substring(",
+        )
+        if not all(fragment in statement for fragment in required):
+            raise ValueError("0123 legacy alias INSERT is missing its identity/active-legacy join")
+        exclusions = set(re.findall(
+            r"legacy\.rule_id\s*<>\s*'([A-Z]+-\d{3})'",
+            statement, flags=re.IGNORECASE,
+        ))
+        if exclusions != expected_exclusions:
+            raise ValueError(
+                f"0123 alias exclusion mismatch: expected {sorted(expected_exclusions)}, found {sorted(exclusions)}"
+            )
+        return candidate_ids - exclusions, exclusions
+    raise ValueError(f"unsupported alias source namespace: {namespace}")
 
 def frozenset_rule_ids(node: ast.AST) -> set[str]:
     if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "frozenset":
@@ -385,6 +450,18 @@ def main() -> None:
         )
     )
     legacy_alias_candidate_ids = quarantined_candidate_ids - legacy_alias_exclusions
+    engine_alias_ids, engine_alias_exclusions = alias_seed_rule_ids(
+        identity_v1_sql, "NLC_ENGINE_REGISTRY_V2", technical_identity_ids,
+        expected_exclusions=set(),
+    )
+    legacy_alias_ids, parsed_legacy_alias_exclusions = alias_seed_rule_ids(
+        identity_v2_sql, "nlc_platform.legal_rules", quarantined_candidate_ids,
+        expected_exclusions=legacy_alias_exclusions,
+    )
+    if engine_alias_ids != technical_identity_ids:
+        raise SystemExit("0116 engine alias INSERT does not cover the exact technical identity set")
+    if parsed_legacy_alias_exclusions != legacy_alias_exclusions or legacy_alias_ids != legacy_alias_candidate_ids:
+        raise SystemExit("0123 alias INSERT does not match the independently parsed candidate/exclusion set")
     if technical_identity_ids != set(seed):
         raise SystemExit("0116 technical identity seed does not match the 85-rule seed catalogue")
     if quarantined_candidate_ids != set(seed):
@@ -410,6 +487,15 @@ def main() -> None:
                     rescue[triggered_by] = item
     runtime_visitor = RuntimeEvaluatorVisitor()
     runtime_visitor.visit(trees["runtime_engine"])
+    if runtime_visitor.unresolved:
+        unresolved_lines = [
+            f"line {site['line']} {site['function_path']}: {site['rule_id_expression']}"
+            for site in runtime_visitor.unresolved
+        ]
+        raise SystemExit(
+            "unresolved ComplianceFlag constructor IDs; reconciliation cannot pass: "
+            + "; ".join(unresolved_lines)
+        )
     runtime_sites = runtime_visitor.sites
     product_scoring_ids = frozenset_rule_ids(
         assignment(trees["runtime_engine"], "PRODUCT_SCORING_RULE_IDS")
@@ -444,14 +530,39 @@ def main() -> None:
         raise SystemExit("authorised BLACK override IDs must be members of the product scoring set")
     if set(counsel_entries) != set(seed) or set(product_entries) != set(seed):
         raise SystemExit("legal and product approval registers must each cover the canonical 85 IDs")
+    product_entry_approved_ids = {
+        rule_id for rule_id, entry in product_entries.items()
+        if entry.get("product_status") == "PRODUCT_APPROVED"
+    }
+    product_active_ids = {
+        rule_id for rule_id, entry in product_entries.items()
+        if entry.get("product_active") == "true"
+    }
+    product_score_eligible_ids = {
+        rule_id for rule_id, entry in product_entries.items()
+        if entry.get("score_eligible") == "true"
+    }
+    if product_approved_ids != product_scoring_ids:
+        raise SystemExit("product approved_rule_ids must exactly match PRODUCT_SCORING_RULE_IDS")
+    if product_entry_approved_ids != product_scoring_ids:
+        raise SystemExit("product_status must be PRODUCT_APPROVED for every scoring rule")
+    if product_active_ids != product_scoring_ids:
+        raise SystemExit("product_active must be true for every scoring rule")
+    if product_score_eligible_ids != product_scoring_ids:
+        raise SystemExit("product score_eligible must be true for every scoring rule")
     for rule_id in seed:
         legal_status = counsel_entries[rule_id].get("status")
         if (legal_status == "APPROVED") != (rule_id in counsel_approved_ids):
             raise SystemExit(f"counsel approval register status/list mismatch for {rule_id}")
         if product_entries[rule_id].get("counsel_status") != legal_status:
             raise SystemExit(f"product/counsel status mismatch for {rule_id}")
-        if (product_entries[rule_id].get("independently_verified") == "true") != (rule_id in counsel_approved_ids):
+        product_entry = product_entries[rule_id]
+        if (product_entry.get("independently_verified") == "true") != (rule_id in counsel_approved_ids):
             raise SystemExit(f"independent verification flag mismatch for {rule_id}")
+        if product_entry.get("counsel_status") != legal_status:
+            raise SystemExit(f"product/counsel status mismatch for {rule_id}")
+        if product_entry.get("product_status") != "PRODUCT_APPROVED" or product_entry.get("product_active") != "true" or product_entry.get("score_eligible") != "true":
+            raise SystemExit(f"product approval/active/score eligibility mismatch for {rule_id}")
 
     expected_ids = sorted(seed)
     if len(expected_ids) != 85 or len(set(expected_ids)) != 85:
@@ -579,7 +690,7 @@ def main() -> None:
             "identity_registry": {
                 "technical_identity_seeded_in_0116": rule_id in technical_identity_ids,
                 "technical_identity_status_in_0116": "ACTIVE",
-                "engine_alias_seeded_in_0116": rule_id in technical_identity_ids,
+                "engine_alias_seeded_in_0116": rule_id in engine_alias_ids,
                 "engine_alias_resolution_status_in_0116": "UNRESOLVED",
                 "quarantined_candidate_seeded_in_0123": rule_id in quarantined_candidate_ids,
                 "candidate_identity_status_in_0123": "QUARANTINED",
@@ -666,14 +777,15 @@ def main() -> None:
         "identity_registry_summary": {
             "source_scope": "MIGRATION_STATIC_EXPECTATIONS_NOT_LIVE_DATABASE_EVIDENCE",
             "technical_identity_ids_seeded_by_0116": len(technical_identity_ids),
-            "engine_alias_ids_seeded_by_0116": len(technical_identity_ids),
+            "engine_alias_ids_seeded_by_0116": len(engine_alias_ids),
             "engine_alias_resolution_status": "UNRESOLVED",
             "quarantined_candidate_ids_seeded_by_0123": len(quarantined_candidate_ids),
             "legacy_alias_candidates_in_0123": len(legacy_alias_candidate_ids),
             "legacy_alias_resolution_status": "UNRESOLVED",
             "legacy_alias_exclusions_in_0123": sorted(legacy_alias_exclusions),
             "expected_identity_rows_after_0116_and_0123": len(technical_identity_ids) + len(quarantined_candidate_ids),
-            "expected_alias_rows_after_0116_and_0123": len(technical_identity_ids) + len(legacy_alias_candidate_ids),
+            "expected_alias_rows_after_0116_and_0123": len(engine_alias_ids) + len(legacy_alias_ids),
+            "engine_alias_exclusions_in_0116": sorted(engine_alias_exclusions),
             "effective_revision_rows_seeded": 0,
             "resolved_aliases_seeded": 0,
             "live_database_verified": False,
