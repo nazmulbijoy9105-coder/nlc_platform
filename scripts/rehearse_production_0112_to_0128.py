@@ -26,7 +26,7 @@ PROJECT_ID = "rapid-bonus-26545234"
 PARENT_BRANCH_ID = "br-divine-glade-aovapmi5"
 DATABASE = "neondb"
 START_REVISION = "0112_runtime_acl_and_alembic_rls"
-HEAD_REVISION = "0128_agm001_calendar_month_definition"
+HEAD_REVISION = "0129_canonical_rule_revision_candidate_ledger"
 AGM_MIGRATION_REVISION = "0125_reconcile_agm001_statutory_basis"
 AGM_PRE_0125_REVISION = "0124_restore_85_rule_catalogue_parity"
 AGM_POST_0125_REVISION = "0125_reconcile_agm001_statutory_basis"
@@ -95,7 +95,7 @@ def _source_provenance() -> dict[str, Any]:
     tracked_inputs = [
         *sorted((root / "alembic" / "versions").glob("*.py")),
         root / "alembic.ini",
-        root / "scripts" / "rehearse_production_0112_to_0128.py",
+        root / "scripts" / "rehearse_production_0112_to_0129.py",
         root / ".github" / "workflows" / "production-0112-to-0122-rehearsal.yml",
     ]
     hashes = {}
@@ -418,7 +418,7 @@ async def _postflight(
                 "FROM public.legal_rule_versions "
                 "WHERE rule_id=$1 AND migration_revision=$2",
                 rule_id,
-                "0128_agm001_calendar_month_definition",
+                "0129_canonical_rule_revision_candidate_ledger",
             )
             if len(history_0128) != 1:
                 raise RuntimeError(
@@ -446,7 +446,7 @@ async def _postflight(
                 or any(before_0128.get(field) != original.get(field) for field in stable_fields)
                 or history_0128_row["actor_type"] != "MIGRATION"
                 or history_0128_row["changed_by"] is not None
-                or history_0128_row["migration_revision"] != "0128_agm001_calendar_month_definition"
+                or history_0128_row["migration_revision"] != "0129_canonical_rule_revision_candidate_ledger"
                 or not history_0128_row["change_reason"]
                 or history_0128_row["version"] != expected_0128_history_version
                 or not isinstance(before_0128, dict)
