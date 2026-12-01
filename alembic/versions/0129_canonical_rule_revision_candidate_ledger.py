@@ -1,0 +1,122 @@
+"""Add an append-only staging ledger for canonical rule revision candidates.
+
+Revision ID: 0129_canonical_rule_revision_candidate_ledger
+Revises: 0128_agm001_calendar_month_definition
+
+Candidate rows preserve source proposals without asserting statutory commencement,
+canonical identity resolution, legal approval, or scoring eligibility. Effective
+dates are nullable until supported by authoritative source evidence.
+"""
+from alembic import op
+import sqlalchemy as sa
+from sqlalchemy.dialects import postgresql
+
+revision = "0129_canonical_rule_revision_candidate_ledger"
+down_revision = "0128_agm001_calendar_month_definition"
+branch_labels = None
+depends_on = None
+
+
+def upgrade() -> None:
+    op.create_table(
+        "legal_rule_revision_candidates",
+        sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True,
+                  nullable=False, server_default=sa.text("gen_random_uuid()")),
+        sa.Column("jurisdiction", sa.String(8), nullable=False),
+        sa.Column("source_namespace", sa.String(255), nullable=False),
+        sa.Column("historical_rule_id", sa.String(100), nullable=False),
+        sa.Column("source_revision_key", sa.String(255), nullable=False),
+        sa.Column("canonical_rule_id", postgresql.UUID(as_uuid=True),
+                  sa.ForeignKey("legal_rule_identities.id", ondelete="RESTRICT"),
+                  nullable=True),
+        sa.Column("candidate_revision_number", sa.Integer(), nullable=True),
+        sa.Column("proposed_effective_from", sa.Date(), nullable=True),
+        sa.Column("proposed_effective_to", sa.Date(), nullable=True),
+        sa.Column("legal_source_ref", sa.String(2000), nullable=True),
+        sa.Column("legal_source_sha256", sa.String(64), nullable=True),
+        sa.Column("definition_json", postgresql.JSONB(astext_type=sa.Text()),
+                  nullable=False),
+        sa.Column("definition_sha256", sa.String(64), nullable=False),
+        sa.Column("evaluator_name", sa.String(255), nullable=True),
+        sa.Column("evaluator_version", sa.String(100), nullable=True),
+        sa.Column("evaluator_artifact_sha256", sa.String(64), nullable=True),
+        sa.Column("candidate_status", sa.String(32), nullable=False,
+                  server_default="SOURCE_CANDIDATE"),
+        sa.Column("review_notes", sa.Text(), nullable=True),
+        sa.Column("evidence_json", postgresql.JSONB(astext_type=sa.Text()),
+                  nullable=False, server_default=sa.text("'{}'::jsonb")),
+        sa.Column("created_at", sa.DateTime(timezone=True), nullable=False,
+                  server_default=sa.text("now()")),
+        sa.Column("created_by", sa.String(160), nullable=True),
+        sa.CheckConstraint(
+            "candidate_status IN ('SOURCE_CANDIDATE', 'NEEDS_SOURCE_REVIEW', "
+            "'NEEDS_IDENTITY_REVIEW', 'READY_FOR_COUNSEL', 'REJECTED')",
+            name="ck_legal_rule_revision_candidate_status",
+        ),
+        sa.CheckConstraint(
+            "candidate_revision_number IS NULL OR candidate_revision_number > 0",
+            name="ck_legal_rule_revision_candidate_number",
+        ),
+        sa.CheckConstraint(
+            "proposed_effective_to IS NULL OR proposed_effective_from IS NULL "
+            "OR proposed_effective_to > proposed_effective_from",
+            name="ck_legal_rule_revision_candidate_interval",
+        ),
+        sa.CheckConstraint(
+            "definition_sha256 ~ '^[0-9a-f]{64}$'",
+            name="ck_legal_rule_revision_candidate_definition_sha256",
+        ),
+        sa.CheckConstraint(
+            "legal_source_sha256 IS NULL OR legal_source_sha256 ~ '^[0-9a-f]{64}$'",
+            name="ck_legal_rule_revision_candidate_source_sha256",
+        ),
+        sa.CheckConstraint(
+            "evaluator_artifact_sha256 IS NULL OR "
+            "evaluator_artifact_sha256 ~ '^[0-9a-f]{64}$'",
+            name="ck_legal_rule_revision_candidate_evaluator_sha256",
+        ),
+        sa.UniqueConstraint(
+            "source_namespace", "historical_rule_id", "source_revision_key",
+            name="uq_legal_rule_revision_candidate_source_key",
+        ),
+    )
+    op.create_index(
+        "ix_legal_rule_revision_candidate_identity",
+        "legal_rule_revision_candidates",
+        ["canonical_rule_id", "candidate_status"],
+    )
+    op.create_index(
+        "ix_legal_rule_revision_candidate_source",
+        "legal_rule_revision_candidates",
+        ["source_namespace", "historical_rule_id"],
+    )
+    op.execute("""
+        CREATE FUNCTION public.reject_legal_rule_revision_candidate_mutation()
+        RETURNS trigger LANGUAGE plpgsql AS $candidate_immutable$
+        BEGIN
+            RAISE EXCEPTION
+                'legal_rule_revision_candidates is append-only; create a superseding candidate';
+        END;
+        $candidate_immutable$;
+    """)
+    op.execute("""
+        CREATE TRIGGER trg_legal_rule_revision_candidates_immutable
+        BEFORE UPDATE OR DELETE ON public.legal_rule_revision_candidates
+        FOR EACH ROW EXECUTE FUNCTION
+            public.reject_legal_rule_revision_candidate_mutation();
+    """)
+    op.execute("""
+        ALTER TABLE public.legal_rule_revision_candidates ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE public.legal_rule_revision_candidates FORCE ROW LEVEL SECURITY;
+        REVOKE ALL PRIVILEGES ON TABLE public.legal_rule_revision_candidates
+            FROM PUBLIC, nlc_app_role, nlc_ci_audit_role;
+        COMMENT ON TABLE public.legal_rule_revision_candidates IS
+            'Append-only evidence staging. Candidate rows are not canonical revisions, legal approval, or score authorisation.';
+    """)
+
+
+def downgrade() -> None:
+    raise RuntimeError(
+        "0129 is forward-only: preserve candidate provenance and use a reviewed "
+        "forward migration for any future access or lifecycle change."
+    )
