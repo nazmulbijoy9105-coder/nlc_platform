@@ -113,6 +113,8 @@ def test_traceability_migration_is_linear_after_current_head_and_append_only():
     assert "BEFORE UPDATE OR DELETE" in migration
     assert "RULE_PROVISION_MAPPED" in migration
     assert "PROVISION_AMENDMENT_RECORDED" in migration
+    assert "nlc_validate_legal_rule_provision_identity" in migration
+    assert "superseded provision must belong to the same canonical identity" in migration
 
 
 def test_traceability_write_routes_are_super_admin_only():
