@@ -26,6 +26,10 @@ def upgrade() -> None:
         sa.Column("source_namespace", sa.String(255), nullable=False),
         sa.Column("historical_rule_id", sa.String(100), nullable=False),
         sa.Column("source_revision_key", sa.String(255), nullable=False),
+        sa.Column("candidate_sequence", sa.Integer(), nullable=False, server_default="1"),
+        sa.Column("supersedes_candidate_id", postgresql.UUID(as_uuid=True),
+                  sa.ForeignKey("legal_rule_revision_candidates.id", ondelete="RESTRICT"),
+                  nullable=True),
         sa.Column("canonical_rule_id", postgresql.UUID(as_uuid=True),
                   sa.ForeignKey("legal_rule_identities.id", ondelete="RESTRICT"),
                   nullable=True),
@@ -36,6 +40,7 @@ def upgrade() -> None:
         sa.Column("legal_source_sha256", sa.String(64), nullable=True),
         sa.Column("definition_json", postgresql.JSONB(astext_type=sa.Text()),
                   nullable=False),
+        sa.Column("definition_canonical_text", sa.Text(), nullable=False),
         sa.Column("definition_canonical_json", sa.Text(), nullable=False),
         sa.Column("definition_sha256", sa.String(64), nullable=False),
         sa.Column("evaluator_name", sa.String(255), nullable=True),
@@ -57,6 +62,36 @@ def upgrade() -> None:
         sa.CheckConstraint(
             "candidate_revision_number IS NULL OR candidate_revision_number > 0",
             name="ck_legal_rule_revision_candidate_number",
+        ),
+        sa.CheckConstraint(
+            "candidate_sequence > 0",
+            name="ck_legal_rule_revision_candidate_sequence",
+        ),
+        sa.CheckConstraint(
+            "btrim(jurisdiction) <> '' AND btrim(source_namespace) <> '' "
+            "AND btrim(historical_rule_id) <> '' AND btrim(source_revision_key) <> ''",
+            name="ck_legal_rule_revision_candidate_source_keys_nonblank",
+        ),
+        sa.CheckConstraint(
+            "(legal_source_ref IS NULL AND legal_source_sha256 IS NULL) OR "
+            "(legal_source_ref IS NOT NULL AND btrim(legal_source_ref) <> '' "
+            "AND legal_source_sha256 IS NOT NULL)",
+            name="ck_legal_rule_revision_candidate_source_pair",
+        ),
+        sa.CheckConstraint(
+            "(evaluator_name IS NULL AND evaluator_version IS NULL "
+            "AND evaluator_artifact_sha256 IS NULL) OR "
+            "(evaluator_name IS NOT NULL AND btrim(evaluator_name) <> '' "
+            "AND evaluator_version IS NOT NULL AND btrim(evaluator_version) <> '' "
+            "AND evaluator_artifact_sha256 IS NOT NULL)",
+            name="ck_legal_rule_revision_candidate_evaluator_pair",
+        ),
+        sa.CheckConstraint(
+            "candidate_status <> 'READY_FOR_PRODUCT_REVIEW' OR "
+            "(canonical_rule_id IS NOT NULL AND legal_source_ref IS NOT NULL "
+            "AND legal_source_sha256 IS NOT NULL AND evaluator_name IS NOT NULL "
+            "AND evaluator_version IS NOT NULL AND evaluator_artifact_sha256 IS NOT NULL)",
+            name="ck_legal_rule_revision_candidate_ready_evidence",
         ),
         sa.CheckConstraint(
             "(legal_source_ref IS NULL AND legal_source_sha256 IS NULL) OR "
@@ -99,7 +134,8 @@ def upgrade() -> None:
         ),
         sa.UniqueConstraint(
             "source_namespace", "historical_rule_id", "source_revision_key",
-            name="uq_legal_rule_revision_candidate_source_key",
+            "candidate_sequence",
+            name="uq_legal_rule_revision_candidate_source_sequence",
         ),
     )
     op.create_index(
@@ -112,6 +148,62 @@ def upgrade() -> None:
         "legal_rule_revision_candidates",
         ["source_namespace", "historical_rule_id"],
     )
+    op.execute("""
+        CREATE FUNCTION public.validate_legal_rule_revision_candidate_insert()
+        RETURNS trigger LANGUAGE plpgsql AS $candidate_validate$
+        DECLARE
+            identity_jurisdiction text;
+            previous_candidate public.legal_rule_revision_candidates%ROWTYPE;
+        BEGIN
+            IF NEW.definition_canonical_text::jsonb IS DISTINCT FROM NEW.definition_json
+               OR encode(sha256(convert_to(NEW.definition_canonical_text, 'UTF8')), 'hex')
+                    <> NEW.definition_sha256 THEN
+                RAISE EXCEPTION 'candidate definition text, JSON and SHA-256 do not match';
+            END IF;
+
+            IF NEW.canonical_rule_id IS NOT NULL THEN
+                SELECT jurisdiction INTO identity_jurisdiction
+                  FROM public.legal_rule_identities
+                 WHERE id = NEW.canonical_rule_id;
+                IF identity_jurisdiction IS NULL
+                   OR identity_jurisdiction <> NEW.jurisdiction THEN
+                    RAISE EXCEPTION 'candidate jurisdiction must match its canonical identity';
+                END IF;
+            END IF;
+
+            IF NEW.candidate_sequence = 1 THEN
+                IF NEW.supersedes_candidate_id IS NOT NULL THEN
+                    RAISE EXCEPTION 'first candidate sequence cannot supersede another row';
+                END IF;
+            ELSE
+                IF NEW.supersedes_candidate_id IS NULL THEN
+                    RAISE EXCEPTION 'candidate correction must link its superseded candidate';
+                END IF;
+                SELECT * INTO previous_candidate
+                  FROM public.legal_rule_revision_candidates
+                 WHERE id = NEW.supersedes_candidate_id;
+                IF NOT FOUND
+                   OR previous_candidate.source_namespace <> NEW.source_namespace
+                   OR previous_candidate.historical_rule_id <> NEW.historical_rule_id
+                   OR previous_candidate.source_revision_key <> NEW.source_revision_key
+                   OR previous_candidate.candidate_sequence <> NEW.candidate_sequence - 1 THEN
+                    RAISE EXCEPTION 'superseded candidate must be the immediate prior sequence for the same source key';
+                END IF;
+            END IF;
+            RETURN NEW;
+        END;
+        $candidate_validate$;
+    """)
+    op.execute("""
+        CREATE TRIGGER trg_legal_rule_revision_candidates_validate
+        BEFORE INSERT ON public.legal_rule_revision_candidates
+        FOR EACH ROW EXECUTE FUNCTION
+            public.validate_legal_rule_revision_candidate_insert()
+    """)
+    op.execute("""
+        REVOKE EXECUTE ON FUNCTION public.validate_legal_rule_revision_candidate_insert()
+            FROM PUBLIC, nlc_app_role, nlc_ci_audit_role
+    """)
     op.execute("""
         CREATE FUNCTION public.reject_legal_rule_revision_candidate_mutation()
         RETURNS trigger LANGUAGE plpgsql AS $candidate_immutable$
