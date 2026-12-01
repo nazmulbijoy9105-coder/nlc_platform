@@ -22,12 +22,6 @@ from app.rule_engine.canonical_identity import canonical_definition_hash
 from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
 
 
-ROOT = Path(__file__).resolve().parents[1]
-import sys
-
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
 SOURCE_PATH = "canonical_architecture/statutory_rules.py"
 SOURCE_NAMESPACE = "NLC_STATIC_STATUTORY_REGISTRY"
 
