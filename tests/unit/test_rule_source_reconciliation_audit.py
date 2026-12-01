@@ -96,6 +96,7 @@ def test_ast_rule_source_reconciliation_is_complete_and_fail_closed(tmp_path: Pa
     assert identity["legacy_alias_exclusions_in_0123"] == ["INC-001", "INC-002"]
     assert identity["expected_identity_rows_after_0116_and_0123"] == 170
     assert identity["expected_alias_rows_after_0116_and_0123"] == 169
+    assert identity["engine_alias_exclusions_in_0116"] == []
     assert identity["effective_revision_rows_seeded"] == 0
     assert identity["resolved_aliases_seeded"] == 0
     assert identity["live_database_verified"] is False
