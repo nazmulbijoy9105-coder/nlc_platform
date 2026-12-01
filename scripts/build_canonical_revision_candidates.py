@@ -96,7 +96,7 @@ def build_candidate_manifest(
             "legal_source_ref": None,
             "legal_source_sha256": None,
             "definition_json": definition,
-            "definition_canonical_json": canonical_definition_json(definition),
+            "definition_canonical_text": canonical_definition_json(definition),
             "definition_sha256": digest,
             "evaluator_name": None,
             "evaluator_version": None,
