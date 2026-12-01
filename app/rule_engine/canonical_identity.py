@@ -284,6 +284,28 @@ def resolve_rule_identity(
             detail="Revision number must be positive.",
         )
 
+    evaluator_name = str(revision.get("evaluator_name") or "").strip()
+    evaluator_version = str(revision.get("evaluator_version") or "").strip()
+    evaluator_artifact_hash = str(
+        revision.get("evaluator_artifact_hash") or ""
+    ).lower()
+    if (
+        not evaluator_name
+        or not evaluator_version
+        or len(evaluator_artifact_hash) != 64
+        or any(ch not in "0123456789abcdef" for ch in evaluator_artifact_hash)
+    ):
+        return RuleResolution(
+            status="INVALID_EVALUATOR_METADATA",
+            **base,
+            canonical_rule_id=canonical_id,
+            revision_id=str(revision.get("id") or "") or None,
+            detail=(
+                "A resolved revision requires evaluator name, version, "
+                "and a valid immutable SHA-256 artifact digest."
+            ),
+        )
+
     return RuleResolution(
         status="RESOLVED",
         **base,
