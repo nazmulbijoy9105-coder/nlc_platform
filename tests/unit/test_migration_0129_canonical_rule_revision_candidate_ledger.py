@@ -16,7 +16,7 @@ def test_revision_candidate_ledger_is_append_only_and_not_a_legal_approval():
     assert "legal_source_sha256" in source
     assert "definition_sha256" in source
     assert "definition_canonical_text" in source
-    assert "digest(convert_to(NEW.definition_canonical_text" in source
+    assert "sha256(convert_to(NEW.definition_canonical_text" in source
     assert "evaluator_artifact_sha256" in source
     assert "ck_legal_rule_revision_candidate_source_pair" in source
     assert "ck_legal_rule_revision_candidate_evaluator_pair" in source
