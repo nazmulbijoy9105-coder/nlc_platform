@@ -175,6 +175,44 @@ def upgrade() -> None:
         "legal_provision_amendments", ["effective_from", "effective_to"],
     )
 
+    # Extend the existing hash-chained event vocabulary so provision and
+    # amendment writes share the same append-only actor-bound event stream.
+    op.execute("""
+        ALTER TABLE public.legal_rule_release_events
+        DROP CONSTRAINT ck_legal_release_event_type
+    """)
+    op.execute("""
+        ALTER TABLE public.legal_rule_release_events
+        ADD CONSTRAINT ck_legal_release_event_type CHECK (
+            event_type IN (
+                'SOURCE_REGISTERED','RULE_SOURCE_MAPPED','DEADLINE_RULE_REGISTERED',
+                'PRODUCT_OWNER_APPROVED','PRODUCT_OWNER_REVOKED',
+                'RULE_PROVISION_MAPPED','PROVISION_AMENDMENT_RECORDED'
+            )
+        )
+    """)
+    op.execute("""
+        ALTER TABLE public.legal_rule_release_events
+        DROP CONSTRAINT ck_legal_release_event_shape
+    """)
+    op.execute("""
+        ALTER TABLE public.legal_rule_release_events
+        ADD CONSTRAINT ck_legal_release_event_shape CHECK (
+            (event_type = 'SOURCE_REGISTERED' AND source_id IS NOT NULL) OR
+            (event_type = 'RULE_SOURCE_MAPPED' AND rule_id IS NOT NULL
+             AND source_id IS NOT NULL AND mapping_id IS NOT NULL) OR
+            (event_type = 'DEADLINE_RULE_REGISTERED' AND rule_id IS NOT NULL
+             AND source_id IS NOT NULL AND mapping_id IS NOT NULL
+             AND deadline_definition_id IS NOT NULL) OR
+            (event_type IN ('PRODUCT_OWNER_APPROVED','PRODUCT_OWNER_REVOKED')
+             AND rule_id IS NOT NULL AND source_id IS NOT NULL
+             AND mapping_id IS NOT NULL AND release_scope IS NOT NULL
+             AND decision IS NOT NULL) OR
+            (event_type IN ('RULE_PROVISION_MAPPED','PROVISION_AMENDMENT_RECORDED')
+             AND rule_id IS NOT NULL AND source_id IS NOT NULL)
+        )
+    """)
+
     _secure_registry_table("legal_rule_provisions")
     _secure_registry_table("legal_provision_amendments")
 
