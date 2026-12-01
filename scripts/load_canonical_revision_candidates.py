@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 import asyncpg
+from sqlalchemy.engine import make_url
 
 from app.db_url import prepare_asyncpg_connection
 from app.rule_engine.canonical_identity import (
@@ -86,7 +87,10 @@ async def _load(manifest: dict[str, Any]) -> dict[str, Any]:
         raise RuntimeError("MIGRATION_DATABASE_URL is required; DATABASE_URL fallback is disabled.")
 
     dsn, connect_args = prepare_asyncpg_connection(raw_url, require_tls=True)
-    connection = await asyncpg.connect(dsn=dsn, **connect_args)
+    asyncpg_dsn = make_url(dsn).set(drivername="postgresql").render_as_string(
+        hide_password=False
+    )
+    connection = await asyncpg.connect(dsn=asyncpg_dsn, **connect_args)
     try:
         session_user, current_user, database = await connection.fetchrow(
             "SELECT session_user, current_user, current_database()"
