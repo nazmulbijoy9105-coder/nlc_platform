@@ -56,6 +56,13 @@ def build_candidate_manifest(
     """Return deterministic source candidates; no canonical mapping/date is inferred."""
     commit = commit_sha or _git("rev-parse", "HEAD")
     blob = source_blob_sha or _git("rev-parse", f"HEAD:{SOURCE_PATH}")
+    if source_blob_sha is None:
+        working_blob = _git("hash-object", SOURCE_PATH)
+        if working_blob != blob:
+            raise RuntimeError(
+                f"{SOURCE_PATH} differs from the committed source blob; "
+                "commit or discard the change before generating a pinned manifest"
+            )
     if len(commit) != 40 or any(ch not in "0123456789abcdef" for ch in commit.lower()):
         raise ValueError("commit_sha must be a full 40-character Git SHA")
     if len(blob) != 40 or any(ch not in "0123456789abcdef" for ch in blob.lower()):
@@ -118,6 +125,11 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     manifest = build_candidate_manifest()
+    if manifest["candidate_count"] != 85:
+        raise RuntimeError(
+            "Pinned NLC engine candidate export requires exactly 85 unique rule IDs; "
+            f"found {manifest['candidate_count']}"
+        )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
         json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=2) + "\n",
