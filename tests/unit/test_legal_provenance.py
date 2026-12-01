@@ -347,3 +347,77 @@ def test_bulk_mapping_endpoint_is_super_admin_only_and_actor_bound():
         or "require_roles" in getattr(dependency.call, "__qualname__", "")
         for dependency in dependencies
     )
+
+
+def test_exact_provision_requires_precise_locator_and_preserves_unresolved_status():
+    from uuid import uuid4
+    from app.api.legal_provenance import ProvisionCreate
+
+    payload = ProvisionCreate(
+        rule_id="AGM-001",
+        source_id=uuid4(),
+        mapping_role="PRIMARY_BASIS",
+        legal_proposition="A company must hold its annual general meeting within the applicable statutory period.",
+        section_number="81",
+        subsection_number="1",
+        exact_text="Every company shall in each year hold a general meeting as its annual general meeting.",
+        language="en",
+        effective_from=date(2020, 1, 1),
+        applicability_conditions=[{"company_type": "PRIVATE_LIMITED", "condition": "subject_to_statutory_scope"}],
+        exceptions=[{"type": "STATUTORY_EXCEPTION", "status": "UNRESOLVED"}],
+    )
+    assert payload.section_number == "81"
+    with pytest.raises(ValidationError):
+        ProvisionCreate(
+            rule_id="AGM-001",
+            source_id=uuid4(),
+            mapping_role="PRIMARY_BASIS",
+            legal_proposition="A company must hold an annual general meeting.",
+            exact_text="Some text",
+            language="en",
+        )
+
+
+def test_provision_amendment_requires_amended_text_for_substitution():
+    from uuid import uuid4
+    from app.api.legal_provenance import ProvisionAmendmentCreate
+
+    payload = ProvisionAmendmentCreate(
+        provision_id=uuid4(),
+        amendment_source_id=uuid4(),
+        amendment_type="SUBSTITUTED",
+        amendment_citation="Companies (Amendment) Act, section 4",
+        publication_date=date(2020, 1, 1),
+        commencement_date=date(2020, 2, 1),
+        effective_from=date(2020, 2, 1),
+        previous_text="Old wording",
+        amended_text="New wording",
+    )
+    assert payload.commencement_date == date(2020, 2, 1)
+    with pytest.raises(ValidationError):
+        ProvisionAmendmentCreate(
+            provision_id=uuid4(),
+            amendment_source_id=uuid4(),
+            amendment_type="SUBSTITUTED",
+            amendment_citation="Amendment Act, section 4",
+        )
+
+
+def test_exact_provision_and_amendment_write_routes_are_super_admin_only():
+    from app.api.legal_provenance import router
+    from app.core.dependencies import get_current_user
+
+    expected = {
+        "/legal-provenance/provisions",
+        "/legal-provenance/provisions/amendments",
+    }
+    for route in router.routes:
+        if getattr(route, "path", None) not in expected or "POST" not in getattr(route, "methods", set()):
+            continue
+        dependencies = route.dependant.dependencies
+        assert get_current_user in {dependency.call for dependency in dependencies}
+        assert any(
+            getattr(dependency.call, "__name__", "") == "role_checker"
+            or "require_roles" in getattr(dependency.call, "__qualname__", "")
+            for dependency in dependencies
+        )
