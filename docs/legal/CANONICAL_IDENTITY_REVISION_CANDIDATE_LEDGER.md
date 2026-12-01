@@ -31,7 +31,7 @@ The candidate ledger is append-only, protected by forced RLS, and has no runtime
 
 ## Release behaviour
 
-No candidate row grants score eligibility. The existing resolver and legal release gate remain authoritative. Missing or conflicting identity, source, interval, definition hash, or evaluator linkage must continue to block any release mode that depends on those facts. Product-owner activation is an explicit product-governance decision, not a substitute for missing statutory evidence. No production data is changed until migration rehearsal and explicit deployment approval.
+No candidate row grants score eligibility. The canonical resolver returns a non-resolved status when identity, interval, definition hash, or evaluator metadata is missing or conflicting; callers must handle that status explicitly. The product scoring switch and product allowlist remain separate product-governance controls and do not, by themselves, prove that a canonical legal revision has resolved. This candidate-ledger change does not modify those release controls. Product-owner activation is an explicit product-governance decision, not a substitute for missing statutory evidence. No production data is changed until migration rehearsal and explicit deployment approval.
 
 ## Deterministic 85-rule candidate export
 
