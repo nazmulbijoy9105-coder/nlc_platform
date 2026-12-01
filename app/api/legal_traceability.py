@@ -42,6 +42,27 @@ AmendmentType = Literal[
 ]
 
 
+PredicateOperator = Literal[
+    "EQ", "NE", "IN", "NOT_IN", "GT", "GTE", "LT", "LTE",
+    "EXISTS", "NOT_EXISTS", "DATE_BEFORE", "DATE_AFTER",
+]
+
+
+class ApplicabilityCondition(BaseModel):
+    fact_key: str = Field(min_length=2, max_length=120)
+    operator: PredicateOperator
+    expected_value: Any = None
+    rationale: str = Field(min_length=5, max_length=1000)
+
+
+class ExceptionCondition(BaseModel):
+    fact_key: str = Field(min_length=2, max_length=120)
+    operator: PredicateOperator
+    expected_value: Any = None
+    effect: Literal["NOT_APPLICABLE", "EXEMPT", "MODIFIES_DUTY", "REQUIRES_REVIEW"]
+    rationale: str = Field(min_length=5, max_length=1000)
+
+
 class ProvisionCreate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
@@ -60,8 +81,8 @@ class ProvisionCreate(BaseModel):
     source_locator: str | None = Field(default=None, max_length=500)
     effective_from: date | None = None
     effective_to: date | None = None
-    applicability_conditions: list[dict[str, Any]] = Field(default_factory=list, max_length=100)
-    exceptions: list[dict[str, Any]] = Field(default_factory=list, max_length=100)
+    applicability_conditions: list[ApplicabilityCondition] = Field(default_factory=list, max_length=100)
+    exceptions: list[ExceptionCondition] = Field(default_factory=list, max_length=100)
     supersedes_provision_id: UUID | None = None
 
     @model_validator(mode="after")
@@ -325,6 +346,9 @@ async def get_rule_traceability(
             "mapping_role": item.mapping_role,
             "legal_proposition": item.legal_proposition,
             "instrument": {
+                "source_key": source.source_key,
+                "citation": source.citation,
+                "registered_at": source.created_at.isoformat() if source.created_at else None,
                 "title": source.instrument_title,
                 "type": source.instrument_type,
                 "issuing_authority": source.issuing_authority,
@@ -361,8 +385,14 @@ async def get_rule_traceability(
                 {
                     "amendment_id": str(change.id),
                     "amendment_type": change.amendment_type,
+                    "source_key": sources_by_id[change.amendment_source_id].source_key,
                     "instrument_title": sources_by_id[change.amendment_source_id].instrument_title,
+                    "instrument_citation": sources_by_id[change.amendment_source_id].citation,
                     "instrument_version": sources_by_id[change.amendment_source_id].version_label,
+                    "source_registered_at": (
+                        sources_by_id[change.amendment_source_id].created_at.isoformat()
+                        if sources_by_id[change.amendment_source_id].created_at else None
+                    ),
                     "official_url": sources_by_id[change.amendment_source_id].official_url,
                     "artifact_sha256": sources_by_id[change.amendment_source_id].artifact_sha256,
                     "artifact_uri": sources_by_id[change.amendment_source_id].artifact_uri,
