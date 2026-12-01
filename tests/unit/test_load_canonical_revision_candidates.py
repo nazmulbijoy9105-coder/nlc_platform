@@ -4,6 +4,7 @@ import pytest
 
 import scripts.build_canonical_revision_candidates as exporter
 from scripts.build_canonical_revision_candidates import build_candidate_manifest
+import scripts.load_canonical_revision_candidates as loader
 from scripts.load_canonical_revision_candidates import _load_manifest
 
 
@@ -22,8 +23,20 @@ def _pin_git(monkeypatch, commit, blob):
     monkeypatch.setattr(exporter, "_git", fake_git)
 
 
+def _pin_loader_git(monkeypatch, commit, blob):
+    def fake_git(*args):
+        if args == ("rev-parse", "HEAD"):
+            return commit
+        if args == ("rev-parse", f"{commit}:{loader.SOURCE_PATH}"):
+            return blob
+        raise AssertionError(f"Unexpected loader git invocation: {args!r}")
+
+    monkeypatch.setattr(loader, "_git", fake_git)
+
+
 def test_loader_accepts_exact_pinned_85_rule_manifest(monkeypatch, tmp_path):
     _pin_git(monkeypatch, "a" * 40, "b" * 40)
+    _pin_loader_git(monkeypatch, "a" * 40, "b" * 40)
     manifest = build_candidate_manifest()
     path = tmp_path / "candidates.json"
     path.write_text(json.dumps(manifest), encoding="utf-8")
