@@ -1,0 +1,368 @@
+"""Structured legal rule traceability API.
+
+Stores exact provision text, effective intervals, applicability, exceptions and
+amendment events. Records are append-only; creation never implies legal approval.
+"""
+from __future__ import annotations
+
+import hashlib
+from datetime import date
+from typing import Any, Literal
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.api.legal_provenance import _append_event
+from app.core.dependencies import get_current_user, get_db_for_user, require_roles
+from app.models.legal_provenance import (
+    LegalProvisionAmendment,
+    LegalRuleProvision,
+    LegalSource,
+)
+from app.models.rules import LegalRule
+
+router = APIRouter(prefix="/legal-traceability", tags=["Legal Rule Traceability"])
+
+MappingRole = Literal[
+    "PRIMARY_BASIS",
+    "SUPPORTING_BASIS",
+    "DEFINITION",
+    "EXCEPTION",
+    "PROCEDURAL",
+    "PENALTY",
+    "INTERPRETATION",
+]
+AmendmentType = Literal[
+    "INSERTED", "SUBSTITUTED", "REPEALED", "RENUMBERED",
+    "MODIFIED", "TRANSITIONAL", "SAVINGS", "OTHER",
+]
+
+
+class ProvisionCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    rule_id: str = Field(min_length=3, max_length=50)
+    source_id: UUID
+    mapping_role: MappingRole
+    legal_proposition: str = Field(min_length=10, max_length=5000)
+    section_number: str | None = Field(default=None, max_length=40)
+    subsection_number: str | None = Field(default=None, max_length=40)
+    clause_number: str | None = Field(default=None, max_length=40)
+    rule_number: str | None = Field(default=None, max_length=40)
+    schedule_name: str | None = Field(default=None, max_length=160)
+    paragraph_number: str | None = Field(default=None, max_length=40)
+    exact_text: str = Field(min_length=1, max_length=30000)
+    language: Literal["bn", "en", "bn-en"]
+    source_locator: str | None = Field(default=None, max_length=500)
+    effective_from: date | None = None
+    effective_to: date | None = None
+    applicability_conditions: list[dict[str, Any]] = Field(default_factory=list, max_length=100)
+    exceptions: list[dict[str, Any]] = Field(default_factory=list, max_length=100)
+    supersedes_provision_id: UUID | None = None
+
+    @model_validator(mode="after")
+    def validate_locator_and_dates(self):
+        if not any((self.section_number, self.rule_number, self.schedule_name, self.paragraph_number)):
+            raise ValueError("an exact section, rule, schedule or paragraph locator is required")
+        if self.effective_to and not self.effective_from:
+            raise ValueError("effective_from is required when effective_to is supplied")
+        if self.effective_to and self.effective_from and self.effective_to <= self.effective_from:
+            raise ValueError("effective_to must be later than effective_from")
+        return self
+
+
+class AmendmentCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    amendment_source_id: UUID
+    amendment_type: AmendmentType
+    amendment_citation: str = Field(min_length=5, max_length=2000)
+    publication_date: date | None = None
+    commencement_date: date | None = None
+    effective_from: date | None = None
+    effective_to: date | None = None
+    previous_text: str | None = Field(default=None, max_length=30000)
+    amended_text: str | None = Field(default=None, max_length=30000)
+    transitional_provisions: list[dict[str, Any]] = Field(default_factory=list, max_length=100)
+    savings_provisions: list[dict[str, Any]] = Field(default_factory=list, max_length=100)
+    source_locator: str | None = Field(default=None, max_length=500)
+
+    @model_validator(mode="after")
+    def validate_dates(self):
+        if self.effective_to and not self.effective_from:
+            raise ValueError("effective_from is required when effective_to is supplied")
+        if self.effective_to and self.effective_from and self.effective_to <= self.effective_from:
+            raise ValueError("effective_to must be later than effective_from")
+        return self
+
+
+def _source_evidence_state(source: LegalSource) -> str:
+    if source.artifact_sha256 and source.artifact_uri:
+        return "ARTIFACT_HASH_RECORDED_NOT_INDEPENDENTLY_VALIDATED"
+    return "OFFICIAL_REFERENCE_ONLY"
+
+
+@router.post(
+    "/provisions",
+    status_code=201,
+    dependencies=[Depends(require_roles("SUPER_ADMIN"))],
+)
+async def create_rule_provision(
+    body: ProvisionCreate,
+    db: AsyncSession = Depends(get_db_for_user),
+    current_user=Depends(get_current_user),
+):
+    rule = (
+        await db.execute(select(LegalRule).where(LegalRule.rule_id == body.rule_id))
+    ).scalar_one_or_none()
+    if rule is None:
+        raise HTTPException(404, "Canonical legal rule not found")
+
+    source = (
+        await db.execute(select(LegalSource).where(LegalSource.id == body.source_id))
+    ).scalar_one_or_none()
+    if source is None:
+        raise HTTPException(404, "Registered legal source not found")
+
+    if body.supersedes_provision_id is not None:
+        previous = (
+            await db.execute(
+                select(LegalRuleProvision).where(
+                    LegalRuleProvision.id == body.supersedes_provision_id
+                )
+            )
+        ).scalar_one_or_none()
+        if previous is None or previous.rule_id != body.rule_id:
+            raise HTTPException(422, "Superseded provision must belong to the same canonical rule")
+
+    text_hash = hashlib.sha256(body.exact_text.encode("utf-8")).hexdigest()
+    provision = LegalRuleProvision(
+        **body.model_dump(exclude={"exact_text"}),
+        exact_text=body.exact_text,
+        exact_text_sha256=text_hash,
+        legal_status="UNRESOLVED",
+        created_by=current_user.id,
+    )
+    db.add(provision)
+    await db.flush()
+
+    event = await _append_event(
+        db,
+        event_type="RULE_PROVISION_MAPPED",
+        actor_id=current_user.id,
+        reason=f"Structured statutory provision mapped to {body.rule_id}",
+        rule_id=body.rule_id,
+        source_id=source.id,
+        metadata={
+            "provision_id": str(provision.id),
+            "mapping_role": body.mapping_role,
+            "exact_text_sha256": text_hash,
+            "source_version": source.version_label,
+            "source_evidence_state": _source_evidence_state(source),
+            "legal_status": "UNRESOLVED",
+            "legal_approval_created": False,
+        },
+    )
+    return {
+        "provision_id": str(provision.id),
+        "rule_id": provision.rule_id,
+        "source_id": str(source.id),
+        "source_version": source.version_label,
+        "exact_text_sha256": text_hash,
+        "source_evidence_state": _source_evidence_state(source),
+        "legal_status": "UNRESOLVED",
+        "event_id": str(event.id),
+        "event_hash": event.event_hash,
+        "legal_approval_created": False,
+        "scoring_configuration_changed": False,
+    }
+
+
+@router.post(
+    "/provisions/{provision_id}/amendments",
+    status_code=201,
+    dependencies=[Depends(require_roles("SUPER_ADMIN"))],
+)
+async def add_provision_amendment(
+    provision_id: UUID,
+    body: AmendmentCreate,
+    db: AsyncSession = Depends(get_db_for_user),
+    current_user=Depends(get_current_user),
+):
+    provision = (
+        await db.execute(
+            select(LegalRuleProvision).where(LegalRuleProvision.id == provision_id)
+        )
+    ).scalar_one_or_none()
+    if provision is None:
+        raise HTTPException(404, "Mapped legal provision not found")
+
+    amendment_source = (
+        await db.execute(
+            select(LegalSource).where(LegalSource.id == body.amendment_source_id)
+        )
+    ).scalar_one_or_none()
+    if amendment_source is None:
+        raise HTTPException(404, "Amendment instrument source not found")
+
+    amended_hash = (
+        hashlib.sha256(body.amended_text.encode("utf-8")).hexdigest()
+        if body.amended_text is not None else None
+    )
+    amendment = LegalProvisionAmendment(
+        provision_id=provision.id,
+        amendment_source_id=amendment_source.id,
+        **body.model_dump(),
+        amended_text_sha256=amended_hash,
+        created_by=current_user.id,
+    )
+    db.add(amendment)
+    await db.flush()
+
+    event = await _append_event(
+        db,
+        event_type="PROVISION_AMENDMENT_RECORDED",
+        actor_id=current_user.id,
+        reason=f"Amendment event recorded for {provision.rule_id}",
+        rule_id=provision.rule_id,
+        source_id=amendment_source.id,
+        metadata={
+            "provision_id": str(provision.id),
+            "amendment_id": str(amendment.id),
+            "amendment_type": body.amendment_type,
+            "publication_date": body.publication_date.isoformat() if body.publication_date else None,
+            "commencement_date": body.commencement_date.isoformat() if body.commencement_date else None,
+            "effective_from": body.effective_from.isoformat() if body.effective_from else None,
+            "effective_to": body.effective_to.isoformat() if body.effective_to else None,
+            "amended_text_sha256": amended_hash,
+            "source_evidence_state": _source_evidence_state(amendment_source),
+        },
+    )
+    return {
+        "amendment_id": str(amendment.id),
+        "provision_id": str(provision.id),
+        "rule_id": provision.rule_id,
+        "amendment_type": amendment.amendment_type,
+        "effective_from": amendment.effective_from.isoformat() if amendment.effective_from else None,
+        "source_evidence_state": _source_evidence_state(amendment_source),
+        "event_id": str(event.id),
+        "event_hash": event.event_hash,
+        "legal_status_changed": False,
+    }
+
+
+@router.get("/rules/{rule_id}")
+async def get_rule_traceability(
+    rule_id: str,
+    db: AsyncSession = Depends(get_db_for_user),
+    current_user=Depends(get_current_user),
+):
+    rule = (
+        await db.execute(select(LegalRule).where(LegalRule.rule_id == rule_id))
+    ).scalar_one_or_none()
+    if rule is None:
+        raise HTTPException(404, "Canonical legal rule not found")
+
+    provisions = (
+        await db.execute(
+            select(LegalRuleProvision)
+            .where(LegalRuleProvision.rule_id == rule_id)
+            .order_by(LegalRuleProvision.created_at.asc())
+        )
+    ).scalars().all()
+    provision_ids = [item.id for item in provisions]
+    amendments = []
+    if provision_ids:
+        amendments = (
+            await db.execute(
+                select(LegalProvisionAmendment)
+                .where(LegalProvisionAmendment.provision_id.in_(provision_ids))
+                .order_by(LegalProvisionAmendment.created_at.asc())
+            )
+        ).scalars().all()
+
+    source_ids = {item.source_id for item in provisions}
+    source_ids.update(item.amendment_source_id for item in amendments)
+    sources = []
+    if source_ids:
+        sources = (
+            await db.execute(select(LegalSource).where(LegalSource.id.in_(source_ids)))
+        ).scalars().all()
+    sources_by_id = {item.id: item for item in sources}
+    amendments_by_provision: dict[UUID, list[LegalProvisionAmendment]] = {}
+    for item in amendments:
+        amendments_by_provision.setdefault(item.provision_id, []).append(item)
+
+    rows = []
+    for item in provisions:
+        source = sources_by_id[item.source_id]
+        rows.append({
+            "provision_id": str(item.id),
+            "mapping_role": item.mapping_role,
+            "legal_proposition": item.legal_proposition,
+            "instrument": {
+                "title": source.instrument_title,
+                "type": source.instrument_type,
+                "issuing_authority": source.issuing_authority,
+                "version": source.version_label,
+                "official_url": source.official_url,
+                "source_evidence_state": _source_evidence_state(source),
+                "artifact_sha256": source.artifact_sha256,
+            },
+            "exact_locator": {
+                "section": item.section_number,
+                "subsection": item.subsection_number,
+                "clause": item.clause_number,
+                "rule": item.rule_number,
+                "schedule": item.schedule_name,
+                "paragraph": item.paragraph_number,
+            },
+            "exact_text": item.exact_text,
+            "language": item.language,
+            "source_locator": item.source_locator,
+            "exact_text_sha256": item.exact_text_sha256,
+            "effective_from": item.effective_from.isoformat() if item.effective_from else None,
+            "effective_to": item.effective_to.isoformat() if item.effective_to else None,
+            "applicability_conditions": item.applicability_conditions,
+            "exceptions": item.exceptions,
+            "legal_status": item.legal_status,
+            "supersedes_provision_id": (
+                str(item.supersedes_provision_id) if item.supersedes_provision_id else None
+            ),
+            "amendments": [
+                {
+                    "amendment_id": str(change.id),
+                    "amendment_type": change.amendment_type,
+                    "instrument_title": sources_by_id[change.amendment_source_id].instrument_title,
+                    "instrument_version": sources_by_id[change.amendment_source_id].version_label,
+                    "official_url": sources_by_id[change.amendment_source_id].official_url,
+                    "source_evidence_state": _source_evidence_state(
+                        sources_by_id[change.amendment_source_id]
+                    ),
+                    "amendment_citation": change.amendment_citation,
+                    "publication_date": change.publication_date.isoformat() if change.publication_date else None,
+                    "commencement_date": change.commencement_date.isoformat() if change.commencement_date else None,
+                    "effective_from": change.effective_from.isoformat() if change.effective_from else None,
+                    "effective_to": change.effective_to.isoformat() if change.effective_to else None,
+                    "previous_text": change.previous_text,
+                    "amended_text": change.amended_text,
+                    "amended_text_sha256": change.amended_text_sha256,
+                    "transitional_provisions": change.transitional_provisions,
+                    "savings_provisions": change.savings_provisions,
+                    "source_locator": change.source_locator,
+                }
+                for change in amendments_by_provision.get(item.id, [])
+            ],
+        })
+
+    return {
+        "rule_id": rule_id,
+        "legal_proposition": rule.description,
+        "provision_count": len(rows),
+        "traceability_state": "NO_PROVISION_LINKED" if not rows else "PROVISION_LINKED_LEGAL_STATUS_UNRESOLVED",
+        "provisions": rows,
+        "legal_approval_claimed": False,
+    }
