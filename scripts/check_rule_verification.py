@@ -245,7 +245,7 @@ def main() -> int:
         or "issubset" in release_function_source
         or "PRODUCT_SCORING_RULE_IDS" not in release_function_source
     ):
-        print("FAIL: product release function must depend on the product allowlist, not counsel verification")
+        print("FAIL: product release function must depend on the product allowlist, not the statutory-source review register")
         return 1
 
     verified_match = re.search(
