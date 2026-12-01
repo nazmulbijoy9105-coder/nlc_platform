@@ -131,14 +131,12 @@ def sql_values_cte_rule_ids(sql: str, cte_name: str) -> set[str]:
     if match is None:
         raise ValueError(f"identity migration CTE {cte_name!r} was not found")
     values_text = match.group("values")
-    row_pattern = re.compile(r"\s*,?\s*\(\s*'([A-Z]+-\d{3})'\s*\)\s*", re.IGNORECASE)
-    rows = list(row_pattern.finditer(values_text))
-    remainder = values_text
-    for row in reversed(rows):
-        remainder = remainder[:row.start()] + remainder[row.end():]
-    if not rows or re.sub(r"[\s,]", "", remainder):
+    row_pattern = re.compile(r"\s*\(\s*'([A-Z]+-\d{3})'\s*\)\s*", re.IGNORECASE)
+    rows = values_text.strip().split(",")
+    parsed_ids = [row_pattern.fullmatch(row) for row in rows]
+    if not rows or any(row is None for row in parsed_ids):
         raise ValueError(f"identity migration CTE {cte_name!r} contains malformed SQL values")
-    ids = [row.group(1).upper() for row in rows]
+    ids = [row.group(1).upper() for row in parsed_ids if row is not None]
     if len(ids) != len(set(ids)):
         duplicates = sorted({rule_id for rule_id in ids if ids.count(rule_id) > 1})
         raise ValueError(f"identity migration CTE {cte_name!r} contains duplicate IDs: {duplicates}")
