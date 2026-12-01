@@ -103,15 +103,27 @@ def upgrade() -> None:
         CREATE TRIGGER trg_legal_rule_revision_candidates_immutable
         BEFORE UPDATE OR DELETE ON public.legal_rule_revision_candidates
         FOR EACH ROW EXECUTE FUNCTION
-            public.reject_legal_rule_revision_candidate_mutation();
+            public.reject_legal_rule_revision_candidate_mutation()
     """)
     op.execute("""
-        ALTER TABLE public.legal_rule_revision_candidates ENABLE ROW LEVEL SECURITY;
-        ALTER TABLE public.legal_rule_revision_candidates FORCE ROW LEVEL SECURITY;
+        CREATE TRIGGER trg_legal_rule_revision_candidates_no_truncate
+        BEFORE TRUNCATE ON public.legal_rule_revision_candidates
+        FOR EACH STATEMENT EXECUTE FUNCTION
+            public.reject_legal_rule_revision_candidate_mutation()
+    """)
+    op.execute("ALTER TABLE public.legal_rule_revision_candidates ENABLE ROW LEVEL SECURITY")
+    op.execute("ALTER TABLE public.legal_rule_revision_candidates FORCE ROW LEVEL SECURITY")
+    op.execute("""
         REVOKE ALL PRIVILEGES ON TABLE public.legal_rule_revision_candidates
-            FROM PUBLIC, nlc_app_role, nlc_ci_audit_role;
+            FROM PUBLIC, nlc_app_role, nlc_ci_audit_role
+    """)
+    op.execute("""
+        REVOKE EXECUTE ON FUNCTION public.reject_legal_rule_revision_candidate_mutation()
+            FROM PUBLIC, nlc_app_role, nlc_ci_audit_role
+    """)
+    op.execute("""
         COMMENT ON TABLE public.legal_rule_revision_candidates IS
-            'Append-only evidence staging. Candidate rows are not canonical revisions, legal approval, or score authorisation.';
+            'Append-only evidence staging. Candidate rows are not canonical revisions, legal approval, or score authorisation.'
     """)
 
 
