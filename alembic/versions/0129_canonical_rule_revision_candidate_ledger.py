@@ -213,6 +213,12 @@ def upgrade() -> None:
     op.execute(
         "ALTER TABLE public.legal_rule_revision_candidates FORCE ROW LEVEL SECURITY"
     )
+    op.execute("""
+        CREATE POLICY legal_rule_revision_candidates_migration_owner
+        ON public.legal_rule_revision_candidates
+        FOR ALL TO nlc_migration_owner
+        USING (true) WITH CHECK (true)
+    """)
     op.execute(
         "REVOKE ALL PRIVILEGES ON TABLE public.legal_rule_revision_candidates "
         "FROM PUBLIC, nlc_app_role, nlc_ci_audit_role"
