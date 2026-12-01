@@ -9,10 +9,12 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 from pathlib import Path
 from typing import Any
 
 EXPECTED_REPORT_TYPE = "AST_SOURCE_DEFINITION_RECONCILIATION_NOT_LEGAL_APPROVAL"
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def source_label(value: str) -> str:
@@ -182,6 +184,44 @@ def main() -> None:
     baseline_commit = source.get("baseline_commit")
     if not isinstance(baseline_commit, str) or not re.fullmatch(r"[0-9a-f]{40}", baseline_commit):
         raise SystemExit("unexpected AST audit baseline")
+    try:
+        current_commit = subprocess.run(
+            ["git", "rev-parse", "--verify", "HEAD^{commit}"],
+            cwd=ROOT, check=True, capture_output=True, text=True,
+        ).stdout.strip()
+        resolved_commit = subprocess.run(
+            ["git", "rev-parse", "--verify", f"{baseline_commit}^{{commit}}"],
+            cwd=ROOT, check=True, capture_output=True, text=True,
+        ).stdout.strip()
+    except subprocess.CalledProcessError as exc:
+        raise SystemExit("AST audit baseline is not a resolvable Git commit") from exc
+    if resolved_commit != baseline_commit or baseline_commit != current_commit:
+        raise SystemExit("AST audit baseline must be the exact current checkout commit")
+    source_artifacts = source.get("source_artifacts")
+    if not isinstance(source_artifacts, list) or not source_artifacts:
+        raise SystemExit("AST audit source_artifacts are required for provenance validation")
+    seen_paths: set[str] = set()
+    for artifact in source_artifacts:
+        if not isinstance(artifact, dict):
+            raise SystemExit("malformed AST audit source artifact")
+        path = artifact.get("path")
+        blob_sha = artifact.get("blob_sha")
+        if (
+            not isinstance(path, str) or not path or path.startswith("/")
+            or ".." in Path(path).parts or path in seen_paths
+            or not isinstance(blob_sha, str) or not re.fullmatch(r"[0-9a-f]{40}", blob_sha)
+        ):
+            raise SystemExit("malformed or duplicate AST audit source artifact")
+        seen_paths.add(path)
+        try:
+            actual_blob = subprocess.run(
+                ["git", "rev-parse", f"{baseline_commit}:{path}"],
+                cwd=ROOT, check=True, capture_output=True, text=True,
+            ).stdout.strip()
+        except subprocess.CalledProcessError as exc:
+            raise SystemExit(f"AST audit source path is absent from baseline: {path}") from exc
+        if actual_blob != blob_sha:
+            raise SystemExit(f"AST audit source blob mismatch for {path}")
     if source.get("report_type") != EXPECTED_REPORT_TYPE:
         raise SystemExit("unexpected AST audit report type")
     rules = source.get("rules")
