@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import ast
 import json
+import runpy
 import subprocess
 import sys
 from pathlib import Path
@@ -184,3 +186,70 @@ def test_ast_rule_source_reconciliation_is_complete_and_fail_closed(tmp_path: Pa
         or "statutory_registry" in {candidate["artifact"] for candidate in rule["source_candidates"]}
         for rule in report["rules"]
     )
+
+
+
+def test_identity_seed_sql_parser_rejects_malformed_and_duplicate_rows() -> None:
+    audit = runpy.run_path(str(SCRIPT), run_name="rule_audit_test")
+    parse_ids = audit["sql_values_cte_rule_ids"]
+    valid = (
+        "WITH engine_rule_ids (rule_id) AS (VALUES "
+        "('INC-001'), ('INC-003')) "
+        "INSERT INTO public.legal_rule_identities"
+    )
+    assert parse_ids(valid, "engine_rule_ids") == {"INC-001", "INC-003"}
+
+    malformed = (
+        "WITH engine_rule_ids (rule_id) AS (VALUES "
+        "('INC-001'), ('not-a-rule')) "
+        "INSERT INTO public.legal_rule_identities"
+    )
+    duplicate = (
+        "WITH engine_rule_ids (rule_id) AS (VALUES "
+        "('INC-001'), ('INC-001')) "
+        "INSERT INTO public.legal_rule_identities"
+    )
+    import pytest
+    with pytest.raises(ValueError, match="malformed SQL values"):
+        parse_ids(malformed, "engine_rule_ids")
+    with pytest.raises(ValueError, match="duplicate IDs"):
+        parse_ids(duplicate, "engine_rule_ids")
+
+
+def test_unresolved_runtime_constructor_cannot_be_certified() -> None:
+    audit = runpy.run_path(str(SCRIPT), run_name="rule_audit_test")
+    visitor = audit["RuntimeEvaluatorVisitor"]()
+    visitor.visit(ast.parse(
+        "def emit(dynamic_id):\n"
+        "    return ComplianceFlag(rule_id=dynamic_id)\n"
+    ))
+    assert visitor.unresolved
+    assert visitor.unresolved[0]["rule_id_expression"] == "dynamic_id"
+
+
+def test_alias_seed_parser_reconciles_insert_and_exclusions() -> None:
+    audit = runpy.run_path(str(SCRIPT), run_name="rule_audit_test")
+    parse_aliases = audit["alias_seed_rule_ids"]
+    sql = """
+        INSERT INTO public.legal_rule_aliases (
+            canonical_rule_id, source_namespace, historical_rule_id,
+            resolution_status, mapping_basis
+        )
+        SELECT identity.id, 'nlc_platform.legal_rules', substring(identity.creation_basis
+            from length('NLC_ENGINE_RULE_ID_CANDIDATE:') + 1),
+            'UNRESOLVED', 'candidate only'
+        FROM public.legal_rule_identities identity
+        JOIN public.legal_rules legacy ON legacy.rule_id = 'x'
+        WHERE legacy.is_active IS TRUE
+          AND legacy.rule_id <> 'INC-001'
+          AND legacy.rule_id <> 'INC-002'
+        ON CONFLICT (source_namespace, historical_rule_id, canonical_rule_id)
+        DO NOTHING
+    """
+    aliases, exclusions = parse_aliases(
+        sql, "nlc_platform.legal_rules",
+        {"INC-001", "INC-003", "INC-004"},
+        expected_exclusions={"INC-001", "INC-002"},
+    )
+    assert aliases == {"INC-003", "INC-004"}
+    assert exclusions == {"INC-001", "INC-002"}
