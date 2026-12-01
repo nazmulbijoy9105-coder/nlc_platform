@@ -104,6 +104,46 @@ def upgrade() -> None:
     )
     op.create_index("ix_legal_provision_amendments_provision", "legal_provision_amendments", ["provision_id"])
     op.create_index("ix_legal_provision_amendments_effective", "legal_provision_amendments", ["effective_from", "effective_to"])
+
+    op.execute("""
+        CREATE FUNCTION public.nlc_validate_rule_provision_identity()
+        RETURNS trigger LANGUAGE plpgsql AS $identity$
+        DECLARE
+            expected_key text;
+            previous_rule_id text;
+        BEGIN
+            SELECT obligation_key INTO expected_key
+              FROM public.legal_rule_identities
+             WHERE id = NEW.canonical_rule_identity_id;
+            IF expected_key IS DISTINCT FROM
+               ('BD:NLC_ENGINE_REGISTRY_V2:' || NEW.rule_id) THEN
+                RAISE EXCEPTION
+                    'Canonical rule ID does not match canonical identity'
+                    USING ERRCODE = '23514';
+            END IF;
+            IF NEW.supersedes_provision_id IS NOT NULL THEN
+                SELECT rule_id INTO previous_rule_id
+                  FROM public.legal_rule_provisions
+                 WHERE id = NEW.supersedes_provision_id;
+                IF previous_rule_id IS DISTINCT FROM NEW.rule_id THEN
+                    RAISE EXCEPTION
+                        'Superseded provision must belong to the same canonical rule'
+                        USING ERRCODE = '23514';
+                END IF;
+            END IF;
+            RETURN NEW;
+        END;
+        $identity$
+    """)
+    op.execute("""
+        CREATE TRIGGER trg_legal_rule_provision_identity_guard
+        BEFORE INSERT ON public.legal_rule_provisions
+        FOR EACH ROW EXECUTE FUNCTION public.nlc_validate_rule_provision_identity()
+    """)
+    op.execute(
+        "REVOKE ALL ON FUNCTION public.nlc_validate_rule_provision_identity() "
+        "FROM PUBLIC, nlc_app_role, nlc_ci_audit_role"
+    )
     _secure_append_only("legal_rule_provisions")
     _secure_append_only("legal_provision_amendments")
 
