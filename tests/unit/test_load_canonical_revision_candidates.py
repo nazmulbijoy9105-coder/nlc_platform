@@ -49,6 +49,7 @@ def test_loader_accepts_exact_pinned_85_rule_manifest(monkeypatch, tmp_path):
 
 def test_loader_rejects_manifest_with_missing_candidate(monkeypatch, tmp_path):
     _pin_git(monkeypatch, "a" * 40, "b" * 40)
+    _pin_loader_git(monkeypatch, "a" * 40, "b" * 40)
     manifest = build_candidate_manifest()
     manifest["candidates"].pop()
     path = tmp_path / "candidates.json"
@@ -60,6 +61,7 @@ def test_loader_rejects_manifest_with_missing_candidate(monkeypatch, tmp_path):
 
 def test_loader_rejects_candidate_with_invented_legal_date(monkeypatch, tmp_path):
     _pin_git(monkeypatch, "a" * 40, "b" * 40)
+    _pin_loader_git(monkeypatch, "a" * 40, "b" * 40)
     manifest = build_candidate_manifest()
     manifest["candidates"][0]["proposed_effective_from"] = "1994-09-12"
     path = tmp_path / "candidates.json"
@@ -71,6 +73,7 @@ def test_loader_rejects_candidate_with_invented_legal_date(monkeypatch, tmp_path
 
 def test_loader_rejects_candidate_with_tampered_definition_digest(monkeypatch, tmp_path):
     _pin_git(monkeypatch, "a" * 40, "b" * 40)
+    _pin_loader_git(monkeypatch, "a" * 40, "b" * 40)
     manifest = build_candidate_manifest()
     manifest["candidates"][0]["definition_sha256"] = "0" * 64
     path = tmp_path / "candidates.json"
