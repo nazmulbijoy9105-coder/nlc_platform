@@ -30,6 +30,10 @@ def test_revision_candidate_ledger_is_append_only_and_not_a_legal_approval():
     assert "definition_canonical_text" in source
     assert "ENABLE ROW LEVEL SECURITY" in source
     assert "FORCE ROW LEVEL SECURITY" in source
+    assert '"ALTER TABLE public.legal_rule_revision_candidates ENABLE ROW LEVEL SECURITY"' in source
+    assert '"ALTER TABLE public.legal_rule_revision_candidates FORCE ROW LEVEL SECURITY"' in source
+    assert "RAISE EXCEPTION" in source
+    assert "REVOKE ALL ON FUNCTION public.validate_legal_rule_revision_candidate_insert()" in source
     assert "REVOKE ALL PRIVILEGES" in source
     assert "READY_FOR_REVIEW" in source
     assert "scoring eligibility" in source
