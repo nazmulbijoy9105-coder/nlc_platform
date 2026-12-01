@@ -1,6 +1,6 @@
 # Canonical identity and revision-candidate implementation
 
-**Status:** engineering staging layer; not a legal opinion, not counsel approval, and not a production migration execution.
+**Status:** engineering staging layer; not a legal opinion or production migration execution. Product activation may be authorised by the product owner; that authorisation does not itself prove statutory source text, legal effect, or commencement dates.
 
 ## What this change adds
 
@@ -27,11 +27,11 @@ The candidate ledger is append-only, protected by forced RLS, and has no runtime
 3. Establish legal effective intervals from those instruments—not from code dates, database insertion times, or migration timestamps.
 4. Link each candidate to the correct canonical identity only where semantic equivalence is evidenced.
 5. Bind evaluator name, version and immutable artifact hash to the exact deterministic implementation.
-6. Obtain independent Bangladesh counsel review. Product-owner approval does not satisfy this step.
+6. Record the product owner's explicit release decision and its scope. A separate counsel sign-off is not a product-release prerequisite; unresolved statutory source or commencement evidence must nevertheless remain visible and must not be represented as verified.
 
 ## Release behaviour
 
-No candidate row grants score eligibility. The existing resolver and legal release gate remain authoritative. Missing or conflicting identity, source, interval, definition hash, evaluator linkage, or counsel evidence must continue to block statutory release. No production data is changed until migration rehearsal and explicit deployment approval.
+No candidate row grants score eligibility. The existing resolver and legal release gate remain authoritative. Missing or conflicting identity, source, interval, definition hash, or evaluator linkage must continue to block any release mode that depends on those facts. Product-owner activation is an explicit product-governance decision, not a substitute for missing statutory evidence. No production data is changed until migration rehearsal and explicit deployment approval.
 
 ## Deterministic 85-rule candidate export
 
@@ -43,4 +43,4 @@ python scripts/build_canonical_revision_candidates.py --output artifacts/canonic
 
 The exporter requires exactly 85 unique registry keys, pins the current commit and the tracked source blob, and emits one candidate definition per source rule. It refuses to describe an uncommitted statutory-registry file as a committed source snapshot. The manifest intentionally leaves canonical identity, legal-source digest, evaluator linkage, revision number and both operative dates unset. It performs no database writes.
 
-The candidate definitions are engineering snapshots of the current static registry, including its existing `RECONCILE` status. They are not counsel-reviewed statutory definitions. A future, separately reviewed staging-loader may import them into `legal_rule_revision_candidates`; they must not be copied directly into `legal_rule_revisions`.
+The candidate definitions are engineering snapshots of the current static registry, including its existing `RECONCILE` status. They are not counsel-reviewed statutory definitions. A controlled staging-loader may import them into `legal_rule_revision_candidates`; they must not be copied directly into `legal_rule_revisions`.
