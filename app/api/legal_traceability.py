@@ -374,11 +374,19 @@ async def get_rule_traceability(
             "exact_text_sha256": item.exact_text_sha256,
             "effective_from": item.effective_from.isoformat() if item.effective_from else None,
             "effective_to": item.effective_to.isoformat() if item.effective_to else None,
+            "effective_date_state": "RECORDED" if item.effective_from else "UNRESOLVED",
             "applicability_conditions": item.applicability_conditions,
+            "applicability_state": (
+                "DECLARED_NOT_EXECUTED" if item.applicability_conditions else "NOT_RECORDED"
+            ),
             "exceptions": item.exceptions,
+            "exception_state": "DECLARED_NOT_EXECUTED" if item.exceptions else "NOT_RECORDED",
             "legal_status": item.legal_status,
             "supersedes_provision_id": (
                 str(item.supersedes_provision_id) if item.supersedes_provision_id else None
+            ),
+            "amendment_history_state": (
+                "RECORDED" if amendments_by_provision.get(item.id) else "NOT_RECORDED"
             ),
             "amendments": [
                 {
