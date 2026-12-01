@@ -23,7 +23,12 @@ def _valid_provision(**overrides):
         "exact_text": "A general meeting of every company shall be held once at least in every calendar year.",
         "language": "en",
         "effective_from": date(1994, 9, 12),
-        "applicability_conditions": [{"fact": "company_is_active", "operator": "eq", "value": True}],
+        "applicability_conditions": [{
+            "fact_key": "company_is_active",
+            "operator": "EQ",
+            "expected_value": True,
+            "rationale": "The company must be active during the relevant period.",
+        }],
         "exceptions": [],
     }
     payload.update(overrides)
@@ -87,6 +92,22 @@ def test_amendment_rejects_inverted_effective_interval():
             effective_from=date(2021, 1, 1),
             effective_to=date(2020, 1, 1),
         )
+
+
+def test_traceability_migration_is_linear_after_current_head_and_append_only():
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2]
+    migration = (
+        root / "alembic" / "versions" / "0129_legal_rule_traceability.py"
+    ).read_text(encoding="utf-8")
+    assert 'revision = "0129_legal_rule_traceability"' in migration
+    assert 'down_revision = "0128_agm001_calendar_month_definition"' in migration
+    assert "FORCE ROW LEVEL SECURITY" in migration
+    assert "nlc_current_user_is_super_admin()" in migration
+    assert "BEFORE UPDATE OR DELETE" in migration
+    assert "RULE_PROVISION_MAPPED" in migration
+    assert "PROVISION_AMENDMENT_RECORDED" in migration
 
 
 def test_traceability_write_routes_are_super_admin_only():
