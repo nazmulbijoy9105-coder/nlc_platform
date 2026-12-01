@@ -240,8 +240,13 @@ def test_alias_seed_parser_reconciles_insert_and_exclusions() -> None:
             from length('NLC_ENGINE_RULE_ID_CANDIDATE:') + 1),
             'UNRESOLVED', 'candidate only'
         FROM public.legal_rule_identities identity
-        JOIN public.legal_rules legacy ON legacy.rule_id = 'x'
-        WHERE legacy.is_active IS TRUE
+        JOIN public.legal_rules legacy
+          ON legacy.rule_id = substring(
+              identity.creation_basis
+              from length('NLC_ENGINE_RULE_ID_CANDIDATE:') + 1
+          )
+        WHERE identity.creation_basis LIKE 'NLC_ENGINE_RULE_ID_CANDIDATE:%'
+          AND legacy.is_active IS TRUE
           AND legacy.rule_id <> 'INC-001'
           AND legacy.rule_id <> 'INC-002'
         ON CONFLICT (source_namespace, historical_rule_id, canonical_rule_id)
