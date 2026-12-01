@@ -1594,10 +1594,75 @@ async def get_rule_provenance(
             },
             "product_owner_decisions": latest,
         })
+    provision_rows = (
+        await db.execute(
+            select(LegalRuleProvision).where(
+                LegalRuleProvision.rule_id == rule_id
+            ).order_by(
+                LegalRuleProvision.effective_from,
+                LegalRuleProvision.created_at,
+            )
+        )
+    ).scalars().all()
+    provision_results = []
+    for provision in provision_rows:
+        source = (
+            await db.execute(
+                select(LegalSource).where(LegalSource.id == provision.source_id)
+            )
+        ).scalar_one_or_none()
+        amendment_rows = (
+            await db.execute(
+                select(LegalProvisionAmendment).where(
+                    LegalProvisionAmendment.provision_id == provision.id
+                ).order_by(LegalProvisionAmendment.effective_from)
+            )
+        ).scalars().all()
+        provision_results.append({
+            "provision_id": str(provision.id),
+            "mapping_role": provision.mapping_role,
+            "legal_proposition": provision.legal_proposition,
+            "instrument": {
+                "title": source.instrument_title if source else None,
+                "citation": source.citation if source else None,
+                "version": source.version_label if source else None,
+                "official_url": source.official_url if source else None,
+                "artifact_sha256": source.artifact_sha256 if source else None,
+            },
+            "locator": {
+                "section": provision.section_number,
+                "subsection": provision.subsection_number,
+                "clause": provision.clause_number,
+                "rule": provision.rule_number,
+                "schedule": provision.schedule_name,
+                "paragraph": provision.paragraph_number,
+            },
+            "exact_text": provision.exact_text,
+            "language": provision.language,
+            "exact_text_sha256": provision.exact_text_sha256,
+            "effective_from": provision.effective_from.isoformat() if provision.effective_from else None,
+            "effective_to": provision.effective_to.isoformat() if provision.effective_to else None,
+            "applicability_conditions": provision.applicability_conditions,
+            "exceptions": provision.exceptions,
+            "legal_status": provision.legal_status,
+            "amendments": [{
+                "amendment_type": amendment.amendment_type,
+                "citation": amendment.amendment_citation,
+                "publication_date": amendment.publication_date.isoformat() if amendment.publication_date else None,
+                "commencement_date": amendment.commencement_date.isoformat() if amendment.commencement_date else None,
+                "effective_from": amendment.effective_from.isoformat() if amendment.effective_from else None,
+                "effective_to": amendment.effective_to.isoformat() if amendment.effective_to else None,
+                "previous_text": amendment.previous_text,
+                "amended_text": amendment.amended_text,
+                "transitional_provisions": amendment.transitional_provisions,
+                "savings_provisions": amendment.savings_provisions,
+            } for amendment in amendment_rows],
+        })
     return {
         "rule_id": rule.rule_id,
         "legal_verification_status": rule.verification_status,
         "product_owner_source_mappings": results,
+        "statutory_provisions": provision_results,
         "independent_legal_verification_claimed": False,
     }
 
