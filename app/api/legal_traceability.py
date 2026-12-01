@@ -251,7 +251,6 @@ async def add_provision_amendment(
     )
     amendment = LegalProvisionAmendment(
         provision_id=provision.id,
-        amendment_source_id=amendment_source.id,
         **body.model_dump(),
         amended_text_sha256=amended_hash,
         created_by=current_user.id,
