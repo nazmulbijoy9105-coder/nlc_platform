@@ -23,6 +23,10 @@ def _pin_git(monkeypatch, commit, blob):
             return blob
         if args == ("hash-object", exporter.SOURCE_PATH):
             return blob
+        if args == ("rev-parse", "HEAD"):
+            return commit
+        if args == ("status", "--porcelain", "--", exporter.SOURCE_PATH):
+            return ""
         raise AssertionError(f"Unexpected git invocation: {args!r}")
     monkeypatch.setattr(exporter, "_git", fake_git)
 
@@ -65,6 +69,14 @@ def test_candidate_manifest_is_sorted_and_hashes_each_definition(monkeypatch):
     )
     assert [row["historical_rule_id"] for row in manifest["candidates"]] == ["A", "B"]
     assert len({row["definition_sha256"] for row in manifest["candidates"]}) == 2
+    assert build_candidate_manifest(
+        {
+            "B": CandidateRule(rule_id="B", law="candidate"),
+            "A": CandidateRule(rule_id="A", law="candidate"),
+        },
+        commit_sha="c" * 40,
+        source_blob_sha="d" * 40,
+    ) == manifest
     assert all(
         row["definition_sha256"] == canonical_definition_hash(row["definition_json"])
         for row in manifest["candidates"]
