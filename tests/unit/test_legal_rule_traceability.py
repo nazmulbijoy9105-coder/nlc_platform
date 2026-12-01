@@ -1,13 +1,18 @@
 """Executable contracts for structured legal rule traceability."""
-from datetime import date
+from datetime import date, datetime, timezone
+from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
 from pydantic import ValidationError
 
+from app.api import legal_traceability as api
 from app.api.legal_traceability import (
     AmendmentCreate,
     ProvisionCreate,
+    add_provision_amendment,
+    create_rule_provision,
+    get_rule_traceability,
     router,
 )
 
@@ -135,3 +140,193 @@ def test_rule_traceability_read_route_requires_authenticated_user():
     assert get_current_user in {
         dependency.call for dependency in route.dependant.dependencies
     }
+
+
+
+class _ScalarResult:
+    def __init__(self, value):
+        self.value = value
+
+    def scalar_one_or_none(self):
+        return self.value
+
+    def scalars(self):
+        return self
+
+    def all(self):
+        return self.value
+
+
+class _FakeSession:
+    def __init__(self, results):
+        self.results = list(results)
+        self.added = []
+
+    async def execute(self, statement):
+        return self.results.pop(0)
+
+    def add(self, value):
+        self.added.append(value)
+
+    async def flush(self):
+        return None
+
+
+@pytest.mark.asyncio
+async def test_create_rule_provision_persists_hash_and_unresolved_status(monkeypatch):
+    identity = SimpleNamespace(id=uuid4())
+    rule = SimpleNamespace(rule_id="AGM-001")
+    source = SimpleNamespace(
+        id=uuid4(),
+        version_label="companies-act-base",
+        artifact_sha256=None,
+        artifact_uri=None,
+    )
+    db = _FakeSession([
+        _ScalarResult(identity),
+        _ScalarResult(rule),
+        _ScalarResult(source),
+    ])
+    event = SimpleNamespace(id=uuid4(), event_hash="e" * 64)
+
+    async def append_event(**kwargs):
+        assert kwargs["event_type"] == "RULE_PROVISION_MAPPED"
+        assert kwargs["metadata"]["legal_status"] == "UNRESOLVED"
+        return event
+
+    monkeypatch.setattr(api, "_append_event", append_event)
+    body = ProvisionCreate(**_valid_provision())
+    result = await create_rule_provision(body, db, SimpleNamespace(id=uuid4()))
+
+    assert result["legal_status"] == "UNRESOLVED"
+    assert result["legal_approval_created"] is False
+    assert result["source_evidence_state"] == "OFFICIAL_REFERENCE_ONLY"
+    assert len(db.added) == 1
+    assert db.added[0].canonical_rule_identity_id == identity.id
+    assert db.added[0].exact_text_sha256 == result["exact_text_sha256"]
+
+
+@pytest.mark.asyncio
+async def test_add_amendment_keeps_unknown_effective_date_and_hashes_text(monkeypatch):
+    provision = SimpleNamespace(id=uuid4(), rule_id="AGM-001")
+    source = SimpleNamespace(
+        id=uuid4(),
+        artifact_sha256="a" * 64,
+        artifact_uri="https://storage.example.test/act.pdf",
+    )
+    db = _FakeSession([_ScalarResult(provision), _ScalarResult(source)])
+    event = SimpleNamespace(id=uuid4(), event_hash="f" * 64)
+
+    async def append_event(**kwargs):
+        assert kwargs["event_type"] == "PROVISION_AMENDMENT_RECORDED"
+        assert kwargs["metadata"]["effective_from"] is None
+        return event
+
+    monkeypatch.setattr(api, "_append_event", append_event)
+    body = AmendmentCreate(
+        amendment_source_id=source.id,
+        amendment_type="SUBSTITUTED",
+        amendment_citation="Companies (Amendment) Act, 2020, section 4",
+        amended_text="Replacement provision wording.",
+    )
+    result = await add_provision_amendment(provision.id, body, db, SimpleNamespace(id=uuid4()))
+
+    assert result["effective_from"] is None
+    assert result["source_evidence_state"] == "ARTIFACT_HASH_RECORDED_NOT_INDEPENDENTLY_VALIDATED"
+    assert db.added[0].amended_text_sha256
+    assert len(db.added[0].amended_text_sha256) == 64
+
+
+@pytest.mark.asyncio
+async def test_get_rule_traceability_returns_provision_amendment_and_source_evidence():
+    identity_id = uuid4()
+    provision_id = uuid4()
+    amendment_id = uuid4()
+    base_source_id = uuid4()
+    amendment_source_id = uuid4()
+    provision = SimpleNamespace(
+        id=provision_id,
+        rule_id="AGM-001",
+        source_id=base_source_id,
+        mapping_role="PRIMARY_BASIS",
+        legal_proposition="Annual general meeting must be held within the statutory period.",
+        section_number="81",
+        subsection_number="1",
+        clause_number=None,
+        rule_number=None,
+        schedule_name=None,
+        paragraph_number=None,
+        exact_text="Exact statutory wording.",
+        language="en",
+        source_locator="Official Gazette, page 12",
+        exact_text_sha256="b" * 64,
+        effective_from=date(1994, 9, 12),
+        effective_to=None,
+        applicability_conditions=[{"fact_key": "company_is_active", "operator": "EQ", "expected_value": True}],
+        exceptions=[],
+        legal_status="UNRESOLVED",
+        supersedes_provision_id=None,
+    )
+    amendment = SimpleNamespace(
+        id=amendment_id,
+        provision_id=provision_id,
+        amendment_source_id=amendment_source_id,
+        amendment_type="SUBSTITUTED",
+        amendment_citation="Amendment Act, section 4",
+        publication_date=date(2020, 1, 1),
+        commencement_date=None,
+        effective_from=None,
+        effective_to=None,
+        previous_text="Old wording.",
+        amended_text="New wording.",
+        amended_text_sha256="c" * 64,
+        transitional_provisions=[],
+        savings_provisions=[],
+        source_locator="Gazette page 2",
+    )
+    base_source = SimpleNamespace(
+        id=base_source_id,
+        source_key="BD-CA-1994",
+        citation="Act XVIII of 1994",
+        created_at=datetime(2026, 12, 1, tzinfo=timezone.utc),
+        instrument_title="Companies Act, 1994",
+        instrument_type="ACT",
+        issuing_authority="Government of Bangladesh",
+        version_label="base-text",
+        official_url="https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        publication_date=date(1994, 9, 12),
+        effective_from=date(1994, 9, 12),
+        effective_to=None,
+        artifact_sha256=None,
+        artifact_uri=None,
+    )
+    amendment_source = SimpleNamespace(
+        id=amendment_source_id,
+        source_key="BD-CA-AMEND-2020",
+        citation="Amendment Act, 2020",
+        created_at=datetime(2026, 12, 1, tzinfo=timezone.utc),
+        instrument_title="Companies (Amendment) Act, 2020",
+        instrument_type="ACT",
+        issuing_authority="Government of Bangladesh",
+        version_label="amendment-2020",
+        official_url="https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+        artifact_sha256="d" * 64,
+        artifact_uri="https://storage.example.test/amendment.pdf",
+    )
+    db = _FakeSession([
+        _ScalarResult(SimpleNamespace(id=identity_id)),
+        _ScalarResult([provision]),
+        _ScalarResult([amendment]),
+        _ScalarResult([base_source, amendment_source]),
+    ])
+
+    result = await get_rule_traceability("AGM-001", db, SimpleNamespace(id=uuid4()))
+
+    assert result["canonical_identity_id"] == str(identity_id)
+    assert result["provision_count"] == 1
+    row = result["provisions"][0]
+    assert row["exact_locator"]["section"] == "81"
+    assert row["amendment_history_state"] == "RECORDED"
+    assert row["amendments"][0]["commencement_date"] is None
+    assert row["instrument"]["source_evidence_state"] == "OFFICIAL_REFERENCE_ONLY"
+    assert row["applicability_state"] == "DECLARED_NOT_EXECUTED"
