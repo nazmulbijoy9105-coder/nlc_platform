@@ -209,7 +209,7 @@ class LegalProvisionAmendment(Base):
     amendment_citation: Mapped[str] = mapped_column(Text, nullable=False)
     publication_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     commencement_date: Mapped[date | None] = mapped_column(Date, nullable=True)
-    effective_from: Mapped[date] = mapped_column(Date, nullable=False)
+    effective_from: Mapped[date | None] = mapped_column(Date, nullable=True)
     effective_to: Mapped[date | None] = mapped_column(Date, nullable=True)
     previous_text: Mapped[str | None] = mapped_column(Text, nullable=True)
     amended_text: Mapped[str | None] = mapped_column(Text, nullable=True)
