@@ -36,6 +36,7 @@ def upgrade() -> None:
         sa.Column("legal_source_sha256", sa.String(64), nullable=True),
         sa.Column("definition_json", postgresql.JSONB(astext_type=sa.Text()),
                   nullable=False),
+        sa.Column("definition_canonical_json", sa.Text(), nullable=False),
         sa.Column("definition_sha256", sa.String(64), nullable=False),
         sa.Column("evaluator_name", sa.String(255), nullable=True),
         sa.Column("evaluator_version", sa.String(100), nullable=True),
@@ -50,12 +51,33 @@ def upgrade() -> None:
         sa.Column("created_by", sa.String(160), nullable=True),
         sa.CheckConstraint(
             "candidate_status IN ('SOURCE_CANDIDATE', 'NEEDS_SOURCE_REVIEW', "
-            "'NEEDS_IDENTITY_REVIEW', 'READY_FOR_COUNSEL', 'REJECTED')",
+            "'NEEDS_IDENTITY_REVIEW', 'READY_FOR_REVIEW', 'REJECTED')",
             name="ck_legal_rule_revision_candidate_status",
         ),
         sa.CheckConstraint(
             "candidate_revision_number IS NULL OR candidate_revision_number > 0",
             name="ck_legal_rule_revision_candidate_number",
+        ),
+        sa.CheckConstraint(
+            "(legal_source_ref IS NULL AND legal_source_sha256 IS NULL) OR "
+            "(legal_source_ref IS NOT NULL AND btrim(legal_source_ref) <> '' "
+            "AND legal_source_sha256 IS NOT NULL)",
+            name="ck_legal_rule_revision_candidate_source_pair",
+        ),
+        sa.CheckConstraint(
+            "(evaluator_name IS NULL AND evaluator_version IS NULL "
+            "AND evaluator_artifact_sha256 IS NULL) OR "
+            "(evaluator_name IS NOT NULL AND btrim(evaluator_name) <> '' "
+            "AND evaluator_version IS NOT NULL AND btrim(evaluator_version) <> '' "
+            "AND evaluator_artifact_sha256 IS NOT NULL)",
+            name="ck_legal_rule_revision_candidate_evaluator_pair",
+        ),
+        sa.CheckConstraint(
+            "candidate_status <> 'READY_FOR_REVIEW' OR "
+            "(canonical_rule_id IS NOT NULL AND legal_source_ref IS NOT NULL "
+            "AND legal_source_sha256 IS NOT NULL AND evaluator_name IS NOT NULL "
+            "AND evaluator_version IS NOT NULL AND evaluator_artifact_sha256 IS NOT NULL)",
+            name="ck_legal_rule_revision_candidate_ready_evidence",
         ),
         sa.CheckConstraint(
             "proposed_effective_to IS NULL OR proposed_effective_from IS NULL "
@@ -110,6 +132,28 @@ def upgrade() -> None:
         BEFORE TRUNCATE ON public.legal_rule_revision_candidates
         FOR EACH STATEMENT EXECUTE FUNCTION
             public.reject_legal_rule_revision_candidate_mutation()
+    """)
+    op.execute("""
+        CREATE FUNCTION public.validate_legal_rule_revision_candidate()
+        RETURNS trigger LANGUAGE plpgsql AS $candidate_validate$
+        BEGIN
+            IF NEW.definition_canonical_json::jsonb IS DISTINCT FROM NEW.definition_json
+               OR encode(digest(convert_to(NEW.definition_canonical_json, 'UTF8'), 'sha256'), 'hex') <> NEW.definition_sha256 THEN
+                RAISE EXCEPTION 'Candidate definition JSON or SHA-256 mismatch'
+                    USING ERRCODE = '23514';
+            END IF;
+            RETURN NEW;
+        END;
+        $candidate_validate$;
+    """)
+    op.execute(
+        "REVOKE ALL ON FUNCTION public.validate_legal_rule_revision_candidate() "
+        "FROM PUBLIC, nlc_app_role, nlc_ci_audit_role"
+    )
+    op.execute("""
+        CREATE TRIGGER trg_legal_rule_revision_candidates_validate
+        BEFORE INSERT ON public.legal_rule_revision_candidates
+        FOR EACH ROW EXECUTE FUNCTION public.validate_legal_rule_revision_candidate()
     """)
     op.execute("ALTER TABLE public.legal_rule_revision_candidates ENABLE ROW LEVEL SECURITY")
     op.execute("ALTER TABLE public.legal_rule_revision_candidates FORCE ROW LEVEL SECURITY")
