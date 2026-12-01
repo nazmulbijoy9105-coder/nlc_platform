@@ -1,3 +1,4 @@
+import ast
 from pathlib import Path
 
 
@@ -51,3 +52,36 @@ def test_candidate_rows_are_unique_by_source_revision_not_bare_rule_id():
     source = MIGRATION.read_text(encoding="utf-8")
     assert '"source_namespace", "historical_rule_id", "source_revision_key"' in source
     assert '"uq_legal_rule_revision_candidate_source_sequence"' in source
+
+
+
+def test_source_revision_unique_constraint_is_structurally_declared():
+    tree = ast.parse(MIGRATION.read_text(encoding="utf-8"))
+    table_call = next(
+        node for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "create_table"
+        and node.args
+        and isinstance(node.args[0], ast.Constant)
+        and node.args[0].value == "legal_rule_revision_candidates"
+    )
+    unique_constraints = [
+        node for node in table_call.args[1:]
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "UniqueConstraint"
+    ]
+    columns = [
+        tuple(
+            arg.value for arg in constraint.args
+            if isinstance(arg, ast.Constant) and isinstance(arg.value, str)
+        )
+        for constraint in unique_constraints
+    ]
+    assert (
+        "source_namespace",
+        "historical_rule_id",
+        "source_revision_key",
+        "candidate_sequence",
+    ) in columns
