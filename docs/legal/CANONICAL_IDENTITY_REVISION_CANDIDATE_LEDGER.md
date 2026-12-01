@@ -32,3 +32,15 @@ The candidate ledger is append-only, protected by forced RLS, and has no runtime
 ## Release behaviour
 
 No candidate row grants score eligibility. The existing resolver and legal release gate remain authoritative. Missing or conflicting identity, source, interval, definition hash, evaluator linkage, or counsel evidence must continue to block statutory release. No production data is changed until migration rehearsal and explicit deployment approval.
+
+## Deterministic 85-rule candidate export
+
+The read-only exporter is `scripts/build_canonical_revision_candidates.py`. Run it from a clean checkout after the source has been committed:
+
+```bash
+python scripts/build_canonical_revision_candidates.py --output artifacts/canonical-revision-candidates.json
+```
+
+The exporter requires exactly 85 unique registry keys, pins the current commit and the tracked source blob, and emits one candidate definition per source rule. It refuses to describe an uncommitted statutory-registry file as a committed source snapshot. The manifest intentionally leaves canonical identity, legal-source digest, evaluator linkage, revision number and both operative dates unset. It performs no database writes.
+
+The candidate definitions are engineering snapshots of the current static registry, including its existing `RECONCILE` status. They are not counsel-reviewed statutory definitions. A future, separately reviewed staging-loader may import them into `legal_rule_revision_candidates`; they must not be copied directly into `legal_rule_revisions`.
