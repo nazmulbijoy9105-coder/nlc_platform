@@ -11,6 +11,7 @@ import subprocess
 import sys
 from dataclasses import asdict, is_dataclass
 from decimal import Decimal
+from enum import Enum
 from pathlib import Path
 from typing import Any, Mapping
 
