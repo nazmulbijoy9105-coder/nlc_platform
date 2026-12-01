@@ -101,8 +101,8 @@ async def _load(manifest: dict[str, Any]) -> dict[str, Any]:
         )
         if database != "neondb":
             raise RuntimeError(f"Unexpected candidate database: {database!r}.")
-        if session_user != "nlc_migration_user" or current_user not in {
-            "nlc_migration_user", "nlc_migration_owner"
+        if session_user not in {"nlc_migrator", "nlc_migration_user"} or current_user not in {
+            session_user, "nlc_migration_owner"
         }:
             raise RuntimeError("Candidate loader requires the controlled migration login.")
         if current_user != "nlc_migration_owner":
