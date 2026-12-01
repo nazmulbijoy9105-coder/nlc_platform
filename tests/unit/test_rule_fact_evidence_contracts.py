@@ -195,3 +195,27 @@ def test_builder_rejects_non_pinned_or_incomplete_source_report(tmp_path: Path) 
     )
     assert result.returncode != 0
     assert "unexpected AST audit baseline" in result.stderr
+
+
+
+def test_builder_rejects_nonexistent_but_well_formed_git_commit(tmp_path: Path) -> None:
+    source_report = tmp_path / "stale_source.json"
+    output = tmp_path / "out.json"
+    source_report.write_text(
+        json.dumps({
+            "baseline_commit": "a" * 40,
+            "report_type": "AST_SOURCE_DEFINITION_RECONCILIATION_NOT_LEGAL_APPROVAL",
+            "source_artifacts": [],
+            "rules": [],
+        }),
+        encoding="utf-8",
+    )
+    result = subprocess.run(
+        [
+            sys.executable, str(CONTRACT_BUILDER),
+            "--input", str(source_report), "--output", str(output),
+        ],
+        cwd=ROOT, capture_output=True, text=True,
+    )
+    assert result.returncode != 0
+    assert "not a resolvable Git commit" in result.stderr
