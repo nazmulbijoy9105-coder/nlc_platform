@@ -18,7 +18,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from app.rule_engine.canonical_identity import canonical_definition_hash
+from app.rule_engine.canonical_identity import canonical_definition_hash, canonical_definition_json
 from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
 
 
@@ -93,6 +93,7 @@ def build_candidate_manifest(
             "legal_source_ref": None,
             "legal_source_sha256": None,
             "definition_json": definition,
+            "definition_canonical_json": canonical_definition_json(definition),
             "definition_sha256": digest,
             "evaluator_name": None,
             "evaluator_version": None,
