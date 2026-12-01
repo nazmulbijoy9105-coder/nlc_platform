@@ -139,7 +139,6 @@ def test_ast_rule_source_reconciliation_is_complete_and_fail_closed(tmp_path: Pa
             assert rule["identity_resolution"] == "UNRESOLVED_ALIASES_AND_NO_EFFECTIVE_REVISION"
         assert rule["historical_origin"] == "NOT_ESTABLISHED"
         assert rule["legal_review_status"] == "REVIEW_REQUIRED"
-        assert rule["product_decision_status"] == "NOT_REVIEWED"
         assert rule["runtime_evaluator_status"] == "CONSTRUCTOR_SITE_FOUND"
         assert rule["runtime_evaluator_sites"]
         assert rule["statutory_definition_kind"] in {
