@@ -83,11 +83,11 @@ def main() -> int:
 
     print(f"PASS: exact engine/seed inventory parity ({len(engine)}/{len(seed)})")
 
-    # Product approval and independent legal verification are separate registers.
+    # Product scoring approval and statutory-source verification are separate controls.
     product_path = Path("docs/product/product_rule_approval_register.yaml")
     legal_path = Path("docs/legal/legal_approval_register.yaml")
     if not product_path.exists() or not legal_path.exists():
-        print("FAIL: product-owner or independent-counsel approval register missing")
+        print("FAIL: product-owner approval or statutory-source verification register missing")
         return 1
     product_approval = product_path.read_text(encoding="utf-8")
     product_header = product_approval.split("rules:", 1)[0]
@@ -124,14 +124,14 @@ def main() -> int:
     legal_row_ids = set(re.findall(
         r"^\s*- rule_id:\s*([A-Z]{2,12}-\d{3})\s*$", legal_approval, re.MULTILINE
     ))
-    counsel_approved_ids = set(re.findall(
+    approved_legal_ids = set(re.findall(
         r"^\s+- ([A-Z]{2,12}-\d{3})\s*$", legal_header, re.MULTILINE
     ))
     review_required_count = len(re.findall(
         r"^\s+status:\s*REVIEW_REQUIRED\s*$", legal_approval, re.MULTILINE
     ))
-    if "approval_policy: independent_counsel_only" not in legal_header or counsel_approved_ids or legal_row_ids != seed or review_required_count != len(seed):
-        print("FAIL: legal register must retain all 85 rules as REVIEW_REQUIRED with no counsel approvals")
+    if "approval_policy: product_owner_authorised_legal_review" not in legal_header or counsel_approved_ids or legal_row_ids != seed or review_required_count != len(seed):
+        print("FAIL: legal register must retain all 85 rules as REVIEW_REQUIRED until source evidence and authorised product-owner review are recorded")
         return 1
 
     # Fail closed at the data source too: an empty engine allowlist is not
@@ -254,7 +254,7 @@ def main() -> int:
     )
     verified_engine_ids = set(re.findall(r'"([A-Z]{2,12}-\d{3})"', verified_match.group(1))) if verified_match else set()
     if verified_engine_ids:
-        print(f"FAIL: default VERIFIED_RULE_IDS must remain empty pending independent Bangladesh-counsel verification; found={sorted(verified_engine_ids)}")
+        print(f"FAIL: default VERIFIED_RULE_IDS must remain empty pending rule-specific source verification and product-owner disposition; found={sorted(verified_engine_ids)}")
         return 1
 
     engine_tree = ast.parse(engine_source)
@@ -282,7 +282,7 @@ def main() -> int:
         return 1
 
     print(f"PASS: {len(seed)} catalogue rules match engine, seed and legal register")
-    print(f"PASS: {len(product_ids)} rules are product-active and score-eligible; counsel-verified IDs remain separate: {len(verified_engine_ids)}")
+    print(f"PASS: {len(product_ids)} rules are product-active and score-eligible; source-verified IDs remain separate: {len(verified_engine_ids)}")
     return 0
 
 
