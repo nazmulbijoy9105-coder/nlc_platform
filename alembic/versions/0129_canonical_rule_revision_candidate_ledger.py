@@ -1,8 +1,11 @@
-"""Append-only, non-authoritative staging ledger for rule revision candidates.
+"""Add an append-only staging ledger for canonical rule revision candidates.
 
-Candidate dates and legal source evidence remain unset until supported by
-authoritative instruments. Candidate rows never resolve aliases or authorize
-scoring.
+Revision ID: 0129_canonical_rule_revision_candidate_ledger
+Revises: 0128_agm001_calendar_month_definition
+
+Candidate rows preserve source proposals without asserting statutory commencement,
+canonical identity resolution, or scoring eligibility. Legal dates remain nullable
+until authoritative source evidence establishes them.
 """
 from alembic import op
 import sqlalchemy as sa
@@ -26,10 +29,8 @@ def upgrade() -> None:
         sa.Column("candidate_sequence", sa.Integer(), nullable=False,
                   server_default="1"),
         sa.Column("supersedes_candidate_id", postgresql.UUID(as_uuid=True),
-                  sa.ForeignKey(
-                      "legal_rule_revision_candidates.id",
-                      ondelete="RESTRICT",
-                  ), nullable=True),
+                  sa.ForeignKey("legal_rule_revision_candidates.id",
+                                ondelete="RESTRICT"), nullable=True),
         sa.Column("canonical_rule_id", postgresql.UUID(as_uuid=True),
                   sa.ForeignKey("legal_rule_identities.id", ondelete="RESTRICT"),
                   nullable=True),
@@ -40,7 +41,7 @@ def upgrade() -> None:
         sa.Column("legal_source_sha256", sa.String(64), nullable=True),
         sa.Column("definition_json", postgresql.JSONB(astext_type=sa.Text()),
                   nullable=False),
-        sa.Column("definition_canonical_json", sa.Text(), nullable=False),
+        sa.Column("definition_canonical_text", sa.Text(), nullable=False),
         sa.Column("definition_sha256", sa.String(64), nullable=False),
         sa.Column("evaluator_name", sa.String(255), nullable=True),
         sa.Column("evaluator_version", sa.String(100), nullable=True),
@@ -58,41 +59,16 @@ def upgrade() -> None:
             "'NEEDS_IDENTITY_REVIEW', 'READY_FOR_REVIEW', 'REJECTED')",
             name="ck_legal_rule_revision_candidate_status",
         ),
+        sa.CheckConstraint("candidate_sequence > 0",
+                           name="ck_legal_rule_revision_candidate_sequence"),
         sa.CheckConstraint(
             "candidate_revision_number IS NULL OR candidate_revision_number > 0",
             name="ck_legal_rule_revision_candidate_number",
         ),
         sa.CheckConstraint(
-            "candidate_sequence > 0",
-            name="ck_legal_rule_revision_candidate_sequence",
-        ),
-        sa.CheckConstraint(
             "btrim(jurisdiction) <> '' AND btrim(source_namespace) <> '' "
-            "AND btrim(historical_rule_id) <> '' "
-            "AND btrim(source_revision_key) <> ''",
+            "AND btrim(historical_rule_id) <> '' AND btrim(source_revision_key) <> ''",
             name="ck_legal_rule_revision_candidate_source_keys",
-        ),
-        sa.CheckConstraint(
-            "(legal_source_ref IS NULL AND legal_source_sha256 IS NULL) OR "
-            "(legal_source_ref IS NOT NULL AND btrim(legal_source_ref) <> '' "
-            "AND legal_source_sha256 IS NOT NULL)",
-            name="ck_legal_rule_revision_candidate_source_pair",
-        ),
-        sa.CheckConstraint(
-            "(evaluator_name IS NULL AND evaluator_version IS NULL "
-            "AND evaluator_artifact_sha256 IS NULL) OR "
-            "(evaluator_name IS NOT NULL AND btrim(evaluator_name) <> '' "
-            "AND evaluator_version IS NOT NULL AND btrim(evaluator_version) <> '' "
-            "AND evaluator_artifact_sha256 IS NOT NULL)",
-            name="ck_legal_rule_revision_candidate_evaluator_pair",
-        ),
-        sa.CheckConstraint(
-            "candidate_status <> 'READY_FOR_REVIEW' OR "
-            "(canonical_rule_id IS NOT NULL AND legal_source_ref IS NOT NULL "
-            "AND legal_source_sha256 IS NOT NULL AND evaluator_name IS NOT NULL "
-            "AND evaluator_version IS NOT NULL "
-            "AND evaluator_artifact_sha256 IS NOT NULL)",
-            name="ck_legal_rule_revision_candidate_ready_evidence",
         ),
         sa.CheckConstraint(
             "proposed_effective_to IS NULL OR proposed_effective_from IS NULL "
@@ -104,14 +80,32 @@ def upgrade() -> None:
             name="ck_legal_rule_revision_candidate_definition_sha256",
         ),
         sa.CheckConstraint(
-            "legal_source_sha256 IS NULL OR "
-            "legal_source_sha256 ~ '^[0-9a-f]{64}$'",
-            name="ck_legal_rule_revision_candidate_source_sha256",
+            "(legal_source_ref IS NULL AND legal_source_sha256 IS NULL) OR "
+            "(legal_source_ref IS NOT NULL AND btrim(legal_source_ref) <> '' "
+            "AND legal_source_sha256 IS NOT NULL "
+            "AND legal_source_sha256 ~ '^[0-9a-f]{64}$')",
+            name="ck_legal_rule_revision_candidate_source_pair",
         ),
         sa.CheckConstraint(
-            "evaluator_artifact_sha256 IS NULL OR "
-            "evaluator_artifact_sha256 ~ '^[0-9a-f]{64}$'",
-            name="ck_legal_rule_revision_candidate_evaluator_sha256",
+            "(evaluator_name IS NULL AND evaluator_version IS NULL "
+            "AND evaluator_artifact_sha256 IS NULL) OR "
+            "(evaluator_name IS NOT NULL AND btrim(evaluator_name) <> '' "
+            "AND evaluator_version IS NOT NULL AND btrim(evaluator_version) <> '' "
+            "AND evaluator_artifact_sha256 IS NOT NULL "
+            "AND evaluator_artifact_sha256 ~ '^[0-9a-f]{64}$')",
+            name="ck_legal_rule_revision_candidate_evaluator_pair",
+        ),
+        sa.CheckConstraint(
+            "candidate_status <> 'READY_FOR_REVIEW' OR "
+            "(canonical_rule_id IS NOT NULL AND legal_source_ref IS NOT NULL "
+            "AND legal_source_sha256 IS NOT NULL AND evaluator_name IS NOT NULL "
+            "AND evaluator_version IS NOT NULL AND evaluator_artifact_sha256 IS NOT NULL)",
+            name="ck_legal_rule_revision_candidate_ready_evidence",
+        ),
+        sa.CheckConstraint(
+            "(candidate_sequence = 1 AND supersedes_candidate_id IS NULL) OR "
+            "(candidate_sequence > 1 AND supersedes_candidate_id IS NOT NULL)",
+            name="ck_legal_rule_revision_candidate_supersession",
         ),
         sa.UniqueConstraint(
             "source_namespace", "historical_rule_id", "source_revision_key",
@@ -137,10 +131,10 @@ def upgrade() -> None:
             identity_jurisdiction text;
             previous_candidate public.legal_rule_revision_candidates%ROWTYPE;
         BEGIN
-            IF NEW.definition_canonical_json::jsonb IS DISTINCT FROM NEW.definition_json
-               OR encode(sha256(convert_to(NEW.definition_canonical_json, 'UTF8')), 'hex')
-                    <> NEW.definition_sha256 THEN
-                RAISE EXCEPTION 'candidate definition JSON or SHA-256 mismatch'
+            IF NEW.definition_canonical_text::jsonb IS DISTINCT FROM NEW.definition_json
+               OR encode(digest(convert_to(NEW.definition_canonical_text, 'UTF8'),
+                                'sha256'), 'hex') <> NEW.definition_sha256 THEN
+                RAISE EXCEPTION 'Candidate definition text, JSON and SHA-256 do not match'
                     USING ERRCODE = '23514';
             END IF;
 
@@ -150,30 +144,26 @@ def upgrade() -> None:
                  WHERE id = NEW.canonical_rule_id;
                 IF identity_jurisdiction IS NULL
                    OR identity_jurisdiction <> NEW.jurisdiction THEN
-                    RAISE EXCEPTION 'candidate jurisdiction must match canonical identity'
+                    RAISE EXCEPTION 'Candidate jurisdiction must match its canonical identity'
                         USING ERRCODE = '23514';
                 END IF;
             END IF;
 
             IF NEW.candidate_sequence = 1 THEN
                 IF NEW.supersedes_candidate_id IS NOT NULL THEN
-                    RAISE EXCEPTION 'first candidate sequence cannot supersede another row'
-                        USING ERRCODE = '23514';
+                    RAISE EXCEPTION 'First candidate sequence cannot supersede another row';
                 END IF;
             ELSE
-                IF NEW.supersedes_candidate_id IS NULL THEN
-                    RAISE EXCEPTION 'candidate correction must link its superseded row'
-                        USING ERRCODE = '23514';
-                END IF;
                 SELECT * INTO previous_candidate
                   FROM public.legal_rule_revision_candidates
-                 WHERE id = NEW.supersedes_candidate_id;
+                 WHERE id = NEW.supersedes_candidate_id
+                 FOR KEY SHARE;
                 IF NOT FOUND
                    OR previous_candidate.source_namespace <> NEW.source_namespace
                    OR previous_candidate.historical_rule_id <> NEW.historical_rule_id
                    OR previous_candidate.source_revision_key <> NEW.source_revision_key
                    OR previous_candidate.candidate_sequence <> NEW.candidate_sequence - 1 THEN
-                    RAISE EXCEPTION 'superseded candidate must be the prior sequence for the same source key'
+                    RAISE EXCEPTION 'Superseded candidate must be the immediate prior sequence for the same source key'
                         USING ERRCODE = '23514';
                 END IF;
             END IF;
@@ -181,16 +171,15 @@ def upgrade() -> None:
         END;
         $candidate_validate$;
     """)
+    op.execute(
+        "REVOKE ALL ON FUNCTION public.validate_legal_rule_revision_candidate_insert() "
+        "FROM PUBLIC, nlc_app_role, nlc_ci_audit_role"
+    )
     op.execute("""
         CREATE TRIGGER trg_legal_rule_revision_candidates_validate
         BEFORE INSERT ON public.legal_rule_revision_candidates
         FOR EACH ROW EXECUTE FUNCTION
             public.validate_legal_rule_revision_candidate_insert()
-    """)
-    op.execute("""
-        REVOKE EXECUTE ON FUNCTION
-            public.validate_legal_rule_revision_candidate_insert()
-            FROM PUBLIC, nlc_app_role, nlc_ci_audit_role
     """)
 
     op.execute("""
@@ -198,10 +187,14 @@ def upgrade() -> None:
         RETURNS trigger LANGUAGE plpgsql AS $candidate_immutable$
         BEGIN
             RAISE EXCEPTION
-                'legal_rule_revision_candidates is append-only; create a superseding candidate';
+                'legal_rule_revision_candidates is append-only; insert a superseding candidate';
         END;
         $candidate_immutable$;
     """)
+    op.execute(
+        "REVOKE ALL ON FUNCTION public.reject_legal_rule_revision_candidate_mutation() "
+        "FROM PUBLIC, nlc_app_role, nlc_ci_audit_role"
+    )
     op.execute("""
         CREATE TRIGGER trg_legal_rule_revision_candidates_immutable
         BEFORE UPDATE OR DELETE ON public.legal_rule_revision_candidates
@@ -214,25 +207,21 @@ def upgrade() -> None:
         FOR EACH STATEMENT EXECUTE FUNCTION
             public.reject_legal_rule_revision_candidate_mutation()
     """)
-    op.execute("""
-        REVOKE EXECUTE ON FUNCTION
-            public.reject_legal_rule_revision_candidate_mutation()
-            FROM PUBLIC, nlc_app_role, nlc_ci_audit_role
-    """)
+
     op.execute(
         "ALTER TABLE public.legal_rule_revision_candidates ENABLE ROW LEVEL SECURITY"
     )
     op.execute(
         "ALTER TABLE public.legal_rule_revision_candidates FORCE ROW LEVEL SECURITY"
     )
-    op.execute("""
-        REVOKE ALL PRIVILEGES ON TABLE public.legal_rule_revision_candidates
-            FROM PUBLIC, nlc_app_role, nlc_ci_audit_role
-    """)
-    op.execute("""
-        COMMENT ON TABLE public.legal_rule_revision_candidates IS
-            'Append-only candidate staging; not canonical identity, legal approval, or score authorisation.'
-    """)
+    op.execute(
+        "REVOKE ALL PRIVILEGES ON TABLE public.legal_rule_revision_candidates "
+        "FROM PUBLIC, nlc_app_role, nlc_ci_audit_role"
+    )
+    op.execute(
+        "COMMENT ON TABLE public.legal_rule_revision_candidates IS "
+        "'Append-only source staging. Candidate rows do not establish legal effect or scoring eligibility.'"
+    )
 
 
 def downgrade() -> None:
