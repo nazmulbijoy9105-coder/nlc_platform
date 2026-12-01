@@ -6,8 +6,8 @@ from scripts.build_canonical_revision_candidates import (
     SOURCE_NAMESPACE,
     build_candidate_manifest,
 )
-from app.rule_engine.canonical_identity import canonical_definition_hash
 import scripts.build_canonical_revision_candidates as exporter
+from app.rule_engine.canonical_identity import canonical_definition_hash
 
 
 @dataclass(frozen=True)
@@ -52,7 +52,7 @@ def test_candidate_manifest_preserves_source_without_inventing_identity_or_dates
     assert candidate["proposed_effective_to"] is None
     assert candidate["legal_source_ref"] is None
     assert candidate["legal_source_sha256"] is None
-    assert candidate["definition_canonical_text"]
+    assert candidate["definition_canonical_json"]
     assert candidate["evidence_json"]["legal_effect"] == "NONE"
     assert candidate["evidence_json"]["score_eligibility"] is False
 
