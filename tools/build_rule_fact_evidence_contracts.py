@@ -213,6 +213,17 @@ def main() -> None:
         raise SystemExit("AST audit baseline is not a resolvable Git commit") from exc
     if resolved_commit != baseline_commit or baseline_commit != current_commit:
         raise SystemExit("AST audit baseline must be the exact current checkout commit")
+    try:
+        dirty = subprocess.run(
+            ["git", "diff", "--quiet", "HEAD", "--", *sorted(SOURCE_ARTIFACT_PATHS)],
+            cwd=ROOT, capture_output=True, text=True, check=False,
+        )
+    except OSError as exc:
+        raise SystemExit("could not inspect pinned source working-tree state") from exc
+    if dirty.returncode == 1:
+        raise SystemExit("pinned source artifacts have uncommitted changes; regenerate the source audit")
+    if dirty.returncode != 0:
+        raise SystemExit("Git could not verify pinned source working-tree state")
     source_artifacts = source.get("source_artifacts")
     if not isinstance(source_artifacts, list) or not source_artifacts:
         raise SystemExit("AST audit source_artifacts are required for provenance validation")
