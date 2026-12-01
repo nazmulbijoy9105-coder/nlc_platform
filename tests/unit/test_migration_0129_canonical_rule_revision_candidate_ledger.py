@@ -15,8 +15,8 @@ def test_revision_candidate_ledger_is_append_only_and_not_a_legal_approval():
     assert '"canonical_rule_id"' in source
     assert "legal_source_sha256" in source
     assert "definition_sha256" in source
-    assert "definition_canonical_json" in source
-    assert "digest(convert_to(NEW.definition_canonical_json" in source
+    assert "definition_canonical_text" in source
+    assert "digest(convert_to(NEW.definition_canonical_text" in source
     assert "evaluator_artifact_sha256" in source
     assert "ck_legal_rule_revision_candidate_source_pair" in source
     assert "ck_legal_rule_revision_candidate_evaluator_pair" in source
@@ -27,7 +27,7 @@ def test_revision_candidate_ledger_is_append_only_and_not_a_legal_approval():
     assert "supersedes_candidate_id" in source
     assert "candidate jurisdiction must match canonical identity" in source
     assert "btrim(source_namespace)" in source
-    assert "definition_canonical_json" in source
+    assert "definition_canonical_text" in source
     assert "ENABLE ROW LEVEL SECURITY" in source
     assert "FORCE ROW LEVEL SECURITY" in source
     assert "REVOKE ALL PRIVILEGES" in source
@@ -46,4 +46,4 @@ def test_candidate_interval_does_not_invent_effective_dates():
 def test_candidate_rows_are_unique_by_source_revision_not_bare_rule_id():
     source = MIGRATION.read_text(encoding="utf-8")
     assert '"source_namespace", "historical_rule_id", "source_revision_key"' in source
-    assert '"uq_legal_rule_revision_candidate_source_key"' in source
+    assert '"uq_legal_rule_revision_candidate_source_sequence"' in source
