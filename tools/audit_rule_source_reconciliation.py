@@ -184,7 +184,7 @@ def alias_seed_rule_ids(
         )
         if not all(fragment in statement for fragment in required):
             raise ValueError("0123 legacy alias INSERT is missing its identity/active-legacy join")
-        compact_statement = re.sub(r"\\s+", "", statement).lower()
+        compact_statement = re.sub(r"\s+", "", statement).lower()
         if "substring(identity.creation_basis" not in compact_statement:
             raise ValueError("0123 alias historical ID is not derived from the candidate identity key")
         if "legacy.rule_id=substring(identity.creation_basis" not in compact_statement:
