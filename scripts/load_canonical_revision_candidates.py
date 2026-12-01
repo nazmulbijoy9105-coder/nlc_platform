@@ -114,10 +114,10 @@ async def _load(manifest: dict[str, Any]) -> dict[str, Any]:
         )
         if database != "neondb":
             raise RuntimeError(f"Unexpected candidate database: {database!r}.")
-        if session_user not in {"nlc_migrator", "nlc_migration_user"} or current_user not in {
-            session_user, "nlc_migration_owner"
+        if session_user != "nlc_migration_user" or current_user not in {
+            "nlc_migration_user", "nlc_migration_owner"
         }:
-            raise RuntimeError("Candidate loader requires the controlled migration login.")
+            raise RuntimeError("Candidate loader requires the restricted nlc_migration_user login.")
         if current_user != "nlc_migration_owner":
             await connection.execute("SET ROLE nlc_migration_owner")
         if await connection.fetchval("SELECT current_user") != "nlc_migration_owner":
