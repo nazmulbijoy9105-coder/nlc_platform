@@ -146,8 +146,12 @@ class LegalRuleProvision(Base):
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()")
     )
-    rule_id: Mapped[str] = mapped_column(
-        String(50), ForeignKey("legal_rules.rule_id", ondelete="RESTRICT"), nullable=False, index=True
+    rule_id: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
+    canonical_rule_identity_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("legal_rule_identities.id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
     )
     source_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("legal_sources.id", ondelete="RESTRICT"), nullable=False, index=True
