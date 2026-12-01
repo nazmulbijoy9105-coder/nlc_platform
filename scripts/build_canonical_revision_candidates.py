@@ -6,7 +6,6 @@ It records the exact source commit/blob and emits candidate definitions only.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import subprocess
 from dataclasses import asdict, is_dataclass
@@ -20,6 +19,11 @@ from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
 
 
 ROOT = Path(__file__).resolve().parents[1]
+import sys
+
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 SOURCE_PATH = "canonical_architecture/statutory_rules.py"
 SOURCE_NAMESPACE = "NLC_STATIC_STATUTORY_REGISTRY"
 
@@ -55,18 +59,22 @@ def build_candidate_manifest(
 ) -> dict[str, Any]:
     """Return deterministic source candidates; no canonical mapping/date is inferred."""
     commit = commit_sha or _git("rev-parse", "HEAD")
-    blob = source_blob_sha or _git("rev-parse", f"HEAD:{SOURCE_PATH}")
-    if source_blob_sha is None:
-        working_blob = _git("hash-object", SOURCE_PATH)
-        if working_blob != blob:
-            raise RuntimeError(
-                f"{SOURCE_PATH} differs from the committed source blob; "
-                "commit or discard the change before generating a pinned manifest"
-            )
     if len(commit) != 40 or any(ch not in "0123456789abcdef" for ch in commit.lower()):
         raise ValueError("commit_sha must be a full 40-character Git SHA")
+    committed_blob = _git("rev-parse", f"{commit}:{SOURCE_PATH}")
+    blob = source_blob_sha or committed_blob
     if len(blob) != 40 or any(ch not in "0123456789abcdef" for ch in blob.lower()):
         raise ValueError("source_blob_sha must be a full 40-character Git blob SHA")
+    if blob != committed_blob:
+        raise ValueError("source_blob_sha does not belong to the supplied commit")
+    if commit == _git("rev-parse", "HEAD"):
+        working_blob = _git("hash-object", SOURCE_PATH)
+        dirty = _git("status", "--porcelain", "--", SOURCE_PATH)
+        if working_blob != blob or dirty:
+            raise RuntimeError(
+                f"{SOURCE_PATH} differs from the clean committed source blob; "
+                "commit or discard the change before generating a pinned manifest"
+            )
 
     candidates = []
     for rule_id in sorted(registry):
