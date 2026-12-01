@@ -13,6 +13,10 @@ from decimal import Decimal
 from enum import Enum
 from pathlib import Path
 from typing import Any, Mapping
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 
 from app.rule_engine.canonical_identity import canonical_definition_hash
 from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
