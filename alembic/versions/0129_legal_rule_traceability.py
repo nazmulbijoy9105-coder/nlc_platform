@@ -180,6 +180,58 @@ def upgrade() -> None:
         "legal_provision_amendments", ["effective_from", "effective_to"],
     )
 
+    # Enforce that the human-readable canonical key and stable identity UUID
+    # cannot diverge, including for privileged direct SQL inserts.
+    op.execute("""
+        CREATE FUNCTION public.nlc_validate_legal_rule_provision_identity()
+        RETURNS trigger
+        LANGUAGE plpgsql
+        AS $
+        DECLARE
+            expected_obligation_key text;
+            current_identity_status text;
+            superseded_identity_id uuid;
+        BEGIN
+            SELECT obligation_key, identity_status
+              INTO expected_obligation_key, current_identity_status
+              FROM public.legal_rule_identities
+             WHERE id = NEW.canonical_rule_identity_id;
+
+            IF NOT FOUND
+               OR current_identity_status <> 'ACTIVE'
+               OR expected_obligation_key <> 'BD:NLC_ENGINE_REGISTRY_V2:' || NEW.rule_id THEN
+                RAISE EXCEPTION
+                    'canonical rule key does not match active identity %',
+                    NEW.canonical_rule_identity_id
+                    USING ERRCODE = '23514';
+            END IF;
+
+            IF NEW.supersedes_provision_id IS NOT NULL THEN
+                SELECT canonical_rule_identity_id
+                  INTO superseded_identity_id
+                  FROM public.legal_rule_provisions
+                 WHERE id = NEW.supersedes_provision_id;
+                IF NOT FOUND OR superseded_identity_id <> NEW.canonical_rule_identity_id THEN
+                    RAISE EXCEPTION
+                        'superseded provision must belong to the same canonical identity'
+                        USING ERRCODE = '23514';
+                END IF;
+            END IF;
+            RETURN NEW;
+        END;
+        $
+    """)
+    op.execute(
+        "REVOKE ALL ON FUNCTION public.nlc_validate_legal_rule_provision_identity() "
+        "FROM PUBLIC, nlc_app_role, nlc_ci_audit_role"
+    )
+    op.execute("""
+        CREATE TRIGGER legal_rule_provisions_identity_guard
+        BEFORE INSERT ON public.legal_rule_provisions
+        FOR EACH ROW
+        EXECUTE FUNCTION public.nlc_validate_legal_rule_provision_identity()
+    """)
+
     # Extend the existing hash-chained event vocabulary so provision and
     # amendment writes share the same append-only actor-bound event stream.
     op.execute("""
