@@ -135,3 +135,95 @@ class LegalRuleReleaseEvent(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
+
+
+
+class LegalRuleProvision(Base):
+    """Structured many-to-many link from a canonical rule to an exact legal provision."""
+
+    __tablename__ = "legal_rule_provisions"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()")
+    )
+    rule_id: Mapped[str] = mapped_column(
+        String(50), ForeignKey("legal_rules.rule_id", ondelete="RESTRICT"), nullable=False, index=True
+    )
+    source_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("legal_sources.id", ondelete="RESTRICT"), nullable=False, index=True
+    )
+    mapping_role: Mapped[str] = mapped_column(String(40), nullable=False)
+    legal_proposition: Mapped[str] = mapped_column(Text, nullable=False)
+    section_number: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    subsection_number: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    clause_number: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    rule_number: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    schedule_name: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    paragraph_number: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    exact_text: Mapped[str] = mapped_column(Text, nullable=False)
+    language: Mapped[str] = mapped_column(String(12), nullable=False)
+    source_locator: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    exact_text_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    effective_from: Mapped[date | None] = mapped_column(Date, nullable=True)
+    effective_to: Mapped[date | None] = mapped_column(Date, nullable=True)
+    applicability_conditions: Mapped[list[Any]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'[]'::jsonb")
+    )
+    exceptions: Mapped[list[Any]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'[]'::jsonb")
+    )
+    legal_status: Mapped[str] = mapped_column(
+        String(24), nullable=False, server_default="UNRESOLVED"
+    )
+    supersedes_provision_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("legal_rule_provisions.id", ondelete="RESTRICT"),
+        nullable=True,
+    )
+    created_by: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="RESTRICT"), nullable=False
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
+class LegalProvisionAmendment(Base):
+    """Effective-dated amendment event attached to a specific mapped provision."""
+
+    __tablename__ = "legal_provision_amendments"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()")
+    )
+    provision_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("legal_rule_provisions.id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
+    )
+    amendment_source_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("legal_sources.id", ondelete="RESTRICT"), nullable=False
+    )
+    amendment_type: Mapped[str] = mapped_column(String(24), nullable=False)
+    amendment_citation: Mapped[str] = mapped_column(Text, nullable=False)
+    publication_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    commencement_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    effective_from: Mapped[date] = mapped_column(Date, nullable=False)
+    effective_to: Mapped[date | None] = mapped_column(Date, nullable=True)
+    previous_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    amended_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    transitional_provisions: Mapped[list[Any]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'[]'::jsonb")
+    )
+    savings_provisions: Mapped[list[Any]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'[]'::jsonb")
+    )
+    source_locator: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    amended_text_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    created_by: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="RESTRICT"), nullable=False
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
