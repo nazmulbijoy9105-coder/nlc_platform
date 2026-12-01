@@ -152,6 +152,9 @@ async def _load(manifest: dict[str, Any]) -> dict[str, Any]:
         ):
             raise RuntimeError("Candidate ledger ownership/RLS policy preflight failed.")
 
+        active_revision_count_before = await connection.fetchval(
+            "SELECT count(*) FROM public.legal_rule_revisions"
+        )
         source_key = f"git:{manifest['source_commit']}:{manifest['source_blob_sha']}"
         insert_sql = """
             INSERT INTO public.legal_rule_revision_candidates (
@@ -216,6 +219,11 @@ async def _load(manifest: dict[str, Any]) -> dict[str, Any]:
                     raise RuntimeError(
                         f"Stored candidate integrity mismatch: {row['historical_rule_id']}"
                     )
+            active_revision_count_after = await connection.fetchval(
+                "SELECT count(*) FROM public.legal_rule_revisions"
+            )
+            if active_revision_count_after != active_revision_count_before:
+                raise RuntimeError("Candidate staging unexpectedly changed active legal revisions.")
 
         return {
             "database": database,
@@ -224,7 +232,7 @@ async def _load(manifest: dict[str, Any]) -> dict[str, Any]:
             "source_blob_sha": manifest["source_blob_sha"],
             "candidate_count": len(stored),
             "candidate_status": "SOURCE_CANDIDATE",
-            "active_legal_revisions_created": 0,
+            "active_legal_revision_count": active_revision_count_after,
         }
     finally:
         await connection.close()
