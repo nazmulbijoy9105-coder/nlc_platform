@@ -22,7 +22,8 @@ from app.models.legal_provenance import (
     LegalRuleProvision,
     LegalSource,
 )
-from app.models.rules import LegalRule
+from app.models.rules import LegalRule, LegalRuleIdentity
+from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
 
 router = APIRouter(prefix="/legal-traceability", tags=["Legal Rule Traceability"])
 
@@ -115,11 +116,25 @@ async def create_rule_provision(
     db: AsyncSession = Depends(get_db_for_user),
     current_user=Depends(get_current_user),
 ):
+    identity = (
+        await db.execute(
+            select(LegalRuleIdentity).where(
+                LegalRuleIdentity.obligation_key == f"BD:NLC_ENGINE_REGISTRY_V2:{body.rule_id}",
+                LegalRuleIdentity.identity_status == "ACTIVE",
+            )
+        )
+    ).scalar_one_or_none()
+    if identity is None or body.rule_id not in STATUTORY_RULE_REGISTRY:
+        raise HTTPException(404, "Canonical rule identity not found")
+
+    # The event ledger retains its existing FK to legal_rules.rule_id. This
+    # check is only for event integrity; the provision itself binds to the
+    # stable LegalRuleIdentity UUID, not the mutable legacy row.
     rule = (
         await db.execute(select(LegalRule).where(LegalRule.rule_id == body.rule_id))
     ).scalar_one_or_none()
     if rule is None:
-        raise HTTPException(404, "Canonical legal rule not found")
+        raise HTTPException(409, "Canonical identity has no matching event-ledger rule key")
 
     source = (
         await db.execute(select(LegalSource).where(LegalSource.id == body.source_id))
@@ -141,6 +156,7 @@ async def create_rule_provision(
     text_hash = hashlib.sha256(body.exact_text.encode("utf-8")).hexdigest()
     provision = LegalRuleProvision(
         **body.model_dump(exclude={"exact_text"}),
+        canonical_rule_identity_id=identity.id,
         exact_text=body.exact_text,
         exact_text_sha256=text_hash,
         legal_status="UNRESOLVED",
@@ -260,16 +276,21 @@ async def get_rule_traceability(
     db: AsyncSession = Depends(get_db_for_user),
     current_user=Depends(get_current_user),
 ):
-    rule = (
-        await db.execute(select(LegalRule).where(LegalRule.rule_id == rule_id))
+    identity = (
+        await db.execute(
+            select(LegalRuleIdentity).where(
+                LegalRuleIdentity.obligation_key == f"BD:NLC_ENGINE_REGISTRY_V2:{rule_id}",
+                LegalRuleIdentity.identity_status == "ACTIVE",
+            )
+        )
     ).scalar_one_or_none()
-    if rule is None:
-        raise HTTPException(404, "Canonical legal rule not found")
+    if identity is None or rule_id not in STATUTORY_RULE_REGISTRY:
+        raise HTTPException(404, "Canonical rule identity not found")
 
     provisions = (
         await db.execute(
             select(LegalRuleProvision)
-            .where(LegalRuleProvision.rule_id == rule_id)
+            .where(LegalRuleProvision.canonical_rule_identity_id == identity.id)
             .order_by(LegalRuleProvision.created_at.asc())
         )
     ).scalars().all()
@@ -310,7 +331,11 @@ async def get_rule_traceability(
                 "version": source.version_label,
                 "official_url": source.official_url,
                 "source_evidence_state": _source_evidence_state(source),
+                "publication_date": source.publication_date.isoformat() if source.publication_date else None,
+                "source_effective_from": source.effective_from.isoformat() if source.effective_from else None,
+                "source_effective_to": source.effective_to.isoformat() if source.effective_to else None,
                 "artifact_sha256": source.artifact_sha256,
+                "artifact_uri": source.artifact_uri,
             },
             "exact_locator": {
                 "section": item.section_number,
@@ -339,6 +364,8 @@ async def get_rule_traceability(
                     "instrument_title": sources_by_id[change.amendment_source_id].instrument_title,
                     "instrument_version": sources_by_id[change.amendment_source_id].version_label,
                     "official_url": sources_by_id[change.amendment_source_id].official_url,
+                    "artifact_sha256": sources_by_id[change.amendment_source_id].artifact_sha256,
+                    "artifact_uri": sources_by_id[change.amendment_source_id].artifact_uri,
                     "source_evidence_state": _source_evidence_state(
                         sources_by_id[change.amendment_source_id]
                     ),
@@ -360,7 +387,8 @@ async def get_rule_traceability(
 
     return {
         "rule_id": rule_id,
-        "legal_proposition": rule.description,
+        "canonical_identity_id": str(identity.id),
+        "legal_proposition": STATUTORY_RULE_REGISTRY[rule_id].requirement,
         "provision_count": len(rows),
         "traceability_state": "NO_PROVISION_LINKED" if not rows else "PROVISION_LINKED_LEGAL_STATUS_UNRESOLVED",
         "provisions": rows,
