@@ -15,6 +15,22 @@ from typing import Any
 
 EXPECTED_REPORT_TYPE = "AST_SOURCE_DEFINITION_RECONCILIATION_NOT_LEGAL_APPROVAL"
 ROOT = Path(__file__).resolve().parents[1]
+SOURCE_ARTIFACT_PATHS = {
+    "scripts/seed_rules.py",
+    "canonical_architecture/statutory_rules.py",
+    "app/rule_engine/engine.py",
+    "canonical_architecture/evidence_model.py",
+    "canonical_architecture/applicability_model.py",
+    "canonical_architecture/legal_reconciliation.py",
+    "canonical_architecture/statutory_rescue.py",
+    "tools/audit_rule_source_reconciliation.py",
+    "tools/build_rule_fact_evidence_contracts.py",
+    "app/rule_engine/canonical_identity.py",
+    "alembic/versions/0116_canonical_rule_identity_registry.py",
+    "alembic/versions/0123_seed_quarantined_rule_identity_candidates.py",
+    "docs/legal/legal_approval_register.yaml",
+    "docs/product/product_rule_approval_register.yaml",
+}
 
 
 def source_label(value: str) -> str:
@@ -222,6 +238,15 @@ def main() -> None:
             raise SystemExit(f"AST audit source path is absent from baseline: {path}") from exc
         if actual_blob != blob_sha:
             raise SystemExit(f"AST audit source blob mismatch for {path}")
+    if seen_paths != SOURCE_ARTIFACT_PATHS:
+        missing = sorted(SOURCE_ARTIFACT_PATHS - seen_paths)
+        extra = sorted(seen_paths - SOURCE_ARTIFACT_PATHS)
+        raise SystemExit(
+            f"AST audit source artifact coverage mismatch; missing={missing}, extra={extra}"
+        )
+    artifact_blobs = {
+        artifact["path"]: artifact["blob_sha"] for artifact in source_artifacts
+    }
     if source.get("report_type") != EXPECTED_REPORT_TYPE:
         raise SystemExit("unexpected AST audit report type")
     rules = source.get("rules")
@@ -230,6 +255,23 @@ def main() -> None:
     ids = [rule.get("historical_rule_id") for rule in rules]
     if len(set(ids)) != 85 or ids != sorted(ids):
         raise SystemExit("rule IDs must be unique and sorted")
+    for rule in rules:
+        candidates = rule.get("source_candidates")
+        if not isinstance(candidates, list) or not candidates:
+            raise SystemExit(f"source candidates are required for {rule.get('historical_rule_id')}")
+        for candidate in candidates:
+            if not isinstance(candidate, dict):
+                raise SystemExit("malformed rule source candidate")
+            candidate_path = candidate.get("path")
+            candidate_blob = candidate.get("blob_sha")
+            if (
+                candidate_path not in artifact_blobs
+                or candidate_blob != artifact_blobs[candidate_path]
+            ):
+                raise SystemExit(
+                    f"rule source candidate provenance mismatch for "
+                    f"{rule.get('historical_rule_id')}: {candidate_path}"
+                )
 
     contracts = [build_contract(rule) for rule in rules]
     result = {
