@@ -1,17 +1,25 @@
+from dataclasses import dataclass
+
 from scripts.build_canonical_revision_candidates import (
     SOURCE_NAMESPACE,
     build_candidate_manifest,
 )
 
 
+@dataclass(frozen=True)
+class CandidateRule:
+    rule_id: str
+    law: str
+    provision_status: str = "RECONCILE"
+
+
 def test_candidate_manifest_preserves_source_without_inventing_identity_or_dates():
     manifest = build_candidate_manifest(
         {
-            "AGM-001": type("Rule", (), {
-                "rule_id": "AGM-001",
-                "law": "Companies Act 1994, section 81(1)",
-                "provision_status": "RECONCILE",
-            })()
+            "AGM-001": CandidateRule(
+                rule_id="AGM-001",
+                law="Companies Act 1994, section 81(1)",
+            )
         },
         commit_sha="a" * 40,
         source_blob_sha="b" * 40,
@@ -30,10 +38,11 @@ def test_candidate_manifest_preserves_source_without_inventing_identity_or_dates
 
 
 def test_candidate_manifest_is_sorted_and_hashes_each_definition():
-    first = type("Rule", (), {"rule_id": "B", "law": "candidate"})()
-    second = type("Rule", (), {"rule_id": "A", "law": "candidate"})()
     manifest = build_candidate_manifest(
-        {"B": first, "A": second},
+        {
+            "B": CandidateRule(rule_id="B", law="candidate"),
+            "A": CandidateRule(rule_id="A", law="candidate"),
+        },
         commit_sha="c" * 40,
         source_blob_sha="d" * 40,
     )
