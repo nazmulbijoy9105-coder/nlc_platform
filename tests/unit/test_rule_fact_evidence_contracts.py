@@ -219,3 +219,38 @@ def test_builder_rejects_nonexistent_but_well_formed_git_commit(tmp_path: Path) 
     )
     assert result.returncode != 0
     assert "not a resolvable Git commit" in result.stderr
+
+
+
+def test_builder_rejects_omitted_source_artifacts_and_tampered_candidate_hashes(
+    tmp_path: Path,
+) -> None:
+    source_report = tmp_path / "source.json"
+    output = tmp_path / "out.json"
+    subprocess.run(
+        [sys.executable, str(SOURCE_AUDIT), "--output", str(source_report)],
+        cwd=ROOT, check=True, capture_output=True, text=True,
+    )
+    original = json.loads(source_report.read_text(encoding="utf-8"))
+
+    omitted = json.loads(json.dumps(original))
+    omitted["source_artifacts"].pop()
+    source_report.write_text(json.dumps(omitted), encoding="utf-8")
+    result = subprocess.run(
+        [sys.executable, str(CONTRACT_BUILDER), "--input", str(source_report),
+         "--output", str(output)],
+        cwd=ROOT, capture_output=True, text=True,
+    )
+    assert result.returncode != 0
+    assert "source artifact coverage mismatch" in result.stderr
+
+    tampered = json.loads(json.dumps(original))
+    tampered["rules"][0]["source_candidates"][0]["blob_sha"] = "0" * 40
+    source_report.write_text(json.dumps(tampered), encoding="utf-8")
+    result = subprocess.run(
+        [sys.executable, str(CONTRACT_BUILDER), "--input", str(source_report),
+         "--output", str(output)],
+        cwd=ROOT, capture_output=True, text=True,
+    )
+    assert result.returncode != 0
+    assert "source candidate provenance mismatch" in result.stderr
