@@ -87,6 +87,34 @@ jobs:
         run: |
           python -c "import app.api.admin; import app.main; print('app.api.admin and app.main imports OK')"
 
+      - name: Export exact 85-rule canonical revision candidates
+        run: |
+          mkdir -p artifacts
+          python scripts/build_canonical_revision_candidates.py \
+            --output artifacts/canonical-revision-candidates.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          manifest = json.loads(
+              Path("artifacts/canonical-revision-candidates.json").read_text(encoding="utf-8")
+          )
+          assert manifest["candidate_count"] == 85
+          assert len({row["historical_rule_id"] for row in manifest["candidates"]}) == 85
+          assert all(row["candidate_status"] == "SOURCE_CANDIDATE" for row in manifest["candidates"])
+          assert all(row["proposed_effective_from"] is None for row in manifest["candidates"])
+          assert all(row["legal_source_ref"] is None for row in manifest["candidates"])
+          print(f"Verified {manifest['candidate_count']} source-only candidates for {manifest['source_commit']}")
+          PY
+
+      - name: Upload exact 85-rule candidate manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: canonical-revision-candidates
+          path: artifacts/canonical-revision-candidates.json
+          if-no-files-found: warn
+
       - name: Validate backup tooling syntax
         run: |
           bash -n scripts/backup_to_s3.sh
