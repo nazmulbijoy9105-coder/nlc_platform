@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import runpy
 import subprocess
 import sys
 from pathlib import Path
@@ -254,3 +255,35 @@ def test_builder_rejects_omitted_source_artifacts_and_tampered_candidate_hashes(
     )
     assert result.returncode != 0
     assert "source candidate provenance mismatch" in result.stderr
+
+
+
+def test_builder_rejects_dirty_pinned_source_artifacts(
+    tmp_path: Path, monkeypatch,
+) -> None:
+    import pytest
+
+    source_report = tmp_path / "source.json"
+    output = tmp_path / "out.json"
+    subprocess.run(
+        [sys.executable, str(SOURCE_AUDIT), "--output", str(source_report)],
+        cwd=ROOT, check=True, capture_output=True, text=True,
+    )
+    module = runpy.run_path(str(CONTRACT_BUILDER), run_name="contract_builder_test")
+    original_run = subprocess.run
+
+    def report_dirty_source(args, *positional, **kwargs):
+        if isinstance(args, (list, tuple)) and args[:4] == [
+            "git", "diff", "--quiet", "HEAD",
+        ]:
+            return subprocess.CompletedProcess(args, 1, "", "")
+        return original_run(args, *positional, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", report_dirty_source)
+    monkeypatch.setattr(
+        sys, "argv",
+        [str(CONTRACT_BUILDER), "--input", str(source_report), "--output", str(output)],
+    )
+    with pytest.raises(SystemExit, match="uncommitted changes"):
+        module["main"]()
+    assert not output.exists()
