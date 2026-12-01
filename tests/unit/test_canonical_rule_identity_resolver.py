@@ -253,6 +253,7 @@ def test_inc001_engine_and_legacy_namespaces_never_collapse_by_bare_id():
     assert "INC-001" in STATUTORY_RULE_REGISTRY
     assert "INC-002" not in STATUTORY_RULE_REGISTRY
 
+    engine_alias = dict(ALIAS_ROW, source_namespace="NLC_ENGINE_REGISTRY_V2")
     legacy_alias = dict(
         ALIAS_ROW,
         source_namespace="nlc_platform.legal_rules",
@@ -266,7 +267,7 @@ def test_inc001_engine_and_legacy_namespaces_never_collapse_by_bare_id():
     engine_result = resolve(
         source_namespace="NLC_ENGINE_REGISTRY_V2",
         historical_rule_id="INC-001",
-        aliases=[ALIAS_ROW, legacy_alias],
+        aliases=[engine_alias, legacy_alias],
         identities=identities,
     )
     legacy_result = resolve(
