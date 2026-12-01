@@ -132,8 +132,7 @@ def upgrade() -> None:
             previous_candidate public.legal_rule_revision_candidates%ROWTYPE;
         BEGIN
             IF NEW.definition_canonical_text::jsonb IS DISTINCT FROM NEW.definition_json
-               OR encode(digest(convert_to(NEW.definition_canonical_text, 'UTF8'),
-                                'sha256'), 'hex') <> NEW.definition_sha256 THEN
+               OR encode(sha256(convert_to(NEW.definition_canonical_text, 'UTF8')), 'hex') <> NEW.definition_sha256 THEN
                 RAISE EXCEPTION 'Candidate definition text, JSON and SHA-256 do not match'
                     USING ERRCODE = '23514';
             END IF;
