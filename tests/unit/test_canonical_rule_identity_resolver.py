@@ -22,6 +22,9 @@ REVISION_ROW = {
     "effective_to": None,
     "definition_json": DEFINITION,
     "definition_hash": canonical_definition_hash(DEFINITION),
+    "evaluator_name": "nlc-statutory-evaluator",
+    "evaluator_version": "2.0.0",
+    "evaluator_artifact_hash": "a" * 64,
     "approval_state": "REVIEW_REQUIRED",
 }
 ALIAS_ROW = {
@@ -228,3 +231,16 @@ def test_resolved_alias_without_registry_row_id_is_rejected():
     alias.pop("id")
     result = resolve(aliases=[alias])
     assert result.status == "INVALID_ALIAS_METADATA"
+
+
+
+def test_revision_without_evaluator_linkage_fails_closed():
+    invalid = dict(REVISION_ROW, evaluator_artifact_hash=None)
+    result = resolve(revisions=[invalid])
+    assert result.status == "INVALID_EVALUATOR_METADATA"
+
+
+def test_revision_with_malformed_evaluator_digest_fails_closed():
+    invalid = dict(REVISION_ROW, evaluator_artifact_hash="not-a-sha256")
+    result = resolve(revisions=[invalid])
+    assert result.status == "INVALID_EVALUATOR_METADATA"
