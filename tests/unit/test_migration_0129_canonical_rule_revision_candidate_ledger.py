@@ -16,7 +16,7 @@ def test_revision_candidate_ledger_is_append_only_and_not_a_legal_approval():
     assert "legal_source_sha256" in source
     assert "definition_sha256" in source
     assert "definition_canonical_text" in source
-    assert "sha256(convert_to(NEW.definition_canonical_text" in source
+    assert "digest(convert_to(NEW.definition_canonical_text" in source
     assert "evaluator_artifact_sha256" in source
     assert "ck_legal_rule_revision_candidate_source_pair" in source
     assert "ck_legal_rule_revision_candidate_evaluator_pair" in source
@@ -25,14 +25,14 @@ def test_revision_candidate_ledger_is_append_only_and_not_a_legal_approval():
     assert "BEFORE TRUNCATE" in source
     assert "candidate_sequence" in source
     assert "supersedes_candidate_id" in source
-    assert "candidate jurisdiction must match canonical identity" in source
+    assert "Candidate jurisdiction must match its canonical identity" in source
     assert "btrim(source_namespace)" in source
     assert "definition_canonical_text" in source
     assert "ENABLE ROW LEVEL SECURITY" in source
     assert "FORCE ROW LEVEL SECURITY" in source
     assert "REVOKE ALL PRIVILEGES" in source
     assert "READY_FOR_REVIEW" in source
-    assert "score authorisation" in source
+    assert "score eligibility" in source
 
 
 def test_candidate_interval_does_not_invent_effective_dates():
