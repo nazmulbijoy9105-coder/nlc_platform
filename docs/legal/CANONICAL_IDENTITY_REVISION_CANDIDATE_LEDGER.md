@@ -44,3 +44,17 @@ python scripts/build_canonical_revision_candidates.py --output artifacts/canonic
 The exporter requires exactly 85 unique registry keys, pins the current commit and the tracked source blob, and emits one candidate definition per source rule. It refuses to describe an uncommitted statutory-registry file as a committed source snapshot. The manifest intentionally leaves canonical identity, legal-source digest, evaluator linkage, revision number and both operative dates unset. It performs no database writes.
 
 The candidate definitions are engineering snapshots of the current static registry, including its existing `RECONCILE` status. They are not counsel-reviewed statutory definitions. A controlled staging-loader may import them into `legal_rule_revision_candidates`; they must not be copied directly into `legal_rule_revisions`.
+
+## Controlled 85-row staging load
+
+After migration 0129 has been rehearsed on a disposable/staging database, generate the pinned manifest and load it using the dedicated migration connection:
+
+```bash
+python scripts/build_canonical_revision_candidates.py --output artifacts/canonical-revision-candidates.json
+NLC_CANDIDATE_TARGET=isolated \
+NLC_CANDIDATE_LOAD_CONFIRMATION=LOAD_85_CANDIDATE_RECORDS \
+ENVIRONMENT=staging \
+python scripts/load_canonical_revision_candidates.py --manifest artifacts/canonical-revision-candidates.json
+```
+
+The loader requires `MIGRATION_DATABASE_URL`, the controlled `nlc_migration_user` / `nlc_migration_owner` role, the exact 0129 Alembic head, forced RLS, the migration-owner policy, and an exact 85-ID match. It is idempotent for the same source commit/blob and verifies every stored definition hash and candidate status before committing. It refuses production environments and never writes aliases, active revisions, legal dates, evaluator links, or scoring flags. Retain the emitted JSON result with the source manifest and exact commit SHA.
