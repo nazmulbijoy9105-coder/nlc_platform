@@ -131,7 +131,7 @@ def sql_values_cte_rule_ids(sql: str, cte_name: str) -> set[str]:
     if match is None:
         raise ValueError(f"identity migration CTE {cte_name!r} was not found")
     values_text = match.group("values")
-    row_pattern = re.compile(r"\s*\(\s*'([A-Z]+-\d{3})'\s*\)\s*", re.IGNORECASE)
+    row_pattern = re.compile(r"\s*,?\s*\(\s*'([A-Z]+-\d{3})'\s*\)\s*", re.IGNORECASE)
     rows = list(row_pattern.finditer(values_text))
     remainder = values_text
     for row in reversed(rows):
