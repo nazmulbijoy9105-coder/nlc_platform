@@ -8,22 +8,22 @@ from __future__ import annotations
 import argparse
 import json
 import subprocess
+import sys
 from dataclasses import asdict, is_dataclass
 from decimal import Decimal
-from enum import Enum
 from pathlib import Path
 from typing import Any, Mapping
-import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from app.rule_engine.canonical_identity import (
+from app.rule_engine.canonical_identity import (  # noqa: E402
     canonical_definition_hash,
     canonical_definition_json,
-), canonical_definition_json
-from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
-
+)
+from canonical_architecture.statutory_rules import (  # noqa: E402
+    STATUTORY_RULE_REGISTRY,
+)
 
 SOURCE_PATH = "canonical_architecture/statutory_rules.py"
 SOURCE_NAMESPACE = "NLC_STATIC_STATUTORY_REGISTRY"
