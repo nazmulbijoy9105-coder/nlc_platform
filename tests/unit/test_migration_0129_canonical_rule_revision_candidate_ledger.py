@@ -1,0 +1,38 @@
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[2]
+MIGRATION = ROOT / "alembic" / "versions" / (
+    "0129_canonical_rule_revision_candidate_ledger.py"
+)
+
+
+def test_revision_candidate_ledger_is_append_only_and_not_a_legal_approval():
+    source = MIGRATION.read_text(encoding="utf-8")
+    assert 'revision = "0129_canonical_rule_revision_candidate_ledger"' in source
+    assert 'down_revision = "0128_agm001_calendar_month_definition"' in source
+    assert '"proposed_effective_from", sa.Date(), nullable=True' in source
+    assert '"canonical_rule_id"' in source
+    assert "legal_source_sha256" in source
+    assert "definition_sha256" in source
+    assert "evaluator_artifact_sha256" in source
+    assert "BEFORE UPDATE OR DELETE" in source
+    assert "ENABLE ROW LEVEL SECURITY" in source
+    assert "FORCE ROW LEVEL SECURITY" in source
+    assert "REVOKE ALL PRIVILEGES" in source
+    assert "READY_FOR_COUNSEL" in source
+    assert "score authorisation" in source
+
+
+def test_candidate_interval_does_not_invent_effective_dates():
+    source = MIGRATION.read_text(encoding="utf-8")
+    assert '"proposed_effective_from", sa.Date(), nullable=True' in source
+    assert '"proposed_effective_to", sa.Date(), nullable=True' in source
+    assert "candidate_revision_number IS NULL OR candidate_revision_number > 0" in source
+    assert "proposed_effective_to > proposed_effective_from" in source
+
+
+def test_candidate_rows_are_unique_by_source_revision_not_bare_rule_id():
+    source = MIGRATION.read_text(encoding="utf-8")
+    assert '"source_namespace", "historical_rule_id", "source_revision_key"' in source
+    assert '"uq_legal_rule_revision_candidate_source_key"' in source
