@@ -183,11 +183,16 @@ def alias_seed_rule_ids(
             "JOIN public.legal_rules legacy",
             "legacy.is_active IS TRUE",
             "identity.creation_basis LIKE 'NLC_ENGINE_RULE_ID_CANDIDATE:%'",
-            "substring(identity.creation_basis",
-            "legacy.rule_id = substring(identity.creation_basis",
         )
         if not all(fragment in statement for fragment in required):
             raise ValueError("0123 legacy alias INSERT is missing its identity/active-legacy join")
+        if not re.search(r"substring\\s*\\(\\s*identity\\.creation_basis", statement, re.IGNORECASE):
+            raise ValueError("0123 alias historical ID is not derived from the candidate identity key")
+        if not re.search(
+            r"legacy\\.rule_id\\s*=\\s*substring\\s*\\(\\s*identity\\.creation_basis",
+            statement, re.IGNORECASE,
+        ):
+            raise ValueError("0123 alias join is not bound to the candidate identity key")
         exclusions = set(re.findall(
             r"legacy\.rule_id\s*<>\s*'([A-Z]+-\d{3})'",
             statement, flags=re.IGNORECASE,
