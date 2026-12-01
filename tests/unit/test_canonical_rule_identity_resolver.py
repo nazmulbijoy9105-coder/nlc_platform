@@ -244,3 +244,43 @@ def test_revision_with_malformed_evaluator_digest_fails_closed():
     invalid = dict(REVISION_ROW, evaluator_artifact_hash="not-a-sha256")
     result = resolve(revisions=[invalid])
     assert result.status == "INVALID_EVALUATOR_METADATA"
+
+
+
+def test_inc001_engine_and_legacy_namespaces_never_collapse_by_bare_id():
+    from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
+
+    assert "INC-001" in STATUTORY_RULE_REGISTRY
+    assert "INC-002" not in STATUTORY_RULE_REGISTRY
+
+    legacy_alias = dict(
+        ALIAS_ROW,
+        source_namespace="nlc_platform.legal_rules",
+        resolution_status="UNRESOLVED",
+        canonical_rule_id="legacy-inc001-quarantine",
+    )
+    identities = {
+        CANONICAL: {"identity_status": "ACTIVE"},
+        "legacy-inc001-quarantine": {"identity_status": "QUARANTINED"},
+    }
+    engine_result = resolve(
+        source_namespace="NLC_ENGINE_REGISTRY_V2",
+        historical_rule_id="INC-001",
+        aliases=[ALIAS_ROW, legacy_alias],
+        identities=identities,
+    )
+    legacy_result = resolve(
+        source_namespace="nlc_platform.legal_rules",
+        historical_rule_id="INC-001",
+        aliases=[ALIAS_ROW, legacy_alias],
+        identities=identities,
+    )
+    assert engine_result.status == "RESOLVED"
+    assert legacy_result.status == "UNRESOLVED"
+
+
+def test_inc002_remains_outside_the_pinned_engine_registry():
+    from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
+
+    assert len(STATUTORY_RULE_REGISTRY) == 85
+    assert "INC-002" not in STATUTORY_RULE_REGISTRY
