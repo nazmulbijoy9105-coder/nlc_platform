@@ -32,7 +32,7 @@ def test_revision_candidate_ledger_is_append_only_and_not_a_legal_approval():
     assert "FORCE ROW LEVEL SECURITY" in source
     assert "REVOKE ALL PRIVILEGES" in source
     assert "READY_FOR_REVIEW" in source
-    assert "score eligibility" in source
+    assert "scoring eligibility" in source
 
 
 def test_candidate_interval_does_not_invent_effective_dates():
