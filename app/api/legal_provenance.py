@@ -28,9 +28,11 @@ from app.models.legal_provenance import (
     LegalDeadlineDefinition,
     LegalRuleReleaseEvent,
     LegalRuleSourceMapping,
+    LegalRuleProvision,
+    LegalProvisionAmendment,
     LegalSource,
 )
-from app.models.rules import LegalRule
+from app.models.rules import LegalRule, LegalRuleIdentity
 from app.services.legal_deadline_engine import DeadlineRule, calculate_deadline_candidate
 
 router = APIRouter(prefix="/legal-provenance", tags=["Legal Source Provenance"])
