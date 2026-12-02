@@ -188,6 +188,7 @@ async def test_authenticated_api_uses_database_membership_not_jwt_company_claims
     from datetime import datetime, timedelta, timezone
     monkeypatch.setattr(companies_api, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(companies_api, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(companies_api, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
     evaluation_at = datetime.now(timezone.utc)
     db_for_user.add(
         ComplianceEvaluationRun(

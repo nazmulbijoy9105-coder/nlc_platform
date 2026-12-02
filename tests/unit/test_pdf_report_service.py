@@ -500,10 +500,10 @@ def test_endpoint_rejects_missing_snapshot(monkeypatch):
 
 
 
-def test_pdf_product_black_override_uses_product_authorization_without_counsel_gate(monkeypatch):
+def test_pdf_product_black_override_uses_product_authorization_after_source_verification(monkeypatch):
     monkeypatch.setattr(report_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(report_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"INC-003"}))
-    monkeypatch.setattr(report_module, "VERIFIED_RULE_IDS", frozenset())
+    monkeypatch.setattr(report_module, "VERIFIED_RULE_IDS", frozenset({"INC-003"}))
     black = SimpleNamespace(
         rule_id="INC-003",
         state="NON_COMPLIANT",
@@ -566,7 +566,7 @@ def test_pdf_separates_unverified_findings_from_verified_score_report(monkeypatc
 
     assert "Verified AGM review item" in page
     assert "MEM-001" in page
-    assert "Independent Bangladesh-counsel/source verification remains pending" in page
+    assert "Rule-specific primary-source verification and product-owner legal disposition remain pending" in page
     assert "UNVERIFIED_SECRET_DESC" not in page
     assert "BLACK-severity compliance breach" not in page
 

@@ -54,10 +54,10 @@ def test_85_rule_catalogue_matches_source_review_register_and_engine_allowlist()
             assert status == "REVIEW_REQUIRED"
 
 
-def test_product_scoring_does_not_require_separate_counsel_approval(monkeypatch):
+def test_product_scoring_needs_source_verification_but_no_separate_counsel_approval(monkeypatch):
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AUD-001"}))
-    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset())
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AUD-001"}))
 
     profile = CompanyProfile(
         company_id="product-owner-gate-test",
@@ -79,6 +79,7 @@ def test_product_scoring_does_not_require_separate_counsel_approval(monkeypatch)
     assert finding.state is RuleState.NON_COMPLIANT
     assert finding.eval_state == "VIOLATION"
     assert finding.score_impact > 0
-    assert engine_module.VERIFIED_RULE_IDS == frozenset()
-    # The product score is a risk indicator; separate counsel approval is not a product-release prerequisite.
+    assert engine_module.VERIFIED_RULE_IDS == frozenset({"AUD-001"})
+    # Source verification and product-owner disposition are recorded; no separate
+    # external-counsel approval is required for this test release.
     assert output.score_breakdown.category_deductions["AUD"] > 0
