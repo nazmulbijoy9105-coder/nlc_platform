@@ -1,5 +1,6 @@
-from pathlib import Path
+import asyncio
 import json
+from pathlib import Path
 
 import pytest
 
@@ -113,14 +114,88 @@ def test_loader_requires_exact_non_production_branch_identity():
         _assert_isolated_target(identity, "br-other-target")
 
 
-def test_stored_candidate_verification_rejects_legal_fields_and_unpinned_payload():
+def test_stored_candidate_verification_rejects_tampered_definition_and_evidence():
     candidate = build_candidate_manifest()["candidates"][0]
     source_key = "git:" + "a" * 40 + ":" + "b" * 40
-    stored = {"jurisdiction": candidate["jurisdiction"], "source_namespace": candidate["source_namespace"], "historical_rule_id": candidate["historical_rule_id"], "source_revision_key": source_key, "canonical_rule_id": None, "candidate_revision_number": None, "proposed_effective_from": None, "proposed_effective_to": None, "legal_source_ref": None, "legal_source_sha256": None, "definition_json": json.dumps(candidate["definition_json"]), "definition_canonical_text": candidate["definition_canonical_text"], "definition_sha256": candidate["definition_sha256"], "evaluator_name": None, "evaluator_version": None, "evaluator_artifact_sha256": None, "candidate_status": "SOURCE_CANDIDATE", "review_notes": candidate["review_notes"], "evidence_json": json.dumps(candidate["evidence_json"]), "candidate_sequence": 1, "created_by": "canonical-candidate-loader"}
+    stored = {
+        "jurisdiction": candidate["jurisdiction"],
+        "source_namespace": candidate["source_namespace"],
+        "historical_rule_id": candidate["historical_rule_id"],
+        "source_revision_key": source_key,
+        "canonical_rule_id": None,
+        "candidate_revision_number": None,
+        "proposed_effective_from": None,
+        "proposed_effective_to": None,
+        "legal_source_ref": None,
+        "legal_source_sha256": None,
+        "definition_json": json.dumps(candidate["definition_json"]),
+        "definition_canonical_text": candidate["definition_canonical_text"],
+        "definition_sha256": candidate["definition_sha256"],
+        "evaluator_name": None,
+        "evaluator_version": None,
+        "evaluator_artifact_sha256": None,
+        "candidate_status": "SOURCE_CANDIDATE",
+        "review_notes": candidate["review_notes"],
+        "evidence_json": json.dumps(candidate["evidence_json"]),
+        "candidate_sequence": 1,
+        "created_by": "canonical-candidate-loader",
+    }
     _assert_stored_candidate_matches(stored, candidate, source_key)
-    stored["legal_source_ref"] = "invented://source"
-    with pytest.raises(RuntimeError, match="legal_source_ref"):
+
+    stored["definition_json"] = json.dumps({"tampered": True})
+    with pytest.raises(RuntimeError, match="Stored candidate definition mismatch"):
         _assert_stored_candidate_matches(stored, candidate, source_key)
+
+    stored["definition_json"] = json.dumps(candidate["definition_json"])
+    altered_evidence = dict(candidate["evidence_json"])
+    altered_evidence["score_eligibility"] = True
+    stored["evidence_json"] = json.dumps(altered_evidence)
+    with pytest.raises(RuntimeError, match="Stored candidate evidence mismatch"):
+        _assert_stored_candidate_matches(stored, candidate, source_key)
+
+
+class _FakePostgresError(Exception):
+    pass
+
+
+class _FakeTransaction:
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, exc_type, exc, traceback):
+        return False
+
+
+class _FakeAppendOnlyConnection:
+    def __init__(self):
+        self.calls = []
+
+    def transaction(self):
+        return _FakeTransaction()
+
+    async def execute(self, sql, *args):
+        self.calls.append((sql, args))
+        raise _FakePostgresError("legal_rule_revision_candidates is append-only")
+
+
+def test_append_only_guard_probes_use_selected_candidate_id(monkeypatch):
+    connection = _FakeAppendOnlyConnection()
+    monkeypatch.setattr(loader.asyncpg, "PostgresError", _FakePostgresError)
+
+    result = asyncio.run(loader._verify_append_only_guards(connection, "candidate-uuid"))
+
+    assert result == {
+        "update_rejected": True,
+        "delete_rejected": True,
+        "truncate_rejected": True,
+    }
+    assert len(connection.calls) == 3
+    assert connection.calls[0][0].lstrip().startswith("UPDATE public.legal_rule_revision_candidates")
+    assert connection.calls[0][1] == ("candidate-uuid",)
+    assert connection.calls[1][0].lstrip().startswith("DELETE FROM public.legal_rule_revision_candidates")
+    assert connection.calls[1][1] == ("candidate-uuid",)
+    assert connection.calls[2][0].lstrip().startswith("TRUNCATE TABLE public.legal_rule_revision_candidates")
+    assert connection.calls[2][1] == ()
 
 
 
@@ -144,8 +219,3 @@ def test_loader_rejects_manifest_with_different_committed_source_blob(monkeypatc
         _load_manifest(path)
 
 
-def test_loader_selects_candidate_primary_key_for_append_only_guard_probes():
-    source = Path(__file__).resolve().parents[2] / "scripts" / "load_canonical_revision_candidates.py"
-    content = source.read_text(encoding="utf-8")
-    assert "SELECT id, jurisdiction, source_namespace, historical_rule_id" in content
-    assert "_verify_append_only_guards(connection, stored[0][\"id\"])" in content

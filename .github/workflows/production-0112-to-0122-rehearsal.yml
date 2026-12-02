@@ -10,6 +10,7 @@ on:
       - "app/db/**"
       - "app/models/**"
       - "app/db_url.py"
+      - "app/rule_engine/**"
       - "requirements.txt"
       - "tests/**"
       - "tools/audit_production_release_parity.py"
@@ -68,11 +69,17 @@ jobs:
           BRANCH_NAME=""
           cleanup() {
             if [[ -z "${BRANCH_ID}" && -n "${BRANCH_NAME}" ]]; then
-              branch_list=$(curl --silent --show-error --fail "${AUTH[@]}" "${API}/branches" 2>/dev/null || true)
-              BRANCH_ID=$(jq -r --arg name "${BRANCH_NAME}" --arg parent "${NEON_PARENT_BRANCH_ID}" '.branches[]? | select(.name == $name and .parent_id == $parent) | .id' <<<"${branch_list}" | head -n 1)
+              if branch_list=$(neon_request GET "${API}/branches"); then
+                BRANCH_ID=$(jq -r --arg name "${BRANCH_NAME}" --arg parent "${NEON_PARENT_BRANCH_ID}" '.branches[]? | select(.name == $name and .parent_id == $parent) | .id' <<<"${branch_list}" | head -n 1)
+                if [[ -z "${BRANCH_ID}" ]]; then
+                  echo "::warning::Could not find disposable Neon branch ${BRANCH_NAME} under expected parent ${NEON_PARENT_BRANCH_ID}; verify cleanup manually."
+                fi
+              else
+                echo "::warning::Could not list Neon branches during cleanup for ${BRANCH_NAME}; verify cleanup manually."
+              fi
             fi
             if [[ -n "${BRANCH_ID}" ]]; then
-              delete_status=$(curl --silent --show-error --request DELETE "${AUTH[@]}" -o /dev/null -w "%{http_code}" "${API}/branches/${BRANCH_ID}" || true)
+              delete_status=$(curl --silent --show-error --connect-timeout 10 --max-time 45 --request DELETE "${AUTH[@]}" -o /dev/null -w "%{http_code}" "${API}/branches/${BRANCH_ID}" || true)
               if [[ ! "${delete_status}" =~ ^2[0-9][0-9]$ && "${delete_status}" != "404" ]]; then
                 echo "::warning::Disposable rehearsal branch cleanup failed (HTTP ${delete_status}); inspect branch ${BRANCH_ID}."
               fi
@@ -88,9 +95,9 @@ jobs:
               attempt=$((attempt + 1))
               : > "${HEADERS}"
               if [[ "${method}" == "POST" ]]; then
-                http_status=$(curl --silent --show-error --request POST "${AUTH[@]}" -H "Content-Type: application/json" --data "${payload}" -D "${HEADERS}" -o "${RESPONSE}" -w "%{http_code}" "${url}")
+                http_status=$(curl --silent --show-error --connect-timeout 10 --max-time 45 --request POST "${AUTH[@]}" -H "Content-Type: application/json" --data "${payload}" -D "${HEADERS}" -o "${RESPONSE}" -w "%{http_code}" "${url}")
               else
-                http_status=$(curl --silent --show-error "${AUTH[@]}" -D "${HEADERS}" -o "${RESPONSE}" -w "%{http_code}" "${url}")
+                http_status=$(curl --silent --show-error --connect-timeout 10 --max-time 45 "${AUTH[@]}" -D "${HEADERS}" -o "${RESPONSE}" -w "%{http_code}" "${url}")
               fi
               response_body=$(cat "${RESPONSE}")
               if [[ "$http_status" == "423" ]]; then
