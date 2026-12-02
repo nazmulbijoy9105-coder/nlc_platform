@@ -29,7 +29,7 @@ from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
 
 
 EXPECTED_CONFIRMATION = "LOAD_85_CANDIDATE_RECORDS"
-EXPECTED_REVISION = "0129_canonical_rule_revision_candidate_ledger"
+EXPECTED_REVISION = "0130_inc001_quarantine_parity_view"
 EXPECTED_NAMESPACE = "NLC_STATIC_STATUTORY_REGISTRY"
 SOURCE_PATH = "canonical_architecture/statutory_rules.py"
 

@@ -31,12 +31,12 @@ jobs:
       NEON_PROJECT_ID: rapid-bonus-26545234
       NEON_PARENT_BRANCH_ID: br-divine-glade-aovapmi5
       PYTHONPATH: ${{ github.workspace }}
-      NLC_EXPECTED_SOURCE_SHA: ${{ github.sha }}
+      NLC_EXPECTED_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       GITHUB_PR_NUMBER: ${{ github.event.pull_request.number || '' }}
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - uses: actions/setup-python@v6
         with:
@@ -117,7 +117,7 @@ jobs:
           parent_default=$(jq -r '.branch.default // false' <<<"${parent_json}")
           [[ "${parent_name}" == "nlc-prod-backup-2026-11-20-before-0122" && "${parent_default}" == "false" ]] || { echo "::error::Pinned parent is not the verified non-default production backup."; exit 1; }
 
-          BRANCH_NAME="nlc-0129-candidate-rehearsal-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          BRANCH_NAME="nlc-0130-candidate-rehearsal-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           payload=$(jq -n --arg name "${BRANCH_NAME}" --arg parent "${NEON_PARENT_BRANCH_ID}" '{branch:{name:$name,parent_id:$parent},endpoints:[{type:"read_write"}]}')
           created=$(neon_request POST "${API}/branches" "${payload}")
           BRANCH_ID=$(jq -r '.branch.id // empty' <<<"${created}")
@@ -185,6 +185,6 @@ jobs:
         if: always() && hashFiles('artifacts/**') != ''
         uses: actions/upload-artifact@v4
         with:
-          name: nlc-0129-migration-and-85-candidate-evidence
+          name: nlc-0130-migration-and-85-candidate-evidence
           path: artifacts/
           if-no-files-found: error
