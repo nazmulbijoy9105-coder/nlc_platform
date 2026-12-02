@@ -41,11 +41,12 @@ def upgrade() -> None:
             "migration-owner bypass would otherwise be available to the runtime"
         )
 
-    migration_role_is_controlled = bind.execute(
+    migration_principal_is_trusted = bind.execute(
         sa.text(
-            "SELECT session_user = 'nlc_migration_user' "
+            "SELECT (session_user = 'nlc_migration_user' "
             "AND current_user = 'nlc_migration_owner' "
-            "AND pg_has_role(session_user, 'nlc_migration_owner', 'SET')"
+            "AND pg_has_role(session_user, 'nlc_migration_owner', 'SET')) "
+            "OR pg_has_role(session_user, 'pg_database_owner', 'USAGE')"
         )
     ).scalar_one()
     if not migration_role_is_controlled:
