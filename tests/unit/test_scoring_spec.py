@@ -8,10 +8,10 @@ from canonical_architecture.scoring_spec import (
     SCORING_BASE,
     SCORING_SPEC_VERSION,
     allocate_flag_deductions,
+    category_for_rule,
     category_deductions_from_flags,
     duplicate_event_indices,
     score_from_category_deductions,
-    category_for_rule,
 )
 
 
