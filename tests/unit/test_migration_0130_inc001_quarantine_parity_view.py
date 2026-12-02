@@ -19,7 +19,8 @@ def test_inc001_quarantine_parity_matches_active_zero_impact_policy():
         and any(isinstance(target, ast.Name) and target.id == "VIEW_SQL" for target in node.targets)
     )
     assert "CREATE OR REPLACE VIEW audit.production_release_parity AS" in view_sql
-    inc001 = re.search(r"\\(EXISTS\\s*\\(.*?AS inc001_quarantined", view_sql, re.S)
+    assert "op.execute(VIEW_SQL)" in MIGRATION.read_text(encoding="utf-8")
+    inc001 = re.search(r"\(EXISTS\s*\(.*?AS inc001_quarantined", view_sql, re.S)
     assert inc001 is not None
     inc001_clause = inc001.group(0)
     assert "lr.is_active IS TRUE" in inc001_clause
@@ -31,9 +32,9 @@ def test_inc001_quarantine_parity_matches_active_zero_impact_policy():
     assert "i.identity_status::text = 'QUARANTINED'" in inc001_clause
     assert "i.creation_basis = 'NLC_ENGINE_RULE_ID_CANDIDATE:INC-001'" in inc001_clause
     assert "NOT EXISTS" in inc001_clause
-    assert re.search(r"\\bOR\\b", inc001_clause, re.I) is None
+    assert re.search(r"\bOR\b", inc001_clause, re.I) is None
 
-    inc002 = re.search(r"\\(EXISTS\\s*\\(.*?AS inc002_quarantined", view_sql, re.S)
+    inc002 = re.search(r"\(EXISTS\s*\(.*?AS inc002_quarantined", view_sql, re.S)
     assert inc002 is not None
     inc002_clause = inc002.group(0)
     assert "'INC-002'::text" in inc002_clause
