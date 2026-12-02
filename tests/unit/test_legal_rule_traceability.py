@@ -341,3 +341,13 @@ def test_identity_guard_function_uses_valid_postgresql_dollar_quoting():
     )
     assert "AS $function$" in migration
     assert migration.count("$function$") == 2
+
+
+def test_legal_rule_version_guard_accepts_only_the_controlled_migration_role_pair():
+    migration = Path("alembic/versions/0084_install_legal_rule_version_guard.py").read_text(
+        encoding="utf-8"
+    )
+    assert "session_user = 'nlc_migration_user'" in migration
+    assert "current_user = 'nlc_migration_owner'" in migration
+    assert "pg_has_role(session_user, 'nlc_migration_owner', 'SET')" in migration
+    assert "migration_role_is_controlled" in migration
