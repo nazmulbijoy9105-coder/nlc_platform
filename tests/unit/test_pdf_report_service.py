@@ -537,6 +537,8 @@ def test_pdf_product_black_override_uses_product_authorization_after_source_veri
 def test_pdf_separates_unverified_findings_from_verified_score_report(monkeypatch):
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(report_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(
         report_module, "PRODUCT_SCORING_RULE_IDS",
         frozenset({"AGM-001"}),
@@ -587,6 +589,9 @@ def test_pdf_separates_unverified_findings_from_verified_score_report(monkeypatc
 
 def test_endpoint_withholds_pdf_when_evaluation_score_hash_is_tampered(monkeypatch):
     _patch_services(monkeypatch)
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr("app.services.pdf_report_service.LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(
         "app.services.pdf_report_service.PRODUCT_SCORING_RULE_IDS",
@@ -724,7 +729,16 @@ def test_out_of_scope_flag_cannot_contribute_to_pdf_rjsc_score(monkeypatch):
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(report_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(
+        engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001", "TAX-001"})
+    )
+    monkeypatch.setattr(
+        engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001", "TAX-001"})
+    )
+    monkeypatch.setattr(
         report_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001", "TAX-001"})
+    )
+    monkeypatch.setattr(
+        report_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001", "TAX-001"})
     )
     monkeypatch.setattr(
         report_module, "SCORE_DEDUCTION_RULE_IDS", frozenset({"AGM-001", "TAX-001"})
