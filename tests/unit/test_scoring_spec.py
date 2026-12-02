@@ -85,3 +85,95 @@ def test_explicit_shared_scoring_event_key_prevents_duplicate_penalty():
     assert deductions["DIR"] == 0
     assert deductions["AGM"] == 30
     assert score_from_category_deductions(deductions) == 70
+
+
+# Property-based invariants for the versioned scoring specification.
+# These tests validate the deterministic allocation contract, not statutory
+# interpretation or the legal validity of any rule's statutory basis.
+from hypothesis import given, settings, strategies as st
+
+from canonical_architecture.scoring_spec import CATEGORY_CAPS, category_for_rule
+
+
+_RULE_PREFIXES = tuple(
+    prefix
+    for _, prefixes in CATEGORY_CAPS.values()
+    for prefix in prefixes
+)
+
+
+@settings(max_examples=250, deadline=None)
+@given(
+    st.lists(
+        st.tuples(
+            st.sampled_from(_RULE_PREFIXES),
+            st.integers(min_value=-1000, max_value=1000),
+        ),
+        min_size=0,
+        max_size=120,
+    )
+)
+def test_property_allocations_are_nonnegative_bounded_and_category_capped(rows):
+    findings = [(prefix + "001", impact) for prefix, impact in rows]
+    applied = allocate_flag_deductions(findings)
+    totals = category_deductions_from_flags(findings)
+
+    assert len(applied) == len(findings)
+    assert all(isinstance(value, int) and value >= 0 for value in applied)
+    assert sum(applied) <= SCORING_BASE
+    for category, (cap, _) in CATEGORY_CAPS.items():
+        assert 0 <= totals[category] <= cap
+    assert sum(totals.values()) == sum(applied)
+
+
+@settings(max_examples=250, deadline=None)
+@given(
+    st.lists(
+        st.tuples(
+            st.sampled_from(_RULE_PREFIXES),
+            st.integers(min_value=-1000, max_value=1000),
+            st.one_of(st.none(), st.sampled_from(("event-a", "event-b", "event-c"))),
+        ),
+        min_size=0,
+        max_size=120,
+    )
+)
+def test_property_explicit_shared_event_keys_are_deduplicated(rows):
+    findings = [(prefix + "001", impact, event_key) for prefix, impact, event_key in rows]
+    suppressed = duplicate_event_indices(findings)
+    surviving_keys = [
+        findings[index][2]
+        for index in range(len(findings))
+        if index not in suppressed and findings[index][2] is not None
+    ]
+
+    assert len(surviving_keys) == len(set(surviving_keys))
+
+
+@settings(max_examples=250, deadline=None)
+@given(
+    st.lists(
+        st.tuples(
+            st.sampled_from(_RULE_PREFIXES + ("UNMAPPED-",)),
+            st.integers(min_value=-1000, max_value=1000),
+            st.one_of(st.none(), st.sampled_from(("event-a", "event-b"))),
+        ),
+        min_size=0,
+        max_size=120,
+    )
+)
+def test_property_scoring_is_deterministic_and_reconciles_to_final_score(rows):
+    findings = [(prefix + "001", impact, event_key) for prefix, impact, event_key in rows]
+    first = allocate_flag_deductions(findings)
+    second = allocate_flag_deductions(findings)
+    categories = category_deductions_from_flags(findings)
+    score = score_from_category_deductions(categories)
+
+    assert first == second
+    assert 0 <= score <= SCORING_BASE
+    assert score == SCORING_BASE - sum(categories.values())
+    assert all(
+        amount == 0
+        for (rule_id, _, _), amount in zip(findings, first)
+        if category_for_rule(rule_id) is None
+    )
