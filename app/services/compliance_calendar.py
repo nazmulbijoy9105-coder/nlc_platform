@@ -117,7 +117,7 @@ class ComplianceCalendarService:
         if not calendar_manifest_is_released():
             raise PermissionError("Statutory calendar generation is not released.")
         if not definitions:
-            raise PermissionError("No counsel-approved calendar event definitions are registered.")
+            raise PermissionError("No product-owner-approved calendar event definitions are registered.")
         result = await self.db.execute(
             select(Company).where(Company.id == company_id)
         )
@@ -141,7 +141,7 @@ class ComplianceCalendarService:
                 or definition not in APPROVED_CALENDAR_EVENT_DEFINITIONS
             ):
                 raise PermissionError(
-                    "Calendar definition is not an exact counsel-approved "
+                    "Calendar definition is not an exact product-owner-approved, source-backed "
                     "event/rule manifest entry."
                 )
             if (
