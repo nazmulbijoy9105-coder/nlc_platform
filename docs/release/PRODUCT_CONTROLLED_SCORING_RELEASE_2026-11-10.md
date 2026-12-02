@@ -1,19 +1,19 @@
-# Product-controlled scoring release — 10 November 2026 (operational status updated 20 November 2026)
+# Product-controlled scoring release — 10 November 2026 (operational status updated 3 December 2026)
 
 ## Release configuration
 
-- `LEGAL_SCORE_RELEASED` is read from the deployment environment. Values `true`, `1`, `yes`, and `on` enable product scoring; all other values, including an unset variable, disable score-bearing output. `.env.example` defaults to `LEGAL_SCORE_RELEASED=true`. On 20 November 2026 the production Render service environment was explicitly set to `LEGAL_SCORE_RELEASED=true`. Render deployment `dep-dc07cb61egvs7387q090` is confirmed live on SHA `dfdd96fa6fadd48e6080acf1375286ff78113f6b`; startup logs report `runtime_role_verified=true`.
+- `LEGAL_SCORE_RELEASED` is read from the deployment environment. Values `true`, `1`, `yes`, and `on` request scoring; all other values, including an unset variable, disable score-bearing output. The code and `.env.example` now default to `false`. The historical 20 November 2026 setting was `true`; on 3 December 2026 the Render environment was changed to `false`. Deployment `dep-dc86bfqjnfac73dv760g` is live on SHA `c9d0a50e5246d2c77ffd79d26cd06eb191bfaff7`. Render's configured readiness path is `/api/v1/health/ready`; a direct external HTTP probe could not be completed from this session because the hostname did not resolve in the execution environment.
 - `PRODUCT_SCORING_RULE_IDS`: all 85 product-owner-approved rules, active for evaluation, visibility and scoring eligibility.
 - `SCORE_DEDUCTION_RULE_IDS`: the same 85 product-approved rules; each may contribute only its configured deduction after evidence, applicability, confirmed-violation and state gates.
 - `AR-001` and `SH-002` are active and score-eligible under the same evidence/state controls as the other rules.
 - `ESC-003` remains active as NLC's internal escalation/surcharge mechanism and may apply its configured product-policy deduction; it is not represented as a statutory provision.
 - The owner-attested product decision is recorded separately in `docs/product/product_rule_approval_register.yaml`; the independent counsel register remains `REVIEW_REQUIRED` for all 85 rules.
-- `VERIFIED_RULE_IDS = frozenset()` remains a separate legal-verification inventory. Product scoring eligibility does not imply independent legal certification or change the pending status in the legal approval register. The product release switch never populates or edits this set.
+- `VERIFIED_RULE_IDS = frozenset()` remains the rule-specific primary-source verification and authorised product-owner legal-disposition inventory. The runtime release predicate requires every RJSC-scoped product rule to be in this set. Independent external-counsel sign-off is optional, not a separate prerequisite. The product release switch never populates or edits this set.
 - `AUTHORIZED_BLACK_OVERRIDE_RULE_IDS = {"INC-003"}` is a product-owner policy allowlist, separate from legal citation verification. INC-003 only forces the BLACK override when its finding is active, applicable, a confirmed violation and supported by the required director-count evidence. A BLACK severity label alone cannot force a zero score.
 
 ## Runtime paths updated
 
-The product scoring allowlist is used consistently by the engine, persisted score reconciliation, company score/dashboard responses, PDF score reconciliation, rule-linked notifications and rescue generation/validation. The product allowlist is included in the deterministic score hash so configuration changes alter the audit fingerprint. The independent counsel inventory is used only for legal-review status and review queues, not as a scoring prerequisite.
+The product scoring allowlist is used consistently by the engine, persisted score reconciliation, company score/dashboard responses, PDF score reconciliation, rule-linked notifications and rescue generation/validation. The product allowlist is included in the deterministic score hash so configuration changes alter the audit fingerprint. The source-verification inventory is a score-release prerequisite; external counsel review is optional and may support, but cannot replace, primary-source evidence or product-owner disposition.
 
 Super Admins can inspect and maintain the versioned rule catalogue regardless of whether customer-facing scoring is enabled. Changes remain audit-logged and do not publish a score while the product release switch is off. Existing role checks, tenant isolation, evidence-state guards, category caps and the product-owner BLACK-override allowlist remain in place.
 
@@ -34,3 +34,10 @@ CI must confirm:
 - all 85 catalogue IDs are product-active and score-eligible, including AR-001, SH-002 and ESC-003;
 - the legal verification allowlist remains empty and does not block product scoring or the product-owner INC-003 override;
 - product scoring and rescue regressions pass.
+
+
+## Fail-closed status — 3 December 2026
+
+The score-release switch is OFF in production and defaults OFF in code and `.env.example`. The 85-rule product catalogue remains available for evaluation and review, but customer-facing scoring requires all RJSC-scoped product rules to have authenticated primary-source evidence, rule-specific operative intervals, applicability analysis and an authorised product-owner legal disposition recorded in `VERIFIED_RULE_IDS`. Independent external-counsel sign-off is not a separate mandatory gate.
+
+The current production database has 85 active legacy rule rows, zero active legal revisions and zero verified rules. The 85 staged candidate records are non-authoritative engineering candidates only; they do not populate `VERIFIED_RULE_IDS` and cannot release scores.

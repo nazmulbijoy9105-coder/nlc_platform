@@ -29,8 +29,8 @@ The production-facing legal release remains fail-closed until the independently 
 
 ## Release invariants
 
-1. `LEGAL_SCORE_RELEASED` controls only the product risk metric and may be true under the separate product-owner release. It does not verify statutory rules. `VERIFIED_RULE_IDS` remains empty until independent rule-specific counsel decisions are recorded.
-2. `VERIFIED_RULE_IDS` remains empty until each rule has a documented independent legal disposition.
+1. `LEGAL_SCORE_RELEASED` defaults false and is necessary but not sufficient for score publication.
+2. Every RJSC-scoped product rule must have authenticated primary-source evidence, an operative interval, applicability analysis and an authorised product-owner legal disposition recorded in `VERIFIED_RULE_IDS`. Independent external-counsel review is optional, not a separate release prerequisite.
 3. `LEGAL_CALENDAR_RELEASED` remains false until the calendar rule corpus is validated.
 4. A candidate severity or internal review signal must not become a customer-facing RED/BLACK legal classification.
 5. Missing evidence is UNKNOWN, not proof of absence.
@@ -47,7 +47,7 @@ The production-facing legal release remains fail-closed until the independently 
 - Verify the complete migration chain through revision `0089_unique_active_compliance_flags` against the exact production-derived rehearsal database.
 - Provision and verify dedicated worker/Beat services and broker credentials before enabling background jobs.
 - Confirm the frontend dashboard legal-hold changes are merged and tested on the current mainline.
-- Obtain the required independent legal validation before changing any legal release gate.
+- Complete rule-specific primary-source verification and authorised product-owner legal disposition before changing any legal release gate; external counsel may be consulted but is not a separate mandatory gate.
 
 ## CI acceptance commands
 

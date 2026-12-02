@@ -2,7 +2,7 @@
 
 ## Scope and authority
 
-Repository baseline reviewed: `main` at `d5d1e0a2c52cc0881c356e17b1628fdd0b4d915b` (PR #382 merge). Post-deployment verification updated 21 November 2026. This is a first-pass source-backed engineering audit of high-impact Companies Act 1994 (Bangladesh) mappings and the current production scoring data. It is not a completed 85-rule legal opinion, a statutory compliance certificate, or independent counsel approval.
+Repository baseline reviewed: `main` at `d5d1e0a2c52cc0881c356e17b1628fdd0b4d915b` (PR #382 merge). Post-deployment verification updated 21 November 2026. This is a first-pass source-backed engineering audit of high-impact Companies Act 1994 (Bangladesh) mappings and the current production scoring data. It is not a completed 85-rule legal opinion or a statutory compliance certificate; independent external-counsel review is optional.
 
 Primary sources checked:
 
@@ -77,7 +77,7 @@ The audit script is a citation-anchor consistency check only. It does not establ
 
 The earlier CI result (`44775805744`: `0 FAIL / 63 WARN / 52 PASS`) is a historical snapshot and must not be represented as the current audit inventory. The current `tools/legal_citation_audit.py` disposition tables classify all 85 canonical IDs without overlap: 58 have candidate anchor expectations, 17 are explicitly out of scope for the Companies Act-only audit and require their separate statutory source review, and 10 are explicitly review-only with a recorded rationale. The audit inventory therefore has no unclassified canonical rule IDs; the new unit contract test locks this 85/85 classification and keeps `VERIFIED_RULE_IDS` empty.
 
-This is an engineering-audit reconciliation, **not resolution of the underlying legal questions**. A candidate anchor match is not proof that the legal proposition is correct, an out-of-scope disposition is not a pass, and a review-only disposition is not a legal finding. All 85 rules remain outside the independent counsel allowlist until the required primary-source, amendment, applicability, exception, evidence and reviewer provenance are approved. The older 54-ID warning list remains historical context only; do not use it as the current count of unclassified IDs.
+This is an engineering-audit reconciliation, **not resolution of the underlying legal questions**. A candidate anchor match is not proof that the legal proposition is correct, an out-of-scope disposition is not a pass, and a review-only disposition is not a legal finding. All 85 rules remain outside `VERIFIED_RULE_IDS` until the required primary-source, amendment, applicability, exception, evidence and authorised product-owner disposition are recorded. External counsel review is optional. The older 54-ID warning list remains historical context only; do not use it as the current count of unclassified IDs.
 
 ## Scoring and legal verification — separate controls
 
@@ -109,7 +109,7 @@ Post-migration policy inventory now shows `company_user_access_admin_write` and 
 ## Release disposition
 
 1. Keep product scoring enabled as an explicitly labelled product risk metric.
-2. Keep legal verification fail-closed: zero `VERIFIED_RULE_IDS` until actual independent, rule-specific counsel decisions are recorded.
+2. Keep legal verification fail-closed: zero `VERIFIED_RULE_IDS` until rule-specific primary-source evidence, operative intervals, applicability and authorised product-owner legal dispositions are recorded.
 3. Keep all unresolved rule outcomes non-scoring; no default GREEN, no missing-evidence breach and no automatic BLACK from a backlog or allegation.
 4. PR #382 is merged and the exact main SHA has passed CI; migration 0112→0122 is complete, Render is live, and liveness/readiness are green. Continue the full signed-user tenant-isolation matrix; the current RLS evidence is still a spot check.
 5. Obtain an authenticated production response from `GET /api/v1/companies/{company_id}/rule-coverage`, then run a fresh authorized evaluation only after reviewing its applicability and evidence inputs; reconcile the 15 November evaluation with score history.
@@ -163,7 +163,7 @@ The earlier citation-audit output reported unmapped candidate anchors across 54 
 - explicitly documented review-only propositions (including REG-001, REG-003, DEF-002, BNK-001..003, AGM-007, DIR-005/006 and ESC-003);
 - instruments requiring a separate statute-specific audit.
 
-This is a technical traceability correction, not source authentication. A candidate string in engine code is not proof that the provision is current, operative or applicable. The independent counsel register remains 85 `REVIEW_REQUIRED`, `VERIFIED_RULE_IDS` remains empty, and no rule is promoted by this audit.
+This is a technical traceability correction, not source authentication. A candidate string in engine code is not proof that the provision is current, operative or applicable. The legal approval register remains 85 `REVIEW_REQUIRED`, `VERIFIED_RULE_IDS` remains empty, and no rule is promoted by this audit. Independent external-counsel approval is not a separate prerequisite.
 
 REG-003 is expressly unresolved: Companies Act section 34(2) is not accepted as a registered-office-location authority. The engine/seed candidate basis is now recorded as an unresolved location proposition; no breach may be inferred pending primary-source and counsel review.
 
@@ -181,4 +181,11 @@ CI run [#44848489920](https://github.com/nazmulbijoy9105-coder/nlc_platform/acti
 - 91 candidate-anchor matches
 - 28 explicit review-only / separate-instrument dispositions
 
-The 54 previously reported unmapped rule IDs are now accounted for by candidate-anchor matches, explicit review-only holds or separate statute-specific audit scope. This closes the **technical unmapped-anchor warnings**. It does not close substantive source review: every counsel approval entry remains `REVIEW_REQUIRED`, source artifacts and effective-date intervals remain to be authenticated, and `VERIFIED_RULE_IDS` remains empty.
+The 54 previously reported unmapped rule IDs are now accounted for by candidate-anchor matches, explicit review-only holds or separate statute-specific audit scope. This closes the **technical unmapped-anchor warnings**. It does not close substantive source review: every rule remains `REVIEW_REQUIRED`, source artifacts and effective-date intervals remain to be authenticated, and `VERIFIED_RULE_IDS` remains empty; independent external-counsel review is optional.
+
+
+## Operational correction — 3 December 2026
+
+The 20 November 2026 product-scoring setting recorded above is historical and has been superseded. On 3 December 2026, production `LEGAL_SCORE_RELEASED` was set to `false`; Render deployment `dep-dc86bfqjnfac73dv760g` is live on SHA `c9d0a50e5246d2c77ffd79d26cd06eb191bfaff7`. Code and `.env.example` defaults are also being changed to false. The runtime release predicate now requires every RJSC-scoped product rule to be present in `VERIFIED_RULE_IDS`.
+
+Independent external-counsel approval is not a separate release prerequisite. `VERIFIED_RULE_IDS` is reserved for rule-specific authenticated primary-source evidence, operative interval/applicability analysis, and authorised product-owner legal disposition. As of this update, production still has zero active legal revisions and zero verified rules; therefore score publication remains withheld. The staged 85 candidate records do not alter that state.

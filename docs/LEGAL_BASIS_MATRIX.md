@@ -1,7 +1,7 @@
 # ILRMF Legal Basis Matrix
 
-**STATUS: INTERNAL ENGINE INVENTORY ONLY — NOT PRIMARY-SOURCE LAWYER-VALIDATED OR COUNSEL-APPROVED**  
-**PENDING:** Independent Bangladesh legal review before commercial legal sign-off  
+**STATUS: INTERNAL ENGINE INVENTORY ONLY — NOT YET VERIFIED AGAINST COMPLETE PRIMARY-SOURCE EVIDENCE**  
+**PENDING:** Rule-specific primary-source verification and authorised product-owner legal disposition; independent external counsel review is optional  
 **REVIEWER:** [TO BE ASSIGNED]  
 **TARGET DATE:** [TO BE SET]  
 
@@ -10,9 +10,9 @@ Date: 2026-11-02
 Branch: main @ production-gate  
 Rule corpus: **85** ILRMF rules (engine ↔ seed ID + statutory_basis parity)
 
-This matrix is a technical inventory of candidate legal anchors and internal rule-policy defaults. It is not a legal opinion, statutory compliance certificate, or counsel approval register. Engine/seed parity proves only that two code representations agree; it does not prove that either representation states current law correctly.
+This matrix is a technical inventory of candidate legal anchors and internal rule-policy defaults. It is not a legal opinion or statutory compliance certificate. External counsel may review it, but no separate counsel approval is required for NLC product release. Engine/seed parity proves only that two code representations agree; it does not prove that either representation states current law correctly.
 
-  > **Release and legal-status note (2026-11-20):** product scoring is enabled by the separate `LEGAL_SCORE_RELEASED` deployment switch and the 85-rule product-owner allowlist. This is a product risk metric only. `VERIFIED_RULE_IDS` remains empty and all 85 statutory rule approvals remain `REVIEW_REQUIRED`; no rule is represented as independently counsel-verified. Severity, deduction, BLACK override and deadline defaults are NLC product policy, not statutory consequences. Unknown applicability, incomplete evidence, missing current source or unresolved amendment chronology must remain `NOT_EVALUATED`.
+  > **Release and legal-status note (2026-12-03):** `LEGAL_SCORE_RELEASED` defaults to false and is OFF in production. `VERIFIED_RULE_IDS` remains empty; all 85 rules remain pending primary-source verification and authorised product-owner legal disposition. The 85 candidate ledger rows are not legal revisions and do not enable scoring. Severity, deduction, BLACK override and deadline defaults are NLC product policy, not statutory consequences. Unknown applicability, incomplete evidence, missing current source or unresolved amendment chronology must remain `NOT_EVALUATED`.
 
 | Rule ID | Rule Name | Statutory Basis (engine) | Severity | Score | Black | Status |
 |---------|-----------|--------------------------|----------|-------|-------|--------|

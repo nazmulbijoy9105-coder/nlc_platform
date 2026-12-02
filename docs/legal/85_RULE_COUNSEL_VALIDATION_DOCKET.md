@@ -1,4 +1,4 @@
-# NLC Bangladesh 85-rule counsel validation docket
+# NLC Bangladesh 85-rule optional external-counsel review docket
 
 **Repository:** nazmulbijoy9105-coder/nlc_platform  
 **Review baseline:** fix/canonical-legal-rule-seed-sync-20261108 (PR #210)  
@@ -1730,7 +1730,7 @@ The NBR's current site separately lists Finance Act 2026 (6 July 2026), the auth
 - Labour Act s.326 licensing is conditional on Government directions and establishment/factory class. Read Act No. 43 of 2026 together with the current consolidated Labour Act, Labour Rules and every relevant Gazette direction; do not universalise licensing to all companies.
 - Companies Act citation corrections in the source triage remain candidate corrections until each exact statutory text and RJSC form/deadline is verified against official sources and counsel signs.
 
-## Counsel sign-off sheet (one per rule)
+## Optional external-counsel review sheet (one per rule)
 
 | Field | Required entry |
 |---|---|
@@ -1750,7 +1750,7 @@ The NBR's current site separately lists Finance Act 2026 (6 July 2026), the auth
 
 ## Release rule
 
-This docket governs statutory legal verification, not the separate product-scoring switch. Do not populate `approved_rule_ids` or set `score_eligible: true` without independent counsel's rule-specific signed decisions, source dossiers and passing tests. `LEGAL_SCORE_RELEASED` may be true for the separately approved deterministic NLC product risk metric; that switch does not populate `VERIFIED_RULE_IDS`, approve any legal rule, authorise legal opinions, enable statutory deadlines/rescue/BLACK overrides, or certify compliance. Any unresolved TBD, unavailable authoritative source, unknown scope or unverified evidence keeps that rule NOT_EVALUATED and excluded from legal-verification claims.
+This docket is an optional external-counsel review aid, not a mandatory approval gate. Do not populate `VERIFIED_RULE_IDS` or set `score_eligible: true` without rule-specific authenticated primary-source dossiers, operative intervals, applicability analysis, an authorised product-owner legal disposition and passing tests. External counsel may provide supporting advice but separate counsel sign-off is not required. `LEGAL_SCORE_RELEASED` may be true for the separately approved deterministic NLC product risk metric; that switch does not populate `VERIFIED_RULE_IDS`, approve any legal rule, authorise legal opinions, enable statutory deadlines/rescue/BLACK overrides, or certify compliance. Any unresolved TBD, unavailable authoritative source, unknown scope or unverified evidence keeps that rule NOT_EVALUATED and excluded from legal-verification claims.
 
 
 ## Primary-source research update — 7 November 2026
@@ -1769,4 +1769,4 @@ Official source locations identified for the next rule-by-rule verification pass
 - BSEC Acts, Rules and Regulations index: https://www.sec.gov.bd/act-rules-and-regulations
 - DSE regulations index: https://www.dse.com.bd/regulations
 
-This is source discovery and citation triage, not completed validation. A section link alone does not establish amendment chronology, commencement, transitional effect, exact proposition, entity scope, exception, evidence or remedy. The 85 rule records still require individual dossiers and signed independent counsel dispositions. The approval allowlist remains empty; every rule remains REVIEW_REQUIRED / score_eligible=false.
+This is source discovery and citation triage, not completed validation. A section link alone does not establish amendment chronology, commencement, transitional effect, exact proposition, entity scope, exception, evidence or remedy. The 85 rule records still require individual primary-source dossiers and authorised product-owner legal dispositions; external counsel review is optional. The approval allowlist remains empty; every rule remains REVIEW_REQUIRED / score_eligible=false.

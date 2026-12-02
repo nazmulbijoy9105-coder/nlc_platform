@@ -2,12 +2,12 @@
 
 ## Purpose and limits
 
-This is a technical release-control record for the evidence-gating patch. It is not a Bangladesh counsel opinion, statutory certification, or approval to mark any rule `VERIFIED`. The independent counsel register remains fail-closed: the 85 rule-specific legal dispositions remain `RECONCILE` / `PENDING`.
+This is a technical release-control record for the evidence-gating patch. It is not a Bangladesh counsel opinion, statutory certification, or approval to mark any rule `VERIFIED`. The legal-verification register remains fail-closed: the 85 rule-specific legal dispositions remain `RECONCILE` / `PENDING`. Independent external-counsel review is optional.
 
 ## Product scoring control
 - Statutory date comparisons and evidence observation-date validation use the Bangladesh calendar date (Asia/Dhaka); persisted timestamps remain UTC and are converted only for display.
 
-- This patch does not turn off `LEGAL_SCORE_RELEASED` or remove the 85-rule product scoring allowlist.
+- Historical note: this 21 November patch did not turn off `LEGAL_SCORE_RELEASED`. As of 3 December 2026 the production switch is OFF and the code default is false.
 - Product scoring and independent statutory verification are separate controls. The product score may be produced only from sufficient evidence-backed inputs and score-eligible findings.
 - `CompanyProfile.verified_fact_keys` is internal trust metadata. It is populated only from CompanyFact rows with `trust_level=AUTHORIZED_DOCUMENT_BACKED` and `verification_status=VERIFIED`.
 - User assertions, unattributed legacy company-table booleans, missing uploads, and empty arrays do not become verified negative facts.
