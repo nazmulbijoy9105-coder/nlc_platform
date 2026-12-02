@@ -260,10 +260,10 @@ async def test_engine(request):
             pytrace=False,
         )
 
-    # Assume the controlled owner role through its SET-only membership. The
-    # migration login itself remains non-superuser, matching production.
+    # This fixture runs only against the disposable integration database. Its
+    # bootstrap database owner transfers the table to the restricted owner role;
+    # the separate tenant-isolation workflow tests the production split-role path.
     async with engine.begin() as owner_connection:
-        await owner_connection.execute(text("SET LOCAL ROLE nlc_migration_owner"))
         await owner_connection.execute(
             text("ALTER TABLE public.payment_allocations OWNER TO nlc_migration_owner")
         )
