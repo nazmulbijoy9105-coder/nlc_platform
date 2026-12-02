@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.entitlement import require_entitlement
 from app.core.company_authorization import ensure_staff_company_scope
+from app.core.legal_gate_messages import CALENDAR_GENERATION_WITHHELD
 from app.core.dependencies import (
     get_current_user,
     get_db_for_user,
@@ -24,9 +25,7 @@ def _require_calendar_release() -> None:
     if not calendar_manifest_is_released():
         raise HTTPException(
             status_code=503,
-            detail=(
-                "No registered product-owner approved deadline manifest is available for generation."
-            ),
+            detail=CALENDAR_GENERATION_WITHHELD,
         )
 
 

@@ -4,10 +4,20 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from app.core.legal_gate_messages import (
+    CALENDAR_DEFINITIONS_UNAVAILABLE,
+    CALENDAR_GENERATION_WITHHELD,
+    COMMERCIAL_ENGAGEMENTS_WITHHELD,
+    COMPLIANCE_RISK_AGGREGATES_WITHHELD,
+    RESTRICTED_LEGAL_DOCUMENT_WITHHELD,
+)
+
 _EXPECTED_LEGAL_GATE_DETAILS = (
-    "Rescue plans are withheld until the underlying legal rules have authenticated source evidence, authorised product-owner disposition and an enabled legal score release.",
-    "Statutory deadlines are unavailable pending rule-level primary-source verification, company-specific applicability and product-owner legal disposition.",
-    "Compliance risk aggregates are unavailable while statutory score release is disabled pending source verification and authorised product-owner disposition.",
+    COMMERCIAL_ENGAGEMENTS_WITHHELD,
+    CALENDAR_GENERATION_WITHHELD,
+    COMPLIANCE_RISK_AGGREGATES_WITHHELD,
+    RESTRICTED_LEGAL_DOCUMENT_WITHHELD,
+    CALENDAR_DEFINITIONS_UNAVAILABLE,
 )
 _SENSITIVE_KEY_PARTS = (
     "authorization",

@@ -15,6 +15,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.entitlement import require_entitlement
+from app.core.legal_gate_messages import COMPLIANCE_RISK_AGGREGATES_WITHHELD
 from app.compliance.live_rule_coverage import load_live_rule_coverage
 from canonical_architecture.coverage_report import CoverageInvariantError
 from app.core.dependencies import (
@@ -66,7 +67,7 @@ def _require_legal_dashboard_release(*, deadlines: bool = False) -> None:
         raise HTTPException(
             status_code=503,
             detail=(
-                "Compliance risk aggregates are unavailable while product scoring is disabled."
+                COMPLIANCE_RISK_AGGREGATES_WITHHELD
             ),
         )
 
