@@ -588,8 +588,8 @@ def _render_review_queue(flags: Any) -> str:
         return ""
     items = "".join(
         f"<li>{esc(getattr(flag, 'rule_id', 'Unknown rule'))}: "
-        "Independent Bangladesh-counsel/source verification remains pending. "
-        "Product scoring release is not legal approval or certification.</li>"
+        "Rule-specific primary-source verification and product-owner legal disposition remain pending. "
+        "External counsel review is optional; product scoring release is not legal approval or certification.</li>"
         for flag in flags
     )
     return (

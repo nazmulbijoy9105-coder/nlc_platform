@@ -993,11 +993,10 @@ class NLCRuleEngine:
         # workflows. The RJSC scope registry controls only RJSC decision paths.
         rjsc_flags = filter_rjsc_items(self._flags)
 
-        # Product-owner approval authorizes the product's deterministic risk
-        # indicator. Independent counsel verification is tracked separately in
-        # VERIFIED_RULE_IDS and MUST NOT suppress product scoring. Preserve an
-        # explicit legal-review annotation for candidate findings without
-        # changing their evaluator state, severity, evidence or score impact.
+        # Product-owner approval does not replace rule-specific source verification.
+        # The release predicate withholds customer-facing scores until every
+        # RJSC-scoped product rule is source-verified. Preserve a neutral legal-review
+        # annotation for candidates without promoting their evaluator state.
         for flag in self._flags:
             if (
                 flag.rule_id in PRODUCT_SCORING_RULE_IDS
@@ -1005,7 +1004,7 @@ class NLCRuleEngine:
             ):
                 detail = dict(flag.detail or {})
                 detail.update({
-                    "legal_validation_status": "PENDING_COUNSEL_APPROVAL",
+                    "legal_validation_status": "PENDING_SOURCE_VERIFICATION_AND_OWNER_DISPOSITION",
                     "candidate_severity": str(getattr(flag.severity, "value", flag.severity)),
                     "candidate_state": str(getattr(flag.state, "value", flag.state)),
                     "candidate_eval_state": flag.eval_state,

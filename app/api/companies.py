@@ -394,7 +394,7 @@ def _flag_to_response(flag) -> FlagResponse:
             (getattr(flag, "description", flag.flag_code) or flag.flag_code)
             if legally_verified
             else (
-                "Candidate product-risk signal — pending independent counsel review: "
+                "Candidate product-risk signal — pending source verification and product-owner legal disposition: "
                 + (getattr(flag, "description", flag.flag_code) or flag.flag_code)
             )
         ),

@@ -5,9 +5,9 @@ import re
 from typing import Any
 
 _EXPECTED_LEGAL_GATE_DETAILS = (
-    "Rescue plans are withheld until the underlying legal rules receive independent counsel approval and the legal score is released.",
-    "Statutory deadlines are unavailable pending rule-level legal validation, company-specific applicability and independent counsel approval.",
-    "Compliance risk aggregates are unavailable while statutory score release is disabled pending independent legal approval.",
+    "Rescue plans are withheld until the underlying legal rules have authenticated source evidence, authorised product-owner disposition and an enabled legal score release.",
+    "Statutory deadlines are unavailable pending rule-level primary-source verification, company-specific applicability and product-owner legal disposition.",
+    "Compliance risk aggregates are unavailable while statutory score release is disabled pending source verification and authorised product-owner disposition.",
 )
 _SENSITIVE_KEY_PARTS = (
     "authorization",
