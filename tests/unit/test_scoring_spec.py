@@ -1,5 +1,7 @@
 """Tests for the single versioned customer-facing scoring specification."""
 
+from hypothesis import given, settings, strategies as st
+
 from canonical_architecture.scoring_spec import (
     CATEGORY_CAPS,
     CATEGORY_ORDER,
@@ -9,6 +11,7 @@ from canonical_architecture.scoring_spec import (
     category_deductions_from_flags,
     duplicate_event_indices,
     score_from_category_deductions,
+    category_for_rule,
 )
 
 
@@ -90,9 +93,6 @@ def test_explicit_shared_scoring_event_key_prevents_duplicate_penalty():
 # Property-based invariants for the versioned scoring specification.
 # These tests validate the deterministic allocation contract, not statutory
 # interpretation or the legal validity of any rule's statutory basis.
-from hypothesis import given, settings, strategies as st
-
-from canonical_architecture.scoring_spec import CATEGORY_CAPS, category_for_rule
 
 
 _RULE_PREFIXES = tuple(
