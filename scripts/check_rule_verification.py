@@ -236,17 +236,53 @@ def main() -> int:
          if isinstance(node, ast.FunctionDef) and node.name == "legal_score_is_released"),
         None,
     )
-    release_function_source = (
-        ast.get_source_segment(engine_source, release_function) or ""
-        if release_function is not None else ""
+    if release_function is None:
+        print("FAIL: canonical legal_score_is_released() function missing")
+        return 1
+    release_nodes = list(ast.walk(release_function))
+    has_explicit_switch = any(
+        isinstance(node, ast.Compare)
+        and isinstance(node.left, ast.Name)
+        and node.left.id == "LEGAL_SCORE_RELEASED"
+        and any(isinstance(op, ast.Is) for op in node.ops)
+        and any(isinstance(value, ast.Constant) and value.value is True for value in node.comparators)
+        for node in release_nodes
     )
-    if (
-        "VERIFIED_RULE_IDS" not in release_function_source
-        or "issubset" not in release_function_source
-        or "PRODUCT_SCORING_RULE_IDS" not in release_function_source
-        or "RJSC_IN_SCOPE_RULE_IDS" not in release_function_source
-    ):
-        print("FAIL: product release must require every RJSC-scoped product rule to be source-verified")
+    has_complete_verified_subset = any(
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "issubset"
+        and isinstance(node.func.value, ast.Name)
+        and node.func.value.id == "required_rule_ids"
+        and len(node.args) == 1
+        and isinstance(node.args[0], ast.Name)
+        and node.args[0].id == "VERIFIED_RULE_IDS"
+        for node in release_nodes
+    )
+    has_rjsc_scope_intersection = any(
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "intersection"
+        and isinstance(node.func.value, ast.Name)
+        and node.func.value.id == "PRODUCT_SCORING_RULE_IDS"
+        and len(node.args) == 1
+        and isinstance(node.args[0], ast.Name)
+        and node.args[0].id == "RJSC_IN_SCOPE_RULE_IDS"
+        for node in release_nodes
+    )
+    has_registry_parity_gate = any(
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "assert_rjsc_scope_parity"
+        for node in release_nodes
+    )
+    if not all((
+        has_explicit_switch,
+        has_complete_verified_subset,
+        has_rjsc_scope_intersection,
+        has_registry_parity_gate,
+    )):
+        print("FAIL: release predicate AST must require the explicit switch, RJSC-scoped allowlist, complete VERIFIED_RULE_IDS subset and registry parity")
         return 1
 
     verified_match = re.search(

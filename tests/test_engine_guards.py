@@ -310,6 +310,19 @@ def test_product_scoring_allowlist_is_full_and_source_verification_is_required()
     )
 
 
+
+def test_score_release_requires_full_rjsc_verification_and_registry_parity(monkeypatch):
+    mod = _load_module()
+    required_ids = set(mod.PRODUCT_SCORING_RULE_IDS).intersection(mod.RJSC_IN_SCOPE_RULE_IDS)
+    assert required_ids
+    monkeypatch.setattr(mod, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(mod, "VERIFIED_RULE_IDS", frozenset(required_ids))
+    assert mod.legal_score_is_released() is True
+
+    missing_id = sorted(required_ids)[0]
+    monkeypatch.setattr(mod, "VERIFIED_RULE_IDS", frozenset(required_ids - {missing_id}))
+    assert mod.legal_score_is_released() is False
+
 # ═══════════════ standalone runner ═══════════════
 
 if __name__ == "__main__":

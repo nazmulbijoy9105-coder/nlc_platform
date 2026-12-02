@@ -181,7 +181,7 @@ def test_sample_e_verified_rjsc_filing_after_21_days_retains_late_default():
     assert finding[0].eval_state == "VIOLATION"
     assert finding[0].detail["candidate_state"] == RuleState.NON_COMPLIANT.value
     assert finding[0].detail["candidate_eval_state"] == "VIOLATION"
-    assert finding[0].detail["legal_validation_status"] == "PENDING_COUNSEL_APPROVAL"
+    assert finding[0].detail["legal_validation_status"] == "PENDING_SOURCE_VERIFICATION_AND_OWNER_DISPOSITION"
     assert finding[0].score_impact > 0
     assert finding[0].detail["delay_days"] == 9
 
@@ -205,7 +205,7 @@ def test_sample_e_verified_rjsc_non_filing_after_21_days_is_a_candidate_default(
     assert finding[0].eval_state == "VIOLATION"
     assert finding[0].detail["candidate_state"] == RuleState.NON_COMPLIANT.value
     assert finding[0].detail["candidate_eval_state"] == "VIOLATION"
-    assert finding[0].detail["legal_validation_status"] == "PENDING_COUNSEL_APPROVAL"
+    assert finding[0].detail["legal_validation_status"] == "PENDING_SOURCE_VERIFICATION_AND_OWNER_DISPOSITION"
     assert finding[0].score_impact > 0
 
 
@@ -229,7 +229,7 @@ def test_sample_f_verified_first_auditor_appointment_after_one_calendar_month():
     assert finding[0].eval_state == "VIOLATION"
     assert finding[0].detail["candidate_state"] == RuleState.NON_COMPLIANT.value
     assert finding[0].detail["candidate_eval_state"] == "VIOLATION"
-    assert finding[0].detail["legal_validation_status"] == "PENDING_COUNSEL_APPROVAL"
+    assert finding[0].detail["legal_validation_status"] == "PENDING_SOURCE_VERIFICATION_AND_OWNER_DISPOSITION"
     assert finding[0].score_impact > 0
     assert finding[0].detail["deadline"] == "2026-02-28"
     assert finding[0].detail["calculation_method"] == "calendar_month"
