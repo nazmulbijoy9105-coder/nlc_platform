@@ -49,7 +49,10 @@
     "fact_records_with_candidate_evidence_contract": 292,
     "fact_records_unresolved_evidence_type": 0,
     "rules_with_candidate_evidence_roles": 85,
-    "rules_with_fact_inventory": 85
+    "rules_with_fact_inventory": 85,
+    "rules_with_candidate_exact_provisions": 78,
+    "rules_without_candidate_exact_provisions": 7,
+    "bsec_candidate_anchors_synchronised": 4
   },
   "parent_instruments": [
     {
@@ -263,6 +266,25 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "183"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -419,6 +441,25 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "190"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -567,6 +608,25 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "181"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -582,7 +642,6 @@
           "commencement_evidence": "SRO No. 321-Law/1994 dated 1994-11-10, footnoted in official section 1 text"
         },
         "provision_candidates": [
-          "81",
           "81(1)"
         ],
         "amendment_events": [],
@@ -770,6 +829,29 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "81(1)"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "canonical_engine_basis": "Section 81(1), Companies Act 1994 (Bangladesh)",
+        "legacy_seed_basis": "Section 81, Companies Act 1994 (Bangladesh)",
+        "migration_reconciliation_status": "ENGINE_AND_CURRENT_SEED_RECONCILED; HISTORICAL_SOURCE_CLAIM_RETAINED",
+        "legal_confirmation_status": "NOT_COUNSEL_APPROVED"
       }
     },
     {
@@ -1101,6 +1183,26 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "81",
+          "81(1)"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -1400,6 +1502,52 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "85",
+          "85(1)"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [
+          {
+            "instrument": "Companies (Amendment) Act, 2020 (Act No. 7 of 2020)",
+            "publication_date": "2020-02-25",
+            "effective_from": "2020-02-25",
+            "amended_sections": [
+              85
+            ],
+            "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+            "gazette_evidence_url": "https://bdlaws.minlaw.gov.bd/upload/act/2020-10-28-11-09-18-Act-No-7-of-2020.pdf",
+            "scope_note": "Section 1(2) says immediately effective. For s.85, section 8 specifically removes seal wording in s.85(2)(ch); do not treat this as amendment to notice/quorum rules.",
+            "status": "OFFICIAL_TEXT_AND_GAZETTE_LOCATED"
+          },
+          {
+            "instrument": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020)",
+            "publication_date": "2020-11-26",
+            "effective_from": "2020-11-26",
+            "amended_sections": [
+              85
+            ],
+            "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+            "gazette_evidence_url": null,
+            "scope_note": "Section 1(2) says immediately effective. Section 4 inserts s.38(3A); section 5 amends s.85(1) notice requirements and adds clauses; Gazette PDF locator still open.",
+            "status": "OFFICIAL_TEXT_LOCATED_GAZETTE_ARTIFACT_OPEN",
+            "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/get_extraordinary/37932"
+          }
+        ],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -1699,6 +1847,52 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "85",
+          "85(1)"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [
+          {
+            "instrument": "Companies (Amendment) Act, 2020 (Act No. 7 of 2020)",
+            "publication_date": "2020-02-25",
+            "effective_from": "2020-02-25",
+            "amended_sections": [
+              85
+            ],
+            "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+            "gazette_evidence_url": "https://bdlaws.minlaw.gov.bd/upload/act/2020-10-28-11-09-18-Act-No-7-of-2020.pdf",
+            "scope_note": "Section 1(2) says immediately effective. For s.85, section 8 specifically removes seal wording in s.85(2)(ch); do not treat this as amendment to notice/quorum rules.",
+            "status": "OFFICIAL_TEXT_AND_GAZETTE_LOCATED"
+          },
+          {
+            "instrument": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020)",
+            "publication_date": "2020-11-26",
+            "effective_from": "2020-11-26",
+            "amended_sections": [
+              85
+            ],
+            "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+            "gazette_evidence_url": null,
+            "scope_note": "Section 1(2) says immediately effective. Section 4 inserts s.38(3A); section 5 amends s.85(1) notice requirements and adds clauses; Gazette PDF locator still open.",
+            "status": "OFFICIAL_TEXT_LOCATED_GAZETTE_ARTIFACT_OPEN",
+            "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/get_extraordinary/37932"
+          }
+        ],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -2064,6 +2258,26 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "89",
+          "85(2)"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -2205,6 +2419,25 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "89"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -2343,6 +2576,26 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "130",
+          "85"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -2499,6 +2752,25 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "36"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -2682,6 +2954,81 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "36",
+          "346"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [
+          {
+            "title": "Companies (Amendment) Act, 2020 (Act No. 7 of 2020)",
+            "date": "2020-02-25",
+            "sections": [
+              2,
+              24,
+              31,
+              46,
+              78,
+              79,
+              85,
+              128,
+              129,
+              208,
+              225,
+              262,
+              347,
+              363
+            ],
+            "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+            "gazette": "https://bdlaws.minlaw.gov.bd/upload/act/2020-10-28-11-09-18-Act-No-7-of-2020.pdf",
+            "note": "Section 1(2) says immediately effective. For s.85, section 8 specifically removes seal wording in s.85(2)(ch); do not treat this as amendment to notice/quorum rules.",
+            "gazette_artifact_url": "https://bdlaws.minlaw.gov.bd/upload/act/2020-10-28-11-09-18-Act-No-7-of-2020.pdf",
+            "publication_date": "2020-02-25",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          },
+          {
+            "title": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020)",
+            "date": "2020-11-26",
+            "sections": [
+              2,
+              11,
+              38,
+              85,
+              255,
+              262,
+              327,
+              392,
+              400,
+              401
+            ],
+            "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+            "gazette": null,
+            "note": "Section 1(2) says immediately effective. Section 4 inserts s.38(3A); section 5 amends s.85(1) notice requirements and adds clauses; Gazette PDF locator still open.",
+            "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/get_extraordinary/37932",
+            "gazette_listing_evidence": "Government Press Extraordinary Gazette of 26 November 2020, pages 12417–12427, lists Act No. 24 of 2020; the BDLaws consolidated amendment page independently records publication and immediate commencement.",
+            "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
+            "publication_date": "2020-11-26",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          }
+        ],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -2865,6 +3212,81 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "36",
+          "346"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [
+          {
+            "title": "Companies (Amendment) Act, 2020 (Act No. 7 of 2020)",
+            "date": "2020-02-25",
+            "sections": [
+              2,
+              24,
+              31,
+              46,
+              78,
+              79,
+              85,
+              128,
+              129,
+              208,
+              225,
+              262,
+              347,
+              363
+            ],
+            "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+            "gazette": "https://bdlaws.minlaw.gov.bd/upload/act/2020-10-28-11-09-18-Act-No-7-of-2020.pdf",
+            "note": "Section 1(2) says immediately effective. For s.85, section 8 specifically removes seal wording in s.85(2)(ch); do not treat this as amendment to notice/quorum rules.",
+            "gazette_artifact_url": "https://bdlaws.minlaw.gov.bd/upload/act/2020-10-28-11-09-18-Act-No-7-of-2020.pdf",
+            "publication_date": "2020-02-25",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          },
+          {
+            "title": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020)",
+            "date": "2020-11-26",
+            "sections": [
+              2,
+              11,
+              38,
+              85,
+              255,
+              262,
+              327,
+              392,
+              400,
+              401
+            ],
+            "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+            "gazette": null,
+            "note": "Section 1(2) says immediately effective. Section 4 inserts s.38(3A); section 5 amends s.85(1) notice requirements and adds clauses; Gazette PDF locator still open.",
+            "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/get_extraordinary/37932",
+            "gazette_listing_evidence": "Government Press Extraordinary Gazette of 26 November 2020, pages 12417–12427, lists Act No. 24 of 2020; the BDLaws consolidated amendment page independently records publication and immediate commencement.",
+            "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
+            "publication_date": "2020-11-26",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          }
+        ],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -2990,6 +3412,25 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "36"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -3143,6 +3584,25 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "210(6)"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -3321,6 +3781,25 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "183"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -3501,6 +3980,27 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "151",
+          "210",
+          "183"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -3636,6 +4136,26 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "210(2)",
+          "210(3)"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -3770,6 +4290,25 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "210(3)"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -3874,6 +4413,26 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "241",
+          "244"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -3991,6 +4550,39 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "255"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [
+          {
+            "instrument": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020)",
+            "publication_date": "2020-11-26",
+            "effective_from": "2020-11-26",
+            "amended_sections": [
+              255
+            ],
+            "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+            "gazette_evidence_url": null,
+            "scope_note": "Section 1(2) says immediately effective. Section 4 inserts s.38(3A); section 5 amends s.85(1) notice requirements and adds clauses; Gazette PDF locator still open.",
+            "status": "OFFICIAL_TEXT_LOCATED_GAZETTE_ARTIFACT_OPEN",
+            "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/get_extraordinary/37932"
+          }
+        ],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -4095,6 +4687,26 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "241",
+          "246"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -4251,6 +4863,25 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "96"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -4418,6 +5049,25 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "95"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -4585,6 +5235,25 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "89"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -4593,16 +5262,18 @@
       "recorded_statutory_basis": "BSEC Corporate Governance Code 2023, Para 8",
       "statutory_chain": {
         "primary_instrument": {
-          "title": "BSEC Corporate Governance Code 2018",
-          "url": "https://sec.gov.bd/slaws/Corporate_Governance_Code_10.06.2018.pdf",
-          "gazette": "https://sec.gov.bd/slaws/Corporate_Governance_Code_10.06.2018.pdf",
-          "date": "2018-06-10",
-          "publication_date": "2018-06-10",
+          "title": "BSEC Notification on Financial Reporting and Disclosure, 20 June 2018",
+          "url": "https://sec.gov.bd/storage/laws/Gazette_Notification_on_Financial_Reporting_and_Disclosure_08.08.2018.pdf",
+          "gazette": "https://sec.gov.bd/storage/laws/Gazette_Notification_on_Financial_Reporting_and_Disclosure_08.08.2018.pdf",
+          "date": "2018-08-08",
+          "publication_date": "2018-08-08",
           "effective_from": null,
           "effective_to": null,
           "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
         },
-        "provision_candidates": [],
+        "provision_candidates": [
+          "4(1)–(3)"
+        ],
         "amendment_events": [
           {
             "instrument": "BSEC Corporate Governance Code amendment notification 16 October 2023",
@@ -4671,7 +5342,7 @@
             "gazette_artifact_url": "https://sec.gov.bd/storage/laws/Notification__26.07.2026.pdf"
           }
         ],
-        "additional_scope_note": "Recorded 'Corporate Governance Code 2023, Para 8' and canonical 'financial-reporting instrument' conflict; exact quarterly report duty, instrument, clause, listed-issuer scope and due date remain unresolved."
+        "additional_scope_note": "Condition 4(1)–(3) is a candidate mapping only. Verify quarter-specific reporting period, listed-issuer scope, due date, amendments and effective interval before any deadline is scored."
       },
       "applicability": {
         "company_type_candidates": [],
@@ -4771,6 +5442,66 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "4(1)–(3)"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://sec.gov.bd/storage/laws/Gazette_Notification_on_Financial_Reporting_and_Disclosure_08.08.2018.pdf",
+        "related_official_instruments": [
+          {
+            "title": "BSEC Corporate Governance Code amendment notification 16 October 2023",
+            "url": "https://sec.gov.bd/slaws/Notification_28.11.2023.pdf",
+            "gazette": "https://www.dpp.gov.bd/bgpress/bangla/index.php/home/download_file/gazettes/51180_72018.pdf",
+            "date": "2023-11-20",
+            "publication_date": "2023-11-20",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_BSEC_SOURCE_AND_GAZETTE_ARTIFACT_LOCATED",
+            "gazette_artifact_url": "https://www.dpp.gov.bd/bgpress/bangla/index.php/home/download_file/gazettes/51180_72018.pdf"
+          },
+          {
+            "title": "BSEC Corporate Governance Code amendment notification 4 April 2024",
+            "url": "https://sec.gov.bd/slaws/Notification_26.05.2024.pdf",
+            "gazette": "https://sec.gov.bd/slaws/Notification_26.05.2024.pdf",
+            "date": "2024-04-29",
+            "publication_date": "2024-04-29",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_BSEC_GAZETTE_TEXT_LOCATED",
+            "gazette_artifact_url": "https://sec.gov.bd/slaws/Notification_26.05.2024.pdf"
+          },
+          {
+            "title": "BSEC female independent director appointment extension, 29 July 2025",
+            "publication_date": "2025-07-29",
+            "effective_from": null,
+            "effective_to": "2025-12-31",
+            "url": "https://sec.gov.bd/slaws/Notification_29.07.2025.pdf",
+            "status": "OFFICIAL_EXTENSION_NOTICE_LOCATED",
+            "gazette_artifact_url": "https://sec.gov.bd/slaws/Notification_29.07.2025.pdf"
+          },
+          {
+            "title": "BSEC female independent director appointment extension, 26 July 2026",
+            "publication_date": "2026-07-26",
+            "effective_from": null,
+            "effective_to": null,
+            "url": "https://sec.gov.bd/storage/laws/Notification__26.07.2026.pdf",
+            "status": "OFFICIAL_NOTICE_LOCATED_DEADLINE_TEXT_AND_SCOPE_REVIEW_REQUIRED",
+            "gazette_artifact_url": "https://sec.gov.bd/storage/laws/Notification__26.07.2026.pdf"
+          }
+        ],
+        "commencement_or_effective_from": null,
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -4788,7 +5519,10 @@
           "effective_to": null,
           "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
         },
-        "provision_candidates": [],
+        "provision_candidates": [
+          "9(1)–(3)",
+          "1(5)(xxvii)"
+        ],
         "amendment_events": [
           {
             "instrument": "BSEC Corporate Governance Code amendment notification 16 October 2023",
@@ -4957,6 +5691,67 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "9(1)–(3)",
+          "1(5)(xxvii)"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://sec.gov.bd/slaws/Corporate_Governance_Code_10.06.2018.pdf",
+        "related_official_instruments": [
+          {
+            "title": "BSEC Corporate Governance Code amendment notification 16 October 2023",
+            "url": "https://sec.gov.bd/slaws/Notification_28.11.2023.pdf",
+            "gazette": "https://www.dpp.gov.bd/upload_file/gazettes/53776_78027.pdf",
+            "date": "2023-11-20",
+            "publication_date": "2023-11-20",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
+            "gazette_artifact_url": "https://www.dpp.gov.bd/bgpress/bangla/index.php/home/download_file/gazettes/51180_72018.pdf"
+          },
+          {
+            "title": "BSEC Corporate Governance Code amendment notification 4 April 2024",
+            "url": "https://sec.gov.bd/slaws/Notification_26.05.2024.pdf",
+            "gazette": "https://www.dpp.gov.bd/bgpress/bangla/index.php/document/get_extraordinary/51180",
+            "date": "2024-04-29",
+            "publication_date": "2024-04-29",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
+            "gazette_artifact_url": "https://sec.gov.bd/slaws/Notification_26.05.2024.pdf"
+          },
+          {
+            "title": "BSEC female independent director appointment extension, 29 July 2025",
+            "publication_date": "2025-07-29",
+            "effective_from": null,
+            "effective_to": "2025-12-31",
+            "url": "https://sec.gov.bd/slaws/Notification_29.07.2025.pdf",
+            "status": "OFFICIAL_EXTENSION_NOTICE_LOCATED",
+            "gazette_artifact_url": "https://sec.gov.bd/slaws/Notification_29.07.2025.pdf"
+          },
+          {
+            "title": "BSEC female independent director appointment extension, 26 July 2026",
+            "publication_date": "2026-07-26",
+            "effective_from": null,
+            "effective_to": null,
+            "url": "https://sec.gov.bd/storage/laws/Notification__26.07.2026.pdf",
+            "status": "OFFICIAL_NOTICE_LOCATED_DEADLINE_TEXT_AND_SCOPE_REVIEW_REQUIRED",
+            "gazette_artifact_url": "https://sec.gov.bd/storage/laws/Notification__26.07.2026.pdf"
+          }
+        ],
+        "commencement_or_effective_from": null,
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -4974,7 +5769,10 @@
           "effective_to": null,
           "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
         },
-        "provision_candidates": [],
+        "provision_candidates": [
+          "1(1)",
+          "1(2)(a)–(e)"
+        ],
         "amendment_events": [
           {
             "instrument": "BSEC Corporate Governance Code amendment notification 16 October 2023",
@@ -5151,6 +5949,67 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "1(1)",
+          "1(2)(a)–(e)"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://sec.gov.bd/slaws/Corporate_Governance_Code_10.06.2018.pdf",
+        "related_official_instruments": [
+          {
+            "title": "BSEC Corporate Governance Code amendment notification 16 October 2023",
+            "url": "https://sec.gov.bd/slaws/Notification_28.11.2023.pdf",
+            "gazette": "https://www.dpp.gov.bd/upload_file/gazettes/53776_78027.pdf",
+            "date": "2023-11-20",
+            "publication_date": "2023-11-20",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
+            "gazette_artifact_url": "https://www.dpp.gov.bd/bgpress/bangla/index.php/home/download_file/gazettes/51180_72018.pdf"
+          },
+          {
+            "title": "BSEC Corporate Governance Code amendment notification 4 April 2024",
+            "url": "https://sec.gov.bd/slaws/Notification_26.05.2024.pdf",
+            "gazette": "https://www.dpp.gov.bd/bgpress/bangla/index.php/document/get_extraordinary/51180",
+            "date": "2024-04-29",
+            "publication_date": "2024-04-29",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
+            "gazette_artifact_url": "https://sec.gov.bd/slaws/Notification_26.05.2024.pdf"
+          },
+          {
+            "title": "BSEC female independent director appointment extension, 29 July 2025",
+            "publication_date": "2025-07-29",
+            "effective_from": null,
+            "effective_to": "2025-12-31",
+            "url": "https://sec.gov.bd/slaws/Notification_29.07.2025.pdf",
+            "status": "OFFICIAL_EXTENSION_NOTICE_LOCATED",
+            "gazette_artifact_url": "https://sec.gov.bd/slaws/Notification_29.07.2025.pdf"
+          },
+          {
+            "title": "BSEC female independent director appointment extension, 26 July 2026",
+            "publication_date": "2026-07-26",
+            "effective_from": null,
+            "effective_to": null,
+            "url": "https://sec.gov.bd/storage/laws/Notification__26.07.2026.pdf",
+            "status": "OFFICIAL_NOTICE_LOCATED_DEADLINE_TEXT_AND_SCOPE_REVIEW_REQUIRED",
+            "gazette_artifact_url": "https://sec.gov.bd/storage/laws/Notification__26.07.2026.pdf"
+          }
+        ],
+        "commencement_or_effective_from": null,
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -5168,7 +6027,11 @@
           "effective_to": null,
           "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
         },
-        "provision_candidates": [],
+        "provision_candidates": [
+          "4(i)",
+          "5(1)(a)",
+          "5(2)(a)–(f)"
+        ],
         "amendment_events": [
           {
             "instrument": "BSEC Corporate Governance Code amendment notification 16 October 2023",
@@ -5337,6 +6200,68 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "4(i)",
+          "5(1)(a)",
+          "5(2)(a)–(f)"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://sec.gov.bd/slaws/Corporate_Governance_Code_10.06.2018.pdf",
+        "related_official_instruments": [
+          {
+            "title": "BSEC Corporate Governance Code amendment notification 16 October 2023",
+            "url": "https://sec.gov.bd/slaws/Notification_28.11.2023.pdf",
+            "gazette": "https://www.dpp.gov.bd/upload_file/gazettes/53776_78027.pdf",
+            "date": "2023-11-20",
+            "publication_date": "2023-11-20",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
+            "gazette_artifact_url": "https://www.dpp.gov.bd/bgpress/bangla/index.php/home/download_file/gazettes/51180_72018.pdf"
+          },
+          {
+            "title": "BSEC Corporate Governance Code amendment notification 4 April 2024",
+            "url": "https://sec.gov.bd/slaws/Notification_26.05.2024.pdf",
+            "gazette": "https://www.dpp.gov.bd/bgpress/bangla/index.php/document/get_extraordinary/51180",
+            "date": "2024-04-29",
+            "publication_date": "2024-04-29",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
+            "gazette_artifact_url": "https://sec.gov.bd/slaws/Notification_26.05.2024.pdf"
+          },
+          {
+            "title": "BSEC female independent director appointment extension, 29 July 2025",
+            "publication_date": "2025-07-29",
+            "effective_from": null,
+            "effective_to": "2025-12-31",
+            "url": "https://sec.gov.bd/slaws/Notification_29.07.2025.pdf",
+            "status": "OFFICIAL_EXTENSION_NOTICE_LOCATED",
+            "gazette_artifact_url": "https://sec.gov.bd/slaws/Notification_29.07.2025.pdf"
+          },
+          {
+            "title": "BSEC female independent director appointment extension, 26 July 2026",
+            "publication_date": "2026-07-26",
+            "effective_from": null,
+            "effective_to": null,
+            "url": "https://sec.gov.bd/storage/laws/Notification__26.07.2026.pdf",
+            "status": "OFFICIAL_NOTICE_LOCATED_DEADLINE_TEXT_AND_SCOPE_REVIEW_REQUIRED",
+            "gazette_artifact_url": "https://sec.gov.bd/storage/laws/Notification__26.07.2026.pdf"
+          }
+        ],
+        "commencement_or_effective_from": null,
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -5611,6 +6536,27 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "53",
+          "54",
+          "56"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -5905,6 +6851,25 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "159(1)"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -6086,6 +7051,26 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "59",
+          "60"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -6247,6 +7232,26 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "88",
+          "88(1)"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -6545,6 +7550,26 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "172(1)",
+          "159"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -6848,6 +7873,26 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "94",
+          "94(1)"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -6991,6 +8036,25 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "397"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -7228,6 +8292,26 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "90",
+          "115(2)"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -7420,6 +8504,26 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "93",
+          "115(2)"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -7748,6 +8852,25 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "115(2)"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -7989,6 +9112,26 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "109",
+          "115"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -8126,6 +9269,25 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "130"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -8229,6 +9391,25 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "130"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -8571,6 +9752,26 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "93(2)",
+          "92"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -8731,6 +9932,28 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "195",
+          "197",
+          "199",
+          "104"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -8878,6 +10101,25 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "110"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -9101,6 +10343,25 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "346"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -9322,6 +10583,25 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "346"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -9494,6 +10774,28 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "81",
+          "115",
+          "36",
+          "346"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -9598,6 +10900,26 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "130",
+          "286"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -9703,6 +11025,27 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "195",
+          "197",
+          "199"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -9720,7 +11063,17 @@
           "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
         },
         "provision_candidates": [],
-        "amendment_events": [],
+        "amendment_events": [
+          {
+            "instrument": "Bangladesh Bank FEPD-2 Circular No. 09, 29 October 2026 — consolidated circular on foreign exchange regulations and operations",
+            "publication_date": "2026-10-29",
+            "effective_from": "2026-10-29",
+            "effective_to": "2027-10-28",
+            "official_text_url": "https://www.bb.org.bd/mediaroom/circulars/fepd-2/oct292026fepd-209e.pdf",
+            "scope": "Issued under FERA 1947 s.20(3). Repeals GFET-2018 Vol.1 and subsequent foreign-exchange-management instructions on issuance, except monthly reporting instructions in GFET Vol.2. Circular states validity for one year; check later circulars and its enclosures.",
+            "status": "OFFICIAL_CIRCULAR_LOCATED_RULE_SPECIFIC_FX_RULE_MAPPING_REQUIRED"
+          }
+        ],
         "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
         "operative_interval": {
           "from": null,
@@ -9764,6 +11117,15 @@
             "effective_from": null,
             "effective_to": null,
             "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          },
+          {
+            "title": "Bangladesh Bank FEPD-2 Circular No. 09, 29 October 2026",
+            "url": "https://www.bb.org.bd/mediaroom/circulars/fepd-2/oct292026fepd-209e.pdf",
+            "publication_date": "2026-10-29",
+            "effective_from": "2026-10-29",
+            "effective_to": "2027-10-28",
+            "status": "OFFICIAL_CIRCULAR_LOCATED_RULE_SPECIFIC_FX_RULE_MAPPING_REQUIRED",
+            "note": "Repeals GFET-2018 Vol.1 and subsequent instructions except monthly reporting instructions in GFET Vol.2; issued under FERA s.20(3), one-year validity."
           }
         ]
       },
@@ -9843,6 +11205,59 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://old.bdlaws.minlaw.gov.bd/upload/bdcodeact/2023-12-11-15-13-10-234.-FOREIGN-EXCHANGE-REGULATION-ACT-1947.pdf",
+        "related_official_instruments": [
+          {
+            "title": "Guidelines for Foreign Exchange Transactions 2018, Volumes 1 and 2; FE Circular No. 08",
+            "url": "https://www.bb.org.bd/mediaroom/circulars/fepd/mar042018fepd08e.pdf",
+            "date": "2018-03-04",
+            "publication_date": "2018-03-04",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          },
+          {
+            "title": "Bangladesh Bank Foreign Investment and Financing Portal — FDI / share issue and transfer guidance",
+            "url": "https://www.bb.org.bd/feidportal/fdi.php",
+            "publication_date": null,
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          },
+          {
+            "title": "Bangladesh Bank FEID Circular No. 01, 27 January 2025",
+            "url": "https://www.bb.org.bd/mediaroom/circulars/feid/jan272025feid01e.pdf",
+            "date": "2025-01-27",
+            "publication_date": "2025-01-27",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          },
+          {
+            "title": "Bangladesh Bank FEID Circular No. 03, 30 September 2025",
+            "url": "https://www.bb.org.bd/mediaroom/circulars/feid/sep302025feid03e.pdf",
+            "date": "2025-09-30",
+            "publication_date": "2025-09-30",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          }
+        ],
+        "commencement_or_effective_from": null,
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -10067,6 +11482,25 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "23"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -10281,6 +11715,26 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "90(2)",
+          "90(1)"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -10460,6 +11914,26 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "53",
+          "56"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -10613,6 +12087,50 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://www.bb.org.bd/mediaroom/circulars/fepd/mar042018fepd08e.pdf",
+        "related_official_instruments": [
+          {
+            "title": "Bangladesh Bank Foreign Investment and Financing Portal — FDI / share issue and transfer guidance",
+            "url": "https://www.bb.org.bd/feidportal/fdi.php",
+            "publication_date": null,
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          },
+          {
+            "title": "Bangladesh Bank FEID Circular No. 01, 27 January 2025",
+            "url": "https://www.bb.org.bd/mediaroom/circulars/feid/jan272025feid01e.pdf",
+            "date": "2025-01-27",
+            "publication_date": "2025-01-27",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          },
+          {
+            "title": "Bangladesh Bank FEID Circular No. 03, 30 September 2025",
+            "url": "https://www.bb.org.bd/mediaroom/circulars/feid/sep302025feid03e.pdf",
+            "date": "2025-09-30",
+            "publication_date": "2025-09-30",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          }
+        ],
+        "commencement_or_effective_from": null,
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -10740,6 +12258,23 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://www.bida.gov.bd/resources",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": null,
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -11041,6 +12576,25 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "150(1)"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -11402,6 +12956,50 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "35",
+          "326(1)",
+          "201",
+          "354",
+          "355"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-952.html",
+        "related_official_instruments": [
+          {
+            "title": "Bangladesh Labour (Amendment) Ordinance, 2025 (Ordinance No. 65 of 2025)",
+            "url": "https://bdlaws.minlaw.gov.bd/act-print-1578.html",
+            "date": "2025-11-17",
+            "note": "Official consolidated page states this Ordinance was repealed by the Bangladesh Labour (Amendment) Act, 2026.",
+            "publication_date": "2025-11-17",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          },
+          {
+            "title": "Bangladesh Labour (Amendment) Act, 2026 (Act No. 43 of 2026)",
+            "url": "https://bdlaws.minlaw.gov.bd/act-print-1672.html",
+            "date": "2026-04-10",
+            "publication_date": "2026-04-10",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
+            "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/61202_58329.pdf"
+          }
+        ],
+        "commencement_or_effective_from": null,
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -11763,6 +13361,50 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "35",
+          "326(1)",
+          "201",
+          "354",
+          "355"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-952.html",
+        "related_official_instruments": [
+          {
+            "title": "Bangladesh Labour (Amendment) Ordinance, 2025 (Ordinance No. 65 of 2025)",
+            "url": "https://bdlaws.minlaw.gov.bd/act-print-1578.html",
+            "date": "2025-11-17",
+            "note": "Official consolidated page states this Ordinance was repealed by the Bangladesh Labour (Amendment) Act, 2026.",
+            "publication_date": "2025-11-17",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          },
+          {
+            "title": "Bangladesh Labour (Amendment) Act, 2026 (Act No. 43 of 2026)",
+            "url": "https://bdlaws.minlaw.gov.bd/act-print-1672.html",
+            "date": "2026-04-10",
+            "publication_date": "2026-04-10",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
+            "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/61202_58329.pdf"
+          }
+        ],
+        "commencement_or_effective_from": null,
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -11899,6 +13541,46 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "209"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-952.html",
+        "related_official_instruments": [
+          {
+            "title": "Bangladesh Labour (Amendment) Ordinance, 2025 (Ordinance No. 65 of 2025)",
+            "url": "https://bdlaws.minlaw.gov.bd/act-print-1578.html",
+            "date": "2025-11-17",
+            "note": "Official consolidated page states this Ordinance was repealed by the Bangladesh Labour (Amendment) Act, 2026.",
+            "publication_date": "2025-11-17",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          },
+          {
+            "title": "Bangladesh Labour (Amendment) Act, 2026 (Act No. 43 of 2026)",
+            "url": "https://bdlaws.minlaw.gov.bd/act-print-1672.html",
+            "date": "2026-04-10",
+            "publication_date": "2026-04-10",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
+            "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/61202_58329.pdf"
+          }
+        ],
+        "commencement_or_effective_from": null,
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -12047,6 +13729,25 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "222"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -12216,6 +13917,25 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "77"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -12364,6 +14084,25 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "34"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -12609,6 +14348,28 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "34",
+          "89",
+          "115",
+          "174"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -12798,6 +14559,25 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "34(2)"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -12932,6 +14712,25 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "151"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -13066,6 +14865,25 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "158"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -13200,6 +15018,25 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "56"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -13379,6 +15216,27 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "20",
+          "11",
+          "88(1)"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -13560,6 +15418,29 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "17",
+          "12",
+          "15",
+          "16",
+          "88(1)"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -13731,6 +15612,27 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "18",
+          "20",
+          "88(1)"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -13874,6 +15776,38 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "166",
+          "261",
+          "264"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-1429.html",
+        "related_official_instruments": [
+          {
+            "title": "Finance Act, 2026 (Act No. 96 of 2026)",
+            "url": "https://bdlaws.minlaw.gov.bd/act-1725.html",
+            "date": "2026-06-30",
+            "publication_date": "2026-06-30",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
+            "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/62167_39884.pdf"
+          }
+        ],
+        "commencement_or_effective_from": null,
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -14073,6 +16007,59 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "2(48)",
+          "2(57)",
+          "4",
+          "10"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-1106.html",
+        "related_official_instruments": [
+          {
+            "title": "Finance Act, 2026 (Act No. 96 of 2026)",
+            "url": "https://bdlaws.minlaw.gov.bd/act-1725.html",
+            "date": "2026-06-30",
+            "publication_date": "2026-06-30",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
+            "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/62167_39884.pdf"
+          },
+          {
+            "title": "Value Added Tax and Supplementary Duty (Amendment) Act, 2026 (Act No. 77 of 2026)",
+            "url": "https://bdlaws.minlaw.gov.bd/act-print-1706.html",
+            "date": "2026-04-10",
+            "note": "The existing NLC amendment register records a deemed effective date of 2025-01-09; rule-specific savings and commencement must be checked.",
+            "publication_date": "2026-04-10",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          },
+          {
+            "title": "Value Added Tax and Supplementary Duty (Amendment) Ordinance, 2026 (Ordinance No. 38 of 2026)",
+            "url": "https://bdlaws.minlaw.gov.bd/act-1742.html",
+            "date": "2026-10-14",
+            "note": "The consolidated s.64 footnote and NLC amendment register indicate effect from 2026-10-01; exact Gazette and transition must be pinned.",
+            "publication_date": "2026-10-14",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          }
+        ],
+        "commencement_or_effective_from": null,
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -14215,6 +16202,38 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "75",
+          "170(2)",
+          "171"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-1429.html",
+        "related_official_instruments": [
+          {
+            "title": "Finance Act, 2026 (Act No. 96 of 2026)",
+            "url": "https://bdlaws.minlaw.gov.bd/act-1725.html",
+            "date": "2026-06-30",
+            "publication_date": "2026-06-30",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
+            "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/62167_39884.pdf"
+          }
+        ],
+        "commencement_or_effective_from": null,
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -14403,6 +16422,40 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "74",
+          "154",
+          "157",
+          "87",
+          "88"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-1429.html",
+        "related_official_instruments": [
+          {
+            "title": "Finance Act, 2026 (Act No. 96 of 2026)",
+            "url": "https://bdlaws.minlaw.gov.bd/act-1725.html",
+            "date": "2026-06-30",
+            "publication_date": "2026-06-30",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
+            "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/62167_39884.pdf"
+          }
+        ],
+        "commencement_or_effective_from": null,
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -14527,6 +16580,42 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-1026.html",
+        "related_official_instruments": [
+          {
+            "title": "Local Government (Paurashava) Act, 2009 (Act No. 58 of 2009)",
+            "url": "https://bdlaws.minlaw.gov.bd/act-print-1024.html",
+            "date": "2009-10-06",
+            "publication_date": "2009-10-06",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          },
+          {
+            "title": "Local Government (City Corporation) (Amendment) Act, 2026 (Act No. 61 of 2026)",
+            "url": "https://bdlaws.minlaw.gov.bd/act-print-1690.html",
+            "date": "2026-04-10",
+            "publication_date": "2026-04-10",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          }
+        ],
+        "commencement_or_effective_from": null,
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -14651,6 +16740,42 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-1026.html",
+        "related_official_instruments": [
+          {
+            "title": "Local Government (Paurashava) Act, 2009 (Act No. 58 of 2009)",
+            "url": "https://bdlaws.minlaw.gov.bd/act-print-1024.html",
+            "date": "2009-10-06",
+            "publication_date": "2009-10-06",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          },
+          {
+            "title": "Local Government (City Corporation) (Amendment) Act, 2026 (Act No. 61 of 2026)",
+            "url": "https://bdlaws.minlaw.gov.bd/act-print-1690.html",
+            "date": "2026-04-10",
+            "publication_date": "2026-04-10",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          }
+        ],
+        "commencement_or_effective_from": null,
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -14887,6 +17012,39 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "38(3)"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [
+          {
+            "instrument": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020)",
+            "publication_date": "2020-11-26",
+            "effective_from": "2020-11-26",
+            "amended_sections": [
+              38
+            ],
+            "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+            "gazette_evidence_url": null,
+            "scope_note": "Section 1(2) says immediately effective. Section 4 inserts s.38(3A); section 5 amends s.85(1) notice requirements and adds clauses; Gazette PDF locator still open.",
+            "status": "OFFICIAL_TEXT_LOCATED_GAZETTE_ARTIFACT_OPEN",
+            "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/get_extraordinary/37932"
+          }
+        ],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -15080,6 +17238,23 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-77.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": null,
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -15309,6 +17484,39 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "38(7)"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [
+          {
+            "instrument": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020)",
+            "publication_date": "2020-11-26",
+            "effective_from": "2020-11-26",
+            "amended_sections": [
+              38
+            ],
+            "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+            "gazette_evidence_url": null,
+            "scope_note": "Section 1(2) says immediately effective. Section 4 inserts s.38(3A); section 5 amends s.85(1) notice requirements and adds clauses; Gazette PDF locator still open.",
+            "status": "OFFICIAL_TEXT_LOCATED_GAZETTE_ARTIFACT_OPEN",
+            "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/get_extraordinary/37932"
+          }
+        ],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -15523,6 +17731,39 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "38(4)"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [
+          {
+            "instrument": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020)",
+            "publication_date": "2020-11-26",
+            "effective_from": "2020-11-26",
+            "amended_sections": [
+              38
+            ],
+            "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+            "gazette_evidence_url": null,
+            "scope_note": "Section 1(2) says immediately effective. Section 4 inserts s.38(3A); section 5 amends s.85(1) notice requirements and adds clauses; Gazette PDF locator still open.",
+            "status": "OFFICIAL_TEXT_LOCATED_GAZETTE_ARTIFACT_OPEN",
+            "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/get_extraordinary/37932"
+          }
+        ],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -15774,6 +18015,39 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "38(7)"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [
+          {
+            "instrument": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020)",
+            "publication_date": "2020-11-26",
+            "effective_from": "2020-11-26",
+            "amended_sections": [
+              38
+            ],
+            "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+            "gazette_evidence_url": null,
+            "scope_note": "Section 1(2) says immediately effective. Section 4 inserts s.38(3A); section 5 amends s.85(1) notice requirements and adds clauses; Gazette PDF locator still open.",
+            "status": "OFFICIAL_TEXT_LOCATED_GAZETTE_ARTIFACT_OPEN",
+            "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/get_extraordinary/37932"
+          }
+        ],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -15909,6 +18183,26 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "34",
+          "38"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "related_official_instruments": [],
+        "commencement_or_effective_from": "1994-12-01",
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -16087,6 +18381,56 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [
+          "64"
+        ],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-1106.html",
+        "related_official_instruments": [
+          {
+            "title": "Value Added Tax and Supplementary Duty (Amendment) Act, 2026 (Act No. 77 of 2026)",
+            "url": "https://bdlaws.minlaw.gov.bd/act-print-1706.html",
+            "date": "2026-04-10",
+            "note": "The existing NLC amendment register records a deemed effective date of 2025-01-09; rule-specific savings and commencement must be checked.",
+            "publication_date": "2026-04-10",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          },
+          {
+            "title": "Finance Act, 2026 (Act No. 96 of 2026)",
+            "url": "https://bdlaws.minlaw.gov.bd/act-1725.html",
+            "date": "2026-06-30",
+            "publication_date": "2026-06-30",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
+            "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/62167_39884.pdf"
+          },
+          {
+            "title": "Value Added Tax and Supplementary Duty (Amendment) Ordinance, 2026 (Ordinance No. 38 of 2026)",
+            "url": "https://bdlaws.minlaw.gov.bd/act-1742.html",
+            "date": "2026-10-14",
+            "note": "The consolidated s.64 footnote and NLC amendment register indicate effect from 2026-10-01; exact Gazette and transition must be pinned.",
+            "publication_date": "2026-10-14",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          }
+        ],
+        "commencement_or_effective_from": null,
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     },
     {
@@ -16254,6 +18598,54 @@
         "source_path": "scripts/seed_rules.py",
         "source_blob_sha": "0e0c43cfa7287575e9d07d4bed05e007dc942ac8",
         "verification_status": "SOURCE_CODE_CLAIM_NOT_LEGAL_APPROVAL"
+      },
+      "source_validation": {
+        "jurisdiction": "BD",
+        "candidate_exact_provisions": [],
+        "confirmed_exact_provisions": [],
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-1106.html",
+        "related_official_instruments": [
+          {
+            "title": "Value Added Tax and Supplementary Duty (Amendment) Act, 2026 (Act No. 77 of 2026)",
+            "url": "https://bdlaws.minlaw.gov.bd/act-print-1706.html",
+            "date": "2026-04-10",
+            "note": "The existing NLC amendment register records a deemed effective date of 2025-01-09; rule-specific savings and commencement must be checked.",
+            "publication_date": "2026-04-10",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          },
+          {
+            "title": "Finance Act, 2026 (Act No. 96 of 2026)",
+            "url": "https://bdlaws.minlaw.gov.bd/act-1725.html",
+            "date": "2026-06-30",
+            "publication_date": "2026-06-30",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
+            "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/62167_39884.pdf"
+          },
+          {
+            "title": "Value Added Tax and Supplementary Duty (Amendment) Ordinance, 2026 (Ordinance No. 38 of 2026)",
+            "url": "https://bdlaws.minlaw.gov.bd/act-1742.html",
+            "date": "2026-10-14",
+            "note": "The consolidated s.64 footnote and NLC amendment register indicate effect from 2026-10-01; exact Gazette and transition must be pinned.",
+            "publication_date": "2026-10-14",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          }
+        ],
+        "commencement_or_effective_from": null,
+        "effective_to": null,
+        "operative_interval_status": "NOT_VALIDATED",
+        "legal_review_status": "NOT_VALIDATED",
+        "reviewer": null,
+        "reviewer_qualification": null,
+        "reviewed_at": null,
+        "reviewer_decision_reference": null,
+        "source_capture_sha256": null,
+        "historical_version_mapping_status": "NOT_VALIDATED"
       }
     }
   ]
