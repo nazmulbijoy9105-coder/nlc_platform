@@ -123,3 +123,15 @@ def test_dependency_license_expression_parser_preserves_fail_closed_policy():
     assert is_approved("BSD-3-Clause AND TCL")
     assert not is_approved("UNKNOWN")
     assert not is_approved("MIT OR")
+
+
+def test_dependency_license_metadata_aliases_do_not_expand_approved_families():
+    from scripts.check_dependency_licenses import is_approved
+
+    assert is_approved("Apache 2")
+    assert is_approved("Apache License, Version 2.0")
+    assert is_approved("New BSD")
+    assert is_approved("BSD; BSD License")
+    assert is_approved("Apache Software License; BSD License; Dual License")
+    assert not is_approved("BSD")
+    assert not is_approved("Dual License")
