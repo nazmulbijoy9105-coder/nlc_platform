@@ -254,6 +254,22 @@ def resolve_rule_identity(
             detail="Revision definition does not match its stored SHA-256 digest.",
         )
 
+    evaluator_name = str(revision.get("evaluator_name") or "").strip()
+    evaluator_version = str(revision.get("evaluator_version") or "").strip()
+    evaluator_artifact_hash = str(revision.get("evaluator_artifact_hash") or "").lower()
+    if (
+        not evaluator_name
+        or not evaluator_version
+        or len(evaluator_artifact_hash) != 64
+        or any(character not in "0123456789abcdef" for character in evaluator_artifact_hash)
+    ):
+        return RuleResolution(
+            status="INVALID_EVALUATOR_METADATA", **base,
+            canonical_rule_id=canonical_id,
+            revision_id=str(revision.get("id") or "") or None,
+            detail="Revision requires evaluator name, version, and a full SHA-256 artifact digest.",
+        )
+
     raw_revision_number = revision.get("revision_number")
     if isinstance(raw_revision_number, bool) or not isinstance(raw_revision_number, int):
         return RuleResolution(
@@ -278,8 +294,8 @@ def resolve_rule_identity(
         revision_number=revision_number,
         approval_state=str(revision.get("approval_state", "REVIEW_REQUIRED")),
         definition_hash=actual_hash,
-        evaluator_name=str(revision.get("evaluator_name") or "") or None,
-        evaluator_version=str(revision.get("evaluator_version") or "") or None,
-        evaluator_artifact_hash=str(revision.get("evaluator_artifact_hash") or "") or None,
+        evaluator_name=evaluator_name,
+        evaluator_version=evaluator_version,
+        evaluator_artifact_hash=evaluator_artifact_hash,
         detail="Identity and dated revision resolved. This is not legal approval or scoring authorisation.",
     )

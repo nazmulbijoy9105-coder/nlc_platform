@@ -39,7 +39,7 @@ The rehearsal must create a uniquely named disposable child of the approved back
 
 For the currently supported historical rehearsal, the expected path is exactly:
 
-`0112_runtime_acl_and_alembic_rls → … → 0128_agm001_calendar_month_definition`.
+`0112_runtime_acl_and_alembic_rls → … → 0129_canonical_rule_revision_candidate_ledger`.
 
 The rehearsal must assert that the newly created child begins at exactly `0112_runtime_acl_and_alembic_rls`. Any other revision set fails closed; do not silently resume from an intermediate revision or accept an already-upgraded branch as proof of the complete path. If a different baseline is to be supported, add a separately named and reviewed baseline contract and rehearsal.
 

@@ -26,7 +26,7 @@ PROJECT_ID = "rapid-bonus-26545234"
 PARENT_BRANCH_ID = "br-divine-glade-aovapmi5"
 DATABASE = "neondb"
 START_REVISION = "0112_runtime_acl_and_alembic_rls"
-HEAD_REVISION = "0128_agm001_calendar_month_definition"
+HEAD_REVISION = "0131_finding_binding_invalid_evaluator_status"
 AGM_MIGRATION_REVISION = "0125_reconcile_agm001_statutory_basis"
 AGM_PRE_0125_REVISION = "0124_restore_85_rule_catalogue_parity"
 AGM_POST_0125_REVISION = "0125_reconcile_agm001_statutory_basis"
@@ -61,7 +61,7 @@ LEGACY_FINGERPRINTS = {
          "paid_up_capital_bdt > 0 AND form_iii_filed == False AND days_since_incorporation > 28"),
     },
 }
-REPORT = Path("artifacts/neon-production-0112-to-0128.json")
+REPORT = Path("artifacts/neon-production-0112-to-0131.json")
 
 
 
@@ -785,6 +785,7 @@ async def _audit_view_parity() -> dict[str, Any]:
             "membership_write_scope_restricted", "membership_reads_scoped",
             "app_role_cannot_bypass_rls", "migration_role_isolated",
             "legal_rule_migration_guard_scoped", "core_tenant_rls_forced",
+            "inc001_quarantined", "inc002_quarantined",
         )
         failed = [key for key in required_true if result.get(key) is not True]
         actual_revision = result.get("alembic_revision")

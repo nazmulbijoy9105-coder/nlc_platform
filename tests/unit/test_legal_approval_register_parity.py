@@ -1,4 +1,4 @@
-"""The counsel register tracks legal approval separately from product score eligibility."""
+"""The statutory-source review register tracks legal approval separately from product score eligibility."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from app.rule_engine.engine import CompanyProfile, NLCRuleEngine, RuleState, Sev
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def test_85_rule_catalogue_matches_counsel_register_and_engine_allowlist():
+def test_85_rule_catalogue_matches_source_review_register_and_engine_allowlist():
     with (ROOT / "docs/legal/NLC_BD_COMPANIES_LAW_RULES_v1.0.csv").open(
         encoding="utf-8", newline=""
     ) as handle:
@@ -54,14 +54,14 @@ def test_85_rule_catalogue_matches_counsel_register_and_engine_allowlist():
             assert status == "REVIEW_REQUIRED"
 
 
-def test_product_scoring_can_use_confirmed_facts_without_claiming_counsel_approval(monkeypatch):
+def test_product_scoring_does_not_require_separate_counsel_approval(monkeypatch):
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AUD-001"}))
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset())
 
     profile = CompanyProfile(
-        company_id="counsel-gate-test",
-        company_name="Counsel Gate Test Ltd",
+        company_id="product-owner-gate-test",
+        company_name="Product Owner Gate Test Ltd",
         incorporation_date=date(2020, 1, 1),
         first_auditor_appointed=False,
         first_auditor_appointment_verified=True,
@@ -80,5 +80,5 @@ def test_product_scoring_can_use_confirmed_facts_without_claiming_counsel_approv
     assert finding.eval_state == "VIOLATION"
     assert finding.score_impact > 0
     assert engine_module.VERIFIED_RULE_IDS == frozenset()
-    # The product score is a risk indicator; independent legal approval remains absent.
+    # The product score is a risk indicator; separate counsel approval is not a product-release prerequisite.
     assert output.score_breakdown.category_deductions["AUD"] > 0

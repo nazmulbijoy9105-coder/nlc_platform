@@ -1,16 +1,10 @@
-# NLC legal approval gate — pending rule-specific legal metadata
-# Independent statutory verification remains fail-closed; product risk scoring is separately controlled and may be enabled under the product-owner release.
-# No legal approval or independent review is inferred from a code change.
+# NLC statutory source verification and product-owner legal review register.
+# No separate independent-counsel sign-off is a product-release prerequisite.
+# Rule verification still requires traceable primary sources, operative dates,
+# rule-specific applicability, and an explicit authorised product-owner disposition.
 jurisdiction: BD
-snapshot_date: 2026-11-11
-approval_policy: fail_closed
-# NLC independent Bangladesh-counsel verification register — snapshot 2026-11-13
-# Product scoring eligibility does not populate this register or confer legal approval.
-# Product-owner approvals are recorded separately in docs/product/product_rule_approval_register.yaml.
-# Only a rule-specific independent counsel disposition may change this register.
-jurisdiction: BD
-snapshot_date: 2026-11-13
-approval_policy: independent_counsel_only
+snapshot_date: 2026-12-02
+approval_policy: product_owner_authorised_legal_review
 approved_rule_ids: []
 rules:
   - rule_id: ACC-001

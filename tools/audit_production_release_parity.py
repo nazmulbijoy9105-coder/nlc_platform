@@ -15,7 +15,7 @@ from sqlalchemy.engine import make_url
 from app.db_url import prepare_asyncpg_connection
 from scripts.seed_rules import ILRMF_RULES
 
-EXPECTED_REVISION = "0128_agm001_calendar_month_definition"
+EXPECTED_REVISION = "0131_finding_binding_invalid_evaluator_status"
 REQUIRED_TRUE = (
     "identity_archive_present",
     "identities_present",
@@ -37,6 +37,8 @@ REQUIRED_TRUE = (
     "migration_role_isolated",
     "legal_rule_migration_guard_scoped",
     "core_tenant_rls_forced",
+    "inc001_quarantined",
+    "inc002_quarantined",
 )
 
 
