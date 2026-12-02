@@ -1,5 +1,6 @@
 """Executable contracts for structured legal rule traceability."""
 from datetime import date, datetime, timezone
+from pathlib import Path
 from types import SimpleNamespace
 from uuid import uuid4
 
