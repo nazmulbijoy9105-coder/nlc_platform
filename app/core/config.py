@@ -1,6 +1,7 @@
 import os
 from functools import lru_cache
 from typing import List
+from urllib.parse import urlsplit
 
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -34,6 +35,9 @@ class Settings(BaseSettings):
 
     # CRITICAL: Live URLs
     FRONTEND_URL: str = os.getenv("FRONTEND_URL", "https://nlc-frontend.vercel.app")
+    ALLOW_PUBLIC_SIGNUP: bool = False
+    ALLOWED_ORIGINS: str = "https://nlc-frontend.vercel.app"
+    METRICS_ENABLED: bool = False
     BACKEND_URL: str = os.getenv("BACKEND_URL", "https://nlc-platform.onrender.com")
 
     # Database
@@ -171,8 +175,25 @@ class Settings(BaseSettings):
     # This allows you to control it via Render Dashboard
     @property
     def allowed_origins(self) -> List[str]:
-        origins_str = os.getenv("ALLOWED_ORIGINS", "https://nlc-frontend.vercel.app")
-        return [o.strip() for o in origins_str.split(",") if o.strip()]
+        origins_str = self.ALLOWED_ORIGINS
+        origins = [origin.strip().rstrip("/") for origin in origins_str.split(",") if origin.strip()]
+        if self.is_production_runtime:
+            if not origins:
+                raise RuntimeError("ALLOWED_ORIGINS must contain at least one exact HTTPS origin in production.")
+            for origin in origins:
+                parsed = urlsplit(origin)
+                if (
+                    parsed.scheme != "https"
+                    or not parsed.netloc
+                    or parsed.path
+                    or parsed.query
+                    or parsed.fragment
+                    or "*" in origin
+                ):
+                    raise RuntimeError(
+                        "Production ALLOWED_ORIGINS entries must be exact HTTPS origins without paths or wildcards."
+                    )
+        return origins
 
     @property
     def super_admin_ip_whitelist(self) -> List[str]:

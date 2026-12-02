@@ -188,7 +188,6 @@ class AccessLogMiddleware(BaseHTTPMiddleware):
             path=request.url.path,
             status=response.status_code,
             duration_ms=duration_ms,
-            client_ip=request.client.host if request.client else "unknown",
             request_id=getattr(request.state, "request_id", "-"),
         )
         return response  # type: ignore
@@ -214,7 +213,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
-        if settings.environment == "production":
+        if settings.is_production_runtime:
             response.headers["Strict-Transport-Security"] = (
                 "max-age=31536000; includeSubDomains; preload"
             )
@@ -265,7 +264,7 @@ class RedactedUnhandledExceptionMiddleware:
                 "X-Frame-Options": "DENY",
                 "Referrer-Policy": "strict-origin-when-cross-origin",
             }
-            if settings.environment == "production":
+            if settings.is_production_runtime:
                 headers["Strict-Transport-Security"] = (
                     "max-age=31536000; includeSubDomains; preload"
                 )
@@ -395,9 +394,9 @@ def create_app() -> FastAPI:
             "corporate rescue management, and revenue pipeline tracking."
         ),
         version=settings.app_version,
-        openapi_url="/api/v1/openapi.json",
-        docs_url="/api/v1/docs",
-        redoc_url="/api/v1/redoc",
+        openapi_url=None if settings.is_production_runtime else "/api/v1/openapi.json",
+        docs_url=None if settings.is_production_runtime else "/api/v1/docs",
+        redoc_url=None if settings.is_production_runtime else "/api/v1/redoc",
         lifespan=lifespan,
         contact={
             "name": "Neum Lex Counsel",
@@ -414,10 +413,7 @@ def create_app() -> FastAPI:
     # ------------------------------------------------------------------
     app.add_middleware(
         CORSMiddleware,
-        allow_origin_regex=(
-            r"^https://nlc-frontend(-[\w-]+)?\.vercel\.app$"
-            r"|^https?://(localhost|127\.0\.0\.1)(:\d+)?$"
-        ),
+        allow_origins=settings.allowed_origins,
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type", "X-Request-ID", "X-Requested-With"],
@@ -485,16 +481,19 @@ def create_app() -> FastAPI:
         return {
             "service": "Neum Lex Counsel API",
             "version": settings.app_version,
-            "docs": "/api/v1/docs" if not settings.is_production else "disabled in production",
+            "docs": "/api/v1/docs" if not settings.is_production_runtime else "disabled in production",
             "health": "/api/v1/health/live",
         }
 
-    # Wire Prometheus metrics
-    try:
-        from prometheus_fastapi_instrumentator import Instrumentator
-        Instrumentator().instrument(app).expose(app, endpoint="/metrics")
-    except ImportError:
-        pass  # prometheus not installed
+    # Metrics are intentionally unavailable in production until an
+    # authenticated metrics gateway is implemented. Non-production opt-in only.
+    metrics_enabled = settings.METRICS_ENABLED
+    if metrics_enabled and not settings.is_production_runtime:
+        try:
+            from prometheus_fastapi_instrumentator import Instrumentator
+            Instrumentator().instrument(app).expose(app, endpoint="/metrics")
+        except ImportError:
+            pass  # prometheus not installed
 
     return app
 
