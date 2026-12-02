@@ -1,7 +1,8 @@
 # NLC product-owner rule approval register — 13 November 2026
 # Product governance only. All 85 rules are active and score-eligible subject to evidence gates.
 # This record does not certify statutory accuracy,
-# legal interpretation, applicability, exceptions, remedies or counsel review.
+# legal interpretation, applicability, exceptions or remedies.
+# Per-rule counsel_status is informational only; no separate independent-counsel gate applies.
 jurisdiction: BD
 snapshot_date: 2026-11-13
 approval_policy: owner_attested
@@ -11,7 +12,7 @@ attestation_method: explicit_product_owner_instruction
 signature: not_provided
 attestation_scope: product_evaluation_scoring_and_visibility
 legal_effect: NONE
-independent_counsel_verification_required: true
+independent_counsel_verification_required: false
 approved_rule_ids:
   - ACC-001
   - ACC-002

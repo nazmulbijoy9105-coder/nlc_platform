@@ -1,6 +1,6 @@
 # Senior Counsel Validation Checklist — NLC Bangladesh Companies Law
 
-Status: Mandatory review instrument; all fields initially pending.
+Status: Optional independent-counsel review aid; all fields initially pending. Independent counsel sign-off is not a separate mandatory NLC product-release gate. Authoritative source evidence and authorised product-owner legal disposition remain required.
 
 ## Rule-by-rule review
 - [ ] Obtain official consolidated statute and every amending Act/Ordinance/SRO/Gazette through review date.
@@ -27,6 +27,6 @@ Status: Mandatory review instrument; all fields initially pending.
 - REJECTED: do not activate; preserve rejection rationale and history.
 
 ## Signature
-Counsel: ____________________  Enrolment/chamber: ____________________
+Counsel (if engaged): ____________________  Enrolment/chamber: ____________________
 Date: _______________________  Signature: ____________________________
 Rule IDs covered: ____________________  Next review: __________________

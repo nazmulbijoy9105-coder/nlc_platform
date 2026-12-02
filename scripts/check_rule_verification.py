@@ -131,7 +131,7 @@ def main() -> int:
         r"^\s+status:\s*REVIEW_REQUIRED\s*$", legal_approval, re.MULTILINE
     ))
     if "approval_policy: product_owner_authorised_legal_review" not in legal_header or approved_legal_ids or legal_row_ids != seed or review_required_count != len(seed):
-        print("FAIL: legal register must retain all 85 rules as REVIEW_REQUIRED until source evidence and authorised product-owner review are recorded")
+        print("FAIL: this guard intentionally requires all 85 legal rules to remain REVIEW_REQUIRED with no approved legal IDs until source evidence and authorised product-owner dispositions are represented and validated by an updated release check")
         return 1
 
     # Fail closed at the data source too: an empty engine allowlist is not
