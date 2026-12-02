@@ -1,4 +1,4 @@
-"""P0 regressions: product release and independent counsel approval stay separate."""
+"""P0 regressions: source verification gates scoring; external counsel is optional."""
 from datetime import date, datetime, timezone
 from types import SimpleNamespace
 
@@ -145,7 +145,7 @@ def test_product_release_scores_only_source_verified_product_findings(monkeypatc
         CompanyProfile(company_id="x", company_name="Test"),
     )
     assert engine_module.legal_score_is_released() is True
-    assert engine_module.VERIFIED_RULE_IDS == frozenset()
+    assert engine_module.VERIFIED_RULE_IDS == frozenset({"AUD-003"})
     assert result.category_deductions["AUD"] == 25
     assert result.final_score == 75
     assert result.override_applied is False

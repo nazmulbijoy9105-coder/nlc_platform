@@ -379,7 +379,7 @@ def test_agm_quorum_requires_verified_attendance_and_quorum_basis():
     # AGM-005 is owner-approved; company-specific attendance and quorum facts remain evidence-gated.
     assert "AGM-005" in engine_module.VERIFIED_RULE_IDS
     # Company evidence may establish the factual finding, but no rule is
-    # independently counsel-verified in the canonical release registry.
+    # source-verified with an authorised product-owner disposition in the canonical release registry.
     assert "AGM-005" not in VERIFIED_RULE_IDS
 
 
@@ -489,7 +489,7 @@ def test_section_94_verified_disqualification_is_not_automatic_black():
     assert flag.state == RuleState.DISPUTED
     assert flag.severity == Severity.NOT_EVALUATED
     assert flag.is_black_override is False
-    # A verified factual allegation does not establish counsel verification.
+    # A verified factual allegation does not establish rule-specific source verification and product-owner legal disposition.
     assert "DEF-001" not in VERIFIED_RULE_IDS
 
 def test_released_score_uses_one_category_cap_formula_for_all_paths(monkeypatch):
