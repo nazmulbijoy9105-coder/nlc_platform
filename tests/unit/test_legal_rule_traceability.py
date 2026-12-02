@@ -332,3 +332,11 @@ async def test_get_rule_traceability_returns_provision_amendment_and_source_evid
     assert row["amendments"][0]["commencement_date"] is None
     assert row["instrument"]["source_evidence_state"] == "OFFICIAL_REFERENCE_ONLY"
     assert row["applicability_state"] == "DECLARED_NOT_EXECUTED"
+
+
+def test_identity_guard_function_uses_valid_postgresql_dollar_quoting():
+    migration = Path("alembic/versions/0129_legal_rule_traceability.py").read_text(
+        encoding="utf-8"
+    )
+    assert "AS $function$" in migration
+    assert migration.count("$function$") == 2
