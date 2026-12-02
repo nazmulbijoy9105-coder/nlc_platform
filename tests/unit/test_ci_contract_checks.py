@@ -90,7 +90,10 @@ def test_production_image_and_license_sbom_use_runtime_requirements():
 
     assert "COPY requirements-runtime.txt ." in dockerfile
     assert "-r requirements-runtime.txt" in dockerfile
-    assert ".venv-app/bin/python -m pip install -r requirements-runtime.txt" in license_workflow
+    assert ".venv-app/bin/python -m pip install --no-deps -r requirements-runtime.txt" in license_workflow
+    assert "pip uninstall -y pip setuptools" in dockerfile
+    assert ".venv-app/bin/python -m pip uninstall -y setuptools" in license_workflow
+    assert "--ignore-packages pip" in license_workflow
     assert "cyclonedx-py requirements requirements-runtime.txt" in sbom_workflow
     assert "pytest==" not in runtime_requirements
     assert "ruff==" not in runtime_requirements
