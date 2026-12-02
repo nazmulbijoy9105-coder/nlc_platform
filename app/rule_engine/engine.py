@@ -769,8 +769,10 @@ SCORE_DEDUCTION_RULE_IDS: frozenset[str] = frozenset({
     "VAT-003",
 })
 
-# Product owner-controlled release switch. This enables deterministic product
-# scoring; it is not a legal-verification or certification claim.
+# Product owner-controlled release switch. Default OFF. The switch is necessary
+# but not sufficient: legal_score_is_released() also requires scope parity and
+# source verification plus authorised product-owner disposition for every
+# RJSC-scoped product rule.
 LEGAL_SCORE_RELEASED: bool = os.getenv("LEGAL_SCORE_RELEASED", "false").strip().lower() in {"true", "1", "yes", "on"}
 
 

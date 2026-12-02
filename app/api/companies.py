@@ -37,6 +37,7 @@ from app.rule_engine.engine import (
     PRODUCT_SCORING_RULE_IDS,
     SCORE_DEDUCTION_RULE_IDS,
     VERIFIED_RULE_IDS,
+    legal_score_is_released as engine_legal_score_is_released,
 )
 from app.services.company_service import CompanyService
 from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
@@ -48,15 +49,8 @@ from app.services.pdf_report_service import PDFReportService
 
 
 def _legal_score_is_released() -> bool:
-    """Return source-verified, product-owner-authorised scoring availability."""
-    required_rule_ids = frozenset(
-        rule_id for rule_id in PRODUCT_SCORING_RULE_IDS if is_rjsc_rule_in_scope(rule_id)
-    )
-    return (
-        LEGAL_SCORE_RELEASED is True
-        and bool(required_rule_ids)
-        and required_rule_ids.issubset(VERIFIED_RULE_IDS)
-    )
+    """Delegate to the canonical engine release predicate, including registry parity."""
+    return engine_legal_score_is_released()
 
 logger = structlog.get_logger(__name__)
 

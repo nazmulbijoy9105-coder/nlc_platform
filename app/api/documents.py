@@ -50,14 +50,14 @@ router = APIRouter()
 
 def _require_document_legal_release(document_type: DocumentType) -> None:
     """Hold restricted AI legal documents while product scoring release is disabled."""
-    from app.rule_engine.engine import LEGAL_SCORE_RELEASED
+    from app.rule_engine.engine import legal_score_is_released
 
     restricted_types = {
         DocumentType.RESCUE_PLAN,
         DocumentType.DUE_DILIGENCE,
         DocumentType.STATUTORY_NOTICE,
     }
-    if document_type in restricted_types and not LEGAL_SCORE_RELEASED:
+    if document_type in restricted_types and not legal_score_is_released():
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=(

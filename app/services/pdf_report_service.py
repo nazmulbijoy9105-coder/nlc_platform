@@ -31,6 +31,7 @@ from app.rule_engine.engine import (
     RULE_ENGINE_VERSION,
     SCORE_DEDUCTION_RULE_IDS,
     VERIFIED_RULE_IDS,
+    legal_score_is_released as engine_legal_score_is_released,
 )
 from app.services.company_service import CompanyService
 from app.services.pdf_render import (
@@ -327,13 +328,8 @@ def _render_rescue_section(rescue_plan: Any) -> str:
 
 
 def _legal_score_is_released() -> bool:
-    """Require the source-verification and product-owner release conditions."""
-    required_rule_ids = PRODUCT_SCORING_RULE_IDS.intersection(RJSC_IN_SCOPE_RULE_IDS)
-    return (
-        LEGAL_SCORE_RELEASED is True
-        and bool(required_rule_ids)
-        and required_rule_ids.issubset(VERIFIED_RULE_IDS)
-    )
+    """Delegate to the canonical engine release predicate, including registry parity."""
+    return engine_legal_score_is_released()
 
 
 def _is_active_confirmed_violation(flag: Any) -> bool:
