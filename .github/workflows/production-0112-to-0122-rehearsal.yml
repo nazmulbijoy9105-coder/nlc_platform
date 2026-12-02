@@ -65,28 +65,50 @@ jobs:
           trap cleanup EXIT
 
           neon_request() {
-            local method="$1" url="$2" payload="${3:-}" status="" attempt=0 delay=2
-            while (( attempt < 8 )); do
+            local method="$1" url="$2" payload="${3:-}" http_status="" response_body=""
+            local retry_after="" delay="" deadline=$((SECONDS + 300)) attempt=0
+            while (( SECONDS < deadline && attempt < 8 )); do
               attempt=$((attempt + 1))
               : > "${HEADERS}"
               if [[ "${method}" == "POST" ]]; then
-                status=$(curl --silent --show-error --request POST "${AUTH[@]}" -H "Content-Type: application/json" --data "${payload}" -D "${HEADERS}" -o "${RESPONSE}" -w "%{http_code}" "${url}")
+                http_status=$(curl --silent --show-error --request POST "${AUTH[@]}" -H "Content-Type: application/json" --data "${payload}" -D "${HEADERS}" -o "${RESPONSE}" -w "%{http_code}" "${url}")
               else
-                status=$(curl --silent --show-error "${AUTH[@]}" -D "${HEADERS}" -o "${RESPONSE}" -w "%{http_code}" "${url}")
+                http_status=$(curl --silent --show-error "${AUTH[@]}" -D "${HEADERS}" -o "${RESPONSE}" -w "%{http_code}" "${url}")
               fi
-              if [[ "${status}" == "423" ]]; then
+              response_body=$(cat "${RESPONSE}")
+              if [[ "${http_status}" == "423" ]]; then
+                retry_after=$(awk 'BEGIN{IGNORECASE=1} /^Retry-After:/ {gsub("\\r","",$2); print $2}' "${HEADERS}" | tail -n 1)
+                if [[ "${retry_after}" =~ ^[0-9]+$ ]]; then
+                  delay="${retry_after}"
+                elif [[ -n "${retry_after}" ]]; then
+                  retry_epoch=$(date -u -d "${retry_after}" +%s 2>/dev/null || true)
+                  if [[ "${retry_epoch}" =~ ^[0-9]+$ ]]; then
+                    delay=$((retry_epoch - $(date -u +%s)))
+                    (( delay < 0 )) && delay=0
+                  else
+                    echo "::error::Neon returned an invalid Retry-After header." >&2
+                    return 1
+                  fi
+                else
+                  delay=$((2 ** attempt))
+                  (( delay > 60 )) && delay=60
+                fi
+                if (( SECONDS + delay >= deadline )); then
+                  echo "::error::Neon API lock retry would exceed the 300-second deadline." >&2
+                  return 1
+                fi
+                echo "Neon API locked (HTTP 423); retrying in ${delay}s (attempt ${attempt}/8)." >&2
                 sleep "${delay}"
-                delay=$((delay * 2))
                 continue
               fi
-              if [[ ! "${status}" =~ ^2[0-9][0-9]$ ]]; then
-                echo "::error::Neon API ${method} ${url} returned HTTP ${status}: $(cat "${RESPONSE}")"
+              if [[ ! "${http_status}" =~ ^2[0-9][0-9]$ ]]; then
+                echo "::error::Neon API ${method} ${url} returned HTTP ${http_status}: ${response_body}"
                 return 1
               fi
-              cat "${RESPONSE}"
+              printf '%s' "${response_body}"
               return 0
             done
-            echo "::error::Neon API remained locked after bounded retries."
+            echo "::error::Neon API remained locked or exceeded the 300-second retry deadline."
             return 1
           }
 
