@@ -418,7 +418,7 @@ async def _postflight(
                 "FROM public.legal_rule_versions "
                 "WHERE rule_id=$1 AND migration_revision=$2",
                 rule_id,
-                "0129_canonical_rule_revision_candidate_ledger",
+                "0128_agm001_calendar_month_definition",
             )
             if len(history_0128) != 1:
                 raise RuntimeError(
@@ -446,7 +446,7 @@ async def _postflight(
                 or any(before_0128.get(field) != original.get(field) for field in stable_fields)
                 or history_0128_row["actor_type"] != "MIGRATION"
                 or history_0128_row["changed_by"] is not None
-                or history_0128_row["migration_revision"] != "0129_canonical_rule_revision_candidate_ledger"
+                or history_0128_row["migration_revision"] != "0128_agm001_calendar_month_definition"
                 or not history_0128_row["change_reason"]
                 or history_0128_row["version"] != expected_0128_history_version
                 or not isinstance(before_0128, dict)
