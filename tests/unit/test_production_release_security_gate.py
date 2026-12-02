@@ -34,7 +34,7 @@ def test_controlled_production_release_checks_security_closure_before_operations
     for production_step in (
         "Verify production branch, preserved backup and Render target",
         "Obtain direct migration, runtime, audit and backup connection URIs",
-        "Apply and verify production migrations 0112 through 0128",
+        "Apply and verify production migrations 0112 through 0129",
         "Deploy exact main SHA and verify Render deployment",
     ):
         assert gate_index < names.index(production_step), production_step
@@ -76,3 +76,12 @@ def test_ci_triggered_render_deploy_checks_security_closure_before_migrations():
         and index > gate_index
         for index, step in enumerate(steps)
     )
+
+
+def test_manual_release_confirmation_names_the_current_0129_head():
+    source = (
+        ROOT / ".github" / "workflows" / "production-release.yml"
+    ).read_text(encoding="utf-8")
+    assert "APPLY_0129_AND_DEPLOY" in source
+    assert "APPLY_0128_AND_DEPLOY" not in source
+    assert "nlc-production-release-0129-evidence" in source

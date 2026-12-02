@@ -1,5 +1,6 @@
 """Executable contracts for structured legal rule traceability."""
 from datetime import date, datetime, timezone
+from pathlib import Path
 from types import SimpleNamespace
 from uuid import uuid4
 
@@ -332,3 +333,22 @@ async def test_get_rule_traceability_returns_provision_amendment_and_source_evid
     assert row["amendments"][0]["commencement_date"] is None
     assert row["instrument"]["source_evidence_state"] == "OFFICIAL_REFERENCE_ONLY"
     assert row["applicability_state"] == "DECLARED_NOT_EXECUTED"
+
+
+def test_identity_guard_function_uses_valid_postgresql_dollar_quoting():
+    migration = Path("alembic/versions/0129_legal_rule_traceability.py").read_text(
+        encoding="utf-8"
+    )
+    assert "AS $function$" in migration
+    assert migration.count("$function$") == 2
+
+
+def test_legal_rule_version_guard_accepts_controlled_pair_or_direct_database_owner():
+    migration = Path("alembic/versions/0084_install_legal_rule_version_guard.py").read_text(
+        encoding="utf-8"
+    )
+    assert "session_user = 'nlc_migration_user'" in migration
+    assert "current_user = 'nlc_migration_owner'" in migration
+    assert "pg_has_role(session_user, 'nlc_migration_owner', 'SET')" in migration
+    assert "migration_principal_is_trusted" in migration
+    assert "pg_has_role(session_user, 'pg_database_owner', 'USAGE')" in migration

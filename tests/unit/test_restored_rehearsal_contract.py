@@ -296,3 +296,16 @@ def test_controlled_render_deploy_requires_exact_sha_and_live_status():
     assert "limit=100" in workflow
     assert "live)" in workflow
     assert "accepted-no-id" not in workflow
+
+
+def test_production_rehearsal_artifact_names_the_current_0129_head():
+    workflow = (
+        ROOT / ".github" / "workflows" / "production-0112-to-0122-rehearsal.yml"
+    ).read_text(encoding="utf-8")
+    script = (
+        ROOT / "scripts" / "rehearse_production_0112_to_0128.py"
+    ).read_text(encoding="utf-8")
+    assert "Production 0112 to 0129 Neon Migration Rehearsal" in workflow
+    assert "nlc-0112-to-0129-rehearsal" in workflow
+    assert "nlc-production-0112-to-0129-rehearsal" in workflow
+    assert 'REPORT = Path("artifacts/neon-production-0112-to-0129.json")' in script

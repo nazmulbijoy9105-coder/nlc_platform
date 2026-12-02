@@ -406,15 +406,18 @@ def prepare_production_migration_role(connection: Connection) -> None:
     nlc_migration_owner group, which owns migration-managed objects and has
     BYPASSRLS for the SECURITY DEFINER RLS helpers.
     """
-    if not _is_production_migration_environment():
-        return
-
     session_user, current_user, server_version = connection.execute(
         text(
             "SELECT session_user, current_user, "
             "current_setting('server_version_num')::int"
         )
     ).one()
+
+    # The isolated tenant/RLS CI job uses the same split migration/runtime
+    # identities as production. Assume the owner role there too, but leave
+    # ordinary local development connections untouched.
+    if not _is_production_migration_environment() and session_user != "nlc_migration_user":
+        return
 
     if session_user != "nlc_migration_user" or current_user not in {
         "nlc_migration_user",

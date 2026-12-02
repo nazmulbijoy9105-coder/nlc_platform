@@ -260,9 +260,9 @@ async def test_engine(request):
             pytrace=False,
         )
 
-    # Model the narrowly scoped migration-owner role for owner-level trigger
-    # tests. The isolated CI migration login is a test-cluster superuser; this
-    # one table transfer is confined to the disposable *_test database.
+    # This fixture runs only against the disposable integration database. Its
+    # bootstrap database owner transfers the table to the restricted owner role;
+    # the separate tenant-isolation workflow tests the production split-role path.
     async with engine.begin() as owner_connection:
         await owner_connection.execute(
             text("ALTER TABLE public.payment_allocations OWNER TO nlc_migration_owner")

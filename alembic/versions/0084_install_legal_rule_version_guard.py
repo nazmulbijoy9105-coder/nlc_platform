@@ -41,14 +41,18 @@ def upgrade() -> None:
             "migration-owner bypass would otherwise be available to the runtime"
         )
 
-    migration_is_database_owner = bind.execute(
+    migration_principal_is_trusted = bind.execute(
         sa.text(
-            "SELECT pg_has_role(session_user, 'pg_database_owner', 'USAGE')"
+            "SELECT (session_user = 'nlc_migration_user' "
+            "AND current_user = 'nlc_migration_owner' "
+            "AND pg_has_role(session_user, 'nlc_migration_owner', 'SET')) "
+            "OR pg_has_role(session_user, 'pg_database_owner', 'USAGE')"
         )
     ).scalar_one()
-    if not migration_is_database_owner:
+    if not migration_role_is_controlled:
         raise RuntimeError(
-            "Legal-rule guard migration must run under the database-owner migration principal"
+            "Legal-rule guard migration requires nlc_migration_user with "
+            "nlc_migration_owner active through its SET-only membership"
         )
 
     op.execute("""
@@ -61,10 +65,15 @@ def upgrade() -> None:
         DECLARE
             actor_id uuid;
         BEGIN
-            -- Trusted database-owner sessions are migration principals, not
-            -- application users. The runtime role is explicitly rejected
-            -- above if it owns the database.
-            IF pg_has_role(session_user, 'pg_database_owner', 'USAGE') THEN
+            -- Direct database-owner sessions and the dedicated migration
+            -- login/owner pair are trusted migration principals. The runtime
+            -- role is not a member of nlc_migration_owner and cannot bypass
+            -- the SUPER_ADMIN snapshot requirement.
+            IF pg_has_role(session_user, 'pg_database_owner', 'USAGE')
+               OR (
+                   session_user = 'nlc_migration_user'
+                   AND pg_has_role(session_user, 'nlc_migration_owner', 'SET')
+               ) THEN
                 RETURN NEW;
             END IF;
 
