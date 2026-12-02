@@ -76,7 +76,7 @@ jobs:
                 http_status=$(curl --silent --show-error "${AUTH[@]}" -D "${HEADERS}" -o "${RESPONSE}" -w "%{http_code}" "${url}")
               fi
               response_body=$(cat "${RESPONSE}")
-              if [[ "${http_status}" == "423" ]]; then
+              if [[ "$http_status" == "423" ]]; then
                 retry_after=$(awk 'BEGIN{IGNORECASE=1} /^Retry-After:/ {gsub("\\r","",$2); print $2}' "${HEADERS}" | tail -n 1)
                 if [[ "${retry_after}" =~ ^[0-9]+$ ]]; then
                   delay="${retry_after}"
