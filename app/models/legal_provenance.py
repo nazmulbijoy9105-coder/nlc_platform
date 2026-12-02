@@ -5,7 +5,7 @@ import uuid
 from datetime import date, datetime
 from typing import Any
 
-from sqlalchemy import BigInteger, Boolean, Date, DateTime, ForeignKey, Identity, Integer, String, Text, UniqueConstraint, func, text
+from sqlalchemy import BigInteger, Boolean, CheckConstraint, Date, DateTime, ForeignKey, Identity, Index, Integer, String, Text, UniqueConstraint, func, text
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -132,6 +132,167 @@ class LegalRuleReleaseEvent(Base):
     previous_event_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
     event_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     sequence_no: Mapped[int] = mapped_column(BigInteger, Identity(), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
+
+
+class LegalRuleProvision(Base):
+    """Structured many-to-many link from a canonical rule to an exact legal provision."""
+
+    __tablename__ = "legal_rule_provisions"
+    __table_args__ = (
+        CheckConstraint(
+            "mapping_role IN ('PRIMARY_BASIS','SUPPORTING_BASIS','DEFINITION','EXCEPTION','PROCEDURAL','PENALTY','INTERPRETATION')",
+            name="ck_legal_rule_provision_role",
+        ),
+        CheckConstraint(
+            "legal_status IN ('UNRESOLVED','SUPPORTED','DISPUTED','REJECTED')",
+            name="ck_legal_rule_provision_legal_status",
+        ),
+        CheckConstraint(
+            "length(btrim(legal_proposition)) >= 10",
+            name="ck_legal_rule_proposition_nonempty",
+        ),
+        CheckConstraint(
+            "length(btrim(exact_text)) > 0",
+            name="ck_legal_rule_provision_exact_text",
+        ),
+        CheckConstraint(
+            "language IN ('bn','en','bn-en')",
+            name="ck_legal_rule_provision_language",
+        ),
+        CheckConstraint(
+            "exact_text_sha256 ~ '^[0-9a-f]{64}$'",
+            name="ck_legal_rule_provision_text_hash",
+        ),
+        CheckConstraint(
+            "section_number IS NOT NULL OR rule_number IS NOT NULL "
+            "OR schedule_name IS NOT NULL OR paragraph_number IS NOT NULL",
+            name="ck_legal_rule_provision_exact_locator",
+        ),
+        CheckConstraint(
+            "effective_to IS NULL OR effective_from IS NULL OR effective_to > effective_from",
+            name="ck_legal_rule_provision_effective_interval",
+        ),
+        Index("ix_legal_rule_provisions_rule", "rule_id"),
+        Index("ix_legal_rule_provisions_identity", "canonical_rule_identity_id"),
+        Index("ix_legal_rule_provisions_source", "source_id"),
+        Index(
+            "ix_legal_rule_provisions_effective",
+            "rule_id", "effective_from", "effective_to",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()")
+    )
+    rule_id: Mapped[str] = mapped_column(String(50), nullable=False)
+    canonical_rule_identity_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("legal_rule_identities.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    source_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("legal_sources.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    mapping_role: Mapped[str] = mapped_column(String(40), nullable=False)
+    legal_proposition: Mapped[str] = mapped_column(Text, nullable=False)
+    section_number: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    subsection_number: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    clause_number: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    rule_number: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    schedule_name: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    paragraph_number: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    exact_text: Mapped[str] = mapped_column(Text, nullable=False)
+    language: Mapped[str] = mapped_column(String(12), nullable=False)
+    source_locator: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    exact_text_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    effective_from: Mapped[date | None] = mapped_column(Date, nullable=True)
+    effective_to: Mapped[date | None] = mapped_column(Date, nullable=True)
+    applicability_conditions: Mapped[list[Any]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'[]'::jsonb")
+    )
+    exceptions: Mapped[list[Any]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'[]'::jsonb")
+    )
+    legal_status: Mapped[str] = mapped_column(
+        String(24), nullable=False, server_default="UNRESOLVED"
+    )
+    supersedes_provision_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("legal_rule_provisions.id", ondelete="RESTRICT"),
+        nullable=True,
+    )
+    created_by: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="RESTRICT"), nullable=False
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
+class LegalProvisionAmendment(Base):
+    """Effective-dated amendment event attached to a specific mapped provision."""
+
+    __tablename__ = "legal_provision_amendments"
+    __table_args__ = (
+        CheckConstraint(
+            "amendment_type IN ('INSERTED','SUBSTITUTED','REPEALED','RENUMBERED',"
+            "'MODIFIED','TRANSITIONAL','SAVINGS','OTHER')",
+            name="ck_legal_provision_amendment_type",
+        ),
+        CheckConstraint(
+            "effective_to IS NULL OR effective_from IS NULL OR effective_to > effective_from",
+            name="ck_legal_provision_amendment_interval",
+        ),
+        CheckConstraint(
+            "amended_text_sha256 IS NULL OR amended_text_sha256 ~ '^[0-9a-f]{64}$'",
+            name="ck_legal_provision_amended_text_hash",
+        ),
+        Index("ix_legal_provision_amendments_provision", "provision_id"),
+        Index(
+            "ix_legal_provision_amendments_effective",
+            "effective_from", "effective_to",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()")
+    )
+    provision_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("legal_rule_provisions.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    amendment_source_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("legal_sources.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    amendment_type: Mapped[str] = mapped_column(String(24), nullable=False)
+    amendment_citation: Mapped[str] = mapped_column(Text, nullable=False)
+    publication_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    commencement_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    effective_from: Mapped[date | None] = mapped_column(Date, nullable=True)
+    effective_to: Mapped[date | None] = mapped_column(Date, nullable=True)
+    previous_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    amended_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    transitional_provisions: Mapped[list[Any]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'[]'::jsonb")
+    )
+    savings_provisions: Mapped[list[Any]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'[]'::jsonb")
+    )
+    source_locator: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    amended_text_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    created_by: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="RESTRICT"), nullable=False
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
