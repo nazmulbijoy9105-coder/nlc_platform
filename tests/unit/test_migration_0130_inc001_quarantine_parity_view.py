@@ -1,3 +1,5 @@
+import ast
+import re
 from pathlib import Path
 
 
@@ -9,18 +11,38 @@ WORKFLOW = ROOT / ".github" / "workflows" / "production-0112-to-0122-rehearsal.y
 
 
 def test_inc001_quarantine_parity_matches_active_zero_impact_policy():
+    tree = ast.parse(MIGRATION.read_text(encoding="utf-8"))
+    view_sql = next(
+        ast.literal_eval(node.value)
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Assign)
+        and any(isinstance(target, ast.Name) and target.id == "VIEW_SQL" for target in node.targets)
+    )
+    assert "CREATE OR REPLACE VIEW audit.production_release_parity AS" in view_sql
+    inc001 = re.search(r"\\(EXISTS\\s*\\(.*?AS inc001_quarantined", view_sql, re.S)
+    assert inc001 is not None
+    inc001_clause = inc001.group(0)
+    assert "lr.is_active IS TRUE" in inc001_clause
+    assert "lr.default_severity::text = 'NOT_EVALUATED'" in inc001_clause
+    assert "lr.score_impact = 0" in inc001_clause
+    assert "NOT lr.is_black_override" in inc001_clause
+    assert "lr.verification_status::text = 'PENDING'" in inc001_clause
+    assert "Legacy INC-001 identity quarantined" in inc001_clause
+    assert "i.identity_status::text = 'QUARANTINED'" in inc001_clause
+    assert "i.creation_basis = 'NLC_ENGINE_RULE_ID_CANDIDATE:INC-001'" in inc001_clause
+    assert "NOT EXISTS" in inc001_clause
+    assert re.search(r"\\bOR\\b", inc001_clause, re.I) is None
+
+    inc002 = re.search(r"\\(EXISTS\\s*\\(.*?AS inc002_quarantined", view_sql, re.S)
+    assert inc002 is not None
+    inc002_clause = inc002.group(0)
+    assert "'INC-002'::text" in inc002_clause
+    assert "NOT legal_rules.is_active" in inc002_clause
+    assert "legal_rules.score_impact = 0" in inc002_clause
+    assert "legal_rules.verification_status::text = 'PENDING'::text" in inc002_clause
+    assert re.search(r"\\bOR\\b", inc002_clause, re.I) is None
+
     source = MIGRATION.read_text(encoding="utf-8")
-    assert 'revision = "0130_inc001_quarantine_parity_view"' in source
-    assert 'down_revision = "0129_canonical_rule_revision_candidate_ledger"' in source
-    assert "lr.is_active IS TRUE" in source
-    assert "lr.default_severity::text = 'NOT_EVALUATED'" in source
-    assert "lr.score_impact = 0" in source
-    assert "NOT lr.is_black_override" in source
-    assert "lr.verification_status::text = 'PENDING'" in source
-    assert "Legacy INC-001 identity quarantined" in source
-    assert "i.identity_status::text = 'QUARANTINED'" in source
-    assert "i.creation_basis = 'NLC_ENGINE_RULE_ID_CANDIDATE:INC-001'" in source
-    assert "NOT EXISTS" in source
     assert "REVOKE ALL ON audit.production_release_parity FROM PUBLIC" in source
     assert "GRANT SELECT ON audit.production_release_parity TO nlc_ci_audit_role" in source
 

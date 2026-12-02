@@ -168,6 +168,37 @@ def _assert_stored_candidate_matches(stored: Mapping[str, Any], candidate: Mappi
         raise RuntimeError(f"Stored candidate evidence mismatch: {candidate['historical_rule_id']}")
 
 
+async def _expect_append_only_rejection(connection: asyncpg.Connection, label: str, sql: str, *args: Any) -> None:
+    async with connection.transaction():
+        try:
+            async with connection.transaction():
+                await connection.execute(sql, *args)
+        except asyncpg.PostgresError as exc:
+            if "append-only" not in str(exc).lower():
+                raise RuntimeError(f"{label} was rejected for an unexpected reason: {exc}") from exc
+        else:
+            raise RuntimeError(f"Candidate ledger failed to reject {label}.")
+
+
+async def _verify_append_only_guards(connection: asyncpg.Connection, candidate_id: Any) -> dict[str, bool]:
+    await _expect_append_only_rejection(
+        connection, "UPDATE",
+        "UPDATE public.legal_rule_revision_candidates "
+        "SET review_notes = COALESCE(review_notes, '') || ' mutation-test' WHERE id = $1",
+        candidate_id,
+    )
+    await _expect_append_only_rejection(
+        connection, "DELETE",
+        "DELETE FROM public.legal_rule_revision_candidates WHERE id = $1",
+        candidate_id,
+    )
+    await _expect_append_only_rejection(
+        connection, "TRUNCATE",
+        "TRUNCATE TABLE public.legal_rule_revision_candidates",
+    )
+    return {"update_rejected": True, "delete_rejected": True, "truncate_rejected": True}
+
+
 async def _load(manifest: dict[str, Any]) -> dict[str, Any]:
     if os.environ.get("ENVIRONMENT", "").strip().lower() in {"prod", "production"}:
         raise RuntimeError("Candidate staging loader refuses production environments.")
@@ -192,7 +223,7 @@ async def _load(manifest: dict[str, Any]) -> dict[str, Any]:
             "current_setting('neon.branch_id', true) AS branch_id"
         )
         _assert_isolated_target(identity, target_branch_id)
-        if current_user != "nlc_migration_owner":
+        if identity["current_user"] != "nlc_migration_owner":
             await connection.execute("SET ROLE nlc_migration_owner")
         if await connection.fetchval("SELECT current_user") != "nlc_migration_owner":
             raise RuntimeError("Unable to assume nlc_migration_owner.")
@@ -201,7 +232,7 @@ async def _load(manifest: dict[str, Any]) -> dict[str, Any]:
             "SELECT version_num FROM public.alembic_version"
         )
         if [row["version_num"] for row in revision_rows] != [EXPECTED_REVISION]:
-            raise RuntimeError("Database must be at the exact single Alembic head 0131.")
+            raise RuntimeError(f"Database must be at the exact single Alembic head {EXPECTED_REVISION}.")
 
         security = await connection.fetchrow(
             """
@@ -295,14 +326,25 @@ async def _load(manifest: dict[str, Any]) -> dict[str, Any]:
             if active_revision_count_after != active_revision_count_before:
                 raise RuntimeError("Candidate staging unexpectedly changed active legal revisions.")
 
+        append_only_guards = await _verify_append_only_guards(connection, stored[0]["id"])
+        final_candidate_count = await connection.fetchval(
+            "SELECT count(*) FROM public.legal_rule_revision_candidates "
+            "WHERE source_namespace = $1 AND source_revision_key = $2",
+            EXPECTED_NAMESPACE,
+            source_key,
+        )
+        if final_candidate_count != 85:
+            raise RuntimeError("Append-only guard verification changed the candidate row count.")
+
         return {
-            "database": database,
+            "database": identity["database"],
             "migration_revision": EXPECTED_REVISION,
             "source_commit": manifest["source_commit"],
             "source_blob_sha": manifest["source_blob_sha"],
             "candidate_count": len(stored),
             "candidate_status": "SOURCE_CANDIDATE",
             "active_legal_revision_count": active_revision_count_after,
+            "append_only_guards_verified": append_only_guards,
         }
     finally:
         await connection.close()

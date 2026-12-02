@@ -121,3 +121,23 @@ def test_stored_candidate_verification_rejects_legal_fields_and_unpinned_payload
     with pytest.raises(RuntimeError, match="legal_source_ref"):
         _assert_stored_candidate_matches(stored, candidate, source_key)
 
+
+
+def test_loader_rejects_manifest_with_different_checked_out_commit(monkeypatch, tmp_path):
+    _pin_git(monkeypatch, "a" * 40, "b" * 40)
+    _pin_loader_git(monkeypatch, "c" * 40, "b" * 40)
+    manifest = build_candidate_manifest()
+    path = tmp_path / "candidates.json"
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(RuntimeError, match="current checked-out HEAD"):
+        _load_manifest(path)
+
+
+def test_loader_rejects_manifest_with_different_committed_source_blob(monkeypatch, tmp_path):
+    _pin_git(monkeypatch, "a" * 40, "b" * 40)
+    _pin_loader_git(monkeypatch, "a" * 40, "c" * 40)
+    manifest = build_candidate_manifest()
+    path = tmp_path / "candidates.json"
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(RuntimeError, match="source blob does not match"):
+        _load_manifest(path)

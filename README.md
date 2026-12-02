@@ -264,10 +264,10 @@ CHANGELOG.md	Version history (v2.2.0)
  
 Legal Notice
 
-This platform provides automated compliance screening based on the Bangladesh Companies Act 1994 and related statutes. It is not legal advice. All rule citations are engine-derived and pending verification by a Bangladesh-qualified lawyer.
+This platform provides automated compliance screening based on the Bangladesh Companies Act 1994 and related statutes. It is not legal advice. All rule citations remain pending verification against authoritative Bangladesh primary sources and an authorised product-owner legal disposition. External counsel may be consulted but is not a separate mandatory product-release gate.
 
 Companies with insufficient data are shown as NOT_EVALUATED (not compliant). Companies with complete data receive real compliance scores.
 
-Status: LEGAL_BASIS_MATRIX.md is UNVERIFIED. Commercial use requires lawyer verification of all 85 rule citations.
+Status: LEGAL_BASIS_MATRIX.md is UNVERIFIED. Commercial release requires source-backed verification and authorised product-owner approval for the 85-rule catalogue. Independent external-counsel review is optional, not a separate gate.
 
 All rights reserved — Neum Lex Counsel.
