@@ -260,10 +260,10 @@ async def test_engine(request):
             pytrace=False,
         )
 
-    # Model the narrowly scoped migration-owner role for owner-level trigger
-    # tests. The isolated CI migration login is a test-cluster superuser; this
-    # one table transfer is confined to the disposable *_test database.
+    # Assume the controlled owner role through its SET-only membership. The
+    # migration login itself remains non-superuser, matching production.
     async with engine.begin() as owner_connection:
+        await owner_connection.execute(text("SET LOCAL ROLE nlc_migration_owner"))
         await owner_connection.execute(
             text("ALTER TABLE public.payment_allocations OWNER TO nlc_migration_owner")
         )
@@ -286,6 +286,7 @@ async def db(test_engine) -> AsyncGenerator[AsyncSession, None]:
     """
     async with test_engine.connect() as conn:
         await conn.begin()
+        await conn.execute(text("SET LOCAL ROLE nlc_migration_owner"))
         session = AsyncSession(bind=conn, expire_on_commit=False)
 
         yield session
