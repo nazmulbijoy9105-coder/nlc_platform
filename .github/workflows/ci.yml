@@ -374,7 +374,9 @@ jobs:
                                   NOINHERIT NOREPLICATION NOBYPASSRLS;
                           END IF;
                           IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'nlc_migration_user') THEN
-                              CREATE ROLE nlc_migrator LOGIN SUPERUSER;
+                              -- Disposable integration database bootstrap only. The separate
+                          -- tenant-isolation workflow validates the production split-role path.
+                          CREATE ROLE nlc_migrator LOGIN SUPERUSER;
                           END IF;
                           IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'nlc_migration_owner') THEN
                               CREATE ROLE nlc_migration_owner NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE
