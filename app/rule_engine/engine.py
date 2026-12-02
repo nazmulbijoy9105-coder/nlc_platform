@@ -580,17 +580,16 @@ BLACK_OVERRIDE_RULES: set[str] = set()
 # Product scoring eligibility is controlled separately by PRODUCT_SCORING_RULE_IDS
 # and LEGAL_SCORE_RELEASED. That product configuration is not legal approval.
 #
-# VERIFIED_RULE_IDS is the independent Bangladesh-counsel verification allowlist.
-# Product-owner approval is a separate release control and cannot populate this set.
-# Company-specific applicability, fact provenance and evidence sufficiency remain separate gates.
-# No statutory rule has independent counsel approval recorded in the
-# canonical legal reconciliation registry. Keep this allowlist empty until
-# a reviewed source-control change records reviewer, source and timestamp.
+# VERIFIED_RULE_IDS is the rule-specific primary-source verification and authorised
+# product-owner legal-disposition allowlist. It is not a mandatory external-counsel
+# sign-off register; independent counsel may be consulted but is not a separate gate.
+# Each entry requires authenticated source evidence, operative interval, applicability,
+# reviewer, source digest and product-owner disposition. Keep empty until those records exist.
 VERIFIED_RULE_IDS: frozenset[str] = frozenset()
 
-# Product-active catalogue: all 85 owner-approved rules remain enabled for
-# evaluation, visibility, alerts and scoring eligibility. Product approval is
-# not independent counsel verification; evidence and state gates still apply.
+# Product catalogue: all 85 owner-approved rules remain available for deterministic
+# evaluation and visibility. Customer-facing scoring remains withheld until the explicit
+# release switch is enabled AND every RJSC-scoped product rule is source-verified.
 PRODUCT_SCORING_RULE_IDS: frozenset[str] = frozenset({
     "ACC-001",
     "ACC-002",
@@ -772,24 +771,29 @@ SCORE_DEDUCTION_RULE_IDS: frozenset[str] = frozenset({
 
 # Product owner-controlled release switch. This enables deterministic product
 # scoring; it is not a legal-verification or certification claim.
-LEGAL_SCORE_RELEASED: bool = os.getenv("LEGAL_SCORE_RELEASED", "true").strip().lower() in {"true", "1", "yes", "on"}
+LEGAL_SCORE_RELEASED: bool = os.getenv("LEGAL_SCORE_RELEASED", "false").strip().lower() in {"true", "1", "yes", "on"}
 
 
 def legal_score_is_released() -> bool:
-    """Return whether product scoring is enabled for the product-owner allowlist.
+    """Return whether customer-facing scoring has passed both release gates.
 
-    This is a product-release switch, not a legal-verification decision.
-    Individual statutory findings, deductions and overrides remain subject to
-    separate counsel, evidence and applicability gates.
+    The explicit environment switch is necessary but not sufficient: every
+    in-scope product rule must also be in VERIFIED_RULE_IDS after primary-source
+    verification and an authorised product-owner legal disposition. External
+    counsel review is optional, not a separate release prerequisite.
     """
     try:
         from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
         assert_rjsc_scope_parity(STATUTORY_RULE_REGISTRY)
     except Exception:
         return False
+    required_rule_ids = frozenset(
+        PRODUCT_SCORING_RULE_IDS.intersection(RJSC_IN_SCOPE_RULE_IDS)
+    )
     return (
         LEGAL_SCORE_RELEASED is True
-        and bool(PRODUCT_SCORING_RULE_IDS.intersection(RJSC_IN_SCOPE_RULE_IDS))
+        and bool(required_rule_ids)
+        and required_rule_ids.issubset(VERIFIED_RULE_IDS)
     )
 
 

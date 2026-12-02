@@ -48,8 +48,15 @@ from app.services.pdf_report_service import PDFReportService
 
 
 def _legal_score_is_released() -> bool:
-    """Return product scoring availability, not independent legal approval."""
-    return LEGAL_SCORE_RELEASED is True and bool(PRODUCT_SCORING_RULE_IDS)
+    """Return source-verified, product-owner-authorised scoring availability."""
+    required_rule_ids = frozenset(
+        rule_id for rule_id in PRODUCT_SCORING_RULE_IDS if is_rjsc_rule_in_scope(rule_id)
+    )
+    return (
+        LEGAL_SCORE_RELEASED is True
+        and bool(required_rule_ids)
+        and required_rule_ids.issubset(VERIFIED_RULE_IDS)
+    )
 
 logger = structlog.get_logger(__name__)
 

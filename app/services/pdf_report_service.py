@@ -327,10 +327,12 @@ def _render_rescue_section(rescue_plan: Any) -> str:
 
 
 def _legal_score_is_released() -> bool:
-    """Mirror the product-owner scoring switch; legal review is disclosed separately."""
+    """Require the source-verification and product-owner release conditions."""
+    required_rule_ids = PRODUCT_SCORING_RULE_IDS.intersection(RJSC_IN_SCOPE_RULE_IDS)
     return (
         LEGAL_SCORE_RELEASED is True
-        and bool(PRODUCT_SCORING_RULE_IDS.intersection(RJSC_IN_SCOPE_RULE_IDS))
+        and bool(required_rule_ids)
+        and required_rule_ids.issubset(VERIFIED_RULE_IDS)
     )
 
 
