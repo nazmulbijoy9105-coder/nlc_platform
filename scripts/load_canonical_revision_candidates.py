@@ -12,7 +12,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, Mapping
 
 import asyncpg
 from sqlalchemy.engine import make_url
@@ -26,10 +26,13 @@ from app.rule_engine.canonical_identity import (
     canonical_definition_json,
 )
 from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
+from scripts.build_canonical_revision_candidates import _normalise
 
 
+PROJECT_ID = "rapid-bonus-26545234"
+PRODUCTION_BRANCH_ID = "br-purple-fog-aodj8s04"
 EXPECTED_CONFIRMATION = "LOAD_85_CANDIDATE_RECORDS"
-EXPECTED_REVISION = "0130_inc001_quarantine_parity_view"
+EXPECTED_REVISION = "0131_finding_binding_invalid_evaluator_status"
 EXPECTED_NAMESPACE = "NLC_STATIC_STATUTORY_REGISTRY"
 SOURCE_PATH = "canonical_architecture/statutory_rules.py"
 
@@ -54,6 +57,10 @@ def _load_manifest(path: Path) -> dict[str, Any]:
     actual_ids = {row.get("historical_rule_id") for row in rows}
     if actual_ids != expected_ids or len(actual_ids) != 85:
         raise RuntimeError("Candidate manifest IDs do not exactly match the 85-rule registry.")
+    if manifest.get("manifest_version") != 1:
+        raise RuntimeError("Unsupported candidate manifest version.")
+    if manifest.get("legal_approval") != "NOT_GRANTED" or manifest.get("scoring_authorisation") != "NOT_GRANTED":
+        raise RuntimeError("Candidate manifest must explicitly withhold legal approval and scoring authorisation.")
     if manifest.get("source_namespace") != EXPECTED_NAMESPACE:
         raise RuntimeError("Unexpected candidate source namespace.")
     commit = str(manifest.get("source_commit") or "")
@@ -67,9 +74,13 @@ def _load_manifest(path: Path) -> dict[str, Any]:
         raise RuntimeError("Manifest source blob does not match the pinned commit.")
 
     for row in rows:
+        rule_id = row.get("historical_rule_id")
         definition = row.get("definition_json")
         if not isinstance(definition, dict):
             raise RuntimeError("Candidate definition must be a JSON object.")
+        expected_definition = _normalise(STATUTORY_RULE_REGISTRY[rule_id])
+        if definition != expected_definition:
+            raise RuntimeError(f"{rule_id}: candidate definition does not match the pinned canonical registry.")
         canonical_text = canonical_definition_json(definition)
         if row.get("definition_canonical_text") != canonical_text:
             raise RuntimeError(f"{row.get('historical_rule_id')}: canonical text mismatch.")
@@ -77,8 +88,20 @@ def _load_manifest(path: Path) -> dict[str, Any]:
             raise RuntimeError(f"{row.get('historical_rule_id')}: definition SHA-256 mismatch.")
         if row.get("source_revision_key") != source_revision_key:
             raise RuntimeError(f"{row.get('historical_rule_id')}: source revision key mismatch.")
+        expected_evidence = {
+            "repository": "nazmulbijoy9105-coder/nlc_platform",
+            "git_commit": commit,
+            "source_path": SOURCE_PATH,
+            "source_blob_sha": blob,
+            "definition_hash_contract": "canonical-json-v1",
+            "legal_effect": "NONE",
+            "score_eligibility": False,
+        }
+        if row.get("jurisdiction") != "BD" or row.get("evidence_json") != expected_evidence:
+            raise RuntimeError(f"{rule_id}: jurisdiction or source evidence does not match the pinned manifest contract.")
         if (
-            row.get("canonical_rule_id") is not None
+            row.get("candidate_revision_number") is not None
+            or row.get("canonical_rule_id") is not None
             or row.get("proposed_effective_from") is not None
             or row.get("proposed_effective_to") is not None
             or row.get("legal_source_ref") is not None
@@ -90,6 +113,59 @@ def _load_manifest(path: Path) -> dict[str, Any]:
         ):
             raise RuntimeError("Source-only candidate contains an unauthorised legal/evaluator field.")
     return manifest
+
+
+
+def _assert_isolated_target(identity: Mapping[str, Any], expected_branch_id: str) -> None:
+    if not expected_branch_id or not expected_branch_id.startswith("br-"):
+        raise RuntimeError("NLC_TARGET_BRANCH_ID must identify the exact Neon rehearsal branch.")
+    if expected_branch_id == PRODUCTION_BRANCH_ID:
+        raise RuntimeError("Candidate loader refuses the pinned production Neon branch.")
+    if identity["database"] != "neondb":
+        raise RuntimeError(f"Unexpected candidate database: {identity['database']!r}.")
+    if identity["project_id"] != PROJECT_ID:
+        raise RuntimeError("Candidate loader is connected to the wrong Neon project.")
+    if identity["branch_id"] != expected_branch_id or identity["branch_id"] == PRODUCTION_BRANCH_ID:
+        raise RuntimeError("Connected Neon branch does not match the explicitly pinned non-production target.")
+    if identity["session_user"] != "nlc_migration_user" or identity["current_user"] not in {
+        "nlc_migration_user", "nlc_migration_owner"
+    }:
+        raise RuntimeError("Candidate loader requires the restricted nlc_migration_user login.")
+
+
+def _decode_json(value: Any) -> Any:
+    return json.loads(value) if isinstance(value, str) else value
+
+
+def _assert_stored_candidate_matches(stored: Mapping[str, Any], candidate: Mapping[str, Any], source_key: str) -> None:
+    expected = {
+        "jurisdiction": candidate["jurisdiction"],
+        "source_namespace": candidate["source_namespace"],
+        "historical_rule_id": candidate["historical_rule_id"],
+        "source_revision_key": source_key,
+        "canonical_rule_id": None,
+        "candidate_revision_number": None,
+        "proposed_effective_from": None,
+        "proposed_effective_to": None,
+        "legal_source_ref": None,
+        "legal_source_sha256": None,
+        "definition_canonical_text": candidate["definition_canonical_text"],
+        "definition_sha256": candidate["definition_sha256"],
+        "evaluator_name": None,
+        "evaluator_version": None,
+        "evaluator_artifact_sha256": None,
+        "candidate_status": "SOURCE_CANDIDATE",
+        "review_notes": candidate["review_notes"],
+        "candidate_sequence": 1,
+        "created_by": "canonical-candidate-loader",
+    }
+    for field, expected_value in expected.items():
+        if stored[field] != expected_value:
+            raise RuntimeError(f"Stored candidate integrity mismatch for {candidate['historical_rule_id']}: {field}.")
+    if _decode_json(stored["definition_json"]) != candidate["definition_json"]:
+        raise RuntimeError(f"Stored candidate definition mismatch: {candidate['historical_rule_id']}")
+    if _decode_json(stored["evidence_json"]) != candidate["evidence_json"]:
+        raise RuntimeError(f"Stored candidate evidence mismatch: {candidate['historical_rule_id']}")
 
 
 async def _load(manifest: dict[str, Any]) -> dict[str, Any]:
@@ -109,15 +185,13 @@ async def _load(manifest: dict[str, Any]) -> dict[str, Any]:
     )
     connection = await asyncpg.connect(dsn=asyncpg_dsn, **connect_args)
     try:
-        session_user, current_user, database = await connection.fetchrow(
-            "SELECT session_user, current_user, current_database()"
+        target_branch_id = os.environ.get("NLC_TARGET_BRANCH_ID", "").strip()
+        identity = await connection.fetchrow(
+            "SELECT session_user, current_user, current_database() AS database, "
+            "current_setting('neon.project_id', true) AS project_id, "
+            "current_setting('neon.branch_id', true) AS branch_id"
         )
-        if database != "neondb":
-            raise RuntimeError(f"Unexpected candidate database: {database!r}.")
-        if session_user != "nlc_migration_user" or current_user not in {
-            "nlc_migration_user", "nlc_migration_owner"
-        }:
-            raise RuntimeError("Candidate loader requires the restricted nlc_migration_user login.")
+        _assert_isolated_target(identity, target_branch_id)
         if current_user != "nlc_migration_owner":
             await connection.execute("SET ROLE nlc_migration_owner")
         if await connection.fetchval("SELECT current_user") != "nlc_migration_owner":
@@ -127,7 +201,7 @@ async def _load(manifest: dict[str, Any]) -> dict[str, Any]:
             "SELECT version_num FROM public.alembic_version"
         )
         if [row["version_num"] for row in revision_rows] != [EXPECTED_REVISION]:
-            raise RuntimeError("Database must be at the exact single Alembic head 0129.")
+            raise RuntimeError("Database must be at the exact single Alembic head 0131.")
 
         security = await connection.fetchrow(
             """
@@ -193,8 +267,13 @@ async def _load(manifest: dict[str, Any]) -> dict[str, Any]:
             await connection.executemany(insert_sql, records)
             stored = await connection.fetch(
                 """
-                SELECT historical_rule_id, definition_canonical_text,
-                       definition_sha256, candidate_status, candidate_sequence
+                SELECT jurisdiction, source_namespace, historical_rule_id,
+                       source_revision_key, canonical_rule_id, candidate_revision_number,
+                       proposed_effective_from, proposed_effective_to, legal_source_ref,
+                       legal_source_sha256, definition_json, definition_canonical_text,
+                       definition_sha256, evaluator_name, evaluator_version,
+                       evaluator_artifact_sha256, candidate_status, review_notes,
+                       evidence_json, candidate_sequence, created_by
                   FROM public.legal_rule_revision_candidates
                  WHERE source_namespace = $1 AND source_revision_key = $2
                  ORDER BY historical_rule_id
@@ -204,21 +283,12 @@ async def _load(manifest: dict[str, Any]) -> dict[str, Any]:
             )
             if len(stored) != 85:
                 raise RuntimeError(f"Expected 85 stored candidates; found {len(stored)}.")
-            expected = {
-                row["historical_rule_id"]: row for row in manifest["candidates"]
-            }
+            expected = {row["historical_rule_id"]: row for row in manifest["candidates"]}
+            stored_ids = {row["historical_rule_id"] for row in stored}
+            if stored_ids != set(expected):
+                raise RuntimeError("Stored candidate IDs do not exactly match the pinned 85-rule registry.")
             for row in stored:
-                candidate = expected.get(row["historical_rule_id"])
-                if (
-                    candidate is None
-                    or row["definition_canonical_text"] != candidate["definition_canonical_text"]
-                    or row["definition_sha256"] != candidate["definition_sha256"]
-                    or row["candidate_status"] != "SOURCE_CANDIDATE"
-                    or row["candidate_sequence"] != 1
-                ):
-                    raise RuntimeError(
-                        f"Stored candidate integrity mismatch: {row['historical_rule_id']}"
-                    )
+                _assert_stored_candidate_matches(row, expected[row["historical_rule_id"]], source_key)
             active_revision_count_after = await connection.fetchval(
                 "SELECT count(*) FROM public.legal_rule_revisions"
             )

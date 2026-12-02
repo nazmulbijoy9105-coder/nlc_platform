@@ -238,6 +238,7 @@ def test_revision_without_evaluator_linkage_fails_closed():
     invalid = dict(REVISION_ROW, evaluator_artifact_hash=None)
     result = resolve(revisions=[invalid])
     assert result.status == "INVALID_EVALUATOR_METADATA"
+    assert result.revision_id == REVISION_ROW["id"]
 
 
 def test_revision_with_malformed_evaluator_digest_fails_closed():
