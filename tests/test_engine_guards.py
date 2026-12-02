@@ -287,13 +287,12 @@ def test_verified_rule_ids_module_attr():
     )
 
 
-def test_product_scoring_allowlist_is_full_and_separate_from_legal_verification():
-    """Pin the #370 explicit-counsel-separation release contract.
+def test_product_scoring_allowlist_is_full_and_source_verification_is_required():
+    """Product scoring requires an explicit switch and complete source verification.
 
-    Product release depends on the product-owner allowlist only and must NOT
-    depend on counsel verification: scripts/check_rule_verification.py fails
-    closed if legal_score_is_released() references VERIFIED_RULE_IDS or uses
-    issubset. Counsel verification remains a separate, currently empty register.
+    VERIFIED_RULE_IDS is a source-backed legal disposition allowlist. External
+    counsel review is optional; source evidence and authorised product-owner
+    disposition are mandatory before customer-facing scoring.
     """
     mod = _load_module()
     product_ids = set(mod.PRODUCT_SCORING_RULE_IDS)
@@ -303,9 +302,11 @@ def test_product_scoring_allowlist_is_full_and_separate_from_legal_verification(
     assert len(deduction_ids) == 85
     assert product_ids == deduction_ids
     assert mod.VERIFIED_RULE_IDS == frozenset()
+    required_ids = product_ids.intersection(mod.RJSC_IN_SCOPE_RULE_IDS)
     assert mod.legal_score_is_released() is (
         mod.LEGAL_SCORE_RELEASED is True
-        and bool(product_ids)
+        and bool(required_ids)
+        and required_ids.issubset(set(mod.VERIFIED_RULE_IDS))
     )
 
 

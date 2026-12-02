@@ -24,13 +24,12 @@ def _controlled_complete_catalogue_release_for_scoring_mechanics(monkeypatch, re
     """Synthetic test-only release for arithmetic tests; never changes runtime policy."""
     if request.node.name in {
         "test_product_released_corpus_reports_score_with_full_input_coverage",
-        "test_product_owner_black_override_is_allowed_without_counsel_allowlist",
-        "test_product_scoring_is_released_while_counsel_catalogue_remains_unverified",
-        "test_product_scoring_can_be_explicitly_enabled_while_counsel_catalogue_remains_unverified",
+        "test_product_owner_black_override_without_source_verification_is_withheld",
+        "test_product_scoring_is_withheld_while_source_verification_remains_empty",
     }:
         # These tests assert the real production defaults or explicitly
-        # exercise the separation between product release and counsel status.
-        # Do not replace the production counsel allowlist with a synthetic one.
+        # exercise withholding while source verification remains empty.
+        # Do not replace the production verification allowlist with a synthetic one.
         return
     catalogue = engine_module.PRODUCT_SCORING_RULE_IDS
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
@@ -182,8 +181,8 @@ def test_unapproved_black_rule_cannot_force_black_score_band():
     assert result.risk_band == Severity.NOT_EVALUATED
 
 
-def test_product_owner_black_override_is_allowed_without_counsel_allowlist(monkeypatch):
-    # Product-owner override configuration cannot replace independent counsel approval.
+def test_product_owner_black_override_without_source_verification_is_withheld(monkeypatch):
+    # Product-owner override configuration cannot replace source verification and legal disposition.
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AUD-003"}))
     monkeypatch.setattr(
         engine_module, "AUTHORIZED_BLACK_OVERRIDE_RULE_IDS", frozenset({"AUD-003"})
@@ -205,14 +204,14 @@ def test_product_owner_black_override_is_allowed_without_counsel_allowlist(monke
     result = NLCRuleEngine()._calculate_score([approved_black], _profile())
 
     assert engine_module.VERIFIED_RULE_IDS == frozenset()
-    assert engine_module.legal_score_is_released() is True
-    assert result.override_applied is True
-    assert result.black_flag_count == 1
-    assert result.final_score == 0
-    assert result.risk_band == Severity.BLACK
+    assert engine_module.legal_score_is_released() is False
+    assert result.override_applied is False
+    assert result.black_flag_count == 0
+    assert result.final_score == 100
+    assert result.risk_band == Severity.NOT_EVALUATED
 
 
-def test_counsel_verified_product_authorized_black_override_is_honoured(monkeypatch):
+def test_source_verified_product_authorized_black_override_is_honoured(monkeypatch):
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AUD-003"}))
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AUD-003"}))
     monkeypatch.setattr(
@@ -896,13 +895,13 @@ def test_vat_return_status_without_verified_tax_period_is_not_a_default():
     assert flag.score_impact == 0
 
 
-def test_product_scoring_is_released_while_counsel_catalogue_remains_unverified():
+def test_product_scoring_is_withheld_while_source_verification_remains_empty(monkeypatch):
     from app.rule_engine.engine import VERIFIED_RULE_IDS
 
-    assert engine_module.LEGAL_SCORE_RELEASED is True
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset())
     assert len(VERIFIED_RULE_IDS) == 0
-    assert VERIFIED_RULE_IDS == frozenset()
-    assert engine_module.legal_score_is_released() is True
+    assert engine_module.legal_score_is_released() is False
     profile = _profile(
         last_agm_date=date(2025, 6, 1),
         last_audit_signed_date=date(2025, 5, 1),
@@ -922,7 +921,7 @@ def test_product_scoring_is_released_while_counsel_catalogue_remains_unverified(
     )
     score = NLCRuleEngine()._calculate_score([], profile)
     assert score.final_score == 100
-    assert score.risk_band == Severity.GREEN
+    assert score.risk_band == Severity.NOT_EVALUATED
     assert score.override_applied is False
 
 

@@ -20,19 +20,16 @@ ACTIVE_EVALUATION_RULE_IDS = {
 }
 
 
-def test_product_scoring_release_defaults_enabled_for_product_allowlist():
-    assert LEGAL_SCORE_RELEASED is True
-    assert legal_score_is_released() is True
+def test_product_scoring_release_defaults_disabled():
+    assert LEGAL_SCORE_RELEASED is False
+    assert legal_score_is_released() is False
 
 
-def test_product_allowlist_is_separate_from_counsel_verification(monkeypatch):
-    import app.rule_engine.engine as engine_module
-
+def test_product_allowlist_is_separate_from_source_verification():
     assert ACTIVE_EVALUATION_RULE_IDS <= PRODUCT_SCORING_RULE_IDS
-    assert LEGAL_SCORE_RELEASED is True
+    assert LEGAL_SCORE_RELEASED is False
     assert VERIFIED_RULE_IDS == frozenset()
-    assert legal_score_is_released() is True
-    assert engine_module.VERIFIED_RULE_IDS == frozenset()
+    assert legal_score_is_released() is False
 
 
 def test_legacy_rule_ids_are_preserved():
@@ -144,7 +141,7 @@ def test_all_85_product_rules_are_active_and_score_eligible():
     assert VERIFIED_RULE_IDS == frozenset()
 
 
-def test_all_85_rules_can_be_assessed_and_scored_without_counsel_verification():
+def test_all_85_rules_can_be_assessed_but_not_scored_without_source_verification():
     from app.rule_engine.engine import (
         LEGAL_SCORE_RELEASED,
         PRODUCT_SCORING_RULE_IDS,
@@ -153,8 +150,8 @@ def test_all_85_rules_can_be_assessed_and_scored_without_counsel_verification():
         legal_score_is_released,
     )
 
-    assert LEGAL_SCORE_RELEASED is True
-    assert legal_score_is_released() is True
+    assert LEGAL_SCORE_RELEASED is False
+    assert legal_score_is_released() is False
     assert len(PRODUCT_SCORING_RULE_IDS) == 85
     assert len(SCORE_DEDUCTION_RULE_IDS) == 85
     assert VERIFIED_RULE_IDS == frozenset()

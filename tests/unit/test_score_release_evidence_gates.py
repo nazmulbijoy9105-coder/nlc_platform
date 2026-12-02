@@ -53,7 +53,7 @@ def _finding(
     )
 
 
-def test_counsel_approved_rule_with_verified_applicable_evidence_produces_expected_agm_finding(monkeypatch):
+def test_source_verified_rule_with_applicable_evidence_produces_expected_agm_finding(monkeypatch):
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
     result = NLCRuleEngine(today=TODAY).evaluate(_verified_agm_profile())
     finding = next(flag for flag in result.flags if flag.rule_id == "AGM-001")
@@ -89,11 +89,10 @@ def test_unknown_never_enters_scoring_even_if_impact_was_supplied(monkeypatch):
     assert NLCRuleEngine(today=TODAY)._eligible_scoring_flags([unknown]) == []
 
 
-def test_product_allowlist_scores_confirmed_finding_without_counsel_approval(monkeypatch):
+def test_product_allowlist_scores_confirmed_finding_after_source_verification(monkeypatch):
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001", "AUD-001"}))
-    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
-    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda: True)
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001", "AUD-001"}))
     flag = _finding(rule_id="AUD-001")
     engine = NLCRuleEngine(today=TODAY)
 
@@ -151,10 +150,10 @@ def test_identical_evidence_and_release_versions_produce_identical_score_hashes(
     assert first.category_deductions == second.category_deductions
 
 
-def test_default_runtime_product_release_is_enabled_without_counsel_certification():
+def test_default_runtime_product_release_is_disabled_until_source_verification():
     assert engine_module.VERIFIED_RULE_IDS == frozenset()
-    assert engine_module.LEGAL_SCORE_RELEASED is True
-    assert engine_module.legal_score_is_released() is True
+    assert engine_module.LEGAL_SCORE_RELEASED is False
+    assert engine_module.legal_score_is_released() is False
 
 
 
@@ -175,16 +174,18 @@ def test_explicit_product_release_pause_still_withholds_score(monkeypatch):
     assert engine_module.legal_score_is_released() is False
 
 
-def test_product_release_uses_product_allowlist_not_counsel_allowlist(monkeypatch):
+def test_product_release_requires_complete_rjsc_source_verification(monkeypatch):
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(
         engine_module, "PRODUCT_SCORING_RULE_IDS",
         frozenset({"AGM-001", "AUD-001"}),
     )
-    monkeypatch.setattr(
-        engine_module, "VERIFIED_RULE_IDS", frozenset()
-    )
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
+    assert engine_module.legal_score_is_released() is False
 
+    monkeypatch.setattr(
+        engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001", "AUD-001"})
+    )
     assert engine_module.legal_score_is_released() is True
 
     # Empty product allowlist still fails closed even when the switch is on.
