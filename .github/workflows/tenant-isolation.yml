@@ -37,11 +37,8 @@ jobs:
     env:
       DATABASE_URL: postgresql+asyncpg://nlc_test@localhost:5432/nlc_test
       DATABASE_URL_TEST: postgresql+asyncpg://nlc_test@localhost:5432/nlc_test
-      # This workflow owns a disposable PostgreSQL service; bootstrap migrations
-      # as its database owner. Production migration-role enforcement is tested
-      # by the dedicated production migration rehearsal, not by this RLS suite.
-      DATABASE_URL_TEST_MIGRATION: postgresql+asyncpg://nlc_test@localhost:5432/nlc_test
-      MIGRATION_DATABASE_URL: postgresql+asyncpg://nlc_test@localhost:5432/nlc_test
+      DATABASE_URL_TEST_MIGRATION: postgresql+asyncpg://nlc_migration_user@localhost:5432/nlc_test
+      MIGRATION_DATABASE_URL: postgresql+asyncpg://nlc_migration_user@localhost:5432/nlc_test
       REDIS_URL: redis://localhost:6379/0
       JWT_SECRET_KEY: ci-only-tenant-test-jwt-secret-not-for-production
       NLC_RLS_HMAC_SECRET: ci-only-rls-hmac-secret-not-for-production-2026
