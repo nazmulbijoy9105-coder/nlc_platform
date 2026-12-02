@@ -286,7 +286,6 @@ async def db(test_engine) -> AsyncGenerator[AsyncSession, None]:
     """
     async with test_engine.connect() as conn:
         await conn.begin()
-        await conn.execute(text("SET LOCAL ROLE nlc_migration_owner"))
         session = AsyncSession(bind=conn, expire_on_commit=False)
 
         yield session
