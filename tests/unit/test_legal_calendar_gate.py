@@ -57,7 +57,9 @@ def test_customer_facing_dashboard_reads_only_persisted_deadline_events():
 def test_dashboard_risk_aggregates_fail_closed_until_score_release(monkeypatch):
     import app.api.companies as companies_api
 
-    monkeypatch.setattr(companies_api, "LEGAL_SCORE_RELEASED", False)
+    import app.rule_engine.engine as engine_module
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset())
     try:
         companies_api._require_legal_dashboard_release()
     except HTTPException as exc:

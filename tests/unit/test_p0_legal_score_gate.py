@@ -81,15 +81,19 @@ def test_service_score_reconciliation_withholds_unverified_product_rule(monkeypa
 
 
 def test_pdf_score_reconciliation_ignores_rule_outside_product_allowlist(monkeypatch):
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset())
     monkeypatch.setattr(report_module, "PRODUCT_SCORING_RULE_IDS", frozenset())
     flag = SimpleNamespace(rule_id="AUD-003", severity="BLACK", score_impact=25)
     assert _verified_flag_score([flag]) == (0, False)
 
 
 def test_pdf_score_reconciliation_withholds_unverified_product_rules(monkeypatch):
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(report_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(report_module, "SCORE_DEDUCTION_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(report_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(report_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
     approved = SimpleNamespace(rule_id="AGM-001", severity="RED", score_impact=15, eval_state="VIOLATION")
     unapproved = SimpleNamespace(rule_id="AUD-003", severity="BLACK", score_impact=25, eval_state="VIOLATION")
@@ -113,8 +117,11 @@ def test_release_switch_without_product_rules_does_not_release_a_score(monkeypat
 
 
 def test_pdf_requires_explicit_authorisation_for_black_override(monkeypatch):
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(report_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(report_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(report_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(report_module, "AUTHORIZED_BLACK_OVERRIDE_RULE_IDS", frozenset())
     flag = SimpleNamespace(
@@ -203,8 +210,11 @@ def test_product_owner_black_override_is_withheld_without_source_verification(mo
 
 
 def test_pdf_html_is_unsigned_and_discloses_optional_lawyer_review_when_scoring_is_released(monkeypatch):
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(report_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(report_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset())
     monkeypatch.setattr(report_module, "VERIFIED_RULE_IDS", frozenset())
     company = SimpleNamespace(
         company_name="Test Company",
@@ -229,8 +239,10 @@ def test_pdf_html_is_unsigned_and_discloses_optional_lawyer_review_when_scoring_
 
 
 def test_pdf_reconciliation_fails_closed_for_unknown_persisted_finding(monkeypatch):
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(report_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(report_module, "SCORE_DEDUCTION_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(report_module, "LEGAL_SCORE_RELEASED", True)
     unknown = SimpleNamespace(
         rule_id="AGM-001",
@@ -246,8 +258,10 @@ def test_pdf_reconciliation_fails_closed_for_unknown_persisted_finding(monkeypat
 
 
 def test_pdf_reconciliation_requires_active_explicit_violation(monkeypatch):
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(report_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(report_module, "SCORE_DEDUCTION_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(report_module, "LEGAL_SCORE_RELEASED", True)
     confirmed = SimpleNamespace(
         rule_id="AGM-001",

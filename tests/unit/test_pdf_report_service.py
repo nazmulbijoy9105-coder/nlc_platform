@@ -8,6 +8,7 @@ from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
+import app.rule_engine.engine as engine_module
 from fastapi import HTTPException, Response
 
 from app.compliance.evaluation_integrity import calculate_evaluation_score_hash
@@ -103,10 +104,17 @@ def test_endpoint_returns_pdf_response_with_safe_headers_and_escaped_html(monkey
     _patch_services(monkeypatch)
     # This endpoint fixture represents an explicitly approved, released
     # assessment so the PDF must reconcile its single approved finding.
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr("app.services.pdf_report_service.LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(
+        engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"})
+    )
     monkeypatch.setattr(
         "app.services.pdf_report_service.PRODUCT_SCORING_RULE_IDS",
         frozenset({"AGM-001"}),
+    )
+    monkeypatch.setattr(
+        engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"})
     )
     monkeypatch.setattr(
         "app.services.pdf_report_service.VERIFIED_RULE_IDS",
@@ -220,6 +228,7 @@ def test_endpoint_returns_pdf_response_with_safe_headers_and_escaped_html(monkey
 
 
 def test_endpoint_withholds_pdf_when_legal_score_release_is_disabled(monkeypatch):
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
     monkeypatch.setattr(report_module, "LEGAL_SCORE_RELEASED", False)
 
     with pytest.raises(HTTPException) as exc:
@@ -250,7 +259,9 @@ def test_html_builder_handles_empty_flags_and_missing_values():
 
 
 def test_html_builder_suppresses_stale_score_flags_and_rescue_while_release_closed(monkeypatch):
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
     monkeypatch.setattr(report_module, "LEGAL_SCORE_RELEASED", False)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset())
     monkeypatch.setattr(report_module, "PRODUCT_SCORING_RULE_IDS", frozenset())
     stale_rescue = SimpleNamespace(steps=[SimpleNamespace(title="Sensitive rescue step")])
 
@@ -501,8 +512,11 @@ def test_endpoint_rejects_missing_snapshot(monkeypatch):
 
 
 def test_pdf_product_black_override_uses_product_authorization_after_source_verification(monkeypatch):
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(report_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"INC-003"}))
     monkeypatch.setattr(report_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"INC-003"}))
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"INC-003"}))
     monkeypatch.setattr(report_module, "VERIFIED_RULE_IDS", frozenset({"INC-003"}))
     black = SimpleNamespace(
         rule_id="INC-003",
@@ -521,6 +535,7 @@ def test_pdf_product_black_override_uses_product_authorization_after_source_veri
 
 
 def test_pdf_separates_unverified_findings_from_verified_score_report(monkeypatch):
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(report_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(
         report_module, "PRODUCT_SCORING_RULE_IDS",
@@ -646,9 +661,12 @@ def test_endpoint_withholds_pdf_when_evaluation_score_hash_is_tampered(monkeypat
 
 
 def test_html_builder_withholds_score_when_company_data_changed_after_evaluation(monkeypatch):
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(report_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(report_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(report_module, "SCORE_DEDUCTION_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(report_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
     stale_company = SimpleNamespace(
         **{
@@ -666,9 +684,12 @@ def test_html_builder_withholds_score_when_company_data_changed_after_evaluation
 
 def test_endpoint_withholds_pdf_when_latest_run_is_pending_even_if_old_score_is_cached(monkeypatch):
     _patch_services(monkeypatch)
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(report_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(report_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(report_module, "SCORE_DEDUCTION_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(report_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
 
     pending_latest_run = SimpleNamespace(
@@ -700,6 +721,7 @@ def test_endpoint_withholds_pdf_when_latest_run_is_pending_even_if_old_score_is_
 def test_out_of_scope_flag_cannot_contribute_to_pdf_rjsc_score(monkeypatch):
     from types import SimpleNamespace
 
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(report_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(
         report_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001", "TAX-001"})
@@ -721,3 +743,14 @@ def test_out_of_scope_flag_cannot_contribute_to_pdf_rjsc_score(monkeypatch):
         score_impact_applied=100,
     )
     assert report_module._verified_flag_score([tax_flag]) == (100, False)
+
+
+def test_pdf_score_release_is_withheld_when_source_verification_is_empty(monkeypatch):
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset())
+    monkeypatch.setattr(report_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(report_module, "VERIFIED_RULE_IDS", frozenset())
+
+    assert report_module._legal_score_is_released() is False
+    assert _verified_flag_score(FLAGS) == (0, False)
