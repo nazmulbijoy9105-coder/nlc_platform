@@ -85,3 +85,56 @@ def test_source_revision_unique_constraint_is_structurally_declared():
         "source_revision_key",
         "candidate_sequence",
     ) in columns
+
+
+def test_candidate_migration_declares_real_database_guards_and_constraints():
+    tree = ast.parse(MIGRATION.read_text(encoding="utf-8"))
+    create_table = next(
+        node for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "create_table"
+        and node.args
+        and isinstance(node.args[0], ast.Constant)
+        and node.args[0].value == "legal_rule_revision_candidates"
+    )
+    check_constraints = [
+        node for node in create_table.args[1:]
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "CheckConstraint"
+    ]
+    constraint_names = {
+        keyword.value.value
+        for node in check_constraints
+        for keyword in node.keywords
+        if keyword.arg == "name"
+        and isinstance(keyword.value, ast.Constant)
+    }
+    assert {
+        "ck_legal_rule_revision_candidate_source_keys",
+        "ck_legal_rule_revision_candidate_interval",
+        "ck_legal_rule_revision_candidate_definition_sha256",
+        "ck_legal_rule_revision_candidate_source_pair",
+        "ck_legal_rule_revision_candidate_evaluator_pair",
+        "ck_legal_rule_revision_candidate_ready_evidence",
+        "ck_legal_rule_revision_candidate_supersession",
+    } <= constraint_names
+
+    sql_literals = [
+        node.value for node in ast.walk(tree)
+        if isinstance(node, ast.Constant) and isinstance(node.value, str)
+    ]
+    sql = "\\n".join(sql_literals)
+    assert "CREATE FUNCTION public.validate_legal_rule_revision_candidate_insert()" in sql
+    assert "encode(sha256(convert_to(NEW.definition_canonical_text, 'UTF8')), 'hex')" in sql
+    assert "Candidate definition text, JSON and SHA-256 do not match" in sql
+    assert "Candidate jurisdiction must match its canonical identity" in sql
+    assert "CREATE TRIGGER trg_legal_rule_revision_candidates_validate" in sql
+    assert "CREATE TRIGGER trg_legal_rule_revision_candidates_immutable" in sql
+    assert "CREATE TRIGGER trg_legal_rule_revision_candidates_no_truncate" in sql
+    assert "RAISE EXCEPTION" in sql
+    assert "ALTER TABLE public.legal_rule_revision_candidates ENABLE ROW LEVEL SECURITY" in sql
+    assert "ALTER TABLE public.legal_rule_revision_candidates FORCE ROW LEVEL SECURITY" in sql
+    assert "REVOKE ALL ON FUNCTION public.validate_legal_rule_revision_candidate_insert()" in sql
+    assert "REVOKE ALL ON FUNCTION public.reject_legal_rule_revision_candidate_mutation()" in sql

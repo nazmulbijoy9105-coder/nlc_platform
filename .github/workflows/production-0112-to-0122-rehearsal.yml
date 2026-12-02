@@ -17,7 +17,7 @@ on:
       - "scripts/check_rule_verification.py"
       - "docs/legal/**"
       - "docs/product/**"
-      - "canonical_architecture/statutory_rules.py"
+      - "canonical_architecture/**"
       - "scripts/rehearse_production_0112_to_0128.py"
       - "scripts/build_canonical_revision_candidates.py"
       - "scripts/load_canonical_revision_candidates.py"

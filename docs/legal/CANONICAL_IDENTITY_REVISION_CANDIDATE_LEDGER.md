@@ -4,7 +4,7 @@
 
 ## What this change adds
 
-Migration `0129_canonical_rule_revision_candidate_ledger` adds an append-only staging table for source-backed revision candidates. It deliberately does not convert unresolved aliases into resolved aliases and does not create active rows in `legal_rule_revisions`.
+Migrations `0129_canonical_rule_revision_candidate_ledger` through `0131_finding_binding_invalid_evaluator_status` add an append-only staging table and supporting fail-closed audit/binding controls for source-backed revision candidates. It deliberately does not convert unresolved aliases into resolved aliases and does not create active rows in `legal_rule_revisions`.
 
 Each candidate is namespaced by source system, historical rule ID, and source revision key. It can retain:
 - an optional canonical identity link (nullable while identity remains unresolved);
@@ -51,10 +51,10 @@ After migration 0129 has been rehearsed on a disposable/staging database, genera
 
 ```bash
 python scripts/build_canonical_revision_candidates.py --output artifacts/canonical-revision-candidates.json
-NLC_CANDIDATE_TARGET=isolated \
+NLC_TARGET_BRANCH_ID=br-<exact-disposable-neon-branch-id> \
 NLC_CANDIDATE_LOAD_CONFIRMATION=LOAD_85_CANDIDATE_RECORDS \
 ENVIRONMENT=staging \
 python scripts/load_canonical_revision_candidates.py --manifest artifacts/canonical-revision-candidates.json
 ```
 
-The loader requires `MIGRATION_DATABASE_URL`, the controlled `nlc_migration_user` / `nlc_migration_owner` role, the exact 0129 Alembic head, forced RLS, the migration-owner policy, and an exact 85-ID match. It is idempotent for the same source commit/blob and verifies every stored definition hash and candidate status before committing. It refuses production environments and never writes aliases, active revisions, legal dates, evaluator links, or scoring flags. Retain the emitted JSON result with the source manifest and exact commit SHA.
+The loader requires `MIGRATION_DATABASE_URL`, the controlled `nlc_migration_user` / `nlc_migration_owner` role, the exact single 0131 Alembic head, the pinned Neon project ID, an explicitly supplied non-production `NLC_TARGET_BRANCH_ID` that matches the connected branch, forced RLS, the migration-owner policy, and an exact 85-ID match. It is idempotent for the same source commit/blob and verifies every stored definition hash and candidate status before committing. It refuses production environments and never writes aliases, active revisions, legal dates, evaluator links, or scoring flags. Retain the emitted JSON result with the source manifest and exact commit SHA.
