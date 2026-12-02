@@ -16,7 +16,7 @@ Each candidate is namespaced by source system, historical rule ID, and source re
 
 ## Why candidates are separate from canonical revisions
 
-The production resolver requires one exact source alias, one active canonical identity, one effective-dated revision, a matching canonical definition hash, and an evaluator link. A candidate is not sufficient to satisfy any of those gates. In particular, a seed file's current contents or a migration creation date must not be misrepresented as a statutory commencement date.
+The production resolver requires one exact source alias, one active canonical identity, one effective-dated revision, and a matching canonical definition hash. It returns evaluator metadata when present but does not itself require an evaluator link or authorise scoring. A candidate is not sufficient to satisfy any of those gates. In particular, a seed file's current contents or a migration creation date must not be misrepresented as a statutory commencement date.
 
 The candidate ledger is append-only, protected by forced RLS, and has no runtime or audit-role grants. Updates and deletes are rejected at the database boundary. Corrections must be recorded as superseding candidate rows, preserving provenance.
 
@@ -47,10 +47,11 @@ The candidate definitions are engineering snapshots of the current static regist
 
 ## Controlled 85-row staging load
 
-After migration 0129 has been rehearsed on a disposable/staging database, generate the pinned manifest and load it using the dedicated migration connection:
+After migrations 0129 through 0131 have been rehearsed successfully on a disposable/staging database, generate the pinned manifest and load it using the dedicated migration connection:
 
 ```bash
 python scripts/build_canonical_revision_candidates.py --output artifacts/canonical-revision-candidates.json
+NLC_CANDIDATE_TARGET=isolated \
 NLC_TARGET_BRANCH_ID=br-<exact-disposable-neon-branch-id> \
 NLC_CANDIDATE_LOAD_CONFIRMATION=LOAD_85_CANDIDATE_RECORDS \
 ENVIRONMENT=staging \

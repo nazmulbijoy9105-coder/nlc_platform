@@ -203,7 +203,11 @@ def build_finding_binding_snapshot(
     finding_hash = _stable_hash({"finding": finding_snapshot})
 
     resolved = resolution.status == "RESOLVED"
-    if resolved and resolution.evaluator_artifact_hash and not _SHA256.fullmatch(resolution.evaluator_artifact_hash):
+    if (
+        resolution.evaluator_artifact_hash
+        and resolution.status != "INVALID_EVALUATOR_METADATA"
+        and not _SHA256.fullmatch(resolution.evaluator_artifact_hash)
+    ):
         raise ValueError("Evaluator artifact hash must be a lowercase SHA-256 digest")
     if resolved and not (
         resolution.canonical_rule_id and resolution.alias_id and resolution.revision_id
