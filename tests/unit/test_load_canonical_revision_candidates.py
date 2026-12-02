@@ -141,3 +141,10 @@ def test_loader_rejects_manifest_with_different_committed_source_blob(monkeypatc
     path.write_text(json.dumps(manifest), encoding="utf-8")
     with pytest.raises(RuntimeError, match="source blob does not match"):
         _load_manifest(path)
+
+
+def test_loader_selects_candidate_primary_key_for_append_only_guard_probes():
+    source = Path(__file__).resolve().parents[2] / "scripts" / "load_canonical_revision_candidates.py"
+    content = source.read_text(encoding="utf-8")
+    assert "SELECT id, jurisdiction, source_namespace, historical_rule_id" in content
+    assert "_verify_append_only_guards(connection, stored[0][\"id\"])" in content

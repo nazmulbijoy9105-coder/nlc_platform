@@ -298,7 +298,7 @@ async def _load(manifest: dict[str, Any]) -> dict[str, Any]:
             await connection.executemany(insert_sql, records)
             stored = await connection.fetch(
                 """
-                SELECT jurisdiction, source_namespace, historical_rule_id,
+                SELECT id, jurisdiction, source_namespace, historical_rule_id,
                        source_revision_key, canonical_rule_id, candidate_revision_number,
                        proposed_effective_from, proposed_effective_to, legal_source_ref,
                        legal_source_sha256, definition_json, definition_canonical_text,
