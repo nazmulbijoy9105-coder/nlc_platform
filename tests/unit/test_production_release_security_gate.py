@@ -76,3 +76,12 @@ def test_ci_triggered_render_deploy_checks_security_closure_before_migrations():
         and index > gate_index
         for index, step in enumerate(steps)
     )
+
+
+def test_manual_release_confirmation_names_the_current_0129_head():
+    source = (
+        ROOT / ".github" / "workflows" / "production-release.yml"
+    ).read_text(encoding="utf-8")
+    assert "APPLY_0129_AND_DEPLOY" in source
+    assert "APPLY_0128_AND_DEPLOY" not in source
+    assert "nlc-production-release-0129-evidence" in source
