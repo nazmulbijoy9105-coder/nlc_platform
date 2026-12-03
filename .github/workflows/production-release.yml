@@ -84,7 +84,7 @@ jobs:
           echo "::error::Timed out waiting for exact-SHA legal-engine P0 assurance. No migration or deployment is permitted."
           exit 1
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
           cache: pip
