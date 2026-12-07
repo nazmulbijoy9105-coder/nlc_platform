@@ -60,23 +60,25 @@ def build_candidate_manifest(
     source_blob_sha: str | None = None,
 ) -> dict[str, Any]:
     """Return deterministic source candidates; no canonical mapping/date is inferred."""
-    commit = commit_sha or _git("rev-parse", "HEAD")
+    head_commit = _git("rev-parse", "HEAD")
+    commit = commit_sha or head_commit
     if len(commit) != 40 or any(ch not in "0123456789abcdef" for ch in commit.lower()):
         raise ValueError("commit_sha must be a full 40-character Git SHA")
+    if commit != head_commit:
+        raise ValueError("commit_sha must match the current checkout HEAD; export from a separate checkout for historical commits")
     committed_blob = _git("rev-parse", f"{commit}:{SOURCE_PATH}")
     blob = source_blob_sha or committed_blob
     if len(blob) != 40 or any(ch not in "0123456789abcdef" for ch in blob.lower()):
         raise ValueError("source_blob_sha must be a full 40-character Git blob SHA")
     if blob != committed_blob:
         raise ValueError("source_blob_sha does not belong to the supplied commit")
-    if commit == _git("rev-parse", "HEAD"):
-        working_blob = _git("hash-object", SOURCE_PATH)
-        dirty = _git("status", "--porcelain", "--", SOURCE_PATH)
-        if working_blob != blob or dirty:
-            raise RuntimeError(
-                f"{SOURCE_PATH} differs from the clean committed source blob; "
-                "commit or discard the change before generating a pinned manifest"
-            )
+    working_blob = _git("hash-object", SOURCE_PATH)
+    dirty = _git("status", "--porcelain", "--", SOURCE_PATH)
+    if working_blob != blob or dirty:
+        raise RuntimeError(
+            f"{SOURCE_PATH} differs from the clean committed source blob; "
+            "commit or discard the change before generating a pinned manifest"
+        )
 
     candidates = []
     for rule_id in sorted(registry):
