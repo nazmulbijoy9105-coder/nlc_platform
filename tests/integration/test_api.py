@@ -331,10 +331,8 @@ class TestCompanies:
         self, api_client, admin_token, db_company, db, monkeypatch
     ):
         import app.rule_engine.engine as engine_module
-        import app.api.companies as companies_module
 
         monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
-        monkeypatch.setattr(companies_module, "LEGAL_SCORE_RELEASED", False)
         from sqlalchemy import select
         from app.models.compliance import ComplianceEvaluationRun, ComplianceScoreHistory
 
