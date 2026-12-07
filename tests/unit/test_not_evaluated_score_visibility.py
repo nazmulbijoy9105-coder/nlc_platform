@@ -7,6 +7,7 @@ from uuid import uuid4
 
 from app.api import companies as companies_api
 from app.api.companies import _company_to_response, _flag_to_response
+import app.rule_engine.engine as engine_module
 
 
 def _valid_evaluation_run(company, *, score, risk_band, calculated_at):
@@ -80,7 +81,7 @@ def _company(score, band):
 def test_legacy_stored_company_score_stays_hidden_while_release_is_paused(monkeypatch):
     from datetime import datetime, timezone
 
-    monkeypatch.setattr(companies_api, "LEGAL_SCORE_RELEASED", False)
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
     company = _company(88, "GREEN")
     evaluated_at = datetime(2026, 11, 24, tzinfo=timezone.utc)
     company.last_evaluated_at = evaluated_at
@@ -107,9 +108,9 @@ def test_not_evaluated_company_does_not_expose_placeholder_score():
 
 
 def test_release_switch_does_not_publish_unverified_product_rules(monkeypatch):
-    monkeypatch.setattr(companies_api, "LEGAL_SCORE_RELEASED", True)
-    monkeypatch.setattr(companies_api, "PRODUCT_SCORING_RULE_IDS", {"AGM-001"})
-    monkeypatch.setattr(companies_api, "VERIFIED_RULE_IDS", set())
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", {"AGM-001"})
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", set())
 
     from datetime import datetime, timezone
 
@@ -128,9 +129,9 @@ def test_release_switch_does_not_publish_unverified_product_rules(monkeypatch):
 
 
 def test_unverified_product_flag_withholds_severity_and_score_impact(monkeypatch):
-    monkeypatch.setattr(companies_api, "LEGAL_SCORE_RELEASED", True)
-    monkeypatch.setattr(companies_api, "PRODUCT_SCORING_RULE_IDS", {"AGM-001"})
-    monkeypatch.setattr(companies_api, "VERIFIED_RULE_IDS", set())
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", {"AGM-001"})
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", set())
     flag = SimpleNamespace(
         id=uuid4(),
         rule_id="AGM-001",
@@ -156,9 +157,9 @@ def test_unverified_product_flag_withholds_severity_and_score_impact(monkeypatch
 
 
 def test_unverified_unknown_product_flag_never_exposes_score_impact(monkeypatch):
-    monkeypatch.setattr(companies_api, "LEGAL_SCORE_RELEASED", True)
-    monkeypatch.setattr(companies_api, "PRODUCT_SCORING_RULE_IDS", {"AGM-001"})
-    monkeypatch.setattr(companies_api, "VERIFIED_RULE_IDS", set())
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", {"AGM-001"})
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", set())
     flag = SimpleNamespace(
         id=uuid4(),
         rule_id="AGM-001",
@@ -213,9 +214,9 @@ def test_flag_summary_separates_pending_review_from_released_findings(monkeypatc
 
 
 def test_release_switch_without_product_scoring_rules_hides_company_score(monkeypatch):
-    monkeypatch.setattr(companies_api, "LEGAL_SCORE_RELEASED", True)
-    monkeypatch.setattr(companies_api, "PRODUCT_SCORING_RULE_IDS", set())
-    monkeypatch.setattr(companies_api, "VERIFIED_RULE_IDS", set())
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", set())
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", set())
 
     response = _company_to_response(_company(88, "GREEN"))
 
@@ -225,9 +226,9 @@ def test_release_switch_without_product_scoring_rules_hides_company_score(monkey
 
 
 def test_product_switch_alone_cannot_publish_unverified_score(monkeypatch):
-    monkeypatch.setattr(companies_api, "LEGAL_SCORE_RELEASED", True)
-    monkeypatch.setattr(companies_api, "PRODUCT_SCORING_RULE_IDS", {"AGM-001"})
-    monkeypatch.setattr(companies_api, "VERIFIED_RULE_IDS", set())
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", {"AGM-001"})
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", set())
 
     from datetime import datetime, timezone
 
@@ -246,9 +247,9 @@ def test_product_switch_alone_cannot_publish_unverified_score(monkeypatch):
 
 
 def test_released_flag_reports_rule_specific_counsel_verification(monkeypatch):
-    monkeypatch.setattr(companies_api, "LEGAL_SCORE_RELEASED", True)
-    monkeypatch.setattr(companies_api, "PRODUCT_SCORING_RULE_IDS", {"AGM-001"})
-    monkeypatch.setattr(companies_api, "VERIFIED_RULE_IDS", {"AGM-001"})
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", {"AGM-001"})
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", {"AGM-001"})
     flag = SimpleNamespace(
         id=uuid4(),
         rule_id="AGM-001",
@@ -272,11 +273,11 @@ def test_released_flag_reports_rule_specific_counsel_verification(monkeypatch):
 
 
 def test_partial_rule_verification_does_not_release_incomplete_product_scope(monkeypatch):
-    monkeypatch.setattr(companies_api, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(
-        companies_api, "PRODUCT_SCORING_RULE_IDS", {"AGM-001", "TAX-001"}
+        engine_module, "PRODUCT_SCORING_RULE_IDS", {"AGM-001", "TAX-001"}
     )
-    monkeypatch.setattr(companies_api, "VERIFIED_RULE_IDS", {"AGM-001"})
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", {"AGM-001"})
 
     assert companies_api._legal_score_is_released() is False
     from datetime import datetime, timezone
