@@ -5,8 +5,8 @@ from __future__ import annotations
 import uuid
 
 import pytest
-import app.rule_engine.engine as engine_module
 
+import app.rule_engine.engine as engine_module
 from app.models.database import set_rls_context
 from app.models.enums import UserRole
 from app.models.user import User
