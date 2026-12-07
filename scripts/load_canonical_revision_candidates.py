@@ -32,7 +32,7 @@ from scripts.build_canonical_revision_candidates import _normalise
 PROJECT_ID = "rapid-bonus-26545234"
 PRODUCTION_BRANCH_ID = "br-purple-fog-aodj8s04"
 EXPECTED_CONFIRMATION = "LOAD_85_CANDIDATE_RECORDS"
-EXPECTED_REVISION = "0131_finding_binding_invalid_evaluator_status"
+EXPECTED_REVISION = "0132_merge_legal_traceability_and_candidate_ledger"
 EXPECTED_NAMESPACE = "NLC_STATIC_STATUTORY_REGISTRY"
 SOURCE_PATH = "canonical_architecture/statutory_rules.py"
 
