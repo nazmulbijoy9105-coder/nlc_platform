@@ -94,8 +94,8 @@ def test_legacy_stored_company_score_stays_hidden_while_release_is_paused(monkey
     # should prevent the otherwise publishable score from being exposed.
     response = _company_to_response(company, evaluation_run=completed_run)
 
-    assert response.band == "GREEN"
-    assert response.compliance_score == 88
+    assert response.band == "NOT_EVALUATED"
+    assert response.compliance_score is None
     assert response.violation_count == 0
     assert response.active_flags == 0
 
@@ -290,5 +290,5 @@ def test_out_of_scope_unverified_product_rule_does_not_block_rjsc_score(monkeypa
         company, score=88, risk_band="GREEN", calculated_at=evaluated_at
     )
     response = _company_to_response(company, evaluation_run=run)
-    assert response.band == "NOT_EVALUATED"
-    assert response.compliance_score is None
+    assert response.band == "GREEN"
+    assert response.compliance_score == 88
