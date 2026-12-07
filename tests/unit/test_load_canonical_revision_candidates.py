@@ -5,9 +5,9 @@ from pathlib import Path
 import pytest
 
 import scripts.build_canonical_revision_candidates as exporter
-from scripts.build_canonical_revision_candidates import build_candidate_manifest
 import scripts.load_canonical_revision_candidates as loader
 from app.rule_engine.canonical_identity import canonical_definition_hash, canonical_definition_json
+from scripts.build_canonical_revision_candidates import build_candidate_manifest
 from scripts.load_canonical_revision_candidates import (
     _assert_isolated_target, _assert_stored_candidate_matches, _load_manifest,
 )
