@@ -53,10 +53,13 @@ class TestFullUserJourney:
     async def test_black_rules(self, api_client, super_admin_headers):
         r = await api_client.get("/api/v1/rules", headers=super_admin_headers)
         assert r.status_code == 200
-        # BLACK-override candidates remain unavailable until the legal score
-        # publication gate opens.
+        # Catalogue rows remain visible, but BLACK-override outcomes are
+        # withheld until the legal score publication gate opens.
         rules = r.json()
-        assert rules == []
+        assert rules
+        assert not any(x.get("is_black_override") for x in rules)
+        assert all(x["default_severity"] is None for x in rules)
+        assert all(x["score_impact"] == 0 for x in rules)
 
     @pytest.mark.asyncio
     async def test_statutory_refs(self, api_client, super_admin_headers):
