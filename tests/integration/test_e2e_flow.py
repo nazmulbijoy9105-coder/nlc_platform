@@ -1,5 +1,6 @@
 """End-to-end flow tests."""
 import pytest
+import app.rule_engine.engine as engine_module
 import pytest_asyncio
 
 
@@ -50,7 +51,7 @@ class TestFullUserJourney:
         assert any("/rjsc-forms" in p for p in paths)
 
     @pytest.mark.asyncio
-    async def test_black_rules(self, api_client, super_admin_headers):
+    async def test_black_rules(self, api_client, super_admin_headers, monkeypatch):
         r = await api_client.get("/api/v1/rules", headers=super_admin_headers)
         assert r.status_code == 200
         # Catalogue rows remain visible, but BLACK-override outcomes are
