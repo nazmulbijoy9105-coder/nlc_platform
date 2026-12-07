@@ -26,10 +26,8 @@ from app.compliance.evaluation_integrity import (
 from app.rule_engine.engine import (
     AUTHORIZED_BLACK_OVERRIDE_RULE_IDS,
     CATEGORY_CAPS,
-    PRODUCT_SCORING_RULE_IDS,
     RULE_ENGINE_VERSION,
     SCORE_DEDUCTION_RULE_IDS,
-    VERIFIED_RULE_IDS,
     legal_score_is_released as engine_legal_score_is_released,
 )
 from app.services.company_service import CompanyService
@@ -168,7 +166,7 @@ def _render_exec_summary(company: Any, flags: Any, band: str, score: int, rescue
     def verified_severity(flag):
         if (
             not is_rjsc_rule_in_scope(str(getattr(flag, "rule_id", "")))
-            or getattr(flag, "rule_id", "") not in PRODUCT_SCORING_RULE_IDS
+            or getattr(flag, "rule_id", "") not in engine_module.PRODUCT_SCORING_RULE_IDS
         ):
             return None
         return getattr(
@@ -709,12 +707,12 @@ def build_compliance_report_html(
         review_flags = [
             flag for flag in (flags or [])
             if is_rjsc_rule_in_scope(str(getattr(flag, "rule_id", "")))
-            and getattr(flag, "rule_id", "") not in VERIFIED_RULE_IDS
+            and getattr(flag, "rule_id", "") not in engine_module.VERIFIED_RULE_IDS
         ]
         flags = [
             flag for flag in (flags or [])
             if is_rjsc_rule_in_scope(str(getattr(flag, "rule_id", "")))
-            and getattr(flag, "rule_id", "") in PRODUCT_SCORING_RULE_IDS
+            and getattr(flag, "rule_id", "") in engine_module.PRODUCT_SCORING_RULE_IDS
         ]
     company_name = company.company_name or "[COMPANY NAME NOT ON FILE]"
     score_display = "NOT EVALUATED" if band == "NOT_EVALUATED" else f"{score} / 100"
