@@ -112,7 +112,7 @@ def test_injecting_any_out_of_scope_rule_cannot_change_any_engine_rjsc_decision(
         score_impact=15,
         revenue_tier=RevenueTier.CORPORATE_RESCUE,
         description="In-scope scoring control",
-        statutory_basis="Companies Act 1994, Section 36",
+        statutory_basis="Companies Act 1994, Section 81(1)",
         state=RuleState.NON_COMPLIANT,
         eval_state="VIOLATION",
         is_black_override=False,
