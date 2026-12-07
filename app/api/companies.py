@@ -34,8 +34,6 @@ from app.models.infrastructure import RegisteredOfficeHistory
 from app.models.user import User
 from app.rule_engine.engine import (
     AUTHORIZED_BLACK_OVERRIDE_RULE_IDS,
-    LEGAL_SCORE_RELEASED,
-    PRODUCT_SCORING_RULE_IDS,
     SCORE_DEDUCTION_RULE_IDS,
     VERIFIED_RULE_IDS,
     legal_score_is_released as engine_legal_score_is_released,
