@@ -24,9 +24,12 @@ def test_revision_candidate_ledger_is_append_only_and_not_a_legal_approval():
     assert "ck_legal_rule_revision_candidate_ready_evidence" in source
     assert "BEFORE UPDATE OR DELETE" in source
     assert "BEFORE TRUNCATE" in source
+    assert '"ix_legal_rule_revision_candidate_source_revision"' in source
+    assert '"source_namespace", "source_revision_key"' in source
     assert "candidate_sequence" in source
     assert "supersedes_candidate_id" in source
     assert "Candidate jurisdiction must match its canonical identity" in source
+    assert "previous_candidate.jurisdiction <> NEW.jurisdiction" in source
     assert "btrim(source_namespace)" in source
     assert "definition_canonical_text" in source
     assert "ENABLE ROW LEVEL SECURITY" in source
