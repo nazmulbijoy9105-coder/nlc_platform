@@ -83,6 +83,23 @@ def test_candidate_manifest_is_sorted_and_hashes_each_definition(monkeypatch):
     )
 
 
+def test_candidate_manifest_rejects_historical_commit_with_current_registry(monkeypatch):
+    head = "a" * 40
+
+    def fake_git(*args):
+        if args == ("rev-parse", "HEAD"):
+            return head
+        raise AssertionError(f"Unexpected git invocation: {args!r}")
+
+    monkeypatch.setattr(exporter, "_git", fake_git)
+    with pytest.raises(ValueError, match="current checkout HEAD"):
+        build_candidate_manifest(
+            {"A": CandidateRule(rule_id="A", law="candidate")},
+            commit_sha="b" * 40,
+            source_blob_sha="c" * 40,
+        )
+
+
 def test_candidate_manifest_rejects_blob_from_another_commit(monkeypatch):
     _pin_git(monkeypatch, "e" * 40, "f" * 40)
     with pytest.raises(ValueError, match="does not belong"):
