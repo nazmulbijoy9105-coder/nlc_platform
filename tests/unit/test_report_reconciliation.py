@@ -30,11 +30,10 @@ def _flag(rid, sev, imp):
 
 
 def _enable_authorized_score_for_report_test(monkeypatch, rule_ids):
-    # Arithmetic/report tests opt into an isolated complete catalogue. This
-    # fixture is local to the test and never changes production verification.
-    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
-    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset(rule_ids))
-    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset(rule_ids))
+    # Report arithmetic is tested independently of the production legal-release
+    # gate. Only this test's scoring allowlist is substituted; production remains
+    # fail-closed and is covered by the dedicated release-gate tests.
+    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda: True)
     monkeypatch.setattr(
         "app.services.pdf_report_service.SCORE_DEDUCTION_RULE_IDS",
         frozenset(rule_ids),
