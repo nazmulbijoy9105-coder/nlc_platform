@@ -414,10 +414,35 @@ def prepare_production_migration_role(connection: Connection) -> None:
         text("SELECT session_user")
     ).scalar_one()
     production_migration = _is_production_migration_environment()
-    if (
-        not production_migration
-        and session_user not in {"nlc_migration_user", "nlc_migrator"}
-    ):
+    if not production_migration and session_user == "nlc_migrator":
+        # The general CI workflow uses a disposable cluster-admin login. Keep
+        # its DDL ownership identical to production by assuming the non-login
+        # owner role before running migrations; this branch is never available
+        # when ENVIRONMENT marks the connection as production.
+        current_user = connection.execute(
+            text("SELECT current_user")
+        ).scalar_one()
+        owner_role = connection.execute(
+            text(
+                """
+                SELECT rolcanlogin, rolsuper, rolcreatedb, rolcreaterole,
+                       rolinherit, rolreplication, rolbypassrls
+                  FROM pg_roles
+                 WHERE rolname = 'nlc_migration_owner'
+                """
+            )
+        ).one_or_none()
+        if current_user != "nlc_migrator" or owner_role is None or tuple(owner_role) != (
+            False, False, False, False, False, False, True
+        ):
+            raise RuntimeError(
+                "CI migrations require the expected non-login BYPASSRLS "
+                "nlc_migration_owner role."
+            )
+        connection.execute(text("SET ROLE nlc_migration_owner"))
+        return
+
+    if not production_migration and session_user != "nlc_migration_user":
         return
 
     session_user, current_user, server_version = connection.execute(
