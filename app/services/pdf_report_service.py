@@ -13,6 +13,8 @@ from uuid import UUID
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
+import app.rule_engine.engine as engine_module
+
 from fastapi import HTTPException, Response
 from sqlalchemy import select
 
