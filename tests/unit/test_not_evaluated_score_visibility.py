@@ -106,7 +106,7 @@ def test_not_evaluated_company_does_not_expose_placeholder_score():
     assert response.compliance_score is None
 
 
-def test_released_company_score_does_not_require_full_counsel_allowlist(monkeypatch):
+def test_release_switch_does_not_publish_unverified_product_rules(monkeypatch):
     monkeypatch.setattr(companies_api, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(companies_api, "PRODUCT_SCORING_RULE_IDS", {"AGM-001"})
     monkeypatch.setattr(companies_api, "VERIFIED_RULE_IDS", set())
@@ -122,12 +122,12 @@ def test_released_company_score_does_not_require_full_counsel_allowlist(monkeypa
     )
     response = _company_to_response(company, evaluation_run=evaluation_run)
 
-    assert response.band == "GREEN"
-    assert response.compliance_score == 88
-    assert response.evaluation_status == "EVALUATED"
+    assert response.band == "NOT_EVALUATED"
+    assert response.compliance_score is None
+    assert response.evaluation_status == "NOT_EVALUATED"
 
 
-def test_unverified_product_flag_exposes_product_score_and_counsel_status(monkeypatch):
+def test_unverified_product_flag_withholds_severity_and_score_impact(monkeypatch):
     monkeypatch.setattr(companies_api, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(companies_api, "PRODUCT_SCORING_RULE_IDS", {"AGM-001"})
     monkeypatch.setattr(companies_api, "VERIFIED_RULE_IDS", set())
@@ -148,11 +148,11 @@ def test_unverified_product_flag_exposes_product_score_and_counsel_status(monkey
 
     response = _flag_to_response(flag)
 
-    assert response.severity == "RED"
-    assert response.score_impact == 15
+    assert response.severity == "NOT_EVALUATED"
+    assert response.score_impact == 0
     assert response.legal_review_status == "NOT_LEGALLY_VERIFIED"
     assert "Candidate product-risk signal" in response.rule_name
-    assert "pending independent counsel review" in response.rule_name
+    assert "pending source verification and product-owner legal disposition" in response.rule_name
 
 
 def test_unverified_unknown_product_flag_never_exposes_score_impact(monkeypatch):
@@ -224,7 +224,7 @@ def test_release_switch_without_product_scoring_rules_hides_company_score(monkey
     assert response.violation_count == 0
 
 
-def test_product_switch_can_publish_score_without_counsel_status(monkeypatch):
+def test_product_switch_alone_cannot_publish_unverified_score(monkeypatch):
     monkeypatch.setattr(companies_api, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(companies_api, "PRODUCT_SCORING_RULE_IDS", {"AGM-001"})
     monkeypatch.setattr(companies_api, "VERIFIED_RULE_IDS", set())
@@ -240,9 +240,9 @@ def test_product_switch_can_publish_score_without_counsel_status(monkeypatch):
     )
     response = _company_to_response(company, evaluation_run=run)
 
-    assert response.band == "GREEN"
-    assert response.compliance_score == 88
-    assert response.evaluation_status == "EVALUATED"
+    assert response.band == "NOT_EVALUATED"
+    assert response.compliance_score is None
+    assert response.evaluation_status == "NOT_EVALUATED"
 
 
 def test_released_flag_reports_rule_specific_counsel_verification(monkeypatch):
@@ -266,19 +266,19 @@ def test_released_flag_reports_rule_specific_counsel_verification(monkeypatch):
 
     response = _flag_to_response(flag)
 
-    assert response.severity == "RED"
-    assert response.score_impact == 15
+    assert response.severity == "NOT_EVALUATED"
+    assert response.score_impact == 0
     assert response.legal_review_status == "LEGALLY_VERIFIED"
 
 
-def test_partial_counsel_verification_does_not_block_product_score(monkeypatch):
+def test_partial_rule_verification_does_not_release_incomplete_product_scope(monkeypatch):
     monkeypatch.setattr(companies_api, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(
         companies_api, "PRODUCT_SCORING_RULE_IDS", {"AGM-001", "TAX-001"}
     )
     monkeypatch.setattr(companies_api, "VERIFIED_RULE_IDS", {"AGM-001"})
 
-    assert companies_api._legal_score_is_released() is True
+    assert companies_api._legal_score_is_released() is False
     from datetime import datetime, timezone
 
     company = _company(88, "GREEN")
@@ -289,5 +289,5 @@ def test_partial_counsel_verification_does_not_block_product_score(monkeypatch):
         company, score=88, risk_band="GREEN", calculated_at=evaluated_at
     )
     response = _company_to_response(company, evaluation_run=run)
-    assert response.band == "GREEN"
-    assert response.compliance_score == 88
+    assert response.band == "NOT_EVALUATED"
+    assert response.compliance_score is None
