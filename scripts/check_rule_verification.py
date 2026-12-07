@@ -124,9 +124,9 @@ def main() -> int:
     legal_row_ids = set(re.findall(
         r"^\s*- rule_id:\s*([A-Z]{2,12}-\d{3})\s*$", legal_approval, re.MULTILINE
     ))
-    approved_legal_ids = set(re.findall(
-        r"^\s+- ([A-Z]{2,12}-\d{3})\s*$", legal_header, re.MULTILINE
-    ))
+    # The header may use block or inline YAML lists; inspect every rule token
+    # before the rules: body so an inline approval cannot bypass this guard.
+    approved_legal_ids = set(re.findall(r"\b[A-Z]{2,12}-\d{3}\b", legal_header))
     review_required_count = len(re.findall(
         r"^\s+status:\s*REVIEW_REQUIRED\s*$", legal_approval, re.MULTILINE
     ))
