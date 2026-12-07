@@ -317,7 +317,14 @@ def test_score_release_requires_full_rjsc_verification_and_registry_parity(monke
     assert required_ids
     monkeypatch.setattr(mod, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(mod, "VERIFIED_RULE_IDS", frozenset(required_ids))
+    parity_calls = []
+
+    def record_parity(registry):
+        parity_calls.append(registry)
+
+    monkeypatch.setattr(mod, "assert_rjsc_scope_parity", record_parity)
     assert mod.legal_score_is_released() is True
+    assert len(parity_calls) == 1
 
     missing_id = sorted(required_ids)[0]
     monkeypatch.setattr(mod, "VERIFIED_RULE_IDS", frozenset(required_ids - {missing_id}))
