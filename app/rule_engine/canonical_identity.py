@@ -235,8 +235,13 @@ def resolve_rule_identity(
 
     revision = dated_revisions[0]
     definition = revision.get("definition_json")
-    expected_hash = str(revision.get("definition_hash") or "").lower()
-    if not isinstance(definition, Mapping) or not expected_hash:
+    expected_hash = revision.get("definition_hash")
+    if (
+        not isinstance(definition, Mapping)
+        or not isinstance(expected_hash, str)
+        or len(expected_hash) != 64
+        or any(character not in "0123456789abcdef" for character in expected_hash)
+    ):
         return RuleResolution(
             status="INVALID_REVISION_HASH", **base, canonical_rule_id=canonical_id,
             detail="Revision definition or SHA-256 digest is missing.",
@@ -254,12 +259,17 @@ def resolve_rule_identity(
             detail="Revision definition does not match its stored SHA-256 digest.",
         )
 
-    evaluator_name = str(revision.get("evaluator_name") or "").strip()
-    evaluator_version = str(revision.get("evaluator_version") or "").strip()
-    evaluator_artifact_hash = str(revision.get("evaluator_artifact_hash") or "").lower()
+    evaluator_name = revision.get("evaluator_name")
+    evaluator_version = revision.get("evaluator_version")
+    evaluator_artifact_hash = revision.get("evaluator_artifact_hash")
     if (
-        not evaluator_name
+        not isinstance(evaluator_name, str)
+        or not evaluator_name
+        or evaluator_name != evaluator_name.strip()
+        or not isinstance(evaluator_version, str)
         or not evaluator_version
+        or evaluator_version != evaluator_version.strip()
+        or not isinstance(evaluator_artifact_hash, str)
         or len(evaluator_artifact_hash) != 64
         or any(character not in "0123456789abcdef" for character in evaluator_artifact_hash)
     ):
