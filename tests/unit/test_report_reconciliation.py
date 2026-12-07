@@ -3,6 +3,7 @@ from datetime import date, datetime
 from types import SimpleNamespace
 
 import pytest
+import app.rule_engine.engine as engine_module
 
 from app.services.pdf_report_service import ScoreReconciliationError, build_compliance_report_html
 from app.services.rescue_service import _derive_plan_target
@@ -31,9 +32,9 @@ def _flag(rid, sev, imp):
 def _enable_authorized_score_for_report_test(monkeypatch, rule_ids):
     # Arithmetic/report tests opt into an isolated complete catalogue. This
     # fixture is local to the test and never changes production verification.
-    monkeypatch.setattr("app.services.pdf_report_service.LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, True)
     monkeypatch.setattr(
-        "app.services.pdf_report_service.PRODUCT_SCORING_RULE_IDS",
+        engine_module,
         frozenset(rule_ids),
     )
     monkeypatch.setattr(
@@ -41,7 +42,7 @@ def _enable_authorized_score_for_report_test(monkeypatch, rule_ids):
         frozenset(rule_ids),
     )
     monkeypatch.setattr(
-        "app.services.pdf_report_service.VERIFIED_RULE_IDS",
+        engine_module,
         frozenset(rule_ids),
     )
 
