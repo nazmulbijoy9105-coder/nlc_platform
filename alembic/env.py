@@ -432,12 +432,36 @@ def prepare_production_migration_role(connection: Connection) -> None:
                 """
             )
         ).one_or_none()
-        if current_user != "nlc_migrator" or owner_role is None or tuple(owner_role) != (
+        if current_user != "nlc_migrator":
+            raise RuntimeError(
+                "CI migration login mismatch: expected current_user "
+                "'nlc_migrator', observed " + repr(current_user) + "."
+            )
+        if owner_role is None or tuple(owner_role) != (
             False, False, False, False, False, False, True
         ):
             raise RuntimeError(
-                "CI migrations require the expected non-login BYPASSRLS "
-                "nlc_migration_owner role."
+                "CI requires nlc_migration_owner to be NOLOGIN, "
+                "NOSUPERUSER, NOCREATEDB, NOCREATEROLE, NOINHERIT, "
+                "NOREPLICATION and BYPASSRLS."
+            )
+        membership = connection.execute(
+            text(
+                """
+                SELECT m.admin_option, m.inherit_option, m.set_option
+                  FROM pg_auth_members AS m
+                  JOIN pg_roles AS granted_role ON granted_role.oid = m.roleid
+                  JOIN pg_roles AS member_role ON member_role.oid = m.member
+                 WHERE granted_role.rolname = 'nlc_migration_owner'
+                   AND member_role.rolname = 'nlc_migrator'
+                """
+            )
+        ).one_or_none()
+        if membership is None or tuple(membership) != (False, False, True):
+            raise RuntimeError(
+                "CI nlc_migrator requires explicit SET-only membership in "
+                "nlc_migration_owner; superuser privilege is not accepted as "
+                "evidence of the declared membership contract."
             )
         connection.execute(text("SET ROLE nlc_migration_owner"))
         return
@@ -755,13 +779,12 @@ async def run_async_migrations() -> None:
                 await connection.run_sync(do_run_migrations)
                 await connection.commit()
             finally:
-                if _is_production_migration_environment():
-                    # RESET ROLE is essential with pooled PostgreSQL endpoints:
-                    # a second Alembic CLI invocation must not inherit the
-                    # previous process's elevated current_user state.
-                    await connection.rollback()
-                    await connection.execute(text("RESET ROLE"))
-                    await connection.commit()
+                # RESET ROLE is required for production and isolated CI: even
+                # a NullPool connection should not leave an elevated identity
+                # active if this execution path is later reused or pooled.
+                await connection.rollback()
+                await connection.execute(text("RESET ROLE"))
+                await connection.commit()
     finally:
         await connectable.dispose()
 
