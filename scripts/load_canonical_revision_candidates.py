@@ -19,6 +19,7 @@ from typing import Any, Mapping
 import asyncpg
 from sqlalchemy.engine import make_url
 
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
