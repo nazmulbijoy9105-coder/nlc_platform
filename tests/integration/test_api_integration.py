@@ -1,5 +1,6 @@
 """Real HTTP integration tests."""
 import pytest
+import app.rule_engine.engine as engine_module
 import pytest_asyncio
 
 
@@ -36,7 +37,7 @@ class TestRulesAPI:
         assert "rule_id" in data[0]
 
     @pytest.mark.asyncio
-    async def test_black_overrides(self, api_client, super_admin_headers):
+    async def test_black_overrides(self, api_client, super_admin_headers, monkeypatch):
         r = await api_client.get("/api/v1/rules", headers=super_admin_headers)
         assert r.status_code == 200
         # The catalogue remains visible, but no BLACK override is active while
