@@ -15,7 +15,7 @@ Primary sources checked:
 - RJSC eBRS official filing FAQ (Form IX, Form XII, Form XV and filing periods): https://ebrs.roc.gov.bd/public/faqs
 - RJSC official Form IX PDF: https://roc.gov.bd/sites/default/files/files/roc.portal.gov.bd/forms/6ad39f2f_1cd0_4910_acce_7f477f3def68/FORM%20IX%20%282%29.pdf
 
-The promulgated Bangla text must be treated as controlling where an English translation differs. Each rule still requires amendment chronology, company-type applicability, Articles review, exceptions, evidence, remedies and counsel disposition.
+The promulgated Bangla text must be treated as controlling where an English translation differs. Each rule still requires amendment chronology, company-type applicability, Articles review, exceptions, evidence, remedies and an authorised product-owner legal disposition. Independent external counsel may be consulted, but separate counsel sign-off is not a mandatory product-release gate.
 
 ## Rule mapping checks
 
@@ -81,8 +81,8 @@ This is an engineering-audit reconciliation, **not resolution of the underlying 
 
 ## Scoring and legal verification — separate controls
 
-- Product scoring: the engine's `LEGAL_SCORE_RELEASED` switch defaults to true; `PRODUCT_SCORING_RULE_IDS` and `SCORE_DEDUCTION_RULE_IDS` each contain the 85 product-owner-approved rule IDs. Production Render was explicitly set to `LEGAL_SCORE_RELEASED=true` on 20 November 2026 and deployment `dep-dc07cb61egvs7387q090` is confirmed live on SHA `dfdd96fa6fadd48e6080acf1375286ff78113f6b`.
-- Independent legal verification: `VERIFIED_RULE_IDS` remains empty. All 85 entries in `docs/legal/legal_approval_register.yaml` remain `REVIEW_REQUIRED / score_eligible: false`. No independent counsel approval is recorded.
+- Product scoring: the 20 November 2026 snapshot recorded `LEGAL_SCORE_RELEASED=true`. This is a historical, operator-reported deployment observation, not current live-production evidence. The current code and `.env.example` default to false, and customer-facing scoring remains blocked unless the full legal verification predicate succeeds.
+- Independent legal verification: `VERIFIED_RULE_IDS` remains empty in the last recorded engineering snapshot. All 85 entries in `docs/legal/legal_approval_register.yaml` remain `REVIEW_REQUIRED / score_eligible: false`. Product-owner legal disposition requires authenticated primary-source evidence and does not replace it. External counsel review is optional.
 - Product scoring is a deterministic NLC risk metric, not a legal opinion, statutory verification or compliance certificate. Deductions must remain gated by confirmed violation, applicability, provenance, evidence sufficiency, state and category caps. `UNKNOWN`, `NOT_EVALUATED`, `DISPUTED` and `REQUIRES_LAWYER_JUDGMENT` must not be treated as compliant or scored as a confirmed violation.
 
 ## Production database observations — read-only
