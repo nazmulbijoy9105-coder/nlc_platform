@@ -142,6 +142,7 @@ async def test_generate_rescue_plan_persists_score_independently_when_product_sc
 
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
 
     company_id = uuid.uuid4()
     created_plan = MagicMock()
