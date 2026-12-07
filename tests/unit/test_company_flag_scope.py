@@ -43,10 +43,11 @@ def test_in_scope_identity_conflict_is_suppressed_from_active_flags_api():
 @pytest.mark.parametrize("rule_id", sorted(RJSC_OUT_OF_SCOPE_RULE_IDS))
 def test_out_of_scope_flag_cannot_be_serialized_as_score_eligible(monkeypatch, rule_id):
     import app.api.companies as companies
+import app.rule_engine.engine as engine_module
 
     monkeypatch.setattr(companies, "_legal_score_is_released", lambda: True)
     monkeypatch.setattr(companies, "SCORE_DEDUCTION_RULE_IDS", frozenset({rule_id}))
-    monkeypatch.setattr(companies, "VERIFIED_RULE_IDS", frozenset({rule_id}))
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({rule_id}))
     monkeypatch.setattr(companies, "AUTHORIZED_BLACK_OVERRIDE_RULE_IDS", frozenset())
     flag = SimpleNamespace(
         id=uuid4(),
