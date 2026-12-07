@@ -123,6 +123,11 @@ def upgrade() -> None:
         "legal_rule_revision_candidates",
         ["source_namespace", "historical_rule_id"],
     )
+    op.create_index(
+        "ix_legal_rule_revision_candidate_source_revision",
+        "legal_rule_revision_candidates",
+        ["source_namespace", "source_revision_key"],
+    )
 
     op.execute("""
         CREATE FUNCTION public.validate_legal_rule_revision_candidate_insert()
@@ -161,6 +166,7 @@ def upgrade() -> None:
                    OR previous_candidate.source_namespace <> NEW.source_namespace
                    OR previous_candidate.historical_rule_id <> NEW.historical_rule_id
                    OR previous_candidate.source_revision_key <> NEW.source_revision_key
+                   OR previous_candidate.jurisdiction <> NEW.jurisdiction
                    OR previous_candidate.candidate_sequence <> NEW.candidate_sequence - 1 THEN
                     RAISE EXCEPTION 'Superseded candidate must be the immediate prior sequence for the same source key'
                         USING ERRCODE = '23514';
