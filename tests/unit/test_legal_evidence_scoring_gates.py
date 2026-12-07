@@ -1388,7 +1388,6 @@ def test_excluded_and_unknown_findings_have_zero_score_deduction(monkeypatch):
 
 
 def test_pdf_reconciliation_accepts_global_cap_allocations(monkeypatch):
-    import app.services.pdf_report_service as pdf_module
     from canonical_architecture.scoring_spec import allocate_flag_deductions
 
     rule_impacts = [
