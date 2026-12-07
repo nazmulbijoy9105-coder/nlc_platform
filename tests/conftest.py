@@ -138,11 +138,13 @@ async def test_engine(request):
     Async engine pointing at nlc_test database.
     NullPool ensures no connection leaks between tests.
     """
-    # Use the dedicated local migration/owner identity for ordinary fixture
-    # setup. RLS-specific tests and API requests explicitly SET LOCAL ROLE
-    # nlc_app_role with a signed principal, so this does not weaken those tests.
+    # Run ordinary fixture setup through the disposable test-cluster owner.
+    # Alembic migrations above still use TEST_DATABASE_MIGRATION_URL and the
+    # restricted nlc_migration_user -> nlc_migration_owner role transition.
+    # RLS-specific tests explicitly SET LOCAL ROLE nlc_app_role with a signed
+    # principal, so their assertions still execute as the non-BYPASSRLS role.
     engine = create_async_engine(
-        TEST_DATABASE_MIGRATION_URL,
+        TEST_DATABASE_URL,
         echo=False,
         poolclass=NullPool,
     )
