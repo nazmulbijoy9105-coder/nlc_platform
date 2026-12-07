@@ -3,6 +3,7 @@ from types import SimpleNamespace
 from uuid import uuid4
 
 import app.api.filings as filings_api
+import app.rule_engine.engine as engine_module
 
 
 def _agm():
@@ -58,7 +59,7 @@ def _annual_return():
 
 
 def test_agm_serializer_hides_unreleased_deadline_and_default(monkeypatch):
-    monkeypatch.setattr(filings_api, "LEGAL_SCORE_RELEASED", False)
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
     monkeypatch.setattr(filings_api, "LEGAL_CALENDAR_RELEASED", False)
 
     response = filings_api._agm_to_response(_agm())
@@ -69,7 +70,7 @@ def test_agm_serializer_hides_unreleased_deadline_and_default(monkeypatch):
 
 
 def test_annual_return_serializer_hides_unreleased_deadline_and_default(monkeypatch):
-    monkeypatch.setattr(filings_api, "LEGAL_SCORE_RELEASED", False)
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
     monkeypatch.setattr(filings_api, "LEGAL_CALENDAR_RELEASED", False)
 
     response = filings_api._return_to_response(_annual_return())
