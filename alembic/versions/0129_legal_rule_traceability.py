@@ -186,7 +186,7 @@ def upgrade() -> None:
         CREATE FUNCTION public.nlc_validate_legal_rule_provision_identity()
         RETURNS trigger
         LANGUAGE plpgsql
-        AS $
+        AS $$
         DECLARE
             expected_obligation_key text;
             current_identity_status text;
@@ -219,7 +219,7 @@ def upgrade() -> None:
             END IF;
             RETURN NEW;
         END;
-        $
+        $$
     """)
     op.execute(
         "REVOKE ALL ON FUNCTION public.nlc_validate_legal_rule_provision_identity() "
