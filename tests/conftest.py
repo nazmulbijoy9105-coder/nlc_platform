@@ -264,6 +264,9 @@ async def test_engine(request):
     # tests. The isolated CI migration login is a test-cluster superuser; this
     # one table transfer is confined to the disposable *_test database.
     async with engine.begin() as owner_connection:
+        # The migration login is NOINHERIT; assume the non-login owner role
+        # explicitly before owner-only fixture setup.
+        await owner_connection.execute(text("SET LOCAL ROLE nlc_migration_owner"))
         await owner_connection.execute(
             text("ALTER TABLE public.payment_allocations OWNER TO nlc_migration_owner")
         )
