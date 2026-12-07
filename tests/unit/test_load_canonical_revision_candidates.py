@@ -1,6 +1,5 @@
 import asyncio
 import json
-import io
 from pathlib import Path
 
 import pytest
