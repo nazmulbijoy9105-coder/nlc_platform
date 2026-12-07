@@ -413,9 +413,10 @@ def prepare_production_migration_role(connection: Connection) -> None:
     session_user = connection.execute(
         text("SELECT session_user")
     ).scalar_one()
+    production_migration = _is_production_migration_environment()
     if (
-        not _is_production_migration_environment()
-        and session_user != "nlc_migration_user"
+        not production_migration
+        and session_user not in {"nlc_migration_user", "nlc_migrator"}
     ):
         return
 
