@@ -976,7 +976,7 @@ def test_score_allocation_applies_product_allowlisted_rule_without_counsel_appro
 
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
-    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset())
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
     finding = SimpleNamespace(
         rule_id="AGM-001",
         state=RuleState.NON_COMPLIANT,
@@ -1071,7 +1071,7 @@ def test_pdf_report_scores_product_allowlisted_rules_and_lists_counsel_review_it
 
     assert "Verified finding" in page
     assert "MEM-001" in page
-    assert "Independent Bangladesh-counsel/source verification remains pending" in page
+    assert "Rule-specific primary-source verification and product-owner legal disposition remain pending." in page
     assert "Unverified legal conclusion" not in page
     assert "effective deductions -10 pts" in page
 
@@ -1296,13 +1296,13 @@ def test_rescue_target_date_prefers_explicit_then_latest_step_date():
 # COUNSEL APPROVAL RELEASE BOUNDARIES
 # =============================================================================
 
-def test_company_flag_api_exposes_product_signal_with_counsel_status_separate(monkeypatch):
+def test_company_flag_api_exposes_source_verified_product_signal(monkeypatch):
     import app.api.companies as companies_api
     import app.rule_engine.engine as engine_module
 
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
-    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset())
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
     flag = SimpleNamespace(
         id=uuid.uuid4(),
         rule_id="AGM-001",
@@ -1322,7 +1322,7 @@ def test_company_flag_api_exposes_product_signal_with_counsel_status_separate(mo
 
     assert response.severity == "RED"
     assert response.score_impact == 15
-    assert response.legal_review_status == "NOT_LEGALLY_VERIFIED"
+    assert response.legal_review_status == "LEGALLY_VERIFIED"
     assert response.is_black_override is False  # AGM-001 is not product-authorised for BLACK override
     assert "Candidate product-risk signal" in response.rule_name
 
@@ -1336,11 +1336,10 @@ async def test_black_override_api_uses_product_authorization_not_counsel_gate(mo
     monkeypatch.setattr(
         engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"INC-003"})
     )
-    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset())
-    monkeypatch.setattr(rules_api, "PRODUCT_SCORING_RULE_IDS", frozenset({"INC-003"}))
-    monkeypatch.setattr(rules_api, "VERIFIED_RULE_IDS", frozenset())
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"INC-003"}))
+    monkeypatch.setattr(engine_module, "SCORE_DEDUCTION_RULE_IDS", frozenset({"INC-003"}))
     monkeypatch.setattr(
-        rules_api, "AUTHORIZED_BLACK_OVERRIDE_RULE_IDS", frozenset({"INC-003"})
+        engine_module, "AUTHORIZED_BLACK_OVERRIDE_RULE_IDS", frozenset({"INC-003"})
     )
 
     class FakeRulesService:
@@ -1374,21 +1373,21 @@ async def test_black_override_api_uses_product_authorization_not_counsel_gate(mo
     assert len(result) == 1
     assert result[0].rule_id == "INC-003"
     assert result[0].is_black_override is True
-    # The product override is authorized, but legal severity remains withheld
-    # until independent counsel verification is recorded.
-    assert result[0].default_severity is None
+    # Source verification and product-owner override authorization are the
+    # release controls; no separate independent-counsel sign-off is required.
+    assert result[0].default_severity == "RED"
     assert result[0].score_impact == 20
-    assert result[0].verification_status == "PENDING"
+    assert result[0].verification_status == "VERIFIED"
 
 
-def test_rule_evaluator_scores_confirmed_candidate_without_claiming_counsel_approval(monkeypatch):
+def test_rule_evaluator_scores_source_verified_candidate_without_separate_counsel_gate(monkeypatch):
     import app.rule_engine.engine as engine_module
 
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(
         engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AUD-001"})
     )
-    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset())
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AUD-001"}))
 
     profile = engine_module.CompanyProfile(
         company_id="integration-counsel-gate",
@@ -1408,7 +1407,7 @@ def test_rule_evaluator_scores_confirmed_candidate_without_claiming_counsel_appr
     assert finding.state is engine_module.RuleState.NON_COMPLIANT
     assert finding.eval_state == "VIOLATION"
     assert finding.score_impact > 0
-    assert engine_module.VERIFIED_RULE_IDS == frozenset()
+    assert engine_module.VERIFIED_RULE_IDS == frozenset({"AUD-001"})
     assert output.score_breakdown.category_deductions["AUD"] > 0
 
 
