@@ -37,9 +37,6 @@ def test_unverified_black_override_is_hidden_until_source_verification(monkeypat
     monkeypatch.setattr(engine_module, "AUTHORIZED_BLACK_OVERRIDE_RULE_IDS", frozenset({"INC-003"}))
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"INC-003"}))
     monkeypatch.setattr(rules_api, "legal_score_is_released", lambda: False)
-    monkeypatch.setattr(rules_api, "VERIFIED_RULE_IDS", frozenset())
-    monkeypatch.setattr(rules_api, "AUTHORIZED_BLACK_OVERRIDE_RULE_IDS", frozenset({"INC-003"}))
-    monkeypatch.setattr(rules_api, "PRODUCT_SCORING_RULE_IDS", frozenset({"INC-003"}))
     response = rules_api._rule_to_response(_rule(rule_id="INC-003"))
 
     assert response.default_severity is None
@@ -57,10 +54,8 @@ def test_source_verified_black_override_is_returned_only_after_full_release(monk
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"INC-003"}))
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"INC-003"}))
+    monkeypatch.setattr(engine_module, "SCORE_DEDUCTION_RULE_IDS", frozenset({"INC-003"}))
     monkeypatch.setattr(rules_api, "legal_score_is_released", lambda: True)
-    monkeypatch.setattr(rules_api, "VERIFIED_RULE_IDS", frozenset({"INC-003"}))
-    monkeypatch.setattr(rules_api, "AUTHORIZED_BLACK_OVERRIDE_RULE_IDS", frozenset({"INC-003"}))
-    monkeypatch.setattr(rules_api, "PRODUCT_SCORING_RULE_IDS", frozenset({"INC-003"}))
 
     class FakeRulesService:
         def __init__(self, db):
@@ -82,9 +77,6 @@ def test_source_verified_black_override_is_returned_only_after_full_release(monk
 def test_black_override_endpoint_hides_candidates_when_scoring_is_disabled(monkeypatch):
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
     monkeypatch.setattr(rules_api, "legal_score_is_released", lambda: False)
-    monkeypatch.setattr(rules_api, "VERIFIED_RULE_IDS", frozenset())
-    monkeypatch.setattr(rules_api, "PRODUCT_SCORING_RULE_IDS", frozenset({"INC-003"}))
-    monkeypatch.setattr(rules_api, "AUTHORIZED_BLACK_OVERRIDE_RULE_IDS", frozenset({"INC-003"}))
 
     class FakeRulesService:
         def __init__(self, db):
@@ -104,7 +96,6 @@ def test_black_override_endpoint_hides_candidates_when_scoring_is_disabled(monke
 def test_unlisted_black_override_is_not_authorized_by_product_release_alone(monkeypatch):
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(rules_api, "legal_score_is_released", lambda: False)
-    monkeypatch.setattr(rules_api, "VERIFIED_RULE_IDS", frozenset())
     monkeypatch.setattr(engine_module, "AUTHORIZED_BLACK_OVERRIDE_RULE_IDS", frozenset())
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
     response = rules_api._rule_to_response(_rule())
