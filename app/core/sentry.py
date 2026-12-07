@@ -78,7 +78,7 @@ def _is_expected_legal_gate_event(event: dict[str, Any]) -> bool:
     for value in values:
         if not isinstance(value, dict):
             continue
-        if value.get("type") not in {"HTTPException", "StarletteHTTPException"}:
+        if value.get("type") not in {"HTTPException", "StarletteHTTPException", "PermissionError"}:
             continue
         message = str(value.get("value") or "")
         if any(detail in message for detail in _EXPECTED_LEGAL_GATE_DETAILS):
