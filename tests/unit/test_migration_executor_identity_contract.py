@@ -30,6 +30,8 @@ def test_migration_owner_is_non_login_and_assumed_only_with_set_option():
     assert "nlc_migration_owner" in source
     assert "rolcanlogin, rolsuper, rolcreatedb, rolcreaterole" in source
     assert "membership is None or tuple(membership) != (False, False, True)" in source
+    assert "member_role.rolname = 'nlc_migrator'" in source
+    assert "superuser privilege is not accepted" in source
     assert 'SET ROLE nlc_migration_owner' in source
     assert 'assumed_role != "nlc_migration_owner"' in source
     assert 'if current_user == session_user:' in source
