@@ -26,7 +26,6 @@ from app.compliance.evaluation_integrity import (
 from app.rule_engine.engine import (
     AUTHORIZED_BLACK_OVERRIDE_RULE_IDS,
     CATEGORY_CAPS,
-    LEGAL_SCORE_RELEASED,
     PRODUCT_SCORING_RULE_IDS,
     RULE_ENGINE_VERSION,
     SCORE_DEDUCTION_RULE_IDS,
@@ -44,7 +43,6 @@ from app.services.rescue_service import RescueService
 from canonical_architecture.scoring_spec import allocate_flag_deductions
 from canonical_architecture.scoring_spec import SCORING_SPEC_VERSION
 from canonical_architecture.rjsc_scope import (
-    RJSC_IN_SCOPE_RULE_IDS,
     RJSC_RULE_SCOPE,
     is_rjsc_rule_in_scope,
 )
