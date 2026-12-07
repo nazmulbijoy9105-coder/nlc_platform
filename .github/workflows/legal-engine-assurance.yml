@@ -39,6 +39,13 @@ jobs:
         run: |
           python -m canonical_architecture.coverage_report \
             --output artifacts/rule-coverage-report.json
+      - name: 85-rule source, evaluator, fact and evidence reconciliation
+        run: |
+          python tools/audit_rule_source_reconciliation.py \
+            --output artifacts/85-rule-source-reconciliation.json
+          python tools/build_rule_fact_evidence_contracts.py \
+            --input artifacts/85-rule-source-reconciliation.json \
+            --output artifacts/85-rule-fact-evidence-contract-drafts.json
       - name: Assert 85-rule catalogue cardinality
         run: |
           python - <<'PY'
@@ -53,6 +60,8 @@ jobs:
           path: |
             artifacts/rule-registry-static-parity.json
             artifacts/rule-coverage-report.json
+            artifacts/85-rule-source-reconciliation.json
+            artifacts/85-rule-fact-evidence-contract-drafts.json
           if-no-files-found: warn
 
   rjsc-scope-isolation:

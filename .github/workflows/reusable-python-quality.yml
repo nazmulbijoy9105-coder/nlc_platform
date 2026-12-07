@@ -1,0 +1,57 @@
+name: Reusable Python quality
+
+on:
+  workflow_call:
+    inputs:
+      python-version:
+        description: Python version for the caller repository
+        required: false
+        type: string
+        default: "3.12"
+      install-command:
+        description: Dependency installation command
+        required: true
+        type: string
+      lint-command:
+        description: Lint command
+        required: true
+        type: string
+      test-command:
+        description: Test command
+        required: true
+        type: string
+      cache-dependency-path:
+        description: Dependency lock or requirements files used by setup-python cache
+        required: false
+        type: string
+        default: "requirements*.txt"
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout caller repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python and dependency cache
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ inputs.python-version }}
+          cache: pip
+          cache-dependency-path: ${{ inputs.cache-dependency-path }}
+
+      - name: Install dependencies
+        shell: bash
+        run: ${{ inputs.install-command }}
+
+      - name: Lint
+        shell: bash
+        run: ${{ inputs.lint-command }}
+
+      - name: Test
+        shell: bash
+        run: ${{ inputs.test-command }}

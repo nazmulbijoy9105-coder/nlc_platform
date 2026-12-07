@@ -579,7 +579,11 @@ class FinanceService:
         return result.scalar_one_or_none()
 
     async def _next_number(self, prefix: str, table: str, column: str) -> str:
-        if table not in {"invoices", "payments"} or column not in {"invoice_number", "payment_number"}:
+        allowed_targets = {
+            ("invoices", "invoice_number"),
+            ("payments", "payment_number"),
+        }
+        if (table, column) not in allowed_targets:
             raise ValueError("Unsupported financial numbering target")
         year = date.today().year
         key_prefix = f"{prefix}-{year}-"

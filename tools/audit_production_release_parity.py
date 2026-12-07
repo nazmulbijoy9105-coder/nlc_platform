@@ -16,6 +16,7 @@ from app.db_url import prepare_asyncpg_connection
 from scripts.seed_rules import ILRMF_RULES
 
 EXPECTED_REVISION = "0131_finding_binding_invalid_evaluator_status"
+EXPECTED_REVISION = "0129_legal_rule_traceability"
 REQUIRED_TRUE = (
     "identity_archive_present",
     "identities_present",

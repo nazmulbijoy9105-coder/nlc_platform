@@ -122,6 +122,8 @@ from .rules import (
 )
 from .legal_provenance import (
     LegalDeadlineDefinition,
+    LegalProvisionAmendment,
+    LegalRuleProvision,
     LegalRuleReleaseEvent,
     LegalRuleSourceMapping,
     LegalSource,
@@ -184,6 +186,8 @@ __all__ = [
     "ExposureBand",
     "FlagStatus",
     "LegalDeadlineDefinition",
+    "LegalProvisionAmendment",
+    "LegalRuleProvision",
     "LegalRuleReleaseEvent",
     "LegalRuleSourceMapping",
     "LegalSource",

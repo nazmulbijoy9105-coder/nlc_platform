@@ -1,0 +1,62 @@
+name: Reusable Node quality
+
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        description: Node.js version
+        required: false
+        type: string
+        default: "22"
+      install-command:
+        description: Dependency installation command
+        required: false
+        type: string
+        default: "npm ci"
+      lint-command:
+        description: Lint command
+        required: true
+        type: string
+      test-command:
+        description: Test command
+        required: true
+        type: string
+      build-command:
+        description: Optional production build command
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout caller repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js and npm cache
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: npm
+
+      - name: Install dependencies
+        shell: bash
+        run: ${{ inputs.install-command }}
+
+      - name: Lint
+        shell: bash
+        run: ${{ inputs.lint-command }}
+
+      - name: Test
+        shell: bash
+        run: ${{ inputs.test-command }}
+
+      - name: Build
+        if: ${{ inputs.build-command != '' }}
+        shell: bash
+        run: ${{ inputs.build-command }}
