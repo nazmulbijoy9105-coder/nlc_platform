@@ -35,10 +35,9 @@ def _controlled_complete_catalogue_release_for_scoring_mechanics(monkeypatch, re
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", catalogue)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", catalogue)
-    import app.services.pdf_report_service as pdf_module
-    monkeypatch.setattr(pdf_module, "LEGAL_SCORE_RELEASED", True)
-    monkeypatch.setattr(pdf_module, "VERIFIED_RULE_IDS", catalogue)
-    monkeypatch.setattr(pdf_module, "PRODUCT_SCORING_RULE_IDS", catalogue)
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", catalogue)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", catalogue)
 
 
 def _profile(**overrides):
@@ -1398,13 +1397,13 @@ def test_pdf_reconciliation_accepts_global_cap_allocations(monkeypatch):
         ("OFF-001", 10), ("REG-001", 10),
     ]
     applied = allocate_flag_deductions(rule_impacts)
-    monkeypatch.setattr(pdf_module, "PRODUCT_SCORING_RULE_IDS", frozenset(
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset(
         rule_id for rule_id, _ in rule_impacts
     ))
-    monkeypatch.setattr(pdf_module, "VERIFIED_RULE_IDS", frozenset(
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset(
         rule_id for rule_id, _ in rule_impacts
     ))
-    monkeypatch.setattr(pdf_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     flags = [
         SimpleNamespace(
             rule_id=rule_id,
