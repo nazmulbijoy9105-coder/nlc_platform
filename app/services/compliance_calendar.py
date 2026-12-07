@@ -15,6 +15,7 @@ from typing import Optional
 from sqlalchemy import select
 
 from app.models.company import Company
+from app.core.legal_gate_messages import CALENDAR_DEFINITIONS_UNAVAILABLE
 from app.models.compliance_calendar import ComplianceCalendarEvent
 from app.models.enums import CalendarEventStatus, CalendarEventType
 from app.services.legal_deadline_engine import (
@@ -117,7 +118,7 @@ class ComplianceCalendarService:
         if not calendar_manifest_is_released():
             raise PermissionError("Statutory calendar generation is not released.")
         if not definitions:
-            raise PermissionError("No product-owner-approved calendar event definitions are registered.")
+            raise PermissionError(CALENDAR_DEFINITIONS_UNAVAILABLE)
         result = await self.db.execute(
             select(Company).where(Company.id == company_id)
         )
