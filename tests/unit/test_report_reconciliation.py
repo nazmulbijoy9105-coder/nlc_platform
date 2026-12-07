@@ -3,8 +3,8 @@ from datetime import date, datetime
 from types import SimpleNamespace
 
 import pytest
-import app.rule_engine.engine as engine_module
 
+import app.rule_engine.engine as engine_module
 from app.services.pdf_report_service import ScoreReconciliationError, build_compliance_report_html
 from app.services.rescue_service import _derive_plan_target
 from canonical_architecture.scoring_spec import allocate_flag_deductions
