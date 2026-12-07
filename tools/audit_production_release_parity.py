@@ -15,8 +15,8 @@ from sqlalchemy.engine import make_url
 from app.db_url import prepare_asyncpg_connection
 from scripts.seed_rules import ILRMF_RULES
 
-EXPECTED_REVISION = "0131_finding_binding_invalid_evaluator_status"
-EXPECTED_REVISION = "0129_legal_rule_traceability"
+EXPECTED_REVISION = "0132_merge_legal_traceability_and_candidate_ledger"
+EXPECTED_REVISION = "0132_merge_legal_traceability_and_candidate_ledger"
 REQUIRED_TRUE = (
     "identity_archive_present",
     "identities_present",
