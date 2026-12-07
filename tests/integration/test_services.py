@@ -1040,6 +1040,7 @@ def test_rescue_planner_remains_deterministic_when_score_release_is_paused(monke
 # =============================================================================
 
 def test_pdf_report_scores_product_allowlisted_rules_and_lists_counsel_review_items(monkeypatch):
+    import app.rule_engine.engine as engine_module
     from app.services import pdf_report_service as report_module
 
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
@@ -1076,6 +1077,7 @@ def test_pdf_report_scores_product_allowlisted_rules_and_lists_counsel_review_it
 
 
 def test_pdf_builder_with_paused_release_suppresses_stale_score_and_flags(monkeypatch):
+    import app.rule_engine.engine as engine_module
     from app.services import pdf_report_service as report_module
 
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
