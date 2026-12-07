@@ -1,5 +1,6 @@
 import asyncio
 import json
+import io
 from pathlib import Path
 
 import pytest
@@ -34,6 +35,10 @@ def _pin_loader_git(monkeypatch, commit, blob):
             return commit
         if args == ("rev-parse", f"{commit}:{loader.SOURCE_PATH}"):
             return blob
+        if args == ("hash-object", loader.SOURCE_PATH):
+            return blob
+        if args == ("status", "--porcelain", "--", loader.SOURCE_PATH):
+            return ""
         raise AssertionError(f"Unexpected loader git invocation: {args!r}")
 
     monkeypatch.setattr(loader, "_git", fake_git)
@@ -99,6 +104,88 @@ def test_loader_rejects_rehashed_definition_that_differs_from_pinned_registry(mo
     path.write_text(json.dumps(manifest), encoding="utf-8")
     with pytest.raises(RuntimeError, match="does not match the pinned canonical registry"):
         _load_manifest(path)
+
+
+def test_loader_rejects_dirty_working_source_even_when_manifest_commit_matches(monkeypatch, tmp_path):
+    _pin_git(monkeypatch, "a" * 40, "b" * 40)
+    _pin_loader_git(monkeypatch, "a" * 40, "b" * 40)
+    original_git = loader._git
+
+    def dirty_git(*args):
+        if args == ("hash-object", loader.SOURCE_PATH):
+            return "c" * 40
+        return original_git(*args)
+
+    monkeypatch.setattr(loader, "_git", dirty_git)
+    manifest = build_candidate_manifest()
+    path = tmp_path / "candidates.json"
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(RuntimeError, match="clean checked-out source"):
+        _load_manifest(path)
+
+
+def test_disposable_neon_branch_requires_exact_ephemeral_run_metadata(monkeypatch):
+    monkeypatch.setenv("NEON_API_KEY", "test-api-key")
+    monkeypatch.setenv("GITHUB_RUN_ID", "123456")
+    monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "2")
+    monkeypatch.setenv("NEON_PARENT_BRANCH_ID", loader.REHEARSAL_PARENT_BRANCH_ID)
+
+    class FakeResponse:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, traceback):
+            return False
+
+        def read(self):
+            return json.dumps({"branch": {
+                "id": "br-target",
+                "project_id": loader.PROJECT_ID,
+                "parent_id": loader.REHEARSAL_PARENT_BRANCH_ID,
+                "name": "nlc-0132-candidate-rehearsal-123456-2",
+                "default": False,
+                "protected": False,
+            }}).encode()
+
+    monkeypatch.setattr(loader.urllib.request, "urlopen", lambda request, timeout: FakeResponse())
+    loader._assert_disposable_neon_branch("br-target")
+
+
+@pytest.mark.parametrize("change", [
+    {"default": None},
+    {"default": True},
+    {"protected": True},
+    {"parent_id": "br-shared"},
+    {"name": "shared-branch"},
+])
+def test_disposable_neon_branch_rejects_non_ephemeral_or_unverified_metadata(monkeypatch, change):
+    monkeypatch.setenv("NEON_API_KEY", "test-api-key")
+    monkeypatch.setenv("GITHUB_RUN_ID", "123456")
+    monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "2")
+    monkeypatch.setenv("NEON_PARENT_BRANCH_ID", loader.REHEARSAL_PARENT_BRANCH_ID)
+    metadata = {
+        "id": "br-target",
+        "project_id": loader.PROJECT_ID,
+        "parent_id": loader.REHEARSAL_PARENT_BRANCH_ID,
+        "name": "nlc-0132-candidate-rehearsal-123456-2",
+        "default": False,
+        "protected": False,
+    }
+    metadata.update(change)
+
+    class FakeResponse:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, traceback):
+            return False
+
+        def read(self):
+            return json.dumps({"branch": metadata}).encode()
+
+    monkeypatch.setattr(loader.urllib.request, "urlopen", lambda request, timeout: FakeResponse())
+    with pytest.raises(RuntimeError, match="not the exact non-default"):
+        loader._assert_disposable_neon_branch("br-target")
 
 
 def test_loader_rejects_production_branch_even_when_environment_claims_isolated():
