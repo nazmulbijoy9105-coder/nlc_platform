@@ -122,9 +122,9 @@ def test_release_switch_without_product_rules_does_not_release_a_score(monkeypat
 
 def test_pdf_requires_explicit_authorisation_for_black_override(monkeypatch):
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
-        monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
-        monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
-        monkeypatch.setattr(report_module, "AUTHORIZED_BLACK_OVERRIDE_RULE_IDS", frozenset())
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(report_module, "AUTHORIZED_BLACK_OVERRIDE_RULE_IDS", frozenset())
     flag = SimpleNamespace(
         rule_id="AGM-001",
         severity="BLACK",
@@ -133,7 +133,7 @@ def test_pdf_requires_explicit_authorisation_for_black_override(monkeypatch):
         eval_state="VIOLATION",
     )
     score, override = _verified_flag_score([flag])
-    assert score == 75  # AGM category cap applies; no forced-zero override
+    assert score == 75
     assert override is False
 
     monkeypatch.setattr(
@@ -185,8 +185,6 @@ def test_verified_director_minimum_violation_emits_one_candidate_black_override(
     assert director_findings[0].state == RuleState.NON_COMPLIANT
     assert director_findings[0].eval_state == "VIOLATION"
     assert output.score_breakdown.override_applied is False
-    # Other profile-completeness inputs can affect the ordinary score. The
-    # safety invariant is that an unauthorised candidate never forces BLACK/0.
     assert output.score_breakdown.final_score > 0
     assert output.score_breakdown.risk_band != Severity.BLACK
 
@@ -212,9 +210,9 @@ def test_product_owner_black_override_is_withheld_without_source_verification(mo
 
 def test_pdf_html_is_unsigned_and_discloses_optional_lawyer_review_when_scoring_is_released(monkeypatch):
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
-        monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
-        monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset())
-        company = SimpleNamespace(
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
+    company = SimpleNamespace(
         company_name="Test Company",
         registration_number="TEST-001",
         current_compliance_score=88,
@@ -235,12 +233,12 @@ def test_pdf_html_is_unsigned_and_discloses_optional_lawyer_review_when_scoring_
     assert "Product risk score:" in html
 
 
-
 def test_pdf_reconciliation_fails_closed_for_unknown_persisted_finding(monkeypatch):
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
-        monkeypatch.setattr(report_module, "SCORE_DEDUCTION_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(report_module, "SCORE_DEDUCTION_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
-        unknown = SimpleNamespace(
+    unknown = SimpleNamespace(
         rule_id="AGM-001",
         evaluation_state="UNKNOWN",
         flag_status="ACTIVE",
@@ -255,9 +253,10 @@ def test_pdf_reconciliation_fails_closed_for_unknown_persisted_finding(monkeypat
 
 def test_pdf_reconciliation_requires_active_explicit_violation(monkeypatch):
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
-        monkeypatch.setattr(report_module, "SCORE_DEDUCTION_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(report_module, "SCORE_DEDUCTION_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
-        confirmed = SimpleNamespace(
+    confirmed = SimpleNamespace(
         rule_id="AGM-001",
         evaluation_state="VIOLATION",
         flag_status="ACTIVE",
@@ -270,8 +269,5 @@ def test_pdf_reconciliation_requires_active_explicit_violation(monkeypatch):
     rendered = report_module._render_score_reconciliation(
         [confirmed], 85, "YELLOW"
     )
-    # A confirmed, active product-scoring violation must reconcile in the PDF.
-    # The absence of persisted applied-impact metadata uses the legacy snapshot
-    # compatibility path; it must not suppress the reconciliation section.
     assert "Score reconciliation" in rendered
     assert "15" in rendered
