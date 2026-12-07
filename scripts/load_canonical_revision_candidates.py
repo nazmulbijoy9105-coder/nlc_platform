@@ -11,6 +11,8 @@ import json
 import os
 import subprocess
 import sys
+import urllib.error
+import urllib.request
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -31,6 +33,7 @@ from scripts.build_canonical_revision_candidates import _normalise
 
 PROJECT_ID = "rapid-bonus-26545234"
 PRODUCTION_BRANCH_ID = "br-purple-fog-aodj8s04"
+REHEARSAL_PARENT_BRANCH_ID = "br-divine-glade-aovapmi5"
 EXPECTED_CONFIRMATION = "LOAD_85_CANDIDATE_RECORDS"
 EXPECTED_REVISION = "0132_merge_legal_traceability_and_candidate_ledger"
 EXPECTED_NAMESPACE = "NLC_STATIC_STATUTORY_REGISTRY"
@@ -72,6 +75,14 @@ def _load_manifest(path: Path) -> dict[str, Any]:
         raise RuntimeError("Manifest commit does not match the current checked-out HEAD.")
     if _git("rev-parse", f"{commit}:{SOURCE_PATH}") != blob:
         raise RuntimeError("Manifest source blob does not match the pinned commit.")
+
+    working_blob = _git("hash-object", SOURCE_PATH)
+    dirty_source = _git("status", "--porcelain", "--", SOURCE_PATH)
+    if working_blob != blob or dirty_source:
+        raise RuntimeError(
+            "Candidate loader requires the clean checked-out source file to match "
+            "the manifest's pinned commit/blob."
+        )
 
     for row in rows:
         rule_id = row.get("historical_rule_id")
@@ -131,6 +142,48 @@ def _assert_isolated_target(identity: Mapping[str, Any], expected_branch_id: str
         "nlc_migration_user", "nlc_migration_owner"
     }:
         raise RuntimeError("Candidate loader requires the restricted nlc_migration_user login.")
+
+
+def _assert_disposable_neon_branch(branch_id: str) -> None:
+    """Verify the connected target is this run's disposable child branch."""
+    api_key = os.environ.get("NEON_API_KEY", "").strip()
+    run_id = os.environ.get("GITHUB_RUN_ID", "").strip()
+    run_attempt = os.environ.get("GITHUB_RUN_ATTEMPT", "").strip()
+    parent_id = os.environ.get("NEON_PARENT_BRANCH_ID", "").strip()
+    if not api_key or not run_id.isdigit() or not run_attempt.isdigit():
+        raise RuntimeError(
+            "Candidate staging requires the authenticated GitHub Actions run "
+            "and Neon API metadata; manual/shared-branch loads are refused."
+        )
+    if parent_id != REHEARSAL_PARENT_BRANCH_ID:
+        raise RuntimeError("Candidate staging parent is not the pinned non-default rehearsal backup.")
+    request = urllib.request.Request(
+        f"https://console.neon.tech/api/v2/projects/{PROJECT_ID}/branches/{branch_id}",
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Accept": "application/json",
+        },
+        method="GET",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+    except (urllib.error.URLError, TimeoutError, ValueError) as exc:
+        raise RuntimeError("Unable to verify disposable Neon branch metadata; refusing candidate writes.") from exc
+    metadata = payload.get("branch") if isinstance(payload, dict) else None
+    expected_name = f"nlc-0132-candidate-rehearsal-{run_id}-{run_attempt}"
+    if not isinstance(metadata, dict) or (
+        metadata.get("id") != branch_id
+        or metadata.get("project_id") != PROJECT_ID
+        or metadata.get("parent_id") != REHEARSAL_PARENT_BRANCH_ID
+        or metadata.get("name") != expected_name
+        or metadata.get("default") is not False
+        or metadata.get("protected") is not False
+    ):
+        raise RuntimeError(
+            "Neon target is not the exact non-default, unprotected disposable "
+            "child created for this GitHub Actions run."
+        )
 
 
 def _decode_json(value: Any) -> Any:
@@ -223,6 +276,7 @@ async def _load(manifest: dict[str, Any]) -> dict[str, Any]:
             "current_setting('neon.branch_id', true) AS branch_id"
         )
         _assert_isolated_target(identity, target_branch_id)
+        _assert_disposable_neon_branch(target_branch_id)
         if identity["current_user"] != "nlc_migration_owner":
             await connection.execute("SET ROLE nlc_migration_owner")
         if await connection.fetchval("SELECT current_user") != "nlc_migration_owner":
@@ -325,8 +379,12 @@ async def _load(manifest: dict[str, Any]) -> dict[str, Any]:
             )
             if active_revision_count_after != active_revision_count_before:
                 raise RuntimeError("Candidate staging unexpectedly changed active legal revisions.")
+            # Verify UPDATE/DELETE/TRUNCATE protection before the candidate
+            # insert transaction commits. Any failed guard rolls back all 85 rows.
+            append_only_guards = await _verify_append_only_guards(
+                connection, stored[0]["id"]
+            )
 
-        append_only_guards = await _verify_append_only_guards(connection, stored[0]["id"])
         final_candidate_count = await connection.fetchval(
             "SELECT count(*) FROM public.legal_rule_revision_candidates "
             "WHERE source_namespace = $1 AND source_revision_key = $2",
