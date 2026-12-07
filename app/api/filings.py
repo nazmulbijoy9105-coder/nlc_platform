@@ -1023,7 +1023,7 @@ def _return_to_response(r) -> AnnualReturnResponse:
             r.filing_deadline.isoformat()
             if LEGAL_CALENDAR_RELEASED and r.filing_deadline else None
         ),
-        is_default=(r.is_default if LEGAL_SCORE_RELEASED else None),
+        is_default=(r.is_default if legal_score_is_released() else None),
         filed_date=r.filed_date.isoformat() if r.filed_date else None,
         rjsc_acknowledgment_number=r.rjsc_receipt_number,
         late_fee_paid=bool(r.late_fee_paid_bdt),
