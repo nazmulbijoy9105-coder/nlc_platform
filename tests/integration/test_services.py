@@ -1042,9 +1042,9 @@ def test_rescue_planner_remains_deterministic_when_score_release_is_paused(monke
 def test_pdf_report_scores_product_allowlisted_rules_and_lists_counsel_review_items(monkeypatch):
     from app.services import pdf_report_service as report_module
 
-    monkeypatch.setattr(report_module, "LEGAL_SCORE_RELEASED", True)
-    monkeypatch.setattr(report_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
-    monkeypatch.setattr(report_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
     verified = SimpleNamespace(
         rule_id="AGM-001", severity="RED", description="Verified finding",
         score_impact=10, score_impact_applied=10, scoring_status="APPLIED",
@@ -1078,8 +1078,8 @@ def test_pdf_report_scores_product_allowlisted_rules_and_lists_counsel_review_it
 def test_pdf_builder_with_paused_release_suppresses_stale_score_and_flags(monkeypatch):
     from app.services import pdf_report_service as report_module
 
-    monkeypatch.setattr(report_module, "LEGAL_SCORE_RELEASED", False)
-    monkeypatch.setattr(report_module, "VERIFIED_RULE_IDS", frozenset())
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset())
     company = SimpleNamespace(
         company_name="Paused Integration Ltd", registration_number="PI-1",
         current_compliance_score=12, current_risk_band="BLACK",
@@ -1296,10 +1296,11 @@ def test_rescue_target_date_prefers_explicit_then_latest_step_date():
 
 def test_company_flag_api_exposes_product_signal_with_counsel_status_separate(monkeypatch):
     import app.api.companies as companies_api
+    import app.rule_engine.engine as engine_module
 
-    monkeypatch.setattr(companies_api, "LEGAL_SCORE_RELEASED", True)
-    monkeypatch.setattr(companies_api, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
-    monkeypatch.setattr(companies_api, "VERIFIED_RULE_IDS", frozenset())
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset())
     flag = SimpleNamespace(
         id=uuid.uuid4(),
         rule_id="AGM-001",
