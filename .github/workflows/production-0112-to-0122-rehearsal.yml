@@ -149,11 +149,11 @@ jobs:
           [[ -n "${BRANCH_ID}" && -n "${ENDPOINT_ID}" ]] || { echo "::error::Neon did not return isolated branch and endpoint IDs."; exit 1; }
 
           branch_json=$(neon_request GET "${API}/branches/${BRANCH_ID}")
-          [[ "$(jq -r '.branch.name' <<<"${branch_json}")" == "${BRANCH_NAME}" ]] || exit 1
-          [[ "$(jq -r '.branch.parent_id' <<<"${branch_json}")" == "${NEON_PARENT_BRANCH_ID}" ]] || exit 1
+          [[ "$(jq -r '.branch.name' <<<"${branch_json}")" == "${BRANCH_NAME}" ]] || { echo "::error::Neon child branch name does not match this run."; exit 1; }
+          [[ "$(jq -r '.branch.parent_id' <<<"${branch_json}")" == "${NEON_PARENT_BRANCH_ID}" ]] || { echo "::error::Neon child branch parent does not match the pinned rehearsal backup."; exit 1; }
           [[ "$(jq -r 'if (.branch.default | type) == "boolean" then (.branch.default | tostring) else "missing" end' <<<"${branch_json}")" == "false" ]] || { echo "::error::Disposable branch metadata did not confirm default=false."; exit 1; }
           endpoint_json=$(neon_request GET "${API}/endpoints/${ENDPOINT_ID}")
-          [[ "$(jq -r '.endpoint.branch_id' <<<"${endpoint_json}")" == "${BRANCH_ID}" ]] || exit 1
+          [[ "$(jq -r '.endpoint.branch_id' <<<"${endpoint_json}")" == "${BRANCH_ID}" ]] || { echo "::error::Neon compute endpoint is not attached to the disposable child branch."; exit 1; }
 
           get_uri() {
             local role="$1"
