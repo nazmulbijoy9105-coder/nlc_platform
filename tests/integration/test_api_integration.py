@@ -38,6 +38,8 @@ class TestRulesAPI:
 
     @pytest.mark.asyncio
     async def test_black_overrides(self, api_client, super_admin_headers, monkeypatch):
+        monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
+        monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset())
         r = await api_client.get("/api/v1/rules", headers=super_admin_headers)
         assert r.status_code == 200
         # The catalogue remains visible, but no BLACK override is active while
