@@ -38,6 +38,29 @@ async def test_super_admin_kpis_include_the_authorized_portfolio(
 
 
 @pytest.mark.asyncio
+async def test_released_risk_kpis_remain_scoped_by_postgres_rls(
+    db, db_company, db_other_company, db_super_admin, monkeypatch
+):
+    # Exercise the released aggregate SQL branch while PostgreSQL RLS remains
+    # active; this is a scope regression test, not a production release toggle.
+    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda: True)
+    await set_rls_context(db, str(db_super_admin.id))
+
+    result = await ComplianceService(db).get_dashboard_kpis()
+
+    assert result["dashboard_mode"] == "STATUTORY_RISK"
+    assert result["statutory_score_release_status"] == "RELEASED"
+    assert result["statutory_risk_aggregates_available"] is True
+    assert result["total_companies"] >= 2
+    assert (
+        result["green_count"]
+        + result["yellow_count"]
+        + result["red_black_count"]
+        + result["not_evaluated_count"]
+    ) == result["total_companies"]
+
+
+@pytest.mark.asyncio
 async def test_admin_staff_kpis_include_the_authorized_portfolio(
     db, db_company, db_other_company, db_user, monkeypatch
 ):
