@@ -761,10 +761,10 @@ class TestRescue:
         assert resp.status_code == 200
 
     @pytest.mark.asyncio
-    async def test_existing_rescue_detail_mutation_and_engagement_are_withheld_until_release(
+    async def test_missing_rescue_record_is_not_found_and_engagement_is_withheld_while_release_closed(
         self, api_client, super_admin_tok
     ):
-        """Missing legacy rescue records return not-found after the product gate opens."""
+        """Missing records return 404; commercial engagement stays withheld while release is closed."""
         plan_id = "00000000-0000-4000-8000-000000000001"
         headers = _auth(super_admin_tok)
 
@@ -779,7 +779,7 @@ class TestRescue:
             headers=headers,
             json={"status": "IN_PROGRESS"},
         )
-        # Product scoring is released, but this fixture has no such plan.
+        # The fixture has no legacy rescue plan; the score-release gate is not opened.
         assert update_step.status_code == 404
 
         engagement = await api_client.post(
@@ -787,8 +787,8 @@ class TestRescue:
             headers=headers,
             json={"confirmed_fee_bdt": 1000},
         )
-        # Commercial engagements remain unavailable while legal score
-        # publication is closed, even when the referenced plan is absent.
+        # Commercial engagement remains unavailable while score publication
+        # is closed, even when the referenced plan is absent.
         assert engagement.status_code == 503
 
     @pytest.mark.asyncio
