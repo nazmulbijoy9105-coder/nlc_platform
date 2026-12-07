@@ -9,7 +9,7 @@ def test_expected_legal_gate_http_exception_is_not_reported_as_application_error
                 {
                     "type": "HTTPException",
                     "value": (
-                        f"503: {COMMERCIAL_ENGAGEMENTS_WITHHELD}"
+                        "503: Commercial engagements are withheld because product scoring is disabled."
                     ),
                 }
             ]
