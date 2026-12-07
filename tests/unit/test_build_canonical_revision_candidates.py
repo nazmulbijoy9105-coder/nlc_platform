@@ -2,8 +2,8 @@ from dataclasses import dataclass
 
 import pytest
 
-from app.rule_engine.canonical_identity import canonical_definition_hash
 import scripts.build_canonical_revision_candidates as exporter
+from app.rule_engine.canonical_identity import canonical_definition_hash
 from scripts.build_canonical_revision_candidates import (
     SOURCE_NAMESPACE,
     build_candidate_manifest,
