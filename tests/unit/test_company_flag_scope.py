@@ -3,6 +3,7 @@ from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
+import app.rule_engine.engine as engine_module
 
 from app.api.companies import _filter_rjsc_active_flags, _flag_to_response
 from canonical_architecture.rjsc_scope import RJSC_OUT_OF_SCOPE_RULE_IDS
@@ -43,7 +44,6 @@ def test_in_scope_identity_conflict_is_suppressed_from_active_flags_api():
 @pytest.mark.parametrize("rule_id", sorted(RJSC_OUT_OF_SCOPE_RULE_IDS))
 def test_out_of_scope_flag_cannot_be_serialized_as_score_eligible(monkeypatch, rule_id):
     import app.api.companies as companies
-import app.rule_engine.engine as engine_module
 
     monkeypatch.setattr(companies, "_legal_score_is_released", lambda: True)
     monkeypatch.setattr(companies, "SCORE_DEDUCTION_RULE_IDS", frozenset({rule_id}))
