@@ -8,6 +8,7 @@ from datetime import UTC, date, datetime
 from decimal import Decimal
 
 import structlog
+import app.rule_engine.engine as engine_module
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import select, update
@@ -35,7 +36,6 @@ from app.models.user import User
 from app.rule_engine.engine import (
     AUTHORIZED_BLACK_OVERRIDE_RULE_IDS,
     SCORE_DEDUCTION_RULE_IDS,
-    VERIFIED_RULE_IDS,
     legal_score_is_released as engine_legal_score_is_released,
 )
 from app.services.company_service import CompanyService
@@ -377,7 +377,7 @@ def _flag_to_response(flag) -> FlagResponse:
     )
     legally_verified = (
         is_rjsc_rule_in_scope(str(flag.rule_id))
-        and flag.rule_id in VERIFIED_RULE_IDS
+        and flag.rule_id in engine_module.VERIFIED_RULE_IDS
     )
     severity = getattr(flag.severity, "value", flag.severity)
     return FlagResponse(
