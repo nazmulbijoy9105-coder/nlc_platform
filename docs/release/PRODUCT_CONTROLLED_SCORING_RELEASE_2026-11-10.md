@@ -31,8 +31,8 @@ This change is code/configuration only. It does not run a database migration, re
 
 CI must confirm:
 - the 85-rule engine/seed/register inventory remains aligned;
-- all 85 catalogue IDs are product-active and score-eligible, including AR-001, SH-002 and ESC-003;
-- the legal verification allowlist remains empty and does not block product scoring or the product-owner INC-003 override;
+- the 85 catalogue IDs remain available for deterministic evaluation and evidence review, but no rule becomes customer score-eligible until the full RJSC verification and release predicate passes;
+- the legal verification allowlist remains empty until rule-specific primary-source evidence, operative intervals, applicability and authorised product-owner legal disposition are complete; the global gate must block score publication while any required RJSC rule remains unverified;
 - product scoring and rescue regressions pass.
 
 
@@ -40,4 +40,4 @@ CI must confirm:
 
 The score-release switch is OFF in production and defaults OFF in code and `.env.example`. The 85-rule product catalogue remains available for evaluation and review, but customer-facing scoring requires all RJSC-scoped product rules to have authenticated primary-source evidence, rule-specific operative intervals, applicability analysis and an authorised product-owner legal disposition recorded in `VERIFIED_RULE_IDS`. Independent external-counsel sign-off is not a separate mandatory gate.
 
-The current production database has 85 active legacy rule rows, zero active legal revisions and zero verified rules. The 85 staged candidate records are non-authoritative engineering candidates only; they do not populate `VERIFIED_RULE_IDS` and cannot release scores.
+As of the last recorded read-only production snapshot on 3 December 2026, the database had 85 active legacy rule rows, zero active legal revisions and zero verified rules. This is a dated snapshot, not a claim of a fresh live query. The 85 staged candidate records are non-authoritative isolated-rehearsal candidates only; they do not populate `VERIFIED_RULE_IDS` and cannot release scores.
