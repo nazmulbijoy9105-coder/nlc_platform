@@ -236,8 +236,8 @@ async def get_rule_summary(
             if score_release_available:
                 total_max_deduction += r.score_impact
         if (
-            r.rule_id in PRODUCT_SCORING_RULE_IDS
-            and r.rule_id in AUTHORIZED_BLACK_OVERRIDE_RULE_IDS
+            r.rule_id in engine_module.PRODUCT_SCORING_RULE_IDS
+            and r.rule_id in engine_module.AUTHORIZED_BLACK_OVERRIDE_RULE_IDS
         ):
             black_overrides += 1
 
@@ -272,8 +272,8 @@ async def get_black_overrides(
     return [
         _rule_to_response(rule)
         for rule in rules
-        if rule.rule_id in AUTHORIZED_BLACK_OVERRIDE_RULE_IDS
-        and rule.rule_id in PRODUCT_SCORING_RULE_IDS
+        if rule.rule_id in engine_module.AUTHORIZED_BLACK_OVERRIDE_RULE_IDS
+        and rule.rule_id in engine_module.PRODUCT_SCORING_RULE_IDS
         and legal_score_is_released()
     ]
 
