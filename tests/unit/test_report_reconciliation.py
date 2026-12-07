@@ -32,20 +32,13 @@ def _flag(rid, sev, imp):
 def _enable_authorized_score_for_report_test(monkeypatch, rule_ids):
     # Arithmetic/report tests opt into an isolated complete catalogue. This
     # fixture is local to the test and never changes production verification.
-    monkeypatch.setattr(engine_module, True)
-    monkeypatch.setattr(
-        engine_module,
-        frozenset(rule_ids),
-    )
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset(rule_ids))
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset(rule_ids))
     monkeypatch.setattr(
         "app.services.pdf_report_service.SCORE_DEDUCTION_RULE_IDS",
         frozenset(rule_ids),
     )
-    monkeypatch.setattr(
-        engine_module,
-        frozenset(rule_ids),
-    )
-
 
 FLAGS = [
     _flag("REG-002", "BLACK", 12),
