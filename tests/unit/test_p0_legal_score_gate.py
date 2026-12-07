@@ -82,17 +82,25 @@ def test_service_score_reconciliation_withholds_unverified_product_rule(monkeypa
 
 def test_pdf_score_reconciliation_ignores_rule_outside_product_allowlist(monkeypatch):
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset())
-        flag = SimpleNamespace(rule_id="AUD-003", severity="BLACK", score_impact=25)
+    flag = SimpleNamespace(rule_id="AUD-003", severity="BLACK", score_impact=25)
     assert _verified_flag_score([flag]) == (0, False)
 
 
 def test_pdf_score_reconciliation_withholds_unverified_product_rules(monkeypatch):
-    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001", "AUD-003"}))
-        monkeypatch.setattr(report_module, "SCORE_DEDUCTION_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(
+        engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001", "AUD-003"})
+    )
+    monkeypatch.setattr(
+        report_module, "SCORE_DEDUCTION_RULE_IDS", frozenset({"AGM-001"})
+    )
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
-        monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
-        approved = SimpleNamespace(rule_id="AGM-001", severity="RED", score_impact=15, eval_state="VIOLATION")
-    unapproved = SimpleNamespace(rule_id="AUD-003", severity="BLACK", score_impact=25, eval_state="VIOLATION")
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
+    approved = SimpleNamespace(
+        rule_id="AGM-001", severity="RED", score_impact=15, eval_state="VIOLATION"
+    )
+    unapproved = SimpleNamespace(
+        rule_id="AUD-003", severity="BLACK", score_impact=25, eval_state="VIOLATION"
+    )
     assert report_module._legal_score_is_released() is False
     assert _verified_flag_score([approved, unapproved]) == (0, False)
 
