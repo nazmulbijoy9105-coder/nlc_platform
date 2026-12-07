@@ -186,6 +186,6 @@ The 54 previously reported unmapped rule IDs are now accounted for by candidate-
 
 ## Operational correction — 3 December 2026
 
-The 20 November 2026 product-scoring setting recorded above is historical and has been superseded. On 3 December 2026, production `LEGAL_SCORE_RELEASED` was set to `false`; Render deployment `dep-dc86bfqjnfac73dv760g` is live on SHA `c9d0a50e5246d2c77ffd79d26cd06eb191bfaff7`. Code and `.env.example` defaults are also being changed to false. The runtime release predicate now requires every RJSC-scoped product rule to be present in `VERIFIED_RULE_IDS`.
+The 20 November 2026 product-scoring setting recorded above is historical and has been superseded. On 3 December 2026, production `LEGAL_SCORE_RELEASED` was set to `false`; Render deployment `dep-dc86bfqjnfac73dv760g` is live on SHA `c9d0a50e5246d2c77ffd79d26cd06eb191bfaff7`. Code and `.env.example` defaults are false. The runtime release predicate now requires every RJSC-scoped product rule to be present in `VERIFIED_RULE_IDS`.
 
 Independent external-counsel approval is not a separate release prerequisite. `VERIFIED_RULE_IDS` is reserved for rule-specific authenticated primary-source evidence, operative interval/applicability analysis, and authorised product-owner legal disposition. As of this update, production still has zero active legal revisions and zero verified rules; therefore score publication remains withheld. The staged 85 candidate records do not alter that state.
