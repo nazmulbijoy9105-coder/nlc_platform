@@ -5,6 +5,7 @@ from __future__ import annotations
 import uuid
 
 import pytest
+import app.rule_engine.engine as engine_module
 
 from app.models.database import set_rls_context
 from app.models.enums import UserRole
@@ -17,8 +18,10 @@ pytestmark = pytest.mark.integration
 
 @pytest.mark.asyncio
 async def test_super_admin_kpis_include_the_authorized_portfolio(
-    db, db_company, db_other_company, db_super_admin
+    db, db_company, db_other_company, db_super_admin, monkeypatch
 ):
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset())
     await set_rls_context(db, str(db_super_admin.id))
 
     result = await ComplianceService(db).get_dashboard_kpis()
@@ -36,8 +39,10 @@ async def test_super_admin_kpis_include_the_authorized_portfolio(
 
 @pytest.mark.asyncio
 async def test_admin_staff_kpis_include_the_authorized_portfolio(
-    db, db_company, db_other_company, db_user
+    db, db_company, db_other_company, db_user, monkeypatch
 ):
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset())
     assert db_user.role == UserRole.ADMIN_STAFF
     await set_rls_context(db, str(db_user.id))
 
