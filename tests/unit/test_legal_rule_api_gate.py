@@ -55,6 +55,7 @@ def test_source_verified_black_override_is_returned_only_after_full_release(monk
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"INC-003"}))
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"INC-003"}))
     monkeypatch.setattr(engine_module, "SCORE_DEDUCTION_RULE_IDS", frozenset({"INC-003"}))
+    monkeypatch.setattr(engine_module, "AUTHORIZED_BLACK_OVERRIDE_RULE_IDS", frozenset({"INC-003"}))
     monkeypatch.setattr(rules_api, "legal_score_is_released", lambda: True)
 
     class FakeRulesService:
