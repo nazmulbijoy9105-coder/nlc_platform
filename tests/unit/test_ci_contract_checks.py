@@ -109,6 +109,8 @@ def test_dependency_license_expression_parser_preserves_fail_closed_policy():
     assert is_approved("The Unlicense (Unlicense)")
     assert is_approved("ISC License (ISCL)")
     assert is_approved("Apache Software License; BSD License")
+    assert is_approved("Apache 2; Apache Software License")
+    assert is_approved("Apache License, Version 2.0; Apache Software License")
     assert is_approved("Apache Software License; MIT License")
     assert not is_approved("MPL-2.0 AND (Apache-2.0 OR MIT)")
     assert not is_approved("MIT OR GPL-3.0-only")
