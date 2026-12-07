@@ -310,7 +310,6 @@ class TestCompanies:
         self, api_client, admin_token, monkeypatch
     ):
         import app.rule_engine.engine as engine_module
-        import app.api.companies as companies_module
 
         monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
         resp = await api_client.get(
