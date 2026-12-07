@@ -209,6 +209,7 @@ async def test_generate_rescue_plan_stores_score_only_when_evaluation_released_i
 
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
     assert engine_module.legal_score_is_released() is True
 
     company_id = uuid.uuid4()
