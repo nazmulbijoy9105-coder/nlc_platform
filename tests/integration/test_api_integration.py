@@ -39,10 +39,13 @@ class TestRulesAPI:
     async def test_black_overrides(self, api_client, super_admin_headers):
         r = await api_client.get("/api/v1/rules", headers=super_admin_headers)
         assert r.status_code == 200
-        # The product BLACK-override candidate is withheld while the global
-        # legal-score publication gate remains closed.
+        # The catalogue remains visible, but no BLACK override is active while
+        # the global legal-score publication gate remains closed.
         rules = r.json()
-        assert rules == []
+        assert rules
+        assert all(not x["is_black_override"] for x in rules)
+        assert all(x["default_severity"] is None for x in rules)
+        assert all(x["score_impact"] == 0 for x in rules)
         assert all(
             x["score_impact"] == 0
             for x in rules
