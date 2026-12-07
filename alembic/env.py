@@ -407,7 +407,16 @@ def prepare_production_migration_role(connection: Connection) -> None:
     nlc_migration_owner group, which owns migration-managed objects and has
     BYPASSRLS for the SECURITY DEFINER RLS helpers.
     """
-    if not _is_production_migration_environment():
+    # Test and local integration databases also use the dedicated migration
+    # login. When that identity is present, assume the same non-login owner
+    # role used in production rather than granting DDL directly to the login.
+    session_user = connection.execute(
+        text("SELECT session_user")
+    ).scalar_one()
+    if (
+        not _is_production_migration_environment()
+        and session_user != "nlc_migration_user"
+    ):
         return
 
     session_user, current_user, server_version = connection.execute(
