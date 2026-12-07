@@ -30,10 +30,9 @@ def _flag(rid, sev, imp):
 
 
 def _enable_authorized_score_for_report_test(monkeypatch, rule_ids):
-    # Report arithmetic is tested independently of the production legal-release
-    # gate. This isolated catalogue includes one verified in-scope control rule.
+    # Report arithmetic uses only the in-scope rules exercised by each test.
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
-    test_rules = frozenset(set(rule_ids) | {"AGM-001"})
+    test_rules = frozenset(rule_ids)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", test_rules)
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", test_rules)
     monkeypatch.setattr(
