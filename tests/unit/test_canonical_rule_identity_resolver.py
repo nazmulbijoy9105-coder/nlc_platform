@@ -234,11 +234,36 @@ def test_resolved_alias_without_registry_row_id_is_rejected():
 
 
 
-def test_revision_without_evaluator_linkage_fails_closed():
-    invalid = dict(REVISION_ROW, evaluator_artifact_hash=None)
+@pytest.mark.parametrize(
+    "field", ["evaluator_name", "evaluator_version", "evaluator_artifact_hash"]
+)
+def test_revision_without_evaluator_linkage_fails_closed(field):
+    invalid = dict(REVISION_ROW)
+    invalid[field] = None
     result = resolve(revisions=[invalid])
     assert result.status == "INVALID_EVALUATOR_METADATA"
     assert result.revision_id == REVISION_ROW["id"]
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("evaluator_name", " evaluator "),
+        ("evaluator_version", " 1.0 "),
+        ("evaluator_artifact_hash", "A" * 64),
+    ],
+)
+def test_revision_rejects_noncanonical_evaluator_metadata(field, value):
+    invalid = dict(REVISION_ROW)
+    invalid[field] = value
+    result = resolve(revisions=[invalid])
+    assert result.status == "INVALID_EVALUATOR_METADATA"
+
+
+def test_revision_rejects_uppercase_definition_digest():
+    invalid = dict(REVISION_ROW, definition_hash=REVISION_ROW["definition_hash"].upper())
+    result = resolve(revisions=[invalid])
+    assert result.status == "INVALID_REVISION_HASH"
 
 
 def test_revision_with_malformed_evaluator_digest_fails_closed():
