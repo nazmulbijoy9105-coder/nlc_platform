@@ -15,13 +15,13 @@ from scripts.load_canonical_revision_candidates import (
 
 def _pin_git(monkeypatch, commit, blob):
     def fake_git(*args):
-        if args == ("rev-parse", f"{commit}:{exporter.SOURCE_PATH}"):
-            return blob
         if args == ("rev-parse", "HEAD"):
             return commit
-        if args == ("hash-object", exporter.SOURCE_PATH):
+        if len(args) == 2 and args[0] == "rev-parse" and args[1].startswith(f"{commit}:"):
             return blob
-        if args == ("status", "--porcelain", "--", exporter.SOURCE_PATH):
+        if len(args) == 2 and args[0] == "hash-object" and args[1] in exporter.SOURCE_DEPENDENCY_PATHS:
+            return blob
+        if len(args) == 4 and args[:2] == ("status", "--porcelain") and args[2] == "--" and args[3] in exporter.SOURCE_DEPENDENCY_PATHS:
             return ""
         raise AssertionError(f"Unexpected git invocation: {args!r}")
 
@@ -32,11 +32,11 @@ def _pin_loader_git(monkeypatch, commit, blob):
     def fake_git(*args):
         if args == ("rev-parse", "HEAD"):
             return commit
-        if args == ("rev-parse", f"{commit}:{loader.SOURCE_PATH}"):
+        if len(args) == 2 and args[0] == "rev-parse" and args[1].startswith(f"{commit}:"):
             return blob
-        if args == ("hash-object", loader.SOURCE_PATH):
+        if len(args) == 2 and args[0] == "hash-object" and args[1] in loader.SOURCE_DEPENDENCY_PATHS:
             return blob
-        if args == ("status", "--porcelain", "--", loader.SOURCE_PATH):
+        if len(args) == 4 and args[:2] == ("status", "--porcelain") and args[2] == "--" and args[3] in loader.SOURCE_DEPENDENCY_PATHS:
             return ""
         raise AssertionError(f"Unexpected loader git invocation: {args!r}")
 
@@ -111,7 +111,7 @@ def test_loader_rejects_dirty_working_source_even_when_manifest_commit_matches(m
     original_git = loader._git
 
     def dirty_git(*args):
-        if args == ("hash-object", loader.SOURCE_PATH):
+        if args == ("hash-object", "app/rule_engine/canonical_identity.py"):
             return "c" * 40
         return original_git(*args)
 
