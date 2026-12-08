@@ -9,7 +9,7 @@
 
 The source catalogue contains 85 rule records. The approval register has an empty `approved_rule_ids` allowlist and each rule remains `REVIEW_REQUIRED / score_eligible: false`. Preserve this. The present catalogue's company-type, evidence and reviewer fields are generic placeholders; no claim of full legal validation can honestly be made from those records.
 
-This docket expands source triage into a traceable rule-by-rule review record for every ID. It does not invent statutory conclusions, commencement dates or reviewer signatures. A rule is eligible only after the exact proposition, current law, scope, evidence, exceptions, remedy, severity policy and test cases have been reviewed and recorded by a qualified Bangladesh legal practitioner (internal or external), followed by authorised product-owner disposition. An independent external-counsel engagement or separate counsel signature is optional.
+This docket expands source triage into a traceable rule-by-rule review record for every ID. It does not invent statutory conclusions, commencement dates or reviewer signatures. A rule is eligible only after the exact proposition, current law, scope, evidence, exceptions, remedy, severity policy and test cases have been reviewed and recorded by a qualified Bangladesh legal practitioner (internal or external), followed by authorised product-owner disposition. An independent external-counsel engagement or separate counsel signature is optional. The legacy per-rule label `NOT_COUNSEL_VALIDATED` means that a qualified legal-review record is not yet complete; it does not require an independent external-counsel engagement.
 
 ## Mandatory review protocol
 
@@ -60,7 +60,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -79,7 +79,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -98,7 +98,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -117,7 +117,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -136,7 +136,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -155,7 +155,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -174,7 +174,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -193,7 +193,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -212,7 +212,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -231,7 +231,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -250,7 +250,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -269,7 +269,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -288,7 +288,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -307,7 +307,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -326,7 +326,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -345,7 +345,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -364,7 +364,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -383,7 +383,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -403,7 +403,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -423,7 +423,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -443,7 +443,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -462,7 +462,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -481,7 +481,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -500,7 +500,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -519,7 +519,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -538,7 +538,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -557,7 +557,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -576,7 +576,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -597,7 +597,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -616,7 +616,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -636,7 +636,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -655,7 +655,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -674,7 +674,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -693,7 +693,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -712,7 +712,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -731,7 +731,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -750,7 +750,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -771,7 +771,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -790,7 +790,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -809,7 +809,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -828,7 +828,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -850,7 +850,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -869,7 +869,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -888,7 +888,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -907,7 +907,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -926,7 +926,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -945,7 +945,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -964,7 +964,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -984,7 +984,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -1003,7 +1003,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -1024,7 +1024,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -1043,7 +1043,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -1062,7 +1062,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -1081,7 +1081,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -1101,7 +1101,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -1121,7 +1121,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -1140,7 +1140,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -1159,7 +1159,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -1179,7 +1179,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Fail-closed control:** A profile boolean is not the order. Require certified order, party identity, service, operative terms, current status, appeal/revision and stay evidence before any adverse finding. Keep NOT_EVALUATED.
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -1198,7 +1198,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -1217,7 +1217,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -1236,7 +1236,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -1255,7 +1255,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -1274,7 +1274,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -1296,7 +1296,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -1315,7 +1315,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -1337,7 +1337,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -1356,7 +1356,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -1375,7 +1375,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -1394,7 +1394,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -1414,7 +1414,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Fail-closed control:** A profile boolean is not authenticated proof of TIN absence or the company's exact duty. Verify legal entity/taxpayer identity, s.166 return duty, s.261 registration trigger, s.264 proof-of-return requirement, exceptions and operative period. Keep NOT_EVALUATED until independently evidenced.
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -1433,7 +1433,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -1452,7 +1452,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -1472,7 +1472,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Current-law correction:** Finance Act 2026 s.87 raises s.154(1) threshold to BDT 10 lakh; s.88 amends s.155(2) and (5). s.156 retains a separately stated BDT 6 lakh new-assessee threshold in the current Act text. Verify A-B computation, source deductions, exclusions, estimates, four instalments and holiday roll-forward. Keep NOT_EVALUATED.
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -1491,7 +1491,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -1510,7 +1510,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -1531,7 +1531,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -1552,7 +1552,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -1573,7 +1573,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -1594,7 +1594,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -1615,7 +1615,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -1636,7 +1636,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -1656,7 +1656,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Current s.64 rule:** The current consolidated VAT Act text requires filing within 15 days after each tax period; if day 15 is a government holiday, the next working day applies. Government, semi-government and autonomous bodies, banks, insurance and zero-return filers have a 20-day window. Board extensions and taxpayer-specific classification must be checked. This replaced the 1 July 2026 three-tax-period cycle; no overdue calculation is enabled.
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -1675,7 +1675,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
