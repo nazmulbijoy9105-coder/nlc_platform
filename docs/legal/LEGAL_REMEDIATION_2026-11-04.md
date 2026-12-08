@@ -10,7 +10,7 @@
 - All 85 approval entries remain REVIEW_REQUIRED / score_eligible: false.
 - LEGAL_SCORE_RELEASED = False.
 - A numeric arithmetic placeholder is not a legal compliance certificate. The risk band remains NOT_EVALUATED.
-- Independent Bangladesh-qualified counsel has not signed any rule in this branch.
+- No rule in this branch has a completed qualified legal review and authorised product-owner disposition recorded. Independent external-counsel sign-off is optional.
 
 ## Verified code changes in this branch
 
@@ -49,11 +49,11 @@
 
 ## Required evidence for each rule
 
-Every signed rule record must contain: exact official Act/Gazette/SRO/Rule and section; authentic text extract; publication and commencement dates; retrospective/transitional/repeal effect; duty-holder; company class; trigger; deadline calculation; exceptions/exemptions; extension/condonation/order/stay; required evidence and identity/provenance; legal consequence; separate NLC severity/score rationale; positive and negative test vectors; counsel name, Bangladesh Bar enrolment, signature, date and next review.
+Every signed rule record must contain: exact official Act/Gazette/SRO/Rule and section; authentic text extract; publication and commencement dates; retrospective/transitional/repeal effect; duty-holder; company class; trigger; deadline calculation; exceptions/exemptions; extension/condonation/order/stay; required evidence and identity/provenance; legal consequence; separate NLC severity/score rationale; positive and negative test vectors; qualified legal reviewer name, qualification/Bar enrolment where applicable, written reasoning, date, product-owner disposition and next review.
 
 ## Release criteria
 
-No rule enters approved_rule_ids unless its own complete evidence record is signed by independent Bangladesh-qualified counsel, its negative tests pass, its canonical representations match, and its version is active for the relevant assessment date. Do not enable scoring or BLACK overrides by changing one global flag or by bulk approval.
+No rule enters approved_rule_ids unless its own complete evidence record is reviewed by a qualified Bangladesh legal practitioner (internal or external) and accompanied by authorised product-owner disposition, its negative tests pass, its canonical representations match, and its version is active for the relevant assessment date. Do not enable scoring or BLACK overrides by changing one global flag or by bulk approval.
 
 11. TAX-001 is now NOT_EVALUATED / zero score: the profile's TIN boolean is not authenticated proof of absence or the exact company duty; verify Income Tax Act ss.166, 261 and 264.
 12. LBR-003 is now NOT_EVALUATED / zero score: a profile boolean does not establish a certified, operative Labour Court order, service, parties, appeal or stay.
