@@ -168,7 +168,7 @@ def test_out_of_scope_flag_injection_cannot_change_persisted_rjsc_outcome_snapsh
     in_scope_rule = SimpleNamespace(
         rule_id="AGM-001",
         rule_version="1",
-        statutory_basis="Companies Act 1994, Section 36",
+        statutory_basis="Companies Act 1994, Section 81(1)",
         verification_status="PENDING",
         verified_by=None,
         verified_at=None,
