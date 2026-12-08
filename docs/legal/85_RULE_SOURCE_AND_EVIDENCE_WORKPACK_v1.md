@@ -11,7 +11,7 @@
 - the rule's recorded seed/catalogue statutory basis;
 - the current canonical registry's law/provision/requirement text;
 - an official source document located by research;
-- a rule-specific legal conclusion that still requires independent counsel.
+- a rule-specific legal conclusion that still requires qualified Bangladesh legal review and authorised product-owner disposition; independent external-counsel review is optional.
 
 The file is an evidence-intake and reconciliation workpack, not a machine-generated legal approval.
 
