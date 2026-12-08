@@ -43,7 +43,7 @@ def test_every_rule_fails_closed_until_interval_review_is_complete() -> None:
         assert interval["status"] == "UNRESOLVED_RULE_SPECIFIC_INTERVAL"
         assert rule["amendment_completeness"] == "OPEN_NOT_EXHAUSTIVE"
         assert rule["issuer_document_authentication_status"] == "NOT_INDEPENDENTLY_VERIFIED"
-        assert rule["legal_effect_status"] == "REQUIRES_INDEPENDENT_BANGLADESH_COUNSEL_REVIEW"
+        assert rule["legal_effect_status"] == "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW"
 
 
 def test_missing_provision_candidates_are_explicit() -> None:
