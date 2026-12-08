@@ -385,3 +385,23 @@ def test_loader_rejects_noncanonical_json_even_when_hash_matches_supplied_text(m
 
     with pytest.raises(RuntimeError, match="canonical text mismatch"):
         _load_manifest(path)
+
+
+def test_loader_rejects_dirty_git_status_even_when_working_blob_matches(monkeypatch, tmp_path):
+    _pin_git(monkeypatch, "a" * 40, "b" * 40)
+    _pin_loader_git(monkeypatch, "a" * 40, "b" * 40)
+    manifest = build_candidate_manifest()
+    path = tmp_path / "candidates.json"
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    original_git = loader._git
+
+    def dirty_status(*args):
+        if args == (
+            "status", "--porcelain", "--", "app/rule_engine/canonical_identity.py"
+        ):
+            return " M app/rule_engine/canonical_identity.py"
+        return original_git(*args)
+
+    monkeypatch.setattr(loader, "_git", dirty_status)
+    with pytest.raises(RuntimeError, match="canonical_identity.py"):
+        _load_manifest(path)
