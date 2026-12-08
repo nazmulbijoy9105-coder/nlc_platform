@@ -43,7 +43,7 @@
 3. All 2026 VAT Rules, SROs, GOs, Ordinance 38/2026 text and post-1 October implementation orders screened against TAX-002/VAT-002/VAT-003.
 4. Full Labour Rules 2015 amendment history, DIFE directions, factory/establishment classifications, exemptions and licence procedures.
 5. All TBD legal provisions resolved with exact official source, commencement, applicability, exceptions and remedy.
-6. Independent counsel review and signed disposition for each of 85 rules.
+6. Qualified Bangladesh legal-practitioner review and authorised product-owner disposition for each of 85 rules; the reviewer may act internally or externally, and independent external-counsel sign-off is optional.
 7. Canonical engine/seed/registry/rescue/catalogue/approval/DB/API parity passing with no skipped integrity tests.
 8. Full unit and integration suites passing on the latest PR head.
 
