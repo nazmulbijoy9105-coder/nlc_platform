@@ -56,7 +56,7 @@ ENGINE_PATH = REPO_ROOT / "app" / "rule_engine" / "engine.py"
 # The central eligibility filter (_eligible_scoring_flags) uses the variable
 # name `flag` and is pinned separately by PROTECTION_ANCHORS.
 EXPECTED_GUARD_SITES = 9
-EXPECTED_VERIFIED_COUNT = 0       # independent counsel verification only; no signed approvals recorded
+EXPECTED_VERIFIED_COUNT = 0       # no completed source-backed legal reviews and owner dispositions recorded
 SPECIAL_ACTIVE_RULE_IDS = ("AR-001", "SH-002", "ESC-003")   # specifically retained in the 85-rule product scoring set
 LIFECYCLE_ALLOWED = 1             # one lifecycle site is un-gated by design
 
