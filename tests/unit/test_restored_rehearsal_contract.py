@@ -18,6 +18,7 @@ from scripts.rehearse_restored_neon_branch import (
 )
 
 ROOT = Path(__file__).resolve().parents[2]
+WORKFLOW = ROOT / ".github" / "workflows" / "production-0112-to-0122-rehearsal.yml"
 
 
 def _assignment_literal(tree: ast.AST, name: str):
