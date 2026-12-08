@@ -232,7 +232,7 @@ def test_pdf_html_is_unsigned_and_discloses_optional_lawyer_review_when_scoring_
         generated_at=datetime(2026, 11, 13, tzinfo=timezone.utc),
     )
 
-    assert "UNSIGNED — FOR COUNSEL REVIEW ONLY — NO NLC LIABILITY WITHOUT SIGNATURE" in html
+    assert "UNSIGNED — FOR LEGAL REVIEW ONLY — NO NLC LIABILITY WITHOUT SIGNATURE" in html
     assert "LIABILITY AND RELIANCE NOTICE" in html
     assert "Lawyer Review &amp; Signature" in html
     assert "Approval status:</strong> UNSIGNED" in html
