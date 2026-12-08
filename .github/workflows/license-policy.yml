@@ -30,6 +30,8 @@ jobs:
           python -m venv .venv-license-tools
           .venv-app/bin/python -m pip install --upgrade pip
           .venv-app/bin/python -m pip install -r requirements-runtime.txt
+          # setuptools is venv bootstrap/build tooling, not an application runtime dependency.
+          .venv-app/bin/python -m pip uninstall -y setuptools
           .venv-license-tools/bin/python -m pip install pip-licenses
 
       - name: Enforce explicit approved-license allowlist
