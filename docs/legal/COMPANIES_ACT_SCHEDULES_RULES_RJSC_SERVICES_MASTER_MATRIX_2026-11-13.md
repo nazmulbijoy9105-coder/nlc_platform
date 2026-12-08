@@ -287,8 +287,8 @@ This audit is not complete until:
 - the 85-rule catalogue is reconciled to the complete in-scope legal obligation inventory;
 - all missing obligations are either implemented or explicitly excluded with reason;
 - every service is linked to authority, scope, responsible professional, prerequisites and deliverables;
-- a Bangladesh-qualified independent company-law counsel signs the legal propositions and applicability matrices;
+- a qualified Bangladesh legal practitioner reviews the legal propositions and applicability matrices, and the authorised product owner records the disposition; the reviewer may act internally or externally;
 - tests demonstrate that unsupported, unknown and conditional obligations fail closed;
 - production release remains separately authorized.
 
-**Current conclusion:** this artifact establishes a structured coverage and service audit baseline. It does not establish exhaustive legal coverage, validate every deadline, approve the 85 rules, or authorize statutory scoring. The Companies Rules, 2009 source chain, Schedule I regulation-by-regulation matrix, complete form crosswalk and independent counsel review remain open blockers.
+**Current conclusion:** this artifact establishes a structured coverage and service audit baseline. It does not establish exhaustive legal coverage, validate every deadline, approve the 85 rules, or authorize statutory scoring. The Companies Rules, 2009 source chain, Schedule I regulation-by-regulation matrix, complete form crosswalk and qualified legal review and product-owner disposition remain open blockers.
