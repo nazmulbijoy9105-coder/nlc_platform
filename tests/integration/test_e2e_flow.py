@@ -1,6 +1,6 @@
 """End-to-end flow tests."""
-import pytest
 import app.rule_engine.engine as engine_module
+import pytest
 import pytest_asyncio
 
 
