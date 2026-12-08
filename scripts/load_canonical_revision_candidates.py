@@ -143,6 +143,18 @@ def _assert_isolated_target(identity: Mapping[str, Any], expected_branch_id: str
         "nlc_migration_user", "nlc_migration_owner"
     }:
         raise RuntimeError("Candidate loader requires the restricted nlc_migration_user login.")
+    if any(identity[field] is not False for field in (
+        "login_superuser", "login_createdb", "login_createrole",
+        "login_inherit", "login_replication", "login_bypassrls",
+    )):
+        raise RuntimeError(
+            "Candidate loader migration login must be NOSUPERUSER, NOCREATEDB, "
+            "NOCREATEROLE, NOINHERIT, NOREPLICATION and NOBYPASSRLS."
+        )
+    if identity["can_set_migration_owner"] is not True:
+        raise RuntimeError(
+            "Candidate loader login lacks explicit SET-only membership in nlc_migration_owner."
+        )
 
 
 def _assert_disposable_neon_branch(branch_id: str) -> None:
@@ -274,7 +286,15 @@ async def _load(manifest: dict[str, Any]) -> dict[str, Any]:
         identity = await connection.fetchrow(
             "SELECT session_user, current_user, current_database() AS database, "
             "current_setting('neon.project_id', true) AS project_id, "
-            "current_setting('neon.branch_id', true) AS branch_id"
+            "current_setting('neon.branch_id', true) AS branch_id, "
+            "login.rolsuper AS login_superuser, "
+            "login.rolcreatedb AS login_createdb, "
+            "login.rolcreaterole AS login_createrole, "
+            "login.rolinherit AS login_inherit, "
+            "login.rolreplication AS login_replication, "
+            "login.rolbypassrls AS login_bypassrls, "
+            "pg_has_role(session_user, 'nlc_migration_owner', 'SET') AS can_set_migration_owner "
+            "FROM pg_roles AS login WHERE login.rolname = session_user"
         )
         _assert_isolated_target(identity, target_branch_id)
         _assert_disposable_neon_branch(target_branch_id)
