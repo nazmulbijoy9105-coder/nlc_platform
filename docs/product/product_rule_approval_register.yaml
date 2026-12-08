@@ -2,7 +2,7 @@
 # Product governance only. All 85 rules are product-active and configured as score-eligible subject to the separate legal release predicate.
 # This record does not certify statutory accuracy,
 # legal interpretation, applicability, exceptions or remedies.
-# Per-rule counsel_status mirrors docs/legal/legal_approval_register.yaml and is checked for register parity by tools/audit_rule_source_reconciliation.py; it does not impose a separate independent-external-counsel sign-off gate.
+# Per-rule legal_review_status mirrors docs/legal/legal_approval_register.yaml and is checked for register parity by tools/audit_rule_source_reconciliation.py; it does not impose a separate independent-external-counsel sign-off gate.
 jurisdiction: BD
 snapshot_date: 2026-11-13
 approval_policy: owner_attested
