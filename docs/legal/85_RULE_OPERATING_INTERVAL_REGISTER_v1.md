@@ -14,7 +14,7 @@ It deliberately does **not** claim that all 85 histories are complete. At this s
 - 0/85 rule-specific operative intervals are legally resolved.
 - 0/26 located issuer/document anchors have independent counsel authentication recorded.
 - 0 artifact SHA-256 values have been captured from downloaded original bytes.
-- 0 rules have counsel approval.
+- 0 rules have completed qualified legal review and authorised product-owner disposition.
 
 ## Provision-level gaps that remain open
 
