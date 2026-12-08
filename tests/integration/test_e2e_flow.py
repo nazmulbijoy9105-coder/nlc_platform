@@ -52,12 +52,15 @@ class TestFullUserJourney:
 
     @pytest.mark.asyncio
     async def test_black_rules(self, api_client, super_admin_headers, monkeypatch):
+        monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
+        monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset())
         r = await api_client.get("/api/v1/rules", headers=super_admin_headers)
         assert r.status_code == 200
         # Catalogue rows remain visible, but BLACK-override outcomes are
         # withheld until the legal score publication gate opens.
         rules = r.json()
         assert rules
+        assert all(isinstance(x.get("product_scoring_enabled"), bool) for x in rules)
         assert not any(x.get("is_black_override") for x in rules)
         assert all(x["default_severity"] is None for x in rules)
         assert all(x["score_impact"] == 0 for x in rules)
