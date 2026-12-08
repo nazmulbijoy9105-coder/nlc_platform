@@ -6,7 +6,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.entitlement import require_entitlement
 from app.core.company_authorization import ensure_staff_company_scope
-from app.core.legal_gate_messages import CALENDAR_GENERATION_WITHHELD
 from app.core.dependencies import (
     get_current_user,
     get_db_for_user,
@@ -17,16 +16,7 @@ from app.models.company_fact import CompanyFact
 from app.models.legal_provenance import LegalDeadlineDefinition
 from app.services.compliance_calendar import (
     ComplianceCalendarService,
-    calendar_manifest_is_released,
 )
-
-
-def _require_calendar_release() -> None:
-    if not calendar_manifest_is_released():
-        raise HTTPException(
-            status_code=503,
-            detail=CALENDAR_GENERATION_WITHHELD,
-        )
 
 
 router = APIRouter(prefix="/calendar", tags=["Compliance Calendar"])
@@ -42,9 +32,11 @@ async def generate_calendar(
 ):
     if current_user.role == "LEGAL_STAFF":
         await ensure_staff_company_scope(company_id, current_user, db)
-    # Use the same database-backed source/mapping/owner-decision lifecycle
-    # used by per-deadline preview. The legacy static manifest is intentionally
-    # empty and must not remain the customer calendar's only generation path.
+    # Database-backed deadlines are released per definition only after the
+    # matching product-owner approval event and verified trigger evidence pass
+    # in preview_or_release_deadline. Do not apply the legacy static-manifest
+    # gate here: it intentionally remains empty and governs only the legacy
+    # generate_approved_events path.
     definitions = (
         await db.execute(
             select(LegalDeadlineDefinition).order_by(
