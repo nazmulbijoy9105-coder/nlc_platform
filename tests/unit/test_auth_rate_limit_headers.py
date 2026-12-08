@@ -36,7 +36,7 @@ def test_every_limited_auth_endpoint_accepts_the_response_parameter():
         if route.endpoint.__name__ in limited
     }
 
-    assert limited == {"login", "confirm_2fa_setup", "verify_2fa"}
+    assert limited == {"login", "confirm_2fa_setup", "verify_2fa", "refresh_token", "signup"}
     assert set(endpoints) == limited
     for name, endpoint in endpoints.items():
         assert "response" in inspect.signature(endpoint).parameters, name

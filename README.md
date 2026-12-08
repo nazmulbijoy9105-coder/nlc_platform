@@ -122,7 +122,7 @@ cp .env.example .env
 #   ADMIN_PASSWORD     (strong password)
 # Optional:
 #   SENTRY_DSN         (https://xxx@oXXX.ingest.sentry.io/XXX)
-#   ALLOW_PUBLIC_SIGNUP (default: true, role: CLIENT_VIEW_ONLY)
+#   ALLOW_PUBLIC_SIGNUP (default: false; set true only outside production to enable pending, inactive CLIENT_VIEW_ONLY signup)
 
 # Install + run (LOCAL DEVELOPMENT ONLY)
 pip install -r requirements.txt
@@ -157,9 +157,15 @@ python -m compileall app/              # Compile check
 python tools/audit_rule_parity.py --no-db  # Rule parity (AST-based)
 
 # Deployment (Render.com)
-# Render native autoDeploy is disabled. The controlled GitHub Actions workflow runs after successful CI on current main.
-# The workflow requires NLC_MIGRATION_DATABASE_URL and RENDER_DEPLOY_HOOK_URL GitHub Actions secrets.
-# Missing migration credentials abort before the Render deploy hook; API startup performs no migration or seed.
+# Render native autoDeploy is disabled. The controlled GitHub Actions workflow listens for completed CI runs on main.
+# Automatic production releases require repository Actions variable NLC_AUTO_DEPLOY=true (GitHub compares case-insensitively).
+# Set it under Settings -> Secrets and variables -> Actions -> Variables; unset/non-true means deploy-render is skipped.
+# The workflow requires NLC_MIGRATION_DATABASE_URL and RENDER_API_KEY GitHub Actions secrets.
+# It revalidates main immediately before migration and again before Render; Render commitId is pinned to the migrated CI SHA.
+# Missing migration credentials abort before deployment; API startup performs no migration or seed.
+# Render native autoDeploy is disabled. GitHub Actions releases only after successful CI, exact-SHA assurance, and production approval.
+# Automatic release requires NLC_AUTO_DEPLOY to equal exact lowercase "true", plus NLC_MIGRATION_DATABASE_URL and RENDER_API_KEY secrets.
+# Missing migration or Render API credentials abort before the exact-SHA Render deploy request; API startup performs no migration or seed.
 # Production legal-rule registry changes are forward-only, reviewed Alembic migrations; seed scripts are development-only.
 # Production rollback is not "alembic downgrade -1": use a reviewed forward-fix,
 # or restore PITR to a separate branch and validate before controlled cutover.
@@ -219,8 +225,14 @@ Finance/subscription routes do not establish an automated payment-gateway integr
      Frontend: https://nlc-frontend.vercel.app
      Database: Neon PostgreSQL (confirm PITR/snapshot schedule in Neon console; do not assume retention)
      Redis: Render Redis
-     Native Render autoDeploy is disabled; the controlled GitHub Actions workflow runs after successful CI on current main
-     The workflow requires NLC_MIGRATION_DATABASE_URL and RENDER_DEPLOY_HOOK_URL GitHub Actions secrets
+     Native Render autoDeploy is disabled; GitHub Actions listens for completed CI runs on main
+     Automatic production releases require repository Actions variable NLC_AUTO_DEPLOY=true (matched case-insensitively)
+     Set it under Settings -> Secrets and variables -> Actions -> Variables; unset/non-true means deploy-render is skipped
+     The workflow requires NLC_MIGRATION_DATABASE_URL and RENDER_API_KEY GitHub Actions secrets
+     Freshness is rechecked before migration and before Render; Render commitId is pinned to the migrated CI SHA
+     Missing migration credentials abort before deployment; API startup does not migrate or seed
+     Native Render autoDeploy is disabled; GitHub Actions releases only after successful CI, exact-SHA assurance, and production approval
+     Automatic releases require exact lowercase NLC_AUTO_DEPLOY=true and the NLC_MIGRATION_DATABASE_URL and RENDER_API_KEY secrets
      Missing migration credentials abort before the Render deploy hook; API startup does not migrate or seed
      Apply reviewed Alembic migrations before application release
 Docker (Local/On-Premise)
@@ -246,8 +258,8 @@ docs/LEGAL_BASIS_MATRIX.md	Maps all 85 rules to statutory basis (PENDING legal r
 docs/LAWYER_LEGAL_REVIEW_PACK.md	Materials for Bangladesh lawyer to verify citations
 CHANGELOG.md	Version history (v2.2.0)
 .env.example	All configuration variables documented
-/api/v1/docs	OpenAPI Swagger UI (live)
-/api/v1/redoc	ReDoc API documentation (live)
+/api/v1/docs	OpenAPI Swagger UI (non-production only; disabled in production)
+/api/v1/redoc	ReDoc API documentation (non-production only; disabled in production)
  
  
 Legal Notice

@@ -248,3 +248,10 @@ jobs:
               raise SystemExit("G2 PostgreSQL suite must not skip: " + ", ".join(skipped))
           print(f"G2 PostgreSQL suite: {len(cases)} tests collected, zero skips.")
           PY
+      - name: Upload isolated migration rehearsal report
+        if: always() && hashFiles('artifacts/neon-production-0112-to-0128.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: nlc-production-0112-to-0128-rehearsal
+          path: artifacts/neon-production-0112-to-0128.json
+          if-no-files-found: error
