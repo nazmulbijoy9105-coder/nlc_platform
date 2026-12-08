@@ -105,3 +105,11 @@ def test_ci_uses_restricted_migration_user_without_making_login_database_owner()
     assert "postgresql+asyncpg://nlc_migration_user@localhost:5432/nlc_test" in workflow
     assert 'assert _migration_url.username == "nlc_migration_user"' in conftest
     assert "ALTER DATABASE nlc_test OWNER TO nlc_migration_user" not in tenant_workflow
+
+
+def test_migration_executor_requires_pg16_set_membership_and_preserves_primary_error():
+    source = ALEMBIC_ENV.read_text(encoding="utf-8")
+    assert "server_version < 160000" in source
+    assert "migration_error = exc" in source
+    assert "if migration_error is None:" in source
+    assert "await connection.execute(text(\"RESET ROLE\"))" in source
