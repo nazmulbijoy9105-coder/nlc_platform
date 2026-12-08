@@ -71,3 +71,13 @@ def test_migration_owner_cannot_reintroduce_default_runtime_delete_grants():
     assert "aclexplode(d.defaclacl)" in source
     assert "acl.privilege_type = 'DELETE'" in source
     assert "nlc_migration_owner has a global/public default DELETE grant" in source
+
+
+def test_ci_migration_login_is_not_privileged_and_requires_set_only_owner_membership():
+    source = ALEMBIC_ENV.read_text(encoding="utf-8")
+    workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+
+    assert "login_role = connection.execute(" in source
+    assert "login_role is None or tuple(login_role) != (" in source
+    assert "True, False, False, False, False, False, False" in source
+    assert "CREATE ROLE nlc_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS;" in workflow
