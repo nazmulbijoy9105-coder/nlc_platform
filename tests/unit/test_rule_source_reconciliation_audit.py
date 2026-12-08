@@ -27,7 +27,7 @@ def test_ast_rule_source_reconciliation_is_complete_and_fail_closed(tmp_path: Pa
         ["git", "rev-parse", "HEAD"], cwd=ROOT, check=True, capture_output=True, text=True
     ).stdout.strip()
     assert report["baseline_commit"] == current_commit
-    assert report["schema_version"] == "1.5.0"
+    assert report["schema_version"] == "1.6.0"
     assert report["report_type"] == "AST_SOURCE_DEFINITION_RECONCILIATION_NOT_LEGAL_APPROVAL"
     expected_source_paths = {
         "scripts/seed_rules.py",
