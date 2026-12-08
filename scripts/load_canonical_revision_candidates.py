@@ -408,7 +408,7 @@ async def _load(manifest: dict[str, Any]) -> dict[str, Any]:
             legal_revision_row_count_after = await connection.fetchval(
                 "SELECT count(*) FROM public.legal_rule_revisions"
             )
-            if active_revision_count_after != active_revision_count_before:
+            if legal_revision_row_count_after != legal_revision_row_count_before:
                 raise RuntimeError("Candidate staging unexpectedly changed the total legal revision row count.")
             # Verify UPDATE/DELETE/TRUNCATE protection before the candidate
             # insert transaction commits. Any failed guard rolls back all 85 rows.
@@ -432,7 +432,7 @@ async def _load(manifest: dict[str, Any]) -> dict[str, Any]:
             "source_blob_sha": manifest["source_blob_sha"],
             "candidate_count": len(stored),
             "candidate_status": "SOURCE_CANDIDATE",
-            "active_legal_revision_count": active_revision_count_after,
+            "legal_revision_row_count": legal_revision_row_count_after,
             "append_only_guards_verified": append_only_guards,
         }
     finally:
