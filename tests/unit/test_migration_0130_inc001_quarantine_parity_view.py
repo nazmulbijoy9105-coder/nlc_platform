@@ -19,7 +19,11 @@ def test_inc001_quarantine_parity_matches_active_zero_impact_policy():
         and any(isinstance(target, ast.Name) and target.id == "VIEW_SQL" for target in node.targets)
     )
     assert "CREATE OR REPLACE VIEW audit.production_release_parity AS" in view_sql
-    assert "op.execute(VIEW_SQL)" in MIGRATION.read_text(encoding="utf-8")
+    migration_source = MIGRATION.read_text(encoding="utf-8")
+    assert "op.execute(VIEW_SQL)" in migration_source
+    assert "SET LOCAL search_path TO pg_catalog, public, audit" in migration_source
+    assert "FROM public.legal_rules" in view_sql
+    assert "FROM public.alembic_version" in view_sql
     inc001 = re.search(r"\(EXISTS\s*\(.*?AS inc001_quarantined", view_sql, re.S)
     assert inc001 is not None
     inc001_clause = inc001.group(0)
