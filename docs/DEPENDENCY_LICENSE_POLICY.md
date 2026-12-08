@@ -146,7 +146,7 @@ and NLC's PDF rendering service imports WeasyPrint
 (`app/services/pdf_render.py`). It is therefore not safe to remove Pyphen
 from the production dependency graph without replacing or substantially
 modifying the PDF renderer. The runtime requirements now pin the actually
-resolved `pyphen==0.19.0` so the Docker image and SBOM do not omit a required
+pinned `pyphen==0.19.0` consistently in the runtime and development manifests so the Docker image and SBOM do not omit a required
 runtime module. This is a technical dependency correction, **not** a licence
 approval. Its GPL/LGPL/MPL alternative expression remains a release blocker.
 
