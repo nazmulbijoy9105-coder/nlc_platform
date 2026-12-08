@@ -47,6 +47,35 @@ def _seed_rule_ids(source: str) -> set[str]:
 
 
 
+def _verified_rule_ids_empty(source: str) -> bool:
+    """Accept exactly one literal empty frozenset declaration, annotated or not."""
+    tree = ast.parse(source)
+    assignments = [
+        node for node in ast.walk(tree)
+        if (
+            isinstance(node, ast.AnnAssign)
+            and isinstance(node.target, ast.Name)
+            and node.target.id == "VERIFIED_RULE_IDS"
+        ) or (
+            isinstance(node, ast.Assign)
+            and any(
+                isinstance(target, ast.Name) and target.id == "VERIFIED_RULE_IDS"
+                for target in node.targets
+            )
+        )
+    ]
+    if len(assignments) != 1:
+        return False
+    value = assignments[0].value
+    return (
+        isinstance(value, ast.Call)
+        and isinstance(value.func, ast.Name)
+        and value.func.id == "frozenset"
+        and not value.args
+        and not value.keywords
+    )
+
+
 def _seed_rule_rows(source: str) -> list[dict]:
     """Return literal seed rule dictionaries for release-policy validation."""
     tree = ast.parse(source)
@@ -335,30 +364,10 @@ def main() -> int:
         print("FAIL: returned release predicate must depend on explicit switch, non-empty RJSC-scoped product IDs and complete VERIFIED_RULE_IDS; registry parity errors must fail closed")
         return 1
 
-    # The module-level default allowlist must be a literal empty frozenset.
-    # Reject missing, duplicate, dynamically-built, or non-empty declarations.
-    verified_assignments = [
-        node for node in ast.walk(release_tree)
-        if (
-            isinstance(node, ast.AnnAssign)
-            and isinstance(node.target, ast.Name)
-            and node.target.id == "VERIFIED_RULE_IDS"
-        ) or (
-            isinstance(node, ast.Assign)
-            and any(isinstance(target, ast.Name) and target.id == "VERIFIED_RULE_IDS" for target in node.targets)
-        )
-    ]
-    verified_is_empty = False
-    if len(verified_assignments) == 1:
-        value = verified_assignments[0].value
-        verified_is_empty = (
-            isinstance(value, ast.Call)
-            and isinstance(value.func, ast.Name)
-            and value.func.id == "frozenset"
-            and not value.args
-            and not value.keywords
-        )
-    if not verified_is_empty:
+    # The engine AST must contain exactly one literal empty allowlist declaration.
+    # This rejects populated, dynamic, list-backed, wrapped, missing or duplicate assignments.
+    verified_engine_ids: set[str] = set()
+    if not _verified_rule_ids_empty(engine_source):
         print("FAIL: VERIFIED_RULE_IDS must have exactly one literal empty frozenset default until rule-specific verification and owner disposition exist")
         return 1
 
