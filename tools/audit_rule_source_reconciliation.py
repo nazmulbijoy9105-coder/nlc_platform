@@ -741,7 +741,7 @@ def main() -> None:
         })
 
     result = {
-        "schema_version": "1.5.0",
+        "schema_version": "1.6.0",
         "baseline_commit": repository_commit,
         "report_type": "AST_SOURCE_DEFINITION_RECONCILIATION_NOT_LEGAL_APPROVAL",
         "rule_count": len(records),
@@ -760,7 +760,7 @@ def main() -> None:
                 entry.get("score_eligible") == "true" for entry in product_entries.values()
             ),
             "legal_disposition_approved_rule_ids": len(legal_disposition_ids),
-            "legal_disposition_approved_matches_verified": legal_disposition_ids == verified_ids,
+            "legal_disposition_matches_verified": legal_disposition_ids == verified_ids,
             "legal_review_required_rule_ids": sum(
                 entry.get("status") == "REVIEW_REQUIRED" for entry in legal_entries.values()
             ),
