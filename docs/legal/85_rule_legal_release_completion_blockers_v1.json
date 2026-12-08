@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "register_id": "NLC_85_RULE_LEGAL_RELEASE_COMPLETION_BLOCKERS",
-  "as_of": "2026-12-03",
+  "as_of": "2026-12-09",
   "jurisdiction": "BD",
   "canonical_rule_count": 85,
   "release_policy": "FAIL_CLOSED",
@@ -86,5 +86,22 @@
     "runtime_scoring_changes_authorized": false,
     "production_migration_authorized": false,
     "deployment_authorized": false
+  },
+  "escalation_policy": {
+    "status": "REQUIRES_LAWYER_JUDGMENT",
+    "escalate_when": [
+      "Two or more applicable primary instruments or binding authorities conflict and the hierarchy or controlling text is not clear.",
+      "Commencement, retrospective operation, repeal, savings, transitional treatment or supersession cannot be established from authenticated primary sources.",
+      "A court order, judgment, regulator direction or administrative decision requires interpretation beyond a mechanical source-text match.",
+      "The issue depends on a contested statutory construction, constitutional question, discretionary legal standard or material fact-specific legal opinion.",
+      "The assigned legal reviewer cannot explain the proposed disposition from authenticated source text and a recorded applicability analysis."
+    ],
+    "required_handling": [
+      "Keep the affected rule unresolved and ineligible for customer-facing statutory scoring while the escalation is open.",
+      "Record the issue, affected rule IDs, relevant primary sources, reviewer identity, date, written reasoning and final disposition.",
+      "The disposition may be provided by a qualified Bangladesh legal practitioner acting internally or externally; an independent external-counsel engagement or separate counsel sign-off is not a mandatory product-release gate.",
+      "A product-owner decision cannot silently override a REQUIRES_LAWYER_JUDGMENT status or substitute for missing primary-source evidence."
+    ],
+    "release_effect": "No score eligibility until the escalation is explicitly resolved and the rule-specific source, operative interval, applicability and product-owner disposition records are complete."
   }
 }
