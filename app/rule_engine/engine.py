@@ -1856,7 +1856,7 @@ class NLCRuleEngine:
                 # An unverified or malformed order assertion is retained as
                 # an UNKNOWN audit annotation but cannot suppress an otherwise
                 # evidenced default. A verified order blocks publication below
-                # until counsel review is translated into rule-specific logic.
+                # until qualified legal review is translated into rule-specific logic.
                 # Hold only the affected Section 81 deadline track. Independent
                 # notice, consent, quorum and minutes checks still execute.
                 court_order_held_rules = (
@@ -3698,7 +3698,7 @@ class NLCRuleEngine:
                 description=(
                     "A reviewed licensing requirement and a verified absence of "
                     "licence are recorded. This candidate requires Bangladesh "
-                    "counsel review of the operative direction, establishment "
+                    "qualified legal review of the operative direction, establishment "
                     "category, commencement date and any exception; no score or "
                     "statutory breach is asserted by this engine."
                 ),
