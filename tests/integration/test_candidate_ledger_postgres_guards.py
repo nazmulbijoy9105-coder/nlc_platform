@@ -66,8 +66,8 @@ async def test_candidate_ledger_rejects_mutation_truncate_and_mismatched_hash(db
                 try:
                     async with connection.transaction():
                         await connection.execute(statement, *parameters)
-                except asyncpg.PostgresError:
-                    pass
+                except asyncpg.PostgresError as exc:
+                    assert "append-only" in str(exc).lower()
                 else:
                     raise AssertionError(
                         f"candidate ledger unexpectedly allowed mutation: {statement}"
@@ -93,9 +93,29 @@ async def test_candidate_ledger_rejects_mutation_truncate_and_mismatched_hash(db
                         canonical_text,
                         "0" * 64,
                     )
-            except asyncpg.PostgresError:
-                pass
+            except asyncpg.PostgresError as exc:
+                assert "definition text, json and sha-256 do not match" in str(exc).lower()
             else:
                 raise AssertionError("candidate ledger accepted a mismatched definition SHA-256")
+    finally:
+        await connection.close()
+
+
+@pytest.mark.asyncio
+async def test_candidate_ledger_is_not_granted_to_runtime_app_role(db):
+    raw = os.environ.get("APP_DATABASE_URL", "").strip()
+    if not raw:
+        if os.environ.get("CI", "").lower() == "true":
+            raise RuntimeError("CI must provide APP_DATABASE_URL for candidate-ledger access tests")
+        pytest.skip("local candidate-ledger access test requires APP_DATABASE_URL")
+    if raw.startswith("postgresql+asyncpg://"):
+        raw = raw.replace("postgresql+asyncpg://", "postgresql://", 1)
+
+    connection = await asyncpg.connect(raw)
+    try:
+        with pytest.raises(asyncpg.InsufficientPrivilegeError):
+            await connection.fetchval(
+                "SELECT count(*) FROM public.legal_rule_revision_candidates"
+            )
     finally:
         await connection.close()
