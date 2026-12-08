@@ -49,8 +49,9 @@ APPROVED_ALIASES = {
 
 
 # Legacy wheel metadata is not a sufficiently precise license identifier by itself.
-# These exact package/version/metadata tuples were checked against the upstream
-# release-tagged license files listed in docs/DEPENDENCY_LICENSE_POLICY.md.
+# These exact package/version/metadata tuples are normalised using the evidence
+# sources identified per row in docs/DEPENDENCY_LICENSE_POLICY.md. Evidence may
+# be an upstream LICENSE file, release metadata or distribution source package.
 # Any version or metadata change falls back to the strict generic parser.
 VERIFIED_PACKAGE_LICENSES = {
     ("amqp", "5.3.1", "BSD; BSD License"): "BSD-3-Clause",
