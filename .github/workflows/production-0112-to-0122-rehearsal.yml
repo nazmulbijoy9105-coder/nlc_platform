@@ -69,13 +69,29 @@ jobs:
           BRANCH_NAME=""
           cleanup() {
             if [[ -z "${BRANCH_ID}" && -n "${BRANCH_NAME}" ]]; then
-              if branch_list=$(neon_request GET "${API}/branches"); then
-                BRANCH_ID=$(jq -r --arg name "${BRANCH_NAME}" --arg parent "${NEON_PARENT_BRANCH_ID}" '.branches[]? | select(.name == $name and .parent_id == $parent) | .id' <<<"${branch_list}" | head -n 1)
-                if [[ -z "${BRANCH_ID}" ]]; then
-                  echo "::warning::Could not find disposable Neon branch ${BRANCH_NAME} under expected parent ${NEON_PARENT_BRANCH_ID}; verify cleanup manually."
+              local cursor="" branch_list="" next_cursor="" page_url=""
+              while :; do
+                page_url="${API}/branches?limit=100"
+                if [[ -n "${cursor}" ]]; then
+                  encoded_cursor=$(jq -rn --arg value "${cursor}" '$value | @uri')
+                  page_url+="&cursor=${encoded_cursor}"
                 fi
-              else
-                echo "::warning::Could not list Neon branches during cleanup for ${BRANCH_NAME}; verify cleanup manually."
+                if ! branch_list=$(neon_request GET "${page_url}"); then
+                  echo "::warning::Could not list Neon branches during cleanup for ${BRANCH_NAME}; verify cleanup manually."
+                  break
+                fi
+                BRANCH_ID=$(jq -r --arg name "${BRANCH_NAME}" --arg parent "${NEON_PARENT_BRANCH_ID}" '.branches[]? | select(.name == $name and .parent_id == $parent) | .id' <<<"${branch_list}" | head -n 1)
+                if [[ -n "${BRANCH_ID}" ]]; then
+                  break
+                fi
+                next_cursor=$(jq -r '.pagination.cursor // empty' <<<"${branch_list}")
+                if [[ -z "${next_cursor}" || "${next_cursor}" == "${cursor}" ]]; then
+                  break
+                fi
+                cursor="${next_cursor}"
+              done
+              if [[ -z "${BRANCH_ID}" ]]; then
+                echo "::warning::Could not find disposable Neon branch ${BRANCH_NAME} under expected parent ${NEON_PARENT_BRANCH_ID}; verify cleanup manually."
               fi
             fi
             if [[ -n "${BRANCH_ID}" ]]; then
@@ -199,6 +215,7 @@ jobs:
           python -m py_compile scripts/rehearse_production_0112_to_0128.py
           python scripts/rehearse_production_0112_to_0128.py
 
+          rm -rf artifacts
           mkdir -p artifacts
           python scripts/build_canonical_revision_candidates.py --output artifacts/canonical-revision-candidates.json
           export ENVIRONMENT=staging
