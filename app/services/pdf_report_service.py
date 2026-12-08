@@ -184,7 +184,7 @@ def _render_exec_summary(company: Any, flags: Any, band: str, score: int, rescue
     if band == "BLACK":
         urgency = "<strong>Critical product-risk indicator detected.</strong> A product-allowlisted BLACK-severity finding requires urgent professional review and remediation. The compliance score has been overridden to 0 pending resolution of the critical flag(s)."
     elif band == "RED":
-        urgency = "<strong>Significant product-risk findings detected.</strong> Review the active RED-severity product findings and determine appropriate remediation with qualified counsel."
+        urgency = "<strong>Significant product-risk findings detected.</strong> Review the active RED-severity product findings and determine appropriate remediation with a qualified legal reviewer."
     elif band == "YELLOW":
         urgency = "<strong>Product-risk monitoring recommended.</strong> The company has product findings that should be reviewed and addressed where appropriate."
     elif band == "NOT_EVALUATED":
@@ -750,7 +750,7 @@ def build_compliance_report_html(
     <style>{_CSS}</style>
 </head>
 <body>
-    <div class="unsigned-banner">UNSIGNED — FOR COUNSEL REVIEW ONLY — NO NLC LIABILITY WITHOUT SIGNATURE</div>
+    <div class="unsigned-banner">UNSIGNED — FOR LEGAL REVIEW ONLY — NO NLC LIABILITY WITHOUT SIGNATURE</div>
     <div class="header">
         {logo_html}
         <div class="title">RJSC Compliance Intelligence Report</div>
@@ -794,18 +794,18 @@ def build_compliance_report_html(
         that any company is compliant or non-compliant. No NLC legal opinion, professional certification,
         or liability for legal conclusions is assumed or represented by this unsigned report. NLC accepts no
         liability for reliance on legal conclusions in this report unless and until an independent Bangladesh
-        company-law counsel has reviewed the relevant facts and sources and signed the approval block below.
+        a qualified Bangladesh legal practitioner has reviewed the relevant facts and sources and signed the approval block below.
         Product scoring release is a product-owner setting and does not constitute independent legal verification.
     </div>
 
     <div class="signature-box">
-        <h3>Lawyer Review &amp; Signature</h3>
+        <h3>Legal Review &amp; Signature</h3>
         <p><strong>Reviewing Bangladesh Company-Law Counsel:</strong> __________________________________</p>
         <p><strong>Date:</strong> ____________________ &nbsp; <strong>Comments / qualifications:</strong> ______________________________</p>
         <p>☐ I have independently reviewed the relevant company facts, evidence, statutory sources, rule application and score reconciliation.</p>
         <p>☐ I approve the legal conclusions stated in this report, subject to the comments or qualifications recorded above.</p>
         <p><strong>Signature:</strong> _________________________________________________________________</p>
-        <p><strong>Approval status:</strong> UNSIGNED — no counsel approval is represented until completed and signed.</p>
+        <p><strong>Approval status:</strong> UNSIGNED — no qualified legal-review approval is represented until completed and signed.</p>
     </div>
 
     {rule_outcomes_html}
@@ -821,7 +821,7 @@ def build_compliance_report_html(
     <div class="footer">
         <p>This compliance intelligence output is subject to professional review under the Companies Act 1994 (Bangladesh).</p>
         <p><strong>Status: UNSIGNED</strong></p>
-        <p>Automated compliance screening. Not legal advice. For counsel review only.</p>
+        <p>Automated compliance screening. Not legal advice. For qualified legal review only.</p>
         <div class="audit-meta">Engine: {esc(engine_version)} | Snapshot: {esc(snapshot_hash[:16]) if snapshot_hash else 'unknown'} | Generated: {esc(generated_at.isoformat())}</div>
     </div>
 </body>
