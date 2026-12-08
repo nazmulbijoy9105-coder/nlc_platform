@@ -1293,7 +1293,7 @@ def test_rescue_target_date_prefers_explicit_then_latest_step_date():
 
 
 # =============================================================================
-# COUNSEL APPROVAL RELEASE BOUNDARIES
+# LEGAL REVIEW RELEASE BOUNDARIES
 # =============================================================================
 
 def test_company_flag_api_exposes_source_verified_product_signal(monkeypatch):
