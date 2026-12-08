@@ -83,3 +83,28 @@ def test_product_scoring_needs_source_verification_but_no_separate_counsel_appro
     # Source verification and product-owner disposition are recorded; no separate
     # external-counsel approval is required for this test release.
     assert output.score_breakdown.category_deductions["AUD"] > 0
+
+
+def test_unverified_candidate_remains_non_authoritative_without_counsel_gate(monkeypatch):
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AUD-001"}))
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset())
+
+    profile = CompanyProfile(
+        company_id="unverified-candidate-test",
+        company_name="Unverified Candidate Test Ltd",
+        incorporation_date=date(2020, 1, 1),
+        first_auditor_appointed=False,
+        first_auditor_appointment_verified=True,
+        first_auditor_appointment_evidence_ref="AUDITOR-SEARCH-001",
+        first_auditor_appointment_verified_at=date(2026, 11, 1),
+        first_auditor_appointment_verified_by="reviewer-1",
+        verified_fact_keys=frozenset({"incorporation_date", "first_auditor_appointed"}),
+    )
+    output = NLCRuleEngine(today=date(2026, 11, 15)).evaluate(profile)
+    finding = next(flag for flag in output.flags if flag.rule_id == "AUD-001")
+
+    assert finding.detail["legal_validation_status"] == "PENDING_SOURCE_VERIFICATION_AND_OWNER_DISPOSITION"
+    assert finding.detail["statutory_finding_authorized"] is False
+    assert output.score_breakdown.category_deductions.get("AUD", 0) == 0
+    assert output.score_breakdown.final_score == 100
