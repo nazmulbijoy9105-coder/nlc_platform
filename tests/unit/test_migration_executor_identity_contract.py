@@ -91,3 +91,17 @@ def test_ordinary_test_database_sessions_use_restricted_app_identity():
     assert "create_async_engine(\n        TEST_DATABASE_APP_URL" in source
     assert "await set_admin_context(session)" in source
     assert "create_async_engine(\n        TEST_DATABASE_MIGRATION_URL" in source
+
+
+def test_ci_uses_restricted_migration_user_without_making_login_database_owner():
+    workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    tenant_workflow = (
+        ROOT / ".github" / "workflows" / "tenant-isolation.yml"
+    ).read_text(encoding="utf-8")
+    conftest = (ROOT / "tests" / "conftest.py").read_text(encoding="utf-8")
+
+    assert "CREATE ROLE nlc_migration_user LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE" in workflow
+    assert "GRANT nlc_migration_owner TO nlc_migration_user WITH ADMIN FALSE, INHERIT FALSE, SET TRUE" in workflow
+    assert "postgresql+asyncpg://nlc_migration_user@localhost:5432/nlc_test" in workflow
+    assert 'assert _migration_url.username == "nlc_migration_user"' in conftest
+    assert "ALTER DATABASE nlc_test OWNER TO nlc_migration_user" not in tenant_workflow
