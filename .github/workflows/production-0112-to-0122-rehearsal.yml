@@ -69,20 +69,38 @@ jobs:
           BRANCH_NAME=""
           cleanup() {
             if [[ -z "${BRANCH_ID}" && -n "${BRANCH_NAME}" ]]; then
-              local cursor="" branch_list="" next_cursor="" page_url=""
+              local cursor="" branch_list="" next_cursor="" next_page="" page_url="" encoded_cursor=""
               while :; do
-                page_url="${API}/branches?limit=100"
-                if [[ -n "${cursor}" ]]; then
-                  encoded_cursor=$(jq -rn --arg value "${cursor}" '$value | @uri')
-                  page_url+="&cursor=${encoded_cursor}"
+                if [[ -n "${next_page}" ]]; then
+                  if [[ "${next_page}" =~ ^https?:// ]]; then
+                    page_url="${next_page}"
+                  elif [[ "${next_page}" == /* ]]; then
+                    page_url="https://console.neon.tech${next_page}"
+                  else
+                    cursor="${next_page}"
+                    page_url="${API}/branches?limit=100"
+                    encoded_cursor=$(jq -rn --arg value "${cursor}" '$value | @uri')
+                    page_url+="&cursor=${encoded_cursor}"
+                  fi
+                  next_page=""
+                else
+                  page_url="${API}/branches?limit=100"
+                  if [[ -n "${cursor}" ]]; then
+                    encoded_cursor=$(jq -rn --arg value "${cursor}" '$value | @uri')
+                    page_url+="&cursor=${encoded_cursor}"
+                  fi
                 fi
                 if ! branch_list=$(neon_request GET "${page_url}"); then
-                  echo "::warning::Could not list Neon branches during cleanup for ${BRANCH_NAME}; verify cleanup manually."
+                  echo "::warning::Could not list Neon branches during cleanup for ${BRANCH_NAME}; verify cleanup manually." >&2
                   break
                 fi
                 BRANCH_ID=$(jq -r --arg name "${BRANCH_NAME}" --arg parent "${NEON_PARENT_BRANCH_ID}" '.branches[]? | select(.name == $name and .parent_id == $parent) | .id' <<<"${branch_list}" | head -n 1)
                 if [[ -n "${BRANCH_ID}" ]]; then
                   break
+                fi
+                next_page=$(jq -r '.pagination.next // empty' <<<"${branch_list}")
+                if [[ -n "${next_page}" ]]; then
+                  continue
                 fi
                 next_cursor=$(jq -r '.pagination.cursor // empty' <<<"${branch_list}")
                 if [[ -z "${next_cursor}" || "${next_cursor}" == "${cursor}" ]]; then
@@ -91,12 +109,12 @@ jobs:
                 cursor="${next_cursor}"
               done
               if [[ -z "${BRANCH_ID}" ]]; then
-                echo "::warning::Could not find disposable Neon branch ${BRANCH_NAME} under expected parent ${NEON_PARENT_BRANCH_ID}; verify cleanup manually."
+                echo "::warning::Could not find disposable Neon branch ${BRANCH_NAME} under expected parent ${NEON_PARENT_BRANCH_ID}; verify cleanup manually." >&2
               fi
             fi
             if [[ -n "${BRANCH_ID}" ]]; then
               if ! neon_request DELETE "${API}/branches/${BRANCH_ID}" >/dev/null; then
-                echo "::warning::Disposable rehearsal branch cleanup failed after bounded 423 retries; inspect branch ${BRANCH_ID}."
+                echo "::warning::Disposable rehearsal branch cleanup failed after bounded 423 retries; inspect branch ${BRANCH_ID}." >&2
               fi
             fi
             rm -f "${RESPONSE}" "${HEADERS}"
@@ -141,13 +159,13 @@ jobs:
                 continue
               fi
               if [[ ! "${http_status}" =~ ^2[0-9][0-9]$ ]]; then
-                echo "::error::Neon API ${method} ${url} returned HTTP ${http_status}: ${response_body}"
+                echo "::error::Neon API ${method} ${url} returned HTTP ${http_status}: ${response_body}" >&2
                 return 1
               fi
               printf '%s' "${response_body}"
               return 0
             done
-            echo "::error::Neon API remained locked or exceeded the 300-second retry deadline."
+            echo "::error::Neon API remained locked or exceeded the 300-second retry deadline." >&2
             return 1
           }
 
