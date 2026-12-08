@@ -91,22 +91,23 @@ does not waive notice or attribution obligations.
 
 Removal decisions above are based on the absence of repository references, not on a licence exception. Transitive packages remain in scope: removing a direct pin does not resolve a package that is still installed through another dependency. Re-run the inventory after every dependency change and review the actual resolved package set.
 
-### 5.1 Verified legacy BSD metadata mappings (2026-12-08)
+### 5.1 Exact legacy BSD metadata normalisations (2026-12-08)
 
 The following mappings are limited to the exact package versions and raw
 metadata strings shown. They do not create a general approval for the vague
-label "BSD License". Each SPDX mapping was checked against the upstream
-release-tagged license text:
+label "BSD License". Each mapping is tied to the exact package version and an identified evidence source. Evidence may be an upstream release-tagged LICENSE file, release metadata, or a distribution source package; the table labels the source type rather than treating every reference as an upstream license file.
 
 | Package / version | Exact inventory metadata | Verified SPDX | Upstream release license evidence |
 |---|---|---|---|
-| amqp 5.3.1 | `BSD; BSD License` | BSD-3-Clause | [celery/py-amqp LICENSE](https://github.com/celery/py-amqp/blob/main/LICENSE) explicitly identifies the 3-clause BSD license. |
+| amqp 5.3.1 | `BSD; BSD License` | BSD-3-Clause | [celery/py-amqp LICENSE](https://github.com/celery/py-amqp/blob/main/LICENSE) (upstream license file; current branch, not a release-tagged URL) explicitly identifies the 3-clause BSD license. |
 | billiard 4.3.0 | `BSD; BSD License` | BSD-3-Clause | [billiard v4.3.0 LICENSE.txt](https://github.com/celery/billiard/blob/v4.3.0/LICENSE.txt) contains the three BSD conditions. |
 | flower 2.2.0 | `BSD; BSD License` | BSD-3-Clause | [Flower v2.2.0 LICENSE](https://github.com/mher/flower/blob/v2.2.0/LICENSE) contains the three BSD conditions. |
 | click-plugins 1.1.1.2 | `BSD License; New BSD` | BSD-3-Clause | [click-plugins v1.1.1.2 LICENSE.txt](https://github.com/click-contrib/click-plugins/blob/1.1.1.2/LICENSE.txt) identifies the New BSD license and includes the non-endorsement condition. |
 | pyasn1-modules 0.4.2 | `BSD; BSD License` | BSD-2-Clause | [pyasn1-modules v0.4.2 LICENSE.txt](https://github.com/pyasn1/pyasn1-modules/blob/v0.4.2/LICENSE.txt) contains the two BSD redistribution conditions and no non-endorsement condition. |
 | vine 5.1.0 | `BSD; BSD License` | BSD-3-Clause | [vine v5.1.0 LICENSE](https://github.com/celery/vine/blob/v5.1.0/LICENSE) explicitly identifies the 3-clause BSD license. |
 | webencodings 0.5.1 | `BSD; BSD License` | BSD-3-Clause | [webencodings v0.5.1 LICENSE](https://github.com/CourtBouillon/webencodings/blob/v0.5.1/LICENSE) contains the contributor non-endorsement condition. |
+
+The project-owner decision recorded in Section 2 on 2026-11-27 approves the BSD-2-Clause, BSD-3-Clause and Apache-2.0 license families. The mappings below are technical normalisations of exact package/version metadata into those already-approved families, not new package-specific license exceptions. The python-dateutil `Apache-2.0 AND BSD-3-Clause` expression reflects the upstream notice that different contributions are governed by the two already-approved licenses; it is not an unreviewed OR-choice. No additional license family is approved by these mappings.
 
 The checker accepts these only when package name, version, and raw metadata
 match the tuple exactly. A new version, changed metadata, or any other package
@@ -121,9 +122,9 @@ Additional exact-release mappings added after the runtime inventory was inspecte
 | Jinja2 3.1.6 | `BSD License` | BSD-3-Clause | [LICENSE.txt](https://github.com/pallets/jinja/blob/3.1.6/LICENSE.txt) |
 | MarkupSafe 2.1.5 | `BSD License; BSD-3-Clause` | BSD-3-Clause | [LICENSE.rst](https://github.com/pallets/markupsafe/blob/2.1.5/LICENSE.rst) |
 | colorama 0.4.6 | `BSD License` | BSD-3-Clause | [LICENSE.txt](https://github.com/tartley/colorama/blob/0.4.6/LICENSE.txt) |
-| commonmark 0.9.2 | `BSD License; BSD-3-Clause` | BSD-3-Clause | [upstream source LICENSE](https://sources.debian.org/src/commonmark/0.9.2-1/LICENSE) and [release setup.py](https://sources.debian.org/src/commonmark/0.9.2-1/setup.py) |
+| commonmark 0.9.2 | `BSD License; BSD-3-Clause` | BSD-3-Clause | [Debian source package 0.9.2-1 LICENSE](https://sources.debian.org/src/commonmark/0.9.2-1/LICENSE) and [setup.py](https://sources.debian.org/src/commonmark/0.9.2-1/setup.py) (distribution source evidence, not an upstream release tag). |
 | cssselect2 0.9.0 | `BSD License` | BSD-3-Clause | [LICENSE](https://github.com/Kozea/cssselect2/blob/0.9.0/LICENSE) |
-| httpx 0.28.1 | `BSD License; BSD-3-Clause` | BSD-3-Clause | [release pyproject metadata](https://github.com/encode/httpx/blob/0.28.1/pyproject.toml) |
+| httpx 0.28.1 | `BSD License; BSD-3-Clause` | BSD-3-Clause | [release-tagged pyproject metadata](https://github.com/encode/httpx/blob/0.28.1/pyproject.toml) (package metadata, not a standalone LICENSE file). |
 | itsdangerous 2.2.0 | `BSD License` | BSD-3-Clause | [LICENSE.txt](https://github.com/pallets/itsdangerous/blob/2.2.0/LICENSE.txt) |
 | prompt-toolkit 3.0.52 | `BSD License` | BSD-3-Clause | [LICENSE](https://github.com/prompt-toolkit/python-prompt-toolkit/blob/3.0.52/LICENSE) |
 | pydyf 0.12.1 | `BSD License` | BSD-3-Clause | [LICENSE](https://github.com/CourtBouillon/pydyf/blob/v0.12.1/LICENSE) |
