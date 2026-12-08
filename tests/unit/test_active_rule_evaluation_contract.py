@@ -1,5 +1,8 @@
 """Regression contracts for active rule evaluation and legacy identity separation."""
 
+import importlib
+
+import app.rule_engine.engine as engine_module
 from app.rule_engine.engine import (
     CORE_REGISTERS,
     REQUIRED_REGISTERS,
@@ -20,9 +23,14 @@ ACTIVE_EVALUATION_RULE_IDS = {
 }
 
 
-def test_product_scoring_release_defaults_disabled():
-    assert LEGAL_SCORE_RELEASED is False
-    assert legal_score_is_released() is False
+def test_product_scoring_release_defaults_disabled(monkeypatch):
+    monkeypatch.delenv("LEGAL_SCORE_RELEASED", raising=False)
+    reloaded = importlib.reload(engine_module)
+    assert reloaded.LEGAL_SCORE_RELEASED is False
+    assert reloaded.legal_score_is_released() is False
+    # Restore module state after the environment fixture restores its value.
+    monkeypatch.undo()
+    importlib.reload(engine_module)
 
 
 def test_product_allowlist_is_separate_from_source_verification():
