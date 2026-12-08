@@ -402,7 +402,7 @@ jobs:
                                   NOINHERIT NOREPLICATION NOBYPASSRLS;
                           END IF;
                           IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'nlc_migrator') THEN
-                              CREATE ROLE nlc_migrator LOGIN SUPERUSER;
+                              CREATE ROLE nlc_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS;
                           END IF;
                           IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'nlc_migration_owner') THEN
                               CREATE ROLE nlc_migration_owner NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE
