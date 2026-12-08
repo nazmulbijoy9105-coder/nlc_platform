@@ -16,7 +16,7 @@ The four BSEC rows now have candidate provision-level anchors. These remain NOT 
 - **BSEC-003:** Candidate Code conditions 1(1) and 1(2), especially 1(2)(a). The 16 October 2023 amendment replaces the independent-director minimum with at least two directors or one-fifth of the board, whichever is higher, and makes other changes to the definition/appointment. Subsequent female-independent-director requirements and deadline extensions are a separate temporal source chain and are not resolved by this candidate mapping.
 - **BSEC-004:** Candidate Code conditions 4(i), 5(1)(a) and 5(2)(a)–(f). The 2023 amendment changes condition 5(2)(d)'s vacancy-fill period from one month to 60 days; the obligation is not merely the existence of a committee but also its composition and governance requirements.
 
-Primary-source references: BSEC 2018 Code; BSEC 2018 Financial Reporting and Disclosure notification; Government Gazette 2023 amendment; BSEC 2024 amendment to annual-report condition 9(1). Exact source hashes, all subsequent directions, commencement and transition/savings review, company applicability and independent counsel sign-off remain outstanding.
+Primary-source references: BSEC 2018 Code; BSEC 2018 Financial Reporting and Disclosure notification; Government Gazette 2023 amendment; BSEC 2024 amendment to annual-report condition 9(1). Exact source hashes, all subsequent directions, commencement and transition/savings review, company applicability and qualified legal review and authorised product-owner disposition remain outstanding; independent external-counsel sign-off is optional.
 
 ## Validation standard
 
