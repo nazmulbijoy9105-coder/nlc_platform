@@ -18,10 +18,16 @@ pytestmark = [pytest.mark.unit, pytest.mark.rule]
 
 
 def test_all_85_rules_are_emitted_by_runtime_evaluator(monkeypatch) -> None:
-    # Simulate an explicitly authorised release only inside this test so the
-    # real evaluator can exercise its internal ESC-003 branch. Production stays
-    # fail-closed; no findings or flags are mocked.
-    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda: True)
+    # Simulate a fully verified release by setting the inputs, while retaining
+    # the real predicate and RJSC scope-parity guard. No findings or flags are mocked.
+    required_ids = frozenset(
+        engine_module.PRODUCT_SCORING_RULE_IDS.intersection(
+            engine_module.RJSC_IN_SCOPE_RULE_IDS
+        )
+    )
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", required_ids)
+    assert engine_module.legal_score_is_released() is True
     expected = {rule["rule_id"] for rule in ILRMF_RULES}
     emitted_by: dict[str, set[str]] = {}
 
