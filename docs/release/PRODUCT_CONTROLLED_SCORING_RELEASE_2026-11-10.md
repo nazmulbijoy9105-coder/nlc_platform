@@ -19,13 +19,13 @@ Super Admins can inspect and maintain the versioned rule catalogue regardless of
 
 ## Customer-facing disclosure
 
-- The dashboard labels the value a **Product risk score** and explains that product-owner release is not independent Bangladesh company-law verification, a legal opinion or a compliance certificate.
+- The dashboard labels the value a **Product risk score** and explains that product-owner release is not a legal opinion, statutory certification or substitute for rule-specific source verification and qualified legal review.
 - If the backend returns a null score or `NOT_EVALUATED`, the frontend withholds the score rather than displaying a stale or placeholder value.
-- Every generated PDF carries the red `UNSIGNED — FOR COUNSEL REVIEW ONLY — NO NLC LIABILITY WITHOUT SIGNATURE` banner, a reliance/liability notice, a Lawyer Review & Signature block (counsel name, date, comments, approval checkboxes and signature line), and `Status: UNSIGNED` in the footer. The PDF is not represented as counsel-approved until the review block is completed and signed.
+- Every generated PDF carries the red `UNSIGNED — FOR LEGAL REVIEW ONLY — NO NLC LIABILITY WITHOUT SIGNATURE` banner, a reliance/liability notice, a Legal Review & Signature block (qualified legal reviewer name, qualification, date, comments, approval checkboxes and signature line), and `Status: UNSIGNED` in the footer. The PDF is not represented as counsel-approved until the review block is completed and signed.
 
 ## Data and deployment scope
 
-This change is code/configuration only. It does not run a database migration, rewrite historical scores, promote legal-rule verification records, or alter production database seed rows. The product-owner approval register is a separate product-policy record. The independent legal approval register retains all 85 rules as REVIEW_REQUIRED; no counsel verification is fabricated. Calendar release is separate and remains unchanged.
+This change is code/configuration only. It does not run a database migration, rewrite historical scores, promote legal-rule verification records, or alter production database seed rows. The product-owner approval register is a separate product-policy record. The legal review register retains all 85 rules as REVIEW_REQUIRED; no source verification or product-owner legal disposition is fabricated. Calendar release is separate and remains unchanged.
 
 ## Verification
 
