@@ -1,4 +1,4 @@
-# NLC Bangladesh 85-rule optional external-counsel review docket
+# NLC Bangladesh 85-rule optional external-qualified legal review docket
 
 **Repository:** nazmulbijoy9105-coder/nlc_platform  
 **Review baseline:** fix/canonical-legal-rule-seed-sync-20261108 (PR #210)  
@@ -844,7 +844,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 93(2), Companies Act 1994 (Bangladesh); section 92/Form IX mapping requires review
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 93(2), Companies Act 1994 (Bangladesh); section 92/Form IX mapping requires review
 
-- **Source reconciliation (7 Nov 2026):** The Companies Act text distinguishes s.92 pre-appointment consent/eligibility requirements from s.93(2), which requires the signed consent to be filed with the Registrar within 30 days after appointment. The RJSC eBRS FAQ/Form IX materials label Form IX with s.92 while also describing a 30-day post-appointment filing. Do not collapse the form reference and statutory trigger into one unqualified citation. The current 30-day engine rule is provisionally anchored to s.93(2); counsel must confirm the applicable form mapping and any transitional/current RJSC instructions before approval.
+- **Source reconciliation (7 Nov 2026):** The Companies Act text distinguishes s.92 pre-appointment consent/eligibility requirements from s.93(2), which requires the signed consent to be filed with the Registrar within 30 days after appointment. The RJSC eBRS FAQ/Form IX materials label Form IX with s.92 while also describing a 30-day post-appointment filing. Do not collapse the form reference and statutory trigger into one unqualified citation. The current 30-day engine rule is provisionally anchored to s.93(2); a qualified Bangladesh legal reviewer must confirm the applicable form mapping and any transitional/current RJSC instructions before approval.
 
 
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
@@ -1135,7 +1135,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 ### LBR-001 — Factory License Missing
 
 - **Catalogue anchor:** Bangladesh Labour Act 2006, section 326(1)(b), as amended by Act No. 43 of 2026; Bangladesh Labour Rules 2015, rules 354-355
-- **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — establishment/factory licence applicability and status require source evidence and counsel review
+- **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — establishment/factory licence applicability and status require source evidence and qualified legal review
 
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
@@ -1154,7 +1154,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 ### LBR-002 — Factory License Expired
 
 - **Catalogue anchor:** Bangladesh Labour Act 2006, section 326(1)(b), as amended by Act No. 43 of 2026; Bangladesh Labour Rules 2015, rules 354-355
-- **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — licence validity and renewal require current licence evidence and counsel review
+- **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — licence validity and renewal require current licence evidence and qualified legal review
 
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
@@ -1605,7 +1605,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
 - **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
 
-### TR-005 — Share Transfer Violates AoA Restriction — Counsel Review
+### TR-005 — Share Transfer Violates AoA Restriction — Qualified Legal Review
 
 - **Catalogue anchor:** Section 38(7), Companies Act 1994 (Bangladesh), and the company’s Articles
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 38(7), Companies Act 1994 (Bangladesh), and the company’s Articles
@@ -1728,9 +1728,9 @@ The NBR's current site separately lists Finance Act 2026 (6 July 2026), the auth
 - VAT threshold work must use the VAT Act as amended by Act No. 77 of 2026: BDT 30 lakh enlistment threshold and BDT 50 lakh registration threshold, subject to the statutory turnover measure and mandatory categories. Finance Act 2026 (Act No. 96 of 2026) then amended several VAT provisions and substituted s.64 from 1 July 2026, requiring filing after every three monthly tax periods (quarterly cycle). VAT Amendment Ordinance 2026 (Ordinance No. 38 of 2026), gazetted 14 October 2026, again substituted s.64 and the consolidated Act footnote records effect from 1 October 2026. The post-1 October regime is therefore the current period-specific return rule; do not leave a quarterly calendar active. Verify exact classes, holiday rule, extensions and transitional treatment from the ordinance text before computing a deadline.
 - Company return deadlines must use Income Tax Act 2023 s.170(2) and s.171 as substituted by Finance Act 2026 (Act 96/2026), not the earlier Tax Day formula. For non-individuals the deadline is the 15th day of the ninth month after income-year end, but not earlier than the following 15 September. Holiday roll-forward, extensions, taxpayer class and subsequent amendments still require verification. The NBR lists Finance Act 2026, the authentic English Act and current Rules/SROs separately.
 - Labour Act s.326 licensing is conditional on Government directions and establishment/factory class. Read Act No. 43 of 2026 together with the current consolidated Labour Act, Labour Rules and every relevant Gazette direction; do not universalise licensing to all companies.
-- Companies Act citation corrections in the source triage remain candidate corrections until each exact statutory text and RJSC form/deadline is verified against official sources and counsel signs.
+- Companies Act citation corrections in the source triage remain candidate corrections until each exact statutory text and RJSC form/deadline is verified against official sources and a qualified legal reviewer records a written disposition.
 
-## Optional external-counsel review sheet (one per rule)
+## Optional external-qualified legal review sheet (one per rule)
 
 | Field | Required entry |
 |---|---|
@@ -1750,7 +1750,7 @@ The NBR's current site separately lists Finance Act 2026 (6 July 2026), the auth
 
 ## Release rule
 
-This docket is an optional external-counsel review aid, not a mandatory approval gate. Do not populate `VERIFIED_RULE_IDS` or set `score_eligible: true` without rule-specific authenticated primary-source dossiers, operative intervals, applicability analysis, an authorised product-owner legal disposition and passing tests. External counsel may provide supporting advice but separate counsel sign-off is not required. `LEGAL_SCORE_RELEASED` may be true for the separately approved deterministic NLC product risk metric; that switch does not populate `VERIFIED_RULE_IDS`, approve any legal rule, authorise legal opinions, enable statutory deadlines/rescue/BLACK overrides, or certify compliance. Any unresolved TBD, unavailable authoritative source, unknown scope or unverified evidence keeps that rule NOT_EVALUATED and excluded from legal-verification claims.
+This docket is an optional external-qualified legal review aid, not a mandatory approval gate. Do not populate `VERIFIED_RULE_IDS` or set `score_eligible: true` without rule-specific authenticated primary-source dossiers, operative intervals, applicability analysis, an authorised product-owner legal disposition and passing tests. External counsel may provide supporting advice but separate counsel sign-off is not required. `LEGAL_SCORE_RELEASED` may be true for the separately approved deterministic NLC product risk metric; that switch does not populate `VERIFIED_RULE_IDS`, approve any legal rule, authorise legal opinions, enable statutory deadlines/rescue/BLACK overrides, or certify compliance. Any unresolved TBD, unavailable authoritative source, unknown scope or unverified evidence keeps that rule NOT_EVALUATED and excluded from legal-verification claims.
 
 
 ## Primary-source research update — 7 November 2026
@@ -1769,4 +1769,4 @@ Official source locations identified for the next rule-by-rule verification pass
 - BSEC Acts, Rules and Regulations index: https://www.sec.gov.bd/act-rules-and-regulations
 - DSE regulations index: https://www.dse.com.bd/regulations
 
-This is source discovery and citation triage, not completed validation. A section link alone does not establish amendment chronology, commencement, transitional effect, exact proposition, entity scope, exception, evidence or remedy. The 85 rule records still require individual primary-source dossiers and authorised product-owner legal dispositions; external counsel review is optional. The approval allowlist remains empty; every rule remains REVIEW_REQUIRED / score_eligible=false.
+This is source discovery and citation triage, not completed validation. A section link alone does not establish amendment chronology, commencement, transitional effect, exact proposition, entity scope, exception, evidence or remedy. The 85 rule records still require individual primary-source dossiers and authorised product-owner legal dispositions; external qualified legal review is optional. The approval allowlist remains empty; every rule remains REVIEW_REQUIRED / score_eligible=false.
