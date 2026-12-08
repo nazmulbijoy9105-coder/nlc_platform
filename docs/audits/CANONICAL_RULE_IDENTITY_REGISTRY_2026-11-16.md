@@ -18,7 +18,7 @@ Canonical identity is not the same as:
 - a particular legal revision;
 - an evaluator implementation or Python function;
 - a product scoring approval; or
-- independent counsel verification.
+- qualified legal review and product-owner disposition.
 
 One identity represents one legally distinct obligation. A statutory amendment may create a new revision of that obligation; a genuinely distinct duty receives a different identity. A split or merger requires an explicit, approved, append-only identity decision.
 
@@ -34,7 +34,7 @@ The following repository artifacts were inspected at the baseline above:
 - `tools/audit_rule_parity.py`: compares engine, seed, database and API rule identifiers and selected metadata fields.
 - `docs/audits/ILRMF_85_RULE_MASTER_RECONCILIATION_2026-11-15.md`: reports 85 seed IDs, 86 database inventory rows, 85 canonical seed IDs present, and one extra database-only `INC-002`.
 - `docs/release/PRODUCTION_RULE_METADATA_AUDIT_2026-11-12.md` and its CSV artifacts: 269 active metadata mismatches across 85 IDs, plus the historical identity difference; the separate disposition file is not a canonical identity approval.
-- `docs/legal/legal_approval_register.yaml`: all 85 entries remain `REVIEW_REQUIRED`; independent counsel approval is not established.
+- `docs/legal/legal_approval_register.yaml`: all 85 entries remain `REVIEW_REQUIRED`; qualified legal review and product-owner disposition are not yet recorded.
 
 A read-only Neon audit transaction was run on project `rapid-bonus-26545234`, branch `br-purple-fog-aodj8s04`, database `neondb`, as `nlc_ci_audit_role`. The transaction explicitly set `READ ONLY`. The role has SELECT access to the audit inventory view, not to `public.compliance_flags`; therefore historical finding-level attribution was not inspected and must not be inferred.
 
