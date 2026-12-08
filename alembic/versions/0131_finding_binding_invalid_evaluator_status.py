@@ -18,8 +18,25 @@ RESOLUTION_STATUS_CHECK = (
 
 
 def upgrade() -> None:
-    op.drop_constraint("ck_finding_binding_resolution_status", "compliance_finding_bindings", type_="check", schema="public")
-    op.create_check_constraint("ck_finding_binding_resolution_status", "compliance_finding_bindings", RESOLUTION_STATUS_CHECK, schema="public")
+    op.drop_constraint(
+        "ck_finding_binding_resolution_status",
+        "compliance_finding_bindings",
+        type_="check",
+        schema="public",
+    )
+    op.execute(
+        "ALTER TABLE public.compliance_finding_bindings "
+        "ADD CONSTRAINT ck_finding_binding_resolution_status "
+        f"CHECK ({RESOLUTION_STATUS_CHECK}) NOT VALID"
+    )
+    # Validate in a separate transaction. PostgreSQL uses a
+    # ShareUpdateExclusive lock for VALIDATE CONSTRAINT instead of holding an
+    # AccessExclusive lock while scanning the historical binding table.
+    with op.get_context().autocommit_block():
+        op.execute(
+            "ALTER TABLE public.compliance_finding_bindings "
+            "VALIDATE CONSTRAINT ck_finding_binding_resolution_status"
+        )
 
 
 def downgrade() -> None:
