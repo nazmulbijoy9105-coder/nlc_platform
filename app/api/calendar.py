@@ -39,11 +39,10 @@ async def generate_calendar(
 ):
     if current_user.role == "LEGAL_STAFF":
         await ensure_staff_company_scope(company_id, current_user, db)
-    # Database-backed deadlines are released per definition only after the
-    # matching product-owner approval event and verified trigger evidence pass
-    # in preview_or_release_deadline. Do not apply the legacy static-manifest
-    # gate here: it intentionally remains empty and governs only the legacy
-    # generate_approved_events path.
+    # The global versioned event manifest gates the statutory event/rule
+    # catalogue. Each database-backed deadline must additionally pass its
+    # per-definition product-owner approval and verified tenant-trigger checks
+    # in preview_or_release_deadline.
     definitions = (
         await db.execute(
             select(LegalDeadlineDefinition).order_by(
