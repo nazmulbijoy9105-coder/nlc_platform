@@ -91,6 +91,30 @@ does not waive notice or attribution obligations.
 
 Removal decisions above are based on the absence of repository references, not on a licence exception. Transitive packages remain in scope: removing a direct pin does not resolve a package that is still installed through another dependency. Re-run the inventory after every dependency change and review the actual resolved package set.
 
+
+### 5.1 Verified legacy BSD metadata mappings (2026-12-08)
+
+The following mappings are limited to the exact package versions and raw
+metadata strings shown. They do not create a general approval for the vague
+label "BSD License". Each SPDX mapping was checked against the upstream
+release-tagged license text:
+
+| Package / version | Exact inventory metadata | Verified SPDX | Upstream release license evidence |
+|---|---|---|---|
+| amqp 5.3.1 | `BSD; BSD License` | BSD-3-Clause | [celery/py-amqp LICENSE](https://github.com/celery/py-amqp/blob/main/LICENSE) explicitly identifies the 3-clause BSD license. |
+| billiard 4.3.0 | `BSD; BSD License` | BSD-3-Clause | [billiard v4.3.0 LICENSE.txt](https://github.com/celery/billiard/blob/v4.3.0/LICENSE.txt) contains the three BSD conditions. |
+| flower 2.2.0 | `BSD; BSD License` | BSD-3-Clause | [Flower v2.2.0 LICENSE](https://github.com/mher/flower/blob/v2.2.0/LICENSE) contains the three BSD conditions. |
+| click-plugins 1.1.1.2 | `BSD License; New BSD` | BSD-3-Clause | [click-plugins v1.1.1.2 LICENSE.txt](https://github.com/click-contrib/click-plugins/blob/1.1.1.2/LICENSE.txt) identifies the New BSD license and includes the non-endorsement condition. |
+| pyasn1-modules 0.4.2 | `BSD; BSD License` | BSD-2-Clause | [pyasn1-modules v0.4.2 LICENSE.txt](https://github.com/pyasn1/pyasn1-modules/blob/v0.4.2/LICENSE.txt) contains the two BSD redistribution conditions and no non-endorsement condition. |
+| vine 5.1.0 | `BSD; BSD License` | BSD-3-Clause | [vine v5.1.0 LICENSE](https://github.com/celery/vine/blob/v5.1.0/LICENSE) explicitly identifies the 3-clause BSD license. |
+| webencodings 0.5.1 | `BSD; BSD License` | BSD-3-Clause | [webencodings v0.5.1 LICENSE](https://github.com/CourtBouillon/webencodings/blob/v0.5.1/LICENSE) contains the contributor non-endorsement condition. |
+
+The checker accepts these only when package name, version, and raw metadata
+match the tuple exactly. A new version, changed metadata, or any other package
+with the same generic label remains subject to the ordinary fail-closed parser.
+The checker no longer treats a standalone generic "BSD License" label as
+sufficient evidence.
+
 ## 6. Change control
 
 Changes to accepted license categories, or exceptions for a particular
