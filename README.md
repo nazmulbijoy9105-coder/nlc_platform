@@ -266,13 +266,9 @@ Legal Notice
 
 This platform provides automated compliance screening based on the Bangladesh Companies Act 1994 and related statutes. It is not legal advice. All rule citations remain pending verification against authoritative Bangladesh primary sources and an authorised product-owner legal disposition. External counsel may be consulted but is not a separate mandatory product-release gate.
 
-Companies with insufficient data are shown as NOT_EVALUATED (not compliant). Companies with complete data receive real compliance scores.
+Companies with insufficient data are shown as NOT_EVALUATED (not compliant). Customer-facing statutory scores remain withheld until the legal-score release gate is satisfied; complete company data alone does not enable score publication.
 
-Status: LEGAL_BASIS_MATRIX.md is UNVERIFIED. Commercial release requires source-backed verification and authorised product-owner approval for the 85-rule catalogue. Independent external-counsel review is optional, not a separate gate.
+Status: LEGAL_BASIS_MATRIX.md is UNVERIFIED. Customer-facing statutory score publication remains disabled until the 85-rule catalogue has the required source-backed verification and authorised product-owner disposition. Independent external-counsel review is optional, not a separate product-release gate.
 
 All rights reserved — Neum Lex Counsel.
 
-
-## Legal score release control
-
-The 85-rule product catalogue remains available for deterministic evaluation and review, but customer-facing legal scores are fail-closed by default. The runtime release predicate requires both an explicit `LEGAL_SCORE_RELEASED=true` deployment setting and complete rule-specific primary-source verification, operative intervals, applicability analysis, and authorised product-owner legal disposition for every RJSC-scoped product rule in `VERIFIED_RULE_IDS`. Independent external-counsel review may be obtained as supporting advice, but separate counsel sign-off is not a mandatory NLC release gate. Staged candidate-ledger rows are engineering candidates only; they are not active legal revisions and cannot enable scoring.
