@@ -18,3 +18,10 @@ def test_invalid_evaluator_metadata_is_a_persistable_non_resolved_binding_state(
     assert 'revision_id=str(revision.get("id") or "") or None' in resolver
     assert "op.drop_constraint(" in migration
     assert "op.create_check_constraint(" in migration
+
+
+def test_resolution_status_constraint_is_added_not_validated_then_validated_separately():
+    source = MIGRATION.read_text(encoding="utf-8")
+    assert "CHECK ({RESOLUTION_STATUS_CHECK}) NOT VALID" in source
+    assert "with op.get_context().autocommit_block():" in source
+    assert "VALIDATE CONSTRAINT ck_finding_binding_resolution_status" in source
