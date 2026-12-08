@@ -29,7 +29,7 @@ from app.rule_engine.canonical_identity import (
     canonical_definition_json,
 )
 from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
-from scripts.build_canonical_revision_candidates import _normalise
+from scripts.build_canonical_revision_candidates import SOURCE_DEPENDENCY_PATHS, _normalise
 
 
 PROJECT_ID = "rapid-bonus-26545234"
@@ -77,13 +77,22 @@ def _load_manifest(path: Path) -> dict[str, Any]:
     if _git("rev-parse", f"{commit}:{SOURCE_PATH}") != blob:
         raise RuntimeError("Manifest source blob does not match the pinned commit.")
 
-    working_blob = _git("hash-object", SOURCE_PATH)
-    dirty_source = _git("status", "--porcelain", "--", SOURCE_PATH)
-    if working_blob != blob or dirty_source:
+    expected_source_blobs = {
+        path: _git("rev-parse", f"{commit}:{path}")
+        for path in SOURCE_DEPENDENCY_PATHS
+    }
+    if manifest.get("source_blobs") != expected_source_blobs:
         raise RuntimeError(
-            "Candidate loader requires the clean checked-out source file to match "
-            "the manifest's pinned commit/blob."
+            "Manifest source dependency blobs do not match the pinned commit."
         )
+    for path, committed_source_blob in expected_source_blobs.items():
+        working_blob = _git("hash-object", path)
+        dirty_source = _git("status", "--porcelain", "--", path)
+        if working_blob != committed_source_blob or dirty_source:
+            raise RuntimeError(
+                f"Candidate loader requires clean checked-out source dependency {path!r} "
+                "to match the manifest's pinned commit/blob."
+            )
 
     for row in rows:
         rule_id = row.get("historical_rule_id")
@@ -105,6 +114,7 @@ def _load_manifest(path: Path) -> dict[str, Any]:
             "git_commit": commit,
             "source_path": SOURCE_PATH,
             "source_blob_sha": blob,
+            "source_blobs": expected_source_blobs,
             "definition_hash_contract": "canonical-json-v1",
             "legal_effect": "NONE",
             "score_eligibility": False,
@@ -332,7 +342,7 @@ async def _load(manifest: dict[str, Any]) -> dict[str, Any]:
         ):
             raise RuntimeError("Candidate ledger ownership/RLS policy preflight failed.")
 
-        active_revision_count_before = await connection.fetchval(
+        legal_revision_row_count_before = await connection.fetchval(
             "SELECT count(*) FROM public.legal_rule_revisions"
         )
         source_key = f"git:{manifest['source_commit']}:{manifest['source_blob_sha']}"
@@ -395,11 +405,11 @@ async def _load(manifest: dict[str, Any]) -> dict[str, Any]:
                 raise RuntimeError("Stored candidate IDs do not exactly match the pinned 85-rule registry.")
             for row in stored:
                 _assert_stored_candidate_matches(row, expected[row["historical_rule_id"]], source_key)
-            active_revision_count_after = await connection.fetchval(
+            legal_revision_row_count_after = await connection.fetchval(
                 "SELECT count(*) FROM public.legal_rule_revisions"
             )
             if active_revision_count_after != active_revision_count_before:
-                raise RuntimeError("Candidate staging unexpectedly changed active legal revisions.")
+                raise RuntimeError("Candidate staging unexpectedly changed the total legal revision row count.")
             # Verify UPDATE/DELETE/TRUNCATE protection before the candidate
             # insert transaction commits. Any failed guard rolls back all 85 rows.
             append_only_guards = await _verify_append_only_guards(
