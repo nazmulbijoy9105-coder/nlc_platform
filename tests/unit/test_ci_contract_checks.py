@@ -137,6 +137,21 @@ def test_legacy_bsd_metadata_requires_exact_package_version_and_label():
         "Version": "0.4.2",
         "License": "BSD; BSD License",
     })
+    assert is_row_approved({
+        "Name": "Jinja2",
+        "Version": "3.1.6",
+        "License": "BSD License",
+    })
+    assert is_row_approved({
+        "Name": "python-dateutil",
+        "Version": "2.9.0",
+        "License": "Apache Software License; BSD License; Dual License",
+    })
+    assert is_row_approved({
+        "Name": "weasyprint",
+        "Version": "70.0",
+        "License": "BSD License",
+    })
     assert not is_row_approved({
         "Name": "amqp",
         "Version": "5.3.2",
