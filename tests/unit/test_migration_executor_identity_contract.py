@@ -81,3 +81,13 @@ def test_ci_migration_login_is_not_privileged_and_requires_set_only_owner_member
     assert "login_role is None or tuple(login_role) != (" in source
     assert "True, False, False, False, False, False, False" in source
     assert "CREATE ROLE nlc_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS;" in workflow
+
+
+def test_ordinary_test_database_sessions_use_restricted_app_identity():
+    source = (ROOT / "tests" / "conftest.py").read_text(encoding="utf-8")
+
+    assert 'os.environ.get("APP_DATABASE_URL"' in source
+    assert 'username == "nlc_app_role"' in source
+    assert "create_async_engine(\n        TEST_DATABASE_APP_URL" in source
+    assert "await set_admin_context(session)" in source
+    assert "create_async_engine(\n        TEST_DATABASE_MIGRATION_URL" in source
