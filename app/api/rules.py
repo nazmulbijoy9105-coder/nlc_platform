@@ -77,12 +77,12 @@ class RuleResponse(BaseModel):
     statutory_basis: str
     description: str
     default_severity: str | None
-    product_scoring_enabled: bool = Field(description="Whether the product scoring configuration includes this rule; separate from legal citation verification.")
+    product_scoring_enabled: bool = Field(description="Whether this rule can contribute to customer score publication. True only when the rule is in the product catalogue and the global release switch plus complete RJSC source-verification allowlist pass; catalogue membership alone is insufficient.")
     score_impact: int
     revenue_tier: str
     is_black_override: bool
     is_active: bool
-    verification_status: str = Field(description="Independent legal/source review status; PENDING means no trusted verification record exists. Product-owner release is separate.")
+    verification_status: str = Field(description="Rule-specific primary-source verification and qualified legal-review status; PENDING means no trusted source-verification record exists. Authorised product-owner disposition is recorded separately; independent external-counsel sign-off is optional.")
     verified_at: str | None = Field(description="Independent legal/source verification timestamp; unavailable until a trusted verification record exists.")
     statutory_effective_date: str | None = Field(description="Authoritatively source-verified statutory effective date; omitted until source verification is recorded.")
     version: str
