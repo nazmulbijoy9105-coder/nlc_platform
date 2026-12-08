@@ -218,7 +218,16 @@ def test_release_switch_without_product_scoring_rules_hides_company_score(monkey
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", set())
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", set())
 
-    response = _company_to_response(_company(88, "GREEN"))
+    from datetime import datetime, timezone
+
+    company = _company(88, "GREEN")
+    evaluated_at = datetime.now(timezone.utc)
+    company.last_evaluated_at = evaluated_at
+    company.updated_at = evaluated_at
+    run = _valid_evaluation_run(
+        company, score=88, risk_band="GREEN", calculated_at=evaluated_at
+    )
+    response = _company_to_response(company, evaluation_run=run)
 
     assert response.band == "NOT_EVALUATED"
     assert response.compliance_score is None
