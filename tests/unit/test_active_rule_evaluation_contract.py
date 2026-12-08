@@ -134,7 +134,7 @@ def test_latest_evaluation_run_lookup_is_company_scoped_and_ordered():
 
 
 
-def test_all_85_product_rules_are_active_and_score_eligible():
+def test_all_85_product_rules_are_configured_in_separate_product_allowlists():
     from app.rule_engine.engine import (
         PRODUCT_SCORING_RULE_IDS,
         SCORE_DEDUCTION_RULE_IDS,
@@ -150,14 +150,12 @@ def test_all_85_product_rules_are_active_and_score_eligible():
 
 def test_all_85_product_rules_keep_scoring_release_disabled_without_source_verification():
     from app.rule_engine.engine import (
-        LEGAL_SCORE_RELEASED,
         PRODUCT_SCORING_RULE_IDS,
         SCORE_DEDUCTION_RULE_IDS,
         VERIFIED_RULE_IDS,
         legal_score_is_released,
     )
 
-    assert LEGAL_SCORE_RELEASED is False
     assert legal_score_is_released() is False
     assert len(PRODUCT_SCORING_RULE_IDS) == 85
     assert len(SCORE_DEDUCTION_RULE_IDS) == 85
