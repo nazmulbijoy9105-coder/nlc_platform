@@ -314,37 +314,37 @@ def test_product_scoring_allowlist_is_full_and_source_verification_is_required()
 
 
 def test_score_release_requires_full_rjsc_verification_and_registry_parity(monkeypatch=None):
-    # Pytest injects its fixture; the standalone runner owns a local patcher.
-    owned_monkeypatch = monkeypatch is None
-    if owned_monkeypatch:
-        monkeypatch = pytest.MonkeyPatch()
-    mod = _load_module()
-    required_ids = set(mod.PRODUCT_SCORING_RULE_IDS).intersection(mod.RJSC_IN_SCOPE_RULE_IDS)
-    assert required_ids
-    monkeypatch.setattr(mod, "LEGAL_SCORE_RELEASED", True)
-    monkeypatch.setattr(mod, "VERIFIED_RULE_IDS", frozenset(required_ids))
-    parity_calls = []
+    def exercise(patcher):
+        mod = _load_module()
+        required_ids = set(mod.PRODUCT_SCORING_RULE_IDS).intersection(mod.RJSC_IN_SCOPE_RULE_IDS)
+        assert required_ids
+        patcher.setattr(mod, "LEGAL_SCORE_RELEASED", True)
+        patcher.setattr(mod, "VERIFIED_RULE_IDS", frozenset(required_ids))
+        parity_calls = []
 
-    def record_parity(registry):
-        parity_calls.append(registry)
+        def record_parity(registry):
+            parity_calls.append(registry)
 
-    monkeypatch.setattr(mod, "assert_rjsc_scope_parity", record_parity)
-    assert mod.legal_score_is_released() is True
-    assert len(parity_calls) == 1
+        patcher.setattr(mod, "assert_rjsc_scope_parity", record_parity)
+        assert mod.legal_score_is_released() is True
+        assert len(parity_calls) == 1
 
-    missing_id = sorted(required_ids)[0]
-    monkeypatch.setattr(mod, "VERIFIED_RULE_IDS", frozenset(required_ids - {missing_id}))
-    assert mod.legal_score_is_released() is False
+        missing_id = sorted(required_ids)[0]
+        patcher.setattr(mod, "VERIFIED_RULE_IDS", frozenset(required_ids - {missing_id}))
+        assert mod.legal_score_is_released() is False
 
-    def reject_parity(_registry):
-        raise ValueError("simulated RJSC registry drift")
+        def reject_parity(_registry):
+            raise ValueError("simulated RJSC registry drift")
 
-    monkeypatch.setattr(mod, "VERIFIED_RULE_IDS", frozenset(required_ids))
-    monkeypatch.setattr(mod, "assert_rjsc_scope_parity", reject_parity)
-    assert mod.legal_score_is_released() is False
+        patcher.setattr(mod, "VERIFIED_RULE_IDS", frozenset(required_ids))
+        patcher.setattr(mod, "assert_rjsc_scope_parity", reject_parity)
+        assert mod.legal_score_is_released() is False
 
-    if owned_monkeypatch:
-        monkeypatch.undo()
+    if monkeypatch is not None:
+        exercise(monkeypatch)
+    else:
+        with pytest.MonkeyPatch.context() as patcher:
+            exercise(patcher)
 
 # ═══════════════ standalone runner ═══════════════
 
