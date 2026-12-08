@@ -309,9 +309,14 @@ async def db(test_engine) -> AsyncGenerator[AsyncSession, None]:
     Ordinary service tests use the test owner; RLS-specific tests explicitly
     switch to nlc_app_role and a signed principal.
     """
+    from app.models.database import set_admin_context
+
     async with test_engine.connect() as conn:
         await conn.begin()
         session = AsyncSession(bind=conn, expire_on_commit=False)
+        # General fixtures use the signed service principal, but still connect
+        # as nlc_app_role with RLS enabled. Tenant-boundary tests use db_for_user.
+        await set_admin_context(session)
 
         yield session
 
