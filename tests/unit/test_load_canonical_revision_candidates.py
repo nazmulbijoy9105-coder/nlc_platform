@@ -331,3 +331,41 @@ def test_loader_rejects_manifest_with_different_committed_source_blob(monkeypatc
         _load_manifest(path)
 
 
+
+
+def test_loader_rejects_privileged_migration_login_even_with_expected_role_names():
+    identity = {
+        "session_user": "nlc_migration_user",
+        "current_user": "nlc_migration_user",
+        "database": "neondb",
+        "project_id": loader.PROJECT_ID,
+        "branch_id": "br-actual-target",
+        "login_superuser": True,
+        "login_createdb": False,
+        "login_createrole": False,
+        "login_inherit": False,
+        "login_replication": False,
+        "login_bypassrls": False,
+        "can_set_migration_owner": True,
+    }
+    with pytest.raises(RuntimeError, match="migration login must be NOSUPERUSER"):
+        _assert_isolated_target(identity, "br-actual-target")
+
+
+def test_loader_requires_explicit_set_membership_in_migration_owner():
+    identity = {
+        "session_user": "nlc_migration_user",
+        "current_user": "nlc_migration_user",
+        "database": "neondb",
+        "project_id": loader.PROJECT_ID,
+        "branch_id": "br-actual-target",
+        "login_superuser": False,
+        "login_createdb": False,
+        "login_createrole": False,
+        "login_inherit": False,
+        "login_replication": False,
+        "login_bypassrls": False,
+        "can_set_migration_owner": False,
+    }
+    with pytest.raises(RuntimeError, match="explicit SET-only membership"):
+        _assert_isolated_target(identity, "br-actual-target")
