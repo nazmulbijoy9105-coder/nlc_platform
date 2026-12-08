@@ -92,12 +92,9 @@ jobs:
                       END
                       $$;
                   """)
-                  # Migration 0084 intentionally verifies that the dedicated
-                  # migration login is the database owner; DDL still runs after
-                  # Alembic SET ROLE to the non-login nlc_migration_owner.
-                  await conn.execute(
-                      "ALTER DATABASE nlc_test OWNER TO nlc_migration_user"
-                  )
+                  # The migration login is not the database owner. Migration
+                  # 0084 authorizes it through explicit SET-only membership in
+                  # nlc_migration_owner, matching the production role boundary.
               finally:
                   await conn.close()
 
