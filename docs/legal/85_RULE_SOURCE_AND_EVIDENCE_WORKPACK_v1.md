@@ -1,6 +1,6 @@
 # 85-rule statutory source and evidence workpack
 
-**Status:** research workpack; not a legal opinion, not counsel approval, not a scoring release.
+**Status:** research workpack; not a legal opinion, not completed qualified legal review, not a scoring release.
 **Rule inventory:** exactly 85 canonical rule IDs.
 **Release effect:** none.
 
