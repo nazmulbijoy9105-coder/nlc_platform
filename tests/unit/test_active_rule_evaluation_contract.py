@@ -148,7 +148,7 @@ def test_all_85_product_rules_are_active_and_score_eligible():
     assert VERIFIED_RULE_IDS == frozenset()
 
 
-def test_all_85_rules_can_be_assessed_but_not_scored_without_source_verification():
+def test_all_85_product_rules_keep_scoring_release_disabled_without_source_verification():
     from app.rule_engine.engine import (
         LEGAL_SCORE_RELEASED,
         PRODUCT_SCORING_RULE_IDS,
