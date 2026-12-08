@@ -37,6 +37,7 @@ async def generate_calendar(
     db: AsyncSession = Depends(get_db_for_user),
     current_user=Depends(get_current_user),
 ):
+    _require_calendar_release()
     if current_user.role == "LEGAL_STAFF":
         await ensure_staff_company_scope(company_id, current_user, db)
     # The global versioned event manifest gates the statutory event/rule
