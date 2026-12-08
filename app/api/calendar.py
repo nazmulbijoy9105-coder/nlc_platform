@@ -15,6 +15,7 @@ from app.api.legal_provenance import DeadlinePreviewRequest, preview_or_release_
 from app.models.company_fact import CompanyFact
 from app.models.legal_provenance import LegalDeadlineDefinition
 from app.services.compliance_calendar import (
+    calendar_manifest_is_released,
     ComplianceCalendarService,
 )
 
@@ -24,6 +25,12 @@ router = APIRouter(prefix="/calendar", tags=["Compliance Calendar"])
 
 @router.post("/companies/{company_id}/generate",
             dependencies=[Depends(require_company_access("company_id")), Depends(require_entitlement("compliance_package"))])
+def _require_calendar_release() -> None:
+    """Global statutory-calendar release gate; per-definition approval is an additional gate."""
+    if not calendar_manifest_is_released():
+        raise HTTPException(status_code=503, detail=CALENDAR_GENERATION_WITHHELD)
+
+
 async def generate_calendar(
     company_id: UUID,
     years_ahead: int = Query(3, ge=1, le=5),
