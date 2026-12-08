@@ -686,7 +686,7 @@ def main() -> None:
             ),
             "evaluator_registry": {
                 "product_scoring_member": rule_id in product_scoring_ids,
-                "verified_counsel_member": rule_id in verified_ids,
+                "legal_review_approved": rule_id in verified_ids,
                 "score_deduction_member": rule_id in score_deduction_ids,
                 "authorized_black_override_member": rule_id in black_override_ids,
             },
