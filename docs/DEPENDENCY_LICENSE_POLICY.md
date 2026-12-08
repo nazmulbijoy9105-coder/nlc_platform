@@ -91,6 +91,70 @@ does not waive notice or attribution obligations.
 
 Removal decisions above are based on the absence of repository references, not on a licence exception. Transitive packages remain in scope: removing a direct pin does not resolve a package that is still installed through another dependency. Re-run the inventory after every dependency change and review the actual resolved package set.
 
+### 5.1 Verified legacy BSD metadata mappings (2026-12-08)
+
+The following mappings are limited to the exact package versions and raw
+metadata strings shown. They do not create a general approval for the vague
+label "BSD License". Each SPDX mapping was checked against the upstream
+release-tagged license text:
+
+| Package / version | Exact inventory metadata | Verified SPDX | Upstream release license evidence |
+|---|---|---|---|
+| amqp 5.3.1 | `BSD; BSD License` | BSD-3-Clause | [celery/py-amqp LICENSE](https://github.com/celery/py-amqp/blob/main/LICENSE) explicitly identifies the 3-clause BSD license. |
+| billiard 4.3.0 | `BSD; BSD License` | BSD-3-Clause | [billiard v4.3.0 LICENSE.txt](https://github.com/celery/billiard/blob/v4.3.0/LICENSE.txt) contains the three BSD conditions. |
+| flower 2.2.0 | `BSD; BSD License` | BSD-3-Clause | [Flower v2.2.0 LICENSE](https://github.com/mher/flower/blob/v2.2.0/LICENSE) contains the three BSD conditions. |
+| click-plugins 1.1.1.2 | `BSD License; New BSD` | BSD-3-Clause | [click-plugins v1.1.1.2 LICENSE.txt](https://github.com/click-contrib/click-plugins/blob/1.1.1.2/LICENSE.txt) identifies the New BSD license and includes the non-endorsement condition. |
+| pyasn1-modules 0.4.2 | `BSD; BSD License` | BSD-2-Clause | [pyasn1-modules v0.4.2 LICENSE.txt](https://github.com/pyasn1/pyasn1-modules/blob/v0.4.2/LICENSE.txt) contains the two BSD redistribution conditions and no non-endorsement condition. |
+| vine 5.1.0 | `BSD; BSD License` | BSD-3-Clause | [vine v5.1.0 LICENSE](https://github.com/celery/vine/blob/v5.1.0/LICENSE) explicitly identifies the 3-clause BSD license. |
+| webencodings 0.5.1 | `BSD; BSD License` | BSD-3-Clause | [webencodings v0.5.1 LICENSE](https://github.com/CourtBouillon/webencodings/blob/v0.5.1/LICENSE) contains the contributor non-endorsement condition. |
+
+The checker accepts these only when package name, version, and raw metadata
+match the tuple exactly. A new version, changed metadata, or any other package
+with the same generic label remains subject to the ordinary fail-closed parser.
+The checker no longer treats a standalone generic "BSD License" label as
+sufficient evidence.
+
+Additional exact-release mappings added after the runtime inventory was inspected:
+
+| Package / version | Exact inventory metadata | Verified SPDX | Release-pinned evidence |
+|---|---|---|---|
+| Jinja2 3.1.6 | `BSD License` | BSD-3-Clause | [LICENSE.txt](https://github.com/pallets/jinja/blob/3.1.6/LICENSE.txt) |
+| MarkupSafe 2.1.5 | `BSD License; BSD-3-Clause` | BSD-3-Clause | [LICENSE.rst](https://github.com/pallets/markupsafe/blob/2.1.5/LICENSE.rst) |
+| colorama 0.4.6 | `BSD License` | BSD-3-Clause | [LICENSE.txt](https://github.com/tartley/colorama/blob/0.4.6/LICENSE.txt) |
+| commonmark 0.9.2 | `BSD License; BSD-3-Clause` | BSD-3-Clause | [upstream source LICENSE](https://sources.debian.org/src/commonmark/0.9.2-1/LICENSE) and [release setup.py](https://sources.debian.org/src/commonmark/0.9.2-1/setup.py) |
+| cssselect2 0.9.0 | `BSD License` | BSD-3-Clause | [LICENSE](https://github.com/Kozea/cssselect2/blob/0.9.0/LICENSE) |
+| httpx 0.28.1 | `BSD License; BSD-3-Clause` | BSD-3-Clause | [release pyproject metadata](https://github.com/encode/httpx/blob/0.28.1/pyproject.toml) |
+| itsdangerous 2.2.0 | `BSD License` | BSD-3-Clause | [LICENSE.txt](https://github.com/pallets/itsdangerous/blob/2.2.0/LICENSE.txt) |
+| prompt-toolkit 3.0.52 | `BSD License` | BSD-3-Clause | [LICENSE](https://github.com/prompt-toolkit/python-prompt-toolkit/blob/3.0.52/LICENSE) |
+| pydyf 0.12.1 | `BSD License` | BSD-3-Clause | [LICENSE](https://github.com/CourtBouillon/pydyf/blob/v0.12.1/LICENSE) |
+| tinycss2 1.5.1 | `BSD License` | BSD-3-Clause | [LICENSE](https://github.com/Kozea/tinycss2/blob/v1.5.1/LICENSE) |
+| WeasyPrint 70.0 | `BSD License` | BSD-3-Clause | [LICENSE](https://github.com/Kozea/WeasyPrint/blob/v70.0/LICENSE) |
+| python-dateutil 2.9.0 | `Apache Software License; BSD License; Dual License` | Apache-2.0 AND BSD-3-Clause | [LICENSE](https://github.com/dateutil/dateutil/blob/2.9.0/LICENSE) states Apache-2.0 applies to later contributions and BSD-3-Clause applies to all code. |
+
+The Apache metadata aliases `Apache 2` and `Apache License, Version 2.0` are
+also normalized as Apache-2.0. They do not authorize any other Apache-family
+or custom terms.
+
+
+### Mandatory PDF dependency still awaiting licence disposition
+
+WeasyPrint 70.0 imports `pyphen` at module import time in its release source
+([line_break.py](https://github.com/Kozea/WeasyPrint/blob/v70.0/weasyprint/text/line_break.py)),
+and NLC's PDF rendering service imports WeasyPrint
+(`app/services/pdf_render.py`). It is therefore not safe to remove Pyphen
+from the production dependency graph without replacing or substantially
+modifying the PDF renderer. The runtime requirements now pin the actually
+resolved `pyphen==0.19.0` so the Docker image and SBOM do not omit a required
+runtime module. This is a technical dependency correction, **not** a licence
+approval. Its GPL/LGPL/MPL alternative expression remains a release blocker.
+
+Certifi remains a required dependency of the current Requests-based HTTP
+stack. No tested drop-in replacement has been established in this change.
+Its MPL-2.0 terms therefore remain blocked; do not remove it or substitute a
+system CA path without integration tests covering every Requests and SDK TLS
+call path. A separate HTTP transport migration or a documented owner
+disposition is required before release.
+
 ## 6. Change control
 
 Changes to accepted license categories, or exceptions for a particular
