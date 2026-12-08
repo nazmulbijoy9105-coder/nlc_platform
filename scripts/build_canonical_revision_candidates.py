@@ -124,6 +124,7 @@ def build_candidate_manifest(
                 "git_commit": commit,
                 "source_path": SOURCE_PATH,
                 "source_blob_sha": blob,
+                "source_blobs": source_blobs,
                 "definition_hash_contract": "canonical-json-v1",
                 "legal_effect": "NONE",
                 "score_eligibility": False,
