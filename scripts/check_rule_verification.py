@@ -240,13 +240,34 @@ def main() -> int:
         print("FAIL: canonical legal_score_is_released() function missing")
         return 1
     release_nodes = list(ast.walk(release_function))
+    # The guard must inspect the expression actually returned, not merely
+    # find gate-shaped fragments in dead branches or unused assignments.
+    returned_predicates = [
+        node.value for node in ast.walk(release_function)
+        if isinstance(node, ast.Return)
+        and isinstance(node.value, ast.BoolOp)
+        and isinstance(node.value.op, ast.And)
+    ]
+    if len(returned_predicates) != 1:
+        print("FAIL: release predicate must have one explicit returned AND expression")
+        return 1
+    returned_nodes = list(ast.walk(returned_predicates[0]))
     has_explicit_switch = any(
         isinstance(node, ast.Compare)
         and isinstance(node.left, ast.Name)
         and node.left.id == "LEGAL_SCORE_RELEASED"
         and any(isinstance(op, ast.Is) for op in node.ops)
         and any(isinstance(value, ast.Constant) and value.value is True for value in node.comparators)
-        for node in release_nodes
+        for node in returned_nodes
+    )
+    has_nonempty_scoped_set = any(
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "bool"
+        and len(node.args) == 1
+        and isinstance(node.args[0], ast.Name)
+        and node.args[0].id == "required_rule_ids"
+        for node in returned_nodes
     )
     has_complete_verified_subset = any(
         isinstance(node, ast.Call)
@@ -257,41 +278,88 @@ def main() -> int:
         and len(node.args) == 1
         and isinstance(node.args[0], ast.Name)
         and node.args[0].id == "VERIFIED_RULE_IDS"
-        for node in release_nodes
+        for node in returned_nodes
     )
-    has_rjsc_scope_intersection = any(
-        isinstance(node, ast.Call)
-        and isinstance(node.func, ast.Attribute)
-        and node.func.attr == "intersection"
-        and isinstance(node.func.value, ast.Name)
-        and node.func.value.id == "PRODUCT_SCORING_RULE_IDS"
-        and len(node.args) == 1
-        and isinstance(node.args[0], ast.Name)
-        and node.args[0].id == "RJSC_IN_SCOPE_RULE_IDS"
-        for node in release_nodes
+    scoped_assignment = next(
+        (
+            node for node in release_function.body
+            if isinstance(node, ast.Assign)
+            and any(isinstance(target, ast.Name) and target.id == "required_rule_ids" for target in node.targets)
+        ),
+        None,
     )
-    has_registry_parity_gate = any(
-        isinstance(node, ast.Call)
-        and isinstance(node.func, ast.Name)
-        and node.func.id == "assert_rjsc_scope_parity"
-        for node in release_nodes
+    has_rjsc_scope_intersection = bool(
+        scoped_assignment
+        and any(
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "intersection"
+            and isinstance(node.func.value, ast.Name)
+            and node.func.value.id == "PRODUCT_SCORING_RULE_IDS"
+            and len(node.args) == 1
+            and isinstance(node.args[0], ast.Name)
+            and node.args[0].id == "RJSC_IN_SCOPE_RULE_IDS"
+            for node in ast.walk(scoped_assignment.value)
+        )
+    )
+    parity_try = next(
+        (
+            node for node in release_function.body
+            if isinstance(node, ast.Try)
+            and any(
+                isinstance(call, ast.Call)
+                and isinstance(call.func, ast.Name)
+                and call.func.id == "assert_rjsc_scope_parity"
+                for call in ast.walk(node)
+            )
+        ),
+        None,
+    )
+    parity_fails_closed = bool(
+        parity_try
+        and any(
+            isinstance(stmt, ast.Return)
+            and isinstance(stmt.value, ast.Constant)
+            and stmt.value.value is False
+            for handler in parity_try.handlers
+            for stmt in handler.body
+        )
     )
     if not all((
         has_explicit_switch,
+        has_nonempty_scoped_set,
         has_complete_verified_subset,
         has_rjsc_scope_intersection,
-        has_registry_parity_gate,
+        parity_fails_closed,
     )):
-        print("FAIL: release predicate AST must require the explicit switch, RJSC-scoped allowlist, complete VERIFIED_RULE_IDS subset and registry parity")
+        print("FAIL: returned release predicate must depend on explicit switch, non-empty RJSC-scoped product IDs and complete VERIFIED_RULE_IDS; registry parity errors must fail closed")
         return 1
 
-    verified_match = re.search(
-        r"^VERIFIED_RULE_IDS:\s*frozenset\[str\]\s*=\s*frozenset\(\{([\s\S]*?)\}\)",
-        engine_source, re.MULTILINE
-    )
-    verified_engine_ids = set(re.findall(r'"([A-Z]{2,12}-\d{3})"', verified_match.group(1))) if verified_match else set()
-    if verified_engine_ids:
-        print(f"FAIL: default VERIFIED_RULE_IDS must remain empty pending rule-specific source verification and product-owner disposition; found={sorted(verified_engine_ids)}")
+    # The module-level default allowlist must be a literal empty frozenset.
+    # Reject missing, duplicate, dynamically-built, or non-empty declarations.
+    verified_assignments = [
+        node for node in ast.walk(release_tree)
+        if (
+            isinstance(node, ast.AnnAssign)
+            and isinstance(node.target, ast.Name)
+            and node.target.id == "VERIFIED_RULE_IDS"
+        ) or (
+            isinstance(node, ast.Assign)
+            and any(isinstance(target, ast.Name) and target.id == "VERIFIED_RULE_IDS" for target in node.targets)
+        )
+    ]
+    verified_is_empty = False
+    if len(verified_assignments) == 1:
+        value = verified_assignments[0].value
+        verified_is_empty = (
+            isinstance(value, ast.Call)
+            and isinstance(value.func, ast.Name)
+            and value.func.id == "frozenset"
+            and not value.args
+            and not value.keywords
+        )
+    if not verified_is_empty:
+        print("FAIL: VERIFIED_RULE_IDS must have exactly one literal empty frozenset default until rule-specific verification and owner disposition exist")
         return 1
 
     engine_tree = ast.parse(engine_source)
