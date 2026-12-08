@@ -89,7 +89,9 @@ assert _app_test_url.username == "nlc_app_role", \
 os.environ["DATABASE_URL"] = TEST_DATABASE_APP_URL
 
 # Local-only Alembic migration identity. Never used by the application engine.
-# Validated lazily so pure unit tests can be collected without a DB env.
+# It must be NOSUPERUSER/NOBYPASSRLS and have explicit SET-only membership in
+# nlc_migration_owner; migrations assume that NOLOGIN owner role rather than
+# making the login a database owner. Validated lazily for pure unit tests.
 TEST_DATABASE_MIGRATION_URL = os.environ.get(
     "DATABASE_URL_TEST_MIGRATION", ""
 ).strip()
