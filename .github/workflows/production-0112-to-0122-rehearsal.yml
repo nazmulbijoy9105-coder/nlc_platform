@@ -234,11 +234,13 @@ jobs:
           done
           [[ "${ready}" == "true" ]] || { echo "::error::Expected migration identity/branch was not reachable."; exit 1; }
 
+          # Start with a clean evidence directory before either rehearsal or
+          # candidate generation; preserve all reports created by this run.
+          rm -rf artifacts
+          mkdir -p artifacts
           python -m py_compile scripts/rehearse_production_0112_to_0128.py
           python scripts/rehearse_production_0112_to_0128.py
 
-          rm -rf artifacts
-          mkdir -p artifacts
           python scripts/build_canonical_revision_candidates.py --output artifacts/canonical-revision-candidates.json
           export ENVIRONMENT=staging
           export NLC_CANDIDATE_TARGET=isolated
