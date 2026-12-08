@@ -25,6 +25,8 @@ APPROVED_ALIASES = {
     "BSD 3 CLAUSE",
     "APACHE SOFTWARE LICENSE",
     "APACHE LICENSE 2 0",
+    "APACHE LICENSE VERSION 2 0",
+    "APACHE 2",
     "APACHE 2 0",
     "ISC LICENSE",
     "ISC",
@@ -56,6 +58,20 @@ VERIFIED_PACKAGE_LICENSES = {
     ("pyasn1-modules", "0.4.2", "BSD; BSD License"): "BSD-2-Clause",
     ("vine", "5.1.0", "BSD; BSD License"): "BSD-3-Clause",
     ("webencodings", "0.5.1", "BSD; BSD License"): "BSD-3-Clause",
+    ("jinja2", "3.1.6", "BSD License"): "BSD-3-Clause",
+    ("markupsafe", "2.1.5", "BSD License; BSD-3-Clause"): "BSD-3-Clause",
+    ("colorama", "0.4.6", "BSD License"): "BSD-3-Clause",
+    ("commonmark", "0.9.2", "BSD License; BSD-3-Clause"): "BSD-3-Clause",
+    ("cssselect2", "0.9.0", "BSD License"): "BSD-3-Clause",
+    ("httpx", "0.28.1", "BSD License; BSD-3-Clause"): "BSD-3-Clause",
+    ("itsdangerous", "2.2.0", "BSD License"): "BSD-3-Clause",
+    ("prompt-toolkit", "3.0.52", "BSD License"): "BSD-3-Clause",
+    ("pydyf", "0.12.1", "BSD License"): "BSD-3-Clause",
+    ("tinycss2", "1.5.1", "BSD License"): "BSD-3-Clause",
+    ("weasyprint", "70.0", "BSD License"): "BSD-3-Clause",
+    ("python-dateutil", "2.9.0", "Apache Software License; BSD License; Dual License"): (
+        "Apache-2.0 AND BSD-3-Clause"
+    ),
 }
 
 
