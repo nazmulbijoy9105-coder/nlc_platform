@@ -27,7 +27,7 @@ The dates above are instrument-level facts. They do **not** by themselves establ
 
 ## Rule identity and statutory citation conflict handling
 
-The workpack preserves both the recorded catalogue basis and the current canonical registry claim. Example: AGM-005's recorded catalogue basis says s.89, while the current canonical statutory registry says s.85(2)(b), read with the Articles. The conflict is retained, not silently overwritten. The current candidate is not counsel-approved.
+The workpack preserves both the recorded catalogue basis and the current canonical registry claim. Example: AGM-005's recorded catalogue basis says s.89, while the current canonical statutory registry says s.85(2)(b), read with the Articles. The conflict is retained, not silently overwritten. The current candidate has not completed qualified legal review or authorised product-owner disposition.
 
 INC-001's known source-definition conflict and INC-002's legacy quarantine remain governed by the canonical identity/provenance controls; this workpack does not create or reassign UUIDs or historical findings.
 
