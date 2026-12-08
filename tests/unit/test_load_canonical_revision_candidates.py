@@ -188,13 +188,39 @@ def test_disposable_neon_branch_rejects_non_ephemeral_or_unverified_metadata(mon
 
 
 def test_loader_rejects_production_branch_even_when_environment_claims_isolated():
-    identity = {"session_user": "nlc_migration_user", "current_user": "nlc_migration_user", "database": "neondb", "project_id": loader.PROJECT_ID, "branch_id": loader.PRODUCTION_BRANCH_ID}
+    identity = {
+        "session_user": "nlc_migration_user",
+        "current_user": "nlc_migration_user",
+        "database": "neondb",
+        "project_id": loader.PROJECT_ID,
+        "branch_id": loader.PRODUCTION_BRANCH_ID,
+        "login_superuser": False,
+        "login_createdb": False,
+        "login_createrole": False,
+        "login_inherit": False,
+        "login_replication": False,
+        "login_bypassrls": False,
+        "can_set_migration_owner": True,
+    }
     with pytest.raises(RuntimeError, match="pinned production Neon branch"):
         _assert_isolated_target(identity, loader.PRODUCTION_BRANCH_ID)
 
 
 def test_loader_requires_exact_non_production_branch_identity():
-    identity = {"session_user": "nlc_migration_user", "current_user": "nlc_migration_user", "database": "neondb", "project_id": loader.PROJECT_ID, "branch_id": "br-actual-target"}
+    identity = {
+        "session_user": "nlc_migration_user",
+        "current_user": "nlc_migration_user",
+        "database": "neondb",
+        "project_id": loader.PROJECT_ID,
+        "branch_id": "br-actual-target",
+        "login_superuser": False,
+        "login_createdb": False,
+        "login_createrole": False,
+        "login_inherit": False,
+        "login_replication": False,
+        "login_bypassrls": False,
+        "can_set_migration_owner": True,
+    }
     _assert_isolated_target(identity, "br-actual-target")
     with pytest.raises(RuntimeError, match="does not match"):
         _assert_isolated_target(identity, "br-other-target")
