@@ -205,10 +205,10 @@ def main():
         print(("PASS  " if token in eng else "WARN  ") + "[F] %s %s" % (token, "" if token in eng else "- " + note))
         if token not in eng: warns += 1
     print("=" * 78)
-    print(" REVIEW / OUT OF SCOPE: %d (source and counsel review remain open)" % scopes)
+    print(" REVIEW / OUT OF SCOPE: %d (source verification and qualified legal review remain open)" % scopes)
     print(" VERDICT: %d FAIL / %d UNMAPPED / %d CANDIDATE-ANCHOR MATCH" % (fails, warns, passes))
-    print(" LEGAL STATUS: candidate-anchor consistency is not source authentication or counsel approval.")
-    print(" VERIFIED_RULE_IDS and the independent counsel register remain fail-closed.")
+    print(" LEGAL STATUS: candidate-anchor consistency is not source authentication, qualified legal review or product-owner disposition.")
+    print(" VERIFIED_RULE_IDS and the qualified legal review register remain fail-closed.")
     print("=" * 78)
     sys.exit(1 if fails else 0)
 
