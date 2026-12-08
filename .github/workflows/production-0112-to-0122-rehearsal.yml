@@ -69,7 +69,7 @@ jobs:
           BRANCH_NAME=""
           cleanup() {
             if [[ -z "${BRANCH_ID}" && -n "${BRANCH_NAME}" ]]; then
-              local cursor="" branch_list="" next_cursor="" next_page="" page_url="" encoded_cursor=""
+              local cursor="" branch_list="" next_cursor="" next_page="" previous_page="" page_url="" encoded_cursor=""
               while :; do
                 if [[ -n "${next_page}" ]]; then
                   if [[ "${next_page}" =~ ^https?:// ]]; then
@@ -100,6 +100,10 @@ jobs:
                 fi
                 next_page=$(jq -r '.pagination.next // empty' <<<"${branch_list}")
                 if [[ -n "${next_page}" ]]; then
+                  if [[ "${next_page}" == "${previous_page}" ]]; then
+                    break
+                  fi
+                  previous_page="${next_page}"
                   continue
                 fi
                 next_cursor=$(jq -r '.pagination.cursor // empty' <<<"${branch_list}")
