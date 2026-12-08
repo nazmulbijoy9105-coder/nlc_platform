@@ -297,3 +297,9 @@ def test_controlled_render_deploy_requires_exact_sha_and_live_status():
     assert "limit=100" in workflow
     assert "live)" in workflow
     assert "accepted-no-id" not in workflow
+
+
+def test_disposable_branch_cleanup_uses_bounded_retry_helper_for_delete():
+    source = WORKFLOW.read_text(encoding="utf-8")
+    assert 'neon_request DELETE "${API}/branches/${BRANCH_ID}"' in source
+    assert '--request "${method}"' in source
