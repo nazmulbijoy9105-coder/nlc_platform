@@ -518,20 +518,20 @@ def main() -> None:
     product_approval_source = read_committed_text(
         DATA_SOURCES["product_approval_register"], repository_commit
     )
-    counsel_approved_ids = yaml_approved_rule_ids(legal_approval_source)
+    legal_disposition_ids = yaml_approved_rule_ids(legal_approval_source)
     product_approved_ids = yaml_approved_rule_ids(product_approval_source)
-    counsel_entries = yaml_rule_entries(legal_approval_source)
+    legal_entries = yaml_rule_entries(legal_approval_source)
     product_entries = yaml_rule_entries(product_approval_source)
 
     if product_scoring_ids != set(seed):
         raise SystemExit("PRODUCT_SCORING_RULE_IDS must match the canonical 85-rule seed set")
-    if verified_ids != counsel_approved_ids:
-        raise SystemExit("VERIFIED_RULE_IDS must exactly match independent counsel approved_rule_ids")
+    if verified_ids != legal_disposition_ids:
+        raise SystemExit("VERIFIED_RULE_IDS must exactly match authorised product-owner legal disposition approved_rule_ids")
     if score_deduction_ids != product_scoring_ids:
         raise SystemExit("SCORE_DEDUCTION_RULE_IDS must match PRODUCT_SCORING_RULE_IDS")
     if not black_override_ids.issubset(product_scoring_ids):
         raise SystemExit("authorised BLACK override IDs must be members of the product scoring set")
-    if set(counsel_entries) != set(seed) or set(product_entries) != set(seed):
+    if set(legal_entries) != set(seed) or set(product_entries) != set(seed):
         raise SystemExit("legal and product approval registers must each cover the canonical 85 IDs")
     product_entry_approved_ids = {
         rule_id for rule_id, entry in product_entries.items()
@@ -554,16 +554,16 @@ def main() -> None:
     if product_score_eligible_ids != product_scoring_ids:
         raise SystemExit("product score_eligible must be true for every scoring rule")
     for rule_id in seed:
-        legal_status = counsel_entries[rule_id].get("status")
-        if (legal_status == "APPROVED") != (rule_id in counsel_approved_ids):
-            raise SystemExit(f"counsel approval register status/list mismatch for {rule_id}")
-        if product_entries[rule_id].get("counsel_status") != legal_status:
-            raise SystemExit(f"product/counsel status mismatch for {rule_id}")
+        legal_status = legal_entries[rule_id].get("status")
+        if (legal_status == "APPROVED") != (rule_id in legal_disposition_ids):
+            raise SystemExit(f"legal review register status/list mismatch for {rule_id}")
+        if product_entries[rule_id].get("legal_review_status") != legal_status:
+            raise SystemExit(f"product/legal review status mismatch for {rule_id}")
         product_entry = product_entries[rule_id]
-        if (product_entry.get("independently_verified") == "true") != (rule_id in counsel_approved_ids):
-            raise SystemExit(f"independent verification flag mismatch for {rule_id}")
-        if product_entry.get("counsel_status") != legal_status:
-            raise SystemExit(f"product/counsel status mismatch for {rule_id}")
+        if (product_entry.get("legal_review_verified") == "true") != (rule_id in legal_disposition_ids):
+            raise SystemExit(f"legal review verification flag mismatch for {rule_id}")
+        if product_entry.get("legal_review_status") != legal_status:
+            raise SystemExit(f"product/legal review status mismatch for {rule_id}")
         if product_entry.get("product_status") != "PRODUCT_APPROVED" or product_entry.get("product_active") != "true" or product_entry.get("score_eligible") != "true":
             raise SystemExit(f"product approval/active/score eligibility mismatch for {rule_id}")
 
@@ -725,18 +725,18 @@ def main() -> None:
             "seed_vs_statutory_basis": basis_comparison,
             "source_candidates": candidates,
             "missing_artifacts": [key for key, node in observed.items() if node is None],
-            "legal_review_status": counsel_entries[rule_id].get("status", "MISSING"),
+            "legal_review_status": legal_entries[rule_id].get("status", "MISSING"),
             "product_decision_status": product_entries[rule_id].get("product_status", "MISSING"),
             "approval_registry": {
-                "counsel_approved": rule_id in counsel_approved_ids,
-                "counsel_status": counsel_entries[rule_id].get("status"),
-                "legal_register_score_eligible": counsel_entries[rule_id].get("score_eligible") == "true",
+                "legal_disposition_approved": rule_id in legal_disposition_ids,
+                "legal_review_status": legal_entries[rule_id].get("status"),
+                "legal_register_score_eligible": legal_entries[rule_id].get("score_eligible") == "true",
                 "product_approved": rule_id in product_approved_ids,
                 "product_status_approved": product_entries[rule_id].get("product_status") == "PRODUCT_APPROVED",
                 "product_active": product_entries[rule_id].get("product_active") == "true",
                 "product_score_eligible": product_entries[rule_id].get("score_eligible") == "true",
-                "product_counsel_status": product_entries[rule_id].get("counsel_status"),
-                "independently_verified": product_entries[rule_id].get("independently_verified") == "true",
+                "product_legal_review_status": product_entries[rule_id].get("legal_review_status"),
+                "legal_review_verified": product_entries[rule_id].get("legal_review_verified") == "true",
             },
         })
 
@@ -759,13 +759,13 @@ def main() -> None:
             "product_score_eligible_rule_ids": sum(
                 entry.get("score_eligible") == "true" for entry in product_entries.values()
             ),
-            "counsel_approved_rule_ids": len(counsel_approved_ids),
-            "counsel_approved_matches_verified": counsel_approved_ids == verified_ids,
-            "counsel_review_required_rule_ids": sum(
-                entry.get("status") == "REVIEW_REQUIRED" for entry in counsel_entries.values()
+            "legal_disposition_approved_rule_ids": len(legal_disposition_ids),
+            "legal_disposition_approved_matches_verified": legal_disposition_ids == verified_ids,
+            "legal_review_required_rule_ids": sum(
+                entry.get("status") == "REVIEW_REQUIRED" for entry in legal_entries.values()
             ),
-            "independently_verified_rule_ids": sum(
-                entry.get("independently_verified") == "true" for entry in product_entries.values()
+            "legal_review_verified_rule_ids": sum(
+                entry.get("legal_review_verified") == "true" for entry in product_entries.values()
             ),
         },
         "evaluator_registry_summary": {
