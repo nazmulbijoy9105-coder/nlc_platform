@@ -81,8 +81,15 @@ def test_service_score_reconciliation_withholds_unverified_product_rule(monkeypa
 
 
 def test_pdf_score_reconciliation_ignores_rule_outside_product_allowlist(monkeypatch):
-    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset())
-    flag = SimpleNamespace(rule_id="AUD-003", severity="BLACK", score_impact=25)
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(report_module, "SCORE_DEDUCTION_RULE_IDS", frozenset({"AGM-001"}))
+    flag = SimpleNamespace(
+        rule_id="AUD-003", severity="BLACK", score_impact=25,
+        eval_state="VIOLATION",
+    )
+    assert engine_module.legal_score_is_released() is True
     assert _verified_flag_score([flag]) == (0, False)
 
 
