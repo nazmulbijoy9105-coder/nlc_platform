@@ -10,7 +10,7 @@ def _value(value) -> str:
     return str(getattr(value, "value", value) or "").strip().upper()
 
 
-def derive_compliance_outcome(flag, *, counsel_verified_rule: bool) -> str:
+def derive_compliance_outcome(flag, *, legal_review_verified: bool) -> str:
     """Return a conservative outcome; never infer PASS from lifecycle status.
 
     Positive COMPLIANT requires an explicit engine COMPLIANT state, an explicit
@@ -42,7 +42,7 @@ def derive_compliance_outcome(flag, *, counsel_verified_rule: bool) -> str:
     if getattr(flag, "resolved", False):
         return "RESOLVED"
     if state == "COMPLIANT" and evaluation in {"COMPLIANT", "PASS", "PASSED"}:
-        return "COMPLIANT" if counsel_verified_rule else "REVIEW_REQUIRED"
+        return "COMPLIANT" if legal_review_verified else "REVIEW_REQUIRED"
     if state in {"UNKNOWN", "CONTRADICTORY", "DISPUTED", "REQUIRES_LAWYER_JUDGMENT"}:
         return "REVIEW_REQUIRED"
     if evaluation in {"UNKNOWN", "NOT_EVALUATED", "PENDING", "REVIEW_REQUIRED"}:
