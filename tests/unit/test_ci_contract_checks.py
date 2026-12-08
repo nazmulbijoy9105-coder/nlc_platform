@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import pytest
 
+import scripts.check_rule_verification as rule_guard
+
 from scripts.check_dependency_licenses import APPROVED_ALIASES, normalize
 from scripts.check_openapi_contract import (
     REQUIRED_OPERATIONS,
@@ -205,3 +207,28 @@ def test_smmap_legacy_metadata_requires_exact_release_mapping():
         "Version": "5.0.4",
         "License": "BSD License; BSD-3-Clause",
     })
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "VERIFIED_RULE_IDS: frozenset[str] = frozenset()",
+        "VERIFIED_RULE_IDS = frozenset()",
+    ],
+)
+def test_rule_verification_guard_accepts_only_empty_literal_allowlist(source):
+    assert rule_guard._verified_rule_ids_empty(source) is True
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "VERIFIED_RULE_IDS = frozenset({'AGM-001'})",
+        "VERIFIED_RULE_IDS = frozenset(['AGM-001'])",
+        "VERIFIED_RULE_IDS = frozenset(tuple())",
+        "VERIFIED_RULE_IDS = build_verified_ids()",
+        "VERIFIED_RULE_IDS = frozenset()\nVERIFIED_RULE_IDS = frozenset()",
+    ],
+)
+def test_rule_verification_guard_rejects_populated_or_dynamic_allowlist(source):
+    assert rule_guard._verified_rule_ids_empty(source) is False
