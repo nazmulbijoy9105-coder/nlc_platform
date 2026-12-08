@@ -244,7 +244,7 @@ def resolve_rule_identity(
     ):
         return RuleResolution(
             status="INVALID_REVISION_HASH", **base, canonical_rule_id=canonical_id,
-            detail="Revision definition or SHA-256 digest is missing.",
+            detail="Revision definition is missing or its SHA-256 digest is not 64 lowercase hexadecimal characters.",
         )
     try:
         actual_hash = canonical_definition_hash(definition)
