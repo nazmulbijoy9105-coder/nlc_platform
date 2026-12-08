@@ -108,7 +108,8 @@ def test_dependency_license_expression_parser_preserves_fail_closed_policy():
     assert is_approved("3-Clause BSD License")
     assert is_approved("The Unlicense (Unlicense)")
     assert is_approved("ISC License (ISCL)")
-    assert is_approved("Apache Software License; BSD License")
+    assert not is_approved("BSD License")
+    assert not is_approved("Apache Software License; BSD License")
     assert is_approved("Apache Software License; MIT License")
     assert not is_approved("MPL-2.0 AND (Apache-2.0 OR MIT)")
     assert not is_approved("MIT OR GPL-3.0-only")
@@ -120,3 +121,34 @@ def test_dependency_license_expression_parser_preserves_fail_closed_policy():
     assert is_approved("BSD-3-Clause AND TCL")
     assert not is_approved("UNKNOWN")
     assert not is_approved("MIT OR")
+
+
+
+def test_legacy_bsd_metadata_requires_exact_package_version_and_label():
+    from scripts.check_dependency_licenses import is_row_approved
+
+    assert is_row_approved({
+        "Name": "amqp",
+        "Version": "5.3.1",
+        "License": "BSD; BSD License",
+    })
+    assert is_row_approved({
+        "Name": "pyasn1-modules",
+        "Version": "0.4.2",
+        "License": "BSD; BSD License",
+    })
+    assert not is_row_approved({
+        "Name": "amqp",
+        "Version": "5.3.2",
+        "License": "BSD; BSD License",
+    })
+    assert not is_row_approved({
+        "Name": "unreviewed-package",
+        "Version": "1.0.0",
+        "License": "BSD; BSD License",
+    })
+    assert not is_row_approved({
+        "Name": "amqp",
+        "Version": "5.3.1",
+        "License": "BSD License",
+    })
