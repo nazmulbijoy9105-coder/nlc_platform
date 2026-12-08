@@ -271,3 +271,21 @@ def test_pdf_reconciliation_requires_active_explicit_violation(monkeypatch):
     )
     assert "Score reconciliation" in rendered
     assert "15" in rendered
+
+
+def test_lawyer_judgment_escalation_is_explicit_and_does_not_require_independent_counsel():
+    import json
+    from pathlib import Path
+
+    docket = json.loads(
+        Path("docs/legal/85_rule_legal_release_completion_blockers_v1.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    policy = docket["escalation_policy"]
+    assert policy["status"] == "REQUIRES_LAWYER_JUDGMENT"
+    assert len(policy["escalate_when"]) >= 4
+    assert any("court order" in item.lower() for item in policy["escalate_when"])
+    assert any("internal or external" in item.lower() for item in policy["required_handling"])
+    assert any("not a mandatory product-release gate" in item.lower() for item in policy["required_handling"])
+    assert "No score eligibility" in policy["release_effect"]
