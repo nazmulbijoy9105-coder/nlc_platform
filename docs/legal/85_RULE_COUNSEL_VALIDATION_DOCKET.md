@@ -57,7 +57,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 190, Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 190, Companies Act 1994 (Bangladesh)
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -76,7 +76,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 181, Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 181, Companies Act 1994 (Bangladesh)
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -95,7 +95,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 81(1), Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 81(1), Companies Act 1994 (Bangladesh)
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -114,7 +114,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 81(1), Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 81(1), Companies Act 1994 (Bangladesh)
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -133,7 +133,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 85(1)(a), Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 85(1)(a), Companies Act 1994 (Bangladesh)
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -152,7 +152,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 85(1)(a), Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 85(1)(a), Companies Act 1994 (Bangladesh)
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -171,7 +171,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 85(2)(b), Companies Act 1994 (Bangladesh), read with the Articles
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 85(2)(b), Companies Act 1994 (Bangladesh), read with the Articles
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -190,7 +190,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 89, Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 89, Companies Act 1994 (Bangladesh)
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -209,7 +209,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Companies Act 1994, Section 85 and the company Articles; exact adjournment provision requires source verification and qualified legal review
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Companies Act 1994, Section 85 and the company Articles; exact adjournment provision requires counsel verification
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -228,7 +228,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 36 (Schedule X), Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 36 (Schedule X), Companies Act 1994 (Bangladesh)
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -247,7 +247,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 36 and Schedule X (annual-return duty); Section 346 governs a separate Registrar strike-off procedure.
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 36 and Schedule X (annual-return duty); Section 346 governs a separate Registrar strike-off procedure.
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -266,7 +266,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 36 and Schedule X (annual-return duty); Section 346 requires separate Registrar grounds and statutory notice steps.
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 36 and Schedule X (annual-return duty); Section 346 requires separate Registrar grounds and statutory notice steps.
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -285,7 +285,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 36, Schedule X, Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 36, Schedule X, Companies Act 1994 (Bangladesh)
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -304,7 +304,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 210(6), Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 210(6), Companies Act 1994 (Bangladesh)
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -323,7 +323,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 183, Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 183, Companies Act 1994 (Bangladesh)
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -342,7 +342,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Sections 183 and 210, Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Sections 183 and 210, Companies Act 1994 (Bangladesh)
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -361,7 +361,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 210(3), Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 210(3), Companies Act 1994 (Bangladesh)
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -380,7 +380,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 210(3), Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 210(3), Companies Act 1994 (Bangladesh)
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -400,7 +400,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), Part V, including sections 241–244; exact petition provision requires case review
 
 - **Source correction (7 Nov 2026):** Corporate company winding-up is governed by Part V of the Companies Act 1994, not the personal Bankruptcy Act 1997. Sections 241–244 address court-winding-up grounds/petition procedure. A petition is not a winding-up order or proof of insolvency without the authenticated case record.
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -420,7 +420,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), Part V; section 255 applies to court-appointed Official Liquidators; route-specific provision requires review
 
 - **Source correction (7 Nov 2026):** A liquidator appointment must be classified by route. Section 255 addresses court-appointed Official Liquidators; voluntary winding-up appointments arise under separate Part V provisions. Do not apply one section or BLACK status to every appointment.
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -440,7 +440,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), Part V, including sections 241–246; exact order provision requires case review
 
 - **Source correction (7 Nov 2026):** Court-ordered company winding-up is a Companies Act Part V process. Require the authenticated order, operative date, jurisdiction, appeal/stay/suspension and current status. Do not cite Bankruptcy Act 1997 or infer the order from a petition.
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -459,7 +459,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 96, Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 96, Companies Act 1994 (Bangladesh)
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -478,7 +478,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 95, Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 95, Companies Act 1994 (Bangladesh)
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -497,7 +497,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 89, Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 89, Companies Act 1994 (Bangladesh)
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -516,7 +516,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Applicable BSEC financial-reporting instrument; exact notification, issuer class, reporting period and due date require verification
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Applicable BSEC financial-reporting instrument; exact notification, issuer class, reporting period and due date require verification
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -535,7 +535,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** BSEC Corporate Governance Code 2018, as amended by applicable 2023 and 2024 notifications; exact condition-specific applicability and evidence require verification
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — BSEC Corporate Governance Code 2018, as amended by applicable 2023 and 2024 notifications; exact condition-specific applicability and evidence require verification
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -554,7 +554,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** BSEC Corporate Governance Code 2018, as amended by applicable 2023 and 2024 notifications; exact condition-specific applicability and evidence require verification
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — BSEC Corporate Governance Code 2018, as amended by applicable 2023 and 2024 notifications; exact condition-specific applicability and evidence require verification
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -573,7 +573,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** BSEC Corporate Governance Code 2018, as amended by applicable 2023 and 2024 notifications; exact condition-specific applicability and evidence require verification
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — BSEC Corporate Governance Code 2018, as amended by applicable 2023 and 2024 notifications; exact condition-specific applicability and evidence require verification
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -594,7 +594,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 
 - **Source correction (7 Nov 2026):** Section 53 concerns alteration of share capital subject to Articles authority; section 54 addresses specified consolidation/conversion/subdivision notices; section 56 separately governs increase of registered share capital. The prior claim that s.54 is the generic capital-increase procedure was removed. The exact resolution type must be checked against the Articles and transaction.
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -613,7 +613,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 159(1), Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 159(1), Companies Act 1994 (Bangladesh)
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -632,8 +632,8 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Sections 59-60, Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Sections 59-60, Companies Act 1994 (Bangladesh)
 
-- **Source correction (7 Nov 2026):** The earlier Section 150(1)/(6) citation was a category error: Section 150 concerns commencement of business, not reduction of share capital. The official Companies Act places reduction of share capital in Section 59 and the application for court confirmation in Section 60. The rule remains NOT_COUNSEL_VALIDATED; the exact Articles authority, special-resolution, creditor-notice, court-order and registration steps require rule-level counsel review.
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Source correction (7 Nov 2026):** The earlier Section 150(1)/(6) citation was a category error: Section 150 concerns commencement of business, not reduction of share capital. The official Companies Act places reduction of share capital in Section 59 and the application for court confirmation in Section 60. The rule remains NOT_COUNSEL_VALIDATED; the exact Articles authority, special-resolution, creditor-notice, court-order and registration steps require rule-level qualified legal review.
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -652,7 +652,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 88(1), Companies Act 1994 (Bangladesh) — 15 days
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 88(1), Companies Act 1994 (Bangladesh) — 15 days
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -671,7 +671,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 172(1), read with Section 159, Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 172(1), read with Section 159, Companies Act 1994 (Bangladesh)
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -690,7 +690,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 94(1)(d), Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 94(1)(d), Companies Act 1994 (Bangladesh)
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -709,7 +709,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Case-specific enabling provision required; not a universal section
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Case-specific enabling provision required; not a universal section
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -728,7 +728,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 115(2), Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 115(2), Companies Act 1994 (Bangladesh)
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -747,7 +747,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 115(2), Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 115(2), Companies Act 1994 (Bangladesh)
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -768,7 +768,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 
 - **Source correction (7 Nov 2026):** Section 115(2) contains the 14-day Form XII particulars filing duty. The 365-day threshold is NLC internal escalation policy only. The prior assertions of a continuing offence under s.92 and a daily statutory fine were removed; no such consequence is inferred without a separate verified provision.
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -787,7 +787,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 115, Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 115, Companies Act 1994 (Bangladesh)
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -806,7 +806,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Companies Act 1994, Section 130 (director-interest disclosure); generic register duty/title requires legal reconciliation
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Companies Act 1994, Section 130 (director-interest disclosure); generic register duty/title requires legal reconciliation
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -825,7 +825,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Companies Act 1994 and applicable Articles; exact register obligation requires counsel verification
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Companies Act 1994 and applicable Articles; exact register obligation requires counsel verification
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -847,7 +847,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Source reconciliation (7 Nov 2026):** The Companies Act text distinguishes s.92 pre-appointment consent/eligibility requirements from s.93(2), which requires the signed consent to be filed with the Registrar within 30 days after appointment. The RJSC eBRS FAQ/Form IX materials label Form IX with s.92 while also describing a 30-day post-appointment filing. Do not collapse the form reference and statutory trigger into one unqualified citation. The current 30-day engine rule is provisionally anchored to s.93(2); counsel must confirm the applicable form mapping and any transitional/current RJSC instructions before approval.
 
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -866,7 +866,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 104, Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 104, Companies Act 1994 (Bangladesh)
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -885,7 +885,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 110, Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 110, Companies Act 1994 (Bangladesh)
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -904,7 +904,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 346, Companies Act 1994 (Bangladesh); Registrar process and case-specific evidence required
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 346, Companies Act 1994 (Bangladesh); Registrar process and case-specific evidence required
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -923,7 +923,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 346, Companies Act 1994 (Bangladesh); Registrar process and case-specific evidence required
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 346, Companies Act 1994 (Bangladesh); Registrar process and case-specific evidence required
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -942,7 +942,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** NLC internal risk policy; not a statutory risk band under the Companies Act 1994.
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — NLC internal risk policy; not a statutory risk band under the Companies Act 1994.
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -961,7 +961,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 286 and following provisions, Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 286 and following provisions, Companies Act 1994 (Bangladesh)
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -981,7 +981,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Sections 195 and 197; section 199 where related entities are included, Companies Act 1994 (Bangladesh)
 
 - **Source correction (7 Nov 2026):** Sections 195 and 197 concern Government appointment of inspectors; section 199 concerns extending investigation to related entities/agents. A reported inquiry or investigation is not itself a finding of liability; require the authenticated appointment/order and scope.
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -1000,7 +1000,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Foreign Exchange Regulation Act 1947 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Foreign Exchange Regulation Act 1947 (Bangladesh)
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -1021,7 +1021,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 
 - **Source correction (7 Nov 2026):** The governing registration provision is section 23, not section 11. The prior assertion that non-production means the company has no valid constitution was removed. NLC absence is a data gap; only an authenticated RJSC search/record can support a verified-absence status.
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -1040,7 +1040,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Sections 90(1) and 90(2), Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Sections 90(1) and 90(2), Companies Act 1994 (Bangladesh)
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -1059,7 +1059,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 56, Companies Act 1994 (Bangladesh) — applicability and consequences require lawyer review
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 56, Companies Act 1994 (Bangladesh) — applicability and consequences require lawyer review
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -1078,7 +1078,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** GFET-2018 Vol.1, Chapter 9, paragraph 2(A); FE Circular No.10 (21 June 2023); FEID Circular No.01 (27 January 2025) and subsequent applicable circulars
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — GFET-2018 Vol.1, Chapter 9, paragraph 2(A); FE Circular No.10 (21 June 2023); FEID Circular No.01 (27 January 2025) and subsequent applicable circulars
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -1098,7 +1098,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** BIDA Guidelines for permission to establish foreign commercial offices and issue work permits in Bangladesh (2023); exact operative clause/version and current amendments require verification
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — BIDA Guidelines for permission to establish foreign commercial offices and issue work permits in Bangladesh (2023); exact operative clause/version and current amendments require verification
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -1118,7 +1118,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 150(1) and (6), Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 150(1) and (6), Companies Act 1994 (Bangladesh)
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -1137,7 +1137,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Bangladesh Labour Act 2006, section 326(1)(b), as amended by Act No. 43 of 2026; Bangladesh Labour Rules 2015, rules 354-355
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — establishment/factory licence applicability and status require source evidence and counsel review
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -1156,7 +1156,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Bangladesh Labour Act 2006, section 326(1)(b), as amended by Act No. 43 of 2026; Bangladesh Labour Rules 2015, rules 354-355
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — licence validity and renewal require current licence evidence and counsel review
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -1175,7 +1175,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Bangladesh Labour Act 2006 and the specific Labour Court order; enabling provision and operative status require case-specific verification
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Bangladesh Labour Act 2006 and the specific Labour Court order; enabling provision and operative status require case-specific verification
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Fail-closed control:** A profile boolean is not the order. Require certified order, party identity, service, operative terms, current status, appeal/revision and stay evidence before any adverse finding. Keep NOT_EVALUATED.
@@ -1195,7 +1195,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 222, Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 222, Companies Act 1994 (Bangladesh)
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -1214,7 +1214,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 77, Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 77, Companies Act 1994 (Bangladesh)
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -1233,7 +1233,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Companies Act 1994 (Bangladesh) and applicable Articles; individual register duties require their own statutory mapping
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh) and applicable Articles; individual register duties require their own statutory mapping
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -1252,7 +1252,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Sections 34, 89, 174, Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Sections 34, 89, 174, Companies Act 1994 (Bangladesh)
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -1269,9 +1269,9 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 ### REG-003 — Registers Not Kept at Registered Office
 
 - **Catalogue anchor:** Unresolved location proposition; Companies Act 1994 (Bangladesh)
-- **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — UNRESOLVED: Section 34(2) is not relied on as location authority; primary-source/counsel review required
+- **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — UNRESOLVED: Section 34(2) is not relied on as location authority; primary-source/qualified legal review required
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -1290,10 +1290,10 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 151, Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 151, Companies Act 1994 (Bangladesh)
 
-- **Source correction (7 Nov 2026):** Companies Act 1994, s.151 requires the return of allotment and prescribed supporting documents within 60 days after allotment; the section also permits a Registrar extension on timely application. The earlier seed text stating 30 days and citing s.50 was incorrect. Official RJSC eBRS guidance independently lists Form XV within 60 days under s.151. Engine/seed deadline is now 60 days, but the rule remains NOT_EVALUATED and counsel approval is still required.
+- **Source correction (7 Nov 2026):** Companies Act 1994, s.151 requires the return of allotment and prescribed supporting documents within 60 days after allotment; the section also permits a Registrar extension on timely application. The earlier seed text stating 30 days and citing s.50 was incorrect. Official RJSC eBRS guidance independently lists Form XV within 60 days under s.151. Engine/seed deadline is now 60 days, but the rule remains NOT_EVALUATED and qualified legal review and authorised product-owner disposition are still required.
 
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -1312,7 +1312,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 158, Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 158, Companies Act 1994 (Bangladesh)
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -1331,10 +1331,10 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Section 56, Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 56, Companies Act 1994 (Bangladesh)
 
-- **Source correction (7 Nov 2026):** Companies Act 1994, s.56 requires notice of an increase in registered share capital within 15 days of the decision to increase the share capital. Official BDLaws text and RJSC eBRS guidance support the 15-day period. The prior engine used the 60-day allotment constant and the seed described a 30-day/s.52 period; this was incorrect. Engine/seed now use 15 days, but the exact event-date field must represent the resolution/decision date and the rule remains NOT_EVALUATED pending counsel review.
+- **Source correction (7 Nov 2026):** Companies Act 1994, s.56 requires notice of an increase in registered share capital within 15 days of the decision to increase the share capital. Official BDLaws text and RJSC eBRS guidance support the 15-day period. The prior engine used the 60-day allotment constant and the seed described a 30-day/s.52 period; this was incorrect. Engine/seed now use 15 days, but the exact event-date field must represent the resolution/decision date and the rule remains NOT_EVALUATED pending qualified legal review.
 
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -1353,7 +1353,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Sections 11 and 88(1), Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Sections 11 and 88(1), Companies Act 1994 (Bangladesh)
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -1372,7 +1372,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Sections 12, 15-16 and 88(1), Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Sections 12, 15-16 and 88(1), Companies Act 1994 (Bangladesh)
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -1391,7 +1391,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Sections 20 and 88(1), Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Sections 20 and 88(1), Companies Act 1994 (Bangladesh)
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -1410,7 +1410,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Income Tax Act 2023, sections 166, 261 and 264; company-specific duty and evidence require verification
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Income Tax Act 2023, sections 166, 261 and 264; company-specific duty and evidence require verification
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Fail-closed control:** A profile boolean is not authenticated proof of TIN absence or the company's exact duty. Verify legal entity/taxpayer identity, s.166 return duty, s.261 registration trigger, s.264 proof-of-return requirement, exceptions and operative period. Keep NOT_EVALUATED until independently evidenced.
@@ -1430,7 +1430,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Value Added Tax and Supplementary Duty Act 2012, sections 2(48), 2(57), 4 and 10, as amended by Act No. 77 of 2026 and Finance Act No. 96 of 2026; exact current section and taxpayer-specific instruments require counsel verification
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Value Added Tax and Supplementary Duty Act 2012, sections 2(48), 2(57), 4 and 10, as amended by Act No. 77 of 2026 and Finance Act No. 96 of 2026; exact current section and taxpayer-specific instruments require counsel verification
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -1449,7 +1449,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Income Tax Act 2023, Sections 170(2) and 171, as amended by Finance Act 2026 (Act No. 96 of 2026); taxpayer-specific and holiday verification required
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Income Tax Act 2023, Sections 170(2) and 171, as amended by Finance Act 2026 (Act No. 96 of 2026); taxpayer-specific and holiday verification required
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -1468,7 +1468,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Income Tax Act 2023, sections 154-157, as amended by Finance Act 2026 (Act 96/2026), sections 87-88; NOT_EVALUATED pending taxpayer-specific verification
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Income Tax Act 2023, sections 154-157, as amended by Finance Act 2026 (Act 96/2026), sections 87-88; NOT_EVALUATED pending taxpayer-specific verification
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Current-law correction:** Finance Act 2026 s.87 raises s.154(1) threshold to BDT 10 lakh; s.88 amends s.155(2) and (5). s.156 retains a separately stated BDT 6 lakh new-assessee threshold in the current Act text. Verify A-B computation, source deductions, exclusions, estimates, four instalments and holiday roll-forward. Keep NOT_EVALUATED.
@@ -1488,7 +1488,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Local Government (City Corporation) Act 2009 / Local Government (Paurashava) Act 2009
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Local Government (City Corporation) Act 2009 / Local Government (Paurashava) Act 2009
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -1507,7 +1507,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Local Government (City Corporation) Act 2009 / Local Government (Paurashava) Act 2009
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Local Government (City Corporation) Act 2009 / Local Government (Paurashava) Act 2009
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -1528,7 +1528,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 
 - **Source correction (7 Nov 2026):** Section 38(3) requires a proper transfer instrument duly stamped and executed by transferor and transferee, with the relevant certificate, subject to the statutory lost-instrument/indemnity exception. The prior s.108 citation and automatic-void assertion were removed.
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -1549,7 +1549,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 
 - **Source correction (7 Nov 2026):** Stamp duty applicability and amount depend on the instrument category, execution facts and current Schedule I/amendments. The prior automatic inadmissibility/unenforceable-title assertions were removed; missing payment evidence is not proof of non-payment.
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -1570,7 +1570,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 
 - **Source correction (7 Nov 2026):** Section 38(7) preserves the company's power under its Articles to refuse registration. Board approval is not a universal statutory requirement; the operative Articles restriction must be verified. The prior s.47 citation and automatic-void/title assertions were removed.
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -1591,7 +1591,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 
 - **Source correction (7 Nov 2026):** The prior two-month register-update deadline under s.34 was unsupported. The corrected rule is limited to s.38(4): where registration is refused, notice of refusal must be sent to both transferor and transferee within 30 days after lodgement. It triggers only with verified refusal, lodgement date and notice status.
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -1612,7 +1612,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 
 - **Source correction (7 Nov 2026):** Section 38(7) concerns the company's power to refuse registration under its Articles; it does not automatically make every restricted transfer void ab initio. The prior BLACK override, no-title conclusion and unverified court-order/unanimous-ratification assertions were removed.
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -1633,7 +1633,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 
 - **Source correction (7 Nov 2026):** Composite transfer-record signals are internal review prompts only. The previous s.47/s.108 references and assertion that each deficiency may independently void a transfer were removed; use sections 34 and 38 plus the operative Articles as applicable.
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
@@ -1652,7 +1652,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Value Added Tax and Supplementary Duty Act 2012, section 64 as amended by Finance Act 2026 and VAT Amendment Ordinance 2026, with applicable VAT Rules/SROs
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Value Added Tax and Supplementary Duty Act 2012, section 64 as amended by Finance Act 2026 and VAT Amendment Ordinance 2026, with applicable VAT Rules/SROs
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Current s.64 rule:** The current consolidated VAT Act text requires filing within 15 days after each tax period; if day 15 is a government holiday, the next working day applies. Government, semi-government and autonomous bodies, banks, insurance and zero-return filers have a 20-day window. Board extensions and taxpayer-specific classification must be checked. This replaced the 1 July 2026 three-tax-period cycle; no overdue calculation is enabled.
@@ -1672,7 +1672,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Catalogue anchor:** Value Added Tax Act 2012 (Bangladesh); specific annual-return obligation and due date require current-law verification
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Value Added Tax Act 2012 (Bangladesh); specific annual-return obligation and due date require current-law verification
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
 - **Current review finding:** OPEN — NOT COUNSEL VALIDATED
 - **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
