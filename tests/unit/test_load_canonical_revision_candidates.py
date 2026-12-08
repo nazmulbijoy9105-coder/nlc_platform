@@ -1,4 +1,5 @@
 import asyncio
+import hashlib
 import json
 from pathlib import Path
 
@@ -369,3 +370,18 @@ def test_loader_requires_explicit_set_membership_in_migration_owner():
     }
     with pytest.raises(RuntimeError, match="explicit SET-only membership"):
         _assert_isolated_target(identity, "br-actual-target")
+
+
+def test_loader_rejects_noncanonical_json_even_when_hash_matches_supplied_text(monkeypatch, tmp_path):
+    _pin_git(monkeypatch, "a" * 40, "b" * 40)
+    _pin_loader_git(monkeypatch, "a" * 40, "b" * 40)
+    manifest = build_candidate_manifest()
+    row = manifest["candidates"][0]
+    noncanonical = json.dumps(row["definition_json"], ensure_ascii=False, indent=2)
+    row["definition_canonical_text"] = noncanonical
+    row["definition_sha256"] = hashlib.sha256(noncanonical.encode("utf-8")).hexdigest()
+    path = tmp_path / "candidates.json"
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    with pytest.raises(RuntimeError, match="canonical text mismatch"):
+        _load_manifest(path)
