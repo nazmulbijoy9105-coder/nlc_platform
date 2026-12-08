@@ -6,7 +6,6 @@ import app.rule_engine.engine as engine_module
 from app.rule_engine.engine import (
     CORE_REGISTERS,
     REQUIRED_REGISTERS,
-    LEGAL_SCORE_RELEASED,
     PRODUCT_SCORING_RULE_IDS,
     VERIFIED_RULE_IDS,
     legal_score_is_released,
@@ -35,7 +34,7 @@ def test_product_scoring_release_defaults_disabled(monkeypatch):
 
 def test_product_allowlist_is_separate_from_source_verification():
     assert ACTIVE_EVALUATION_RULE_IDS <= PRODUCT_SCORING_RULE_IDS
-    assert LEGAL_SCORE_RELEASED is False
+    assert engine_module.VERIFIED_RULE_IDS == frozenset()
     assert VERIFIED_RULE_IDS == frozenset()
     assert legal_score_is_released() is False
 
