@@ -96,7 +96,7 @@ jobs:
               if [[ "${method}" == "POST" ]]; then
                 http_status=$(curl --silent --show-error --connect-timeout 10 --max-time 45 --request POST "${AUTH[@]}" -H "Content-Type: application/json" --data "${payload}" -D "${HEADERS}" -o "${RESPONSE}" -w "%{http_code}" "${url}")
               else
-                http_status=$(curl --silent --show-error --connect-timeout 10 --max-time 45 "${AUTH[@]}" -D "${HEADERS}" -o "${RESPONSE}" -w "%{http_code}" "${url}")
+                http_status=$(curl --silent --show-error --connect-timeout 10 --max-time 45 --request "${method}" "${AUTH[@]}" -D "${HEADERS}" -o "${RESPONSE}" -w "%{http_code}" "${url}")
               fi
               response_body=$(cat "${RESPONSE}")
               if [[ "$http_status" == "423" ]]; then
