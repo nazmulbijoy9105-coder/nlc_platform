@@ -3,13 +3,13 @@
 **Repository:** nazmulbijoy9105-coder/nlc_platform  
 **Review baseline:** fix/canonical-legal-rule-seed-sync-20261108 (PR #210)  
 **Prepared:** 8 November 2026  
-**Status:** Research docket for independent Bangladesh-qualified counsel; NOT a legal opinion or approval.
+**Status:** Optional external-counsel research aid; NOT a legal opinion or approval. Independent external-counsel sign-off is not a separate NLC product-release gate. Each rule still requires authenticated primary-source evidence, qualified legal review, an attributable written disposition and authorised product-owner legal disposition; the legal reviewer may act internally or externally.
 
 ## Executive control
 
 The source catalogue contains 85 rule records. The approval register has an empty `approved_rule_ids` allowlist and each rule remains `REVIEW_REQUIRED / score_eligible: false`. Preserve this. The present catalogue's company-type, evidence and reviewer fields are generic placeholders; no claim of full legal validation can honestly be made from those records.
 
-This docket expands the source triage into a separate signed-review record for every ID. It does not invent statutory conclusions, commencement dates, or counsel signatures. A rule is eligible only after the exact proposition, current law, scope, evidence, exceptions, remedy, severity policy and test cases are individually signed.
+This docket expands source triage into a traceable rule-by-rule review record for every ID. It does not invent statutory conclusions, commencement dates or reviewer signatures. A rule is eligible only after the exact proposition, current law, scope, evidence, exceptions, remedy, severity policy and test cases have been reviewed and recorded by a qualified Bangladesh legal practitioner (internal or external), followed by authorised product-owner disposition. An independent external-counsel engagement or separate counsel signature is optional.
 
 ## Mandatory review protocol
 
@@ -26,7 +26,7 @@ This docket expands the source triage into a separate signed-review record for e
 ## Review statuses
 
 - `RESEARCH_OPEN`: source or legal proposition not yet established.
-- `VALIDATED_WITH_LIMITS`: counsel has signed a precisely bounded scope; only that scope may be activated.
+- `VALIDATED_WITH_LIMITS`: a qualified legal reviewer has recorded a precisely bounded scope; only that scope may be activated.
 - `VALIDATED`: source, effective date, proposition, applicability, evidence, exceptions and remedy approved.
 - `REJECTED`: rule must not activate; preserve reasons.
 - `NOT_EVALUATED`: insufficient evidence or unresolved applicability; no compliance conclusion.
@@ -38,10 +38,10 @@ This docket expands the source triage into a separate signed-review record for e
 - **Catalogue anchor:** Section 183, Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 183, Companies Act 1994 (Bangladesh)
 
-- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
-- **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
-- **Current review finding:** OPEN — NOT COUNSEL VALIDATED
-- **Legal proposition:** NOT YET SIGNED — counsel must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
+- **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and legal disposition)
+- **Catalogue scope:** UNCONFIRMED_REQUIRES_LEGAL_MAPPING
+- **Current review finding:** OPEN — NOT LEGALLY VALIDATED
+- **Legal proposition:** NOT YET REVIEWED — a qualified Bangladesh legal reviewer must state the exact duty, duty-holder, statutory trigger, breach elements and legal consequence in a single testable proposition.
 - **Source/effective date:** exact Gazette/Act/SRO/Rule, section/subsection, publication and commencement dates, transitional/repeal effect and review-date consolidation required.
 - **Applicability:** determine company type, listed/subsidiary status, sector, employee/factory status, tax/VAT registration, transaction facts, constitutional documents and territorial authority as applicable. Unknown scope = NOT_EVALUATED.
 - **Evidence:** obtain authenticated source record and dated company evidence; distinguish VERIFIED_ABSENT from NOT_PRODUCED, UNKNOWN, DISPUTED and REGISTRY_UNAVAILABLE. Preserve issuer, identity, provenance and custody.
@@ -206,7 +206,7 @@ This docket expands the source triage into a separate signed-review record for e
 
 ### AGM-007 — AGM Adjourned Without Proper Notice
 
-- **Catalogue anchor:** Companies Act 1994, Section 85 and the company Articles; exact adjournment provision requires counsel verification
+- **Catalogue anchor:** Companies Act 1994, Section 85 and the company Articles; exact adjournment provision requires source verification and qualified legal review
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Companies Act 1994, Section 85 and the company Articles; exact adjournment provision requires counsel verification
 
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending counsel approval)
