@@ -415,10 +415,17 @@ def prepare_production_migration_role(connection: Connection) -> None:
     ).scalar_one()
     production_migration = _is_production_migration_environment()
     if not production_migration and session_user == "nlc_migrator":
-        # The general CI workflow uses a disposable cluster-admin login. Keep
-        # its DDL ownership identical to production by assuming the non-login
-        # owner role before running migrations; this branch is never available
-        # when ENVIRONMENT marks the connection as production.
+        # Legacy CI compatibility path. The login is explicitly checked as
+        # non-superuser and NOBYPASSRLS before it may assume the owner role.
+        # This branch is never available when ENVIRONMENT marks production.
+        server_version = connection.execute(
+            text("SELECT current_setting('server_version_num')::int")
+        ).scalar_one()
+        if server_version < 160000:
+            raise RuntimeError(
+                "CI migration role validation requires PostgreSQL 16+ "
+                "for explicit SET-only membership checks."
+            )
         current_user = connection.execute(
             text("SELECT current_user")
         ).scalar_one()
@@ -783,6 +790,7 @@ async def run_async_migrations() -> None:
 
     try:
         async with connectable.connect() as connection:
+            migration_error = None
             try:
                 await connection.execute(text("SET timezone = 'UTC'"))
                 await connection.commit()
@@ -795,13 +803,20 @@ async def run_async_migrations() -> None:
                 await connection.commit()
                 await connection.run_sync(do_run_migrations)
                 await connection.commit()
+            except BaseException as exc:
+                migration_error = exc
+                raise
             finally:
-                # RESET ROLE is required for production and isolated CI: even
-                # a NullPool connection should not leave an elevated identity
-                # active if this execution path is later reused or pooled.
-                await connection.rollback()
-                await connection.execute(text("RESET ROLE"))
-                await connection.commit()
+                # RESET ROLE is required for production and isolated CI. If the
+                # migration connection has failed, preserve the original error;
+                # closing the NullPool connection resets its session state.
+                try:
+                    await connection.rollback()
+                    await connection.execute(text("RESET ROLE"))
+                    await connection.commit()
+                except Exception:
+                    if migration_error is None:
+                        raise
     finally:
         await connectable.dispose()
 
