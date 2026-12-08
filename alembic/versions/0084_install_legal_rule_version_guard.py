@@ -41,14 +41,14 @@ def upgrade() -> None:
             "migration-owner bypass would otherwise be available to the runtime"
         )
 
-    migration_is_database_owner = bind.execute(
+    migration_has_owner_membership = bind.execute(
         sa.text(
-            "SELECT pg_has_role(session_user, 'pg_database_owner', 'USAGE')"
+            "SELECT pg_has_role(session_user, 'nlc_migration_owner', 'MEMBER')"
         )
     ).scalar_one()
-    if not migration_is_database_owner:
+    if not migration_has_owner_membership:
         raise RuntimeError(
-            "Legal-rule guard migration must run under the database-owner migration principal"
+            "Legal-rule guard migration must run under the scoped nlc_migration_owner membership"
         )
 
     op.execute("""
@@ -61,10 +61,10 @@ def upgrade() -> None:
         DECLARE
             actor_id uuid;
         BEGIN
-            -- Trusted database-owner sessions are migration principals, not
+            -- Trusted migration-login sessions with the separately granted owner membership are migration principals, not
             -- application users. The runtime role is explicitly rejected
             -- above if it owns the database.
-            IF pg_has_role(session_user, 'pg_database_owner', 'USAGE') THEN
+            IF pg_has_role(session_user, 'nlc_migration_owner', 'MEMBER') THEN
                 RETURN NEW;
             END IF;
 

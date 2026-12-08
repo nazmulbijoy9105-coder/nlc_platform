@@ -12,7 +12,15 @@ jobs:
   audit-role-memberships:
     runs-on: ubuntu-latest
     steps:
+      - name: Refuse unprotected workflow dispatch
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Production role audit may only run from protected main."
+          exit 1
+
       - uses: actions/checkout@v5
+        with:
+          ref: main
 
       - name: Install PostgreSQL client
         run: |

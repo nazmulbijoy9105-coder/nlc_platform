@@ -275,15 +275,18 @@ def test_production_rehearsal_captures_schema_security_inventory_before_and_afte
     assert "can_insert_view" in source
 
 
-def test_neon_rehearsal_workflow_has_bounded_423_retry_and_exact_source_sha():
+def test_g2_workflow_uses_isolated_postgres_without_neon_dependency():
     workflow = (
         ROOT / ".github/workflows/production-0112-to-0122-rehearsal.yml"
     ).read_text(encoding="utf-8")
-    assert 'http_status" == "423"' in workflow
-    assert "Retry-After" in workflow
-    assert "deadline=$((SECONDS + 300))" in workflow
-    assert "NLC_EXPECTED_SOURCE_SHA" in workflow
-    assert "upload-artifact@v4" in workflow
+    assert "name: G2 PostgreSQL migration and legal-engine rehearsal" in workflow
+    assert "image: postgres:16" in workflow
+    assert "DATABASE_URL_TEST:" in workflow
+    assert "MIGRATION_DATABASE_URL:" in workflow
+    assert "alembic upgrade head" in workflow
+    assert "NLC_EXPECTED_SOURCE_SHA" not in workflow
+    assert "NEON_API_KEY" not in workflow
+    assert "api.neon.tech" not in workflow
 
 
 def test_controlled_render_deploy_requires_exact_sha_and_live_status():
