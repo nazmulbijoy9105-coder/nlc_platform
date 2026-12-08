@@ -54,6 +54,8 @@ def test_candidate_manifest_preserves_source_without_inventing_identity_or_dates
     assert candidate["legal_source_ref"] is None
     assert candidate["legal_source_sha256"] is None
     assert candidate["definition_canonical_text"]
+    assert candidate["evidence_json"]["source_blob_sha"] == manifest["source_blob_sha"]
+    assert candidate["evidence_json"]["source_blobs"] == manifest["source_blobs"]
     assert candidate["evidence_json"]["legal_effect"] == "NONE"
     assert candidate["evidence_json"]["score_eligibility"] is False
 
