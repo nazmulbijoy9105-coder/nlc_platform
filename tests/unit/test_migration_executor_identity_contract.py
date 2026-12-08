@@ -113,3 +113,18 @@ def test_migration_executor_requires_pg16_set_membership_and_preserves_primary_e
     assert "migration_error = exc" in source
     assert "if migration_error is None:" in source
     assert "await connection.execute(text(\"RESET ROLE\"))" in source
+
+
+
+def test_0084_guard_accepts_only_the_controlled_migration_login_or_disposable_owner():
+    migration = (
+        ROOT / "alembic" / "versions"
+        / "0084_install_legal_rule_version_guard.py"
+    ).read_text(encoding="utf-8")
+
+    assert "migration_principal_is_trusted" in migration
+    assert "session_user = 'nlc_migration_user'" in migration
+    assert "current_user = 'nlc_migration_owner'" in migration
+    assert "pg_has_role(session_user, 'nlc_migration_owner', 'SET')" in migration
+    assert "pg_has_role(session_user, 'pg_database_owner', 'USAGE')" in migration
+    assert "nlc_app_role must not own the database" in migration
