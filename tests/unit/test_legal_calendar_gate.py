@@ -361,3 +361,31 @@ async def test_customer_calendar_generation_uses_source_backed_definitions_and_t
     assert seen == [definition_with_fact.id]
     assert result["events"] == [{"event_id": "already-persisted"}]
     assert result["no_obligation_inference"] is True
+
+
+@pytest.mark.asyncio
+async def test_customer_calendar_api_fails_closed_before_database_reads_without_global_manifest(monkeypatch):
+    from types import SimpleNamespace
+    from uuid import uuid4
+
+    from app.api import calendar as calendar_module
+    from app.services import compliance_calendar as calendar_service
+
+    monkeypatch.setattr(calendar_service, "LEGAL_CALENDAR_RELEASED", False)
+    monkeypatch.setattr(calendar_service, "VERIFIED_CALENDAR_EVENT_TYPES", frozenset())
+    monkeypatch.setattr(calendar_service, "VERIFIED_CALENDAR_RULE_IDS", frozenset())
+    monkeypatch.setattr(calendar_service, "APPROVED_CALENDAR_EVENT_DEFINITIONS", ())
+
+    class NoReadDb:
+        async def execute(self, statement):
+            raise AssertionError("database must not be queried while the global calendar gate is closed")
+
+    with pytest.raises(HTTPException) as exc:
+        await calendar_module.generate_calendar(
+            company_id=uuid4(),
+            years_ahead=1,
+            db=NoReadDb(),
+            current_user=SimpleNamespace(role="CLIENT_DIRECTOR"),
+        )
+    assert exc.value.status_code == 503
+    assert "No registered product-owner approved deadline manifest" in exc.value.detail
