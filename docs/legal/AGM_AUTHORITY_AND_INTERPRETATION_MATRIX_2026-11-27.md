@@ -9,7 +9,7 @@
 
 This matrix separates (a) statutory text, (b) NLC's present implementation, (c) product-risk policy, and (d) questions requiring a Bangladesh-qualified company-law reviewer. A source link or engineering test is not legal approval. The official Bangla text is controlling where a translation differs. Before release, counsel must confirm the current consolidated text, amendment history, effective date for the relevant company/event, company type, Articles, and any operative order.
 
-No item in this matrix records independent counsel approval. The NLC legal approval register remains the source of truth for approval status; an engineering PR must not change `VERIFIED_RULE_IDS` or mark an AGM rule legally verified.
+No item in this matrix records completed qualified legal review or product-owner disposition. The NLC legal approval register remains the source of truth for approval status; an engineering PR must not change `VERIFIED_RULE_IDS` or mark an AGM rule legally verified. A qualified Bangladesh legal practitioner may review internally or externally; independent external-counsel sign-off is optional.
 
 ## 2. Primary authority register
 
@@ -83,8 +83,8 @@ The following are NLC product-policy choices, not penalties enacted by the Compa
 |---|---|
 | Engineering status | Draft matrix added for review |
 | Primary statutory source | Official Bangladesh Laws consolidated Companies Act 1994 and General Clauses Act 1897 |
-| Independent counsel approval | **NOT RECORDED** |
-| Counsel reviewer / date | Not assigned / not recorded |
+| Qualified legal review and owner disposition | **NOT RECORDED** |
+| Qualified legal reviewer / date | Not assigned / not recorded |
 | AGM-001 implementation | Deterministic calendar-month calculation; A tests pinned separately |
 | AGM-002 interpretation | Open where first-AGM proviso affects later scheduling |
 | Court-order effect | Open; no automatic clearance |
