@@ -63,7 +63,7 @@ Section 34(2) is treated as a penalty provision and is not used as authority for
 3. Confirm the deployed engine version is 2.3 and that the old 2.2 TechBridge evaluation is presented as stale/not current.
 4. Obtain an authenticated production response from `GET /api/v1/companies/{company_id}/rule-coverage` using a signed user with company access. Do not share the bearer token in chat.
 5. Review the six-state applicability and evidence counts before requesting a fresh authorized evaluation.
-6. Keep independent counsel sign-off pending. Do not populate `VERIFIED_RULE_IDS` or claim legal certification based solely on this technical audit.
+6. Keep rule-specific qualified legal review and authorised product-owner disposition pending. A qualified Bangladesh legal practitioner may act internally or externally; independent external-counsel sign-off is not a separate release requirement. Do not populate `VERIFIED_RULE_IDS` or claim legal certification based solely on this technical audit.
 
 
 ## Dated addendum — 3 December 2026
