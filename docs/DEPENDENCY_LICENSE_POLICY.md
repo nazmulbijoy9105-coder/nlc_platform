@@ -136,6 +136,26 @@ The Apache metadata aliases `Apache 2` and `Apache License, Version 2.0` are
 also normalized as Apache-2.0. They do not authorize any other Apache-family
 or custom terms.
 
+
+### Mandatory PDF dependency still awaiting licence disposition
+
+WeasyPrint 70.0 imports `pyphen` at module import time in its release source
+([line_break.py](https://github.com/Kozea/WeasyPrint/blob/v70.0/weasyprint/text/line_break.py)),
+and NLC's PDF rendering service imports WeasyPrint
+(`app/services/pdf_render.py`). It is therefore not safe to remove Pyphen
+from the production dependency graph without replacing or substantially
+modifying the PDF renderer. The runtime requirements now pin the actually
+resolved `pyphen==0.19.0` so the Docker image and SBOM do not omit a required
+runtime module. This is a technical dependency correction, **not** a licence
+approval. Its GPL/LGPL/MPL alternative expression remains a release blocker.
+
+Certifi remains a required dependency of the current Requests-based HTTP
+stack. No tested drop-in replacement has been established in this change.
+Its MPL-2.0 terms therefore remain blocked; do not remove it or substitute a
+system CA path without integration tests covering every Requests and SDK TLS
+call path. A separate HTTP transport migration or a documented owner
+disposition is required before release.
+
 ## 6. Change control
 
 Changes to accepted license categories, or exceptions for a particular
