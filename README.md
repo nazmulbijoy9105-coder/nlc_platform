@@ -268,7 +268,9 @@ This platform provides automated compliance screening based on the Bangladesh Co
 
 Companies with insufficient data are shown as NOT_EVALUATED (not compliant). Customer-facing statutory scores remain withheld until the legal-score release gate is satisfied; complete company data alone does not enable score publication.
 
-Status: LEGAL_BASIS_MATRIX.md is UNVERIFIED. Customer-facing statutory score publication remains disabled until the 85-rule catalogue has the required source-backed verification and authorised product-owner disposition. Independent external-counsel review is optional, not a separate product-release gate.
+Status: LEGAL_BASIS_MATRIX.md is UNVERIFIED. The production release switch must remain false until the 85-rule catalogue has the required source-backed verification and authorised product-owner disposition; the deployed value must be rechecked live before any release. Independent external-counsel review is optional, not a separate product-release gate.
+
+Implementation note: `legal_score_is_released()` enforces the explicit release switch, a non-empty RJSC-scoped product-rule set, complete membership in `VERIFIED_RULE_IDS`, and statutory-registry parity. Authenticated source artifacts, operative intervals, applicability analysis and product-owner disposition are governance preconditions for populating that allowlist; the runtime predicate does not independently re-read those records. See `docs/release/PRODUCT_CONTROLLED_SCORING_RELEASE_2026-11-10.md`.
 
 All rights reserved — Neum Lex Counsel.
 
