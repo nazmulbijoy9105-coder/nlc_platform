@@ -129,6 +129,7 @@ Additional exact-release mappings added after the runtime inventory was inspecte
 | pydyf 0.12.1 | `BSD License` | BSD-3-Clause | [LICENSE](https://github.com/CourtBouillon/pydyf/blob/v0.12.1/LICENSE) |
 | tinycss2 1.5.1 | `BSD License` | BSD-3-Clause | [LICENSE](https://github.com/Kozea/tinycss2/blob/v1.5.1/LICENSE) |
 | WeasyPrint 70.0 | `BSD License` | BSD-3-Clause | [LICENSE](https://github.com/Kozea/WeasyPrint/blob/v70.0/LICENSE) |
+| smmap 5.0.3 | `BSD License; BSD-3-Clause` | BSD-3-Clause | [LICENSE](https://github.com/gitpython-developers/smmap/blob/v5.0.3/LICENSE) |
 | python-dateutil 2.9.0 | `Apache Software License; BSD License; Dual License` | Apache-2.0 AND BSD-3-Clause | [LICENSE](https://github.com/dateutil/dateutil/blob/2.9.0/LICENSE) states Apache-2.0 applies to later contributions and BSD-3-Clause applies to all code. |
 
 The Apache metadata aliases `Apache 2` and `Apache License, Version 2.0` are
