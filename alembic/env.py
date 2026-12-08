@@ -437,6 +437,23 @@ def prepare_production_migration_role(connection: Connection) -> None:
                 "CI migration login mismatch: expected current_user "
                 "'nlc_migrator', observed " + repr(current_user) + "."
             )
+        login_role = connection.execute(
+            text(
+                """
+                SELECT rolcanlogin, rolsuper, rolcreatedb, rolcreaterole,
+                       rolinherit, rolreplication, rolbypassrls
+                  FROM pg_roles
+                 WHERE rolname = 'nlc_migrator'
+                """
+            )
+        ).one_or_none()
+        if login_role is None or tuple(login_role) != (
+            True, False, False, False, False, False, False
+        ):
+            raise RuntimeError(
+                "CI migration login nlc_migrator must be LOGIN, NOSUPERUSER, "
+                "NOCREATEDB, NOCREATEROLE, NOINHERIT, NOREPLICATION and NOBYPASSRLS."
+            )
         if owner_role is None or tuple(owner_role) != (
             False, False, False, False, False, False, True
         ):
