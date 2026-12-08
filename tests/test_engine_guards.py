@@ -35,6 +35,8 @@ from __future__ import annotations
 import importlib.util
 import re
 import sys
+
+import pytest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -311,7 +313,11 @@ def test_product_scoring_allowlist_is_full_and_source_verification_is_required()
 
 
 
-def test_score_release_requires_full_rjsc_verification_and_registry_parity(monkeypatch):
+def test_score_release_requires_full_rjsc_verification_and_registry_parity(monkeypatch=None):
+    # Pytest injects its fixture; the standalone runner owns a local patcher.
+    owned_monkeypatch = monkeypatch is None
+    if owned_monkeypatch:
+        monkeypatch = pytest.MonkeyPatch()
     mod = _load_module()
     required_ids = set(mod.PRODUCT_SCORING_RULE_IDS).intersection(mod.RJSC_IN_SCOPE_RULE_IDS)
     assert required_ids
@@ -330,6 +336,16 @@ def test_score_release_requires_full_rjsc_verification_and_registry_parity(monke
     monkeypatch.setattr(mod, "VERIFIED_RULE_IDS", frozenset(required_ids - {missing_id}))
     assert mod.legal_score_is_released() is False
 
+    def reject_parity(_registry):
+        raise ValueError("simulated RJSC registry drift")
+
+    monkeypatch.setattr(mod, "VERIFIED_RULE_IDS", frozenset(required_ids))
+    monkeypatch.setattr(mod, "assert_rjsc_scope_parity", reject_parity)
+    assert mod.legal_score_is_released() is False
+
+    if owned_monkeypatch:
+        monkeypatch.undo()
+
 # ═══════════════ standalone runner ═══════════════
 
 if __name__ == "__main__":
@@ -343,5 +359,8 @@ if __name__ == "__main__":
         except AssertionError as exc:
             failed += 1
             print(f"FAIL {fn.__name__}: {exc}")
+        except Exception as exc:
+            failed += 1
+            print(f"FAIL {fn.__name__}: {type(exc).__name__}: {exc}")
     print(f"{'ALL-PASS' if failed == 0 else 'FAILED'} ({len(fns) - failed}/{len(fns)})")
     sys.exit(1 if failed else 0)
