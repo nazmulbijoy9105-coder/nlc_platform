@@ -47,6 +47,8 @@ The candidate definitions are engineering snapshots of the current static regist
 
 ## Controlled 85-row staging load
 
+`scripts/load_canonical_revision_candidates.py` is the only supported writer for this table. It validates exact canonical JSON text against `canonical_definition_json`, verifies the SHA-256 digest, pins every source dependency blob and refuses dirty source files before inserting. Direct SQL inserts or operator-authored candidate rows are unsupported; the database trigger independently verifies JSON equivalence and digest integrity, while the table remains migration-owner-only and append-only.
+
 Set `NLC_STAGING_MIGRATION_DATABASE_URL` to the restricted migration-login URL for the exact disposable Neon child branch before running the commands below. Do not use the production branch or paste credentials into logs.
 
 After migrations 0129 through 0132 have been rehearsed successfully on a disposable/staging database, generate the pinned manifest and load it using the dedicated migration connection:
