@@ -871,7 +871,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
                     "legal_state": getattr(f.state, "value", f.state),
                     "evaluation_state": getattr(f.eval_state, "value", f.eval_state),
                     "compliance_outcome": derive_compliance_outcome(
-                        f, counsel_verified_rule=f.rule_id in VERIFIED_RULE_IDS
+                        f, legal_review_verified=f.rule_id in VERIFIED_RULE_IDS
                     ),
                     "description": f.description,
                     "score_impact": f.score_impact,
@@ -893,7 +893,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
                     "engine_state": getattr(flag.state, "value", flag.state),
                     "engine_evaluation_state": getattr(flag.eval_state, "value", flag.eval_state),
                     "compliance_outcome": derive_compliance_outcome(
-                        flag, counsel_verified_rule=flag.rule_id in VERIFIED_RULE_IDS
+                        flag, legal_review_verified=flag.rule_id in VERIFIED_RULE_IDS
                     ),
                     "review_status": applied_impacts[index]["status"],
                     "identity_binding_status": (
@@ -919,7 +919,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
                     "engine_state": getattr(flag.state, "value", flag.state),
                     "engine_evaluation_state": getattr(flag.eval_state, "value", flag.eval_state),
                     "compliance_outcome": derive_compliance_outcome(
-                        flag, counsel_verified_rule=False  # Product eligibility is not legal verification
+                        flag, legal_review_verified=False  # Product eligibility is not legal verification
                     ),
                     "risk_severity": "NOT_EVALUATED",
                     "description": "Internal review signal only. No legal conclusion, breach, liability or penalty is determined.",
