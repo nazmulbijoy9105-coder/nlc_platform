@@ -138,7 +138,7 @@ class NotificationService(BaseService[Notification]):
         _process_flag_notifications stub implementation.
         """
         # A product-risk score is not authority to send a statutory/legal
-        # alert. Require both product release and independent counsel approval.
+        # alert. Require both product release and qualified legal review plus authorised product-owner disposition.
         from app.rule_engine.engine import (
             PRODUCT_SCORING_RULE_IDS,
             VERIFIED_RULE_IDS,
