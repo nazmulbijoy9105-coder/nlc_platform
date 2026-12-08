@@ -104,509 +104,509 @@ rules:
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: ACC-002
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: ACC-003
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: AGM-001
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: AGM-002
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: AGM-003
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: AGM-004
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: AGM-005
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: AGM-006
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: AGM-007
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: AR-001
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: AR-002
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: AR-003
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: AR-004
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: AUD-001
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: AUD-002
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: AUD-003
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: AUD-004
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: AUD-005
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: BNK-001
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: BNK-002
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: BNK-003
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: BOD-001
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: BOD-002
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: BOD-003
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: BSEC-001
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: BSEC-002
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: BSEC-003
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: BSEC-004
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: CAP-001
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: CAP-002
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: CAP-003
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: CAP-004
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: CHG-001
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: DEF-001
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: DEF-002
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: DIR-001
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: DIR-002
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: DIR-003
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: DIR-004
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: DIR-005
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: DIR-006
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: DIR-007
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: DIR-008
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: DIR-010
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: ESC-001
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: ESC-002
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: ESC-003
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: ESC-004
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: ESC-005
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: FX-001
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: INC-001
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: INC-003
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: INC-004
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: INC-005
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: INC-006
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: INC-007
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: LBR-001
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: LBR-002
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: LBR-003
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: MEM-001
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: OFF-001
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: REG-001
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: REG-002
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: REG-003
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: SH-001
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: SH-002
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: SH-003
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: STR-001
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: STR-002
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: STR-003
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: TAX-001
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: TAX-002
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: TAX-003
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: TAX-004
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: TL-001
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: TL-002
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: TR-001
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: TR-002
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: TR-003
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: TR-004
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: TR-005
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: TR-006
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: VAT-002
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
   - rule_id: VAT-003
     product_status: PRODUCT_APPROVED
     product_active: true
     score_eligible: true
-    counsel_status: REVIEW_REQUIRED
-    independently_verified: false
+    legal_review_status: REVIEW_REQUIRED
+    legal_review_verified: false
