@@ -189,3 +189,19 @@ def test_weasyprint_hard_pyphen_dependency_is_pinned_in_runtime_manifest():
 
     assert "pyphen==0.19.0" in runtime_requirements
     assert "pyphen==0.19.0" in full_requirements
+
+
+
+def test_smmap_legacy_metadata_requires_exact_release_mapping():
+    from scripts.check_dependency_licenses import is_row_approved
+
+    assert is_row_approved({
+        "Name": "smmap",
+        "Version": "5.0.3",
+        "License": "BSD License; BSD-3-Clause",
+    })
+    assert not is_row_approved({
+        "Name": "smmap",
+        "Version": "5.0.4",
+        "License": "BSD License; BSD-3-Clause",
+    })
