@@ -3,7 +3,7 @@
 
 This checks that selected runtime rule IDs cite the current candidate section
 anchors recorded in the maintained legal-basis inventory. It is a technical
-consistency check, NOT independent legal verification or counsel approval.
+consistency check, NOT qualified legal review or authorised product-owner disposition.
 Run: python tools/legal_citation_audit.py (exit 1 = anchor mismatch)
 Scans runtime declarations in app/ and canonical_architecture/.
 Historical migrations and tool fixtures are excluded.
@@ -77,7 +77,7 @@ EXPECTED = {
     "ESC-005": ["Sections 195 and 197"],
 }
 # These rule families are outside the Companies Act anchor audit. They remain
-# subject to their own primary-source and counsel review; SKIP is not PASS.
+# subject to their own primary-source and qualified legal review; SKIP is not PASS.
 OUT_OF_SCOPE = {
     "INC-005": "foreign investment / Bangladesh Bank requirements",
     "INC-006": "BIDA / foreign investment requirements",
