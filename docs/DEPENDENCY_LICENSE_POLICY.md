@@ -58,7 +58,7 @@ and the decision is recorded:
 
 A dependency in this category must be replaced, excluded, or expressly approved
 in a dated project-owner/legal-review record before it can be allowlisted.
-Scanner labels alone are not a legal determination.
+Scanner labels alone are not a legal determination. The Pyphen version in the current runtime manifest is 0.19.0 (updated 2026-12-08); the licence alternatives and release-blocker disposition are unchanged.
 
 ## 4. Evidence and release controls
 
@@ -84,7 +84,7 @@ does not waive notice or attribution obligations.
 | certifi 2026.11.20 | MPL-2.0 | Not approved; no package-specific written approval is recorded. | Release blocker while present in the installed runtime inventory. |
 | Pillow 13.0.0 | MIT-CMU | Approved as the distinct CMU License under the owner decision above; preserve notices and the no-endorsement condition. | Allowed when the license text and notices are retained. |
 | chardet 7.7.0 | LGPL-2.1-or-later | Direct runtime pin removed after repository search found no application import. No LGPL approval is granted. | If installed transitively, remains a release blocker pending replacement or written review. |
-| pyphen 0.17.2 | GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1 | Not approved; its tri-license alternatives require an explicit choice and review of the selected terms and included dictionaries. | Release blocker while present in the installed runtime inventory. |
+| pyphen 0.19.0 | GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1 | Not approved; its tri-license alternatives require an explicit choice and review of the selected terms and included dictionaries. | Release blocker while present in the installed runtime inventory. |
 | python-bidi 0.6.7 | LGPL | Removed from the production runtime dependency set together with the unused OCR stack; no LGPL approval is granted. | The resolved runtime inventory must confirm it is no longer installed transitively; otherwise release remains blocked. |
 | tqdm 4.67.3 | MPL-2.0 AND MIT | Removed from the production runtime dependency set with the unused OCR/scientific stack; no MPL approval is granted. | The resolved runtime inventory must confirm it is no longer installed transitively; otherwise release remains blocked. |
 | ujson 6.0.0 | BSD-3-Clause AND TCL | Direct pin removed after repository search found no application import. BSD-3-Clause and Tcl/Tk License are explicitly approved; retain both notices and verify bundled double-conversion notices in the installed distribution. | Allowed only if the actual inventory and bundled notices match this reviewed expression; unknown bundled licenses still block. |
