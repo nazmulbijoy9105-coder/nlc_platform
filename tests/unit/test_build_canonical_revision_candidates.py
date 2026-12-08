@@ -19,13 +19,13 @@ class CandidateRule:
 
 def _pin_git(monkeypatch, commit, blob):
     def fake_git(*args):
-        if args == ("rev-parse", f"{commit}:{exporter.SOURCE_PATH}"):
-            return blob
-        if args == ("hash-object", exporter.SOURCE_PATH):
-            return blob
         if args == ("rev-parse", "HEAD"):
             return commit
-        if args == ("status", "--porcelain", "--", exporter.SOURCE_PATH):
+        if len(args) == 2 and args[0] == "rev-parse" and args[1].startswith(f"{commit}:"):
+            return blob
+        if len(args) == 2 and args[0] == "hash-object" and args[1] in exporter.SOURCE_DEPENDENCY_PATHS:
+            return blob
+        if len(args) == 4 and args[:2] == ("status", "--porcelain") and args[2] == "--" and args[3] in exporter.SOURCE_DEPENDENCY_PATHS:
             return ""
         raise AssertionError(f"Unexpected git invocation: {args!r}")
     monkeypatch.setattr(exporter, "_git", fake_git)
@@ -44,6 +44,7 @@ def test_candidate_manifest_preserves_source_without_inventing_identity_or_dates
         source_blob_sha="b" * 40,
     )
     assert manifest["candidate_count"] == 1
+    assert set(manifest["source_blobs"]) == set(exporter.SOURCE_DEPENDENCY_PATHS)
     candidate = manifest["candidates"][0]
     assert candidate["source_namespace"] == SOURCE_NAMESPACE
     assert candidate["historical_rule_id"] == "AGM-001"
@@ -117,4 +118,35 @@ def test_candidate_manifest_rejects_registry_key_mismatch(monkeypatch):
             {"A": CandidateRule(rule_id="B", law="candidate")},
             commit_sha="1" * 40,
             source_blob_sha="2" * 40,
+        )
+
+
+@pytest.mark.parametrize(
+    "dirty_path",
+    [
+        "app/rule_engine/canonical_identity.py",
+        "scripts/build_canonical_revision_candidates.py",
+    ],
+)
+def test_candidate_manifest_rejects_dirty_definition_dependency(monkeypatch, dirty_path):
+    commit = "9" * 40
+    blob = "8" * 40
+
+    def fake_git(*args):
+        if args == ("rev-parse", "HEAD"):
+            return commit
+        if len(args) == 2 and args[0] == "rev-parse" and args[1].startswith(f"{commit}:"):
+            return blob
+        if len(args) == 2 and args[0] == "hash-object":
+            return "7" * 40 if args[1] == dirty_path else blob
+        if len(args) == 4 and args[:2] == ("status", "--porcelain") and args[2] == "--":
+            return " M " + dirty_path if args[3] == dirty_path else ""
+        raise AssertionError(f"Unexpected git invocation: {args!r}")
+
+    monkeypatch.setattr(exporter, "_git", fake_git)
+    with pytest.raises(RuntimeError, match=dirty_path):
+        build_candidate_manifest(
+            {"A": CandidateRule(rule_id="A", law="candidate")},
+            commit_sha=commit,
+            source_blob_sha=blob,
         )
