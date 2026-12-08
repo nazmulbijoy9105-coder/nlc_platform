@@ -178,3 +178,14 @@ def test_runtime_image_and_license_audit_remove_bootstrap_setuptools():
 
     assert "pip uninstall -y pip setuptools" in dockerfile
     assert ".venv-app/bin/python -m pip uninstall -y setuptools" in license_workflow
+
+
+
+def test_weasyprint_hard_pyphen_dependency_is_pinned_in_runtime_manifest():
+    from pathlib import Path
+
+    runtime_requirements = Path("requirements-runtime.txt").read_text(encoding="utf-8")
+    full_requirements = Path("requirements.txt").read_text(encoding="utf-8")
+
+    assert "pyphen==0.19.0" in runtime_requirements
+    assert "pyphen==0.19.0" in full_requirements
