@@ -255,14 +255,14 @@ def test_product_switch_alone_cannot_publish_unverified_score(monkeypatch):
     assert response.evaluation_status == "NOT_EVALUATED"
 
 
-def test_released_flag_reports_rule_specific_counsel_verification(monkeypatch):
+def test_released_flag_reports_rule_specific_source_verification(monkeypatch):
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", {"AGM-001"})
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", {"AGM-001"})
     flag = SimpleNamespace(
         id=uuid4(),
         rule_id="AGM-001",
-        description="Counsel-verified AGM finding",
+        description="Source-verified AGM finding",
         flag_code="AGM-001",
         severity="RED",
         score_impact=15,
