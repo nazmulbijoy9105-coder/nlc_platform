@@ -7,7 +7,7 @@ This is a technical release-control record for the evidence-gating patch. It is 
 ## Product scoring control
 - Statutory date comparisons and evidence observation-date validation use the Bangladesh calendar date (Asia/Dhaka); persisted timestamps remain UTC and are converted only for display.
 
-- Historical note: this 21 November patch did not turn off `LEGAL_SCORE_RELEASED`. As of 3 December 2026 the production switch is OFF and the code default is false.
+- Historical note: this 21 November patch did not turn off `LEGAL_SCORE_RELEASED`. The code default is false.
 - Product scoring and independent statutory verification are separate controls. The product score may be produced only from sufficient evidence-backed inputs and score-eligible findings.
 - `CompanyProfile.verified_fact_keys` is internal trust metadata. It is populated only from CompanyFact rows with `trust_level=AUTHORIZED_DOCUMENT_BACKED` and `verification_status=VERIFIED`.
 - User assertions, unattributed legacy company-table booleans, missing uploads, and empty arrays do not become verified negative facts.
@@ -64,3 +64,8 @@ Section 34(2) is treated as a penalty provision and is not used as authority for
 4. Obtain an authenticated production response from `GET /api/v1/companies/{company_id}/rule-coverage` using a signed user with company access. Do not share the bearer token in chat.
 5. Review the six-state applicability and evidence counts before requesting a fresh authorized evaluation.
 6. Keep independent counsel sign-off pending. Do not populate `VERIFIED_RULE_IDS` or claim legal certification based solely on this technical audit.
+
+
+## Dated addendum — 3 December 2026
+
+The operator reported that the production `LEGAL_SCORE_RELEASED` switch was OFF on 3 December 2026. This is an operator-reported observation, not a live production probe performed for this audit. The code default remains `false`; verify the current deployed environment and live database state again before any release.
