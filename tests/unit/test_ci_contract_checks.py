@@ -108,7 +108,8 @@ def test_dependency_license_expression_parser_preserves_fail_closed_policy():
     assert is_approved("3-Clause BSD License")
     assert is_approved("The Unlicense (Unlicense)")
     assert is_approved("ISC License (ISCL)")
-    assert is_approved("Apache Software License; BSD License")
+    assert not is_approved("BSD License")
+    assert not is_approved("Apache Software License; BSD License")
     assert is_approved("Apache 2; Apache Software License")
     assert is_approved("Apache License, Version 2.0; Apache Software License")
     assert is_approved("Apache Software License; MIT License")
@@ -122,3 +123,69 @@ def test_dependency_license_expression_parser_preserves_fail_closed_policy():
     assert is_approved("BSD-3-Clause AND TCL")
     assert not is_approved("UNKNOWN")
     assert not is_approved("MIT OR")
+
+def test_legacy_bsd_metadata_requires_exact_package_version_and_label():
+    from scripts.check_dependency_licenses import is_row_approved
+
+    assert is_row_approved({
+        "Name": "amqp",
+        "Version": "5.3.1",
+        "License": "BSD; BSD License",
+    })
+    assert is_row_approved({
+        "Name": "pyasn1-modules",
+        "Version": "0.4.2",
+        "License": "BSD; BSD License",
+    })
+    assert is_row_approved({
+        "Name": "Jinja2",
+        "Version": "3.1.6",
+        "License": "BSD License",
+    })
+    assert is_row_approved({
+        "Name": "python-dateutil",
+        "Version": "2.9.0",
+        "License": "Apache Software License; BSD License; Dual License",
+    })
+    assert is_row_approved({
+        "Name": "weasyprint",
+        "Version": "70.0",
+        "License": "BSD License",
+    })
+    assert not is_row_approved({
+        "Name": "amqp",
+        "Version": "5.3.2",
+        "License": "BSD; BSD License",
+    })
+    assert not is_row_approved({
+        "Name": "unreviewed-package",
+        "Version": "1.0.0",
+        "License": "BSD; BSD License",
+    })
+    assert not is_row_approved({
+        "Name": "amqp",
+        "Version": "5.3.1",
+        "License": "BSD License",
+    })
+
+
+
+def test_runtime_image_and_license_audit_remove_bootstrap_setuptools():
+    from pathlib import Path
+
+    dockerfile = Path("Dockerfile").read_text(encoding="utf-8")
+    license_workflow = Path(".github/workflows/license-policy.yml").read_text(encoding="utf-8")
+
+    assert "pip uninstall -y pip setuptools" in dockerfile
+    assert ".venv-app/bin/python -m pip uninstall -y setuptools" in license_workflow
+
+
+
+def test_weasyprint_hard_pyphen_dependency_is_pinned_in_runtime_manifest():
+    from pathlib import Path
+
+    runtime_requirements = Path("requirements-runtime.txt").read_text(encoding="utf-8")
+    full_requirements = Path("requirements.txt").read_text(encoding="utf-8")
+
+    assert "pyphen==0.19.0" in runtime_requirements
+    assert "pyphen==0.19.0" in full_requirements
