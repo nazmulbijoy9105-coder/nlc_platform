@@ -167,3 +167,14 @@ def test_legacy_bsd_metadata_requires_exact_package_version_and_label():
         "Version": "5.3.1",
         "License": "BSD License",
     })
+
+
+
+def test_runtime_image_and_license_audit_remove_bootstrap_setuptools():
+    from pathlib import Path
+
+    dockerfile = Path("Dockerfile").read_text(encoding="utf-8")
+    license_workflow = Path(".github/workflows/license-policy.yml").read_text(encoding="utf-8")
+
+    assert "pip uninstall -y pip setuptools" in dockerfile
+    assert ".venv-app/bin/python -m pip uninstall -y setuptools" in license_workflow
