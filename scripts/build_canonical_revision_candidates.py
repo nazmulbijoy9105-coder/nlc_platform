@@ -27,6 +27,11 @@ from canonical_architecture.statutory_rules import (  # noqa: E402
 )
 
 SOURCE_PATH = "canonical_architecture/statutory_rules.py"
+SOURCE_DEPENDENCY_PATHS = (
+    SOURCE_PATH,
+    "app/rule_engine/canonical_identity.py",
+    "scripts/build_canonical_revision_candidates.py",
+)
 SOURCE_NAMESPACE = "NLC_STATIC_STATUTORY_REGISTRY"
 
 
@@ -66,19 +71,24 @@ def build_candidate_manifest(
         raise ValueError("commit_sha must be a full 40-character Git SHA")
     if commit != head_commit:
         raise ValueError("commit_sha must match the current checkout HEAD; export from a separate checkout for historical commits")
-    committed_blob = _git("rev-parse", f"{commit}:{SOURCE_PATH}")
+    source_blobs = {
+        path: _git("rev-parse", f"{commit}:{path}")
+        for path in SOURCE_DEPENDENCY_PATHS
+    }
+    committed_blob = source_blobs[SOURCE_PATH]
     blob = source_blob_sha or committed_blob
     if len(blob) != 40 or any(ch not in "0123456789abcdef" for ch in blob.lower()):
         raise ValueError("source_blob_sha must be a full 40-character Git blob SHA")
     if blob != committed_blob:
         raise ValueError("source_blob_sha does not belong to the supplied commit")
-    working_blob = _git("hash-object", SOURCE_PATH)
-    dirty = _git("status", "--porcelain", "--", SOURCE_PATH)
-    if working_blob != blob or dirty:
-        raise RuntimeError(
-            f"{SOURCE_PATH} differs from the clean committed source blob; "
-            "commit or discard the change before generating a pinned manifest"
-        )
+    for path, committed_source_blob in source_blobs.items():
+        working_blob = _git("hash-object", path)
+        dirty = _git("status", "--porcelain", "--", path)
+        if working_blob != committed_source_blob or dirty:
+            raise RuntimeError(
+                f"{path} differs from the clean committed source blob; "
+                "commit or discard the change before generating a pinned manifest"
+            )
 
     candidates = []
     for rule_id in sorted(registry):
@@ -126,6 +136,7 @@ def build_candidate_manifest(
         "candidate_count": len(candidates),
         "source_commit": commit,
         "source_blob_sha": blob,
+        "source_blobs": source_blobs,
         "source_namespace": SOURCE_NAMESPACE,
         "legal_approval": "NOT_GRANTED",
         "scoring_authorisation": "NOT_GRANTED",
