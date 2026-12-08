@@ -109,7 +109,10 @@ def _require_test_migration_url() -> str:
     assert _migration_url.database == _app_url.database, (
         "application and migration connections must target the same database"
     )
-    assert _migration_url.username != _app_url.username, (
+    assert _migration_url.username == "nlc_migration_user", (
+        "test migrations must use the restricted nlc_migration_user login"
+    )
+    assert _migration_url.username != _make_url(TEST_DATABASE_APP_URL).username, (
         "application and migration identities must be separate"
     )
     return TEST_DATABASE_MIGRATION_URL
