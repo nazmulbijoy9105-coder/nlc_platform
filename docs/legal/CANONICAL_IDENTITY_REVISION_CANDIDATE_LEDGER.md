@@ -47,6 +47,8 @@ The candidate definitions are engineering snapshots of the current static regist
 
 ## Controlled 85-row staging load
 
+Set `NLC_STAGING_MIGRATION_DATABASE_URL` to the restricted migration-login URL for the exact disposable Neon child branch before running the commands below. Do not use the production branch or paste credentials into logs.
+
 After migrations 0129 through 0132 have been rehearsed successfully on a disposable/staging database, generate the pinned manifest and load it using the dedicated migration connection:
 
 ```bash
