@@ -121,7 +121,7 @@ def test_ast_rule_source_reconciliation_is_complete_and_fail_closed(tmp_path: Pa
         assert rule["legal_review_status"] == "REVIEW_REQUIRED"
         evaluator_row = rule["evaluator_registry"]
         assert evaluator_row["product_scoring_member"] is True
-        assert evaluator_row["verified_counsel_member"] is False
+        assert evaluator_row["legal_review_approved"] is False
         assert evaluator_row["score_deduction_member"] is True
         assert evaluator_row["authorized_black_override_member"] is (rule["historical_rule_id"] == "INC-003")
         identity_row = rule["identity_registry"]
