@@ -38,7 +38,7 @@ async def test_super_admin_kpis_include_the_authorized_portfolio(
 
 
 @pytest.mark.asyncio
-async def test_released_risk_kpis_remain_scoped_by_postgres_rls(
+async def test_released_risk_kpis_have_deterministic_empty_buckets(
     db, db_company, db_other_company, db_super_admin, monkeypatch
 ):
     # Exercise the released aggregate SQL branch while PostgreSQL RLS remains
@@ -51,13 +51,11 @@ async def test_released_risk_kpis_remain_scoped_by_postgres_rls(
     assert result["dashboard_mode"] == "STATUTORY_RISK"
     assert result["statutory_score_release_status"] == "RELEASED"
     assert result["statutory_risk_aggregates_available"] is True
-    assert result["total_companies"] >= 2
-    assert (
-        result["green_count"]
-        + result["yellow_count"]
-        + result["red_black_count"]
-        + result["not_evaluated_count"]
-    ) == result["total_companies"]
+    assert result["total_companies"] == 2
+    assert result["green_count"] == 0
+    assert result["yellow_count"] == 0
+    assert result["red_black_count"] == 0
+    assert result["not_evaluated_count"] == result["total_companies"]
 
 
 @pytest.mark.asyncio
