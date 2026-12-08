@@ -244,6 +244,61 @@ async def create_rescue_plan(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Company profile data not found")
     profile = CompanyProfile(**_company_profile_kwargs(profile_data, CompanyProfile))
 
+    from dataclasses import fields as dataclass_fields
+    from app.models.company_fact import CompanyFact
+    from app.compliance.fact_provenance import (
+        business_date_today, coerce_company_profile_fact_value,
+        fact_freshness_status, verified_document_fact_keys,
+    )
+    fact_rows = list((await db.execute(
+        select(CompanyFact).where(CompanyFact.company_id == body.company_id)
+    )).scalars().all())
+    grouped_facts: dict[str, list[CompanyFact]] = {}
+    for fact in fact_rows:
+        grouped_facts.setdefault(fact.fact_key, []).append(fact)
+    current_facts: list[CompanyFact] = []
+    for fact_key, versions in grouped_facts.items():
+        superseded_ids = {
+            item.supersedes_fact_id
+            for item in versions if item.supersedes_fact_id is not None
+        }
+        tips = [item for item in versions if item.id not in superseded_ids]
+        if len(tips) != 1:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=f"Company fact version chain for {fact_key} is ambiguous; rescue evaluation is withheld.",
+            )
+        latest = tips[0]
+        if latest.verification_status not in {"REJECTED", "SUPERSEDED"}:
+            current_facts.append(latest)
+    profile_fields = {item.name for item in dataclass_fields(CompanyProfile)}
+    used_facts = []
+    for fact in current_facts:
+        if fact.fact_key in profile_fields and fact.fact_key not in {
+            "company_id", "company_name", "first_agm_date", "last_agm_date", "agm_count"
+        }:
+            setattr(profile, fact.fact_key, coerce_company_profile_fact_value(
+                fact.fact_key, fact.fact_value
+            ))
+            used_facts.append(fact.to_fact_record())
+    profile.verified_fact_keys = verified_document_fact_keys(
+        used_facts, as_of=business_date_today()
+    )
+    profile.verified_fact_context = {
+        fact.fact_key: {
+            "document_id": fact.document_id,
+            "source_reference": fact.source_reference,
+            "verification_status": getattr(fact.verification_status, "value", fact.verification_status),
+            "freshness_status": fact_freshness_status(
+                fact.fact_key, fact.observed_on, business_date_today()
+            ),
+            "observed_on": fact.observed_on.isoformat(),
+            "verified_by": fact.verified_by,
+            "verified_at": fact.verified_at.isoformat() if fact.verified_at else None,
+        }
+        for fact in used_facts
+    }
+
     # Rescue-plan evaluation must use the same complete catalogue binding as
     # ordinary compliance evaluation. Never run an unbound rescue profile.
     catalogue_rows = list((

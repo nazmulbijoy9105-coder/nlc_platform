@@ -8,11 +8,29 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
+import subprocess
 from pathlib import Path
 from typing import Any
 
-EXPECTED_BASELINE = "cefe6f169cd283d2e61071a3b7438657da04321e"
 EXPECTED_REPORT_TYPE = "AST_SOURCE_DEFINITION_RECONCILIATION_NOT_LEGAL_APPROVAL"
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE_ARTIFACT_PATHS = {
+    "scripts/seed_rules.py",
+    "canonical_architecture/statutory_rules.py",
+    "app/rule_engine/engine.py",
+    "canonical_architecture/evidence_model.py",
+    "canonical_architecture/applicability_model.py",
+    "canonical_architecture/legal_reconciliation.py",
+    "canonical_architecture/statutory_rescue.py",
+    "tools/audit_rule_source_reconciliation.py",
+    "tools/build_rule_fact_evidence_contracts.py",
+    "app/rule_engine/canonical_identity.py",
+    "alembic/versions/0116_canonical_rule_identity_registry.py",
+    "alembic/versions/0123_seed_quarantined_rule_identity_candidates.py",
+    "docs/legal/legal_approval_register.yaml",
+    "docs/product/product_rule_approval_register.yaml",
+}
 
 
 def source_label(value: str) -> str:
@@ -146,8 +164,8 @@ def build_contract(rule: dict[str, Any]) -> dict[str, Any]:
         gaps.append("EVIDENCE_ISSUER_UNSPECIFIED")
     if any(item["verification_method"] == "UNSPECIFIED" for item in evidence_items):
         gaps.append("EVIDENCE_VERIFICATION_UNSPECIFIED")
-    if rule["runtime_evaluator_status"] != "FOUND":
-        gaps.append("RUNTIME_EVALUATOR_NOT_RESOLVED")
+    if rule["runtime_evaluator_status"] != "CONSTRUCTOR_SITE_FOUND":
+        gaps.append("RUNTIME_CONSTRUCTOR_SITE_NOT_RESOLVED")
 
     return {
         "historical_rule_id": rule["historical_rule_id"],
@@ -164,8 +182,11 @@ def build_contract(rule: dict[str, Any]) -> dict[str, Any]:
         },
         "contract_status": "DRAFT_INCOMPLETE",
         "gaps": sorted(set(gaps)),
-        "legal_review_status": "REVIEW_REQUIRED",
-        "product_decision_status": "NOT_REVIEWED",
+        "legal_review_status": rule["legal_review_status"],
+        "product_decision_status": rule["product_decision_status"],
+        "approval_registry": rule["approval_registry"],
+        "evaluator_registry": rule["evaluator_registry"],
+        "identity_registry": rule["identity_registry"],
     }
 
 
@@ -176,8 +197,67 @@ def main() -> None:
     args = parser.parse_args()
 
     source = json.loads(args.input.read_text(encoding="utf-8"))
-    if source.get("baseline_commit") != EXPECTED_BASELINE:
+    baseline_commit = source.get("baseline_commit")
+    if not isinstance(baseline_commit, str) or not re.fullmatch(r"[0-9a-f]{40}", baseline_commit):
         raise SystemExit("unexpected AST audit baseline")
+    try:
+        current_commit = subprocess.run(
+            ["git", "rev-parse", "--verify", "HEAD^{commit}"],
+            cwd=ROOT, check=True, capture_output=True, text=True,
+        ).stdout.strip()
+        resolved_commit = subprocess.run(
+            ["git", "rev-parse", "--verify", f"{baseline_commit}^{{commit}}"],
+            cwd=ROOT, check=True, capture_output=True, text=True,
+        ).stdout.strip()
+    except subprocess.CalledProcessError as exc:
+        raise SystemExit("AST audit baseline is not a resolvable Git commit") from exc
+    if resolved_commit != baseline_commit or baseline_commit != current_commit:
+        raise SystemExit("AST audit baseline must be the exact current checkout commit")
+    try:
+        dirty = subprocess.run(
+            ["git", "diff", "--quiet", "HEAD", "--", *sorted(SOURCE_ARTIFACT_PATHS)],
+            cwd=ROOT, capture_output=True, text=True, check=False,
+        )
+    except OSError as exc:
+        raise SystemExit("could not inspect pinned source working-tree state") from exc
+    if dirty.returncode == 1:
+        raise SystemExit("pinned source artifacts have uncommitted changes; regenerate the source audit")
+    if dirty.returncode != 0:
+        raise SystemExit("Git could not verify pinned source working-tree state")
+    source_artifacts = source.get("source_artifacts")
+    if not isinstance(source_artifacts, list) or not source_artifacts:
+        raise SystemExit("AST audit source_artifacts are required for provenance validation")
+    seen_paths: set[str] = set()
+    for artifact in source_artifacts:
+        if not isinstance(artifact, dict):
+            raise SystemExit("malformed AST audit source artifact")
+        path = artifact.get("path")
+        blob_sha = artifact.get("blob_sha")
+        if (
+            not isinstance(path, str) or not path or path.startswith("/")
+            or ".." in Path(path).parts or path in seen_paths
+            or not isinstance(blob_sha, str) or not re.fullmatch(r"[0-9a-f]{40}", blob_sha)
+        ):
+            raise SystemExit("malformed or duplicate AST audit source artifact")
+        seen_paths.add(path)
+        try:
+            actual_blob = subprocess.run(
+                ["git", "rev-parse", f"{baseline_commit}:{path}"],
+                cwd=ROOT, check=True, capture_output=True, text=True,
+            ).stdout.strip()
+        except subprocess.CalledProcessError as exc:
+            raise SystemExit(f"AST audit source path is absent from baseline: {path}") from exc
+        if actual_blob != blob_sha:
+            raise SystemExit(f"AST audit source blob mismatch for {path}")
+    if seen_paths != SOURCE_ARTIFACT_PATHS:
+        missing = sorted(SOURCE_ARTIFACT_PATHS - seen_paths)
+        extra = sorted(seen_paths - SOURCE_ARTIFACT_PATHS)
+        raise SystemExit(
+            f"AST audit source artifact coverage mismatch; missing={missing}, extra={extra}"
+        )
+    artifact_blobs = {
+        artifact["path"]: artifact["blob_sha"] for artifact in source_artifacts
+    }
     if source.get("report_type") != EXPECTED_REPORT_TYPE:
         raise SystemExit("unexpected AST audit report type")
     rules = source.get("rules")
@@ -186,11 +266,28 @@ def main() -> None:
     ids = [rule.get("historical_rule_id") for rule in rules]
     if len(set(ids)) != 85 or ids != sorted(ids):
         raise SystemExit("rule IDs must be unique and sorted")
+    for rule in rules:
+        candidates = rule.get("source_candidates")
+        if not isinstance(candidates, list) or not candidates:
+            raise SystemExit(f"source candidates are required for {rule.get('historical_rule_id')}")
+        for candidate in candidates:
+            if not isinstance(candidate, dict):
+                raise SystemExit("malformed rule source candidate")
+            candidate_path = candidate.get("path")
+            candidate_blob = candidate.get("blob_sha")
+            if (
+                candidate_path not in artifact_blobs
+                or candidate_blob != artifact_blobs[candidate_path]
+            ):
+                raise SystemExit(
+                    f"rule source candidate provenance mismatch for "
+                    f"{rule.get('historical_rule_id')}: {candidate_path}"
+                )
 
     contracts = [build_contract(rule) for rule in rules]
     result = {
         "schema_version": "1.0.0",
-        "baseline_commit": EXPECTED_BASELINE,
+        "baseline_commit": baseline_commit,
         "report_type": "FAIL_CLOSED_FACT_EVIDENCE_CONTRACT_DRAFTS_NOT_APPROVED",
         "jurisdiction": "BD",
         "rule_count": len(contracts),

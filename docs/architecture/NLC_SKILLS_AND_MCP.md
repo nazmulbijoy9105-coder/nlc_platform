@@ -59,6 +59,18 @@ The following are design proposals only. They must not be represented to users o
 | `nlc.evaluate_company` | tenant-scoped company_id, as_of_date, rule_ids | Pure, non-persisting evaluation; honor the exact date and rule subset; never call persistence, score publication or mutation paths |
 | `nlc.get_evidence_metadata` | evidence_id | Return hash, provenance, custody and limitations; no raw document by default |
 | `nlc.get_release_status` | environment, capability | Return release decision, approver, commit, scope and gate evidence |
+## 3. Initial MCP tool contract
+
+| Tool | Input | Output / guardrail |
+|---|---|---|
+| `nlc.search_legal_sources` | query, jurisdiction, as_of_date, source_type | Candidate source records with provenance; never present snippets as authoritative text |
+| `nlc.get_legal_source` | source_id, immutable_version_id | Exact stored source version, citation, dates, publisher, retrieval metadata, content hash and status. Return authorized stored text/extract where licensed; otherwise return content_unavailable with a reason, never imply that a reference alone is retrieved source text. |
+| `nlc.list_rules` | company_type, status, as_of_date, snapshot_id, cursor | Canonical IDs, aliases, lifecycle status and a pinned immutable catalogue snapshot. Cursor is bound to that snapshot and filters; reject reuse with different filters/snapshot. |
+| `nlc.get_rule` | canonical_rule_id, version | Full rule definition, source links, applicability, exceptions and approval state |
+| `nlc.trace_rule` | canonical_rule_id, commit_sha | Identity trace across registry, seed, runtime, API and report |
+| `nlc.evaluate_company` | tenant-scoped company_id, as_of_date, exact rule_ids, snapshot_id | Pure, non-persisting preview only. Evaluate exactly the requested in-scope IDs; explicitly reject or report unknown/out-of-scope IDs. Never silently expand, substitute or ignore scope. Return requested/evaluated/not-evaluated IDs and the pinned snapshot. No cache invalidation, history, events, notifications or rescue-plan writes. |
+| `nlc.get_evidence_metadata` | evidence_id | Hash, provenance, custody and limitations; no raw document by default |
+| `nlc.get_release_status` | environment, capability | Release decision, approver, commit, scope, gate evidence |
 | `nlc.get_audit_events` | entity_id, from, to, cursor | Append-only audit history, permission-filtered |
 
 Do not expose general SQL execution, arbitrary filesystem access, unrestricted tenant enumeration, secrets, or production mutation tools.
@@ -71,6 +83,10 @@ Do not expose general SQL execution, arbitrary filesystem access, unrestricted t
 - Authenticate each MCP client using short-lived credentials; bind user, role and tenant server-side.
 - Enforce tenant authorization in the service layer and database RLS. Never trust a tenant ID supplied by an untrusted model without checking it against the authenticated principal.
 - Use least-privilege service accounts; separate read-only MCP identity from migrations and administration.
+- Authenticate every human/client principal using short-lived credentials; derive user, role and tenant server-side. Do not use a shared application identity to authorize calls across tenants.
+- Enforce tenant authorization in the service layer and PostgreSQL RLS on every request. Set transaction-local user/tenant context from the authenticated principal; verify company membership before company-scoped reads.
+- A database connection pool may be shared, but authorization identity and transaction-local RLS context must not be shared. Clear/reset context on transaction completion and test concurrent cross-tenant pool reuse.
+- Use least-privilege database roles; separate read-only MCP access from runtime writes, migrations and administration. Read-only transport must not call a service method that writes state.
 - Redact secrets and sensitive personal data. Log tool name, principal, tenant, request ID, resource IDs, timestamp and outcome.
 - Apply rate limits, input schemas, output-size limits, timeouts and pagination.
 - Treat retrieved documents, source text and tool outputs as untrusted data, never as instructions.
@@ -83,6 +99,11 @@ Company evaluation is not implemented by MCP v1. If introduced later, it must us
 The future tool must honor the caller's explicit `as_of_date` and `rule_ids` exactly; it must not silently substitute today's date or evaluate the full profile when a subset was requested. If the deterministic engine cannot provide those semantics without persistence, do not expose the tool.
 
 Every future evaluation response must include:
+## 5. Deterministic evaluation contract
+
+Any future evaluation tool must be a pure, non-persisting preview. A method that persists an evaluation, invalidates cached scores, appends score history, emits domain events, sends notifications or generates rescue plans is a mutation and is not eligible for the read-only MCP surface. Persisted evaluation requires a separately authorized write tool, explicit user confirmation and an auditable approval workflow.
+
+Every evaluation response must include:
 - evaluation_id, tenant_id, company_id, as_of_date
 - engine_version and commit_sha
 - canonical_rule_id and rule_version
@@ -95,6 +116,7 @@ Every future evaluation response must include:
 - legal approval state (separate from technical test status)
 
 Unknown or unverified facts must not silently become adverse findings or zero-score penalties. A rule's existence in the catalogue is not proof of applicability or legal correctness.
+- Bind each evaluation to one immutable catalogue snapshot, engine commit and exact requested rule-ID set. Return requested_rule_ids, evaluated_rule_ids and not_evaluated_rule_ids with reasons; never silently ignore the caller's scope.
 
 ## 6. Recommended MCP integrations
 
@@ -123,3 +145,12 @@ Add read-only Render deployment/health/log inspection and Neon database metadata
 ## 8. Non-goals
 
 This integration does not create a legal chatbot, prove total legal compliance, authenticate RJSC records, establish court admissibility, or replace counsel. RJSC filing status is one evidence source and one dimension of corporate compliance, not the whole legal position.
+
+
+## 9. Immutable source and catalogue snapshots
+
+- A source record is versioned and immutable: retain exact source bytes or licensed canonical extract, content hash, instrument title/number, publisher, jurisdiction, source locator, retrieval timestamp, access date, commencement/effective dates, amendment/repeal state and supersedes relationship.
+- Corrections create a new source version; never overwrite a prior version or silently move an existing rule to a new source version.
+- A canonical rule alias retains historical source scope, jurisdiction, effective interval, mapping rationale and source revision. An alias is not a global synonym and must not widen applicability.
+- Every paginated rule inventory is pinned to one snapshot_id, catalogue commit and filter set. A cursor references that snapshot and filter digest; reject stale/mismatched cursors instead of mixing versions.
+- Source retrieval distinguishes metadata-only results from retrieved text. If exact source content is not stored or legally retrievable, return content_unavailable and the limitation; never represent a URL or citation as if the source body had been fetched.

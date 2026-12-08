@@ -15,7 +15,7 @@ from sqlalchemy.engine import make_url
 from app.db_url import prepare_asyncpg_connection
 from scripts.seed_rules import ILRMF_RULES
 
-EXPECTED_REVISION = "0128_agm001_calendar_month_definition"
+EXPECTED_REVISION = "0129_legal_rule_traceability"
 REQUIRED_TRUE = (
     "identity_archive_present",
     "identities_present",
