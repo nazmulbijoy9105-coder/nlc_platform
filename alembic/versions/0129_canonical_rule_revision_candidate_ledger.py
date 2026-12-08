@@ -223,7 +223,7 @@ def upgrade() -> None:
         CREATE POLICY legal_rule_revision_candidates_migration_owner
         ON public.legal_rule_revision_candidates
         FOR ALL TO nlc_migration_owner
-        USING (true) WITH CHECK (true)
+        USING (current_user = 'nlc_migration_owner') WITH CHECK (current_user = 'nlc_migration_owner')
     """)
     op.execute(
         "REVOKE ALL PRIVILEGES ON TABLE public.legal_rule_revision_candidates "
