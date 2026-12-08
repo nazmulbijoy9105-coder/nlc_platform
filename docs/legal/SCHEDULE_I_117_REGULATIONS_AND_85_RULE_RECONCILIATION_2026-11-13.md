@@ -250,7 +250,7 @@ Every regulation/rule needs these independent fields:
 - Articles clause ID/version, whether expressly adopted, excluded, modified, inconsistent, or silent;
 - duty actor, action, trigger, computation formula, day-count convention, exceptions, extension/consent/order state;
 - evidence type, evidence provenance, identity binding, received/verified timestamps;
-- legal validation state (owner-attested, primary-source-pinned, legal proposition reviewed, independent counsel validated);
+- legal validation state (owner-attested, primary-source-pinned, legal proposition reviewed, qualified legal review recorded);
 - implementation state (unit/integration/parity tested) and production-release state (separate signed release event).
 
 Use tri-state/typed outcomes such as SATISFIED, NOT_SATISFIED, UNKNOWN, NOT_APPLICABLE and REQUIRES_LAWYER_JUDGMENT. Missing Articles or missing evidence must resolve to UNKNOWN / EVIDENCE_MISSING, never FAIL.
