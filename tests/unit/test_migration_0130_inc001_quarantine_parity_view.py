@@ -45,7 +45,7 @@ def test_inc001_quarantine_parity_matches_active_zero_impact_policy():
     assert "NOT legal_rules.is_active" in inc002_clause
     assert "legal_rules.score_impact = 0" in inc002_clause
     assert "legal_rules.verification_status::text = 'PENDING'::text" in inc002_clause
-    assert re.search(r"\\bOR\\b", inc002_clause, re.I) is None
+    assert re.search(r"\bOR\b", inc002_clause, re.I) is None
 
     source = MIGRATION.read_text(encoding="utf-8")
     assert "REVOKE ALL ON audit.production_release_parity FROM PUBLIC" in source
