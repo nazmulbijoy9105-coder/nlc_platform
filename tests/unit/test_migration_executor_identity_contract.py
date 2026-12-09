@@ -87,7 +87,8 @@ def test_ci_migration_login_is_not_privileged_and_requires_set_only_owner_member
 def test_ordinary_test_database_sessions_use_restricted_app_identity():
     source = (ROOT / "tests" / "conftest.py").read_text(encoding="utf-8")
 
-    assert 'os.environ.get("APP_DATABASE_URL"' in source
+    assert 'TEST_DATABASE_APP_URL = os.environ.get(' in source
+    assert '"APP_DATABASE_URL",' in source
     assert 'username == "nlc_app_role"' in source
     assert "create_async_engine(\n        TEST_DATABASE_APP_URL" in source
     assert "await set_admin_context(session)" in source
