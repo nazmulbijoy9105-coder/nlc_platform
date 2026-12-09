@@ -26,7 +26,7 @@ from app.services.base import BaseService
 from app.services.score_invalidation import invalidate_company_score
 
 
-def _agm_profile_evidence(latest_agm) -> dict:
+def _agm_profile_evidence(latest_agm, company_type=None) -> dict:
     """Expose AGM facts only when the underlying evidence and reviewer are verified."""
     empty = {
         "agm_held_this_cycle": None,
@@ -65,19 +65,16 @@ def _agm_profile_evidence(latest_agm) -> dict:
         and getattr(latest_agm, "members_present_verified_at", None) is not None
         and getattr(latest_agm, "members_present_verified_by", None) is not None
     )
-    # quorum_required is a source-backed result, not a default inferred
-    # from missing data. If the current Articles specify a quorum, use that
-    # verified clause. Only when an authenticated review establishes that the
-    # Articles are silent may the caller populate the Section 85(2)(b) default:
-    # private company <=6 members: 2; private company >6: 3; other companies: 5.
-    # Absence of an Articles upload or missing clause metadata is UNKNOWN, not
-    # proof that the Articles are silent.
-    quorum_basis_verified = (
+    # The reviewer must explicitly verify the current Articles. A verified
+    # numeric quorum is used as written. A verified source review with a NULL
+    # quorum means the Articles were inspected and are silent; only then may
+    # Section 85(2)(b)'s statutory default be calculated. Missing Articles
+    # evidence or an unverified member register never means "silent".
+    quorum_source_reviewed = (
         getattr(latest_agm, "quorum_required_verified", False) is True
         and bool(getattr(latest_agm, "quorum_evidence_ref", None))
         and getattr(latest_agm, "quorum_verified_at", None) is not None
         and getattr(latest_agm, "quorum_verified_by", None) is not None
-        and getattr(latest_agm, "quorum_required", None) is not None
     )
     quorum_result_verified = (
         held_verified and latest_agm.agm_held is True
@@ -100,6 +97,15 @@ def _agm_profile_evidence(latest_agm) -> dict:
         and getattr(latest_agm, "entitled_members_count", None) is not None
         and latest_agm.entitled_members_count >= 1
     )
+    company_type_value = getattr(company_type, "value", company_type)
+    quorum_required = getattr(latest_agm, "quorum_required", None)
+    if quorum_source_reviewed and quorum_required is None:
+        if company_type_value == "PRIVATE_LIMITED" and roster_verified:
+            quorum_required = 2 if latest_agm.entitled_members_count <= 6 else 3
+        elif company_type_value == "PUBLIC_LIMITED":
+            quorum_required = 5
+    quorum_basis_verified = quorum_source_reviewed and quorum_required is not None
+
     recipients_complete = (
         roster_verified
         and len(notice_rows) == latest_agm.entitled_members_count
@@ -177,7 +183,7 @@ def _agm_profile_evidence(latest_agm) -> dict:
         "members_present_at_agm": getattr(latest_agm, "members_present", None) if attendance_verified else None,
         "agm_attendance_verified": attendance_verified,
         "agm_attendance_evidence_ref": getattr(latest_agm, "members_present_evidence_ref", None),
-        "agm_quorum_required": getattr(latest_agm, "quorum_required", None) if quorum_basis_verified else None,
+        "agm_quorum_required": quorum_required if quorum_basis_verified else None,
         "agm_quorum_basis_verified": quorum_basis_verified,
         "agm_quorum_evidence_ref": getattr(latest_agm, "quorum_evidence_ref", None),
         "agm_quorum_met": getattr(latest_agm, "quorum_met", None) if quorum_result_verified else None,
@@ -850,7 +856,7 @@ class CompanyService(BaseService[Company]):
         audits_sorted = sorted(company.audits, key=lambda a: a.financial_year, reverse=True)
         latest_audit = audits_sorted[0] if audits_sorted else None
 
-        agm_profile_evidence = _agm_profile_evidence(latest_agm)
+        agm_profile_evidence = _agm_profile_evidence(latest_agm, company.company_type)
 
         # ── Annual Return State ───────────────────────────────────
         returns_sorted = sorted(
