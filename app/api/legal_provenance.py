@@ -1275,12 +1275,20 @@ async def preview_or_release_deadline(
         }
 
     fact_is_verified = (
-        fact.trust_level == "AUTHORIZED_DOCUMENT_BACKED"
+        fact.trust_level in {"AUTHORIZED_DOCUMENT_BACKED", "AUTHORIZED_REFERENCE_BACKED"}
         and fact.verification_status == "VERIFIED"
         and fact.verified_by is not None
         and fact.verified_at is not None
-        and fact.document_id is not None
-        and fact.source_reference
+        and bool(fact.source_reference)
+        and (
+            fact.trust_level == "AUTHORIZED_DOCUMENT_BACKED"
+            and fact.document_id is not None
+            or fact.trust_level == "AUTHORIZED_REFERENCE_BACKED"
+            and fact.document_id is None
+            and bool(fact.source_type)
+            and fact.source_date is not None
+            and bool(fact.source_issuer)
+        )
     )
     release_ready = is_owner_approved and fact_is_verified
     if not release_ready:
@@ -1327,6 +1335,9 @@ async def preview_or_release_deadline(
         "deadline_definition_id": str(definition.id),
         "trigger_fact_id": str(fact.id),
         "trigger_fact_source_reference": fact.source_reference,
+        "trigger_fact_source_type": fact.source_type,
+        "trigger_fact_source_date": fact.source_date.isoformat() if fact.source_date else None,
+        "trigger_fact_source_issuer": fact.source_issuer,
         "trigger_date": trigger_date.isoformat(),
         "due_date": candidate.isoformat(),
         "unit": definition.unit,
