@@ -29,12 +29,12 @@ Status: All fields initially pending. Rule-specific review by a qualified Bangla
 ## Required product-owner disposition and qualified legal reviewer record
 
 Product owner (required): ____________________  Role: ____________________
-Date: _______________________  Signature / recorded approval: ____________________________
+Review date: _______________________  Recorded review disposition reference: ____________________________
 Rule IDs and exact scope covered: ____________________  Next review: __________________
 
 Qualified Bangladesh legal reviewer (internal or external; required for every rule before legal verification eligibility): ____________________
 Qualification / Bar enrolment: ____________________  Date: ____________________
-Signature: ____________________  Written reasoning reference: ____________________
+Reviewer identity / qualification verification: ____________________  Written reasoning reference: ____________________
 
 Independent external counsel (optional, if separately engaged): ____________________
-Enrolment/chamber: ____________________  Date / signature: ____________________
+Enrolment/chamber: ____________________  Review date / record reference: ____________________
