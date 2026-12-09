@@ -23,7 +23,7 @@ SourceStatus = Literal["UNVERIFIED_CANDIDATE", "VERIFIED_PRIMARY_SOURCE", "CONFL
 InputKind = Literal["FACT", "PROVENANCE_REFERENCE", "EVIDENCE_STATUS"]
 InputValueType = Literal["BOOLEAN", "DATE", "INTEGER", "DECIMAL", "STRING", "ENUM"]
 EVIDENCE_STATUS_VALUES = ("PRESENT_REPORTED", "NOT_HELD_REPORTED", "UNKNOWN", "NOT_APPLICABLE")
-_PROVENANCE_FIELDS = ("source_type", "source_reference", "source_date", "issuing_authority", "verified_by", "verified_at")
+_PROVENANCE_FIELDS = ("source_type", "source_reference", "source_date", "reported_by", "reported_at", "verification_status", "verified_by", "verified_at")
 
 
 @dataclass(frozen=True)
@@ -403,6 +403,12 @@ def validate_information_submission(rule_id: str, supplied: dict[str, Any]) -> d
     metadata = LEGAL_RULE_METADATA_REGISTRY[rule_id]
     errors: list[dict[str, str]] = []
     missing: list[str] = []
+    missing_provenance: list[str] = []
+    unverified_provenance: list[str] = []
+    provenance_map = supplied.get("_provenance", {})
+    if not isinstance(provenance_map, dict):
+        provenance_map = {}
+        errors.append({"field": "_provenance", "error": "Expected an object keyed by information field"})
     for item in metadata.information_inputs:
         value = supplied.get(item.key)
         condition_met = False
@@ -418,7 +424,26 @@ def validate_information_submission(rule_id: str, supplied: dict[str, Any]) -> d
             continue
         if not _valid_value(item, value):
             errors.append({"field": item.key, "error": f"Expected {item.value_type}"})
-    if missing or errors:
+            continue
+        if item.provenance_required:
+            provenance = provenance_map.get(item.key, {})
+            if not isinstance(provenance, dict):
+                provenance = {}
+            for provenance_key in ("source_type", "source_reference", "source_date", "reported_by", "reported_at", "verification_status"):
+                provenance_value = provenance.get(provenance_key)
+                if not isinstance(provenance_value, str) or not provenance_value.strip():
+                    missing_provenance.append(f"{item.key}.{provenance_key}")
+            verification_status = provenance.get("verification_status")
+            if verification_status == "VERIFIED":
+                for provenance_key in ("verified_by", "verified_at"):
+                    provenance_value = provenance.get(provenance_key)
+                    if not isinstance(provenance_value, str) or not provenance_value.strip():
+                        missing_provenance.append(f"{item.key}.{provenance_key}")
+            elif verification_status == "UNVERIFIED":
+                unverified_provenance.append(item.key)
+            elif verification_status:
+                errors.append({"field": f"{item.key}.verification_status", "error": "Expected VERIFIED or UNVERIFIED"})
+    if missing or missing_provenance or errors:
         status = "NOT_EVALUATED"
     else:
         status = "INPUTS_PRESENT_PENDING_RULE_VALIDATION"
@@ -426,6 +451,8 @@ def validate_information_submission(rule_id: str, supplied: dict[str, Any]) -> d
         "rule_id": rule_id,
         "status": status,
         "missing_required_inputs": missing,
+        "missing_provenance_fields": missing_provenance,
+        "unverified_provenance_fields": unverified_provenance,
         "validation_errors": errors,
         "file_upload_required": False,
         "scoring_release_eligible": False,
