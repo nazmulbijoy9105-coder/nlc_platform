@@ -806,6 +806,23 @@ def validate_information_submission(rule_id: str, supplied: dict[str, Any]) -> d
         item.evidence_type for item in metadata.evidence_information_requirements
         if item.mapping_approval_status != "APPROVED"
     ]
+    pending_legal_authority = []
+    if metadata.legal_source.source_status != "VERIFIED_PRIMARY_SOURCE":
+        pending_legal_authority.append("PRIMARY_SOURCE_NOT_AUTHENTICATED")
+    if not metadata.legal_source.source_text_sha256:
+        pending_legal_authority.append("SOURCE_TEXT_SHA256_MISSING")
+    if not metadata.legal_source.source_verified_by or not metadata.legal_source.source_verified_at:
+        pending_legal_authority.append("SOURCE_VERIFIER_RECORD_MISSING")
+    if metadata.legal_source.operative_interval_status != "RESOLVED":
+        pending_legal_authority.append("OPERATIVE_INTERVAL_UNRESOLVED")
+    if metadata.legal_source.legal_validation_status != "SOURCE_AND_TEMPORAL_VALIDATION_COMPLETE":
+        pending_legal_authority.append("SOURCE_AND_TEMPORAL_VALIDATION_INCOMPLETE")
+    if pending_legal_authority:
+        errors.append({
+            "field": "legal_authority",
+            "error": "Legal authority/source and operative-interval verification remains incomplete: "
+            + ", ".join(pending_legal_authority),
+        })
     if pending_evidence_role_mappings:
         errors.append({
             "field": "evidence_role_mapping",
@@ -817,7 +834,7 @@ def validate_information_submission(rule_id: str, supplied: dict[str, Any]) -> d
 
     if missing or missing_provenance or unverified or errors:
         status = "NOT_EVALUATED"
-    elif pending_evidence_role_mappings:
+    elif pending_evidence_role_mappings or pending_legal_authority:
         status = "NOT_EVALUATED"
     else:
         status = "INPUTS_PRESENT_PENDING_AUTHORIZED_SOURCE_VERIFICATION_AND_DETERMINISTIC_LEGAL_EVALUATOR"
@@ -833,6 +850,7 @@ def validate_information_submission(rule_id: str, supplied: dict[str, Any]) -> d
         "source_verification_status": "PENDING_AUTHORIZED_STAFF_VERIFICATION",
         "candidate_evidence_roles": [item.evidence_type for item in metadata.evidence_information_requirements],
         "pending_evidence_role_mappings": pending_evidence_role_mappings,
+        "pending_legal_authority": pending_legal_authority,
         "file_upload_required": False,
         "scoring_release_eligible": False,
         "legal_compliance_conclusion": None,
