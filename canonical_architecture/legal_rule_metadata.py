@@ -300,12 +300,14 @@ def _evidence_requirement(
         expected_issuer_class=str(role.get("expected_issuer_class") or "ISSUER_UNRESOLVED"),
         issuer_status=str(role.get("issuer_status") or "ISSUER_UNRESOLVED"),
         collection_guidance=(
-            "This is a source/verification role linked to the rule's structured fact inputs. "
-            "Collect the source type, reference number, source date and issuer as typed information. "
-            "The internal workpack may describe how a source is authenticated; the company user does not upload it. "
-            + str(role.get("collection_procedure") or "")
+            "The company user enters the source type, reference number, source date and issuer as typed information. "
+            "No original, scan, PDF or other attachment is required from the user."
         ),
-        verification_guidance=str(role.get("verification_standard") or "Issuer and authenticity verification method unresolved."),
+        verification_guidance=(
+            str(role.get("verification_standard") or "Issuer and authenticity verification method unresolved.")
+            + " Internal source retrieval guidance: "
+            + str(role.get("collection_procedure") or "No separate retrieval procedure recorded.")
+        ),
         source_mapping_status=str(role.get("status") or "CANDIDATE_EVIDENCE_ROLE_REQUIRES_VERIFICATION"),
     )
 
