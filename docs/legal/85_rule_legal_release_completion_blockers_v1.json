@@ -99,7 +99,7 @@
     "required_handling": [
       "Keep the affected rule unresolved and ineligible for customer-facing statutory scoring while the escalation is open.",
       "Record the issue, affected rule IDs, relevant primary sources, reviewer identity, date, written reasoning and final disposition.",
-      "The disposition may be provided by a qualified Bangladesh legal practitioner acting internally or externally; an independent external-counsel engagement or separate counsel sign-off is not a mandatory product-release gate.",
+      "The disposition may be provided by a qualified Bangladesh legal practitioner acting internally or externally; an independent external-counsel engagement, separate counsel sign-off or signature on the system-generated report is not a mandatory product-release gate.",
       "A product-owner decision cannot silently override a REQUIRES_LAWYER_JUDGMENT status or substitute for missing primary-source evidence."
     ],
     "release_effect": "No score eligibility until the escalation is explicitly resolved and the rule-specific source, operative interval, applicability and product-owner disposition records are complete."
