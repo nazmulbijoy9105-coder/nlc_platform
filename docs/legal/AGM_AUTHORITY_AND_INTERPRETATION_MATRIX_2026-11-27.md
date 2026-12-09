@@ -67,7 +67,8 @@ The following are NLC product-policy choices, not penalties enacted by the Compa
 2. Link it to company, case, court, order date, operative text/paragraphs, affected AGM event, statutory power claimed, and source/certification details.
 3. Track verification, reviewer identity/time, appeal, stay, variation, discharge, and superseding order where supported.
 4. Until a qualified reviewer records a reasoned decision, route the affected outcome to `REQUIRES_LAWYER_JUDGMENT`, UNKNOWN/NOT_EVALUATED, zero impact, no score uplift, and no BLACK override.
-5. A lawyer decision must be attributable, versioned, scoped to the specific event and effective period, and auditable. It must not be a generic “mark compliant” switch.
+5. Re-check order status no more than 30 calendar days before evaluation. Stale status, a pending appeal/stay/variation/supersession, or an undecided order keeps the affected outcome UNKNOWN/NOT_EVALUATED and withholds the published score and risk band.
+6. A lawyer decision must be attributable, versioned, scoped to the specific event and effective period, and auditable. It must bind to the reviewed order status and appeal/stay reference; any change requires a fresh decision. It must not be a generic “mark compliant” switch.
 
 ### C — first-AGM evidence and scoring integration
 
@@ -85,7 +86,7 @@ The following are NLC product-policy choices, not penalties enacted by the Compa
 | Primary statutory source | Official Bangladesh Laws consolidated Companies Act 1994 and General Clauses Act 1897 |
 | Independent counsel approval | **NOT RECORDED** |
 | Counsel reviewer / date | Not assigned / not recorded |
-| AGM-001 implementation | Deterministic calendar-month calculation; A tests pinned separately |
+| AGM-001 implementation | Deterministic calendar-month calculation; tests pinned in `tests/unit/test_agm_deadline_calculation.py` |
 | AGM-002 interpretation | Open where first-AGM proviso affects later scheduling |
 | Court-order effect | Open; no automatic clearance |
 | Month-end clamp | Engineering convention; legal confirmation pending |
