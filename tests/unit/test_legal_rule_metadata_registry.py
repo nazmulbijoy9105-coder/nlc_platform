@@ -58,12 +58,16 @@ def test_information_capture_never_requires_document_attachments() -> None:
             assert item.mapping_status in {
                 "EXPLICIT_CANDIDATE_LINK_REQUIRES_REVIEW",
                 "SEMANTIC_CANDIDATE_REQUIRES_REVIEW",
+                "RULE_SPECIFIC_CANDIDATE_LINK_REQUIRES_REVIEW",
                 "UNMAPPED_REQUIRES_RULE_SPECIFIC_FACT_LINK",
             }
             if item.linked_fact_keys:
                 assert item.mapping_status == "EXPLICIT_CANDIDATE_LINK_REQUIRES_REVIEW"
             elif item.candidate_fact_keys:
-                assert item.mapping_status == "SEMANTIC_CANDIDATE_REQUIRES_REVIEW"
+                assert item.mapping_status in {
+                    "SEMANTIC_CANDIDATE_REQUIRES_REVIEW",
+                    "RULE_SPECIFIC_CANDIDATE_LINK_REQUIRES_REVIEW",
+                }
             else:
                 assert item.mapping_status == "UNMAPPED_REQUIRES_RULE_SPECIFIC_FACT_LINK"
             assert item.mapping_approval_status == "PENDING"
@@ -205,7 +209,8 @@ def test_coverage_summary_reports_real_fact_and_evidence_counts_without_approval
     assert coverage["evidence_information_requirements"] == 304
     assert coverage["evidence_roles_explicitly_linked"] == 154
     assert coverage["evidence_roles_with_semantic_candidates"] == 110
-    assert coverage["evidence_roles_unmapped"] == 40
+    assert coverage["evidence_roles_with_rule_specific_candidate_links"] == 40
+    assert coverage["evidence_roles_unmapped"] == 0
     assert coverage["evidence_role_mappings_approved"] == 0
     assert coverage["facts_with_evidence_links"] >= 292
     assert coverage["facts_without_evidence_links"] == 0
@@ -283,3 +288,38 @@ def test_complete_fact_values_still_do_not_pass_while_evidence_roles_are_unmappe
     assert any(error["field"] == "evidence_role_mapping" for error in result["validation_errors"])
     assert any(error["field"] == "legal_authority" for error in result["validation_errors"])
     assert result["legal_compliance_conclusion"] is None
+
+
+
+def test_all_rule_specific_candidate_links_reference_existing_rule_facts() -> None:
+    from canonical_architecture.evidence_role_fact_candidate_links import (
+        EVIDENCE_ROLE_FACT_CANDIDATE_LINKS,
+    )
+
+    for (rule_id, evidence_type), candidate in EVIDENCE_ROLE_FACT_CANDIDATE_LINKS.items():
+        requirement = next(
+            item for item in LEGAL_RULE_METADATA_REGISTRY[rule_id].evidence_information_requirements
+            if item.evidence_type == evidence_type
+        )
+        assert requirement.candidate_fact_keys == tuple(sorted(candidate["fact_keys"]))
+        assert requirement.mapping_status == "RULE_SPECIFIC_CANDIDATE_LINK_REQUIRES_REVIEW"
+        assert requirement.mapping_approval_status == "PENDING"
+        assert requirement.mapping_approved_by is None
+        assert candidate["rationale"]
+        assert set(requirement.candidate_fact_keys) <= {
+            item.key for item in LEGAL_RULE_METADATA_REGISTRY[rule_id].fact_inputs
+        }
+
+
+def test_candidate_mapping_completion_does_not_approve_or_enable_scoring() -> None:
+    coverage = metadata_coverage_summary()
+    assert coverage["evidence_roles_unmapped"] == 0
+    assert coverage["evidence_role_mappings_approved"] == 0
+    assert coverage["legal_approved_rules"] == 0
+    assert coverage["score_release_eligible_rules"] == 0
+    for metadata in LEGAL_RULE_METADATA_REGISTRY.values():
+        assert metadata.scoring_release_eligible is False
+        assert all(
+            item.mapping_approval_status == "PENDING"
+            for item in metadata.evidence_information_requirements
+        )
