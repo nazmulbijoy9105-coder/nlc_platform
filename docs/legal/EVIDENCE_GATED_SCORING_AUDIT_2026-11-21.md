@@ -68,4 +68,4 @@ Section 34(2) is treated as a penalty provision and is not used as authority for
 
 ## Dated addendum — 3 December 2026
 
-The operator reported that the production `LEGAL_SCORE_RELEASED` switch was OFF on 3 December 2026. This is an operator-reported observation, not a live production probe performed for this audit. The code default remains `false`; verify the current deployed environment and live database state again before any release.
+The operator reported that the production `LEGAL_SCORE_RELEASED` switch was OFF on 3 December 2026. This is an operator-reported observation, not a live production probe performed for this audit. The code default remains `false`; verify the current deployed environment and live database state again before any release. The last reported deployment was `dep-dc86bfqjnfac73dv760g` on SHA `c9d0a50e5246d2c77ffd79d26cd06eb191bfaff7`; this identifier is historical evidence, not proof of the current live SHA.
