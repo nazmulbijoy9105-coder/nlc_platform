@@ -372,6 +372,7 @@ def _evidence_requirement(
     candidate_fact_keys = (
         () if linked_fact_keys else _candidate_fact_links(evidence_type, facts)
     )
+    suggested_fact_keys = linked_fact_keys or candidate_fact_keys
     approval = EVIDENCE_ROLE_MAPPING_APPROVALS.get((rule_id, evidence_type), {})
     approval_status = str(approval.get("status") or "PENDING").upper()
     if approval_status not in {"PENDING", "APPROVED", "REJECTED", "REQUIRES_REMAP"}:
@@ -397,7 +398,7 @@ def _evidence_requirement(
         linked_fact_keys = approved_fact_keys
         mapping_status = (
             "APPROVED_RULE_OWNER_MAPPING"
-            if set(approved_fact_keys) == set(candidate_fact_keys or linked_fact_keys)
+            if set(approved_fact_keys) == set(suggested_fact_keys)
             else "APPROVED_RULE_OWNER_MAPPING_OVERRIDE"
         )
     else:
