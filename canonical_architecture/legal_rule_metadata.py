@@ -189,7 +189,7 @@ _EXPLICIT_TYPES: dict[str, str] = {
     "register_of_contracts": "JSON", "register_of_directors_interests": "JSON",
     "registration_refused": "BOOLEAN", "shares_allotted": "BOOLEAN",
     "voluntary_winding_up": "BOOLEAN",
-    "agm_date": "DATE", "agm_held": "BOOLEAN",
+    "agm_date": "DATE", "agm_held": "BOOLEAN", "agm_quorum_required": "INTEGER",
     "articles_authority_evidence_ref": "STRING", "articles_clause_evidence_ref": "STRING",
     "board_approved": "BOOLEAN", "board_meeting_held": "BOOLEAN",
     "capital_increase_event_verified": "BOOLEAN", "charge_created": "BOOLEAN",
