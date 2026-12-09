@@ -15,7 +15,7 @@ def derive_compliance_outcome(flag, *, legal_review_verified: bool) -> str:
 
     Positive COMPLIANT requires an explicit engine COMPLIANT state, an explicit
     passing evaluation state, applicable/unresolved finding context, and an
-    independently counsel-verified rule identifier.
+    verified legal-review status for the applicable rule identifier.
     """
     state = _value(getattr(flag, "state", None))
     evaluation = _value(getattr(flag, "eval_state", None))
