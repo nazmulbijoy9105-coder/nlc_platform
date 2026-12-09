@@ -147,6 +147,7 @@ def test_unverified_reported_information_cannot_become_a_legal_pass() -> None:
             },
         },
     )
-    assert result["status"] == "NOT_EVALUATED" or result["status"] == "INPUTS_PRESENT_PENDING_RULE_VALIDATION"
+    assert result["status"] == "NOT_EVALUATED"
+    assert "is_active" in result["unverified_provenance_fields"]
     assert result["scoring_release_eligible"] is False
     assert result["file_upload_required"] is False
