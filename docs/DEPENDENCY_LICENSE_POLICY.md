@@ -117,7 +117,7 @@ sufficient evidence.
 
 Additional exact-release mappings added after the runtime inventory was inspected:
 
-| Package / version | Exact inventory metadata | Verified SPDX | Release-pinned evidence |
+| Package / version | Exact inventory metadata | Verified SPDX | Evidence source and type |
 |---|---|---|---|
 | Jinja2 3.1.6 | `BSD License` | BSD-3-Clause | [LICENSE.txt](https://github.com/pallets/jinja/blob/3.1.6/LICENSE.txt) |
 | MarkupSafe 2.1.5 | `BSD License; BSD-3-Clause` | BSD-3-Clause | [LICENSE.rst](https://github.com/pallets/markupsafe/blob/2.1.5/LICENSE.rst) |
