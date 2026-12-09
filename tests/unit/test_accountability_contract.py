@@ -6,6 +6,7 @@ from app.rule_engine.accountability import (
     AccountabilityAssessment,
     AuditTransition,
     Dependency,
+    DependencyInventory,
     DependencyAssessment,
     DependencyState,
     EvidenceState,
@@ -26,7 +27,22 @@ NOW = datetime(2026, 12, 9, tzinfo=timezone.utc)
 
 
 def provenance():
-    return ReviewProvenance("reviewer-1", NOW, "independent-completeness-review", "review:123")
+    return ReviewProvenance(
+        "reviewer-1", NOW, "independent-completeness-review",
+        "review:123", "RJSC_COMPANY_COMPLIANCE", "reviewer-authority:1"
+    )
+
+
+def inventory(*dependency_ids):
+    ids = tuple(dependency_ids)
+    return DependencyInventory(
+        scope_id="RJSC_COMPANY_COMPLIANCE",
+        inventory_version="v1",
+        universe_reference="dependency-universe:2026-12",
+        universe_hash="c" * 64,
+        candidate_dependency_ids=ids,
+        reviewed_dependency_ids=ids,
+    )
 
 
 def dependency(**overrides):
@@ -51,6 +67,7 @@ def assessment(**overrides):
         evaluated_on=date(2026, 12, 9),
         dependency_assessment=DependencyAssessment.ASSESSED_COMPLETE,
         completeness_review=provenance(),
+        dependency_inventory=inventory("DEP-1"),
         legal_validation=LegalValidation.AUTHORISED,
         technical_validation=TechnicalValidation.PASS,
         dependencies=(dependency(),),
@@ -69,7 +86,70 @@ def test_all_gates_allow_definitive():
 def test_empty_dependency_list_without_explicit_completeness_assessment_requires_review():
     result = classify_assessment(assessment(
         dependencies=(),
+        dependency_inventory=inventory(),
         dependency_assessment=DependencyAssessment.NOT_ASSESSED,
+    ))
+    assert result.status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_empty_dependency_list_cannot_be_declared_complete_without_inventory():
+    result = classify_assessment(assessment(
+        dependencies=(),
+        dependency_inventory=None,
+    ))
+    assert result.status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_empty_dependency_list_requires_scope_bound_inventory_and_review():
+    result = classify_assessment(assessment(
+        dependencies=(),
+        dependency_inventory=inventory(),
+    ))
+    assert result.status == OutputStatus.DEFINITIVE
+
+
+def test_inventory_must_reconcile_exactly_with_supplied_dependencies():
+    result = classify_assessment(assessment(
+        dependency_inventory=inventory("DEP-1", "DEP-2"),
+    ))
+    assert result.status == OutputStatus.REVIEW_REQUIRED
+    assert "DEPENDENCY_INVENTORY_RECONCILIATION_FAILED" in result.reasons[0]
+
+
+def test_completeness_review_must_be_authorised_for_inventory_scope():
+    wrong_scope = ReviewProvenance(
+        "reviewer-1", NOW, "independent-completeness-review",
+        "review:123", "OTHER_SCOPE", "reviewer-authority:1"
+    )
+    result = classify_assessment(assessment(completeness_review=wrong_scope))
+    assert result.status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_invalid_inventory_hash_requires_review():
+    invalid = DependencyInventory(
+        "RJSC_COMPANY_COMPLIANCE", "v1", "dependency-universe:2026-12",
+        "not-a-sha256", ("DEP-1",), ("DEP-1",)
+    )
+    result = classify_assessment(assessment(dependency_inventory=invalid))
+    assert result.status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_duplicate_dependency_ids_require_review():
+    result = classify_assessment(assessment(
+        dependencies=(dependency(), dependency()),
+        dependency_inventory=inventory("DEP-1"),
+    ))
+    assert result.status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_invalid_effective_interval_requires_review():
+    invalid = dependency(
+        effective_from=date(2025, 1, 1),
+        effective_to=date(2024, 1, 1),
+    )
+    result = classify_assessment(assessment(
+        dependencies=(invalid,),
+        dependency_inventory=inventory("DEP-1"),
     ))
     assert result.status == OutputStatus.REVIEW_REQUIRED
 
@@ -182,7 +262,9 @@ def test_invalid_source_hash_prevents_definitive_output():
 
 def test_expired_dependency_is_not_applied_to_later_date():
     old = dependency(effective_from=date(2010, 1, 1), effective_to=date(2020, 1, 1))
-    result = classify_assessment(assessment(dependencies=(old,)))
+    result = classify_assessment(assessment(
+        dependencies=(old,), dependency_inventory=inventory("DEP-1")
+    ))
     assert result.status == OutputStatus.DEFINITIVE
 
 
