@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import pytest
 from sqlalchemy import text
+from fastapi import HTTPException
 
 pytestmark = [pytest.mark.integration]
 
@@ -134,26 +135,26 @@ async def test_bulk_mapping_endpoint_rejects_unknown_rule_and_source_atomically(
 
 
 @pytest.mark.asyncio
-async def test_customer_calendar_generator_uses_database_registry_without_false_no_due_claim(
+async def test_customer_calendar_generation_is_withheld_without_approved_manifest(
     db, db_company
 ):
-    """The customer generation route reports an empty registry explicitly."""
+    """An empty legal registry cannot be exposed as a released customer calendar."""
     from types import SimpleNamespace
 
     from app.api.calendar import generate_calendar
 
-    result = await generate_calendar(
-        company_id=db_company.id,
-        years_ahead=2,
-        db=db,
-        current_user=SimpleNamespace(role="CLIENT_DIRECTOR"),
-    )
+    with pytest.raises(HTTPException) as exc_info:
+        await generate_calendar(
+            company_id=db_company.id,
+            years_ahead=2,
+            db=db,
+            current_user=SimpleNamespace(role="CLIENT_DIRECTOR"),
+        )
 
-    assert result["processed"] == 0
-    assert result["count"] == 0
-    assert result["results"] == []
-    assert result["events"] == []
-    assert result["no_obligation_inference"] is True
+    assert exc_info.value.status_code == 503
+    assert exc_info.value.detail == (
+        "No registered product-owner approved deadline manifest is available for generation."
+    )
 
 
 @pytest.mark.asyncio
