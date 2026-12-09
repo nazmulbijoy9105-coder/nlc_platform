@@ -38,6 +38,10 @@ def test_85_rule_catalogue_matches_source_review_register_and_engine_allowlist()
         r"(?m)^approved_rule_ids:\s*\[([^\]]*)\]\s*$", register_text
     )
     assert approved_match is not None, "approved_rule_ids must be explicit"
+    assert "approval_policy: qualified_bd_legal_practitioner_plus_product_owner_disposition" in register_text
+    assert "qualified_legal_reviewer_required: true" in register_text
+    assert "external_counsel_required: false" in register_text
+    assert "product-owner attestation alone is not sufficient legal verification" in register_text
     approved_ids = set(
         re.findall(r"[A-Z][A-Z0-9]*-[0-9]+", approved_match.group(1))
     )
@@ -80,8 +84,9 @@ def test_product_scoring_needs_source_verification_but_no_separate_counsel_appro
     assert finding.eval_state == "VIOLATION"
     assert finding.score_impact > 0
     assert engine_module.VERIFIED_RULE_IDS == frozenset({"AUD-001"})
-    # Source verification and product-owner disposition are recorded; no separate
-    # external-counsel approval is required for this test release.
+    # This trusted VERIFIED_RULE_IDS fixture represents authenticated source
+    # evidence, qualified Bangladesh practitioner review and a separate owner
+    # disposition. No additional independent external-counsel approval is required.
     assert output.score_breakdown.category_deductions["AUD"] > 0
 
 
