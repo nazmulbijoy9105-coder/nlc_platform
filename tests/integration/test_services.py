@@ -260,6 +260,7 @@ class TestComplianceService:
         # This fixture explicitly exercises the paused-product-release contract.
         # Do not depend on the production default, which is now owner-enabled.
         monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
+        monkeypatch.setattr(engine_module, "ILRMF_VERSION", "test-ilrmf-v1")
 
         # Use the production result contract so added scoring fields fail
         # immediately at fixture construction instead of deep in persistence.
