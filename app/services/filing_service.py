@@ -66,9 +66,11 @@ class AGMService(BaseService[AGM]):
         agm_type = str(agm_type).strip().upper()
         if agm_type not in {"ANNUAL", "FIRST", "EXTRAORDINARY"}:
             raise HTTPException(status_code=422, detail="agm_type must be ANNUAL, FIRST or EXTRAORDINARY.")
-        await self.db.execute(
+        company_lock = await self.db.execute(
             select(Company.id).where(Company.id == company_id).with_for_update()
         )
+        if company_lock.scalar_one_or_none() is None:
+            raise HTTPException(status_code=404, detail="Company not found.")
         existing_agm = await self.db.execute(
             select(AGM.id).where(
                 AGM.company_id == company_id,
