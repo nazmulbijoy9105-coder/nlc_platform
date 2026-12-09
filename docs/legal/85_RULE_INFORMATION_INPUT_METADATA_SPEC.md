@@ -60,7 +60,7 @@ All 214 unique fact keys have a non-provisional type mapping and match the runti
 
 ## 5. Evidence as source information, not a separate file field
 
-The workpack contains 304 candidate evidence roles. Every one of the 292 fact records links to at least one candidate evidence role. Evidence roles describe the source class, expected issuer, verification standard and internal retrieval guidance; they are not 304 additional upload controls or separate mandatory document fields.
+The workpack contains 304 candidate evidence roles. Every one of the 292 fact records links to at least one candidate evidence role. Of the 304 role records, 154 currently link back to one or more structured fact inputs and 150 remain unmapped. Those unmapped roles are explicitly marked UNMAPPED_REQUIRES_RULE_SPECIFIC_FACT_LINK; they are unresolved rule-completion work, not silently assigned to a guessed fact. Evidence roles describe the source class, expected issuer, verification standard and internal retrieval guidance; they are not 304 additional upload controls or separate mandatory document fields.
 
 For each fact, the company user supplies structured source information:
 
@@ -93,7 +93,9 @@ User-entered source details remain UNVERIFIED until that review. Missing source 
 | Newly exposed CompanyProfile fields | 81 |
 | Fact keys with non-provisional type mappings | 214 / 214 |
 | Candidate evidence roles | 304 |
-| Candidate fact records with evidence links | 292 / 292 |
+| Evidence roles linked to fact inputs | 154 / 304 |
+| Unmapped evidence roles requiring rule-specific resolution | 150 / 304 |
+| Candidate fact records with at least one evidence link | 292 / 292 |
 | Candidate primary-source URLs recorded | 85 / 85 |
 | Located primary-source anchors | 27 |
 | Qualified legal-reviewed rules | 0 |
