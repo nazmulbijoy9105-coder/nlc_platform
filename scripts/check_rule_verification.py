@@ -48,20 +48,27 @@ def _seed_rule_ids(source: str) -> set[str]:
 
 
 def _verified_rule_ids_empty(source: str) -> bool:
-    """Accept exactly one literal empty frozenset declaration, annotated or not."""
+    """Require one empty declaration and reject every later form of rebinding."""
     tree = ast.parse(source)
+    stores = [
+        node for node in ast.walk(tree)
+        if isinstance(node, ast.Name)
+        and node.id == "VERIFIED_RULE_IDS"
+        and isinstance(node.ctx, ast.Store)
+    ]
+    if len(stores) != 1:
+        return False
+
+    declaration = stores[0]
     assignments = [
         node for node in ast.walk(tree)
         if (
             isinstance(node, ast.AnnAssign)
-            and isinstance(node.target, ast.Name)
-            and node.target.id == "VERIFIED_RULE_IDS"
+            and node.target is declaration
         ) or (
             isinstance(node, ast.Assign)
-            and any(
-                isinstance(target, ast.Name) and target.id == "VERIFIED_RULE_IDS"
-                for target in node.targets
-            )
+            and len(node.targets) == 1
+            and node.targets[0] is declaration
         )
     ]
     if len(assignments) != 1:
