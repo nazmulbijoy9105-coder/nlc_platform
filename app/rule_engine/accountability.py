@@ -83,6 +83,8 @@ class ReviewProvenance:
         self,
         required_scope: str | None = None,
         required_inventory_hash: str | None = None,
+        required_reviewer_id: str | None = None,
+        required_authorization_reference: str | None = None,
     ) -> bool:
         hash_valid = (
             len(self.reviewed_inventory_hash) == 64
@@ -99,6 +101,11 @@ class ReviewProvenance:
             and (
                 required_inventory_hash is None
                 or self.reviewed_inventory_hash == required_inventory_hash
+            )
+            and (required_reviewer_id is None or self.reviewer_id == required_reviewer_id)
+            and (
+                required_authorization_reference is None
+                or self.authorization_reference == required_authorization_reference
             )
             and self.reviewed_at.tzinfo is not None
         )
@@ -151,6 +158,11 @@ class DependencyInventory:
     reviewed_dependency_ids: tuple[str, ...]
     artifact_digest_verified: bool = False
     reviewer_authority_verified: bool = False
+    # Trusted-ingestion outputs: populate only from parsed artifact bytes and
+    # the authenticated reviewer record, never from caller/request payloads.
+    artifact_dependency_ids: tuple[str, ...] = ()
+    verified_reviewer_id: str = ""
+    verified_authorization_reference: str = ""
 
     def valid(self) -> bool:
         digest_valid = (
@@ -163,14 +175,19 @@ class DependencyInventory:
             self.scope_id.strip()
             and self.inventory_version.strip()
             and self.universe_reference.strip()
-            and self.artifact_digest_verified
-            and self.reviewer_authority_verified
+            and self.artifact_digest_verified is True
+            and self.reviewer_authority_verified is True
+            and bool(self.verified_reviewer_id.strip())
+            and bool(self.verified_authorization_reference.strip())
             and digest_valid
             and len(candidates) == len(set(candidates))
             and len(reviewed) == len(set(reviewed))
+            and len(self.artifact_dependency_ids) == len(set(self.artifact_dependency_ids))
             and set(candidates) == set(reviewed)
+            and set(candidates) == set(self.artifact_dependency_ids)
             and all(item.strip() for item in candidates)
             and all(item.strip() for item in reviewed)
+            and all(item.strip() for item in self.artifact_dependency_ids)
         )
 
 
@@ -181,6 +198,7 @@ class AccountabilityAssessment:
     dependency_assessment: DependencyAssessment
     completeness_review: ReviewProvenance | None
     dependency_inventory: DependencyInventory | None
+    applicable_scope_id: str
     legal_validation: LegalValidation
     technical_validation: TechnicalValidation
     dependencies: tuple[Dependency, ...] = ()
@@ -198,19 +216,24 @@ def classify_assessment(assessment: AccountabilityAssessment) -> Decision:
     """Classify without upgrading missing, disputed or unauthenticated inputs."""
     reasons: list[str] = []
 
-    if assessment.dependency_assessment == DependencyAssessment.NOT_ASSESSED:
-        return Decision(OutputStatus.REVIEW_REQUIRED, ("DEPENDENCIES_NOT_ASSESSED",))
-    if assessment.dependency_assessment == DependencyAssessment.ASSESSED_INCOMPLETE:
-        return Decision(OutputStatus.REVIEW_REQUIRED, ("DEPENDENCY_SET_INCOMPLETE",))
+    if assessment.dependency_assessment is not DependencyAssessment.ASSESSED_COMPLETE:
+        return Decision(OutputStatus.REVIEW_REQUIRED, ("DEPENDENCY_SET_NOT_EXPLICITLY_COMPLETE",))
 
     inventory = assessment.dependency_inventory
-    if inventory is None or not inventory.valid():
-        return Decision(OutputStatus.REVIEW_REQUIRED, ("DEPENDENCY_INVENTORY_INVALID_OR_MISSING",))
+    if (
+        inventory is None
+        or not inventory.valid()
+        or not assessment.applicable_scope_id.strip()
+        or inventory.scope_id != assessment.applicable_scope_id
+    ):
+        return Decision(OutputStatus.REVIEW_REQUIRED, ("DEPENDENCY_INVENTORY_INVALID_OR_WRONG_SCOPE",))
     if (
         assessment.completeness_review is None
         or not assessment.completeness_review.valid(
-            required_scope=inventory.scope_id,
+            required_scope=assessment.applicable_scope_id,
             required_inventory_hash=inventory.universe_hash,
+            required_reviewer_id=inventory.verified_reviewer_id,
+            required_authorization_reference=inventory.verified_authorization_reference,
         )
     ):
         return Decision(OutputStatus.REVIEW_REQUIRED, ("COMPLETENESS_REVIEW_PROVENANCE_MISSING_OR_OUT_OF_SCOPE",))
@@ -338,5 +361,5 @@ def calculate_correction_impact(
         corrected_dependency_id=corrected_dependency_id,
         affected_output_ids=affected,
         historical_outputs_preserved=True,
-        follow_up_status=OutputStatus.REVIEW_REQUIRED if affected else OutputStatus.REVIEW_REQUIRED,
+        follow_up_status=OutputStatus.REVIEW_REQUIRED if affected else OutputStatus.WITHHELD,
     )
