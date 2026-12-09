@@ -51,7 +51,8 @@ def test_information_capture_never_requires_document_attachments() -> None:
         for item in metadata.fact_inputs:
             assert "file upload is not required" in item.collection_prompt.lower()
         for item in metadata.evidence_information_requirements:
-            assert "does not upload it" in item.collection_guidance.lower()
+            assert "no original" in item.collection_guidance.lower()
+            assert "attachment is required" in item.collection_guidance.lower()
             assert item.linked_fact_keys
             assert item.expected_issuer_class
 
