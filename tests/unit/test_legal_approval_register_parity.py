@@ -38,7 +38,10 @@ def test_85_rule_catalogue_matches_source_review_register_and_engine_allowlist()
         r"(?m)^approved_rule_ids:\s*\[([^\]]*)\]\s*$", register_text
     )
     assert approved_match is not None, "approved_rule_ids must be explicit"
-    assert "approval_policy: qualified_bd_legal_practitioner_plus_product_owner_disposition" in register_text
+    assert (
+        "approval_policy: qualified_bd_legal_practitioner_plus_product_owner_disposition"
+        in register_text
+    )
     assert "qualified_legal_reviewer_required: true" in register_text
     assert "external_counsel_required: false" in register_text
     assert "product-owner attestation alone is not sufficient legal verification" in register_text
