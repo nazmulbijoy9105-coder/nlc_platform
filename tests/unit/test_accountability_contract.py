@@ -147,6 +147,9 @@ def test_inventory_artifact_digest_must_be_verified_by_ingestion_layer():
         "RJSC_COMPANY_COMPLIANCE", "v1", "dependency-universe:2026-12",
         "c" * 64, ("DEP-1",), ("DEP-1",),
         artifact_digest_verified=False, reviewer_authority_verified=True,
+        artifact_dependency_ids=("DEP-1",),
+        verified_reviewer_id="reviewer-1",
+        verified_authorization_reference="reviewer-authority:1",
     )
     result = classify_assessment(assessment(dependency_inventory=unverified))
     assert result.status == OutputStatus.REVIEW_REQUIRED
@@ -157,6 +160,9 @@ def test_reviewer_authority_must_be_verified_by_ingestion_layer():
         "RJSC_COMPANY_COMPLIANCE", "v1", "dependency-universe:2026-12",
         "c" * 64, ("DEP-1",), ("DEP-1",),
         artifact_digest_verified=True, reviewer_authority_verified=False,
+        artifact_dependency_ids=("DEP-1",),
+        verified_reviewer_id="reviewer-1",
+        verified_authorization_reference="reviewer-authority:1",
     )
     result = classify_assessment(assessment(dependency_inventory=unverified))
     assert result.status == OutputStatus.REVIEW_REQUIRED
