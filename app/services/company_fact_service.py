@@ -299,6 +299,9 @@ class CompanyFactService:
             # original user assertion remains in the audit chain.
             fact.verification_status = "SUPERSEDED"
             fact.verification_note = "Superseded by an independently verified structured source-reference version."
+            # The database insert trigger requires the parent assertion to be
+            # visibly SUPERSEDED before its verified successor is inserted.
+            await self.db.flush()
             verified_fact = CompanyFact(
                 company_id=fact.company_id,
                 fact_key=fact.fact_key,
