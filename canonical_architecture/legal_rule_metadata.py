@@ -13,6 +13,7 @@ from typing import Any, Literal
 from canonical_architecture.applicability_model import APPLICABILITY_REGISTRY
 from canonical_architecture.evidence_model import EVIDENCE_REGISTRY
 from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
+from canonical_architecture.legal_source_catalogue import source_records_for_law
 
 EXPECTED_RULE_COUNT = 85
 METADATA_SCHEMA_VERSION = "1.1.0"
@@ -26,12 +27,28 @@ _PROVENANCE_FIELDS = ("source_type", "source_reference", "source_date", "issuing
 
 
 @dataclass(frozen=True)
+class LegalSourceRevision:
+    source_id: str
+    instrument_title: str
+    official_uri: str
+    instrument_number: str | None
+    enactment_date: date | None
+    commencement_date: date | None
+    source_notes: str
+
+
+@dataclass(frozen=True)
 class LegalSourceMetadata:
     jurisdiction: str
     instrument_title: str
     candidate_citation: str
     issuing_authority: str | None
     official_source_uri: str | None = None
+    supplementary_source_uris: tuple[str, ...] = ()
+    source_record_ids: tuple[str, ...] = ()
+    source_revisions: tuple[LegalSourceRevision, ...] = ()
+    source_capture_status: str = "OFFICIAL_SOURCE_NOT_LOCATED"
+    enactment_date: date | None = None
     official_gazette_reference: str | None = None
     publication_date: date | None = None
     commencement_date: date | None = None
@@ -270,12 +287,45 @@ def build_legal_rule_metadata_registry() -> dict[str, RuleLegalMetadata]:
 
         law = str(rule.law).strip()
         provision = str(rule.provision).strip()
+        source_records = source_records_for_law(law)
+        source_revisions = tuple(
+            LegalSourceRevision(
+                source_id=record.source_id,
+                instrument_title=record.instrument_title,
+                official_uri=record.official_uri,
+                instrument_number=record.instrument_number,
+                enactment_date=date.fromisoformat(record.enactment_date) if record.enactment_date else None,
+                commencement_date=date.fromisoformat(record.commencement_date) if record.commencement_date else None,
+                source_notes=record.source_notes,
+            )
+            for record in source_records
+        )
         source = LegalSourceMetadata(
             jurisdiction="Bangladesh",
             instrument_title=_instrument_title(law),
             candidate_citation=provision or law,
             issuing_authority=str(rule.authority).strip() or None,
+            official_source_uri=source_records[0].official_uri if source_records else None,
+            supplementary_source_uris=tuple(record.official_uri for record in source_records[1:]),
+            source_record_ids=tuple(record.source_id for record in source_records),
+            source_revisions=source_revisions,
+            source_capture_status=(
+                "OFFICIAL_PRIMARY_SOURCE_LOCATED_NOT_PROVISION_VERIFIED"
+                if source_records else "OFFICIAL_SOURCE_NOT_LOCATED"
+            ),
+            enactment_date=(
+                date.fromisoformat(source_records[0].enactment_date)
+                if source_records and source_records[0].enactment_date else None
+            ),
+            commencement_date=(
+                date.fromisoformat(source_records[0].commencement_date)
+                if source_records and source_records[0].commencement_date else None
+            ),
             source_status="UNVERIFIED_CANDIDATE",
+            source_notes=(
+                source_records[0].source_notes if source_records
+                else "No official primary source URI has yet been captured for this candidate instrument."
+            ),
         )
         missing_generic_evidence = any(x == "DOCUMENTARY_EVIDENCE" for x in rule.evidence_required)
         information_status = (
