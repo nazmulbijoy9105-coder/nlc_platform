@@ -5052,7 +5052,7 @@
           "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/63234_51897.pdf",
           "primary_record_id": "BD_VAT_AMENDMENT_ORDINANCE_38_2026",
           "source_claim_status": "DPP_INDEX_AND_GAZETTE_HEADER_MATCH",
-          "rule_effect_status": "HISTORICAL_OR REPEALED; NOT_CURRENT_SOURCE_FOR_S64",
+          "rule_effect_status": "HISTORICAL_REPEALED_INSTRUMENT; NOT_CURRENT_SOURCE_FOR_S64",
           "superseded_by": "BD_VAT_AMENDMENT_ACT_113_2026",
           "current_status": "REPEALED_BY_ACT_113_2026; ACT_113_DEEMED_EFFECTIVE_FROM_2026_10_01",
           "committed_effect_note": "Ordinance 38/2026 was subsequently repealed by Act 113/2026. Do not use the ordinance as the current source; retain it as a historical instrument in the chain."
