@@ -159,11 +159,11 @@ def build_legal_rule_metadata_registry() -> dict[str, RuleLegalMetadata]:
         provision = str(rule.provision).strip()
         candidate_citation = provision or law
         instrument_title = law.split(",")[0].strip() if law else "UNRESOLVED LEGAL INSTRUMENT"
-        source_status: SourceStatus = (
-            "UNVERIFIED_CANDIDATE"
-            if rule.provision_status != ProvisionStatus.VERIFIED
-            else "VERIFIED_PRIMARY_SOURCE"
-        )
+        # A registry verification flag alone is not proof that this metadata
+        # contains an authenticated primary source. Until an official URI,
+        # source digest and effective-date record are populated, keep the
+        # source status explicitly unverified.
+        source_status: SourceStatus = "UNVERIFIED_CANDIDATE"
         source = LegalSourceMetadata(
             jurisdiction="Bangladesh",
             instrument_title=instrument_title,
@@ -187,11 +187,7 @@ def build_legal_rule_metadata_registry() -> dict[str, RuleLegalMetadata]:
                 if applicability is not None and evidence_mapping is not None
                 else "MAPPING_GAP_REQUIRES_RULE_SPECIFIC_IMPLEMENTATION"
             ),
-            legal_validation_status=(
-                "SOURCE_VERIFIED_STATUS_REQUIRES_REVIEW"
-                if source_status == "VERIFIED_PRIMARY_SOURCE"
-                else "UNVERIFIED_CANDIDATE_REQUIRES_SOURCE_VALIDATION"
-            ),
+            legal_validation_status="UNVERIFIED_CANDIDATE_REQUIRES_SOURCE_VALIDATION",
             scoring_release_eligible=False,
             file_upload_required=False,
         )
