@@ -1,3 +1,4 @@
+import asyncio
 from datetime import date
 
 import pytest
@@ -13,7 +14,7 @@ from app.api.legal_provenance import (
 
 
 def test_authenticated_rule_information_api_exposes_all_85_schemas_without_uploads() -> None:
-    payload = __import__("asyncio").run(list_rule_information_schema())
+    payload = asyncio.run(list_rule_information_schema())
     assert len(payload["rules"]) == 85
     assert payload["file_upload_required"] is False
     assert payload["coverage"]["evidence_role_mappings_approved"] == 0
@@ -25,7 +26,7 @@ def test_authenticated_rule_information_api_exposes_all_85_schemas_without_uploa
 
 
 def test_rule_information_schema_returns_structured_source_and_fact_fields() -> None:
-    payload = __import__("asyncio").run(get_rule_information_schema("AGM-001"))
+    payload = asyncio.run(get_rule_information_schema("AGM-001"))
     assert payload["rule_id"] == "AGM-001"
     assert payload["legal_source"]["official_source_uri"]
     assert payload["fact_inputs"]
@@ -46,7 +47,7 @@ def test_rule_information_validation_never_issues_legal_pass_or_accepts_client_v
             }
         },
     )
-    payload = __import__("asyncio").run(validate_rule_information("AGM-001", body))
+    payload = asyncio.run(validate_rule_information("AGM-001", body))
     assert payload["status"] == "NOT_EVALUATED"
     assert payload["legal_compliance_conclusion"] is None
     assert payload["file_upload_required"] is False
@@ -56,5 +57,5 @@ def test_rule_information_validation_never_issues_legal_pass_or_accepts_client_v
 
 def test_rule_information_api_rejects_unknown_rule_id() -> None:
     with pytest.raises(HTTPException) as exc:
-        __import__("asyncio").run(get_rule_information_schema("UNKNOWN-999"))
+        asyncio.run(get_rule_information_schema("UNKNOWN-999"))
     assert exc.value.status_code == 404
