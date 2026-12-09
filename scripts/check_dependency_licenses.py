@@ -192,11 +192,37 @@ def main() -> int:
         raise SystemExit("Dependency license inventory is empty or malformed")
 
     offenders = []
-    for row in rows:
-        name = str(row.get("Name") or "<unnamed>")
-        license_name = str(row.get("License") or "").strip()
+    seen_packages: set[tuple[str, str]] = set()
+    for index, row in enumerate(rows):
+        if not isinstance(row, dict):
+            offenders.append(f"<row {index}>: MALFORMED INVENTORY RECORD (expected object)")
+            continue
+
+        name_value = row.get("Name")
+        version_value = row.get("Version")
+        license_value = row.get("License")
+        if not all(
+            isinstance(value, str) and value.strip()
+            for value in (name_value, version_value, license_value)
+        ):
+            name = name_value.strip() if isinstance(name_value, str) and name_value.strip() else f"<row {index}>"
+            offenders.append(
+                f"{name}: UNKNOWN / INCOMPLETE INVENTORY METADATA "
+                "(Name, Version and License are all required)"
+            )
+            continue
+
+        name = name_value.strip()
+        version = version_value.strip()
+        license_name = license_value.strip()
+        package_key = (name.casefold().replace("_", "-"), version)
+        if package_key in seen_packages:
+            offenders.append(f"{name}=={version}: DUPLICATE INVENTORY RECORD")
+            continue
+        seen_packages.add(package_key)
+
         if not is_row_approved(row):
-            offenders.append(f"{name}: {license_name or 'UNKNOWN / UNDECLARED'}")
+            offenders.append(f"{name}=={version}: {license_name or 'UNKNOWN / UNDECLARED'}")
 
     if offenders:
         raise SystemExit(
