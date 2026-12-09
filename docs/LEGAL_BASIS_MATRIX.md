@@ -152,6 +152,7 @@ These are primary/official source entry points used for this limited correction 
 
 | Date | Change |
 |------|--------|
+| 2026-12-03 | Clarified that the 85 candidate records do not constitute legal revisions; the last operator-reported production score-release state was OFF, with live re-verification required before release. |
 | 2026-11-06 | Corrected AGM quorum, BSEC condition, labour licensing, charge satisfaction, income-tax and VAT current-law candidate anchors; provisional severities reset to NOT_EVALUATED where applicability/evidence remain unresolved. No counsel approval implied. |
 | 2026-11-02 | Full rebuild from engine + seed for v2.2.0 / 85-rule corpus |
 | 2026-11-02 | AUD-001: Section 210(6), one calendar month (was 210(1) / 30 days) |
