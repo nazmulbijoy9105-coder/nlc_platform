@@ -45,12 +45,16 @@ def _profile_with_order(*, verified=True, decision=None, affected_event="FIRST_A
 
 
 def _run_agm(profile):
+    # Exercise the same catalogue-binding initialization used by production
+    # evaluation instead of disabling the binding guard in the test helper.
+    profile.catalogue_binding_required = True
+    profile.catalogue_rule_versions = {"AGM-001": "2.2", "AGM-002": "2.2"}
+    profile.catalogue_rule_active = {"AGM-001": True, "AGM-002": True}
+    profile.catalogue_rule_bases = {
+        "AGM-001": "Section 81(1), Companies Act 1994 (Bangladesh)",
+        "AGM-002": "Section 81(1), Companies Act 1994 (Bangladesh)",
+    }
     engine = NLCRuleEngine(today=date(2026, 11, 27))
-    engine._flags = []
-    engine._rule_versions = {}
-    engine._rule_active = {}
-    engine._rule_bases = {}
-    engine._catalogue_binding_required = False
     engine._run_agm_rules(profile)
     return engine
 
