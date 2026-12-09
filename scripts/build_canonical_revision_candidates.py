@@ -58,13 +58,13 @@ def _normalise(value: Any) -> Any:
     raise TypeError(f"Unsupported candidate definition value: {type(value).__name__}")
 
 
-def build_candidate_manifest(
-    registry: Mapping[str, Any] = STATUTORY_RULE_REGISTRY,
+def _build_candidate_manifest_for_registry(
+    registry: Mapping[str, Any],
     *,
     commit_sha: str | None = None,
     source_blob_sha: str | None = None,
 ) -> dict[str, Any]:
-    """Return deterministic source candidates; no canonical mapping/date is inferred."""
+    """Build a manifest for a supplied registry; private to deterministic tests."""
     head_commit = _git("rev-parse", "HEAD")
     commit = commit_sha or head_commit
     if len(commit) != 40 or any(ch not in "0123456789abcdef" for ch in commit.lower()):
@@ -143,6 +143,19 @@ def build_candidate_manifest(
         "scoring_authorisation": "NOT_GRANTED",
         "candidates": candidates,
     }
+
+
+def build_candidate_manifest(
+    *,
+    commit_sha: str | None = None,
+    source_blob_sha: str | None = None,
+) -> dict[str, Any]:
+    """Export only the committed production registry whose blob is pinned below."""
+    return _build_candidate_manifest_for_registry(
+        STATUTORY_RULE_REGISTRY,
+        commit_sha=commit_sha,
+        source_blob_sha=source_blob_sha,
+    )
 
 
 def main() -> int:
