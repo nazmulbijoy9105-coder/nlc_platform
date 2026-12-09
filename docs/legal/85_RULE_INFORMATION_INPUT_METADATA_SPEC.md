@@ -39,7 +39,7 @@ Every canonical rule has:
 - source-text SHA-256 when captured from original bytes;
 - legal review status and unresolved items.
 
-A located official URL is not the same as an authenticated source or a resolved operative interval. All rule-level source statuses remain UNVERIFIED_CANDIDATE until the exact provision, amendment chain, source artifact, temporal effect and applicability are validated. No effective date is invented.
+A located official URL is not the same as an authenticated source or a resolved operative interval. All rule-level source statuses remain UNVERIFIED_CANDIDATE until the exact provision, amendment chain, source artifact hash and temporal effect are validated and recorded in the rule-owner source-verification registry. This is a source/rule-owner verification record, not a separate independent-counsel approval gate. No effective date is invented.
 
 ## 4. Structured company fact inputs
 
@@ -96,11 +96,11 @@ User-entered source details remain UNVERIFIED until that review. Missing source 
 | Evidence roles with explicit candidate fact links | 154 / 304 |
 | Additional semantic candidate links requiring review | 110 / 304 |
 | Unmapped evidence roles requiring rule-specific resolution | 40 / 304 |
-| Evidence-role mappings approved | 0 / 304 |
+| Evidence-role mappings approved by rule owner | 0 / 304 |
 | Candidate fact records with at least one evidence link | 292 / 292 |
 | Candidate primary-source URLs recorded | 85 / 85 |
 | Located primary-source anchors | 27 |
-| Qualified legal-reviewed rules | 0 |
+| Rule-owner source/temporal verification records approved | 0 |
 | Resolved rule-specific operative intervals | 0 / 85 |
 | Independently authenticated source artifacts with SHA-256 | 0 |
 | Score-release-eligible rules | 0 |
