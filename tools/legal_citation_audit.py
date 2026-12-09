@@ -208,7 +208,7 @@ def main():
     print(" REVIEW / OUT OF SCOPE: %d (source verification and qualified legal review remain open)" % scopes)
     print(" VERDICT: %d FAIL / %d UNMAPPED / %d CANDIDATE-ANCHOR MATCH" % (fails, warns, passes))
     print(" LEGAL STATUS: candidate-anchor consistency is not source authentication, qualified legal review or product-owner disposition.")
-    print(" VERIFIED_RULE_IDS and the qualified legal review register remain fail-closed.")
+    print(" VERIFIED_RULE_IDS and the legal approval register (docs/legal/legal_approval_register.yaml) remains fail-closed.")
     print("=" * 78)
     sys.exit(1 if fails else 0)
 
