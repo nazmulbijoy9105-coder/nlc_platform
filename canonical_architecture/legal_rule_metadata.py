@@ -18,7 +18,6 @@ from typing import Any, Literal
 from canonical_architecture.applicability_model import APPLICABILITY_REGISTRY
 from canonical_architecture.evidence_model import EVIDENCE_REGISTRY
 from canonical_architecture.statutory_rules import (
-    ProvisionStatus,
     STATUTORY_RULE_REGISTRY,
 )
 
