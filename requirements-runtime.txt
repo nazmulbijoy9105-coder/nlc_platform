@@ -138,7 +138,7 @@ urllib3==2.8.0
 uvicorn==0.54.0
 uvloop==0.23.0 ; sys_platform != "win32"
 vine==5.1.0
-wcwidth==0.6.0
+wcwidth==0.9.6
 # Imported by WeasyPrint's text layout path; GPL/LGPL/MPL alternatives remain a release licence blocker.
 pyphen==0.19.0
 weasyprint==70.0
