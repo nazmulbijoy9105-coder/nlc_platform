@@ -123,7 +123,7 @@ EVIDENCE_ROLE_FACT_CANDIDATE_LINKS: dict[tuple[str, str], dict[str, Any]] = {
         "fact_keys": ["rjsc_strike_off_notice_date", "on_rjsc_strike_off_list", "rjsc_status", "last_rjsc_compliance_date", "unfiled_returns_count"],
         "rationale": "The filing history role maps to the existing RJSC status, notice, list and compliance-date fields.",
     },
-    ("ESC-002", "STRIKE_OFF_STATUS_REQUIRES_REVIEW"): {
+    ("ESC-002", "STRIKE_OFF_IMMINENT_REQUIRES_REVIEW"): {
         "fact_keys": ["rjsc_strike_off_notice_date", "on_rjsc_strike_off_list", "rjsc_status", "last_rjsc_compliance_date", "unfiled_returns_count"],
         "rationale": "The status review must be bound to Registrar notice, list status and current RJSC status, with authenticated source provenance.",
     },
