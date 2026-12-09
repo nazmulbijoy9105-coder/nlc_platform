@@ -1,8 +1,9 @@
 """Deterministic boundary tests for AGM-001 (Companies Act 1994 s.81(1), first proviso).
 
-Draft statutory reading remains pending counsel approval. These tests verify the
-engine's configured 18-calendar-month calculation, including end-of-month
-clamping, and do not certify that interpretation as legally approved.
+The statutory source and product interpretation remain subject to the
+rule-level qualified-practitioner review and product-owner disposition gates.
+These tests verify the configured 18-calendar-month calculation, including
+end-of-month clamping; they do not certify legal release approval.
 """
 from datetime import date, timedelta
 
