@@ -102,6 +102,9 @@ class Dependency:
     source_authentication: SourceAuthentication
     effective_from: date
     effective_to: date | None = None
+    source_version_id: str = ""
+    legal_revision_id: str = ""
+    source_hash: str = ""
 
     def applies_on(self, evaluated_on: date) -> bool:
         return self.effective_from <= evaluated_on and (
@@ -159,10 +162,24 @@ def classify_assessment(assessment: AccountabilityAssessment) -> Decision:
             EvidenceState.MISSING, EvidenceState.DISPUTED, EvidenceState.CONTRADICTED
         }:
             reasons.append(f"EVIDENCE_{dep.evidence_state.value}:{dep.dependency_id}")
+        elif dep.evidence_state == EvidenceState.ASSERTED:
+            reasons.append(f"EVIDENCE_ASSERTED_REQUIRES_REVIEW:{dep.dependency_id}")
+        if not dep.source_version_id or not dep.legal_revision_id or not dep.source_hash:
+            reasons.append(f"VERSIONED_SOURCE_REFERENCE_MISSING:{dep.dependency_id}")
+        if dep.source_hash and len(dep.source_hash) != 64:
+            reasons.append(f"INVALID_SOURCE_HASH:{dep.dependency_id}")
         if dep.source_authentication != SourceAuthentication.AUTHENTICATED:
             reasons.append(f"SOURCE_{dep.source_authentication.value}:{dep.dependency_id}")
 
     if reasons:
+        asserted_only = all(
+            reason.startswith("EVIDENCE_ASSERTED_REQUIRES_REVIEW:")
+            for reason in reasons
+        )
+        if asserted_only and assessment.conditional_assumptions:
+            return Decision(OutputStatus.CONDITIONAL, tuple(sorted(reasons)))
+        if asserted_only:
+            return Decision(OutputStatus.REVIEW_REQUIRED, tuple(sorted(reasons)))
         return Decision(OutputStatus.WITHHELD, tuple(sorted(reasons)))
 
     approved = [item for item in assessment.interpretations
