@@ -357,11 +357,12 @@ def _evidence_requirement(
     role: dict[str, Any],
     negative_types: set[str],
     linked_fact_keys: tuple[str, ...],
+    facts: list[dict[str, Any]],
 ) -> EvidenceInformationRequirement:
     evidence_type = str(role.get("evidence_type") or "UNSPECIFIED_EVIDENCE")
     polarity = "NON_COMPLIANCE" if evidence_type in negative_types else "COMPLIANCE"
     candidate_fact_keys = (
-        () if linked_fact_keys else _candidate_fact_links(evidence_type, _CURRENT_RULE_FACTS)
+        () if linked_fact_keys else _candidate_fact_links(evidence_type, facts)
     )
     mapping_status = (
         "EXPLICIT_CANDIDATE_LINK_REQUIRES_REVIEW"
@@ -551,13 +552,12 @@ def build_legal_rule_metadata_registry() -> dict[str, RuleLegalMetadata]:
             evidence_type = str(role.get("evidence_type") or "UNSPECIFIED_EVIDENCE")
             polarity = "NON_COMPLIANCE" if evidence_type in negative_types else "COMPLIANCE"
             role_by_key.setdefault((evidence_type, polarity), role)
-        global _CURRENT_RULE_FACTS
-        _CURRENT_RULE_FACTS = list(fact_by_key.values())
         evidence_requirements = tuple(
             _evidence_requirement(
                 role_by_key[key],
                 negative_types,
                 tuple(sorted(linked_fact_keys_by_type.get(key[0], set()))),
+                list(fact_by_key.values()),
             )
             for key in sorted(role_by_key)
         )
