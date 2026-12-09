@@ -18,7 +18,7 @@ def test_coverage_counts_reconcile_to_register_contents() -> None:
     coverage = payload["coverage"]
     rules = payload["rules"]
     assert coverage["located_primary_record_anchors"] == len(payload["located_primary_record_anchors"]) == 27
-    assert coverage["amendment_candidate_entries"] == sum(len(r["amendment_candidates"]) for r in rules) == 75
+    assert coverage["amendment_candidate_entries"] == sum(len(r["amendment_candidates"]) for r in rules) == 76
     assert coverage["rules_with_amendment_candidates"] == sum(bool(r["amendment_candidates"]) for r in rules) == 29
     assert coverage["rules_without_amendment_candidates"] == sum(not r["amendment_candidates"] for r in rules) == 56
     assert coverage["rules_with_provision_candidates"] == 84
