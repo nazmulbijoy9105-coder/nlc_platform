@@ -90,7 +90,7 @@ def test_pdf_score_reconciliation_ignores_rule_outside_product_allowlist(monkeyp
         eval_state="VIOLATION",
     )
     assert engine_module.legal_score_is_released() is True
-    assert _verified_flag_score([flag]) == (0, False)
+    assert _verified_flag_score([flag]) == (100, False)
 
 
 def test_pdf_score_reconciliation_withholds_unverified_product_rules(monkeypatch):
