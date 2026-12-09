@@ -660,10 +660,23 @@ def validate_information_submission(rule_id: str, supplied: dict[str, Any]) -> d
     missing_provenance: list[str] = []
     unverified: list[str] = []
     errors: list[dict[str, str]] = []
+    allowed_fact_keys = {item.key for item in metadata.fact_inputs}
+    extra_fact_keys = set(supplied) - allowed_fact_keys - {"_provenance"}
+    if extra_fact_keys:
+        errors.append({
+            "field": "facts",
+            "error": f"Unsupported fact keys: {', '.join(sorted(extra_fact_keys))}",
+        })
     provenance_map = supplied.get("_provenance", {})
     if not isinstance(provenance_map, dict):
         provenance_map = {}
         errors.append({"field": "_provenance", "error": "Expected object keyed by fact field"})
+    extra_provenance_keys = set(provenance_map) - allowed_fact_keys
+    if extra_provenance_keys:
+        errors.append({
+            "field": "_provenance",
+            "error": f"Unsupported provenance keys: {', '.join(sorted(extra_provenance_keys))}",
+        })
 
     for item in metadata.fact_inputs:
         value = supplied.get(item.key)
