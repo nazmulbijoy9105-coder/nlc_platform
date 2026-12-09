@@ -90,7 +90,7 @@ def sentry_before_send(
     event: dict[str, Any],
     hint: dict[str, Any],
 ) -> dict[str, Any] | None:
-    """Drop only known legal-gate 503s and scrub all other event payloads."""
+    """Drop recognised legal-gate HTTP exceptions and PermissionError events; scrub all others."""
     del hint
     try:
         if _is_expected_legal_gate_event(event):
