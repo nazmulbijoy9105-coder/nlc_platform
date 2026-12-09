@@ -166,7 +166,10 @@ def classify_assessment(assessment: AccountabilityAssessment) -> Decision:
             reasons.append(f"EVIDENCE_ASSERTED_REQUIRES_REVIEW:{dep.dependency_id}")
         if not dep.source_version_id or not dep.legal_revision_id or not dep.source_hash:
             reasons.append(f"VERSIONED_SOURCE_REFERENCE_MISSING:{dep.dependency_id}")
-        if dep.source_hash and len(dep.source_hash) != 64:
+        if dep.source_hash and (
+            len(dep.source_hash) != 64
+            or any(char not in "0123456789abcdef" for char in dep.source_hash)
+        ):
             reasons.append(f"INVALID_SOURCE_HASH:{dep.dependency_id}")
         if dep.source_authentication != SourceAuthentication.AUTHENTICATED:
             reasons.append(f"SOURCE_{dep.source_authentication.value}:{dep.dependency_id}")
