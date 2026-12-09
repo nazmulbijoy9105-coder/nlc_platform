@@ -19,6 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from canonical_architecture.legal_mapping_completion import legal_mapping_completion_report
 from canonical_architecture.legal_rule_metadata import (
     LEGAL_RULE_METADATA_REGISTRY,
     METADATA_SCHEMA_VERSION,
@@ -1667,3 +1668,11 @@ async def validate_rule_information(
     supplied["_provenance"] = body.source_information
     result = validate_information_submission(rule_id, supplied)
     return jsonable_encoder(result)
+
+
+@router.get("/rules/mapping-completion")
+async def list_rule_mapping_completion(
+    _user=Depends(get_current_user),
+) -> dict[str, Any]:
+    """Return the 85-rule legal mapping closure ledger without changing release state."""
+    return jsonable_encoder(legal_mapping_completion_report())
