@@ -58,7 +58,7 @@ and the decision is recorded:
 
 A dependency in this category must be replaced, excluded, or expressly approved
 in a dated project-owner/legal-review record before it can be allowlisted.
-Scanner labels alone are not a legal determination. The Pyphen version in the current runtime manifest is 0.19.0 (updated 2026-12-08); the licence alternatives and release-blocker disposition are unchanged.
+Scanner labels alone are not a legal determination.
 
 ## 4. Evidence and release controls
 
@@ -74,7 +74,7 @@ For each release dependency audit, retain:
 Unknown or unapproved licenses are release blockers. A passing scanner result
 does not waive notice or attribution obligations.
 
-## 5. Current dependency dispositions (2026-11-27)
+## 5. Current dependency dispositions (2026-12-09)
 
 | Package / version | Detected license | Decision | Release treatment |
 |---|---|---|---|
@@ -156,6 +156,39 @@ Its MPL-2.0 terms therefore remain blocked; do not remove it or substitute a
 system CA path without integration tests covering every Requests and SDK TLS
 call path. A separate HTTP transport migration or a documented owner
 disposition is required before release.
+
+### 5.2 Safe-mode disposition for required PDF and TLS dependencies (2026-12-09)
+
+No licence exception or new licence-family approval is made by this disposition.
+
+- **Pyphen 0.19.0:** retain the exact runtime pin because WeasyPrint 70.0 imports
+  Pyphen at module import time and the production PDF renderer uses WeasyPrint.
+  Do not remove Pyphen, replace its dictionaries, or disable the import through
+  monkey-patching until a replacement renderer has passed document-fidelity,
+  Unicode/Bangla-font, pagination, accessibility, performance, and security
+  regression tests on representative production reports. The installed
+  Pyphen distribution remains a GPL/LGPL/MPL review blocker; version pinning
+  is inventory accuracy only.
+- **Certifi 2026.11.20:** retain the exact runtime pin while Requests and the
+  current Botocore/S3 SDK dependency graph require it. Do not uninstall it,
+  shadow its Python module, or globally inject a system trust store. Do not
+  switch TLS verification off. An OS trust-store migration may be evaluated
+  only as a separate transport change with explicit system-CA configuration
+  and integration tests for Requests, Botocore/S3, HTTPX, outbound API calls,
+  proxy configuration, certificate rotation, and invalid/expired certificate
+  rejection. The currently installed Certifi distribution remains an
+  MPL-2.0 review blocker.
+- **Release behavior:** dependency-license CI remains fail-closed while either
+  package is installed and lacks an authorised, dated disposition. These
+  packages are retained for runtime correctness, not allowlisted. Production
+  image promotion, deployment, and release acceptance remain blocked. No
+  blanket exception, scanner suppression, or weakened checker is permitted.
+
+The alternative-renderer and system-trust-store work must be implemented and
+validated in a separate, reviewable change before either dependency can be
+removed from the resolved runtime inventory. Re-run the complete installed
+runtime inventory and preserve exact-SHA test evidence before changing either
+disposition.
 
 ## 6. Change control
 
