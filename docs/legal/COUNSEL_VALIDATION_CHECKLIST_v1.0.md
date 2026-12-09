@@ -1,6 +1,6 @@
 # Senior Counsel Validation Checklist — NLC Bangladesh Companies Law
 
-Status: Optional independent-counsel review aid; all fields initially pending. Independent counsel sign-off is not a separate mandatory NLC product-release gate. Authoritative source evidence and authorised product-owner legal disposition remain required.
+Status: All fields initially pending. Rule-specific review by a qualified Bangladesh legal practitioner (internal or external) is mandatory before legal verification eligibility. Independent external-counsel engagement is optional, not a separate product-release gate. Authoritative source evidence and a separate authorised product-owner disposition are also required.
 
 ## Rule-by-rule review
 - [ ] Obtain official consolidated statute and every amending Act/Ordinance/SRO/Gazette through review date.
