@@ -220,7 +220,7 @@ async def test_database_rejects_allocation_without_invoice_balance_reconciliatio
 @pytest.mark.parametrize("mutation", ["UPDATE", "DELETE"])
 @pytest.mark.asyncio
 async def test_app_role_cannot_mutate_posted_allocations(
-    db, db_company, db_user, mutation
+    db, db_migration, db_company, db_user, mutation
 ):
     """The runtime role is denied UPDATE/DELETE before trigger execution."""
     await set_rls_context(db, str(db_user.id))
@@ -331,25 +331,23 @@ async def test_allocation_append_only_trigger_rejects_owner_mutation(
     invoice.balance_bdt = Decimal("75.00")
     invoice.status = "PARTIALLY_PAID"
     await db.flush()
+    await db.commit()
 
-    # set_rls_context() switches to nlc_app_role. Reset to the connection's
-    # authenticated session role so the ACL no longer masks the BEFORE trigger.
-    await db.execute(text("RESET ROLE"))
-    # The migration login has a narrowly scoped SET-only membership in the
-    # non-login owner role. Exercise the trigger as the actual table owner,
-    # not as the superuser login and not as nlc_app_role.
-    await db.execute(text("SET ROLE nlc_migration_owner"))
-    ownership = (await db.execute(text("""
+    # Exercise the owner-only append-only trigger on a separate, explicitly
+    # authorised migration-owner connection. The app-role connection must
+    # never be granted SET ROLE membership.
+    owner_connection = await db_migration.connection()
+    ownership = (await owner_connection.execute(text("""
         SELECT current_user = pg_get_userbyid(c.relowner)
           FROM pg_class c
          WHERE c.oid = 'public.payment_allocations'::regclass
     """))).scalar_one()
-    assert ownership, "test connection must own payment_allocations to exercise the owner-level trigger"
+    assert ownership, "migration test connection must own payment_allocations"
 
     with pytest.raises(DBAPIError) as exc_info:
-        async with db.begin_nested():
+        async with db_migration.begin_nested():
             if mutation == "UPDATE":
-                await db.execute(
+                await db_migration.execute(
                     text("""
                         UPDATE public.payment_allocations
                            SET amount_bdt = 20.00
@@ -358,7 +356,7 @@ async def test_allocation_append_only_trigger_rejects_owner_mutation(
                     {"allocation_id": allocation.id},
                 )
             else:
-                await db.execute(
+                await db_migration.execute(
                     text("""
                         DELETE FROM public.payment_allocations
                          WHERE id = :allocation_id
