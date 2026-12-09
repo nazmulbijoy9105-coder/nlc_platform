@@ -800,6 +800,7 @@ def build_compliance_report_html(
     <div class="signature-box">
         <h3>Legal Review &amp; Signature</h3>
         <p><strong>Reviewing Bangladesh Company-Law Counsel:</strong> __________________________________</p>
+        <p><strong>Reviewer qualification / Bar enrolment:</strong> ______________________________________</p>
         <p><strong>Date:</strong> ____________________ &nbsp; <strong>Comments / qualifications:</strong> ______________________________</p>
         <p>☐ I have independently reviewed the relevant company facts, evidence, statutory sources, rule application and score reconciliation.</p>
         <p>☐ I approve the legal conclusions stated in this report, subject to the comments or qualifications recorded above.</p>
