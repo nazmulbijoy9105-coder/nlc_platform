@@ -11,6 +11,7 @@ import hashlib
 import json
 import os
 import sys
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -68,14 +69,26 @@ def validate_manifest(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
                     raise ValueError(
                         f"Evidence row {index} requires {field} for authorized document evidence"
                     )
+        source_fields = (row.get("source_type"), row.get("source_date"), row.get("source_issuer"))
+        if any(value is not None for value in source_fields) and not all(
+            (row.get("source_reference"), *source_fields)
+        ):
+            raise ValueError(f"Evidence row {index} has incomplete structured source metadata")
         if row["trust_level"] == "AUTHORIZED_REFERENCE_BACKED":
             for field in ("source_reference", "source_type", "source_date", "source_issuer"):
                 if not row.get(field):
                     raise ValueError(f"Evidence row {index} requires {field} for authorized reference evidence")
             if any(row.get(field) for field in ("document_id", "authorized_uploader_id", "uploaded_at")):
                 raise ValueError(f"Evidence row {index} cannot mix source-reference and document provenance")
-        if row["verification_status"] == "VERIFIED" and row["trust_level"] not in {"AUTHORIZED_DOCUMENT_BACKED", "AUTHORIZED_REFERENCE_BACKED"}:
-            raise ValueError(f"Evidence row {index} cannot be VERIFIED without authorized document or source-reference backing")
+            try:
+                date.fromisoformat(str(row["source_date"]))
+            except ValueError as exc:
+                raise ValueError(f"Evidence row {index} source_date must be an ISO date") from exc
+        if row["verification_status"] == "VERIFIED":
+            if row["trust_level"] not in {"AUTHORIZED_DOCUMENT_BACKED", "AUTHORIZED_REFERENCE_BACKED"}:
+                raise ValueError(f"Evidence row {index} cannot be VERIFIED without authorized document or source-reference backing")
+            if not row.get("verified_by") or not row.get("verified_at"):
+                raise ValueError(f"Evidence row {index} VERIFIED status requires verifier and timestamp")
         if not isinstance(row["fact_value_snapshot"], (dict, list, str, int, float, bool, type(None))):
             raise ValueError(f"Evidence row {index} has invalid fact_value_snapshot")
         fact_value_hash = _stable_hash({"value": row["fact_value_snapshot"]})
