@@ -29,7 +29,9 @@ EXPECTED_RULE_COUNT = 85
 METADATA_SCHEMA_VERSION = "1.2.0"
 PROVENANCE_REQUIRED_FIELDS = (
     "source_type", "source_reference", "source_date", "source_issuer",
-    "reported_by", "reported_at", "verification_status",
+)
+SYSTEM_MANAGED_PROVENANCE_FIELDS = (
+    "asserted_by", "reported_at", "verification_status", "verified_by", "verified_at",
 )
 _PROVENANCE_VERIFICATION_VALUES = ("VERIFIED", "UNVERIFIED")
 
@@ -87,6 +89,7 @@ class FactInformationInput:
     temporal_basis: str
     provenance_required: bool = True
     provenance_fields: tuple[str, ...] = PROVENANCE_REQUIRED_FIELDS
+    system_managed_provenance_fields: tuple[str, ...] = SYSTEM_MANAGED_PROVENANCE_FIELDS
     file_upload_required: bool = False
 
 
@@ -627,10 +630,7 @@ def _valid_fact_value(value_type: str, value: Any) -> bool:
 
 
 def _validate_provenance(field_key: str, provenance: Any) -> tuple[list[str], list[str], list[dict[str, str]]]:
-    from datetime import datetime
-
     missing: list[str] = []
-    unverified: list[str] = []
     errors: list[dict[str, str]] = []
     if not isinstance(provenance, dict):
         provenance = {}
@@ -641,29 +641,14 @@ def _validate_provenance(field_key: str, provenance: Any) -> tuple[list[str], li
     source_date = provenance.get("source_date")
     if source_date and _parse_date(source_date) is None:
         errors.append({"field": f"{field_key}.source_date", "error": "Expected ISO-8601 date"})
-    reported_at = provenance.get("reported_at")
-    if reported_at:
-        try:
-            datetime.fromisoformat(str(reported_at).replace("Z", "+00:00"))
-        except ValueError:
-            errors.append({"field": f"{field_key}.reported_at", "error": "Expected ISO-8601 datetime with timezone"})
-    status = provenance.get("verification_status")
-    if status == "UNVERIFIED":
-        unverified.append(field_key)
-    elif status == "VERIFIED":
-        for key in ("verified_by", "verified_at"):
-            value = provenance.get(key)
-            if not isinstance(value, str) or not value.strip():
-                missing.append(f"{field_key}.{key}")
-        verified_at = provenance.get("verified_at")
-        if verified_at:
-            try:
-                datetime.fromisoformat(str(verified_at).replace("Z", "+00:00"))
-            except ValueError:
-                errors.append({"field": f"{field_key}.verified_at", "error": "Expected ISO-8601 datetime with timezone"})
-    elif status:
-        errors.append({"field": f"{field_key}.verification_status", "error": "Expected VERIFIED or UNVERIFIED"})
-    return missing, unverified, errors
+    # Verification actor/status fields are server-managed. They are never
+    # accepted as a substitute for an independent staff verification event.
+    if any(key in provenance for key in SYSTEM_MANAGED_PROVENANCE_FIELDS):
+        errors.append({
+            "field": f"{field_key}.provenance",
+            "error": "Verification and audit actor fields are server-managed, not user inputs.",
+        })
+    return missing, [], errors
 
 
 def validate_information_submission(rule_id: str, supplied: dict[str, Any]) -> dict[str, Any]:
@@ -719,8 +704,10 @@ def validate_information_submission(rule_id: str, supplied: dict[str, Any]) -> d
 
     if missing or missing_provenance or unverified or errors:
         status = "NOT_EVALUATED"
+    elif pending_evidence_role_mappings:
+        status = "NOT_EVALUATED"
     else:
-        status = "INPUTS_PRESENT_PENDING_DETERMINISTIC_LEGAL_EVALUATOR"
+        status = "INPUTS_PRESENT_PENDING_AUTHORIZED_SOURCE_VERIFICATION_AND_DETERMINISTIC_LEGAL_EVALUATOR"
     return {
         "rule_id": rule_id,
         "status": status,
@@ -729,6 +716,8 @@ def validate_information_submission(rule_id: str, supplied: dict[str, Any]) -> d
         "unverified_provenance_fields": sorted(set(unverified)),
         "validation_errors": errors,
         "required_source_information": list(PROVENANCE_REQUIRED_FIELDS),
+        "system_managed_provenance_fields": list(SYSTEM_MANAGED_PROVENANCE_FIELDS),
+        "source_verification_status": "PENDING_AUTHORIZED_STAFF_VERIFICATION",
         "candidate_evidence_roles": [item.evidence_type for item in metadata.evidence_information_requirements],
         "pending_evidence_role_mappings": pending_evidence_role_mappings,
         "file_upload_required": False,
