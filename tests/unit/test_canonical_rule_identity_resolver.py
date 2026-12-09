@@ -242,7 +242,8 @@ def test_revision_without_evaluator_linkage_fails_closed(field):
     invalid[field] = None
     result = resolve(revisions=[invalid])
     assert result.status == "INVALID_EVALUATOR_METADATA"
-    assert result.revision_id == REVISION_ROW["id"]
+    # Non-resolved bindings must not carry a revision foreign key or metadata.
+    assert result.revision_id is None
 
 
 @pytest.mark.parametrize(
