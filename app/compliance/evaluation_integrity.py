@@ -275,22 +275,27 @@ def evaluation_run_integrity_problems(run: Any) -> list[str]:
             # A withheld evaluation is auditable without fabricating a score.
             # Keep this envelope deliberately minimal: no deductions, module
             # scores, raw total, coverage or inferred risk classification.
-            expected_unreleased_fields = {
-                "snapshot_schema_version",
-                "engine_version",
-                "rjsc_scope_version",
-                "scoring_spec_version",
-                "ilrmf_version",
-                "status",
-                "reason",
-                "score",
-                "risk_band",
-                "scoring_data",
+            legacy_v1_fields = {
+                "snapshot_schema_version", "status", "reason",
+                "score", "risk_band", "scoring_data",
             }
+            versioned_fields = legacy_v1_fields | {
+                "engine_version", "rjsc_scope_version",
+                "scoring_spec_version", "ilrmf_version",
+            }
+            schema_version = score_breakdown_snapshot.get("snapshot_schema_version")
+            snapshot_keys = set(score_breakdown_snapshot)
+            valid_v1_shape = (
+                schema_version == 1
+                and snapshot_keys in (legacy_v1_fields, versioned_fields)
+            )
+            valid_v2_shape = (
+                schema_version == 2 and snapshot_keys == versioned_fields
+            )
             if (
-                set(score_breakdown_snapshot) != expected_unreleased_fields
-                or type(score_breakdown_snapshot.get("snapshot_schema_version")) is not int
-                or score_breakdown_snapshot["snapshot_schema_version"] != 1
+                type(schema_version) is not int
+                or not (valid_v1_shape or valid_v2_shape)
+                or (schema_version == 1 and snapshot_keys == legacy_v1_fields)
                 or score_breakdown_snapshot.get("engine_version") != engine_version
                 or score_breakdown_snapshot.get("rjsc_scope_version") != RJSC_SCOPE_VERSION
                 or score_breakdown_snapshot.get("scoring_spec_version") != SCORING_SPEC_VERSION
