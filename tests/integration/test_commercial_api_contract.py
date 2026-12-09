@@ -449,7 +449,7 @@ async def _reject_in_independent_session(
 
 
 @pytest.mark.asyncio
-async def test_concurrent_competing_quotation_acceptance_is_serialized(test_engine):
+async def test_concurrent_competing_quotation_acceptance_is_serialized(test_engine, test_admin_engine):
     (
         session_factory,
         user_id,
@@ -458,6 +458,7 @@ async def test_concurrent_competing_quotation_acceptance_is_serialized(test_engi
         first_quote_id,
         second_quote_id,
     ) = await _seed_concurrent_quotation_fixture(test_engine)
+    admin_factory = async_sessionmaker(test_admin_engine, expire_on_commit=False)
     try:
         results = await asyncio.gather(
             _accept_in_independent_session(session_factory, user_id, first_quote_id),
@@ -468,12 +469,12 @@ async def test_concurrent_competing_quotation_acceptance_is_serialized(test_engi
         assert accepted == ["ACCEPTED"]
     finally:
         await _cleanup_concurrent_quotation_fixture(
-            session_factory, user_id, company_id, engagement_id
+            admin_factory, user_id, company_id, engagement_id
         )
 
 
 @pytest.mark.asyncio
-async def test_concurrent_accept_and_reject_of_same_quotation_is_serialized(test_engine):
+async def test_concurrent_accept_and_reject_of_same_quotation_is_serialized(test_engine, test_admin_engine):
     (
         session_factory,
         user_id,
