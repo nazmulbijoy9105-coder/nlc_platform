@@ -241,6 +241,20 @@ def test_review_must_bind_to_exact_scope_version_and_coverage_hash():
     assert classify_assessment(assessment(completeness_review=wrong_coverage)).status == OutputStatus.REVIEW_REQUIRED
 
 
+def test_completeness_reviewer_must_confirm_independence_and_disclose_conflicts():
+    not_independent = replace(provenance(), independence_confirmed=False)
+    assert classify_assessment(assessment(
+        completeness_review=not_independent
+    )).status == OutputStatus.REVIEW_REQUIRED
+
+    undisclosed = replace(
+        provenance(), conflict_disclosure=ConflictDisclosure.UNDISCLOSED
+    )
+    assert classify_assessment(assessment(
+        completeness_review=undisclosed
+    )).status == OutputStatus.REVIEW_REQUIRED
+
+
 def test_scope_evaluation_outside_reviewed_period_requires_review():
     scope = replace(bounded_scope(), evaluation_to=date(2026, 12, 8))
     assert classify_assessment(assessment(bounded_scope=scope)).status == OutputStatus.REVIEW_REQUIRED
