@@ -58,7 +58,7 @@ def test_85_rule_catalogue_matches_source_review_register_and_engine_allowlist()
             assert status == "REVIEW_REQUIRED"
 
 
-def test_product_scoring_needs_source_verification_but_no_separate_counsel_approval(monkeypatch):
+def test_product_scoring_needs_qualified_reviewed_allowlist_but_no_external_counsel_gate(monkeypatch):
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AUD-001"}))
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AUD-001"}))
