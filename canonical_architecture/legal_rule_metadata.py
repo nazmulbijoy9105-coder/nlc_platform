@@ -95,6 +95,7 @@ class EvidenceInformationRequirement:
     evidence_type: str
     polarity: Literal["COMPLIANCE", "NON_COMPLIANCE", "UNSPECIFIED"]
     linked_fact_keys: tuple[str, ...]
+    mapping_status: str
     expected_issuer_class: str
     issuer_status: str
     collection_guidance: str
@@ -299,6 +300,10 @@ def _evidence_requirement(
         evidence_type=evidence_type,
         polarity=polarity,  # type: ignore[arg-type]
         linked_fact_keys=linked_fact_keys,
+        mapping_status=(
+            "LINKED_TO_STRUCTURED_FACT_INPUTS"
+            if linked_fact_keys else "UNMAPPED_REQUIRES_RULE_SPECIFIC_FACT_LINK"
+        ),
         expected_issuer_class=str(role.get("expected_issuer_class") or "ISSUER_UNRESOLVED"),
         issuer_status=str(role.get("issuer_status") or "ISSUER_UNRESOLVED"),
         collection_guidance=(
@@ -663,6 +668,8 @@ def metadata_coverage_summary() -> dict[str, Any]:
         "facts_with_evidence_links": sum(bool(fact.evidence_links) for fact in all_facts),
         "facts_without_evidence_links": sum(not fact.evidence_links for fact in all_facts),
         "evidence_information_requirements": len(all_evidence),
+        "evidence_roles_linked_to_facts": sum(bool(item.linked_fact_keys) for item in all_evidence),
+        "evidence_roles_unmapped": sum(not item.linked_fact_keys for item in all_evidence),
         "unique_evidence_types": len({item.evidence_type for item in all_evidence}),
         "facts_with_provisional_type_fallback": sum(
             fact.type_mapping_status == "PROVISIONAL_STRING_FALLBACK_REQUIRES_DOMAIN_VALIDATION"
