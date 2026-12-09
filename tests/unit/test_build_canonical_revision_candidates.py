@@ -7,7 +7,7 @@ import scripts.build_canonical_revision_candidates as exporter
 from app.rule_engine.canonical_identity import canonical_definition_hash
 from scripts.build_canonical_revision_candidates import (
     SOURCE_NAMESPACE,
-    build_candidate_manifest,
+    _build_candidate_manifest_for_registry as build_candidate_manifest,
 )
 
 
@@ -211,3 +211,10 @@ def test_main_rejects_candidate_manifest_with_non_85_count(monkeypatch, tmp_path
     monkeypatch.setattr(sys, "argv", ["build_canonical_revision_candidates.py", "--output", str(output)])
     with pytest.raises(RuntimeError, match="exactly 85"):
         exporter.main()
+
+
+def test_public_candidate_exporter_does_not_accept_registry_override():
+    with pytest.raises(TypeError, match="unexpected keyword argument"):
+        exporter.build_candidate_manifest(registry={"FAKE-001": CandidateRule(
+            rule_id="FAKE-001", law="uncommitted"
+        )})
