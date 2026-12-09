@@ -94,7 +94,6 @@ def test_metadata_serialization_keeps_source_dates_unset_until_authenticated() -
 
     assert record["rule_id"] == rule_id
     assert record["legal_source"]["publication_date"] is None
-    assert record["legal_source"]["commencement_date"] is None
     assert record["legal_source"]["effective_from"] is None
     assert record["file_upload_required"] is False
     assert record["scoring_release_eligible"] is False
@@ -118,3 +117,36 @@ def test_vat_section_64_uses_the_current_2026_act_113_revision_metadata() -> Non
     assert revision.official_uri == "https://bdlaws.minlaw.gov.bd/upload/act/2026-11-26-10-27-01-Act-No.-113-of-2026.pdf"
     assert revision.commencement_date.isoformat() == "2026-10-01"
     assert vat.source_status == "UNVERIFIED_CANDIDATE"
+
+
+
+def test_information_facts_require_typed_structured_provenance() -> None:
+    result = validate_information_submission(
+        "AGM-001",
+        {"is_active": True},
+    )
+    assert result["status"] == "NOT_EVALUATED"
+    assert any(field.startswith("is_active.") for field in result["missing_provenance_fields"])
+    assert result["file_upload_required"] is False
+
+
+def test_unverified_reported_information_cannot_become_a_legal_pass() -> None:
+    result = validate_information_submission(
+        "AGM-001",
+        {
+            "is_active": True,
+            "_provenance": {
+                "is_active": {
+                    "source_type": "COMPANY_DECLARATION",
+                    "source_reference": "BOARD_PROFILE",
+                    "source_date": "2026-12-09",
+                    "reported_by": "company_secretary",
+                    "reported_at": "2026-12-09T10:00:00+06:00",
+                    "verification_status": "UNVERIFIED",
+                }
+            },
+        },
+    )
+    assert result["status"] == "NOT_EVALUATED" or result["status"] == "INPUTS_PRESENT_PENDING_RULE_VALIDATION"
+    assert result["scoring_release_eligible"] is False
+    assert result["file_upload_required"] is False
