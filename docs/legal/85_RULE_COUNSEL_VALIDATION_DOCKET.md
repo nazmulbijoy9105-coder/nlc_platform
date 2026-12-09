@@ -206,7 +206,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 
 ### AGM-007 — AGM Adjourned Without Proper Notice
 
-- **Catalogue anchor:** Companies Act 1994, Section 85 and the company Articles; exact adjournment provision requires source verification and qualified legal review
+- **Catalogue anchor:** Companies Act 1994, Section 85 and the company Articles; exact adjournment provision requires counsel verification
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Companies Act 1994, Section 85 and the company Articles; exact adjournment provision requires counsel verification
 
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
