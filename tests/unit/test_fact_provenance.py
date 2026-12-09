@@ -20,7 +20,7 @@ def test_user_asserted_fact_is_explicitly_unverified():
 
 
 def test_user_asserted_fact_cannot_claim_document_verification():
-    with pytest.raises(ValueError, match="cannot be marked document-verified"):
+    with pytest.raises(ValueError, match="cannot be marked verified"):
         CompanyFact(
             fact_key="incorporation_date",
             value="2020-01-01",
