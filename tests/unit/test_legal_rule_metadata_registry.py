@@ -165,6 +165,8 @@ def test_coverage_summary_reports_real_fact_and_evidence_counts_without_approval
     assert coverage["rules"] == 85
     assert coverage["fact_input_records"] >= 292
     assert coverage["evidence_information_requirements"] == 304
+    assert coverage["facts_with_evidence_links"] >= 292
+    assert coverage["facts_without_evidence_links"] == 0
     assert coverage["legal_approved_rules"] == 0
     assert coverage["score_release_eligible_rules"] == 0
     assert coverage["file_upload_required_rules"] == 0
