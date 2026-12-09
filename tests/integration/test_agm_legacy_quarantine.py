@@ -14,7 +14,7 @@ from app.models.filings import AGM
 
 @pytest.mark.asyncio
 async def test_0055_preserves_legacy_defaults_and_quarantines_unverified_values(
-    db, db_company, db_user
+    db, db_migration, db_company, db_user
 ):
     now = datetime.now(timezone.utc)
     unverified_id = uuid.uuid4()
@@ -51,11 +51,11 @@ async def test_0055_preserves_legacy_defaults_and_quarantines_unverified_values(
     )
     db.add_all([unverified, verified])
     await db.flush()
+    await db.commit()
 
     # The migration has already run in the integration database. Re-execute
     # its idempotent upgrade body against controlled rows to prove the actual
     # SQL preserves legacy values and leaves provenance-backed values intact.
-    await db.execute(text("RESET ROLE"))
     migration_path = (
         Path(__file__).resolve().parents[2]
         / "alembic"
@@ -67,7 +67,7 @@ async def test_0055_preserves_legacy_defaults_and_quarantines_unverified_values(
     migration = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(migration)
 
-    async_connection = await db.connection()
+    async_connection = await db_migration.connection()
 
     def run_upgrade(sync_connection):
         context = MigrationContext.configure(sync_connection)
@@ -75,6 +75,7 @@ async def test_0055_preserves_legacy_defaults_and_quarantines_unverified_values(
             migration.upgrade()
 
     await async_connection.run_sync(run_upgrade)
+    await db_migration.commit()
     await db.refresh(unverified)
     await db.refresh(verified)
 
