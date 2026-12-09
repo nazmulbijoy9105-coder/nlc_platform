@@ -837,7 +837,12 @@ def validate_information_submission(rule_id: str, supplied: dict[str, Any]) -> d
     elif pending_evidence_role_mappings or pending_legal_authority:
         status = "NOT_EVALUATED"
     else:
-        status = "INPUTS_PRESENT_PENDING_AUTHORIZED_SOURCE_VERIFICATION_AND_DETERMINISTIC_LEGAL_EVALUATOR"
+        status = "INPUTS_PRESENT_PENDING_DETERMINISTIC_LEGAL_EVALUATOR"
+    source_verification_status = (
+        "VERIFIED_PRIMARY_SOURCE"
+        if metadata.legal_source.source_status == "VERIFIED_PRIMARY_SOURCE"
+        else "PENDING_AUTHORIZED_RULE_OWNER_VERIFICATION"
+    )
     return {
         "rule_id": rule_id,
         "status": status,
@@ -847,7 +852,7 @@ def validate_information_submission(rule_id: str, supplied: dict[str, Any]) -> d
         "validation_errors": errors,
         "required_source_information": list(PROVENANCE_REQUIRED_FIELDS),
         "system_managed_provenance_fields": list(SYSTEM_MANAGED_PROVENANCE_FIELDS),
-        "source_verification_status": "PENDING_AUTHORIZED_STAFF_VERIFICATION",
+        "source_verification_status": source_verification_status,
         "candidate_evidence_roles": [item.evidence_type for item in metadata.evidence_information_requirements],
         "pending_evidence_role_mappings": pending_evidence_role_mappings,
         "pending_legal_authority": pending_legal_authority,
