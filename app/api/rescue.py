@@ -247,7 +247,7 @@ async def create_rescue_plan(
     from app.models.company_fact import CompanyFact
     from app.compliance.fact_provenance import (
         business_date_today, coerce_company_profile_fact_value,
-        fact_freshness_status, verified_document_fact_keys,
+        fact_freshness_status, verified_authoritative_fact_keys,
     )
     fact_rows = list((await db.execute(
         select(CompanyFact).where(CompanyFact.company_id == body.company_id)
@@ -280,7 +280,7 @@ async def create_rescue_plan(
                 fact.fact_key, fact.fact_value
             ))
             used_facts.append(fact.to_fact_record())
-    profile.verified_fact_keys = verified_document_fact_keys(
+    profile.verified_fact_keys = verified_authoritative_fact_keys(
         used_facts, as_of=business_date_today()
     )
     profile.verified_fact_context = {
