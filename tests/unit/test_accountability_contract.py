@@ -255,6 +255,15 @@ def test_completeness_reviewer_must_confirm_independence_and_disclose_conflicts(
     )).status == OutputStatus.REVIEW_REQUIRED
 
 
+def test_inventory_version_is_distinct_from_legal_scope_version():
+    versioned_inventory = replace(
+        inventory("DEP-1"), inventory_version="inventory-artifact-v2"
+    )
+    assert classify_assessment(assessment(
+        dependency_inventory=versioned_inventory
+    )).status == OutputStatus.DEFINITIVE
+
+
 def test_scope_evaluation_outside_reviewed_period_requires_review():
     scope = replace(bounded_scope(), evaluation_to=date(2026, 12, 8))
     assert classify_assessment(assessment(bounded_scope=scope)).status == OutputStatus.REVIEW_REQUIRED
