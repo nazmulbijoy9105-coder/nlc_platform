@@ -165,10 +165,8 @@ repository's dependency-license policy assertion is not treated as project-owner
 approval for this release. Remaining release blockers include dependency-license
 authorization, a fresh live dependency audit, successful isolated Neon migration
 rehearsal, and protected production environment verification.
-dependency audit is clean against both PyPI and OSV for the resolved 222-package
-graph; this is not a whole-system scan and does not replace operating-system or
-bundled-native-library verification. Pillow's bundled Brotli payload and the
-upgraded backend compatibility suite have separate passing final-image and CI
-evidence. Defusedxml's PSFL metadata and the project-owner's PSFL dependency acceptance
-are recorded in the dependency-license policy. The production gate still
-requires a fresh successful live dependency audit and all other release checks.
+Dependency-audit evidence is time-bounded and must be regenerated at release.
+Defusedxml's PSFL metadata is identified, but project-owner acceptance is not
+recorded. No acceptance may be inferred from the dependency-license policy.
+The production gate remains blocked until the license decision is explicitly
+approved and the other release checks pass.
