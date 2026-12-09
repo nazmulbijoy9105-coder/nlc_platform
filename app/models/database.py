@@ -167,8 +167,19 @@ def _rls_signature(principal: str) -> str:
 
 
 async def set_app_role(session: AsyncSession) -> None:
-    """Run application queries as the non-owner, non-BYPASSRLS database role."""
+    """Run as the restricted app role and clear any previous signed principal.
+
+    A role switch must never inherit a prior ADMIN/user identity from the same
+    transaction. Callers that need a principal must explicitly set a fresh
+    HMAC-signed identity after this reset.
+    """
     await session.execute(text("SET LOCAL ROLE nlc_app_role"))
+    await session.execute(
+        text(
+            "SELECT set_config('app.current_user_id', '', true), "
+            "set_config('app.current_user_signature', '', true)"
+        )
+    )
 
 
 async def _set_signed_rls_principal(session: AsyncSession, principal: str) -> None:
