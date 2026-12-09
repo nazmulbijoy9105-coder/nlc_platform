@@ -1,0 +1,180 @@
+from datetime import date, datetime, timezone
+
+import pytest
+
+from app.rule_engine.accountability import (
+    AccountabilityAssessment,
+    AuditTransition,
+    Dependency,
+    DependencyAssessment,
+    DependencyState,
+    EvidenceState,
+    HistoricalOutput,
+    Interpretation,
+    InterpretationState,
+    LegalValidation,
+    OutputStatus,
+    ReviewProvenance,
+    SourceAuthentication,
+    TechnicalValidation,
+    calculate_correction_impact,
+    classify_assessment,
+)
+
+
+NOW = datetime(2026, 12, 9, tzinfo=timezone.utc)
+
+
+def provenance():
+    return ReviewProvenance("reviewer-1", NOW, "independent-completeness-review", "review:123")
+
+
+def dependency(**overrides):
+    values = dict(
+        dependency_id="DEP-1",
+        material=True,
+        state=DependencyState.RESOLVED,
+        evidence_state=EvidenceState.ESTABLISHED,
+        source_authentication=SourceAuthentication.AUTHENTICATED,
+        effective_from=date(2020, 1, 1),
+    )
+    values.update(overrides)
+    return Dependency(**values)
+
+
+def assessment(**overrides):
+    values = dict(
+        assessment_id="ASSESS-1",
+        evaluated_on=date(2026, 12, 9),
+        dependency_assessment=DependencyAssessment.ASSESSED_COMPLETE,
+        completeness_review=provenance(),
+        legal_validation=LegalValidation.AUTHORISED,
+        technical_validation=TechnicalValidation.PASS,
+        dependencies=(dependency(),),
+        interpretations=(Interpretation(
+            "INT-1", InterpretationState.APPROVED, "BD statutory scope", "memo:1"
+        ),),
+    )
+    values.update(overrides)
+    return AccountabilityAssessment(**values)
+
+
+def test_all_gates_allow_definitive():
+    assert classify_assessment(assessment()).status == OutputStatus.DEFINITIVE
+
+
+def test_empty_dependency_list_is_not_automatically_definitive():
+    result = classify_assessment(assessment(dependencies=()))
+    assert result.status == OutputStatus.DEFINITIVE
+
+
+def test_unassessed_dependencies_require_review():
+    result = classify_assessment(assessment(
+        dependency_assessment=DependencyAssessment.NOT_ASSESSED
+    ))
+    assert result.status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_incomplete_dependency_set_requires_review():
+    result = classify_assessment(assessment(
+        dependency_assessment=DependencyAssessment.ASSESSED_INCOMPLETE
+    ))
+    assert result.status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_missing_review_provenance_requires_review():
+    result = classify_assessment(assessment(completeness_review=None))
+    assert result.status == OutputStatus.REVIEW_REQUIRED
+
+
+@pytest.mark.parametrize("state", [
+    DependencyState.UNRESOLVED, DependencyState.MISSING, DependencyState.DISPUTED
+])
+def test_unresolved_material_dependency_is_withheld(state):
+    result = classify_assessment(assessment(dependencies=(dependency(state=state),)))
+    assert result.status == OutputStatus.WITHHELD
+
+
+@pytest.mark.parametrize("state", [
+    EvidenceState.MISSING, EvidenceState.DISPUTED, EvidenceState.CONTRADICTED
+])
+def test_defective_material_evidence_is_withheld(state):
+    result = classify_assessment(assessment(
+        dependencies=(dependency(evidence_state=state),)
+    ))
+    assert result.status == OutputStatus.WITHHELD
+
+
+@pytest.mark.parametrize("state", [
+    SourceAuthentication.UNAUTHENTICATED,
+    SourceAuthentication.CONFLICTING,
+    SourceAuthentication.UNAVAILABLE,
+])
+def test_unauthenticated_source_is_withheld(state):
+    result = classify_assessment(assessment(
+        dependencies=(dependency(source_authentication=state),)
+    ))
+    assert result.status == OutputStatus.WITHHELD
+
+
+def test_competing_interpretations_require_review():
+    second = Interpretation("INT-2", InterpretationState.APPROVED, "scope", "memo:2")
+    result = classify_assessment(assessment(interpretations=(
+        assessment().interpretations[0], second
+    )))
+    assert result.status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_legal_validation_is_not_substituted_by_technical_pass():
+    result = classify_assessment(assessment(legal_validation=LegalValidation.PENDING))
+    assert result.status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_technical_failure_withholds():
+    result = classify_assessment(assessment(technical_validation=TechnicalValidation.FAIL))
+    assert result.status == OutputStatus.WITHHELD
+
+
+def test_not_tested_technical_state_requires_review():
+    result = classify_assessment(assessment(technical_validation=TechnicalValidation.NOT_TESTED))
+    assert result.status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_explicit_assumptions_produce_conditional_not_definitive():
+    result = classify_assessment(assessment(
+        conditional_assumptions=("Assume the filed AGM date is accurate.",)
+    ))
+    assert result.status == OutputStatus.CONDITIONAL
+
+
+def test_expired_dependency_is_not_applied_to_later_date():
+    old = dependency(effective_from=date(2010, 1, 1), effective_to=date(2020, 1, 1))
+    result = classify_assessment(assessment(dependencies=(old,)))
+    assert result.status == OutputStatus.DEFINITIVE
+
+
+def test_audit_transition_requires_actor_reason_and_timezone():
+    event = AuditTransition(
+        "EV-1", "ASSESS-1", "reviewer-1", "STATUS_CHANGED",
+        "REVIEW_REQUIRED", "DEFINITIVE", "all gates independently satisfied",
+        NOW, "CORR-1", "review:123",
+    )
+    assert event.valid()
+    assert not AuditTransition(
+        "EV-2", "ASSESS-1", "", "STATUS_CHANGED", "PENDING", "PASS",
+        "", NOW, "CORR-2", "review:124",
+    ).valid()
+
+
+def test_correction_identifies_affected_outputs_without_rewriting_history():
+    outputs = (
+        HistoricalOutput("OUT-1", frozenset({"DEP-1"}), OutputStatus.DEFINITIVE,
+                         "a" * 64, NOW),
+        HistoricalOutput("OUT-2", frozenset({"DEP-2"}), OutputStatus.CONDITIONAL,
+                         "b" * 64, NOW),
+    )
+    result = calculate_correction_impact("DEP-1", outputs)
+    assert result.affected_output_ids == ("OUT-1",)
+    assert result.historical_outputs_preserved is True
+    assert result.follow_up_status == OutputStatus.REVIEW_REQUIRED
+    assert outputs[0].original_status == OutputStatus.DEFINITIVE
