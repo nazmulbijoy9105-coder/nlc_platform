@@ -12,7 +12,8 @@ The current 85-rule NLC catalogue is a product rule inventory, not proof of comp
 
 - **IDENTIFIED** — a legal topic, schedule, form or service has been located.
 - **SOURCE_PENDING** — the primary instrument, current amendment chain or complete text has not yet been pinned.
-- **QUALIFIED_LEGAL_REVIEW_REQUIRED** — legal proposition, applicability, exception or consequence requires review by a qualified Bangladesh legal practitioner, acting internally or externally; independent external-qualified legal review and product-owner disposition is not a separate release gate.
+- **QUALIFIED_LEGAL_REVIEW_REQUIRED** — legal proposition, applicability, exception or consequence requires review by a qualified Bangladesh legal practitioner, acting internally or externally; independent external-counsel review is optional.
+- **COUNSEL_REQUIRED** — legacy status token used in the table below; interpret as `QUALIFIED_LEGAL_REVIEW_REQUIRED`, not as a requirement for independent external counsel.
 - **CONDITIONAL** — only applies when a specified company type, transaction, sector, licence, order or other trigger exists.
 - **OUT_OF_SCOPE_DEFAULT** — not enabled for an ordinary private company without a proven trigger.
 - **IMPLEMENTATION_CHECK** — compare the legal requirement to NLC's actual code, database and customer workflow.
