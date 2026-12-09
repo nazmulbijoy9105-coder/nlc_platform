@@ -80,6 +80,7 @@ class FactInformationInput:
     validation_contract: str
     source_mapping_status: str
     type_mapping_status: str
+    input_channel: Literal["COMPANY_FACT_LEDGER", "DEDICATED_TYPED_WORKFLOW"]
     evidence_links: tuple[str, ...]
     verification_guidance: str
     temporal_basis: str
@@ -271,13 +272,18 @@ def _fact_input(rule_id: str, fact: dict[str, Any]) -> FactInformationInput:
         label=label,
         value_type=data_type,  # type: ignore[arg-type]
         required_for_assessment=True,
-        collection_prompt=f"Enter {label.lower()} for {rule_id}. Provide the structured value, event date where relevant, and typed source reference. File upload is not required.",
+        collection_prompt=(
+            f"Enter {label.lower()} for {rule_id} through the "
+            + ("existing typed company-record workflow" if data_type == "JSON" else "company fact information form")
+            + ". Provide the structured value, event date where relevant, and typed source reference. File upload is not required."
+        ),
         validation_contract=(
             f"Require {data_type}; reject malformed values and contradictions. "
             "A reported value without complete provenance remains NOT_EVALUATED."
         ),
         source_mapping_status=str(fact.get("mapping_status") or fact.get("fact_status") or "CANDIDATE_FACT_REQUIRES_DOMAIN_MAPPING"),
         type_mapping_status=type_status,
+        input_channel="DEDICATED_TYPED_WORKFLOW" if data_type == "JSON" else "COMPANY_FACT_LEDGER",
         evidence_links=links,
         verification_guidance=f"{collection} Verification guidance: {verification}",
         temporal_basis="EVENT_DATE_OR_TAX_PERIOD_WHEN_RELEVANT; ASSESSMENT_DATE_FOR_CURRENT_STATE",
