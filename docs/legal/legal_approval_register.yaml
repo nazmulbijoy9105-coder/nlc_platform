@@ -1,10 +1,14 @@
 # NLC statutory source verification and product-owner legal review register.
-# No separate independent-counsel sign-off is a product-release prerequisite.
-# Rule verification still requires traceable primary sources, operative dates,
-# rule-specific applicability, and an explicit authorised product-owner disposition.
+# Independent external-counsel sign-off is not a separate product-release prerequisite.
+# Every rule still requires documented review by a qualified Bangladesh legal
+# practitioner (internal or external), in addition to traceable primary sources,
+# operative dates, applicability analysis, and a separate authorised product-owner
+# disposition. A product-owner attestation alone is not sufficient legal verification.
 jurisdiction: BD
-snapshot_date: 2026-12-02
-approval_policy: product_owner_authorised_legal_review
+snapshot_date: 2026-12-09
+approval_policy: qualified_bd_legal_practitioner_plus_product_owner_disposition
+qualified_legal_reviewer_required: true
+external_counsel_required: false
 approved_rule_ids: []
 rules:
   - rule_id: ACC-001
