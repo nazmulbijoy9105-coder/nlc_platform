@@ -60,7 +60,7 @@ All 214 unique fact keys have a non-provisional type mapping and match the runti
 
 ## 5. Evidence as source information, not a separate file field
 
-The workpack contains 304 candidate evidence roles. Every one of the 292 fact records links to at least one candidate evidence role. Of the 304 role records, 154 have explicit candidate links to structured fact inputs, 110 additional roles have semantic candidate suggestions generated from role/fact terminology, and 40 remain unmapped. Explicit links are still candidate mappings, not approved legal conclusions. Semantic suggestions are never auto-promoted. All 304 role mappings remain PENDING review; the 40 unmapped roles require rule-specific mapping rather than guessed assignments. Evidence roles describe the source class, expected issuer, verification standard and internal retrieval guidance; they are not 304 additional upload controls or separate mandatory document fields.
+The workpack contains 304 candidate evidence roles. Every one of the 292 fact records links to at least one candidate evidence role. Of the 304 role records, 154 have explicit candidate links to structured fact inputs, 109 have semantic candidate suggestions generated from role/fact terminology, and 41 have curated rule-specific candidate links. The 41 curated links cover all 40 previously unmapped roles and replace one weaker semantic suggestion with a more complete multi-fact candidate. No role remains structurally unmapped. Explicit, semantic and curated links are still candidate mappings, not approved legal conclusions. All 304 role mappings remain PENDING review; the 41 curated links carry a written rationale and must be reviewed before approval. Evidence roles describe the source class, expected issuer, verification standard and internal retrieval guidance; they are not 304 additional upload controls or separate mandatory document fields.
 
 For each fact, the company user supplies structured source information:
 
@@ -69,7 +69,7 @@ For each fact, the company user supplies structured source information:
 - source date;
 - issuing authority or record custodian.
 
-The server records who reported the fact and when; the verification status, reviewer identity and verification timestamp are server-managed audit fields and cannot be asserted by the client. An authorised, independent staff reviewer can check the reference and create an append-only AUTHORIZED_REFERENCE_BACKED fact version. The verified version stores verifier identity, verification time and a review note. It has no document ID, uploader or upload timestamp.
+The server records who reported the fact and when; the verification status, reviewer identity and verification timestamp are server-managed audit fields and cannot be asserted by the client. An authorised reviewer distinct from the submitting user can check the reference and create an append-only AUTHORIZED_REFERENCE_BACKED fact version. The verified version stores verifier identity, verification time and a review note. It has no document ID, uploader or upload timestamp.
 
 User-entered source details remain UNVERIFIED until that review. Missing source information or unverified provenance produces NOT_EVALUATED. A reported absence does not by itself establish a statutory breach. The evidence role's internal retrieval guidance is not shown as a requirement to upload the source file.
 
