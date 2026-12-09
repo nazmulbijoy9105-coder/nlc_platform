@@ -15,6 +15,9 @@ Test database strategy:
   - DATABASE_URL_TEST env var, else local nlc_test (never derived from DATABASE_URL)
   - Each test gets a transaction that is rolled back — no cleanup needed
   - Alembic migrations run once per session (not per test)
+  - If local nlc_app_role authentication requires a password, set APP_DATABASE_URL
+    to the complete password-authenticated URL; the passwordless default is for
+    local trust-authenticated PostgreSQL/CI only.
 
 Usage:
   pytest tests/                            # All tests
