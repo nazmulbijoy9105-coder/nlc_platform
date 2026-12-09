@@ -5,7 +5,9 @@
 **REVIEWER:** [TO BE ASSIGNED]  
 **TARGET DATE:** [TO BE SET]  
 
-Version: **2.2.0**  
+Version: **2.2.0**
+
+Change log: AGM-001 and AGM-002 statutory-basis cells restored to the exact engine basis (Companies Act 1994, s.81(1)); counsel status remains NOT APPROVED in the status column.  
 Date: 2026-11-02  
 Branch: main @ production-gate  
 Rule corpus: **85** ILRMF rules (engine ↔ seed ID + statutory_basis parity)
@@ -19,8 +21,8 @@ This matrix is a technical inventory of candidate legal anchors and internal rul
 | ACC-001 | Financial Statements Not Presented at AGM | Section 183, Companies Act 1994 (Bangladesh) | NOT_EVALUATED | 0 | no | INTERNAL TRIAGE — NOT COUNSEL APPROVED |
 | ACC-002 | Financial Statements Not Filed with Registrar | Section 190, Companies Act 1994 (Bangladesh) | NOT_EVALUATED | 0 | no | INTERNAL TRIAGE — NOT COUNSEL APPROVED |
 | ACC-003 | Books of Account Not Kept | Section 181, Companies Act 1994 (Bangladesh) | NOT_EVALUATED | 0 | no | INTERNAL TRIAGE — NOT COUNSEL APPROVED |
-| AGM-001 | First AGM Default | Section 81(1), Companies Act 1994 (Bangladesh) — candidate subsection; not counsel-approved | NOT_EVALUATED | 0 | no | INTERNAL TRIAGE — NOT COUNSEL APPROVED |
-| AGM-002 | Subsequent AGM Default | Section 81(1), Companies Act 1994 (Bangladesh) — candidate subsection; not counsel-approved | NOT_EVALUATED | 0 | no | INTERNAL TRIAGE — NOT COUNSEL APPROVED |
+| AGM-001 | First AGM Default | Section 81(1), Companies Act 1994 (Bangladesh) | NOT_EVALUATED | 0 | no | INTERNAL TRIAGE — NOT COUNSEL APPROVED |
+| AGM-002 | Subsequent AGM Default | Section 81(1), Companies Act 1994 (Bangladesh) | NOT_EVALUATED | 0 | no | INTERNAL TRIAGE — NOT COUNSEL APPROVED |
 | AGM-003 | AGM Notice Defective — Insufficient Days | Section 85, Companies Act 1994 (Bangladesh) | NOT_EVALUATED | 0 | no | INTERNAL TRIAGE — NOT COUNSEL APPROVED |
 | AGM-004 | AGM Notice Missing | Section 85, Companies Act 1994 (Bangladesh) | NOT_EVALUATED | 0 | no | INTERNAL TRIAGE — NOT COUNSEL APPROVED |
 | AGM-005 | AGM Quorum Not Met | Section 85(2)(b), Companies Act 1994 (Bangladesh), subject to the company’s Articles | NOT_EVALUATED | 0 | no | INTERNAL TRIAGE — verify Articles, member count and attendance evidence |
