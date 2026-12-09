@@ -94,10 +94,18 @@ def test_reported_evidence_requires_status_reference_date_issuer_and_provenance(
 def test_unverified_provenance_cannot_enter_deterministic_rule_evaluation() -> None:
     metadata = LEGAL_RULE_METADATA_REGISTRY["AGM-001"]
     fact = metadata.fact_inputs[0]
+    sample_value = {
+        "BOOLEAN": True,
+        "DATE": "2026-12-09",
+        "INTEGER": 1,
+        "DECIMAL": 1.0,
+        "STRING": "reported-value",
+        "JSON": {},
+    }[fact.value_type]
     result = validate_information_submission(
         "AGM-001",
         {
-            fact.key: True if fact.value_type == "BOOLEAN" else "reported-value",
+            fact.key: sample_value,
             "_provenance": {
                 fact.key: {
                     "source_type": "COMPANY_DECLARATION",
