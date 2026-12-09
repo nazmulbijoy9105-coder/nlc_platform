@@ -127,7 +127,7 @@ def test_source_metadata_alone_never_counts_as_authorized_verification() -> None
         },
     )
     assert result["status"] == "NOT_EVALUATED"
-    assert result["source_verification_status"] == "PENDING_AUTHORIZED_STAFF_VERIFICATION"
+    assert result["source_verification_status"] == "PENDING_AUTHORIZED_RULE_OWNER_VERIFICATION"
     assert "verification_status" in result["system_managed_provenance_fields"]
     assert result["scoring_release_eligible"] is False
 
