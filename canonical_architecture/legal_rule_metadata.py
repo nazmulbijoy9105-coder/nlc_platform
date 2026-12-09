@@ -891,12 +891,33 @@ def metadata_coverage_summary() -> dict[str, Any]:
             bool(rule.legal_source.official_source_uri)
             for rule in LEGAL_RULE_METADATA_REGISTRY.values()
         ),
+        "rules_with_authenticated_primary_source": sum(
+            rule.legal_source.source_status == "VERIFIED_PRIMARY_SOURCE"
+            for rule in LEGAL_RULE_METADATA_REGISTRY.values()
+        ),
+        "rules_with_source_text_sha256": sum(
+            bool(rule.legal_source.source_text_sha256)
+            for rule in LEGAL_RULE_METADATA_REGISTRY.values()
+        ),
         "rules_with_resolved_operative_interval": sum(
             rule.legal_source.operative_interval_status == "RESOLVED"
             for rule in LEGAL_RULE_METADATA_REGISTRY.values()
         ),
-        "legal_approved_rules": 0,
-        "score_release_eligible_rules": 0,
-        "file_upload_required_rules": 0,
+        "rules_with_complete_source_and_temporal_validation": sum(
+            rule.legal_source.legal_validation_status == "SOURCE_AND_TEMPORAL_VALIDATION_COMPLETE"
+            for rule in LEGAL_RULE_METADATA_REGISTRY.values()
+        ),
+        "legal_approved_rules": sum(
+            rule.legal_validation_status == "SOURCE_AND_TEMPORAL_VALIDATION_COMPLETE"
+            for rule in LEGAL_RULE_METADATA_REGISTRY.values()
+        ),
+        "score_release_eligible_rules": sum(
+            rule.scoring_release_eligible
+            for rule in LEGAL_RULE_METADATA_REGISTRY.values()
+        ),
+        "file_upload_required_rules": sum(
+            rule.file_upload_required
+            for rule in LEGAL_RULE_METADATA_REGISTRY.values()
+        ),
         "source_workpack_snapshot_status": "HISTORICAL_CANDIDATE_SNAPSHOT_REQUIRES_REGENERATION_AGAINST_CURRENT_HEAD",
     }
