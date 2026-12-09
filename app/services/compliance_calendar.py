@@ -14,7 +14,6 @@ from typing import Optional
 
 from sqlalchemy import select
 
-from app.models.company import Company
 from app.core.legal_gate_messages import CALENDAR_DEFINITIONS_UNAVAILABLE
 from app.models.compliance_calendar import ComplianceCalendarEvent
 from app.models.enums import CalendarEventStatus, CalendarEventType
