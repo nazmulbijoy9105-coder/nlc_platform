@@ -24,6 +24,8 @@ from app.rule_engine.accountability import (
     ReviewProvenance,
     SourceAuthentication,
     SourceCoverageEvidence,
+    SourceDisposition,
+    SourceDispositionRecord,
     TechnicalValidation,
     calculate_correction_impact,
     classify_assessment,
@@ -67,6 +69,18 @@ def inventory(*dependency_ids):
         coverage_hash="d" * 64,
         source_classes_searched=("primary legislation", "amendments", "delegated legislation"),
         repositories_searched=("Bangladesh Gazette", "official ministry repository"),
+        source_dispositions=(
+            SourceDispositionRecord(
+                "Companies Act 1994",
+                SourceDisposition.INCLUDED,
+                "Primary legislation governing the defined corporate compliance scope."
+            ),
+            SourceDispositionRecord(
+                "Unrelated tax circular",
+                SourceDisposition.EXCLUDED_OUT_OF_SCOPE,
+                "Outside the defined Companies Act corporate compliance question."
+            ),
+        ),
         retrieval_protocol="citation and amendment-chain search v1",
         source_cutoff=scope.source_cutoff,
         discovered_candidate_ids=ids,
@@ -213,6 +227,34 @@ def test_source_coverage_rejects_unresolved_conflict():
     coverage = replace(
         base.source_coverage,
         unresolved_conflicts=("conflicting commencement date",),
+    )
+    invalid = replace(base, source_coverage=coverage)
+    assert classify_assessment(assessment(dependency_inventory=invalid)).status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_source_universe_requires_reasoned_source_dispositions():
+    base = inventory("DEP-1")
+    coverage = replace(base.source_coverage, source_dispositions=())
+    invalid = replace(base, source_coverage=coverage)
+    assert classify_assessment(assessment(dependency_inventory=invalid)).status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_unavailable_source_blocks_completeness():
+    base = inventory("DEP-1")
+    coverage = replace(
+        base.source_coverage,
+        source_dispositions=(
+            SourceDispositionRecord(
+                "Companies Act 1994",
+                SourceDisposition.INCLUDED,
+                "Primary legislation in scope."
+            ),
+            SourceDispositionRecord(
+                "Amendment Gazette 2024",
+                SourceDisposition.UNAVAILABLE,
+                "Official copy could not be retrieved."
+            ),
+        ),
     )
     invalid = replace(base, source_coverage=coverage)
     assert classify_assessment(assessment(dependency_inventory=invalid)).status == OutputStatus.REVIEW_REQUIRED
