@@ -483,6 +483,7 @@ async def test_concurrent_accept_and_reject_of_same_quotation_is_serialized(test
         first_quote_id,
         _second_quote_id,
     ) = await _seed_concurrent_quotation_fixture(test_engine)
+    admin_factory = async_sessionmaker(test_admin_engine, expire_on_commit=False)
     try:
         results = await asyncio.gather(
             _accept_in_independent_session(session_factory, user_id, first_quote_id),
@@ -493,7 +494,7 @@ async def test_concurrent_accept_and_reject_of_same_quotation_is_serialized(test
         assert successful[0] in {"ACCEPTED", "REJECTED"}
     finally:
         await _cleanup_concurrent_quotation_fixture(
-            session_factory, user_id, company_id, engagement_id
+            admin_factory, user_id, company_id, engagement_id
         )
 
 
