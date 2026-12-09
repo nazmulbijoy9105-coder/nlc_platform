@@ -29,7 +29,7 @@ from app.rule_engine.canonical_identity import (
     canonical_definition_json,
 )
 from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
-from scripts.build_canonical_revision_candidates import SOURCE_DEPENDENCY_PATHS, _normalise
+from scripts.build_canonical_revision_candidates import SOURCE_DEPENDENCY_PATHS, _git, _normalise
 
 
 PROJECT_ID = "rapid-bonus-26545234"
@@ -39,13 +39,6 @@ EXPECTED_CONFIRMATION = "LOAD_85_CANDIDATE_RECORDS"
 EXPECTED_REVISION = "0132_merge_legal_traceability_and_candidate_ledger"
 EXPECTED_NAMESPACE = "NLC_STATIC_STATUTORY_REGISTRY"
 SOURCE_PATH = "canonical_architecture/statutory_rules.py"
-
-
-def _git(*args: str) -> str:
-    result = subprocess.run(
-        ["git", *args], cwd=ROOT, check=True, capture_output=True, text=True
-    )
-    return result.stdout.strip()
 
 
 def _load_manifest(path: Path) -> dict[str, Any]:
