@@ -106,7 +106,7 @@ User-entered source details remain UNVERIFIED until that review. Missing source 
 | Score-release-eligible rules | 0 |
 | Mandatory file uploads | 0 |
 
-The operative interval register is dated 9 December 2026. It records Act 113 of 2026 as the current source candidate for VAT Act 2012 section 64 from 1 October 2026 and preserves Ordinance 38 of 2026 as a superseded historical instrument. The 85 rule-specific operative intervals remain unresolved; the recorded VAT amendment date is not a substitute for each rule's complete legal applicability analysis.
+The operative interval register is dated 9 December 2026. It records Act 113 of 2026 as the current source candidate for VAT Act 2012 section 64 from 1 October 2026 and preserves Ordinance 38 of 2026 as a superseded historical instrument. The 85 rule-specific operative intervals remain unresolved; the recorded VAT amendment date is not a substitute for each rule's complete legal applicability analysis. FX-001 now points to the current BDLaws FERA Act page and sections 4(1)-(3) and 5(1)-(4) as related parent-Act leads, but the generic 'foreign exchange violation' label is not a sufficiently specific legal proposition. It remains an explicit source/scope gap until the transaction type and corresponding GFET clause are identified.
 
 ## 8. Completion gates still required
 
