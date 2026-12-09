@@ -654,6 +654,8 @@ jobs:
           PY
           psql -h localhost -U nlc_test -d postgres -v ON_ERROR_STOP=1 -c "GRANT CREATE ON DATABASE nlc_test_legacy_0048 TO nlc_migration_owner"
           psql -h localhost -U nlc_test -d nlc_test_legacy_0048 -v ON_ERROR_STOP=1 -c "GRANT USAGE, CREATE ON SCHEMA public TO nlc_migration_owner"
+          psql -h localhost -U nlc_test -d postgres -v ON_ERROR_STOP=1 -c "GRANT CREATE ON DATABASE nlc_test_legacy_0048 TO nlc_migration_user"
+          psql -h localhost -U nlc_test -d nlc_test_legacy_0048 -v ON_ERROR_STOP=1 -c "GRANT USAGE, CREATE ON SCHEMA public TO nlc_migration_user"
           LEGACY_DATABASE_URL="postgresql+asyncpg://nlc_test@localhost:5432/nlc_test_legacy_0048"
           LEGACY_MIGRATION_URL="postgresql+asyncpg://nlc_migration_user@localhost:5432/nlc_test_legacy_0048"
 
