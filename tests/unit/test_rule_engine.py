@@ -1896,3 +1896,30 @@ def test_black_override_requires_separate_authorization(
     authorized = engine_module.NLCRuleEngine()._calculate_score([flag], profile)
     assert authorized.override_applied is True
     assert authorized.final_score == 0
+
+
+def test_s90_director_threshold_is_unknown_when_company_type_is_unverified():
+    profile = engine_module.CompanyProfile(
+        company_id="s90-unknown-type",
+        company_name="S90 Unknown Type Ltd",
+        company_type="UNKNOWN",
+        current_director_count=2,
+        directors_verified=True,
+        directors_verification_evidence_ref="rjsc://director-register",
+        directors_verified_at=date(2026, 12, 1),
+        directors_verified_by="reviewer-1",
+        verified_fact_keys=frozenset({"current_director_count"}),
+    )
+    engine = engine_module.NLCRuleEngine(today=date(2026, 12, 9))
+    engine._flags = []
+    engine._rule_versions = {}
+    engine._rule_active = {}
+    engine._rule_bases = {}
+    engine._catalogue_binding_required = False
+    engine._run_incorporation_rules(profile)
+
+    finding = next(flag for flag in engine._flags if flag.rule_id == "INC-003")
+    assert finding.flag_code == "DIRECTOR_MINIMUM_COMPANY_TYPE_UNKNOWN"
+    assert finding.state == engine_module.RuleState.UNKNOWN
+    assert finding.severity == engine_module.Severity.NOT_EVALUATED
+    assert finding.score_impact == 0
