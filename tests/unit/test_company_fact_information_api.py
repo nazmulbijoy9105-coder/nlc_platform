@@ -1,6 +1,4 @@
 from datetime import date
-from uuid import uuid4
-
 import pytest
 from pydantic import ValidationError
 
