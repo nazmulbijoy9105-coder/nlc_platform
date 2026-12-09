@@ -1309,9 +1309,9 @@ class TestLabourRules:
             build_profile(is_manufacturing=None)
         )
 
-        assert applicable.state is ApplicabilityState.APPLICABLE
-        assert not_applicable.state is ApplicabilityState.NOT_APPLICABLE
-        assert unknown.state is ApplicabilityState.UNKNOWN
+        assert applicable.state == ApplicabilityState.APPLICABLE
+        assert not_applicable.state == ApplicabilityState.NOT_APPLICABLE
+        assert unknown.state == ApplicabilityState.UNKNOWN
         assert applicable.reason
         assert not_applicable.reason
         assert unknown.reason
@@ -1360,8 +1360,8 @@ class TestLabourRules:
             factory_license_obtained=False,
         ))
         finding = next(f for f in output.flags if f.rule_id == "LBR-001")
-        assert finding.state is RuleState.REQUIRES_LAWYER_JUDGMENT
-        assert finding.severity is Severity.NOT_EVALUATED
+        assert finding.state == RuleState.REQUIRES_LAWYER_JUDGMENT
+        assert finding.severity == Severity.NOT_EVALUATED
         assert finding.score_impact == 0
 
     def test_LBR002_uses_printed_expiry_without_computing_term(
@@ -1382,7 +1382,7 @@ class TestLabourRules:
             factory_license_expiry=date(2026, 10, 31),
         ))
         finding = next(f for f in output.flags if f.rule_id == "LBR-002")
-        assert finding.state is RuleState.REQUIRES_LAWYER_JUDGMENT
+        assert finding.state == RuleState.REQUIRES_LAWYER_JUDGMENT
         assert finding.detail["renewal_term_calculated_automatically"] is False
         assert finding.score_impact == 0
 
