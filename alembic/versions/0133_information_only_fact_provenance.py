@@ -5,7 +5,6 @@ Revises: 0132_merge_legal_traceability_and_candidate_ledger
 """
 from alembic import op
 import sqlalchemy as sa
-from sqlalchemy.dialects import postgresql
 
 revision = "0133_information_only_fact_provenance"
 down_revision = "0132_merge_legal_traceability_and_candidate_ledger"
