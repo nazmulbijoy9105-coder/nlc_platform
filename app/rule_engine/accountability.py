@@ -340,7 +340,6 @@ class DependencyInventory:
             and self.inventory_version.strip()
             and self.universe_reference.strip()
             and self.scope_version.strip()
-            and self.scope_version == self.inventory_version
             and scope is not None
             and scope.scope_id == self.scope_id
             and scope.version == self.scope_version
