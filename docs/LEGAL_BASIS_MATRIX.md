@@ -1,7 +1,7 @@
 # ILRMF Legal Basis Matrix
 
 **STATUS: INTERNAL ENGINE INVENTORY ONLY — NOT YET VERIFIED AGAINST COMPLETE PRIMARY-SOURCE EVIDENCE**  
-**PENDING:** Rule-specific primary-source verification and authorised product-owner legal disposition; independent external qualified legal review is optional  
+**PENDING:** Rule-specific primary-source verification, qualified Bangladesh legal-practitioner review and separate authorised product-owner disposition; independent external-counsel engagement is optional  
 **REVIEWER:** [TO BE ASSIGNED]  
 **TARGET DATE:** [TO BE SET]  
 
@@ -10,9 +10,9 @@ Date: 2026-11-02
 Branch: main @ production-gate  
 Rule corpus: **85** ILRMF rules (engine ↔ seed ID + statutory_basis parity)
 
-This matrix is a technical inventory of candidate legal anchors and internal rule-policy defaults. It is not a legal opinion or statutory compliance certificate. External counsel may review it, but no separate counsel approval is required for NLC product release. Engine/seed parity proves only that two code representations agree; it does not prove that either representation states current law correctly.
+This matrix is a technical inventory of candidate legal anchors and internal rule-policy defaults. It is not a legal opinion or statutory compliance certificate. Every rule requires qualified Bangladesh legal-practitioner review (internal or external) and a separate authorised product-owner disposition before legal verification eligibility. Independent external-counsel sign-off is not a separate product-release gate. Engine/seed parity proves only that two code representations agree; it does not prove that either representation states current law correctly.
 
-  > **Release and legal-status note (last operator report 2026-12-03; not a live probe):** `LEGAL_SCORE_RELEASED` defaults to false; the last reported production value was OFF. Reconfirm the live Render value before any release. `VERIFIED_RULE_IDS` remains empty in the last recorded database snapshot; all 85 rules remain pending primary-source verification and authorised product-owner legal disposition. The 85 candidate ledger rows are not legal revisions and do not enable scoring. Severity, deduction, BLACK override and deadline defaults are NLC product policy, not statutory consequences. Unknown applicability, incomplete evidence, missing current source or unresolved amendment chronology must remain `NOT_EVALUATED`.
+  > **Release and legal-status note (last operator report 2026-12-03; not a live probe):** `LEGAL_SCORE_RELEASED` defaults to false; the last reported production value was OFF. Reconfirm the live Render value before any release. `VERIFIED_RULE_IDS` remains empty in the last recorded database snapshot; all 85 rules remain pending primary-source verification, qualified Bangladesh legal-practitioner review and separate authorised product-owner legal disposition. The 85 candidate ledger rows are not legal revisions and do not enable scoring. Severity, deduction, BLACK override and deadline defaults are NLC product policy, not statutory consequences. Unknown applicability, incomplete evidence, missing current source or unresolved amendment chronology must remain `NOT_EVALUATED`.
 
 | Rule ID | Rule Name | Statutory Basis (engine) | Severity | Score | Black | Status |
 |---------|-----------|--------------------------|----------|-------|-------|--------|
