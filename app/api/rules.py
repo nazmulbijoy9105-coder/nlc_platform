@@ -82,7 +82,7 @@ class RuleResponse(BaseModel):
     revenue_tier: str
     is_black_override: bool
     is_active: bool
-    verification_status: str = Field(description="Rule-specific primary-source verification and qualified legal-review status; PENDING means no trusted source-verification record exists. Authorised product-owner disposition is recorded separately; independent external-counsel sign-off is optional.")
+    verification_status: str = Field(description="Rule-specific primary-source verification plus authorised product-owner legal disposition; PENDING means no trusted verification record exists. Independent external-counsel sign-off is optional and is not part of this product release gate.")
     verified_at: str | None = Field(description="Independent legal/source verification timestamp; unavailable until a trusted verification record exists.")
     statutory_effective_date: str | None = Field(description="Authoritatively source-verified statutory effective date; omitted until source verification is recorded.")
     version: str
