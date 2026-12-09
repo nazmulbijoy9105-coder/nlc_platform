@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+import sys
 
 import pytest
 
@@ -152,3 +153,61 @@ def test_candidate_manifest_rejects_dirty_definition_dependency(monkeypatch, dir
             commit_sha=commit,
             source_blob_sha=blob,
         )
+
+
+@pytest.mark.parametrize("bad_commit", ["a" * 39, "g" * 40])
+def test_candidate_manifest_rejects_malformed_commit_sha(monkeypatch, bad_commit):
+    _pin_git(monkeypatch, "a" * 40, "b" * 40)
+    with pytest.raises(ValueError, match="full 40-character Git SHA"):
+        build_candidate_manifest(
+            {"A": CandidateRule(rule_id="A", law="candidate")},
+            commit_sha=bad_commit,
+        )
+
+
+def test_candidate_manifest_rejects_malformed_source_blob_sha(monkeypatch):
+    _pin_git(monkeypatch, "c" * 40, "d" * 40)
+    with pytest.raises(ValueError, match="full 40-character Git blob SHA"):
+        build_candidate_manifest(
+            {"A": CandidateRule(rule_id="A", law="candidate")},
+            commit_sha="c" * 40,
+            source_blob_sha="z" * 40,
+        )
+
+
+@pytest.mark.parametrize("failure_kind", ["dirty_worktree", "working_blob_mismatch"])
+def test_candidate_manifest_checks_dirty_and_working_blob_independently(
+    monkeypatch, failure_kind
+):
+    commit = "5" * 40
+    blob = "6" * 40
+    target = exporter.SOURCE_DEPENDENCY_PATHS[0]
+
+    def fake_git(*args):
+        if args == ("rev-parse", "HEAD"):
+            return commit
+        if len(args) == 2 and args[0] == "rev-parse" and args[1].startswith(f"{commit}:"):
+            return blob
+        if args == ("hash-object", target):
+            return "7" * 40 if failure_kind == "working_blob_mismatch" else blob
+        if len(args) == 2 and args[0] == "hash-object":
+            return blob
+        if len(args) == 4 and args[:2] == ("status", "--porcelain"):
+            return " M " + target if failure_kind == "dirty_worktree" and args[3] == target else ""
+        raise AssertionError(f"Unexpected git invocation: {args!r}")
+
+    monkeypatch.setattr(exporter, "_git", fake_git)
+    with pytest.raises(RuntimeError, match=target):
+        build_candidate_manifest(
+            {"A": CandidateRule(rule_id="A", law="candidate")},
+            commit_sha=commit,
+            source_blob_sha=blob,
+        )
+
+
+def test_main_rejects_candidate_manifest_with_non_85_count(monkeypatch, tmp_path):
+    output = tmp_path / "candidates.json"
+    monkeypatch.setattr(exporter, "build_candidate_manifest", lambda: {"candidate_count": 84})
+    monkeypatch.setattr(sys, "argv", ["build_canonical_revision_candidates.py", "--output", str(output)])
+    with pytest.raises(RuntimeError, match="exactly 85"):
+        exporter.main()
