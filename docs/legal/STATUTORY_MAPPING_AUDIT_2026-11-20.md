@@ -106,9 +106,9 @@ On the same production branch, the runtime role `nlc_app_role` reported `rolsupe
 
 Post-migration policy inventory now shows `company_user_access_admin_write` and `company_user_access_scoped_read`; the former `company_user_access_staff_write` policy is absent. `compliance_score_history` has only tenant-scoped INSERT and SELECT policies; `user_activity_logs` still has exactly one actor/tenant policy. These catalog checks are spot checks, not a full signed-user cross-tenant denial matrix.
 
-## Release disposition
+## Release disposition — 20 November 2026 historical snapshot
 
-1. Keep product scoring enabled as an explicitly labelled product risk metric.
+1. The 20 November snapshot recorded product scoring as enabled for an explicitly labelled product risk metric. This is a historical disposition only; it was superseded by the 3 December 2026 operator-reported OFF state below. Do not treat this item as current release authorisation.
 2. Keep legal verification fail-closed: zero `VERIFIED_RULE_IDS` until rule-specific primary-source evidence, operative intervals, applicability and authorised product-owner legal dispositions are recorded.
 3. Keep all unresolved rule outcomes non-scoring; no default GREEN, no missing-evidence breach and no automatic BLACK from a backlog or allegation.
 4. PR #382 is merged and the exact main SHA has passed CI; migration 0112→0122 is complete, Render is live, and liveness/readiness are green. Continue the full signed-user tenant-isolation matrix; the current RLS evidence is still a spot check.
