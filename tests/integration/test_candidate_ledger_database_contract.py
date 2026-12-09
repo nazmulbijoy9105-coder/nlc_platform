@@ -1,7 +1,7 @@
 """PostgreSQL checks for the canonical candidate-ledger serialization contract."""
 
-from sqlalchemy import text
 import pytest
+from sqlalchemy import text
 
 
 pytestmark = pytest.mark.integration
