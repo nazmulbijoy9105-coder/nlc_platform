@@ -53,7 +53,14 @@ def test_information_capture_never_requires_document_attachments() -> None:
         for item in metadata.evidence_information_requirements:
             assert "no original" in item.collection_guidance.lower()
             assert "attachment is required" in item.collection_guidance.lower()
-            assert item.linked_fact_keys
+            assert item.mapping_status in {
+                "LINKED_TO_STRUCTURED_FACT_INPUTS",
+                "UNMAPPED_REQUIRES_RULE_SPECIFIC_FACT_LINK",
+            }
+            if item.linked_fact_keys:
+                assert item.mapping_status == "LINKED_TO_STRUCTURED_FACT_INPUTS"
+            else:
+                assert item.mapping_status == "UNMAPPED_REQUIRES_RULE_SPECIFIC_FACT_LINK"
             assert item.expected_issuer_class
 
 
@@ -165,6 +172,8 @@ def test_coverage_summary_reports_real_fact_and_evidence_counts_without_approval
     assert coverage["rules"] == 85
     assert coverage["fact_input_records"] >= 292
     assert coverage["evidence_information_requirements"] == 304
+    assert coverage["evidence_roles_linked_to_facts"] == 154
+    assert coverage["evidence_roles_unmapped"] == 150
     assert coverage["facts_with_evidence_links"] >= 292
     assert coverage["facts_without_evidence_links"] == 0
     assert coverage["legal_approved_rules"] == 0
