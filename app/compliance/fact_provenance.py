@@ -80,8 +80,8 @@ class CompanyFact:
                 raise ValueError("reference-backed facts cannot claim a document upload")
             if not all((self.source_reference, self.source_type, self.source_date, self.source_issuer)):
                 raise ValueError("authorized reference-backed facts require source type, reference, date and issuer")
-            if self.verification_status is not FactVerificationStatus.VERIFIED:
-                raise ValueError("authorized reference-backed facts must be independently verified")
+            if self.verification_status is FactVerificationStatus.VERIFIED and not self.verified_by:
+                raise ValueError("verified reference-backed facts require an independent verifier")
         if self.verification_status is FactVerificationStatus.VERIFIED:
             if not self.verified_by or self.verified_at is None:
                 raise ValueError("verified facts require verifier identity and timestamp")
