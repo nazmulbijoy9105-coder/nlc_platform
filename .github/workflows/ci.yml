@@ -416,6 +416,12 @@ jobs:
                               CREATE ROLE nlc_ci_audit_role LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE
                                   NOINHERIT NOREPLICATION NOBYPASSRLS;
                           END IF;
+                          -- Reassert the least-privilege role attributes for deterministic
+                          -- fresh and reused service-container setups.
+                          ALTER ROLE nlc_migration_user LOGIN NOSUPERUSER NOCREATEDB
+                              NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS;
+                          ALTER ROLE nlc_migration_owner NOLOGIN NOSUPERUSER NOCREATEDB
+                              NOCREATEROLE NOINHERIT NOREPLICATION BYPASSRLS;
                           EXECUTE 'GRANT nlc_migration_owner TO nlc_migrator WITH ADMIN FALSE, INHERIT FALSE, SET TRUE';
                           EXECUTE 'GRANT nlc_migration_owner TO nlc_migration_user WITH ADMIN FALSE, INHERIT FALSE, SET TRUE';
                           EXECUTE 'GRANT USAGE, CREATE ON SCHEMA public TO nlc_migration_owner';
@@ -423,6 +429,41 @@ jobs:
                       END
                       $$;
                   """)
+              finally:
+                  await conn.close()
+
+          asyncio.run(main())
+          PY
+
+          # Prove the actual migration login can assume the non-login owner and
+          # has the database/schema DDL privileges before Alembic touches
+          # alembic_version. The app role remains a separate non-BYPASSRLS login.
+          python - <<'PY'
+          import asyncio
+          import asyncpg
+
+          async def main():
+              conn = await asyncpg.connect(
+                  "postgresql://nlc_migration_user@localhost:5432/nlc_test"
+              )
+              try:
+                  await conn.execute("SET ROLE nlc_migration_owner")
+                  row = await conn.fetchrow(
+                      "SELECT session_user, current_user, "
+                      "has_database_privilege(current_user, current_database(), 'CREATE') AS db_create, "
+                      "has_schema_privilege(current_user, 'public', 'CREATE') AS schema_create"
+                  )
+                  assert row["session_user"] == "nlc_migration_user", dict(row)
+                  assert row["current_user"] == "nlc_migration_owner", dict(row)
+                  assert row["db_create"] is True, dict(row)
+                  assert row["schema_create"] is True, dict(row)
+                  await conn.execute(
+                      "CREATE TABLE public._nlc_ci_migration_role_probe (id integer)"
+                  )
+                  await conn.execute(
+                      "DROP TABLE public._nlc_ci_migration_role_probe"
+                  )
+                  print("Migration SET ROLE + database/schema CREATE probe passed.")
               finally:
                   await conn.close()
 
