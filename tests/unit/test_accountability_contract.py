@@ -63,9 +63,12 @@ def test_all_gates_allow_definitive():
     assert classify_assessment(assessment()).status == OutputStatus.DEFINITIVE
 
 
-def test_empty_dependency_list_is_not_automatically_definitive():
-    result = classify_assessment(assessment(dependencies=()))
-    assert result.status == OutputStatus.DEFINITIVE
+def test_empty_dependency_list_without_explicit_completeness_assessment_requires_review():
+    result = classify_assessment(assessment(
+        dependencies=(),
+        dependency_assessment=DependencyAssessment.NOT_ASSESSED,
+    ))
+    assert result.status == OutputStatus.REVIEW_REQUIRED
 
 
 def test_unassessed_dependencies_require_review():
