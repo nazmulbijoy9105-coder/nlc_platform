@@ -96,3 +96,8 @@ A subsequent integration run exposed the same stale six-field expectation in `te
 - Test correction commit: `858a5f0cd57d26b356a9f1189d2e41e18d8442f9`.
 - Follow-up import correction: `199534f99f41e960c909d0f630f9b5f59d83ecdb`; the RJSC scope version is imported from its canonical registry module, not from the service module's function-local namespace.
 - Exact-head CI for the latest correction has not yet reported a run at the time of this update. This is a test expectation update only; no score-release setting or production control was changed.
+## Historical withheld snapshot compatibility
+
+- New withheld envelopes use schema version 2 and bind engine, RJSC scope, scoring specification and ILRMF versions.
+- The validator continues to accept the legacy six-field schema-version-1 `NOT_RELEASED` envelope without rewriting its historical hash. Version-1 expanded envelopes remain readable for compatibility.
+- No production backfill, re-hash or database migration has been performed or claimed. The compatibility path must pass the unit/integration suite and exact-SHA migration rehearsal before release; production historical rows have not been independently enumerated in this record.
