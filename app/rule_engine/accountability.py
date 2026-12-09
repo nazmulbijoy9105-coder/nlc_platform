@@ -77,15 +77,29 @@ class ReviewProvenance:
     evidence_reference: str
     authority_scope: str = ""
     authorization_reference: str = ""
+    reviewed_inventory_hash: str = ""
 
-    def valid(self, required_scope: str | None = None) -> bool:
+    def valid(
+        self,
+        required_scope: str | None = None,
+        required_inventory_hash: str | None = None,
+    ) -> bool:
+        hash_valid = (
+            len(self.reviewed_inventory_hash) == 64
+            and all(char in "0123456789abcdef" for char in self.reviewed_inventory_hash)
+        )
         return bool(
             self.reviewer_id.strip()
             and self.review_method.strip()
             and self.evidence_reference.strip()
             and self.authority_scope.strip()
             and self.authorization_reference.strip()
+            and hash_valid
             and (required_scope is None or self.authority_scope == required_scope)
+            and (
+                required_inventory_hash is None
+                or self.reviewed_inventory_hash == required_inventory_hash
+            )
             and self.reviewed_at.tzinfo is not None
         )
 
@@ -186,7 +200,10 @@ def classify_assessment(assessment: AccountabilityAssessment) -> Decision:
         return Decision(OutputStatus.REVIEW_REQUIRED, ("DEPENDENCY_INVENTORY_INVALID_OR_MISSING",))
     if (
         assessment.completeness_review is None
-        or not assessment.completeness_review.valid(required_scope=inventory.scope_id)
+        or not assessment.completeness_review.valid(
+            required_scope=inventory.scope_id,
+            required_inventory_hash=inventory.universe_hash,
+        )
     ):
         return Decision(OutputStatus.REVIEW_REQUIRED, ("COMPLETENESS_REVIEW_PROVENANCE_MISSING_OR_OUT_OF_SCOPE",))
 
