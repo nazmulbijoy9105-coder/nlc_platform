@@ -2156,17 +2156,40 @@ class NLCRuleEngine:
                 statutory_basis="Section 85(2)(b), Companies Act 1994 (Bangladesh), read with the Articles",
                 detail={"present": c.members_present_at_agm, "required": c.agm_quorum_required, "member_count": c.member_count},
             ))
-        if c.agm_held_this_cycle and c.agm_minutes_prepared is False:
+        # Section 89 requires minutes to be entered in the statutory minute
+        # book. A missing product upload or an unverified False profile value
+        # is not evidence that minutes were not entered. Escalate only when an
+        # authenticated inspection fact covers both the minutes and minute book.
+        verified_facts = set(getattr(c, "verified_fact_keys", ()) or ())
+        fact_context = getattr(c, "verified_fact_context", {}) or {}
+        minutes_context = fact_context.get("agm_minutes_prepared", {}) or {}
+        minute_book_context = fact_context.get("minutes_book_agm_maintained", {}) or {}
+        minutes_absence_verified = (
+            c.agm_minutes_prepared is False
+            and "agm_minutes_prepared" in verified_facts
+            and "minutes_book_agm_maintained" in verified_facts
+            and c.minutes_book_agm_maintained is False
+            and bool(minutes_context.get("document_id"))
+            and bool(minutes_context.get("source_reference"))
+            and bool(minute_book_context.get("document_id"))
+            and bool(minute_book_context.get("source_reference"))
+        )
+        if c.agm_held_this_cycle and minutes_absence_verified:
             self._add_flag(ComplianceFlag(
                 rule_id="AGM-006",
-                flag_code="AGM_MINUTES_STATUS_UNVERIFIED",
+                flag_code="AGM_MINUTES_ENTRY_REQUIRES_REVIEW",
                 severity=Severity.NOT_EVALUATED,
                 score_impact=0,
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                description="The record indicates minutes may be absent, but the minute book and contemporaneous records have not been independently verified.",
-                statutory_basis="Section 89, Companies Act 1994 (Bangladesh)",
-                state=RuleState.UNKNOWN,
+                description="Verified inspection evidence indicates the AGM minutes were not prepared/entered in the statutory minute book. This is a review trigger; the system does not infer absence from a missing upload.",
+                statutory_basis="Section 89(1), Companies Act 1994 (Bangladesh)",
+                state=RuleState.REQUIRES_LAWYER_JUDGMENT,
                 eval_state="UNKNOWN",
+                detail={
+                    "minutes_evidence_ref": minutes_context.get("source_reference"),
+                    "minute_book_evidence_ref": minute_book_context.get("source_reference"),
+                    "product_upload_absence_is_not_proof": True,
+                },
             ))
 
     # ───────────────────────────────────────────────────────────────────
