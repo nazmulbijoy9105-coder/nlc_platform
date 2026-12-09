@@ -52,10 +52,8 @@ def test_information_capture_never_requires_document_attachments() -> None:
             assert "file upload is not required" in item.collection_prompt.lower()
         for item in metadata.evidence_information_requirements:
             assert "does not upload it" in item.collection_guidance.lower()
-            assert item.status_input_key.endswith("_status")
-            assert item.reference_input_key.endswith("_reference")
-            assert item.event_date_input_key.endswith("_date")
-            assert item.issuer_input_key.endswith("_issuer")
+            assert item.linked_fact_keys
+            assert item.expected_issuer_class
 
 
 def test_missing_required_information_is_not_evaluated_and_never_releases_score() -> None:
@@ -76,19 +74,21 @@ def test_wrong_primitive_types_are_rejected_without_legal_pass() -> None:
     assert result["scoring_release_eligible"] is False
 
 
-def test_reported_evidence_requires_status_reference_date_issuer_and_provenance() -> None:
+def test_fact_evidence_requires_source_type_reference_date_issuer_and_provenance() -> None:
     metadata = LEGAL_RULE_METADATA_REGISTRY["AGM-001"]
-    requirement = metadata.evidence_information_requirements[0]
-    result = validate_information_submission(
-        "AGM-001",
-        {requirement.status_input_key: "PRESENT_REPORTED"},
-    )
+    fact = metadata.fact_inputs[0]
+    sample_value = {
+        "BOOLEAN": True, "DATE": "2026-12-09", "INTEGER": 1,
+        "DECIMAL": 1.0, "STRING": "reported-value", "JSON": {},
+    }[fact.value_type]
+    result = validate_information_submission("AGM-001", {fact.key: sample_value})
     assert result["status"] == "NOT_EVALUATED"
-    assert requirement.reference_input_key in result["missing_required_inputs"]
-    assert requirement.event_date_input_key in result["missing_required_inputs"]
-    assert requirement.issuer_input_key in result["missing_required_inputs"]
-    assert result["missing_provenance_fields"]
+    assert f"{fact.key}.source_type" in result["missing_provenance_fields"]
+    assert f"{fact.key}.source_reference" in result["missing_provenance_fields"]
+    assert f"{fact.key}.source_date" in result["missing_provenance_fields"]
+    assert f"{fact.key}.source_issuer" in result["missing_provenance_fields"]
     assert result["file_upload_required"] is False
+    assert result["candidate_evidence_roles"]
 
 
 def test_unverified_provenance_cannot_enter_deterministic_rule_evaluation() -> None:
@@ -111,6 +111,7 @@ def test_unverified_provenance_cannot_enter_deterministic_rule_evaluation() -> N
                     "source_type": "COMPANY_DECLARATION",
                     "source_reference": "COMPANY_REGISTER_ENTRY_001",
                     "source_date": "2026-12-09",
+                    "source_issuer": "RJSC",
                     "reported_by": "company_secretary",
                     "reported_at": "2026-12-09T10:00:00+06:00",
                     "verification_status": "UNVERIFIED",
