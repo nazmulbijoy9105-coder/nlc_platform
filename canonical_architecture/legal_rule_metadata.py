@@ -73,6 +73,7 @@ class RuleLegalMetadata:
     applicability_mapping_status: str
     information_inputs: tuple[InformationInput, ...]
     legacy_evidence_categories: tuple[str, ...]
+    legacy_generic_evidence_status: str
     information_contract_status: str
     evaluator_mapping_status: str
     legal_validation_status: str
@@ -279,10 +280,7 @@ def build_legal_rule_metadata_registry() -> dict[str, RuleLegalMetadata]:
         missing_generic_evidence = any(x == "DOCUMENTARY_EVIDENCE" for x in rule.evidence_required)
         information_status = (
             "STRUCTURED_FIELDS_DEFINED_PENDING_RULE_SEMANTIC_VALIDATION"
-            if inputs and not missing_generic_evidence
-            else "STRUCTURED_FIELDS_DEFINED_WITH_GENERIC_EVIDENCE_GAP"
-            if inputs
-            else "MISSING_INFORMATION_INPUT_CONTRACT"
+            if inputs else "MISSING_INFORMATION_INPUT_CONTRACT"
         )
         result[rule_id] = RuleLegalMetadata(
             schema_version=METADATA_SCHEMA_VERSION,
@@ -293,9 +291,16 @@ def build_legal_rule_metadata_registry() -> dict[str, RuleLegalMetadata]:
             applicability_company_classes=company_classes,
             applicability_conditions=conditions,
             exception_conditions=exceptions,
-            applicability_mapping_status="DECLARED_POLICY_PENDING_LEGAL_VALIDATION" if applicability else "RULE_SPECIFIC_SCOPE_MAPPING_PENDING",
+            applicability_mapping_status=(
+                "DECLARED_POLICY_PENDING_LEGAL_VALIDATION" if applicability
+                else "RULE_SPECIFIC_SCOPE_INPUTS_DECLARED_PENDING_LEGAL_VALIDATION"
+            ),
             information_inputs=tuple(inputs),
             legacy_evidence_categories=legacy_categories,
+            legacy_generic_evidence_status=(
+                "GENERIC_DOCUMENTARY_EVIDENCE_RETAINED_AS_LEGACY_ONLY_NOT_A_USER_INPUT"
+                if missing_generic_evidence else "NO_GENERIC_DOCUMENTARY_EVIDENCE_CATEGORY"
+            ),
             information_contract_status=information_status,
             evaluator_mapping_status=(
                 "APPLICABILITY_AND_EVIDENCE_DECLARATIONS_PRESENT_EVALUATOR_PARITY_UNVERIFIED"
