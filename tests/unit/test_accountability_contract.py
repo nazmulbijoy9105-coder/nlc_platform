@@ -29,7 +29,8 @@ NOW = datetime(2026, 12, 9, tzinfo=timezone.utc)
 def provenance():
     return ReviewProvenance(
         "reviewer-1", NOW, "independent-completeness-review",
-        "review:123", "RJSC_COMPANY_COMPLIANCE", "reviewer-authority:1"
+        "review:123", "RJSC_COMPANY_COMPLIANCE", "reviewer-authority:1",
+        "c" * 64
     )
 
 
@@ -119,9 +120,19 @@ def test_inventory_must_reconcile_exactly_with_supplied_dependencies():
 def test_completeness_review_must_be_authorised_for_inventory_scope():
     wrong_scope = ReviewProvenance(
         "reviewer-1", NOW, "independent-completeness-review",
-        "review:123", "OTHER_SCOPE", "reviewer-authority:1"
+        "review:123", "OTHER_SCOPE", "reviewer-authority:1", "c" * 64
     )
     result = classify_assessment(assessment(completeness_review=wrong_scope))
+    assert result.status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_review_must_bind_to_exact_inventory_hash():
+    wrong_hash_review = ReviewProvenance(
+        "reviewer-1", NOW, "independent-completeness-review",
+        "review:123", "RJSC_COMPANY_COMPLIANCE", "reviewer-authority:1",
+        "d" * 64
+    )
+    result = classify_assessment(assessment(completeness_review=wrong_hash_review))
     assert result.status == OutputStatus.REVIEW_REQUIRED
 
 
