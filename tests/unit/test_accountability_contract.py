@@ -45,6 +45,9 @@ def inventory(*dependency_ids):
         reviewed_dependency_ids=ids,
         artifact_digest_verified=True,
         reviewer_authority_verified=True,
+        artifact_dependency_ids=ids,
+        verified_reviewer_id="reviewer-1",
+        verified_authorization_reference="reviewer-authority:1",
     )
 
 
@@ -71,6 +74,7 @@ def assessment(**overrides):
         dependency_assessment=DependencyAssessment.ASSESSED_COMPLETE,
         completeness_review=provenance(),
         dependency_inventory=inventory("DEP-1"),
+        applicable_scope_id="RJSC_COMPANY_COMPLIANCE",
         legal_validation=LegalValidation.AUTHORISED,
         technical_validation=TechnicalValidation.PASS,
         dependencies=(dependency(),),
@@ -161,9 +165,55 @@ def test_reviewer_authority_must_be_verified_by_ingestion_layer():
 def test_invalid_inventory_hash_requires_review():
     invalid = DependencyInventory(
         "RJSC_COMPANY_COMPLIANCE", "v1", "dependency-universe:2026-12",
-        "not-a-sha256", ("DEP-1",), ("DEP-1",)
+        "not-a-sha256", ("DEP-1",), ("DEP-1",),
+        artifact_digest_verified=True,
+        reviewer_authority_verified=True,
+        artifact_dependency_ids=("DEP-1",),
+        verified_reviewer_id="reviewer-1",
+        verified_authorization_reference="reviewer-authority:1",
     )
     result = classify_assessment(assessment(dependency_inventory=invalid))
+    assert result.status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_wrong_assessment_scope_requires_review():
+    assert classify_assessment(assessment(applicable_scope_id="OTHER_SCOPE")).status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_inventory_artifact_ids_must_match_reviewed_ids():
+    invalid = DependencyInventory(
+        "RJSC_COMPANY_COMPLIANCE", "v1", "dependency-universe:2026-12",
+        "c" * 64, ("DEP-1",), ("DEP-1",),
+        artifact_digest_verified=True, reviewer_authority_verified=True,
+        artifact_dependency_ids=("DEP-2",),
+        verified_reviewer_id="reviewer-1",
+        verified_authorization_reference="reviewer-authority:1",
+    )
+    assert classify_assessment(assessment(dependency_inventory=invalid)).status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_review_identity_must_match_verified_reviewer():
+    wrong_reviewer = ReviewProvenance(
+        "other-reviewer", NOW, "independent-completeness-review",
+        "review:123", "RJSC_COMPANY_COMPLIANCE", "reviewer-authority:1", "c" * 64
+    )
+    assert classify_assessment(assessment(completeness_review=wrong_reviewer)).status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_truthy_non_boolean_verification_flags_are_rejected():
+    invalid = DependencyInventory(
+        "RJSC_COMPANY_COMPLIANCE", "v1", "dependency-universe:2026-12",
+        "c" * 64, ("DEP-1",), ("DEP-1",),
+        artifact_digest_verified="false", reviewer_authority_verified=True,
+        artifact_dependency_ids=("DEP-1",),
+        verified_reviewer_id="reviewer-1",
+        verified_authorization_reference="reviewer-authority:1",
+    )
+    assert classify_assessment(assessment(dependency_inventory=invalid)).status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_unknown_dependency_assessment_requires_review():
+    result = classify_assessment(assessment(dependency_assessment="UNRECOGNIZED"))
     assert result.status == OutputStatus.REVIEW_REQUIRED
 
 
@@ -326,3 +376,12 @@ def test_correction_identifies_affected_outputs_without_rewriting_history():
     assert result.historical_outputs_preserved is True
     assert result.follow_up_status == OutputStatus.REVIEW_REQUIRED
     assert outputs[0].original_status == OutputStatus.DEFINITIVE
+
+
+def test_correction_with_no_affected_outputs_is_withheld():
+    result = calculate_correction_impact(
+        "DEP-3",
+        (HistoricalOutput("OUT-1", frozenset({"DEP-1"}), OutputStatus.DEFINITIVE, "a" * 64, NOW),),
+    )
+    assert result.affected_output_ids == ()
+    assert result.follow_up_status == OutputStatus.WITHHELD
