@@ -1,4 +1,4 @@
-"""Versioned company facts linked to the existing authorized document vault."""
+"""Versioned company facts backed by structured source references or optional vault documents."""
 from __future__ import annotations
 
 import uuid
