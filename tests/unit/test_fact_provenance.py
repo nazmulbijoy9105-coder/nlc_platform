@@ -177,3 +177,84 @@ def test_business_date_today_uses_a_date_value():
     from app.compliance.fact_provenance import business_date_today
 
     assert isinstance(business_date_today(), date)
+
+
+def test_verified_reference_backed_fact_needs_no_document_and_is_score_authoritative():
+    fact = CompanyFact(
+        fact_key="incorporation_date",
+        value="2020-01-01",
+        trust_level=FactTrustLevel.AUTHORIZED_REFERENCE_BACKED,
+        asserted_by="company-user-1",
+        observed_on=date(2026, 11, 11),
+        source_reference="RJSC:INC-CERT:2020-001",
+        source_type="RJSC_PORTAL",
+        source_date=date(2020, 1, 15),
+        source_issuer="Registrar of Joint Stock Companies and Firms",
+        verification_status=FactVerificationStatus.VERIFIED,
+        verified_by="independent-reviewer-1",
+        verified_at=datetime(2026, 11, 12, 9, tzinfo=timezone.utc),
+        verification_note="RJSC portal record and company identifier were checked.",
+    )
+
+    assert fact.is_verified_authoritative_fact is True
+    assert fact.is_verified_document_fact is False
+    assert fact.document_id is None
+    assert "no document upload was required" in fact.finding_disclosure
+    payload = fact_provenance_payload(fact)
+    assert payload["source_type"] == "RJSC_PORTAL"
+    assert payload["source_date"] == "2020-01-15"
+    assert payload["source_issuer"] == "Registrar of Joint Stock Companies and Firms"
+
+
+def test_reference_backed_fact_rejects_missing_structured_source_metadata():
+    with pytest.raises(ValueError, match="require source type, reference, date and issuer"):
+        CompanyFact(
+            fact_key="incorporation_date",
+            value="2020-01-01",
+            trust_level=FactTrustLevel.AUTHORIZED_REFERENCE_BACKED,
+            asserted_by="company-user-1",
+            observed_on=date(2026, 11, 11),
+            source_reference="RJSC:INC-CERT:2020-001",
+            verification_status=FactVerificationStatus.VERIFIED,
+            verified_by="reviewer-1",
+            verified_at=datetime(2026, 11, 12, 9, tzinfo=timezone.utc),
+        )
+
+
+def test_reference_backed_verified_facts_authorize_fresh_scoring_without_documents():
+    from datetime import timedelta
+    from app.compliance.fact_provenance import verified_document_fact_keys
+
+    today = date(2026, 11, 21)
+    fact = CompanyFact(
+        fact_key="incorporation_date",
+        value="2020-01-01",
+        trust_level=FactTrustLevel.AUTHORIZED_REFERENCE_BACKED,
+        asserted_by="company-user-1",
+        observed_on=today - timedelta(days=1),
+        source_reference="RJSC:INC-CERT:2020-001",
+        source_type="RJSC_PORTAL",
+        source_date=date(2020, 1, 15),
+        source_issuer="RJSC",
+        verification_status=FactVerificationStatus.VERIFIED,
+        verified_by="reviewer-1",
+        verified_at=datetime(2026, 11, 21, 9, tzinfo=timezone.utc),
+    )
+    assert verified_document_fact_keys([fact], as_of=today) == frozenset({"incorporation_date"})
+
+
+def test_user_asserted_fact_can_record_source_information_without_claiming_verification():
+    fact = CompanyFact(
+        fact_key="incorporation_date",
+        value="2020-01-01",
+        trust_level=FactTrustLevel.USER_ASSERTED,
+        asserted_by="company-user-1",
+        observed_on=date(2026, 11, 11),
+        source_reference="RJSC:INC-CERT:2020-001",
+        source_type="RJSC_PORTAL",
+        source_date=date(2020, 1, 15),
+        source_issuer="RJSC",
+    )
+    assert fact.verification_status is FactVerificationStatus.UNVERIFIED
+    assert fact.is_verified_authoritative_fact is False
+    assert "source reference" in fact.finding_disclosure
