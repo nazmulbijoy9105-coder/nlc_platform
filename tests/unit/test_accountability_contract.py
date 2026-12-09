@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import date, datetime, timezone
 
 import pytest
@@ -5,6 +6,11 @@ import pytest
 from app.rule_engine.accountability import (
     AccountabilityAssessment,
     AuditTransition,
+    BoundedScope,
+    CandidateDisposition,
+    CandidateDispositionRecord,
+    ConflictDisclosure,
+    CoverageConclusion,
     Dependency,
     DependencyInventory,
     DependencyAssessment,
@@ -17,6 +23,9 @@ from app.rule_engine.accountability import (
     OutputStatus,
     ReviewProvenance,
     SourceAuthentication,
+    SourceCoverageEvidence,
+    SourceDisposition,
+    SourceDispositionRecord,
     TechnicalValidation,
     calculate_correction_impact,
     classify_assessment,
@@ -26,16 +35,72 @@ from app.rule_engine.accountability import (
 NOW = datetime(2026, 12, 9, tzinfo=timezone.utc)
 
 
+def bounded_scope():
+    return BoundedScope(
+        scope_id="RJSC_COMPANY_COMPLIANCE",
+        version="v1",
+        jurisdiction="BD",
+        legal_domain="Companies Act 1994",
+        entity_class="Bangladesh private limited company",
+        triggering_event="annual compliance assessment",
+        output_type="compliance status",
+        evaluation_from=date(2026, 1, 1),
+        evaluation_to=date(2026, 12, 31),
+        source_cutoff=date(2026, 12, 9),
+    )
+
+
 def provenance():
     return ReviewProvenance(
         "reviewer-1", NOW, "independent-completeness-review",
         "review:123", "RJSC_COMPANY_COMPLIANCE", "reviewer-authority:1",
-        "c" * 64
+        "c" * 64, "v1", "d" * 64,
+        "competence:BD-company-law", True, ConflictDisclosure.DISCLOSED_NONE
     )
 
 
 def inventory(*dependency_ids):
     ids = tuple(dependency_ids)
+    scope = bounded_scope()
+    coverage = SourceCoverageEvidence(
+        scope_id=scope.scope_id,
+        scope_version=scope.version,
+        coverage_reference="coverage:2026-12",
+        coverage_hash="d" * 64,
+        source_classes_searched=("primary legislation", "amendments", "delegated legislation"),
+        repositories_searched=("Bangladesh Gazette", "official ministry repository"),
+        source_dispositions=(
+            SourceDispositionRecord(
+                "Companies Act 1994",
+                SourceDisposition.INCLUDED,
+                "Primary legislation governing the defined corporate compliance scope."
+            ),
+            SourceDispositionRecord(
+                "Unrelated tax circular",
+                SourceDisposition.EXCLUDED_OUT_OF_SCOPE,
+                "Outside the defined Companies Act corporate compliance question."
+            ),
+        ),
+        retrieval_protocol="citation and amendment-chain search v1",
+        source_cutoff=scope.source_cutoff,
+        discovered_candidate_ids=ids,
+        dispositions=tuple(
+            CandidateDispositionRecord(
+                item, CandidateDisposition.INCLUDED_MATERIAL,
+                "Mapped to a material legal proposition within the defined scope."
+            )
+            for item in ids
+        ),
+        amendment_history_checked=True,
+        commencement_checked=True,
+        repeal_transitional_checked=True,
+        coverage_artifact_digest_verified=True,
+        conclusion=(
+            CoverageConclusion.CANDIDATES_IDENTIFIED
+            if ids else CoverageConclusion.ZERO_MATERIAL_DEPENDENCIES
+        ),
+        zero_dependency_rationale="Documented search found no material dependency in this bounded scope." if not ids else "",
+    )
     return DependencyInventory(
         scope_id="RJSC_COMPANY_COMPLIANCE",
         inventory_version="v1",
@@ -48,6 +113,8 @@ def inventory(*dependency_ids):
         artifact_dependency_ids=ids,
         verified_reviewer_id="reviewer-1",
         verified_authorization_reference="reviewer-authority:1",
+        scope_version="v1",
+        source_coverage=coverage,
     )
 
 
@@ -81,6 +148,7 @@ def assessment(**overrides):
         interpretations=(Interpretation(
             "INT-1", InterpretationState.APPROVED, "BD statutory scope", "memo:1"
         ),),
+        bounded_scope=bounded_scope(),
     )
     values.update(overrides)
     return AccountabilityAssessment(**values)
@@ -115,6 +183,158 @@ def test_empty_dependency_list_requires_scope_bound_inventory_and_review():
     assert result.status == OutputStatus.DEFINITIVE
 
 
+def test_empty_inventory_without_source_coverage_is_not_complete():
+    base = inventory()
+    invalid = replace(base, source_coverage=None)
+    result = classify_assessment(assessment(
+        dependencies=(), dependency_inventory=invalid,
+    ))
+    assert result.status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_empty_inventory_requires_explicit_zero_dependency_rationale():
+    base = inventory()
+    coverage = replace(
+        base.source_coverage,
+        zero_dependency_rationale="",
+    )
+    invalid = replace(base, source_coverage=coverage)
+    result = classify_assessment(assessment(
+        dependencies=(), dependency_inventory=invalid,
+    ))
+    assert result.status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_source_coverage_requires_search_protocol_and_sources():
+    base = inventory("DEP-1")
+    coverage = replace(base.source_coverage, source_classes_searched=())
+    invalid = replace(base, source_coverage=coverage)
+    assert classify_assessment(assessment(dependency_inventory=invalid)).status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_source_coverage_rejects_unresolved_material_source():
+    base = inventory("DEP-1")
+    coverage = replace(
+        base.source_coverage,
+        unresolved_material_sources=("SRO-UNKNOWN",),
+    )
+    invalid = replace(base, source_coverage=coverage)
+    assert classify_assessment(assessment(dependency_inventory=invalid)).status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_source_coverage_rejects_unresolved_conflict():
+    base = inventory("DEP-1")
+    coverage = replace(
+        base.source_coverage,
+        unresolved_conflicts=("conflicting commencement date",),
+    )
+    invalid = replace(base, source_coverage=coverage)
+    assert classify_assessment(assessment(dependency_inventory=invalid)).status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_source_universe_requires_reasoned_source_dispositions():
+    base = inventory("DEP-1")
+    coverage = replace(base.source_coverage, source_dispositions=())
+    invalid = replace(base, source_coverage=coverage)
+    assert classify_assessment(assessment(dependency_inventory=invalid)).status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_unavailable_source_blocks_completeness():
+    base = inventory("DEP-1")
+    coverage = replace(
+        base.source_coverage,
+        source_dispositions=(
+            SourceDispositionRecord(
+                "Companies Act 1994",
+                SourceDisposition.INCLUDED,
+                "Primary legislation in scope."
+            ),
+            SourceDispositionRecord(
+                "Amendment Gazette 2024",
+                SourceDisposition.UNAVAILABLE,
+                "Official copy could not be retrieved."
+            ),
+        ),
+    )
+    invalid = replace(base, source_coverage=coverage)
+    assert classify_assessment(assessment(dependency_inventory=invalid)).status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_source_coverage_candidate_set_must_match_inventory():
+    base = inventory("DEP-1")
+    coverage = replace(base.source_coverage, discovered_candidate_ids=())
+    invalid = replace(base, source_coverage=coverage)
+    assert classify_assessment(assessment(dependency_inventory=invalid)).status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_source_coverage_requires_amendment_commencement_and_transitional_checks():
+    base = inventory("DEP-1")
+    coverage = replace(base.source_coverage, amendment_history_checked=False)
+    invalid = replace(base, source_coverage=coverage)
+    assert classify_assessment(assessment(dependency_inventory=invalid)).status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_review_must_bind_to_exact_scope_version_and_coverage_hash():
+    wrong_coverage = ReviewProvenance(
+        "reviewer-1", NOW, "independent-completeness-review",
+        "review:123", "RJSC_COMPANY_COMPLIANCE", "reviewer-authority:1",
+        "c" * 64, "v2", "e" * 64
+    )
+    assert classify_assessment(assessment(completeness_review=wrong_coverage)).status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_completeness_reviewer_must_confirm_independence_and_disclose_conflicts():
+    not_independent = replace(provenance(), independence_confirmed=False)
+    assert classify_assessment(assessment(
+        completeness_review=not_independent
+    )).status == OutputStatus.REVIEW_REQUIRED
+
+    undisclosed = replace(
+        provenance(), conflict_disclosure=ConflictDisclosure.UNDISCLOSED
+    )
+    assert classify_assessment(assessment(
+        completeness_review=undisclosed
+    )).status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_inventory_version_is_distinct_from_legal_scope_version():
+    versioned_inventory = replace(
+        inventory("DEP-1"), inventory_version="inventory-artifact-v2"
+    )
+    assert classify_assessment(assessment(
+        dependency_inventory=versioned_inventory
+    )).status == OutputStatus.DEFINITIVE
+
+
+def test_scope_evaluation_outside_reviewed_period_requires_review():
+    scope = replace(bounded_scope(), evaluation_to=date(2026, 12, 8))
+    assert classify_assessment(assessment(bounded_scope=scope)).status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_scope_source_cutoff_before_evaluation_date_requires_review():
+    scope = replace(bounded_scope(), source_cutoff=date(2026, 12, 8))
+    assert classify_assessment(assessment(bounded_scope=scope)).status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_candidate_materiality_must_match_review_disposition():
+    nonmaterial = dependency(material=False)
+    result = classify_assessment(assessment(dependencies=(nonmaterial,)))
+    assert result.status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_unresolved_candidate_disposition_blocks_definitive_output():
+    base = inventory("DEP-1")
+    coverage = replace(
+        base.source_coverage,
+        dispositions=(CandidateDispositionRecord(
+            "DEP-1", CandidateDisposition.UNRESOLVED,
+            "Dependency candidate requires legal review."
+        ),),
+    )
+    invalid = replace(base, source_coverage=coverage)
+    assert classify_assessment(assessment(dependency_inventory=invalid)).status == OutputStatus.REVIEW_REQUIRED
+
+
 def test_inventory_must_reconcile_exactly_with_supplied_dependencies():
     result = classify_assessment(assessment(
         dependency_inventory=inventory("DEP-1", "DEP-2"),
@@ -126,7 +346,8 @@ def test_inventory_must_reconcile_exactly_with_supplied_dependencies():
 def test_completeness_review_must_be_authorised_for_inventory_scope():
     wrong_scope = ReviewProvenance(
         "reviewer-1", NOW, "independent-completeness-review",
-        "review:123", "OTHER_SCOPE", "reviewer-authority:1", "c" * 64
+        "review:123", "OTHER_SCOPE", "reviewer-authority:1", "c" * 64,
+        "v1", "d" * 64
     )
     result = classify_assessment(assessment(completeness_review=wrong_scope))
     assert result.status == OutputStatus.REVIEW_REQUIRED
@@ -136,7 +357,8 @@ def test_review_must_bind_to_exact_inventory_hash():
     wrong_hash_review = ReviewProvenance(
         "reviewer-1", NOW, "independent-completeness-review",
         "review:123", "RJSC_COMPANY_COMPLIANCE", "reviewer-authority:1",
-        "d" * 64
+        "d" * 64, "v1", "d" * 64,
+        "competence:BD-company-law", True, ConflictDisclosure.DISCLOSED_NONE
     )
     result = classify_assessment(assessment(completeness_review=wrong_hash_review))
     assert result.status == OutputStatus.REVIEW_REQUIRED
@@ -201,7 +423,8 @@ def test_inventory_artifact_ids_must_match_reviewed_ids():
 def test_review_identity_must_match_verified_reviewer():
     wrong_reviewer = ReviewProvenance(
         "other-reviewer", NOW, "independent-completeness-review",
-        "review:123", "RJSC_COMPANY_COMPLIANCE", "reviewer-authority:1", "c" * 64
+        "review:123", "RJSC_COMPANY_COMPLIANCE", "reviewer-authority:1", "c" * 64,
+        "v1", "d" * 64
     )
     assert classify_assessment(assessment(completeness_review=wrong_reviewer)).status == OutputStatus.REVIEW_REQUIRED
 

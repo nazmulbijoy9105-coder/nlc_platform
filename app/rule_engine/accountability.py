@@ -69,6 +69,181 @@ class OutputStatus(str, Enum):
     REVIEW_REQUIRED = "REVIEW_REQUIRED"
 
 
+class CandidateDisposition(str, Enum):
+    INCLUDED_MATERIAL = "INCLUDED_MATERIAL"
+    INCLUDED_NON_MATERIAL = "INCLUDED_NON_MATERIAL"
+    EXCLUDED_OUT_OF_SCOPE = "EXCLUDED_OUT_OF_SCOPE"
+    UNRESOLVED = "UNRESOLVED"
+    SOURCE_UNAVAILABLE = "SOURCE_UNAVAILABLE"
+    CONFLICTING_SOURCE = "CONFLICTING_SOURCE"
+
+
+class CoverageConclusion(str, Enum):
+    CANDIDATES_IDENTIFIED = "CANDIDATES_IDENTIFIED"
+    ZERO_MATERIAL_DEPENDENCIES = "ZERO_MATERIAL_DEPENDENCIES"
+
+
+class SourceDisposition(str, Enum):
+    INCLUDED = "INCLUDED"
+    EXCLUDED_OUT_OF_SCOPE = "EXCLUDED_OUT_OF_SCOPE"
+    UNAVAILABLE = "UNAVAILABLE"
+    CONFLICTING = "CONFLICTING"
+
+
+class ConflictDisclosure(str, Enum):
+    DISCLOSED_NONE = "DISCLOSED_NONE"
+    DISCLOSED_MANAGED = "DISCLOSED_MANAGED"
+    UNDISCLOSED = "UNDISCLOSED"
+    UNRESOLVED = "UNRESOLVED"
+
+
+@dataclass(frozen=True)
+class BoundedScope:
+    scope_id: str
+    version: str
+    jurisdiction: str
+    legal_domain: str
+    entity_class: str
+    triggering_event: str
+    output_type: str
+    evaluation_from: date
+    evaluation_to: date
+    source_cutoff: date
+    factual_assumptions: tuple[str, ...] = ()
+    explicit_exclusions: tuple[str, ...] = ()
+
+    def valid_for(self, evaluated_on: date) -> bool:
+        return bool(
+            self.scope_id.strip()
+            and self.version.strip()
+            and self.jurisdiction.strip()
+            and self.legal_domain.strip()
+            and self.entity_class.strip()
+            and self.triggering_event.strip()
+            and self.output_type.strip()
+            and self.evaluation_from <= evaluated_on <= self.evaluation_to
+            and self.source_cutoff >= evaluated_on
+            and all(item.strip() for item in self.factual_assumptions)
+            and all(item.strip() for item in self.explicit_exclusions)
+        )
+
+
+@dataclass(frozen=True)
+class CandidateDispositionRecord:
+    candidate_id: str
+    disposition: CandidateDisposition
+    rationale: str = ""
+
+    def valid(self) -> bool:
+        return bool(
+            self.candidate_id.strip()
+            and self.rationale.strip()
+            and isinstance(self.disposition, CandidateDisposition)
+            and self.disposition not in {
+                CandidateDisposition.UNRESOLVED,
+                CandidateDisposition.SOURCE_UNAVAILABLE,
+                CandidateDisposition.CONFLICTING_SOURCE,
+            }
+        )
+
+
+@dataclass(frozen=True)
+class SourceDispositionRecord:
+    source_id: str
+    disposition: SourceDisposition
+    rationale: str
+
+    def valid(self) -> bool:
+        return bool(
+            self.source_id.strip()
+            and self.rationale.strip()
+            and isinstance(self.disposition, SourceDisposition)
+            and self.disposition not in {
+                SourceDisposition.UNAVAILABLE,
+                SourceDisposition.CONFLICTING,
+            }
+        )
+
+
+@dataclass(frozen=True)
+class SourceCoverageEvidence:
+    scope_id: str
+    scope_version: str
+    coverage_reference: str
+    coverage_hash: str
+    source_classes_searched: tuple[str, ...]
+    repositories_searched: tuple[str, ...]
+    source_dispositions: tuple[SourceDispositionRecord, ...]
+    retrieval_protocol: str
+    source_cutoff: date
+    discovered_candidate_ids: tuple[str, ...]
+    dispositions: tuple[CandidateDispositionRecord, ...]
+    amendment_history_checked: bool
+    commencement_checked: bool
+    repeal_transitional_checked: bool
+    coverage_artifact_digest_verified: bool
+    conclusion: CoverageConclusion
+    zero_dependency_rationale: str = ""
+    unresolved_material_sources: tuple[str, ...] = ()
+    unresolved_conflicts: tuple[str, ...] = ()
+
+    def valid(
+        self,
+        scope: BoundedScope,
+        expected_candidate_ids: tuple[str, ...],
+    ) -> bool:
+        digest_valid = (
+            len(self.coverage_hash) == 64
+            and all(char in "0123456789abcdef" for char in self.coverage_hash)
+        )
+        candidate_ids = self.discovered_candidate_ids
+        source_ids = tuple(item.source_id for item in self.source_dispositions)
+        disposition_ids = tuple(item.candidate_id for item in self.dispositions)
+        zero_case_valid = bool(
+            candidate_ids
+            or (
+                self.conclusion is CoverageConclusion.ZERO_MATERIAL_DEPENDENCIES
+                and self.zero_dependency_rationale.strip()
+            )
+        )
+        return bool(
+            self.scope_id == scope.scope_id
+            and self.scope_version == scope.version
+            and isinstance(self.conclusion, CoverageConclusion)
+            and self.source_cutoff == scope.source_cutoff
+            and self.coverage_reference.strip()
+            and digest_valid
+            and self.coverage_artifact_digest_verified is True
+            and self.source_classes_searched
+            and all(item.strip() for item in self.source_classes_searched)
+            and self.repositories_searched
+            and all(item.strip() for item in self.repositories_searched)
+            and source_ids
+            and len(source_ids) == len(set(source_ids))
+            and all(item.valid() for item in self.source_dispositions)
+            and any(
+                item.disposition is SourceDisposition.INCLUDED
+                for item in self.source_dispositions
+            )
+            and self.retrieval_protocol.strip()
+            and len(candidate_ids) == len(set(candidate_ids))
+            and set(candidate_ids) == set(expected_candidate_ids)
+            and len(disposition_ids) == len(set(disposition_ids))
+            and set(disposition_ids) == set(candidate_ids)
+            and all(item.valid() for item in self.dispositions)
+            and self.amendment_history_checked is True
+            and self.commencement_checked is True
+            and self.repeal_transitional_checked is True
+            and not self.unresolved_material_sources
+            and not self.unresolved_conflicts
+            and zero_case_valid
+            and (
+                self.conclusion is not CoverageConclusion.ZERO_MATERIAL_DEPENDENCIES
+                or not candidate_ids
+            )
+        )
+
+
 @dataclass(frozen=True)
 class ReviewProvenance:
     reviewer_id: str
@@ -78,6 +253,11 @@ class ReviewProvenance:
     authority_scope: str = ""
     authorization_reference: str = ""
     reviewed_inventory_hash: str = ""
+    reviewed_scope_version: str = ""
+    reviewed_coverage_hash: str = ""
+    competence_reference: str = ""
+    independence_confirmed: bool = False
+    conflict_disclosure: ConflictDisclosure = ConflictDisclosure.UNDISCLOSED
 
     def valid(
         self,
@@ -85,6 +265,8 @@ class ReviewProvenance:
         required_inventory_hash: str | None = None,
         required_reviewer_id: str | None = None,
         required_authorization_reference: str | None = None,
+        required_scope_version: str | None = None,
+        required_coverage_hash: str | None = None,
     ) -> bool:
         hash_valid = (
             len(self.reviewed_inventory_hash) == 64
@@ -96,6 +278,12 @@ class ReviewProvenance:
             and self.evidence_reference.strip()
             and self.authority_scope.strip()
             and self.authorization_reference.strip()
+            and self.competence_reference.strip()
+            and self.independence_confirmed is True
+            and self.conflict_disclosure in {
+                ConflictDisclosure.DISCLOSED_NONE,
+                ConflictDisclosure.DISCLOSED_MANAGED,
+            }
             and hash_valid
             and (required_scope is None or self.authority_scope == required_scope)
             and (
@@ -106,6 +294,14 @@ class ReviewProvenance:
             and (
                 required_authorization_reference is None
                 or self.authorization_reference == required_authorization_reference
+            )
+            and (
+                required_scope_version is None
+                or self.reviewed_scope_version == required_scope_version
+            )
+            and (
+                required_coverage_hash is None
+                or self.reviewed_coverage_hash == required_coverage_hash
             )
             and self.reviewed_at.tzinfo is not None
         )
@@ -163,8 +359,10 @@ class DependencyInventory:
     artifact_dependency_ids: tuple[str, ...] = ()
     verified_reviewer_id: str = ""
     verified_authorization_reference: str = ""
+    scope_version: str = ""
+    source_coverage: SourceCoverageEvidence | None = None
 
-    def valid(self) -> bool:
+    def valid(self, scope: BoundedScope | None = None) -> bool:
         digest_valid = (
             len(self.universe_hash) == 64
             and all(char in "0123456789abcdef" for char in self.universe_hash)
@@ -175,6 +373,13 @@ class DependencyInventory:
             self.scope_id.strip()
             and self.inventory_version.strip()
             and self.universe_reference.strip()
+            and self.scope_version.strip()
+            and scope is not None
+            and scope.scope_id == self.scope_id
+            and scope.version == self.scope_version
+            and scope.valid_for(scope.evaluation_from)
+            and self.source_coverage is not None
+            and self.source_coverage.valid(scope, candidates)
             and self.artifact_digest_verified is True
             and self.reviewer_authority_verified is True
             and bool(self.verified_reviewer_id.strip())
@@ -204,6 +409,7 @@ class AccountabilityAssessment:
     dependencies: tuple[Dependency, ...] = ()
     interpretations: tuple[Interpretation, ...] = ()
     conditional_assumptions: tuple[str, ...] = ()
+    bounded_scope: BoundedScope | None = None
 
 
 @dataclass(frozen=True)
@@ -220,13 +426,21 @@ def classify_assessment(assessment: AccountabilityAssessment) -> Decision:
         return Decision(OutputStatus.REVIEW_REQUIRED, ("DEPENDENCY_SET_NOT_EXPLICITLY_COMPLETE",))
 
     inventory = assessment.dependency_inventory
+    scope = assessment.bounded_scope
     if (
-        inventory is None
-        or not inventory.valid()
+        scope is None
+        or not scope.valid_for(assessment.evaluated_on)
+        or scope.scope_id != assessment.applicable_scope_id
+        or inventory is None
+        or not inventory.valid(scope=scope)
         or not assessment.applicable_scope_id.strip()
         or inventory.scope_id != assessment.applicable_scope_id
     ):
         return Decision(OutputStatus.REVIEW_REQUIRED, ("DEPENDENCY_INVENTORY_INVALID_OR_WRONG_SCOPE",))
+    source_coverage = inventory.source_coverage
+    if source_coverage is None:
+        return Decision(OutputStatus.REVIEW_REQUIRED, ("SOURCE_COVERAGE_EVIDENCE_MISSING",))
+
     if (
         assessment.completeness_review is None
         or not assessment.completeness_review.valid(
@@ -234,6 +448,8 @@ def classify_assessment(assessment: AccountabilityAssessment) -> Decision:
             required_inventory_hash=inventory.universe_hash,
             required_reviewer_id=inventory.verified_reviewer_id,
             required_authorization_reference=inventory.verified_authorization_reference,
+            required_scope_version=scope.version,
+            required_coverage_hash=source_coverage.coverage_hash,
         )
     ):
         return Decision(OutputStatus.REVIEW_REQUIRED, ("COMPLETENESS_REVIEW_PROVENANCE_MISSING_OR_OUT_OF_SCOPE",))
@@ -244,9 +460,18 @@ def classify_assessment(assessment: AccountabilityAssessment) -> Decision:
     if set(supplied_ids) != set(inventory.candidate_dependency_ids):
         return Decision(OutputStatus.REVIEW_REQUIRED, ("DEPENDENCY_INVENTORY_RECONCILIATION_FAILED",))
 
+    disposition_by_id = {
+        item.candidate_id: item
+        for item in source_coverage.dispositions
+    }
     for dep in assessment.dependencies:
         if dep.effective_to is not None and dep.effective_to <= dep.effective_from:
             return Decision(OutputStatus.REVIEW_REQUIRED, (f"INVALID_EFFECTIVE_INTERVAL:{dep.dependency_id}",))
+        disposition = disposition_by_id.get(dep.dependency_id)
+        if disposition is None:
+            return Decision(OutputStatus.REVIEW_REQUIRED, (f"DEPENDENCY_DISPOSITION_MISSING:{dep.dependency_id}",))
+        if (disposition.disposition is CandidateDisposition.INCLUDED_MATERIAL) != dep.material:
+            return Decision(OutputStatus.REVIEW_REQUIRED, (f"DEPENDENCY_MATERIALITY_DISPOSITION_MISMATCH:{dep.dependency_id}",))
 
     active = tuple(
         dep for dep in assessment.dependencies
