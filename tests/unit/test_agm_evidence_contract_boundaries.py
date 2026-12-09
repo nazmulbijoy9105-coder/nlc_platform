@@ -234,3 +234,54 @@ def test_verified_minute_book_inspection_routes_section_89_to_review():
     assert finding.severity == Severity.NOT_EVALUATED
     assert finding.score_impact == 0
     assert finding.detail["product_upload_absence_is_not_proof"] is True
+
+
+@pytest.mark.parametrize(
+    "company_type,member_count,expected",
+    [
+        ("PRIVATE_LIMITED", 6, 2),
+        ("PRIVATE_LIMITED", 7, 3),
+        ("PUBLIC_LIMITED", None, 5),
+    ],
+)
+def test_section85_default_quorum_applies_only_after_verified_articles_silence(
+    company_type, member_count, expected
+):
+    agm = _agm(
+        quorum_required=None,
+        quorum_required_verified=True,
+        quorum_evidence_ref="articles://certified-current-articles#reviewed-silent",
+        quorum_verified_at=datetime.now(timezone.utc),
+        quorum_verified_by=uuid4(),
+    )
+    if member_count is not None:
+        agm = _verified_roster([], member_count)
+        agm.quorum_required = None
+        agm.quorum_required_verified = True
+        agm.quorum_evidence_ref = "articles://certified-current-articles#reviewed-silent"
+        agm.quorum_verified_at = datetime.now(timezone.utc)
+        agm.quorum_verified_by = uuid4()
+
+    evidence = _agm_profile_evidence(agm, company_type)
+    assert evidence["agm_quorum_required"] == expected
+    assert evidence["agm_quorum_basis_verified"] is True
+
+
+def test_section85_default_quorum_is_not_inferred_from_missing_articles_evidence():
+    agm = _verified_roster([], 6)
+    evidence = _agm_profile_evidence(agm, "PRIVATE_LIMITED")
+    assert evidence["agm_quorum_required"] is None
+    assert evidence["agm_quorum_basis_verified"] is False
+
+
+def test_section85_private_default_requires_verified_member_register():
+    agm = _agm(
+        quorum_required=None,
+        quorum_required_verified=True,
+        quorum_evidence_ref="articles://certified-current-articles#reviewed-silent",
+        quorum_verified_at=datetime.now(timezone.utc),
+        quorum_verified_by=uuid4(),
+    )
+    evidence = _agm_profile_evidence(agm, "PRIVATE_LIMITED")
+    assert evidence["agm_quorum_required"] is None
+    assert evidence["agm_quorum_basis_verified"] is False
