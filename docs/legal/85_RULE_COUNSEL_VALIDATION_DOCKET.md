@@ -21,7 +21,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 6. Model exceptions, exemptions, extensions, condonation, court/Registrar orders, appeals, stays, cure periods and procedural preconditions.
 7. Separately assess NLC severity, score deduction and override as product policy; a statute does not prescribe NLC's 0–100 score.
 8. Approve positive and negative test vectors. The negative tests must demonstrate fail-closed behaviour.
-9. Sign each rule separately. No batch or module-level signature silently approves all its rules.
+9. Record each rule separately. No batch or module-level review silently approves all its rules.
 
 ## Review statuses
 
@@ -50,7 +50,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### ACC-002 — Financial Statements Not Filed with Registrar
 
@@ -69,7 +69,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### ACC-003 — Books of Account Not Kept
 
@@ -88,7 +88,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### AGM-001 — First AGM Default
 
@@ -107,7 +107,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### AGM-002 — Subsequent AGM Default
 
@@ -126,7 +126,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### AGM-003 — AGM Short Notice — Consent Verification
 
@@ -145,7 +145,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### AGM-004 — AGM Notice or Short-Notice Consent Missing
 
@@ -164,7 +164,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### AGM-005 — AGM Quorum Not Met
 
@@ -183,7 +183,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### AGM-006 — AGM Minutes Status Requires Verification
 
@@ -202,7 +202,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### AGM-007 — AGM Adjourned Without Proper Notice
 
@@ -221,7 +221,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### AR-001 — Annual Return Default — Single Year
 
@@ -240,7 +240,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### AR-002 — Annual Return Backlog — Review Required
 
@@ -259,7 +259,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### AR-003 — Annual Return Backlog — Extended Review Required
 
@@ -278,7 +278,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### AR-004 — Annual Return Filed But Incomplete
 
@@ -297,7 +297,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### AUD-001 — First Auditor Not Appointed Within One Calendar Month
 
@@ -316,7 +316,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### AUD-002 — Audit Not Completed Before AGM
 
@@ -335,7 +335,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### AUD-003 — AGM Held Without Completed Audit
 
@@ -354,7 +354,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### AUD-004 — Auditor Not Reappointed at AGM
 
@@ -373,7 +373,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### AUD-005 — Subsequent Auditor Reappointment Status Unknown
 
@@ -392,7 +392,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### BNK-001 — Winding Up Petition Filed
 
@@ -412,7 +412,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### BNK-002 — Liquidator Appointed
 
@@ -432,7 +432,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### BNK-003 — Court-Ordered Winding Up
 
@@ -452,7 +452,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### BOD-001 — Board Meeting Not Held Within Quarter
 
@@ -471,7 +471,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### BOD-002 — Board Meeting Notice Not Given
 
@@ -490,7 +490,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### BOD-003 — Board Meeting Minutes Not Prepared
 
@@ -509,7 +509,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### BSEC-001 — Quarterly Report Status Requires Verification
 
@@ -528,7 +528,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### BSEC-002 — CG Certificate Status Requires Verification
 
@@ -547,7 +547,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### BSEC-003 — Board Composition Status Requires Verification
 
@@ -566,7 +566,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### BSEC-004 — Audit Committee Status Requires Verification
 
@@ -585,7 +585,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### CAP-001 — Capital Alteration Authority Requires Review
 
@@ -606,7 +606,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### CAP-002 — Charge Not Registered With RJSC Within 21 Days
 
@@ -625,7 +625,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### CAP-003 — Capital Reduction — Court Confirmation Review
 
@@ -645,7 +645,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### CAP-004 — Special Resolution Not Filed With RJSC
 
@@ -664,7 +664,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### CHG-001 — Charge Satisfaction Not Filed
 
@@ -683,7 +683,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### DEF-001 — Director Disqualified
 
@@ -702,7 +702,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### DEF-002 — Unresolved Penalty Notices
 
@@ -721,7 +721,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### DIR-001 — Director Appointment Not Filed Within 14 Days
 
@@ -740,7 +740,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### DIR-002 — Director Departure Not Filed Within 14 Days
 
@@ -759,7 +759,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### DIR-003 — Director Filing Delay — Internal 365-Day Escalation
 
@@ -780,7 +780,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### DIR-004 — Late Director Cessation Filing - Legal Effect Review
 
@@ -799,7 +799,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### DIR-005 — Register of Directors Interests Missing
 
@@ -818,7 +818,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### DIR-006 — Register of Contracts Missing
 
@@ -837,7 +837,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### DIR-007 — Director Consent Not Filed Within 30 Days
 
@@ -859,7 +859,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### DIR-008 — Director Holding Office of Profit Without Consent
 
@@ -878,7 +878,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### DIR-010 — Managing Director Appointed for More Than 5 Years
 
@@ -897,7 +897,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### ESC-001 — Strike-Off Risk Elevated
 
@@ -916,7 +916,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### ESC-002 — Strike-Off Status Requires Verification
 
@@ -935,7 +935,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### ESC-003 — Corporate Rescue Mandatory — Systemic Failure
 
@@ -954,7 +954,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### ESC-004 — Voluntary Winding Up
 
@@ -973,7 +973,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### ESC-005 — Investigation Order Pending
 
@@ -993,7 +993,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### FX-001 — Foreign Exchange Violation
 
@@ -1012,7 +1012,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### INC-001 — MoA/AoA Registration Status Requires Verification
 
@@ -1033,7 +1033,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### INC-003 — Minimum Directors Not Appointed
 
@@ -1052,7 +1052,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### INC-004 — Paid-Up / Authorized Capital Mismatch — Legal Review
 
@@ -1071,7 +1071,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### INC-005 — Encashment Certificate Missing — Foreign Shareholding
 
@@ -1091,7 +1091,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### INC-006 — Initial Establishment Remittance Evidence — Work Permit Review
 
@@ -1111,7 +1111,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### INC-007 — Business Commenced Without Section 150 Declaration
 
@@ -1130,7 +1130,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### LBR-001 — Factory License Missing
 
@@ -1149,7 +1149,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### LBR-002 — Factory License Expired
 
@@ -1168,7 +1168,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### LBR-003 — Labour Court Order Pending
 
@@ -1188,7 +1188,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### MEM-001 — Company Operating with Fewer than Minimum Members
 
@@ -1207,7 +1207,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### OFF-001 — Change of Registered Office Not Filed Within 28 Days
 
@@ -1226,7 +1226,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### REG-001 — Statutory Registers Incomplete
 
@@ -1245,7 +1245,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### REG-002 — Core Statutory Registers Missing
 
@@ -1264,7 +1264,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### REG-003 — Registers Not Kept at Registered Office
 
@@ -1283,7 +1283,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### SH-001 — Share Allotment Not Filed — Form XV
 
@@ -1305,7 +1305,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### SH-002 — Share Certificates Not Issued Within 90 Days
 
@@ -1324,7 +1324,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### SH-003 — Capital Increase Not Filed — Form IV
 
@@ -1346,7 +1346,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### STR-001 — Name Change Not Filed
 
@@ -1365,7 +1365,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### STR-002 — Object Clause Change Not Filed
 
@@ -1384,7 +1384,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### STR-003 — AoA Alteration Not Filed
 
@@ -1403,7 +1403,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### TAX-001 — TIN Status Requires Verification
 
@@ -1423,7 +1423,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### TAX-002 — VAT Registration or Turnover-Tax Enlistment Status Requires Verification
 
@@ -1442,7 +1442,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### TAX-003 — Annual Tax Return Overdue
 
@@ -1461,7 +1461,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### TAX-004 — Advance Tax Missed
 
@@ -1481,7 +1481,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### TL-001 — Trade License Not Obtained
 
@@ -1500,7 +1500,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### TL-002 — Trade License Expired
 
@@ -1519,7 +1519,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### TR-001 — No Share Transfer Instrument — Form 117
 
@@ -1540,7 +1540,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### TR-002 — Share Transfer Stamp Duty Requires Verification
 
@@ -1561,7 +1561,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### TR-003 — Articles-Based Transfer Restriction Review
 
@@ -1582,7 +1582,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### TR-004 — Notice of Refusal to Register Transfer
 
@@ -1603,7 +1603,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### TR-005 — Share Transfer Violates AoA Restriction — Qualified Legal Review
 
@@ -1624,7 +1624,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### TR-006 — Composite Transfer Record Review
 
@@ -1645,7 +1645,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### VAT-002 — VAT Return Period Requires Verification
 
@@ -1665,7 +1665,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 ### VAT-003 — VAT Annual Return Status Requires Verification
 
@@ -1684,7 +1684,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **NLC severity approval:** NOT APPROVED. Severity/deduction/BLACK policy is a separate product-risk decision and must not be inferred from the statute.
 - **Minimum positive test:** applicable company + proven trigger + reliable evidence + deadline expired/no valid relief + exact legal predicate met.
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
-- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required.
+- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
 
 ## Cross-cutting negative-test matrix (required for every applicable rule)
