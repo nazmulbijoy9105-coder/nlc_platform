@@ -304,3 +304,6 @@ def test_disposable_branch_cleanup_uses_bounded_retry_helper_for_delete():
     source = WORKFLOW.read_text(encoding="utf-8")
     assert 'neon_request DELETE "${API}/branches/${BRANCH_ID}"' in source
     assert '--request "${method}"' in source
+    assert "cleanup failed after bounded 423 retries" in source
+    assert "300-second retry deadline" in source
+    assert "while (( SECONDS < deadline && attempt < 8 ))" in source
