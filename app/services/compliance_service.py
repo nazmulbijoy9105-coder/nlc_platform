@@ -1395,7 +1395,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
         sb = output.score_breakdown
         score_breakdown_snapshot = (
             {
-                "snapshot_schema_version": 1,
+                "snapshot_schema_version": 2,
                 # Version identity remains auditable even when all score data
                 # is withheld. Never make a NOT_RELEASED run look unversioned.
                 "engine_version": engine_version,
