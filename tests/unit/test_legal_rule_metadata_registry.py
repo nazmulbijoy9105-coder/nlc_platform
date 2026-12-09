@@ -17,10 +17,9 @@ def test_all_85_rules_have_structured_legal_metadata_and_information_inputs() ->
         assert metadata.rule_id == rule_id
         assert metadata.legal_source.jurisdiction == "Bangladesh"
         assert metadata.legal_source.candidate_citation
-        assert metadata.legal_source.source_status in {
-            "UNVERIFIED_CANDIDATE",
-            "VERIFIED_PRIMARY_SOURCE",
-        }
+        assert metadata.legal_source.source_status == "UNVERIFIED_CANDIDATE"
+        assert metadata.legal_source.official_source_uri is None
+        assert metadata.legal_validation_status == "UNVERIFIED_CANDIDATE_REQUIRES_SOURCE_VALIDATION"
         assert metadata.information_inputs
         assert metadata.file_upload_required is False
         assert metadata.scoring_release_eligible is False
