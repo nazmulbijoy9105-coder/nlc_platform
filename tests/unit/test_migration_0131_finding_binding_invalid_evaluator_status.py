@@ -71,7 +71,7 @@ def test_model_and_migration_resolution_status_sets_match_exactly():
     migration = MIGRATION.read_text(encoding="utf-8")
     model = MODEL.read_text(encoding="utf-8")
     migration_match = re.search(r"resolution_status IN \((.*?)\)", migration, re.DOTALL)
-    model_match = re.search(r"resolution_status IN \\((.*?)\\)", model, re.DOTALL)
+    model_match = re.search(r"resolution_status IN \((.*?)\)", model, re.DOTALL)
     assert migration_match is not None
     assert model_match is not None
     migration_statuses = set(re.findall(r"'([A-Z_]+)'", migration_match.group(1)))
