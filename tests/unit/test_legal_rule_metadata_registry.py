@@ -103,16 +103,12 @@ def test_fact_evidence_requires_source_type_reference_date_issuer_and_provenance
     assert result["candidate_evidence_roles"]
 
 
-def test_unverified_provenance_cannot_enter_deterministic_rule_evaluation() -> None:
+def test_source_metadata_alone_never_counts_as_authorized_verification() -> None:
     metadata = LEGAL_RULE_METADATA_REGISTRY["AGM-001"]
     fact = metadata.fact_inputs[0]
     sample_value = {
-        "BOOLEAN": True,
-        "DATE": "2026-12-09",
-        "INTEGER": 1,
-        "DECIMAL": 1.0,
-        "STRING": "reported-value",
-        "JSON": {},
+        "BOOLEAN": True, "DATE": "2026-12-09", "INTEGER": 1,
+        "DECIMAL": 1.0, "STRING": "reported-value", "JSON": {},
     }[fact.value_type]
     result = validate_information_submission(
         "AGM-001",
@@ -124,16 +120,42 @@ def test_unverified_provenance_cannot_enter_deterministic_rule_evaluation() -> N
                     "source_reference": "COMPANY_REGISTER_ENTRY_001",
                     "source_date": "2026-12-09",
                     "source_issuer": "RJSC",
-                    "reported_by": "company_secretary",
-                    "reported_at": "2026-12-09T10:00:00+06:00",
-                    "verification_status": "UNVERIFIED",
                 }
             },
         },
     )
     assert result["status"] == "NOT_EVALUATED"
-    assert fact.key in result["unverified_provenance_fields"]
+    assert result["source_verification_status"] == "PENDING_AUTHORIZED_STAFF_VERIFICATION"
+    assert "verification_status" in result["system_managed_provenance_fields"]
     assert result["scoring_release_eligible"] is False
+
+
+def test_client_cannot_self_assert_server_managed_verification_fields() -> None:
+    metadata = LEGAL_RULE_METADATA_REGISTRY["AGM-001"]
+    fact = metadata.fact_inputs[0]
+    sample_value = {
+        "BOOLEAN": True, "DATE": "2026-12-09", "INTEGER": 1,
+        "DECIMAL": 1.0, "STRING": "reported-value", "JSON": {},
+    }[fact.value_type]
+    result = validate_information_submission(
+        "AGM-001",
+        {
+            fact.key: sample_value,
+            "_provenance": {
+                fact.key: {
+                    "source_type": "COMPANY_DECLARATION",
+                    "source_reference": "COMPANY_REGISTER_ENTRY_001",
+                    "source_date": "2026-12-09",
+                    "source_issuer": "RJSC",
+                    "verification_status": "VERIFIED",
+                    "verified_by": "self-declared-reviewer",
+                    "verified_at": "2026-12-09T10:00:00+06:00",
+                }
+            },
+        },
+    )
+    assert result["status"] == "NOT_EVALUATED"
+    assert any("server-managed" in error["error"] for error in result["validation_errors"])
 
 
 def test_official_source_urls_do_not_auto_approve_the_85_rules() -> None:
@@ -243,11 +265,6 @@ def test_complete_fact_values_still_do_not_pass_while_evidence_roles_are_unmappe
             "source_reference": f"REF-{fact.key}",
             "source_date": "2026-12-01",
             "source_issuer": "Company statutory-record custodian",
-            "reported_by": "company_secretary",
-            "reported_at": "2026-12-09T10:00:00+06:00",
-            "verification_status": "VERIFIED",
-            "verified_by": "independent_reviewer",
-            "verified_at": "2026-12-09T11:00:00+06:00",
         }
 
     result = validate_information_submission("ACC-001", supplied)
