@@ -9,6 +9,7 @@ from app.rule_engine.accountability import (
     BoundedScope,
     CandidateDisposition,
     CandidateDispositionRecord,
+    ConflictDisclosure,
     CoverageConclusion,
     Dependency,
     DependencyInventory,
@@ -51,7 +52,8 @@ def provenance():
     return ReviewProvenance(
         "reviewer-1", NOW, "independent-completeness-review",
         "review:123", "RJSC_COMPANY_COMPLIANCE", "reviewer-authority:1",
-        "c" * 64, "v1", "d" * 64
+        "c" * 64, "v1", "d" * 64,
+        "competence:BD-company-law", True, ConflictDisclosure.DISCLOSED_NONE
     )
 
 
@@ -69,7 +71,10 @@ def inventory(*dependency_ids):
         source_cutoff=scope.source_cutoff,
         discovered_candidate_ids=ids,
         dispositions=tuple(
-            CandidateDispositionRecord(item, CandidateDisposition.INCLUDED_MATERIAL)
+            CandidateDispositionRecord(
+                item, CandidateDisposition.INCLUDED_MATERIAL,
+                "Mapped to a material legal proposition within the defined scope."
+            )
             for item in ids
         ),
         amendment_history_checked=True,
@@ -257,7 +262,8 @@ def test_unresolved_candidate_disposition_blocks_definitive_output():
     coverage = replace(
         base.source_coverage,
         dispositions=(CandidateDispositionRecord(
-            "DEP-1", CandidateDisposition.UNRESOLVED
+            "DEP-1", CandidateDisposition.UNRESOLVED,
+            "Dependency candidate requires legal review."
         ),),
     )
     invalid = replace(base, source_coverage=coverage)
@@ -286,7 +292,8 @@ def test_review_must_bind_to_exact_inventory_hash():
     wrong_hash_review = ReviewProvenance(
         "reviewer-1", NOW, "independent-completeness-review",
         "review:123", "RJSC_COMPANY_COMPLIANCE", "reviewer-authority:1",
-        "d" * 64, "v1", "d" * 64
+        "d" * 64, "v1", "d" * 64,
+        "competence:BD-company-law", True, ConflictDisclosure.DISCLOSED_NONE
     )
     result = classify_assessment(assessment(completeness_review=wrong_hash_review))
     assert result.status == OutputStatus.REVIEW_REQUIRED
