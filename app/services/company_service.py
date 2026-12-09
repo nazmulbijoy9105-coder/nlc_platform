@@ -76,11 +76,6 @@ def _agm_profile_evidence(latest_agm, company_type=None) -> dict:
         and getattr(latest_agm, "quorum_verified_at", None) is not None
         and getattr(latest_agm, "quorum_verified_by", None) is not None
     )
-    quorum_result_verified = (
-        held_verified and latest_agm.agm_held is True
-        and attendance_verified and quorum_basis_verified
-        and getattr(latest_agm, "quorum_met", None) is not None
-    )
     auditor_reappointment_verified = (
         getattr(latest_agm, "auditor_reappointment_verified", False) is True
         and bool(getattr(latest_agm, "auditor_reappointment_evidence_ref", None))
@@ -105,6 +100,13 @@ def _agm_profile_evidence(latest_agm, company_type=None) -> dict:
         elif company_type_value == "PUBLIC_LIMITED":
             quorum_required = 5
     quorum_basis_verified = quorum_source_reviewed and quorum_required is not None
+    quorum_result_verified = (
+        held_verified
+        and latest_agm.agm_held is True
+        and attendance_verified
+        and quorum_basis_verified
+        and getattr(latest_agm, "quorum_met", None) is not None
+    )
 
     recipients_complete = (
         roster_verified
