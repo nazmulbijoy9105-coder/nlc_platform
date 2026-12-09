@@ -24,7 +24,9 @@ def test_all_85_rules_have_candidate_fact_and_evidence_information_contracts() -
         assert metadata.legal_source.official_source_uri
         assert metadata.legal_source.source_status == "UNVERIFIED_CANDIDATE"
         assert metadata.legal_source.operative_interval_status == "UNRESOLVED_RULE_SPECIFIC_INTERVAL"
-        assert metadata.legal_validation_status == "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW"
+        assert metadata.legal_validation_status == "SOURCE_AUTHENTICATION_PENDING"
+        assert metadata.legal_source.source_verified_by is None
+        assert metadata.legal_source.source_verified_at is None
         assert metadata.information_contract_status == "CANDIDATE_INFORMATION_ONLY_CONTRACT_DRAFT_NOT_APPROVED"
         assert metadata.file_upload_required is False
         assert metadata.scoring_release_eligible is False
@@ -164,6 +166,9 @@ def test_official_source_urls_do_not_auto_approve_the_85_rules() -> None:
     assert companies.source_status == "UNVERIFIED_CANDIDATE"
     assert companies.operative_interval_from is None
     assert companies.operative_interval_status == "UNRESOLVED_RULE_SPECIFIC_INTERVAL"
+    assert companies.source_text_sha256 is None
+    assert companies.source_verified_by is None
+    assert companies.legal_validation_status == "SOURCE_AUTHENTICATION_PENDING"
 
 
 def test_vat_section_64_current_source_is_act_113_not_repealed_ordinance_38() -> None:
@@ -249,6 +254,10 @@ def test_every_rule_fact_input_matches_the_runtime_company_profile_type() -> Non
 def test_coverage_summary_confirms_all_85_rules_have_source_references() -> None:
     coverage = metadata_coverage_summary()
     assert coverage["rules_with_official_source_uri"] == 85
+    assert coverage["rules_with_authenticated_primary_source"] == 0
+    assert coverage["rules_with_source_text_sha256"] == 0
+    assert coverage["rules_with_resolved_operative_interval"] == 0
+    assert coverage["rules_with_complete_source_and_temporal_validation"] == 0
 
 
 def test_complete_fact_values_still_do_not_pass_while_evidence_roles_are_unmapped() -> None:
@@ -270,5 +279,7 @@ def test_complete_fact_values_still_do_not_pass_while_evidence_roles_are_unmappe
     result = validate_information_submission("ACC-001", supplied)
     assert result["status"] == "NOT_EVALUATED"
     assert result["pending_evidence_role_mappings"]
+    assert result["pending_legal_authority"]
     assert any(error["field"] == "evidence_role_mapping" for error in result["validation_errors"])
+    assert any(error["field"] == "legal_authority" for error in result["validation_errors"])
     assert result["legal_compliance_conclusion"] is None
