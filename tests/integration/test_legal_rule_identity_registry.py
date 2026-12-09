@@ -14,7 +14,7 @@ pytestmark = [pytest.mark.integration]
 
 @pytest.mark.asyncio
 async def test_alias_registry_is_forced_rls_and_has_overlap_guard(db_admin):
-    relation = await db.execute(
+    relation = await db_admin.execute(
         text(
             "SELECT c.relrowsecurity, c.relforcerowsecurity "
             "FROM pg_class c "
@@ -24,7 +24,7 @@ async def test_alias_registry_is_forced_rls_and_has_overlap_guard(db_admin):
     )
     assert relation.one() == (True, True)
 
-    trigger = await db.execute(
+    trigger = await db_admin.execute(
         text(
             "SELECT t.tgname, pg_get_triggerdef(t.oid), p.prosrc "
             "FROM pg_trigger t "
@@ -50,7 +50,7 @@ async def test_alias_registry_is_forced_rls_and_has_overlap_guard(db_admin):
     # RLS context controls which registry rows it can read. The audit role
     # must have no table access, and the application role must never write.
     for role in ("nlc_app_role", "nlc_ci_audit_role"):
-        privileges = await db.execute(
+        privileges = await db_admin.execute(
             text(
                 "SELECT "
                 "has_table_privilege(:role, "
@@ -76,7 +76,7 @@ async def test_alias_registry_is_forced_rls_and_has_overlap_guard(db_admin):
 
 
 async def _insert_alias_identity(db_admin) -> str:
-    result = await db.execute(
+    result = await db_admin.execute(
         text(
             "INSERT INTO public.legal_rule_identities "
             "(jurisdiction, creation_basis) "
@@ -87,10 +87,10 @@ async def _insert_alias_identity(db_admin) -> str:
 
 
 async def _insert_alias(
-    db, *, canonical_id: str, historical_id: str,
+    db_admin, *, canonical_id: str, historical_id: str,
     status: str, valid_from: date, valid_to: date | None,
 ) -> None:
-    await db.execute(
+    await db_admin.execute(
         text(
             "INSERT INTO public.legal_rule_aliases "
             "(canonical_rule_id, source_namespace, historical_rule_id, "
@@ -119,9 +119,9 @@ async def test_alias_overlap_guard_rejects_overlapping_resolved_intervals(db_adm
     )
 
     with pytest.raises(DBAPIError) as exc_info:
-        async with db.begin_nested():
+        async with db_admin.begin_nested():
             await _insert_alias(
-                db, canonical_id=canonical_id, historical_id=historical_id,
+                db_admin, canonical_id=canonical_id, historical_id=historical_id,
                 status="RESOLVED", valid_from=date(2021, 1, 1), valid_to=date(2023, 1, 1),
             )
 
