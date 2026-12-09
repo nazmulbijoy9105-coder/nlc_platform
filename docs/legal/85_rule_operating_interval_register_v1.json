@@ -2,7 +2,7 @@
   "schema_version": "1.1.0",
   "register_type": "85_RULE_PROVISION_LEVEL_AMENDMENT_AND_OPERATIVE_INTERVAL_REGISTER",
   "jurisdiction": "BD",
-  "as_of_date": "2026-11-18",
+  "as_of_date": "2026-12-09",
   "source_workpack_revision": "research/85-rule-source-evidence-contracts-20261118",
   "canonical_rule_count": 85,
   "status_policy": "FAIL_CLOSED_NO_INFERRED_OPERATIVE_INTERVALS",
@@ -703,6 +703,31 @@
         "No SHA-256 captured from original downloaded bytes."
       ],
       "artifact_sha256": null
+    },
+    {
+      "source_id": "BD_VAT_AMENDMENT_ACT_113_2026",
+      "instrument": "Value Added Tax and Supplementary Duty (Amendment) Act, 2026 (Act No. 113 of 2026)",
+      "instrument_type": "ACT",
+      "issuer": "Jatiya Sangsad / National Parliament; published by Bangladesh Government Press",
+      "publication_date": "2026-11-22",
+      "issuer_official_url": "https://bdlaws.minlaw.gov.bd/upload/act/2026-11-26-10-27-01-Act-No.-113-of-2026.pdf",
+      "official_issuer_host": "bdlaws.minlaw.gov.bd",
+      "record_evidence": [
+        "Official Bangladesh Laws PDF identifies Bangladesh Gazette Extraordinary, National Parliament, Act No. 113 of 2026 and presidential assent/publication on 22-Nov-2026.",
+        "Section 1(2) deems the Act effective from 1-Oct-2026.",
+        "Section 2 replaces section 64 of the Value Added Tax and Supplementary Duty Act 2012.",
+        "The Act repeals the Value Added Tax and Supplementary Duty (Amendment) Ordinance 2026 (Ordinance No. 38 of 2026); the Act's section 64 text is the current source for the 1-Oct-2026 interval."
+      ],
+      "commencement_clause": "Section 1(2): deemed effective from 1-Oct-2026; section 2 replaces VAT Act 2012 section 64.",
+      "effective_from": "2026-10-01",
+      "effective_to": null,
+      "document_authentication_status": "OFFICIAL_BDLAWS_GAZETTE_PDF_LOCATED; ACT_NUMBER_ASSENT_DATE_AND_RETROSPECTIVE_EFFECT_TEXT_VISIBLE; DPP_INDEX_AND_SOURCE_HASH_PENDING",
+      "limitations": [
+        "No SHA-256 captured from original downloaded bytes.",
+        "A separate DPP Gazette index locator was not established in this update; preserve the official BDLaws-hosted Gazette PDF.",
+        "Rule-specific taxpayer classes, tax-period assignment, statutory exceptions and any NBR extension order still require validation."
+      ],
+      "artifact_sha256": null
     }
   ],
   "interval_method": {
@@ -734,8 +759,8 @@
     "independently_authenticated_issuers": 0,
     "source_artifact_sha256_captured": 0,
     "qualified_legal_reviewed_rules": 0,
-    "note": "Twenty-six Government Press/official-issuer primary-record anchors are located across Companies Act/Financial Reporting Act, BSEC, Bangladesh Bank, BIDA, local-government licensing schedules, current VAT instruments and Stamp Act share-transfer instruments. This is not qualified legal review or complete legal-text authentication.",
-    "located_primary_record_anchors": 26,
+    "note": "Twenty-seven Government Press/official-issuer primary-record anchors are located. Act 113 of 2026 now supersedes VAT Amendment Ordinance 38/2026 for VAT Act s.64 from 1-Oct-2026. This remains a research/evidence register, not qualified legal review or complete legal-text authentication.",
+    "located_primary_record_anchors": 27,
     "amendment_candidate_entries": 75,
     "rules_with_amendment_candidates": 29,
     "rules_without_amendment_candidates": 56
@@ -4863,7 +4888,10 @@
           "gazette_artifact_url": "https://www.dpp.gov.bd/bgpress/bangla/index.php/home/download_file/gazettes/63234_51897.pdf",
           "primary_record_id": null,
           "source_claim_status": "OFFICIAL_TEXT_AND_CONSOLIDATED_EFFECTIVE_DATE_LOCATED",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
+          "rule_effect_status": "HISTORICAL_OR REPEALED; NOT_CURRENT_SOURCE_FOR_S64",
+          "superseded_by": "BD_VAT_AMENDMENT_ACT_113_2026",
+          "current_status": "REPEALED_BY_ACT_113_2026; ACT_113_DEEMED_EFFECTIVE_FROM_2026_10_01",
+          "committed_effect_note": "Ordinance 38/2026 was subsequently repealed by Act 113/2026. Do not use the ordinance as the current source; retain it as a historical instrument in the chain."
         },
         {
           "instrument_title": "Value Added Tax and Supplementary Duty (Amendment) Act, 2026 (Act No. 77 of 2026)",
@@ -4896,19 +4924,22 @@
           "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
         },
         {
-          "instrument_title": "Value Added Tax and Supplementary Duty (Amendment) Ordinance, 2026 (Ordinance No. 38 of 2026)",
-          "instrument_type": null,
-          "publication_date": "2026-10-14",
-          "claimed_effective_from": null,
+          "instrument_title": "Value Added Tax and Supplementary Duty (Amendment) Act, 2026 (Act No. 113 of 2026)",
+          "instrument_type": "ACT",
+          "publication_date": "2026-11-22",
+          "claimed_effective_from": "2026-10-01",
           "claimed_effective_to": null,
-          "commencement_or_effect_note": "The consolidated s.64 footnote and NLC amendment register indicate effect from 2026-10-01; exact Gazette and transition must be pinned.",
-          "amended_provisions": [],
-          "official_text_url": "https://bdlaws.minlaw.gov.bd/act-1742.html",
+          "commencement_or_effect_note": "Section 1(2) deems Act 113 effective from 1-Oct-2026. Section 2 replaces VAT Act 2012 s.64. The Act repeals Ordinance 38/2026; use Act 113 as the current source for the interval beginning 1-Oct-2026. Section 64 remains a tax-period return rule, not a universal annual return.",
+          "amended_provisions": [
+            64
+          ],
+          "amendment_clause_reference": "VAT Amendment Act 113/2026 ss.1(2), 2",
+          "official_text_url": "https://bdlaws.minlaw.gov.bd/upload/act/2026-11-26-10-27-01-Act-No.-113-of-2026.pdf",
           "gazette_index_url": null,
-          "gazette_artifact_url": null,
-          "primary_record_id": null,
-          "source_claim_status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
+          "gazette_artifact_url": "https://bdlaws.minlaw.gov.bd/upload/act/2026-11-26-10-27-01-Act-No.-113-of-2026.pdf",
+          "primary_record_id": "BD_VAT_AMENDMENT_ACT_113_2026",
+          "source_claim_status": "OFFICIAL_BDLAWS_GAZETTE_PDF_LOCATED; ACT_113_REPEALS_ORDINANCE_38; SECTION_64_REPLACEMENT_AND_RETROSPECTIVE_EFFECT_LOCATED",
+          "rule_effect_status": "CURRENT_S64_SOURCE_FROM_2026_10_01; PERIODIC_RETURN_NOT_ANNUAL; TAXPAYER_CLASS_VALIDATION_REQUIRED"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -4926,26 +4957,48 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Confirm the company's NBR-assigned tax period and taxpayer class; do not assume monthly filing or compute a deadline from the rule name alone."
+      ],
+      "current_operative_instrument": {
+        "title": "Value Added Tax and Supplementary Duty (Amendment) Act, 2026 (Act No. 113 of 2026)",
+        "url": "https://bdlaws.minlaw.gov.bd/upload/act/2026-11-26-10-27-01-Act-No.-113-of-2026.pdf",
+        "publication_date": "2026-11-22",
+        "effective_from": "2026-10-01",
+        "official_primary_record_id": "BD_VAT_AMENDMENT_ACT_113_2026",
+        "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_TAXPAYER_SCOPE_AND_INTERVAL_REVIEW_REQUIRED"
+      },
+      "rule_claim_assessment": {
+        "status": "TAX_PERIOD_RETURN_DUE_DATE_DEPENDS_ON_NBR_ASSIGNED_TAX_PERIOD_AND_TAXPAYER_CLASS",
+        "recorded_rule_requirement": "Do not assume every VAT taxpayer has a monthly tax period; assess the period assigned under the operative VAT Act/Rules/NBR order.",
+        "assessment": "Act 113 of 2026, deemed effective from 1-Oct-2026, replaces VAT Act 2012 s.64 and repeals Ordinance 38/2026. The operative s.64 requires returns for each tax period within 15 days, with a 20-day period for specified public bodies, banks, insurers and nil-return filers. The engine must capture the taxpayer's assigned tax period, period end, class, filing date and any NBR extension before computing lateness.",
+        "required_information": [
+          "VAT registration/enlistment and effective dates",
+          "NBR-assigned tax period and period end",
+          "taxpayer class for the 15-day or 20-day deadline",
+          "applicable s.64 due date and filing date",
+          "NBR extension order/reference and revised due date where applicable"
+        ],
+        "review_status": "CANDIDATE_SOURCE_MAPPING_NOT_LEGAL_APPROVAL"
+      }
     },
     {
       "rule_id": "VAT-003",
       "rule_name": "VAT Annual Return Overdue",
       "recorded_basis": "Value Added Tax Act 2012 (Bangladesh)",
       "candidate_provisions": [
-        "Value Added Tax and Supplementary Duty Act 2012, s.64, as substituted by Finance Act 2026 s.11 (effective 1-Jul-2026) and again by VAT Amendment Ordinance 38/2026 s.2 (deemed effective 1-Oct-2026)"
+        "Value Added Tax and Supplementary Duty Act 2012, s.64, as substituted by VAT Amendment Act 113/2026 s.2 (deemed effective 1-Oct-2026; Act 113 repeals Ordinance 38/2026)"
       ],
       "primary_instrument": {
-        "title": "Value Added Tax and Supplementary Duty Act 2012, s.64 (periodic return provision)",
-        "url": "https://bdlaws.minlaw.gov.bd/act-print-1106.html",
-        "date": "2012-12-10",
-        "publication_date": "2012-12-10",
-        "effective_from": null,
+        "title": "Value Added Tax and Supplementary Duty (Amendment) Act, 2026 (Act No. 113 of 2026)",
+        "url": "https://bdlaws.minlaw.gov.bd/upload/act/2026-11-26-10-27-01-Act-No.-113-of-2026.pdf",
+        "date": "2026-11-22",
+        "publication_date": "2026-11-22",
+        "effective_from": "2026-10-01",
         "effective_to": null,
-        "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
-        "official_primary_record_id": "BD_VAT_AMENDMENT_ORDINANCE_38_2026",
-        "scope_note": "Taxable person registration/listing status and tax period control; do not infer annual filing obligation."
+        "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_TAXPAYER_SCOPE_AND_INTERVAL_REVIEW_REQUIRED",
+        "official_primary_record_id": "BD_VAT_AMENDMENT_ACT_113_2026",
+        "scope_note": "Section 64 is periodic: each assigned tax period, with 15-day general and 20-day specified-class periods; it does not establish a universal annual return."
       },
       "amendment_candidates": [
         {
@@ -4999,7 +5052,28 @@
           "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/63234_51897.pdf",
           "primary_record_id": "BD_VAT_AMENDMENT_ORDINANCE_38_2026",
           "source_claim_status": "DPP_INDEX_AND_GAZETTE_HEADER_MATCH",
-          "rule_effect_status": "CURRENT_S64_PERIODIC_RETURN_RULE_LOCATED; AS_OF_2026_11_18"
+          "rule_effect_status": "HISTORICAL_OR REPEALED; NOT_CURRENT_SOURCE_FOR_S64",
+          "superseded_by": "BD_VAT_AMENDMENT_ACT_113_2026",
+          "current_status": "REPEALED_BY_ACT_113_2026; ACT_113_DEEMED_EFFECTIVE_FROM_2026_10_01",
+          "committed_effect_note": "Ordinance 38/2026 was subsequently repealed by Act 113/2026. Do not use the ordinance as the current source; retain it as a historical instrument in the chain."
+        },
+        {
+          "instrument_title": "Value Added Tax and Supplementary Duty (Amendment) Act, 2026 (Act No. 113 of 2026)",
+          "instrument_type": "ACT",
+          "publication_date": "2026-11-22",
+          "claimed_effective_from": "2026-10-01",
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Section 1(2) deems Act 113 effective from 1-Oct-2026. Section 2 replaces VAT Act 2012 s.64. The Act repeals Ordinance 38/2026; use Act 113 as the current source for the interval beginning 1-Oct-2026. Section 64 remains a tax-period return rule, not a universal annual return.",
+          "amended_provisions": [
+            64
+          ],
+          "amendment_clause_reference": "VAT Amendment Act 113/2026 ss.1(2), 2",
+          "official_text_url": "https://bdlaws.minlaw.gov.bd/upload/act/2026-11-26-10-27-01-Act-No.-113-of-2026.pdf",
+          "gazette_index_url": null,
+          "gazette_artifact_url": "https://bdlaws.minlaw.gov.bd/upload/act/2026-11-26-10-27-01-Act-No.-113-of-2026.pdf",
+          "primary_record_id": "BD_VAT_AMENDMENT_ACT_113_2026",
+          "source_claim_status": "OFFICIAL_BDLAWS_GAZETTE_PDF_LOCATED; ACT_113_REPEALS_ORDINANCE_38; SECTION_64_REPLACEMENT_AND_RETROSPECTIVE_EFFECT_LOCATED",
+          "rule_effect_status": "CURRENT_S64_SOURCE_FROM_2026_10_01; PERIODIC_RETURN_NOT_ANNUAL; TAXPAYER_CLASS_VALIDATION_REQUIRED"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -5014,17 +5088,17 @@
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
       "missing_provision_candidate": false,
       "unresolved_items": [
-        "CURRENT-LAW WATCH: BSS reported that Parliament passed a VAT and Supplementary Duty (Amendment) Bill on 16-Nov-2026. No authenticated assent/Gazette artifact or Act number for that post-Ordinance bill is pinned in this register as of 18-Nov-2026. Verify the official parliamentary/Gazette record before treating Ordinance 38/2026 as the current s.64 text beyond that point; this news report is a discovery lead, not legal authority.",
         "Exact statutory provision / paragraph / schedule not identified in current workpack.",
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Current-source update: Act 113 of 2026 is now located as the parliamentary Act that repeals Ordinance 38/2026 and replaces s.64 with deemed effect from 1-Oct-2026. Rule-specific operative interval, taxpayer class and NBR-assigned period still require validation."
       ],
       "rule_claim_assessment": {
         "status": "NO_UNIVERSAL_ANNUAL_RETURN_OBLIGATION_IDENTIFIED; CURRENT_S64_IS_PERIODIC",
         "recorded_rule_requirement": "Review prompt only: do not assume a universal annual VAT return; identify taxpayer-specific operative Act/Rule/SRO and filing period before assessing default.",
-        "assessment": "VAT Act 2012 s.64 was replaced by Finance Act 2026 s.11 effective 1-Jul-2026 to require filing after every three tax periods (generally within 15 days). VAT Amendment Ordinance 38/2026 s.2, deemed effective 1-Oct-2026, replaced s.64 again: every registered/listed/registrable person files for each tax period within 15 days, with a 20-day period for specified public bodies, banks, insurers and nil-return filers. Neither provision establishes a universal annual return. Verify taxpayer status, tax period and any NBR extension order.",
+        "assessment": "VAT Act 2012 s.64 was replaced by Finance Act 2026 s.11 effective 1-Jul-2026 and then replaced again by VAT Amendment Act 113/2026 s.2, deemed effective 1-Oct-2026. Act 113 repeals Ordinance 38/2026 and is the current primary source for the 1-Oct-2026 interval. Section 64 requires returns for each tax period within 15 days, with a 20-day period for specified public bodies, banks, insurers and nil-return filers. Neither the current Act nor the preceding ordinance establishes a universal annual VAT return. Verify taxpayer status, assigned tax period, class and any NBR extension order.",
         "evidence_required": [
           "VAT registration/enlistment status and effective dates",
           "Tax period assigned by NBR and applicable filing frequency",
