@@ -95,7 +95,19 @@ class CompanyFactService:
     async def assert_fact(
         self, *, company_id: uuid.UUID, fact_key: str, fact_value: Any,
         actor_id: uuid.UUID, observed_on: date, source_reference: str | None = None,
+        source_type: str | None = None, source_date: date | None = None,
+        source_issuer: str | None = None,
     ) -> CompanyFact:
+        source_metadata = (source_type, source_date, source_issuer)
+        if any(value is not None for value in source_metadata) and not all(
+            (source_reference, source_type, source_date, source_issuer)
+        ):
+            raise HTTPException(
+                status_code=422,
+                detail="Structured source information requires source type, reference, date and issuer.",
+            )
+        if source_date is not None and source_date > business_date_today():
+            raise HTTPException(status_code=422, detail="Source date cannot be in the future.")
         if observed_on > business_date_today():
             raise HTTPException(status_code=422, detail="observed_on cannot be in the future.")
         normalized_key = self._normalize_fact_key(fact_key)
@@ -111,8 +123,9 @@ class CompanyFactService:
         fact = CompanyFact(
             company_id=company_id, fact_key=normalized_key, fact_value=fact_value,
             trust_level="USER_ASSERTED", asserted_by=actor_id, observed_on=observed_on,
-            source_reference=source_reference, verification_status="UNVERIFIED",
-            supersedes_fact_id=previous_id,
+            source_reference=source_reference, source_type=source_type,
+            source_date=source_date, source_issuer=source_issuer,
+            verification_status="UNVERIFIED", supersedes_fact_id=previous_id,
         )
         self.db.add(fact)
         await self.db.flush()
