@@ -16,6 +16,7 @@ from canonical_architecture.evidence_model import EVIDENCE_REGISTRY
 from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
 from canonical_architecture.evidence_role_mapping_approvals import EVIDENCE_ROLE_MAPPING_APPROVALS
 from canonical_architecture.legal_source_verification_approvals import LEGAL_SOURCE_VERIFICATION_APPROVALS
+from canonical_architecture.evidence_role_fact_candidate_links import EVIDENCE_ROLE_FACT_CANDIDATE_LINKS
 from canonical_architecture.legal_source_catalogue import (
     INTERVAL_REGISTER,
     INTERVAL_RULES,
@@ -374,9 +375,13 @@ def _evidence_requirement(
 ) -> EvidenceInformationRequirement:
     evidence_type = str(role.get("evidence_type") or "UNSPECIFIED_EVIDENCE")
     polarity = "NON_COMPLIANCE" if evidence_type in negative_types else "COMPLIANCE"
-    candidate_fact_keys = (
-        () if linked_fact_keys else _candidate_fact_links(evidence_type, facts)
-    )
+    curated_candidate = EVIDENCE_ROLE_FACT_CANDIDATE_LINKS.get((rule_id, evidence_type), {})
+    curated_fact_keys = tuple(sorted({str(key) for key in curated_candidate.get("fact_keys", [])}))
+    available_keys = {str(fact["fact_key"]) for fact in facts}
+    if not set(curated_fact_keys) <= available_keys:
+        raise RuntimeError(f"Rule-specific candidate mapping references unknown fact keys: {rule_id}/{evidence_type}")
+    heuristic_fact_keys = () if linked_fact_keys or curated_fact_keys else _candidate_fact_links(evidence_type, facts)
+    candidate_fact_keys = curated_fact_keys or heuristic_fact_keys
     suggested_fact_keys = linked_fact_keys or candidate_fact_keys
     approval = EVIDENCE_ROLE_MAPPING_APPROVALS.get((rule_id, evidence_type), {})
     approval_status = str(approval.get("status") or "PENDING").upper()
@@ -410,6 +415,8 @@ def _evidence_requirement(
         mapping_status = (
             "EXPLICIT_CANDIDATE_LINK_REQUIRES_REVIEW"
             if linked_fact_keys
+            else "RULE_SPECIFIC_CANDIDATE_LINK_REQUIRES_REVIEW"
+            if curated_fact_keys
             else "SEMANTIC_CANDIDATE_REQUIRES_REVIEW"
             if candidate_fact_keys
             else "UNMAPPED_REQUIRES_RULE_SPECIFIC_FACT_LINK"
@@ -880,7 +887,14 @@ def metadata_coverage_summary() -> dict[str, Any]:
         "facts_without_evidence_links": sum(not fact.evidence_links for fact in all_facts),
         "evidence_information_requirements": len(all_evidence),
         "evidence_roles_explicitly_linked": sum(bool(item.linked_fact_keys) for item in all_evidence),
-        "evidence_roles_with_semantic_candidates": sum(bool(item.candidate_fact_keys) for item in all_evidence),
+        "evidence_roles_with_semantic_candidates": sum(
+            bool(item.candidate_fact_keys) and item.mapping_status == "SEMANTIC_CANDIDATE_REQUIRES_REVIEW"
+            for item in all_evidence
+        ),
+        "evidence_roles_with_rule_specific_candidate_links": sum(
+            item.mapping_status == "RULE_SPECIFIC_CANDIDATE_LINK_REQUIRES_REVIEW"
+            for item in all_evidence
+        ),
         "evidence_roles_unmapped": sum(
             not item.linked_fact_keys and not item.candidate_fact_keys for item in all_evidence
         ),
