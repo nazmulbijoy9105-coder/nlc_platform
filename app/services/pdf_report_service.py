@@ -13,10 +13,10 @@ from uuid import UUID
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
-import app.rule_engine.engine as engine_module
-
 from fastapi import HTTPException, Response
 from sqlalchemy import select
+
+import app.rule_engine.engine as engine_module
 
 from app.models.compliance import ComplianceEvaluationRun
 from app.compliance.evaluation_integrity import (
@@ -793,8 +793,7 @@ def build_compliance_report_html(
         It is not legal advice, a legal opinion, a statutory certificate, an RJSC determination, or confirmation
         that any company is compliant or non-compliant. No NLC legal opinion, professional certification,
         or liability for legal conclusions is assumed or represented by this unsigned report. NLC accepts no
-        liability for reliance on legal conclusions in this report unless and until an independent Bangladesh
-        a qualified Bangladesh legal practitioner has reviewed the relevant facts and sources and signed the approval block below.
+        liability for reliance on legal conclusions in this report unless and until an independent qualified Bangladesh legal practitioner has reviewed the relevant facts and sources and signed the approval block below.
         Product scoring release is a product-owner setting and does not constitute independent legal verification.
     </div>
 
