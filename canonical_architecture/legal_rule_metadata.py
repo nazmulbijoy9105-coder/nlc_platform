@@ -304,7 +304,10 @@ def build_legal_rule_metadata_registry() -> dict[str, RuleLegalMetadata]:
             jurisdiction="Bangladesh",
             instrument_title=_instrument_title(law),
             candidate_citation=provision or law,
-            issuing_authority=str(rule.authority).strip() or None,
+            issuing_authority=(
+                source_records[0].issuing_authority if source_records
+                else str(rule.authority).strip() or None
+            ),
             official_source_uri=source_records[0].official_uri if source_records else None,
             supplementary_source_uris=tuple(record.official_uri for record in source_records[1:]),
             source_record_ids=tuple(record.source_id for record in source_records),
