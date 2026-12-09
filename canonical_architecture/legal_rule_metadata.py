@@ -443,7 +443,7 @@ def validate_information_submission(rule_id: str, supplied: dict[str, Any]) -> d
                 unverified_provenance.append(item.key)
             elif verification_status:
                 errors.append({"field": f"{item.key}.verification_status", "error": "Expected VERIFIED or UNVERIFIED"})
-    if missing or missing_provenance or errors:
+    if missing or missing_provenance or unverified_provenance or errors:
         status = "NOT_EVALUATED"
     else:
         status = "INPUTS_PRESENT_PENDING_RULE_VALIDATION"
