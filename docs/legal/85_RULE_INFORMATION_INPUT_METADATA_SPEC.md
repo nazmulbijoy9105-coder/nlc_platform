@@ -69,7 +69,7 @@ For each fact, the company user supplies structured source information:
 - source date;
 - issuing authority or record custodian.
 
-The system also records who reported the fact, when it was reported and whether the source reference has been verified. An authorised, independent staff reviewer can check the reference and create an append-only AUTHORIZED_REFERENCE_BACKED fact version. The verified version stores verifier identity, verification time and a review note. It has no document ID, uploader or upload timestamp.
+The server records who reported the fact and when; the verification status, reviewer identity and verification timestamp are server-managed audit fields and cannot be asserted by the client. An authorised, independent staff reviewer can check the reference and create an append-only AUTHORIZED_REFERENCE_BACKED fact version. The verified version stores verifier identity, verification time and a review note. It has no document ID, uploader or upload timestamp.
 
 User-entered source details remain UNVERIFIED until that review. Missing source information or unverified provenance produces NOT_EVALUATED. A reported absence does not by itself establish a statutory breach. The evidence role's internal retrieval guidance is not shown as a requirement to upload the source file.
 
