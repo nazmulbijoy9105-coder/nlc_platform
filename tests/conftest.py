@@ -314,8 +314,8 @@ async def db(test_engine) -> AsyncGenerator[AsyncSession, None]:
     """
     Async DB session wrapped in a transaction.
     Transaction is rolled back after each test — no cleanup needed.
-    Ordinary service tests use the test owner; RLS-specific tests explicitly
-    switch to nlc_app_role and a signed principal.
+    Ordinary service tests connect as nlc_app_role with a signed service
+    principal and RLS enabled. Tenant-boundary tests use db_for_user.
     """
     from app.models.database import set_admin_context
 
