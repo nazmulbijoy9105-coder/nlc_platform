@@ -65,6 +65,13 @@ def _agm_profile_evidence(latest_agm) -> dict:
         and getattr(latest_agm, "members_present_verified_at", None) is not None
         and getattr(latest_agm, "members_present_verified_by", None) is not None
     )
+    # quorum_required is a source-backed result, not a default inferred
+    # from missing data. If the current Articles specify a quorum, use that
+    # verified clause. Only when an authenticated review establishes that the
+    # Articles are silent may the caller populate the Section 85(2)(b) default:
+    # private company <=6 members: 2; private company >6: 3; other companies: 5.
+    # Absence of an Articles upload or missing clause metadata is UNKNOWN, not
+    # proof that the Articles are silent.
     quorum_basis_verified = (
         getattr(latest_agm, "quorum_required_verified", False) is True
         and bool(getattr(latest_agm, "quorum_evidence_ref", None))
