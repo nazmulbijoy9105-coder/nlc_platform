@@ -73,7 +73,7 @@ def test_agm_serializer_hides_unreleased_deadline_and_default(monkeypatch):
 
 def test_annual_return_serializer_hides_unreleased_deadline_and_default(monkeypatch):
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
-    monkeypatch.setattr(filings_api, "legal_score_is_released", lambda: False)
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset())
     monkeypatch.setattr(filings_api, "LEGAL_CALENDAR_RELEASED", False)
 
     response = filings_api._return_to_response(_annual_return())
