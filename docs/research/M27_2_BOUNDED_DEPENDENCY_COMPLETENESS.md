@@ -185,3 +185,54 @@ The proposal is falsifiable. It is weakened or refuted if P1 does not materially
 The current M27.1 Python module is a pure reference contract. It does not itself retrieve source materials, authenticate credentials, derive dependency candidates from source bytes, establish legal completeness, persist immutable audit events or integrate with the live scoring engine.
 
 M27.2 must not disguise these missing trust-boundary functions as Boolean fields supplied by an API caller. Any future adapter must derive verification outcomes from controlled operations and retain evidence of those operations. Until then, the prototype must be labelled shadow/reference-only and must not issue customer-facing definitive legal conclusions.
+
+
+## 13. Formal semantics of bounded completeness
+
+Let:
+
+- S = the versioned legal-question scope;
+- C = the frozen source corpus/register and its source cut-off;
+- T = the documented retrieval and coverage protocol;
+- D = the dependency manifest derived from C under S and T;
+- R = the independent reviewer attestation;
+- U = the set of unresolved material candidates, conflicts or unavailable sources.
+
+Define:
+
+```
+BC(D | S, C, T, R) =
+    I(C)
+  AND X(D, C)
+  AND Reconcile(D, C)
+  AND Coverage(S, C, T)
+  AND Review(R, S, C, D)
+  AND (U = empty)
+```
+
+Where:
+
+- I(C) means the source-corpus artifact integrity is verified;
+- X(D,C) means the dependency manifest was extracted from the verified corpus through a controlled process;
+- Reconcile(D,C) means the manifest and extracted candidate identifiers reconcile exactly;
+- Coverage(S,C,T) means the documented source classes, repositories, search protocol, temporal checks and inclusion/exclusion decisions are adequate for S;
+- Review(R,S,C,D) means an authorised independent reviewer reviewed and attested to that exact scope, corpus and manifest; and
+- U = empty means no unresolved material candidate, source conflict or material source-access gap remains.
+
+A definitive computational output additionally requires legal interpretation, factual evidence and technical execution gates. Therefore:
+
+```
+DEFINITIVE(O) => BC(D_O | S, C, T, R)
+                 AND LegalValidation(O)
+                 AND EvidenceSufficiency(O)
+                 AND TechnicalValidation(O)
+                 AND InstitutionalAuthorisation(O)
+```
+
+This implication is a proposed system-design condition. It is not a claim that any particular statute currently imposes this exact formula.
+
+### Important epistemic limitation
+
+Coverage(S,C,T) is not derivable from a hash, identifier reconciliation or a passing unit test. It is a defeasible judgement supported by a documented search method, source coverage evidence, independent legal review and challenge cases. The corpus C and protocol T bound the claim. A source omitted from C, unavailable at the source cut-off, or not anticipated by T may defeat the claim. The system must preserve that possibility and must be capable of downgrading a prior completeness status when new sources or corrections emerge.
+
+The model therefore claims **reviewed bounded completeness under stated conditions**, not absolute completeness of law.
