@@ -82,8 +82,8 @@ def test_product_scoring_needs_qualified_reviewed_allowlist_but_no_external_coun
     assert len(matches) == 1
 
     finding = matches[0]
-    assert finding.severity is Severity.YELLOW
-    assert finding.state is RuleState.NON_COMPLIANT
+    assert finding.severity == Severity.YELLOW
+    assert finding.state == RuleState.NON_COMPLIANT
     assert finding.eval_state == "VIOLATION"
     assert finding.score_impact > 0
     assert engine_module.VERIFIED_RULE_IDS == frozenset({"AUD-001"})
