@@ -637,9 +637,30 @@ class ComplianceService(BaseService[ComplianceFlag]):
             )
             fact_provenance_snapshot.append(payload)
         normalized_profile_data = _company_profile_kwargs(profile_data, CompanyProfile)
+        verified_history_fields: set[str] = set()
+        if (
+            normalized_profile_data.get("agm_history_verified") is True
+            and normalized_profile_data.get("agm_history_evidence_ref")
+            and normalized_profile_data.get("agm_history_verified_at")
+            and normalized_profile_data.get("agm_history_verified_by")
+        ):
+            verified_history_fields = {
+                "first_agm_date", "last_agm_date", "agm_count",
+                "agm_history_verified", "agm_history_evidence_ref",
+                "agm_history_verified_at", "agm_history_verified_by",
+            }
+            fact_provenance_snapshot.append({
+                "record_type": "VERIFIED_AGM_HISTORY",
+                "fields": sorted(verified_history_fields),
+                "source_reference": normalized_profile_data["agm_history_evidence_ref"],
+                "verified_by": str(normalized_profile_data["agm_history_verified_by"]),
+                "verified_at": str(normalized_profile_data["agm_history_verified_at"]),
+                "verification_status": "VERIFIED",
+            })
         untracked_profile_fields = sorted(
             set(normalized_profile_data)
             - {fact.fact_key for fact in used_facts}
+            - verified_history_fields
             - {"company_id", "company_name"}
         )
         if untracked_profile_fields:
