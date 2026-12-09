@@ -60,6 +60,8 @@ class LegalSourceMetadata:
     instrument_title: str
     candidate_citation: str
     candidate_provisions: tuple[str, ...]
+    candidate_provision_leads: tuple[str, ...]
+    provision_mapping_status: str
     issuing_authority: str | None
     official_source_uri: str | None
     supplementary_source_uris: tuple[str, ...]
@@ -599,6 +601,14 @@ def _source_metadata(rule_id: str, rule: Any) -> LegalSourceMetadata:
         instrument_title=str(primary.get("title") or rule.law),
         candidate_citation=str(rule.provision or rule.law),
         candidate_provisions=tuple(str(x) for x in candidate_provisions),
+        candidate_provision_leads=tuple(
+            f"{item.get('provision')}: {item.get('topic')} [{item.get('status')}]"
+            for item in interval.get("related_provision_leads", [])
+        ),
+        provision_mapping_status=str(
+            interval.get("provision_mapping_status")
+            or ("EXACT_CANDIDATE_PROVISIONS_RECORDED" if candidate_provisions else "EXACT_PROVISION_CANDIDATE_MISSING")
+        ),
         issuing_authority=authority,
         official_source_uri=str(source_uri) if source_uri else None,
         supplementary_source_uris=supplementary,
