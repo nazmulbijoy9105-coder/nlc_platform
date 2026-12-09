@@ -25,9 +25,8 @@ from canonical_architecture.legal_source_catalogue import (
 
 EXPECTED_RULE_COUNT = 85
 METADATA_SCHEMA_VERSION = "1.2.0"
-EVIDENCE_STATUS_VALUES = ("PRESENT_REPORTED", "NOT_HELD_REPORTED", "UNKNOWN", "NOT_APPLICABLE")
 PROVENANCE_REQUIRED_FIELDS = (
-    "source_type", "source_reference", "source_date",
+    "source_type", "source_reference", "source_date", "source_issuer",
     "reported_by", "reported_at", "verification_status",
 )
 _PROVENANCE_VERIFICATION_VALUES = ("VERIFIED", "UNVERIFIED")
@@ -93,10 +92,7 @@ class FactInformationInput:
 class EvidenceInformationRequirement:
     evidence_type: str
     polarity: Literal["COMPLIANCE", "NON_COMPLIANCE", "UNSPECIFIED"]
-    status_input_key: str
-    reference_input_key: str
-    event_date_input_key: str
-    issuer_input_key: str
+    linked_fact_keys: tuple[str, ...]
     expected_issuer_class: str
     issuer_status: str
     collection_guidance: str
@@ -275,7 +271,7 @@ def _fact_input(rule_id: str, fact: dict[str, Any]) -> FactInformationInput:
         collection_prompt=(
             f"Enter {label.lower()} for {rule_id} through the "
             + ("existing typed company-record workflow" if data_type == "JSON" else "company fact information form")
-            + ". Provide the structured value, event date where relevant, and typed source reference. File upload is not required."
+            + ". Provide the structured value and the source type, source reference, source date and issuing authority as information. File upload is not required."
         ),
         validation_contract=(
             f"Require {data_type}; reject malformed values and contradictions. "
@@ -290,22 +286,23 @@ def _fact_input(rule_id: str, fact: dict[str, Any]) -> FactInformationInput:
     )
 
 
-def _evidence_requirement(rule_id: str, role: dict[str, Any], negative_types: set[str]) -> EvidenceInformationRequirement:
+def _evidence_requirement(
+    role: dict[str, Any],
+    negative_types: set[str],
+    linked_fact_keys: tuple[str, ...],
+) -> EvidenceInformationRequirement:
     evidence_type = str(role.get("evidence_type") or "UNSPECIFIED_EVIDENCE")
-    slug = _slug(evidence_type)
     polarity = "NON_COMPLIANCE" if evidence_type in negative_types else "COMPLIANCE"
     return EvidenceInformationRequirement(
         evidence_type=evidence_type,
         polarity=polarity,  # type: ignore[arg-type]
-        status_input_key=f"{slug}_status",
-        reference_input_key=f"{slug}_reference",
-        event_date_input_key=f"{slug}_date",
-        issuer_input_key=f"{slug}_issuer",
+        linked_fact_keys=linked_fact_keys,
         expected_issuer_class=str(role.get("expected_issuer_class") or "ISSUER_UNRESOLVED"),
         issuer_status=str(role.get("issuer_status") or "ISSUER_UNRESOLVED"),
         collection_guidance=(
-            "Collect the record's existence/status, issuer, event date and reference number as typed information. "
-            "The internal workpack may describe how to authenticate the underlying record; the company user does not upload it. "
+            "This is a source/verification role linked to the rule's structured fact inputs. "
+            "Collect the source type, reference number, source date and issuer as typed information. "
+            "The internal workpack may describe how a source is authenticated; the company user does not upload it. "
             + str(role.get("collection_procedure") or "")
         ),
         verification_guidance=str(role.get("verification_standard") or "Issuer and authenticity verification method unresolved."),
@@ -461,13 +458,23 @@ def build_legal_rule_metadata_registry() -> dict[str, RuleLegalMetadata]:
         evidence_contract = workpack_rule.get("evidence_contract") or {}
         negative_types = set(evidence_contract.get("negative_evidence_candidates", []))
         roles = evidence_contract.get("evidence_roles", [])
+        linked_fact_keys_by_type: dict[str, set[str]] = {}
+        for fact in fact_by_key.values():
+            for link in fact.get("evidence_links", []):
+                evidence_type = link.get("evidence_type")
+                if evidence_type:
+                    linked_fact_keys_by_type.setdefault(str(evidence_type), set()).add(str(fact["fact_key"]))
         role_by_key: dict[tuple[str, str], dict[str, Any]] = {}
         for role in roles:
             evidence_type = str(role.get("evidence_type") or "UNSPECIFIED_EVIDENCE")
             polarity = "NON_COMPLIANCE" if evidence_type in negative_types else "COMPLIANCE"
             role_by_key.setdefault((evidence_type, polarity), role)
         evidence_requirements = tuple(
-            _evidence_requirement(rule_id, role_by_key[key], negative_types)
+            _evidence_requirement(
+                role_by_key[key],
+                negative_types,
+                tuple(sorted(linked_fact_keys_by_type.get(key[0], set()))),
+            )
             for key in sorted(role_by_key)
         )
         if not fact_inputs:
@@ -538,6 +545,8 @@ def _valid_fact_value(value_type: str, value: Any) -> bool:
 
 
 def _validate_provenance(field_key: str, provenance: Any) -> tuple[list[str], list[str], list[dict[str, str]]]:
+    from datetime import datetime
+
     missing: list[str] = []
     unverified: list[str] = []
     errors: list[dict[str, str]] = []
@@ -547,6 +556,15 @@ def _validate_provenance(field_key: str, provenance: Any) -> tuple[list[str], li
         value = provenance.get(key)
         if not isinstance(value, str) or not value.strip():
             missing.append(f"{field_key}.{key}")
+    source_date = provenance.get("source_date")
+    if source_date and _parse_date(source_date) is None:
+        errors.append({"field": f"{field_key}.source_date", "error": "Expected ISO-8601 date"})
+    reported_at = provenance.get("reported_at")
+    if reported_at:
+        try:
+            datetime.fromisoformat(str(reported_at).replace("Z", "+00:00"))
+        except ValueError:
+            errors.append({"field": f"{field_key}.reported_at", "error": "Expected ISO-8601 datetime with timezone"})
     status = provenance.get("verification_status")
     if status == "UNVERIFIED":
         unverified.append(field_key)
@@ -555,13 +573,19 @@ def _validate_provenance(field_key: str, provenance: Any) -> tuple[list[str], li
             value = provenance.get(key)
             if not isinstance(value, str) or not value.strip():
                 missing.append(f"{field_key}.{key}")
+        verified_at = provenance.get("verified_at")
+        if verified_at:
+            try:
+                datetime.fromisoformat(str(verified_at).replace("Z", "+00:00"))
+            except ValueError:
+                errors.append({"field": f"{field_key}.verified_at", "error": "Expected ISO-8601 datetime with timezone"})
     elif status:
         errors.append({"field": f"{field_key}.verification_status", "error": "Expected VERIFIED or UNVERIFIED"})
     return missing, unverified, errors
 
 
 def validate_information_submission(rule_id: str, supplied: dict[str, Any]) -> dict[str, Any]:
-    """Validate information and provenance only; never emit a compliance PASS."""
+    """Validate facts and their structured source information; never emit a compliance PASS."""
     metadata = LEGAL_RULE_METADATA_REGISTRY[rule_id]
     if not isinstance(supplied, dict):
         raise TypeError("Information submission must be an object")
@@ -572,7 +596,7 @@ def validate_information_submission(rule_id: str, supplied: dict[str, Any]) -> d
     provenance_map = supplied.get("_provenance", {})
     if not isinstance(provenance_map, dict):
         provenance_map = {}
-        errors.append({"field": "_provenance", "error": "Expected object keyed by fact/evidence field"})
+        errors.append({"field": "_provenance", "error": "Expected object keyed by fact field"})
 
     for item in metadata.fact_inputs:
         value = supplied.get(item.key)
@@ -590,32 +614,14 @@ def validate_information_submission(rule_id: str, supplied: dict[str, Any]) -> d
         unverified.extend(prov_unverified)
         errors.extend(prov_errors)
 
-    for item in metadata.evidence_information_requirements:
-        status = supplied.get(item.status_input_key)
-        if status is None or status == "":
-            missing.append(item.status_input_key)
-            continue
-        if not isinstance(status, str) or status not in EVIDENCE_STATUS_VALUES:
-            errors.append({"field": item.status_input_key, "error": "Invalid reported evidence status"})
-            continue
-        if status in {"PRESENT_REPORTED", "NOT_HELD_REPORTED"}:
-            for key, expected_type in (
-                (item.reference_input_key, str),
-                (item.event_date_input_key, str),
-                (item.issuer_input_key, str),
-            ):
-                value = supplied.get(key)
-                if not isinstance(value, expected_type) or not value.strip():
-                    missing.append(key)
-            event_date = supplied.get(item.event_date_input_key)
-            if event_date and _parse_date(event_date) is None:
-                errors.append({"field": item.event_date_input_key, "error": "Expected ISO-8601 date"})
-        prov_missing, prov_unverified, prov_errors = _validate_provenance(
-            item.status_input_key, provenance_map.get(item.status_input_key)
-        )
-        missing_provenance.extend(prov_missing)
-        unverified.extend(prov_unverified)
-        errors.extend(prov_errors)
+    facts_without_evidence_links = [
+        item.key for item in metadata.fact_inputs if not item.evidence_links
+    ]
+    if facts_without_evidence_links:
+        errors.append({
+            "field": "evidence_links",
+            "error": "Every assessed fact must map to at least one candidate evidence role.",
+        })
 
     if missing or missing_provenance or unverified or errors:
         status = "NOT_EVALUATED"
@@ -628,6 +634,8 @@ def validate_information_submission(rule_id: str, supplied: dict[str, Any]) -> d
         "missing_provenance_fields": sorted(set(missing_provenance)),
         "unverified_provenance_fields": sorted(set(unverified)),
         "validation_errors": errors,
+        "required_source_information": list(PROVENANCE_REQUIRED_FIELDS),
+        "candidate_evidence_roles": [item.evidence_type for item in metadata.evidence_information_requirements],
         "file_upload_required": False,
         "scoring_release_eligible": False,
         "legal_compliance_conclusion": None,
