@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import pytest
+
 from datetime import date, datetime, timezone
 from types import SimpleNamespace
 from uuid import uuid4
