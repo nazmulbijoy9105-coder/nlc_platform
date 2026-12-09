@@ -325,6 +325,14 @@ class DependencyInventory:
             self.scope_id.strip()
             and self.inventory_version.strip()
             and self.universe_reference.strip()
+            and self.scope_version.strip()
+            and self.scope_version == self.inventory_version
+            and scope is not None
+            and scope.scope_id == self.scope_id
+            and scope.version == self.scope_version
+            and scope.valid_for(scope.evaluation_from)
+            and self.source_coverage is not None
+            and self.source_coverage.valid(scope, candidates)
             and self.artifact_digest_verified is True
             and self.reviewer_authority_verified is True
             and bool(self.verified_reviewer_id.strip())
