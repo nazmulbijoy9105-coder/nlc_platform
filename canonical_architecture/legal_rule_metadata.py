@@ -14,6 +14,7 @@ from typing import Any, Literal
 from canonical_architecture.applicability_model import APPLICABILITY_REGISTRY
 from canonical_architecture.evidence_model import EVIDENCE_REGISTRY
 from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
+from canonical_architecture.evidence_role_mapping_approvals import EVIDENCE_ROLE_MAPPING_APPROVALS
 from canonical_architecture.legal_source_catalogue import (
     INTERVAL_REGISTER,
     INTERVAL_RULES,
@@ -101,6 +102,9 @@ class EvidenceInformationRequirement:
     candidate_fact_keys: tuple[str, ...]
     mapping_status: str
     mapping_approval_status: str
+    mapping_approved_by: str | None
+    mapping_approved_at: date | None
+    mapping_approval_rationale: str | None
     expected_issuer_class: str
     issuer_status: str
     collection_guidance: str
@@ -357,6 +361,7 @@ def _candidate_fact_links(
 
 
 def _evidence_requirement(
+    rule_id: str,
     role: dict[str, Any],
     negative_types: set[str],
     linked_fact_keys: tuple[str, ...],
@@ -367,20 +372,52 @@ def _evidence_requirement(
     candidate_fact_keys = (
         () if linked_fact_keys else _candidate_fact_links(evidence_type, facts)
     )
-    mapping_status = (
-        "EXPLICIT_CANDIDATE_LINK_REQUIRES_REVIEW"
-        if linked_fact_keys
-        else "SEMANTIC_CANDIDATE_REQUIRES_REVIEW"
-        if candidate_fact_keys
-        else "UNMAPPED_REQUIRES_RULE_SPECIFIC_FACT_LINK"
-    )
+    approval = EVIDENCE_ROLE_MAPPING_APPROVALS.get((rule_id, evidence_type), {})
+    approval_status = str(approval.get("status") or "PENDING").upper()
+    if approval_status not in {"PENDING", "APPROVED", "REJECTED", "REQUIRES_REMAP"}:
+        raise RuntimeError(f"Unsupported evidence mapping approval status for {rule_id}/{evidence_type}")
+    approved_fact_keys: tuple[str, ...] = ()
+    approved_by = None
+    approved_at = None
+    approval_rationale = None
+    if approval_status == "APPROVED":
+        raw_keys = approval.get("fact_keys")
+        if not isinstance(raw_keys, list) or not raw_keys:
+            raise RuntimeError(f"Approved evidence mapping has no fact keys: {rule_id}/{evidence_type}")
+        approved_fact_keys = tuple(sorted({str(key) for key in raw_keys}))
+        available_keys = {str(fact["fact_key"]) for fact in facts}
+        if not set(approved_fact_keys) <= available_keys:
+            raise RuntimeError(f"Approved evidence mapping references unknown fact keys: {rule_id}/{evidence_type}")
+        approved_by = str(approval.get("approved_by") or "").strip()
+        approval_rationale = str(approval.get("rationale") or "").strip()
+        approved_at_value = _parse_date(approval.get("approved_at"))
+        if not approved_by or not approval_rationale or approved_at_value is None:
+            raise RuntimeError(f"Approved evidence mapping requires reviewer, ISO date and rationale: {rule_id}/{evidence_type}")
+        approved_at = approved_at_value
+        linked_fact_keys = approved_fact_keys
+        mapping_status = (
+            "APPROVED_RULE_OWNER_MAPPING"
+            if set(approved_fact_keys) == set(candidate_fact_keys or linked_fact_keys)
+            else "APPROVED_RULE_OWNER_MAPPING_OVERRIDE"
+        )
+    else:
+        mapping_status = (
+            "EXPLICIT_CANDIDATE_LINK_REQUIRES_REVIEW"
+            if linked_fact_keys
+            else "SEMANTIC_CANDIDATE_REQUIRES_REVIEW"
+            if candidate_fact_keys
+            else "UNMAPPED_REQUIRES_RULE_SPECIFIC_FACT_LINK"
+        )
     return EvidenceInformationRequirement(
         evidence_type=evidence_type,
         polarity=polarity,  # type: ignore[arg-type]
         linked_fact_keys=linked_fact_keys,
         candidate_fact_keys=candidate_fact_keys,
         mapping_status=mapping_status,
-        mapping_approval_status="PENDING",
+        mapping_approval_status=approval_status,
+        mapping_approved_by=approved_by,
+        mapping_approved_at=approved_at,
+        mapping_approval_rationale=approval_rationale,
         expected_issuer_class=str(role.get("expected_issuer_class") or "ISSUER_UNRESOLVED"),
         issuer_status=str(role.get("issuer_status") or "ISSUER_UNRESOLVED"),
         collection_guidance=(
@@ -555,6 +592,7 @@ def build_legal_rule_metadata_registry() -> dict[str, RuleLegalMetadata]:
             role_by_key.setdefault((evidence_type, polarity), role)
         evidence_requirements = tuple(
             _evidence_requirement(
+                rule_id,
                 role_by_key[key],
                 negative_types,
                 tuple(sorted(linked_fact_keys_by_type.get(key[0], set()))),
