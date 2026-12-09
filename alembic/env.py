@@ -16,6 +16,7 @@ IMPORTANT: All 29 ORM models must be imported below so Alembic
            via 'from app.models import *' through Base.metadata.
 """
 import asyncio
+import logging
 import os
 import sys
 from logging.config import fileConfig
@@ -36,6 +37,8 @@ from sqlalchemy import (
 )
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
+
+logger = logging.getLogger("alembic.runtime.migration")
 
 
 class NLCPostgresqlImpl(PostgresqlImpl):
@@ -807,9 +810,9 @@ async def run_async_migrations() -> None:
                 migration_error = exc
                 raise
             finally:
-                # RESET ROLE is required for production and isolated CI. If the
-                # migration connection has failed, preserve the original error;
-                # closing the NullPool connection resets its session state.
+                # RESET ROLE is required for production and isolated CI. A failed
+                # reset/rollback must be visible: the session may retain the owner
+                # role until the connection is definitively closed.
                 try:
                     await connection.rollback()
                     await connection.execute(text("RESET ROLE"))
@@ -817,6 +820,10 @@ async def run_async_migrations() -> None:
                 except Exception:
                     if migration_error is None:
                         raise
+                    logger.exception(
+                        "Migration rollback/RESET ROLE failed while preserving "
+                        "the original migration exception; connection teardown is required."
+                    )
     finally:
         await connectable.dispose()
 
