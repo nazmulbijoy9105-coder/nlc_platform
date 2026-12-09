@@ -166,7 +166,15 @@ def main() -> int:
     review_required_count = len(re.findall(
         r"^\s+status:\s*REVIEW_REQUIRED\s*$", legal_approval, re.MULTILINE
     ))
-    if ("approval_policy: qualified_bd_legal_practitioner_plus_product_owner_disposition" not in legal_header or "qualified_legal_reviewer_required: true" not in legal_header or "external_counsel_required: false" not in legal_header or approved_legal_ids or legal_row_ids != seed or review_required_count != len(seed)):
+    if (
+        "approval_policy: qualified_bd_legal_practitioner_plus_product_owner_disposition"
+        not in legal_header
+        or "qualified_legal_reviewer_required: true" not in legal_header
+        or "external_counsel_required: false" not in legal_header
+        or approved_legal_ids
+        or legal_row_ids != seed
+        or review_required_count != len(seed)
+    ):
         print("FAIL: the checked-in fail-closed legal register must require qualified Bangladesh practitioner review plus separate product-owner disposition, retain all 85 REVIEW_REQUIRED rows and contain no approved IDs; independent external counsel is optional")
         return 1
 
