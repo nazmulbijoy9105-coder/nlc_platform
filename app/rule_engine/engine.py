@@ -790,9 +790,10 @@ def legal_score_is_released() -> bool:
     """Return whether customer-facing scoring has passed both release gates.
 
     The explicit environment switch is necessary but not sufficient: every
-    in-scope product rule must also be in VERIFIED_RULE_IDS after primary-source
-    verification and an authorised product-owner legal disposition. External
-    counsel review is optional, not a separate release prerequisite.
+    in-scope product rule must also be in VERIFIED_RULE_IDS after authenticated
+    primary-source verification, review by a qualified Bangladesh legal practitioner
+    (internal or external), and an authorised product-owner disposition. Independent
+    external-counsel review is optional, not a separate release prerequisite.
     """
     try:
         from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
