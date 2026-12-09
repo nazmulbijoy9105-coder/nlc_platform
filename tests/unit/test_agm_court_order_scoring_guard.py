@@ -147,14 +147,29 @@ def test_order_status_with_pending_or_superseding_process_requires_reference(sta
 def test_decision_without_independent_qualification_evidence_does_not_close_review():
     result = agm_court_order_scoring_guard(
         _evidence(),
-        _decision(
-            reviewer_qualification_verified=False,
-            reviewer_qualification_evidence_ref="",
-        ),
+        _decision(reviewer_qualification_verified=False),
         as_of=date(2026, 11, 28),
         qualified_counsel_ids=frozenset({"counsel-uuid"}),
     )
     assert result["requires_lawyer_judgment"] is True
+    assert result["state"] == "REQUIRES_LAWYER_JUDGMENT"
+
+
+def test_reviewer_not_in_independent_registry_keeps_review_open():
+    result = agm_court_order_scoring_guard(
+        _evidence(), _decision(), as_of=date(2026, 11, 28),
+        qualified_counsel_ids=frozenset({"different-counsel-uuid"}),
+    )
+    assert result["state"] == "REQUIRES_LAWYER_JUDGMENT"
+
+
+def test_reviewer_cannot_verify_own_qualification():
+    result = agm_court_order_scoring_guard(
+        _evidence(),
+        _decision(reviewer_qualification_verified_by="counsel-uuid"),
+        as_of=date(2026, 11, 28),
+        qualified_counsel_ids=frozenset({"counsel-uuid"}),
+    )
     assert result["state"] == "REQUIRES_LAWYER_JUDGMENT"
 
 
