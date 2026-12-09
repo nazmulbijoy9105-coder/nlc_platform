@@ -9,9 +9,9 @@
 
 NLC stores legal authority and company evidence as structured metadata and information. A company user supplies facts, dates, statuses, identifiers and source references through ordinary form fields. The user is not required to attach PDFs, scans, certificates, minutes or other files to complete an ordinary rule assessment.
 
-A source reference is information (for example, an RJSC filing reference, order number, date, issuing body or register identifier). It is not a file attachment. A user assertion is not automatically authenticated. The system records reported values, provenance and verification status separately.
+A source reference is information (for example, an RJSC filing reference, order number, date, issuing body or register identifier). It is not a file attachment. A user assertion is not automatically authenticated. The system records reported values, source metadata and verification status separately.
 
-The internal evidence workpack may describe how a source record can be authenticated by an authorised reviewer. That does not create a customer upload requirement.
+The internal evidence workpack may describe how an authorised reviewer retrieves and checks a source. That does not create a customer upload requirement.
 
 ## 2. Canonical inputs and source inventories
 
@@ -21,9 +21,9 @@ The metadata layer reconciles three distinct sources:
 2. docs/legal/85_rule_source_and_evidence_workpack_v1.json — candidate fact inventory and evidence-role verification guidance.
 3. docs/legal/85_rule_operating_interval_register_v1.json — candidate exact provisions, primary source URLs, amendment history, source anchors and operative-interval status.
 
-The registries are checked for exact 85-rule ID parity. Current applicability conditions and exceptions are also included as fact inputs, so a stale workpack cannot silently omit a currently declared condition.
+The registries are checked for exact 85-rule ID parity. Current applicability conditions and exceptions are also included as fact inputs. All 214 unique fact keys are present on the runtime CompanyProfile, including 81 fields added by this implementation. Primitive types are tested against the runtime profile annotations.
 
-The workpack is a historical candidate snapshot generated from an earlier source commit. It is not treated as current legal approval and must be regenerated against the current repository head before release.
+The source/evidence workpack is a historical candidate snapshot generated from an earlier source commit. It is not treated as current legal approval and must be regenerated against the current repository head before release.
 
 ## 3. Per-rule legal authority metadata
 
@@ -43,39 +43,41 @@ A located official URL is not the same as an authenticated source or a resolved 
 
 ## 4. Structured company fact inputs
 
-The source/evidence workpack currently contributes 292 candidate fact records across the 85 rules, with 214 unique fact keys before adding any current-registry-only fields.
+The source/evidence workpack contributes 292 candidate fact records across the 85 rules, representing 214 unique fact keys before current-registry-only fields are added.
 
 Each fact input records:
 
 - stable fact key and user-facing label;
-- conservative primitive type (BOOLEAN, DATE, INTEGER, DECIMAL, STRING, or JSON);
+- primitive type (BOOLEAN, DATE, INTEGER, DECIMAL, STRING, or JSON);
 - whether the field is required for assessment;
 - collection prompt and validation contract;
 - source mapping status and linked evidence categories;
 - event-date / assessment-date basis;
-- provenance requirements and verification guidance.
+- source provenance requirements and verification guidance;
+- input channel: company fact ledger for scalar facts or an existing typed company-record workflow for compound records.
 
-Type mappings are marked as explicit, key-pattern-derived or provisional string fallbacks. Provisional types must be confirmed against the rule's legal semantics before the field is treated as production-complete.
+All 214 unique fact keys have a non-provisional type mapping and match the runtime CompanyProfile type. Compound values such as charges, director changes, share transfers and maintained registers use typed company-record workflows rather than arbitrary JSON fact submissions.
 
-## 5. Evidence as information, not an attachment
+## 5. Evidence as source information, not a separate file field
 
-The workpack currently contains 304 candidate evidence roles. Each is converted into structured information fields:
+The workpack contains 304 candidate evidence roles. Every one of the 292 fact records links to at least one candidate evidence role. Evidence roles describe the source class, expected issuer, verification standard and internal retrieval guidance; they are not 304 additional upload controls or separate mandatory document fields.
 
-- evidence status: PRESENT_REPORTED, NOT_HELD_REPORTED, UNKNOWN, or NOT_APPLICABLE;
-- record or filing reference;
-- event / issue / filing date;
-- issuing authority or record custodian;
-- expected issuer class and verification standard.
+For each fact, the company user supplies structured source information:
 
-A reported status is not independently verified proof. NOT_HELD_REPORTED does not by itself establish a statutory breach. Missing files never establish non-compliance.
+- source type;
+- source reference / filing / register / order number;
+- source date;
+- issuing authority or record custodian.
 
-For facts and evidence statuses, provenance is recorded separately, including source type, source reference, source date, reporter, report timestamp and verification status. VERIFIED provenance requires verifier identity and verification timestamp. Unverified provenance remains NOT_EVALUATED.
+The system also records who reported the fact, when it was reported and whether the source reference has been verified. An authorised, independent staff reviewer can check the reference and create an append-only AUTHORIZED_REFERENCE_BACKED fact version. The verified version stores verifier identity, verification time and a review note. It has no document ID, uploader or upload timestamp.
+
+User-entered source details remain UNVERIFIED until that review. Missing source information or unverified provenance produces NOT_EVALUATED. A reported absence does not by itself establish a statutory breach. The evidence role's internal retrieval guidance is not shown as a requirement to upload the source file.
 
 ## 6. Assessment semantics
 
-- Missing mandatory information => NOT_EVALUATED.
+- Missing mandatory fact or source metadata => NOT_EVALUATED.
 - Invalid or contradictory values => NOT_EVALUATED or the rule's explicit review state.
-- Unverified provenance => NOT_EVALUATED.
+- Unverified source reference => NOT_EVALUATED.
 - A reported absence is not a verified statutory breach.
 - A rule can pass only after its own deterministic legal evaluator establishes the statutory condition from sufficiently verified information.
 - Non-applicability requires explicit, validated scope and exception logic.
@@ -86,30 +88,33 @@ For facts and evidence statuses, provenance is recorded separately, including so
 | Inventory | Current count / state |
 |---|---:|
 | Canonical rules | 85 |
-| Candidate fact records in source workpack | 292 |
-| Unique candidate fact keys | 214 |
+| Candidate fact records | 292 |
+| Unique fact keys | 214 |
+| Newly exposed CompanyProfile fields | 81 |
+| Fact keys with non-provisional type mappings | 214 / 214 |
 | Candidate evidence roles | 304 |
+| Candidate fact records with evidence links | 292 / 292 |
+| Candidate primary-source URLs recorded | 85 / 85 |
 | Located primary-source anchors | 27 |
 | Qualified legal-reviewed rules | 0 |
-| Resolved rule-specific operative intervals | 0 |
+| Resolved rule-specific operative intervals | 0 / 85 |
 | Independently authenticated source artifacts with SHA-256 | 0 |
 | Score-release-eligible rules | 0 |
 | Mandatory file uploads | 0 |
 
-The operative interval register is dated 9 December 2026. It records Act 113 of 2026 as the current source for VAT Act 2012 section 64 from 1 October 2026 and preserves Ordinance 38 of 2026 as a superseded historical instrument. The rule remains subject to taxpayer-class, tax-period and legal review.
+The operative interval register is dated 9 December 2026. It records Act 113 of 2026 as the current source candidate for VAT Act 2012 section 64 from 1 October 2026 and preserves Ordinance 38 of 2026 as a superseded historical instrument. The 85 rule-specific operative intervals remain unresolved; the recorded VAT amendment date is not a substitute for each rule's complete legal applicability analysis.
 
 ## 8. Completion gates still required
 
-This schema and generated metadata inventory are a substantive implementation foundation, not a claim that all 85 legal propositions are fully validated. Production completion requires, for each rule:
+This schema and information-input layer are a substantive implementation foundation, not a claim that all 85 legal propositions are fully validated. Production completion requires, for each rule:
 
 1. exact provision and authenticated official source text;
 2. complete amendment, repeal, savings, transitional and effective-date chain;
 3. validated duty-holder, company class, trigger, deadline and exception semantics;
 4. final data types and field-level validation for every fact;
 5. evidence-role issuer, provenance and verification sufficiency;
-6. explicit fact-to-evidence links;
+6. complete fact-to-evidence links and source-revision selection by assessment date;
 7. deterministic evaluator parity and positive, negative, boundary and missing-input tests;
-8. source revision selection by assessment date;
-9. audit and tenant-isolation proof for submitted facts and provenance.
+8. audit and tenant-isolation proof for submitted facts and provenance.
 
 Until those conditions are met for an individual rule, it remains non-releaseable. The global legal score publication gate remains closed.
