@@ -557,8 +557,9 @@ class CompanyProfile:
     stamp_duty_paid: bool | None = None
     transfer_registered: bool | None = None
 
-    # Internal trust metadata populated only from verified, document-backed CompanyFact rows.
-    # It is not a user-writable CompanyProfile field and never inferred from legacy DB booleans.
+    # Internal trust metadata populated only from fresh, independently verified
+    # document-backed or structured source-reference CompanyFact rows.
+    # It is not user-writable and never inferred from legacy DB booleans.
     verified_fact_keys: frozenset[str] = field(default_factory=frozenset)
     verified_fact_context: Dict[str, Dict[str, str | None]] = field(default_factory=dict, repr=False)
     # Production evaluation binds every emitted rule to the LegalRule catalogue.
