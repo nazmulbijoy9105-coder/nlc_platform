@@ -205,6 +205,10 @@ def test_metadata_serialization_keeps_release_and_operative_interval_closed() ->
 def test_coverage_summary_reports_real_fact_and_evidence_counts_without_approval() -> None:
     coverage = metadata_coverage_summary()
     assert coverage["rules"] == 85
+    assert coverage["rules_with_official_source_uri"] == 85
+    assert coverage["rules_with_exact_candidate_provisions"] == 84
+    assert coverage["rules_missing_exact_candidate_provisions"] == 1
+    assert coverage["rules_with_related_provision_leads"] == 1
     assert coverage["fact_input_records"] >= 292
     assert coverage["evidence_information_requirements"] == 304
     assert coverage["evidence_roles_explicitly_linked"] == 154
