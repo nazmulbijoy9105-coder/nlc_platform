@@ -42,6 +42,8 @@ def _decision(**overrides):
         "reviewer_qualification_evidence_ref": "counsel-register:verified-001",
         "reviewer_qualification_verified_by": "independent-credential-reviewer",
         "reviewer_qualification_verified_at": "2026-10-02T09:00:00+06:00",
+        "reviewed_order_status": "IN_FORCE",
+        "reviewed_appeal_or_stay_reference": None,
     }
     value.update(overrides)
     return value
