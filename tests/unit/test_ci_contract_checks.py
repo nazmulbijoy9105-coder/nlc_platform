@@ -191,6 +191,10 @@ def test_weasyprint_hard_pyphen_dependency_is_pinned_in_runtime_manifest():
 
     assert "pyphen==0.19.0" in runtime_requirements
     assert "pyphen==0.19.0" in full_requirements
+    assert "certifi==2026.11.20" in runtime_requirements
+    assert "certifi==2026.11.20" in full_requirements
+    assert "release licence blocker" in runtime_requirements
+    assert "release licence blocker" in full_requirements
 
 
 
