@@ -210,8 +210,8 @@ def fact_freshness_status(fact_key: str, observed_on: date, as_of: date) -> str:
     return "FRESH" if (as_of - observed_on).days <= max_age else "STALE"
 
 
-def verified_document_fact_keys(facts: Any, *, as_of: date) -> frozenset[str]:
-    """Compatibility name: fresh verified document- or reference-backed facts authorize scoring."""
+def verified_authoritative_fact_keys(facts: Any, *, as_of: date) -> frozenset[str]:
+    """Only fresh, independently verified document- or source-reference-backed facts authorize scoring."""
     keys: set[str] = set()
     for fact in facts:
         trust_level = getattr(fact.trust_level, "value", fact.trust_level)
@@ -230,6 +230,11 @@ def verified_document_fact_keys(facts: Any, *, as_of: date) -> frozenset[str]:
         ):
             keys.add(fact.fact_key)
     return frozenset(keys)
+
+
+def verified_document_fact_keys(facts: Any, *, as_of: date) -> frozenset[str]:
+    """Backward-compatible alias for verified_authoritative_fact_keys."""
+    return verified_authoritative_fact_keys(facts, as_of=as_of)
 
 
 def _json_safe_fact_value(value: Any) -> Any:
