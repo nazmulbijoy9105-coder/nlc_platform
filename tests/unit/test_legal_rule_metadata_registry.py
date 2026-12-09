@@ -323,3 +323,18 @@ def test_candidate_mapping_completion_does_not_approve_or_enable_scoring() -> No
             item.mapping_approval_status == "PENDING"
             for item in metadata.evidence_information_requirements
         )
+
+
+def test_fx001_exposes_official_parent_act_leads_without_claiming_exact_rule_mapping() -> None:
+    fx = LEGAL_RULE_METADATA_REGISTRY["FX-001"].legal_source
+    assert fx.official_source_uri == "https://bdlaws.minlaw.gov.bd/act-218.html"
+    assert fx.provision_mapping_status == (
+        "BROAD_PARENT_ACT_CANDIDATE_LEADS_ONLY_RULE_SCOPE_UNRESOLVED"
+    )
+    assert any(item.startswith("Section 4(1)-(3)") for item in fx.candidate_provision_leads)
+    assert any(item.startswith("Section 5(1)-(4)") for item in fx.candidate_provision_leads)
+    assert fx.candidate_provisions == ()
+    assert fx.source_status == "UNVERIFIED_CANDIDATE"
+    assert fx.operative_interval_status == "UNRESOLVED_RULE_SPECIFIC_INTERVAL"
+    assert fx.legal_validation_status == "SOURCE_AUTHENTICATION_PENDING"
+    assert fx.source_text_sha256 is None
