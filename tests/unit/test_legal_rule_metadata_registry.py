@@ -166,6 +166,7 @@ def test_coverage_summary_reports_real_fact_and_evidence_counts_without_approval
     assert coverage["legal_approved_rules"] == 0
     assert coverage["score_release_eligible_rules"] == 0
     assert coverage["file_upload_required_rules"] == 0
+    assert coverage["facts_with_provisional_type_fallback"] == 0
     assert coverage["source_workpack_snapshot_status"] == (
         "HISTORICAL_CANDIDATE_SNAPSHOT_REQUIRES_REGENERATION_AGAINST_CURRENT_HEAD"
     )
