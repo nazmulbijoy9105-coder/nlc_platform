@@ -507,6 +507,7 @@ jobs:
           # migration state left by the first upgrade.
           createdb -h localhost -U nlc_test nlc_test_second
           psql -h localhost -U nlc_test -d postgres -v ON_ERROR_STOP=1 -c "GRANT CREATE ON DATABASE nlc_test_second TO nlc_migration_owner"
+          psql -h localhost -U nlc_test -d nlc_test_second -v ON_ERROR_STOP=1 -c "GRANT USAGE, CREATE ON SCHEMA public TO nlc_migration_owner"
           SECOND_DATABASE_URL="postgresql+asyncpg://nlc_test@localhost:5432/nlc_test_second"
           SECOND_MIGRATION_URL="postgresql+asyncpg://nlc_migration_user@localhost:5432/nlc_test_second"
           DATABASE_URL="$SECOND_DATABASE_URL" MIGRATION_DATABASE_URL="$SECOND_MIGRATION_URL" alembic upgrade head
@@ -523,6 +524,7 @@ jobs:
           # unrelated release branches and can cross the guarded revision.
           createdb -h localhost -U nlc_test nlc_test_forward_only_0076
           psql -h localhost -U nlc_test -d postgres -v ON_ERROR_STOP=1 -c "GRANT CREATE ON DATABASE nlc_test_forward_only_0076 TO nlc_migration_owner"
+          psql -h localhost -U nlc_test -d nlc_test_forward_only_0076 -v ON_ERROR_STOP=1 -c "GRANT USAGE, CREATE ON SCHEMA public TO nlc_migration_owner"
           FORWARD_ONLY_DATABASE_URL="postgresql+asyncpg://nlc_test@localhost:5432/nlc_test_forward_only_0076"
           FORWARD_ONLY_MIGRATION_URL="postgresql+asyncpg://nlc_migration_user@localhost:5432/nlc_test_forward_only_0076"
           DATABASE_URL="$FORWARD_ONLY_DATABASE_URL" MIGRATION_DATABASE_URL="$FORWARD_ONLY_MIGRATION_URL" alembic upgrade 0076_company_charge_evidence
@@ -581,6 +583,7 @@ jobs:
           set -euo pipefail
           createdb -h localhost -U nlc_test nlc_test_baseline_0042
           psql -h localhost -U nlc_test -d postgres -v ON_ERROR_STOP=1 -c "GRANT CREATE ON DATABASE nlc_test_baseline_0042 TO nlc_migration_owner"
+          psql -h localhost -U nlc_test -d nlc_test_baseline_0042 -v ON_ERROR_STOP=1 -c "GRANT USAGE, CREATE ON SCHEMA public TO nlc_migration_owner"
           BASELINE_DATABASE_URL="postgresql+asyncpg://nlc_test@localhost:5432/nlc_test_baseline_0042"
           BASELINE_MIGRATION_URL="postgresql+asyncpg://nlc_migration_user@localhost:5432/nlc_test_baseline_0042"
 
@@ -600,6 +603,7 @@ jobs:
           # the baseline database remains intact for the full forward upgrade.
           createdb -h localhost -U nlc_test nlc_test_missing_table_guard
           psql -h localhost -U nlc_test -d postgres -v ON_ERROR_STOP=1 -c "GRANT CREATE ON DATABASE nlc_test_missing_table_guard TO nlc_migration_owner"
+          psql -h localhost -U nlc_test -d nlc_test_missing_table_guard -v ON_ERROR_STOP=1 -c "GRANT USAGE, CREATE ON SCHEMA public TO nlc_migration_owner"
           GUARD_DATABASE_URL="postgresql+asyncpg://nlc_test@localhost:5432/nlc_test_missing_table_guard"
           GUARD_MIGRATION_URL="postgresql+asyncpg://nlc_migration_user@localhost:5432/nlc_test_missing_table_guard"
           DATABASE_URL="$GUARD_DATABASE_URL" MIGRATION_DATABASE_URL="$GUARD_MIGRATION_URL" alembic upgrade 0042_dedup_key
