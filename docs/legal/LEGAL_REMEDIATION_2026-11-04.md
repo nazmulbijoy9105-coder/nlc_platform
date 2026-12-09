@@ -49,7 +49,7 @@
 
 ## Required evidence for each rule
 
-Every signed rule record must contain: exact official Act/Gazette/SRO/Rule and section; authentic text extract; publication and commencement dates; retrospective/transitional/repeal effect; duty-holder; company class; trigger; deadline calculation; exceptions/exemptions; extension/condonation/order/stay; required evidence and identity/provenance; legal consequence; separate NLC severity/score rationale; positive and negative test vectors; qualified legal reviewer name, qualification/Bar enrolment where applicable, written reasoning, date, product-owner disposition and next review.
+Every signed rule record must contain: exact official Act/Gazette/SRO/Rule and section; authentic text extract; publication and commencement dates; retrospective/transitional/repeal effect; duty-holder; company class; trigger; deadline calculation; exceptions/exemptions; extension/condonation/order/stay; required evidence and identity/provenance; legal consequence; separate NLC severity/score rationale; positive and negative test vectors; qualified legal reviewer name, qualification and Bar enrolment, signed review, written reasoning, date, product-owner disposition and next review.
 
 ## Release criteria
 
