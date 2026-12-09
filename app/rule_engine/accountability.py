@@ -83,6 +83,13 @@ class CoverageConclusion(str, Enum):
     ZERO_MATERIAL_DEPENDENCIES = "ZERO_MATERIAL_DEPENDENCIES"
 
 
+class ConflictDisclosure(str, Enum):
+    DISCLOSED_NONE = "DISCLOSED_NONE"
+    DISCLOSED_MANAGED = "DISCLOSED_MANAGED"
+    UNDISCLOSED = "UNDISCLOSED"
+    UNRESOLVED = "UNRESOLVED"
+
+
 @dataclass(frozen=True)
 class BoundedScope:
     scope_id: str
@@ -121,13 +128,9 @@ class CandidateDispositionRecord:
     rationale: str = ""
 
     def valid(self) -> bool:
-        reason_required = self.disposition in {
-            CandidateDisposition.INCLUDED_NON_MATERIAL,
-            CandidateDisposition.EXCLUDED_OUT_OF_SCOPE,
-        }
         return bool(
             self.candidate_id.strip()
-            and (not reason_required or self.rationale.strip())
+            and self.rationale.strip()
             and self.disposition not in {
                 CandidateDisposition.UNRESOLVED,
                 CandidateDisposition.SOURCE_UNAVAILABLE,
@@ -216,6 +219,9 @@ class ReviewProvenance:
     reviewed_inventory_hash: str = ""
     reviewed_scope_version: str = ""
     reviewed_coverage_hash: str = ""
+    competence_reference: str = ""
+    independence_confirmed: bool = False
+    conflict_disclosure: ConflictDisclosure = ConflictDisclosure.UNDISCLOSED
 
     def valid(
         self,
@@ -236,6 +242,12 @@ class ReviewProvenance:
             and self.evidence_reference.strip()
             and self.authority_scope.strip()
             and self.authorization_reference.strip()
+            and self.competence_reference.strip()
+            and self.independence_confirmed is True
+            and self.conflict_disclosure in {
+                ConflictDisclosure.DISCLOSED_NONE,
+                ConflictDisclosure.DISCLOSED_MANAGED,
+            }
             and hash_valid
             and (required_scope is None or self.authority_scope == required_scope)
             and (
