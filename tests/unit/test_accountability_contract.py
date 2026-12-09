@@ -5,6 +5,10 @@ import pytest
 from app.rule_engine.accountability import (
     AccountabilityAssessment,
     AuditTransition,
+    BoundedScope,
+    CandidateDisposition,
+    CandidateDispositionRecord,
+    CoverageConclusion,
     Dependency,
     DependencyInventory,
     DependencyAssessment,
@@ -17,6 +21,7 @@ from app.rule_engine.accountability import (
     OutputStatus,
     ReviewProvenance,
     SourceAuthentication,
+    SourceCoverageEvidence,
     TechnicalValidation,
     calculate_correction_impact,
     classify_assessment,
@@ -26,16 +31,56 @@ from app.rule_engine.accountability import (
 NOW = datetime(2026, 12, 9, tzinfo=timezone.utc)
 
 
+def bounded_scope():
+    return BoundedScope(
+        scope_id="RJSC_COMPANY_COMPLIANCE",
+        version="v1",
+        jurisdiction="BD",
+        legal_domain="Companies Act 1994",
+        entity_class="Bangladesh private limited company",
+        triggering_event="annual compliance assessment",
+        output_type="compliance status",
+        evaluation_from=date(2026, 1, 1),
+        evaluation_to=date(2026, 12, 31),
+        source_cutoff=date(2026, 12, 9),
+    )
+
+
 def provenance():
     return ReviewProvenance(
         "reviewer-1", NOW, "independent-completeness-review",
         "review:123", "RJSC_COMPANY_COMPLIANCE", "reviewer-authority:1",
-        "c" * 64
+        "c" * 64, "v1", "d" * 64
     )
 
 
 def inventory(*dependency_ids):
     ids = tuple(dependency_ids)
+    scope = bounded_scope()
+    coverage = SourceCoverageEvidence(
+        scope_id=scope.scope_id,
+        scope_version=scope.version,
+        coverage_reference="coverage:2026-12",
+        coverage_hash="d" * 64,
+        source_classes_searched=("primary legislation", "amendments", "delegated legislation"),
+        repositories_searched=("Bangladesh Gazette", "official ministry repository"),
+        retrieval_protocol="citation and amendment-chain search v1",
+        source_cutoff=scope.source_cutoff,
+        discovered_candidate_ids=ids,
+        dispositions=tuple(
+            CandidateDispositionRecord(item, CandidateDisposition.INCLUDED_MATERIAL)
+            for item in ids
+        ),
+        amendment_history_checked=True,
+        commencement_checked=True,
+        repeal_transitional_checked=True,
+        coverage_artifact_digest_verified=True,
+        conclusion=(
+            CoverageConclusion.CANDIDATES_IDENTIFIED
+            if ids else CoverageConclusion.ZERO_MATERIAL_DEPENDENCIES
+        ),
+        zero_dependency_rationale="Documented search found no material dependency in this bounded scope." if not ids else "",
+    )
     return DependencyInventory(
         scope_id="RJSC_COMPANY_COMPLIANCE",
         inventory_version="v1",
@@ -48,6 +93,8 @@ def inventory(*dependency_ids):
         artifact_dependency_ids=ids,
         verified_reviewer_id="reviewer-1",
         verified_authorization_reference="reviewer-authority:1",
+        scope_version="v1",
+        source_coverage=coverage,
     )
 
 
@@ -81,6 +128,7 @@ def assessment(**overrides):
         interpretations=(Interpretation(
             "INT-1", InterpretationState.APPROVED, "BD statutory scope", "memo:1"
         ),),
+        bounded_scope=bounded_scope(),
     )
     values.update(overrides)
     return AccountabilityAssessment(**values)
@@ -126,7 +174,8 @@ def test_inventory_must_reconcile_exactly_with_supplied_dependencies():
 def test_completeness_review_must_be_authorised_for_inventory_scope():
     wrong_scope = ReviewProvenance(
         "reviewer-1", NOW, "independent-completeness-review",
-        "review:123", "OTHER_SCOPE", "reviewer-authority:1", "c" * 64
+        "review:123", "OTHER_SCOPE", "reviewer-authority:1", "c" * 64,
+        "v1", "d" * 64
     )
     result = classify_assessment(assessment(completeness_review=wrong_scope))
     assert result.status == OutputStatus.REVIEW_REQUIRED
@@ -136,7 +185,7 @@ def test_review_must_bind_to_exact_inventory_hash():
     wrong_hash_review = ReviewProvenance(
         "reviewer-1", NOW, "independent-completeness-review",
         "review:123", "RJSC_COMPANY_COMPLIANCE", "reviewer-authority:1",
-        "d" * 64
+        "d" * 64, "v1", "d" * 64
     )
     result = classify_assessment(assessment(completeness_review=wrong_hash_review))
     assert result.status == OutputStatus.REVIEW_REQUIRED
@@ -201,7 +250,8 @@ def test_inventory_artifact_ids_must_match_reviewed_ids():
 def test_review_identity_must_match_verified_reviewer():
     wrong_reviewer = ReviewProvenance(
         "other-reviewer", NOW, "independent-completeness-review",
-        "review:123", "RJSC_COMPANY_COMPLIANCE", "reviewer-authority:1", "c" * 64
+        "review:123", "RJSC_COMPANY_COMPLIANCE", "reviewer-authority:1", "c" * 64,
+        "v1", "d" * 64
     )
     assert classify_assessment(assessment(completeness_review=wrong_reviewer)).status == OutputStatus.REVIEW_REQUIRED
 
