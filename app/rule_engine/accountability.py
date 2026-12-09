@@ -403,6 +403,10 @@ def classify_assessment(assessment: AccountabilityAssessment) -> Decision:
         or inventory.scope_id != assessment.applicable_scope_id
     ):
         return Decision(OutputStatus.REVIEW_REQUIRED, ("DEPENDENCY_INVENTORY_INVALID_OR_WRONG_SCOPE",))
+    source_coverage = inventory.source_coverage
+    if source_coverage is None:
+        return Decision(OutputStatus.REVIEW_REQUIRED, ("SOURCE_COVERAGE_EVIDENCE_MISSING",))
+
     if (
         assessment.completeness_review is None
         or not assessment.completeness_review.valid(
@@ -411,7 +415,7 @@ def classify_assessment(assessment: AccountabilityAssessment) -> Decision:
             required_reviewer_id=inventory.verified_reviewer_id,
             required_authorization_reference=inventory.verified_authorization_reference,
             required_scope_version=scope.version,
-            required_coverage_hash=inventory.source_coverage.coverage_hash,
+            required_coverage_hash=source_coverage.coverage_hash,
         )
     ):
         return Decision(OutputStatus.REVIEW_REQUIRED, ("COMPLETENESS_REVIEW_PROVENANCE_MISSING_OR_OUT_OF_SCOPE",))
@@ -424,7 +428,7 @@ def classify_assessment(assessment: AccountabilityAssessment) -> Decision:
 
     disposition_by_id = {
         item.candidate_id: item
-        for item in inventory.source_coverage.dispositions
+        for item in source_coverage.dispositions
     }
     for dep in assessment.dependencies:
         if dep.effective_to is not None and dep.effective_to <= dep.effective_from:
