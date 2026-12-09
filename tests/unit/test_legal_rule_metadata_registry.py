@@ -170,3 +170,40 @@ def test_coverage_summary_reports_real_fact_and_evidence_counts_without_approval
     assert coverage["source_workpack_snapshot_status"] == (
         "HISTORICAL_CANDIDATE_SNAPSHOT_REQUIRES_REGENERATION_AGAINST_CURRENT_HEAD"
     )
+
+
+def test_every_rule_fact_input_matches_the_runtime_company_profile_type() -> None:
+    from datetime import date
+    from typing import get_args, get_origin, get_type_hints
+
+    from app.rule_engine import CompanyProfile
+
+    profile_types = get_type_hints(CompanyProfile)
+    for metadata in LEGAL_RULE_METADATA_REGISTRY.values():
+        for item in metadata.fact_inputs:
+            annotation = profile_types[item.key]
+            args = get_args(annotation) or (annotation,)
+            origins = {get_origin(arg) for arg in args}
+            if bool in args:
+                expected = "BOOLEAN"
+            elif date in args:
+                expected = "DATE"
+            elif int in args:
+                expected = "INTEGER"
+            elif float in args:
+                expected = "DECIMAL"
+            elif str in args:
+                expected = "STRING"
+            elif origins.intersection({list, dict, set, tuple}):
+                expected = "JSON"
+            else:
+                raise AssertionError(f"Unclassified CompanyProfile annotation for {item.key}: {annotation}")
+            assert item.value_type == expected, (metadata.rule_id, item.key, annotation, item.value_type)
+            assert item.input_channel == (
+                "DEDICATED_TYPED_WORKFLOW" if expected == "JSON" else "COMPANY_FACT_LEDGER"
+            )
+
+
+def test_coverage_summary_confirms_all_85_rules_have_source_references() -> None:
+    coverage = metadata_coverage_summary()
+    assert coverage["rules_with_official_source_uri"] == 85
