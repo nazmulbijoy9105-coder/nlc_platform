@@ -220,3 +220,31 @@ def test_every_rule_fact_input_matches_the_runtime_company_profile_type() -> Non
 def test_coverage_summary_confirms_all_85_rules_have_source_references() -> None:
     coverage = metadata_coverage_summary()
     assert coverage["rules_with_official_source_uri"] == 85
+
+
+def test_complete_fact_values_still_do_not_pass_while_evidence_roles_are_unmapped() -> None:
+    metadata = LEGAL_RULE_METADATA_REGISTRY["ACC-001"]
+    values = {
+        "BOOLEAN": True, "DATE": "2026-12-09", "INTEGER": 1,
+        "DECIMAL": 1.0, "STRING": "reported-value", "JSON": {},
+    }
+    supplied = {"_provenance": {}}
+    for fact in metadata.fact_inputs:
+        supplied[fact.key] = values[fact.value_type]
+        supplied["_provenance"][fact.key] = {
+            "source_type": "COMPANY_STATUTORY_REGISTER",
+            "source_reference": f"REF-{fact.key}",
+            "source_date": "2026-12-01",
+            "source_issuer": "Company statutory-record custodian",
+            "reported_by": "company_secretary",
+            "reported_at": "2026-12-09T10:00:00+06:00",
+            "verification_status": "VERIFIED",
+            "verified_by": "independent_reviewer",
+            "verified_at": "2026-12-09T11:00:00+06:00",
+        }
+
+    result = validate_information_submission("ACC-001", supplied)
+    assert result["status"] == "NOT_EVALUATED"
+    assert result["unmapped_evidence_roles"]
+    assert any(error["field"] == "evidence_role_mapping" for error in result["validation_errors"])
+    assert result["legal_compliance_conclusion"] is None
