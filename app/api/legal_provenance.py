@@ -2,7 +2,7 @@
 
 This API records product-owner decisions without changing the statutory
 verification_status on legal_rules. Customer-triggered deadline release also
-requires an authenticated, authorized-document-backed VERIFIED CompanyFact.
+requires a fresh VERIFIED CompanyFact backed by an authorized document or independently checked structured source reference.
 """
 from __future__ import annotations
 
