@@ -264,10 +264,13 @@ CHANGELOG.md	Version history (v2.2.0)
  
 Legal Notice
 
-This platform provides automated compliance screening based on the Bangladesh Companies Act 1994 and related statutes. It is not legal advice. All rule citations are engine-derived and pending verification by a Bangladesh-qualified lawyer.
+This platform provides automated compliance screening based on the Bangladesh Companies Act 1994 and related statutes. It is not legal advice. All rule citations remain pending verification against authoritative Bangladesh primary sources, review by a qualified Bangladesh legal practitioner (internal or external), and a separate authorised product-owner legal disposition. Product-owner attestation alone is insufficient. Independent external counsel may be consulted but is not a separate mandatory product-release gate.
 
-Companies with insufficient data are shown as NOT_EVALUATED (not compliant). Companies with complete data receive real compliance scores.
+Companies with insufficient data are shown as NOT_EVALUATED (not compliant). Customer-facing statutory scores remain withheld until the legal-score release gate is satisfied; complete company data alone does not enable score publication.
 
-Status: LEGAL_BASIS_MATRIX.md is UNVERIFIED. Commercial use requires lawyer verification of all 85 rule citations.
+Status: LEGAL_BASIS_MATRIX.md is UNVERIFIED. The production release switch must remain false until the 85-rule catalogue has the required source-backed verification, qualified Bangladesh legal-practitioner review and separate authorised product-owner disposition; the deployed value must be rechecked live before any release. Independent external-counsel review is optional, not a separate product-release gate.
+
+Implementation note: `legal_score_is_released()` enforces the explicit release switch, a non-empty RJSC-scoped product-rule set, complete membership in `VERIFIED_RULE_IDS`, and statutory-registry parity. Authenticated source artifacts, operative intervals, applicability analysis, qualified legal-practitioner review and separate product-owner disposition are governance preconditions for populating that allowlist; the runtime predicate does not independently re-read those records. See `docs/release/PRODUCT_CONTROLLED_SCORING_RELEASE_2026-11-10.md`.
 
 All rights reserved — Neum Lex Counsel.
+

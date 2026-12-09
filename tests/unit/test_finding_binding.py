@@ -94,6 +94,42 @@ def test_identity_resolution_does_not_imply_legal_approval_or_attribution():
     assert _resolution().approval_state == "REVIEW_REQUIRED"
 
 
+def test_invalid_evaluator_metadata_is_persisted_as_non_resolved_without_revision_links():
+    invalid = RuleResolution(
+        status="INVALID_EVALUATOR_METADATA",
+        source_namespace="engine-build:abc",
+        historical_rule_id="AGM-001",
+        effective_date=date(2026, 1, 1),
+        canonical_rule_id="00000000-0000-0000-0000-000000000001",
+        revision_id="00000000-0000-0000-0000-000000000003",
+        revision_number=1,
+        definition_hash="a" * 64,
+        evaluator_artifact_hash="not-a-valid-digest",
+    )
+
+    binding = _build(resolution=invalid)["binding"]
+
+    assert binding["resolution_status"] == "INVALID_EVALUATOR_METADATA"
+    assert binding["canonical_rule_id"] is None
+    assert binding["alias_id"] is None
+    assert binding["revision_id"] is None
+    assert binding["revision_number"] is None
+    assert binding["definition_hash"] is None
+    assert binding["evaluator_artifact_hash"] is None
+
+
+def test_unresolved_resolution_rejects_malformed_evaluator_digest_unless_quarantined():
+    unresolved_with_bad_digest = RuleResolution(
+        status="UNRESOLVED",
+        source_namespace="engine-build:abc",
+        historical_rule_id="AGM-001",
+        effective_date=date(2026, 1, 1),
+        evaluator_artifact_hash="not-a-valid-digest",
+    )
+    with pytest.raises(ValueError, match="lowercase SHA-256 digest"):
+        _build(resolution=unresolved_with_bad_digest)
+
+
 def test_unresolved_legacy_identifier_is_preserved_without_canonical_assignment():
     binding = _build(resolution=_resolution("UNRESOLVED"))["binding"]
     assert binding["historical_rule_id"] == "AGM-001"

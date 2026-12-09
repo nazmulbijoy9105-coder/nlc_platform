@@ -4,7 +4,7 @@
   "jurisdiction": "BD",
   "canonical_rule_count": 85,
   "status_policy": "FAIL_CLOSED",
-  "scoring_release_policy": "No rule is legally verified or score-releasable by inclusion in this manifest. Independent counsel approval and separate product release approval are mandatory.",
+  "scoring_release_policy": "No rule is legally verified or score-releasable by inclusion in this manifest. Qualified legal review and authorised product-owner disposition are mandatory; independent external-counsel sign-off is optional. Product score release remains a separate technical control.",
   "canonical_id_inventory": {
     "path": "docs/legal/legal_approval_register.yaml",
     "source_revision": "cefe6f169cd283d2e61071a3b7438657da04321e",

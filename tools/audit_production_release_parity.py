@@ -15,7 +15,7 @@ from sqlalchemy.engine import make_url
 from app.db_url import prepare_asyncpg_connection
 from scripts.seed_rules import ILRMF_RULES
 
-EXPECTED_REVISION = "0129_legal_rule_traceability"
+EXPECTED_REVISION = "0132_merge_legal_traceability_and_candidate_ledger"
 REQUIRED_TRUE = (
     "identity_archive_present",
     "identities_present",
@@ -37,6 +37,8 @@ REQUIRED_TRUE = (
     "migration_role_isolated",
     "legal_rule_migration_guard_scoped",
     "core_tenant_rls_forced",
+    "inc001_quarantined",
+    "inc002_quarantined",
 )
 
 

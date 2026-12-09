@@ -30,6 +30,8 @@ def test_migration_owner_is_non_login_and_assumed_only_with_set_option():
     assert "nlc_migration_owner" in source
     assert "rolcanlogin, rolsuper, rolcreatedb, rolcreaterole" in source
     assert "membership is None or tuple(membership) != (False, False, True)" in source
+    assert "member_role.rolname = 'nlc_migrator'" in source
+    assert "superuser privilege is not accepted" in source
     assert 'SET ROLE nlc_migration_owner' in source
     assert 'assumed_role != "nlc_migration_owner"' in source
     assert 'if current_user == session_user:' in source
@@ -69,3 +71,65 @@ def test_migration_owner_cannot_reintroduce_default_runtime_delete_grants():
     assert "aclexplode(d.defaclacl)" in source
     assert "acl.privilege_type = 'DELETE'" in source
     assert "nlc_migration_owner has a global/public default DELETE grant" in source
+
+
+def test_ci_migration_login_is_not_privileged_and_requires_set_only_owner_membership():
+    source = ALEMBIC_ENV.read_text(encoding="utf-8")
+    workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+
+    assert "login_role = connection.execute(" in source
+    assert "login_role is None or tuple(login_role) != (" in source
+    assert "True, False, False, False, False, False, False" in source
+    assert "CREATE ROLE nlc_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS;" in workflow
+    assert "GRANT nlc_migration_owner TO nlc_migrator WITH ADMIN FALSE, INHERIT FALSE, SET TRUE" in workflow
+
+
+def test_ordinary_test_database_sessions_use_restricted_app_identity():
+    source = (ROOT / "tests" / "conftest.py").read_text(encoding="utf-8")
+
+    assert 'TEST_DATABASE_APP_URL = os.environ.get(' in source
+    assert '"APP_DATABASE_URL",' in source
+    assert 'username == "nlc_app_role"' in source
+    assert "create_async_engine(\n        TEST_DATABASE_APP_URL" in source
+    assert "await set_admin_context(session)" in source
+    assert "create_async_engine(\n        TEST_DATABASE_MIGRATION_URL" in source
+
+
+def test_ci_uses_restricted_migration_user_without_making_login_database_owner():
+    workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    tenant_workflow = (
+        ROOT / ".github" / "workflows" / "tenant-isolation.yml"
+    ).read_text(encoding="utf-8")
+    conftest = (ROOT / "tests" / "conftest.py").read_text(encoding="utf-8")
+
+    assert "CREATE ROLE nlc_migration_user LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE" in workflow
+    assert "GRANT nlc_migration_owner TO nlc_migration_user WITH ADMIN FALSE, INHERIT FALSE, SET TRUE" in workflow
+    assert "postgresql+asyncpg://nlc_migration_user@localhost:5432/nlc_test" in workflow
+    assert 'assert _migration_url.username == "nlc_migration_user"' in conftest
+    assert "ALTER DATABASE nlc_test OWNER TO nlc_migration_user" not in workflow
+    assert "ALTER DATABASE nlc_test OWNER TO nlc_migration_user" not in tenant_workflow
+
+
+def test_migration_executor_requires_pg16_set_membership_and_preserves_primary_error():
+    source = ALEMBIC_ENV.read_text(encoding="utf-8")
+    assert "server_version < 160000" in source
+    assert "migration_error = exc" in source
+    assert "if migration_error is None:" in source
+    assert "await connection.execute(text(\"RESET ROLE\"))" in source
+    assert "logger.exception(" in source
+    assert "closing the NullPool connection resets its session state" not in source
+
+
+
+def test_0084_guard_accepts_only_the_controlled_migration_login_or_disposable_owner():
+    migration = (
+        ROOT / "alembic" / "versions"
+        / "0084_install_legal_rule_version_guard.py"
+    ).read_text(encoding="utf-8")
+
+    assert "migration_principal_is_trusted" in migration
+    assert "session_user = 'nlc_migration_user'" in migration
+    assert "current_user = 'nlc_migration_owner'" in migration
+    assert "pg_has_role(session_user, 'nlc_migration_owner', 'SET')" in migration
+    assert "pg_has_role(session_user, 'pg_database_owner', 'USAGE')" in migration
+    assert "nlc_app_role must not own the database" in migration

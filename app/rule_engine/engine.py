@@ -588,17 +588,18 @@ BLACK_OVERRIDE_RULES: set[str] = set()
 # Product scoring eligibility is controlled separately by PRODUCT_SCORING_RULE_IDS
 # and LEGAL_SCORE_RELEASED. That product configuration is not legal approval.
 #
-# VERIFIED_RULE_IDS is the independent Bangladesh-counsel verification allowlist.
-# Product-owner approval is a separate release control and cannot populate this set.
-# Company-specific applicability, fact provenance and evidence sufficiency remain separate gates.
-# No statutory rule has independent counsel approval recorded in the
-# canonical legal reconciliation registry. Keep this allowlist empty until
-# a reviewed source-control change records reviewer, source and timestamp.
+# VERIFIED_RULE_IDS is the rule-specific primary-source verification, qualified
+# Bangladesh legal-practitioner review, and authorised product-owner disposition
+# allowlist. A qualified reviewer may be internal or external; independent external
+# counsel is not a separate gate. Product-owner attestation alone is insufficient.
+# Each entry requires authenticated source evidence, operative interval, applicability,
+# reviewer qualification, source digest and separate product-owner disposition.
+# Keep empty until those records exist.
 VERIFIED_RULE_IDS: frozenset[str] = frozenset()
 
-# Product-active catalogue: all 85 owner-approved rules remain enabled for
-# evaluation, visibility, alerts and scoring eligibility. Product approval is
-# not independent counsel verification; evidence and state gates still apply.
+# Product catalogue: all 85 owner-approved rules remain available for deterministic
+# evaluation and visibility. Customer-facing scoring remains withheld until the explicit
+# release switch is enabled AND every RJSC-scoped product rule is source-verified.
 PRODUCT_SCORING_RULE_IDS: frozenset[str] = frozenset({
     "ACC-001",
     "ACC-002",
@@ -778,26 +779,34 @@ SCORE_DEDUCTION_RULE_IDS: frozenset[str] = frozenset({
     "VAT-003",
 })
 
-# Product owner-controlled release switch. This enables deterministic product
-# scoring; it is not a legal-verification or certification claim.
-LEGAL_SCORE_RELEASED: bool = os.getenv("LEGAL_SCORE_RELEASED", "true").strip().lower() in {"true", "1", "yes", "on"}
+# Product owner-controlled release switch. Default OFF. The switch is necessary
+# but not sufficient: legal_score_is_released() also requires scope parity and
+# source verification plus authorised product-owner disposition for every
+# RJSC-scoped product rule.
+LEGAL_SCORE_RELEASED: bool = os.getenv("LEGAL_SCORE_RELEASED", "false").strip().lower() in {"true", "1", "yes", "on"}
 
 
 def legal_score_is_released() -> bool:
-    """Return whether product scoring is enabled for the product-owner allowlist.
+    """Return whether customer-facing scoring has passed both release gates.
 
-    This is a product-release switch, not a legal-verification decision.
-    Individual statutory findings, deductions and overrides remain subject to
-    separate counsel, evidence and applicability gates.
+    The explicit environment switch is necessary but not sufficient: every
+    in-scope product rule must also be in VERIFIED_RULE_IDS after authenticated
+    primary-source verification, review by a qualified Bangladesh legal practitioner
+    (internal or external), and an authorised product-owner disposition. Independent
+    external-counsel review is optional, not a separate release prerequisite.
     """
     try:
         from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
         assert_rjsc_scope_parity(STATUTORY_RULE_REGISTRY)
     except Exception:
         return False
+    required_rule_ids = frozenset(
+        PRODUCT_SCORING_RULE_IDS.intersection(RJSC_IN_SCOPE_RULE_IDS)
+    )
     return (
         LEGAL_SCORE_RELEASED is True
-        and bool(PRODUCT_SCORING_RULE_IDS.intersection(RJSC_IN_SCOPE_RULE_IDS))
+        and bool(required_rule_ids)
+        and required_rule_ids.issubset(VERIFIED_RULE_IDS)
     )
 
 
@@ -1014,11 +1023,10 @@ class NLCRuleEngine:
         # workflows. The RJSC scope registry controls only RJSC decision paths.
         rjsc_flags = filter_rjsc_items(self._flags)
 
-        # Product-owner approval authorizes the product's deterministic risk
-        # indicator. Independent counsel verification is tracked separately in
-        # VERIFIED_RULE_IDS and MUST NOT suppress product scoring. Preserve an
-        # explicit legal-review annotation for candidate findings without
-        # changing their evaluator state, severity, evidence or score impact.
+        # Product-owner approval does not replace rule-specific source verification.
+        # The release predicate withholds customer-facing scores until every
+        # RJSC-scoped product rule is source-verified. Preserve a neutral legal-review
+        # annotation for candidates without promoting their evaluator state.
         for flag in self._flags:
             if (
                 flag.rule_id in PRODUCT_SCORING_RULE_IDS
@@ -1026,7 +1034,7 @@ class NLCRuleEngine:
             ):
                 detail = dict(flag.detail or {})
                 detail.update({
-                    "legal_validation_status": "PENDING_COUNSEL_APPROVAL",
+                    "legal_validation_status": "PENDING_SOURCE_VERIFICATION_AND_OWNER_DISPOSITION",
                     "candidate_severity": str(getattr(flag.severity, "value", flag.severity)),
                     "candidate_state": str(getattr(flag.state, "value", flag.state)),
                     "candidate_eval_state": flag.eval_state,
@@ -1162,6 +1170,30 @@ class NLCRuleEngine:
                         detail={"current_count": count, "required": required,
                                 "private_subsidiary_of_public_company": c.is_private_subsidiary_of_public_company},
                     ))
+        if (
+            c.current_director_count is not None
+            and c.directors_verified is True
+            and bool(c.directors_verification_evidence_ref)
+            and c.directors_verified_at is not None
+            and bool(c.directors_verified_by)
+            and (
+                "company_type" not in verified
+                or c.company_type not in ("PRIVATE_LIMITED", "PUBLIC_LIMITED")
+            )
+        ):
+            self._add_flag(ComplianceFlag(
+                rule_id="INC-003",
+                flag_code="DIRECTOR_MINIMUM_COMPANY_TYPE_UNKNOWN",
+                severity=Severity.NOT_EVALUATED,
+                score_impact=0,
+                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                description="Director count is verified, but the company type needed to select the Section 90 minimum is not verified as private limited or public limited; no threshold is inferred.",
+                statutory_basis="Section 90, Companies Act 1994 (Bangladesh)",
+                state=RuleState.UNKNOWN,
+                eval_state="UNKNOWN",
+                detail={"current_count": c.current_director_count, "company_type": c.company_type},
+            ))
+
         if c.paid_up_capital_bdt > c.authorized_capital_bdt:
             self._add_flag(ComplianceFlag(
                 rule_id="INC-004",
@@ -1851,7 +1883,7 @@ class NLCRuleEngine:
                 # An unverified or malformed order assertion is retained as
                 # an UNKNOWN audit annotation but cannot suppress an otherwise
                 # evidenced default. A verified order blocks publication below
-                # until counsel review is translated into rule-specific logic.
+                # until qualified legal review is translated into rule-specific logic.
                 # Hold only the affected Section 81 deadline track. Independent
                 # notice, consent, quorum and minutes checks still execute.
                 court_order_held_rules = (
@@ -2148,17 +2180,40 @@ class NLCRuleEngine:
                 statutory_basis="Section 85(2)(b), Companies Act 1994 (Bangladesh), read with the Articles",
                 detail={"present": c.members_present_at_agm, "required": c.agm_quorum_required, "member_count": c.member_count},
             ))
-        if c.agm_held_this_cycle and c.agm_minutes_prepared is False:
+        # Section 89 requires minutes to be entered in the statutory minute
+        # book. A missing product upload or an unverified False profile value
+        # is not evidence that minutes were not entered. Escalate only when an
+        # authenticated inspection fact covers both the minutes and minute book.
+        verified_facts = set(getattr(c, "verified_fact_keys", ()) or ())
+        fact_context = getattr(c, "verified_fact_context", {}) or {}
+        minutes_context = fact_context.get("agm_minutes_prepared", {}) or {}
+        minute_book_context = fact_context.get("minutes_book_agm_maintained", {}) or {}
+        minutes_absence_verified = (
+            c.agm_minutes_prepared is False
+            and "agm_minutes_prepared" in verified_facts
+            and "minutes_book_agm_maintained" in verified_facts
+            and c.minutes_book_agm_maintained is False
+            and bool(minutes_context.get("document_id"))
+            and bool(minutes_context.get("source_reference"))
+            and bool(minute_book_context.get("document_id"))
+            and bool(minute_book_context.get("source_reference"))
+        )
+        if c.agm_held_this_cycle and minutes_absence_verified:
             self._add_flag(ComplianceFlag(
                 rule_id="AGM-006",
-                flag_code="AGM_MINUTES_STATUS_UNVERIFIED",
+                flag_code="AGM_MINUTES_ENTRY_REQUIRES_REVIEW",
                 severity=Severity.NOT_EVALUATED,
                 score_impact=0,
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                description="The record indicates minutes may be absent, but the minute book and contemporaneous records have not been independently verified.",
-                statutory_basis="Section 89, Companies Act 1994 (Bangladesh)",
-                state=RuleState.UNKNOWN,
+                description="Verified inspection evidence indicates the AGM minutes were not prepared/entered in the statutory minute book. This is a review trigger; the system does not infer absence from a missing upload.",
+                statutory_basis="Section 89(1), Companies Act 1994 (Bangladesh)",
+                state=RuleState.REQUIRES_LAWYER_JUDGMENT,
                 eval_state="UNKNOWN",
+                detail={
+                    "minutes_evidence_ref": minutes_context.get("source_reference"),
+                    "minute_book_evidence_ref": minute_book_context.get("source_reference"),
+                    "product_upload_absence_is_not_proof": True,
+                },
             ))
 
     # ───────────────────────────────────────────────────────────────────
@@ -3693,7 +3748,7 @@ class NLCRuleEngine:
                 description=(
                     "A reviewed licensing requirement and a verified absence of "
                     "licence are recorded. This candidate requires Bangladesh "
-                    "counsel review of the operative direction, establishment "
+                    "qualified legal review of the operative direction, establishment "
                     "category, commencement date and any exception; no score or "
                     "statutory breach is asserted by this engine."
                 ),

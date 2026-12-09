@@ -235,11 +235,16 @@ def resolve_rule_identity(
 
     revision = dated_revisions[0]
     definition = revision.get("definition_json")
-    expected_hash = str(revision.get("definition_hash") or "").lower()
-    if not isinstance(definition, Mapping) or not expected_hash:
+    expected_hash = revision.get("definition_hash")
+    if (
+        not isinstance(definition, Mapping)
+        or not isinstance(expected_hash, str)
+        or len(expected_hash) != 64
+        or any(character not in "0123456789abcdef" for character in expected_hash)
+    ):
         return RuleResolution(
             status="INVALID_REVISION_HASH", **base, canonical_rule_id=canonical_id,
-            detail="Revision definition or SHA-256 digest is missing.",
+            detail="Revision definition is missing or its SHA-256 digest is not 64 lowercase hexadecimal characters.",
         )
     try:
         actual_hash = canonical_definition_hash(definition)
@@ -252,6 +257,29 @@ def resolve_rule_identity(
         return RuleResolution(
             status="INVALID_REVISION_HASH", **base, canonical_rule_id=canonical_id,
             detail="Revision definition does not match its stored SHA-256 digest.",
+        )
+
+    evaluator_name = revision.get("evaluator_name")
+    evaluator_version = revision.get("evaluator_version")
+    evaluator_artifact_hash = revision.get("evaluator_artifact_hash")
+    if (
+        not isinstance(evaluator_name, str)
+        or not evaluator_name
+        or evaluator_name != evaluator_name.strip()
+        or not isinstance(evaluator_version, str)
+        or not evaluator_version
+        or evaluator_version != evaluator_version.strip()
+        or not isinstance(evaluator_artifact_hash, str)
+        or len(evaluator_artifact_hash) != 64
+        or any(character not in "0123456789abcdef" for character in evaluator_artifact_hash)
+    ):
+        return RuleResolution(
+            status="INVALID_EVALUATOR_METADATA", **base,
+            canonical_rule_id=canonical_id,
+            # A failed evaluator binding is deliberately non-resolved. Do not
+            # persist revision identifiers or metadata that the binding table
+            # reserves for fully RESOLVED records.
+            detail="Revision requires evaluator name, version, and a full SHA-256 artifact digest.",
         )
 
     raw_revision_number = revision.get("revision_number")
@@ -278,8 +306,8 @@ def resolve_rule_identity(
         revision_number=revision_number,
         approval_state=str(revision.get("approval_state", "REVIEW_REQUIRED")),
         definition_hash=actual_hash,
-        evaluator_name=str(revision.get("evaluator_name") or "") or None,
-        evaluator_version=str(revision.get("evaluator_version") or "") or None,
-        evaluator_artifact_hash=str(revision.get("evaluator_artifact_hash") or "") or None,
+        evaluator_name=evaluator_name,
+        evaluator_version=evaluator_version,
+        evaluator_artifact_hash=evaluator_artifact_hash,
         detail="Identity and dated revision resolved. This is not legal approval or scoring authorisation.",
     )

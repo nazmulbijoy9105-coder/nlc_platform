@@ -12,7 +12,8 @@ The current 85-rule NLC catalogue is a product rule inventory, not proof of comp
 
 - **IDENTIFIED** — a legal topic, schedule, form or service has been located.
 - **SOURCE_PENDING** — the primary instrument, current amendment chain or complete text has not yet been pinned.
-- **COUNSEL_REQUIRED** — legal proposition, applicability, exception or consequence needs independent Bangladesh counsel approval.
+- **QUALIFIED_LEGAL_REVIEW_REQUIRED** — legal proposition, applicability, exception or consequence requires review by a qualified Bangladesh legal practitioner, acting internally or externally; independent external-counsel review is optional.
+- **COUNSEL_REQUIRED** — legacy status token used in the table below; interpret as `QUALIFIED_LEGAL_REVIEW_REQUIRED`, not as a requirement for independent external counsel.
 - **CONDITIONAL** — only applies when a specified company type, transaction, sector, licence, order or other trigger exists.
 - **OUT_OF_SCOPE_DEFAULT** — not enabled for an ordinary private company without a proven trigger.
 - **IMPLEMENTATION_CHECK** — compare the legal requirement to NLC's actual code, database and customer workflow.
@@ -130,7 +131,7 @@ RJSC's official pages list the forms below. The official portal's list is broade
 | Form XV | Return of allotment | s.151; FAQ says 60 days | Share allotment workflow | Allotment event |
 | Form XVIII | Particulars of mortgage/charge | ss.159 and 391 shown by FAQ; 21 days stated | Charge creation registration | Registrability and applicable security class required |
 | Form XIX | Modification of mortgage/charge | ss.167(3) and 319 shown by FAQ; 21 days stated | Charge modification | Verify instrument / charge type |
-| Form 23B | Auditor notice | s.210(2); FAQ says 30 days after auditor receives appointment information | Auditor notice status and receipt | Auditor-side duty; do not assign company duty without counsel |
+| Form 23B | Auditor notice | s.210(2); FAQ says 30 days after auditor receives appointment information | Auditor notice status and receipt | Auditor-side duty; do not assign company duty without qualified legal review |
 | Form XXVIII | Satisfaction of mortgage/charge | FAQ cites ss.12 and 391; 21 days stated | Charge satisfaction | FAQ section reference requires source reconciliation |
 | Form XXXVI–XLII | Listed in eBRS downloads | Exact form purposes not established from retrieved source | Inventory only; inspect each official form and map to enabling provision | SOURCE_PENDING |
 | Form 117 | Instrument of transfer of shares | Listed by RJSC | Share transfer evidence/document preparation | Verify stamp, execution and Articles requirements |
@@ -151,23 +152,23 @@ A commercial service must not be described as a statutory duty. Each service nee
 
 | Service ID | Proposed service | Legal / authority basis | Deliverables | Mandatory intake / evidence | Boundaries and release control |
 |---|---|---|---|---|---|
-| SVC-001 | Incorporation coordination | Companies Act formation provisions; RJSC prescribed forms and name clearance process | Application preparation, form checklist, filing coordination, incorporation record pack | Founder authority, proposed name, subscriber/director facts, capital, registered office, signed MoA/AoA and required declarations | Do not claim incorporation until RJSC certificate/record verified; legal drafting reviewed by counsel |
+| SVC-001 | Incorporation coordination | Companies Act formation provisions; RJSC prescribed forms and name clearance process | Application preparation, form checklist, filing coordination, incorporation record pack | Founder authority, proposed name, subscriber/director facts, capital, registered office, signed MoA/AoA and required declarations | Do not claim incorporation until RJSC certificate/record verified; legal drafting reviewed by a qualified legal practitioner |
 | SVC-002 | MoA/AoA drafting and review | ss.5–29; Schedule I; company-specific constitutional requirements | Draft/compare Articles, powers, transfer controls, governance and amendment record | Business purpose, company type, ownership, capital, governance preferences, current constitutional documents | No generic copy-paste Articles; identify statutory defaults and inconsistencies |
 | SVC-003 | Schedule I / Articles governance audit | ss.17–22 and Schedule I | Regulation-by-regulation applicability matrix and Articles gap report | Authenticated registered Articles and amendments, company type, member/director facts | No conclusion from an unverified customer-uploaded draft |
 | SVC-004 | Annual secretarial compliance | AGM, annual return, accounts/audit and register provisions | Annual calendar, AGM pack, annual return data pack, filing tracker and receipt archive | Financial year, AGM history, member/director/share capital snapshots, accounts and auditor evidence | Separate statutory deadline from internal target; no false filing status |
 | SVC-005 | AGM and board meeting support | ss.81–89; Schedule I / Articles | Notice, agenda, consent, attendance, quorum worksheet, minutes and resolution pack | Current Articles, members/directors, notice service evidence, business to be transacted | Lawyer review for short notice, quorum disputes, validity or contentious resolutions |
 | SVC-006 | Director appointment / cessation / change | ss.90–115; Forms IX/X/XII as applicable | Consent and resolution pack, register update, prescribed return preparation | Appointment/cessation event, identity, consent, eligibility, Articles, board/member resolution | Separate appointment, particulars change, resignation/removal and interest disclosure events |
 | SVC-007 | Share transfer administration | ss.30–38, applicable Articles and Form 117 | Transfer checklist, instrument review, stamp evidence checklist, register/certificate update pack | Transferor/transferee, instrument, consideration, share certificate, Articles, board process | Do not adjudicate beneficial title or contested transfer automatically |
-| SVC-008 | Share allotment / capital change | ss.53–60, s.151, prescribed forms | Authority/resolution, allotment schedule, return and capital-change pack | Board/member authority, subscription, consideration, class rights, payment proof | Counsel approval for pre-emption, class rights, reduction, court process or irregular allotment |
+| SVC-008 | Share allotment / capital change | ss.53–60, s.151, prescribed forms | Authority/resolution, allotment schedule, return and capital-change pack | Board/member authority, subscription, consideration, class rights, payment proof | Qualified legal practitioner review for pre-emption, class rights, reduction, court process or irregular allotment |
 | SVC-009 | Charge registration / modification / satisfaction | ss.159 onward and applicable provisions; Forms XVIII/XIX/XXVIII | Registrability assessment, filing pack, deadline tracker and receipt | Facility/security instrument, secured amount, creation/modification/satisfaction date, lender and company evidence | No deadline until charge type and governing provision are confirmed |
 | SVC-010 | Registered-office change | s.77; Form VI | Board/other approval as required, address evidence, filing and receipt pack | New address, effective date, occupation/consent evidence, dispatch records | Ensure service continuity; do not infer address validity from profile text |
 | SVC-011 | Accounts and audit coordination | ss.181–213; Schedules XI / XII where applicable | Year-end checklist, auditor appointment coordination, accounts filing tracker | Books, financial statements, audit engagement/report, AGM dates and approval | NLC does not issue an audit opinion or represent unauthorised persons as auditors |
 | SVC-012 | RJSC search, inspection and certified-copy service | Companies Act inspection/copy provisions and RJSC published procedure/fees | Search request, certified copy request, retrieved official record and provenance | Company identity/number, target record, authorization and fee | Preserve retrieval date, source, certification and limits; portal outage is not evidence of absence |
 | SVC-013 | Late filing / regularization assessment | Underlying provision, applicable additional fee, condonation/extension or court/Registrar route | Defect inventory, legal options memo, sequence plan, fee estimate and filing pack | Full event chronology, prior filings, notices, orders, receipts, company records | Never promise that a default is curable or that a late filing cures every legal consequence |
-| SVC-014 | Corporate rescue / distressed-company support | Case-specific Companies Act remedies, winding-up provisions and court process | Evidence-preserving status review, issue map, counsel-led remediation plan | Registry records, creditor claims, court papers, notices, financial status, director/member facts | No automatic BLACK/legal insolvency conclusion; separate legal advice, representation and engagement |
-| SVC-015 | Winding-up / liquidation coordination | Part V and route-specific provisions | Case timeline, notices/filings checklist, liquidator/court document tracker | Authenticated petition/resolution/order, liquidator appointment, service and current case status | Court-controlled and counsel-led; petition is not an order and appointment route matters |
+| SVC-014 | Corporate rescue / distressed-company support | Case-specific Companies Act remedies, winding-up provisions and court process | Evidence-preserving status review, issue map, qualified legal practitioner-led remediation plan | Registry records, creditor claims, court papers, notices, financial status, director/member facts | No automatic BLACK/legal insolvency conclusion; separate legal advice, representation and engagement |
+| SVC-015 | Winding-up / liquidation coordination | Part V and route-specific provisions | Case timeline, notices/filings checklist, liquidator/court document tracker | Authenticated petition/resolution/order, liquidator appointment, service and current case status | Court-controlled and qualified legal practitioner-led; petition is not an order and appointment route matters |
 | SVC-016 | Strike-off / restoration support | s.346 and applicable rules / court directions | Status check, notice/objection chronology, restoration options pack | Official status, notices, grounds, company records, court/Registrar documents | Do not equate inactive company or missed return with automatic dissolution |
-| SVC-017 | Tax registration / annual tax compliance coordination | Income Tax Act 2023, Finance Acts, NBR rules/orders | Applicability intake, tax calendar, document coordination and filing status | TIN, income year, taxpayer category, returns, tax payments and NBR notices | Separate from company-law catalogue; tax counsel/accountant review and current law required |
+| SVC-017 | Tax registration / annual tax compliance coordination | Income Tax Act 2023, Finance Acts, NBR rules/orders | Applicability intake, tax calendar, document coordination and filing status | TIN, income year, taxpayer category, returns, tax payments and NBR notices | Separate from company-law catalogue; qualified tax professional/accountant review and current law required |
 | SVC-018 | VAT registration / return coordination | VAT and Supplementary Duty Act 2012, Finance Acts, SROs and NBR orders | Threshold/applicability review, registration and return tracker | Taxable activity, turnover period, supplies, exemptions, BIN and NBR records | No fixed threshold/deadline hard-code without effective-dated primary source |
 | SVC-019 | Trade licence and local permits | Applicable local-government law, rules and authority directions | Permit inventory, application/renewal tracker and receipt vault | Premises, local authority, business activity, sector and licence class | Jurisdiction- and activity-specific; not a universal Companies Act obligation |
 | SVC-020 | Labour / factory licence compliance | Bangladesh Labour Act and Rules, amendments, Gazette directions and DIFE process | Applicability assessment, licence/renewal checklist and evidence tracker | Establishment class, factory status, workers, sector, Government direction and location | Conditional; verify 2026 amendment and operative direction before activating |
@@ -215,7 +216,7 @@ Each legal source must store:
 - publication, commencement and effective dates;
 - amendment / repeal / transitional chain;
 - territorial, company-type and transaction scope;
-- reviewer, counsel opinion reference and approval date.
+- reviewer, qualified legal reviewer opinion reference and approval date.
 
 ### 7.5 Deadline metadata
 Each deadline must store:
@@ -237,7 +238,7 @@ Do not overload APPROVED. Use independent states:
 - IMPLEMENTATION_TESTED
 - PRODUCTION_RELEASED
 
-Only the release policy may decide whether a rule is eligible for a customer-facing conclusion. Owner attestation is not counsel validation.
+Only the release policy may decide whether a rule is eligible for a customer-facing conclusion. Owner attestation is not qualified legal review.
 
 ## 8. Existing NLC repository reconciliation tasks
 
@@ -246,7 +247,7 @@ The following are repository tasks, not claims of completed code changes:
 | Task | Required evidence | Priority |
 |---|---|---|
 | Reconcile 85 current rule IDs against the Act section/schedule inventory | Machine-readable mapping with no silent missing/duplicate IDs | P0 |
-| Compare every rule with exact Bangla provision and amendment chain | Source URL/document hash, subsection, effective dates and counsel sign-off | P0 |
+| Compare every rule with exact Bangla provision and amendment chain | Source URL/document hash, subsection, effective dates and qualified legal review and product-owner disposition | P0 |
 | Complete Companies Rules, 2009 acquisition and amendment search | Gazette/official source text, rule-by-rule index and prescribed-form crosswalk | P0 |
 | Build Schedule I Articles resolver | Authenticated Articles versions, regulation applicability and golden tests | P0 |
 | Map RJSC forms to statutory sections and company types | Official form file, form revision, enabling provision, trigger, deadline, recipient | P0 |
@@ -257,13 +258,13 @@ The following are repository tasks, not claims of completed code changes:
 | Reconcile commercial revenue tiers to service SKUs | No engagement auto-created from a rule or rescue flag | P1 |
 | Version fee catalogue | Official fee schedule/Gazette, date, company type, transaction and fee formula | P1 |
 | Confirm eBRS operational status before customer instructions | Dated official notice/status check and fallback process | P1 |
-| Keep tax/VAT/labour/BSEC/FX conditional modules isolated | Current sector/transaction applicability matrices and counsel review | P0 |
+| Keep tax/VAT/labour/BSEC/FX conditional modules isolated | Current sector/transaction applicability matrices and qualified legal review | P0 |
 | Audit historical records and production data separately | Read-only production evidence; no bulk mutation during legal triage | P0 |
 
 ## 9. Required acceptance tests
 
 1. A private company with Articles that modify a Schedule I regulation is evaluated against its registered Articles version, not generic Table A defaults.
-2. A private subsidiary of a public company activates only the additional Schedule I provisions that the Act makes applicable after counsel validates the mapping.
+2. A private subsidiary of a public company activates only the additional Schedule I provisions that the Act makes applicable after a qualified Bangladesh legal practitioner reviews the mapping.
 3. A public-company statutory report requirement does not activate for an ordinary private company.
 4. Schedule XII banking/insurance statements do not activate for an ordinary non-regulated private company.
 5. An annual return, balance sheet, profit-and-loss account and auditor notice produce distinct obligations with distinct duty-holders and deadlines.
@@ -287,8 +288,8 @@ This audit is not complete until:
 - the 85-rule catalogue is reconciled to the complete in-scope legal obligation inventory;
 - all missing obligations are either implemented or explicitly excluded with reason;
 - every service is linked to authority, scope, responsible professional, prerequisites and deliverables;
-- a Bangladesh-qualified independent company-law counsel signs the legal propositions and applicability matrices;
+- a qualified Bangladesh legal practitioner reviews the legal propositions and applicability matrices, and the authorised product owner records the disposition; the reviewer may act internally or externally;
 - tests demonstrate that unsupported, unknown and conditional obligations fail closed;
 - production release remains separately authorized.
 
-**Current conclusion:** this artifact establishes a structured coverage and service audit baseline. It does not establish exhaustive legal coverage, validate every deadline, approve the 85 rules, or authorize statutory scoring. The Companies Rules, 2009 source chain, Schedule I regulation-by-regulation matrix, complete form crosswalk and independent counsel review remain open blockers.
+**Current conclusion:** this artifact establishes a structured coverage and service audit baseline. It does not establish exhaustive legal coverage, validate every deadline, approve the 85 rules, or authorize statutory scoring. The Companies Rules, 2009 source chain, Schedule I regulation-by-regulation matrix, complete form crosswalk and qualified legal review and product-owner disposition remain open blockers.

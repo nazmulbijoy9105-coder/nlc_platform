@@ -1,4 +1,4 @@
-"""The counsel register tracks legal approval separately from product score eligibility."""
+"""The statutory-source review register tracks legal approval separately from product score eligibility."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from app.rule_engine.engine import CompanyProfile, NLCRuleEngine, RuleState, Sev
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def test_85_rule_catalogue_matches_counsel_register_and_engine_allowlist():
+def test_85_rule_catalogue_matches_source_review_register_and_engine_allowlist():
     with (ROOT / "docs/legal/NLC_BD_COMPANIES_LAW_RULES_v1.0.csv").open(
         encoding="utf-8", newline=""
     ) as handle:
@@ -38,6 +38,13 @@ def test_85_rule_catalogue_matches_counsel_register_and_engine_allowlist():
         r"(?m)^approved_rule_ids:\s*\[([^\]]*)\]\s*$", register_text
     )
     assert approved_match is not None, "approved_rule_ids must be explicit"
+    assert (
+        "approval_policy: qualified_bd_legal_practitioner_plus_product_owner_disposition"
+        in register_text
+    )
+    assert "qualified_legal_reviewer_required: true" in register_text
+    assert "external_counsel_required: false" in register_text
+    assert "product-owner attestation alone is not sufficient legal verification" in register_text
     approved_ids = set(
         re.findall(r"[A-Z][A-Z0-9]*-[0-9]+", approved_match.group(1))
     )
@@ -54,14 +61,14 @@ def test_85_rule_catalogue_matches_counsel_register_and_engine_allowlist():
             assert status == "REVIEW_REQUIRED"
 
 
-def test_product_scoring_can_use_confirmed_facts_without_claiming_counsel_approval(monkeypatch):
+def test_product_scoring_needs_qualified_reviewed_allowlist_but_no_external_counsel_gate(monkeypatch):
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AUD-001"}))
-    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset())
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AUD-001"}))
 
     profile = CompanyProfile(
-        company_id="counsel-gate-test",
-        company_name="Counsel Gate Test Ltd",
+        company_id="product-owner-gate-test",
+        company_name="Product Owner Gate Test Ltd",
         incorporation_date=date(2020, 1, 1),
         first_auditor_appointed=False,
         first_auditor_appointment_verified=True,
@@ -75,10 +82,37 @@ def test_product_scoring_can_use_confirmed_facts_without_claiming_counsel_approv
     assert len(matches) == 1
 
     finding = matches[0]
-    assert finding.severity is Severity.YELLOW
-    assert finding.state is RuleState.NON_COMPLIANT
+    assert finding.severity == Severity.YELLOW
+    assert finding.state == RuleState.NON_COMPLIANT
     assert finding.eval_state == "VIOLATION"
     assert finding.score_impact > 0
-    assert engine_module.VERIFIED_RULE_IDS == frozenset()
-    # The product score is a risk indicator; independent legal approval remains absent.
+    assert engine_module.VERIFIED_RULE_IDS == frozenset({"AUD-001"})
+    # This trusted VERIFIED_RULE_IDS fixture represents authenticated source
+    # evidence, qualified Bangladesh practitioner review and a separate owner
+    # disposition. No additional independent external-counsel approval is required.
     assert output.score_breakdown.category_deductions["AUD"] > 0
+
+
+def test_unverified_candidate_remains_non_authoritative_without_counsel_gate(monkeypatch):
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AUD-001"}))
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset())
+
+    profile = CompanyProfile(
+        company_id="unverified-candidate-test",
+        company_name="Unverified Candidate Test Ltd",
+        incorporation_date=date(2020, 1, 1),
+        first_auditor_appointed=False,
+        first_auditor_appointment_verified=True,
+        first_auditor_appointment_evidence_ref="AUDITOR-SEARCH-001",
+        first_auditor_appointment_verified_at=date(2026, 11, 1),
+        first_auditor_appointment_verified_by="reviewer-1",
+        verified_fact_keys=frozenset({"incorporation_date", "first_auditor_appointed"}),
+    )
+    output = NLCRuleEngine(today=date(2026, 11, 15)).evaluate(profile)
+    finding = next(flag for flag in output.flags if flag.rule_id == "AUD-001")
+
+    assert finding.detail["legal_validation_status"] == "PENDING_SOURCE_VERIFICATION_AND_OWNER_DISPOSITION"
+    assert finding.detail["statutory_finding_authorized"] is False
+    assert output.score_breakdown.category_deductions.get("AUD", 0) == 0
+    assert output.score_breakdown.final_score == 100

@@ -220,7 +220,7 @@ def _rjsc_catalogue_binding_snapshot(catalogue_rows, catalogue_identity_conflict
             "This snapshot binds only RJSC-in-scope finding metadata and activation. "
             "Out-of-scope rules are represented by the immutable scope registry and "
             "cannot affect the RJSC evaluation hash. This does not prove statutory "
-            "correctness or independent counsel approval."
+            "correctness or a completed qualified legal review."
         ),
     }
 
@@ -861,7 +861,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 else "NOT_EVALUATED_PRODUCT_SCORING_DISABLED"
             ),
             # Product-allowlisted findings are exposed as internal product-risk
-            # signals. Counsel approval remains a separate field/status and is
+            # signals. Qualified legal review remains a separate field/status and is
             # never implied by product scoring release.
             "flags": [
                 {
@@ -871,7 +871,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
                     "legal_state": getattr(f.state, "value", f.state),
                     "evaluation_state": getattr(f.eval_state, "value", f.eval_state),
                     "compliance_outcome": derive_compliance_outcome(
-                        f, counsel_verified_rule=f.rule_id in VERIFIED_RULE_IDS
+                        f, legal_review_verified=f.rule_id in VERIFIED_RULE_IDS
                     ),
                     "description": f.description,
                     "score_impact": f.score_impact,
@@ -893,7 +893,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
                     "engine_state": getattr(flag.state, "value", flag.state),
                     "engine_evaluation_state": getattr(flag.eval_state, "value", flag.eval_state),
                     "compliance_outcome": derive_compliance_outcome(
-                        flag, counsel_verified_rule=flag.rule_id in VERIFIED_RULE_IDS
+                        flag, legal_review_verified=flag.rule_id in VERIFIED_RULE_IDS
                     ),
                     "review_status": applied_impacts[index]["status"],
                     "identity_binding_status": (
@@ -919,7 +919,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
                     "engine_state": getattr(flag.state, "value", flag.state),
                     "engine_evaluation_state": getattr(flag.eval_state, "value", flag.eval_state),
                     "compliance_outcome": derive_compliance_outcome(
-                        flag, counsel_verified_rule=False  # Product eligibility is not counsel approval
+                        flag, legal_review_verified=False  # Product eligibility is not legal verification
                     ),
                     "risk_severity": "NOT_EVALUATED",
                     "description": "Internal review signal only. No legal conclusion, breach, liability or penalty is determined.",
@@ -1739,7 +1739,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
         )
         counts = flags_result.one()
         summary.update({
-            # Product scoring and counsel review are independent dimensions.
+            # Product scoring and qualified legal review are independent dimensions.
             "total_active": int(counts.total_active or 0),
             "total_active_flags": int(counts.total_active or 0),
             "pending_review": int(counts.pending_review or 0),

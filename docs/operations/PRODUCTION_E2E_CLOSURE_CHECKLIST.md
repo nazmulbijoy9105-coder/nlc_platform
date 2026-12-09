@@ -1,6 +1,6 @@
 # Production E2E closure checklist
 
-Use this after the product release candidate is on `main`. Product-owner attestation and product scoring release are not independent legal/source verification. `VERIFIED_RULE_IDS` currently represents the owner-attested product inventory and must not be cited as proof of signed counsel review; record independent counsel/source verification separately when it exists.  
+Use this after the product release candidate is on `main`. Product-owner attestation and product scoring release are not a substitute for rule-specific source verification, qualified legal review and attributable legal disposition. `VERIFIED_RULE_IDS` is the separate rule-specific legal-verification inventory and is empty in the last recorded repository state. Populate it only after authenticated source verification, operative interval and applicability analysis, qualified legal review, and authorised product-owner disposition are recorded. The reviewer may act internally or externally; separate independent external-counsel sign-off is optional.  
 **Do not mark an item done without command output, SHA, and timestamp.**
 
 ## 1. Deploy alignment

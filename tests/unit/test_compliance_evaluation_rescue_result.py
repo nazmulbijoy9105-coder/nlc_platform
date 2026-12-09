@@ -119,6 +119,9 @@ async def test_open_score_release_also_exposes_rescue_sequence(evaluation, monke
     monkeypatch.setattr(
         "app.rule_engine.engine.PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}),
     )
+    monkeypatch.setattr(
+        "app.rule_engine.engine.VERIFIED_RULE_IDS", frozenset({"AGM-001"}),
+    )
 
     result = await evaluation.service.evaluate_company(
         evaluation.company_id, rule_engine=evaluation.engine,

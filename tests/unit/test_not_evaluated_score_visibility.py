@@ -7,6 +7,7 @@ from uuid import uuid4
 
 from app.api import companies as companies_api
 from app.api.companies import _company_to_response, _flag_to_response
+import app.rule_engine.engine as engine_module
 
 
 def _valid_evaluation_run(company, *, score, risk_band, calculated_at):
@@ -80,7 +81,7 @@ def _company(score, band):
 def test_legacy_stored_company_score_stays_hidden_while_release_is_paused(monkeypatch):
     from datetime import datetime, timezone
 
-    monkeypatch.setattr(companies_api, "LEGAL_SCORE_RELEASED", False)
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
     company = _company(88, "GREEN")
     evaluated_at = datetime(2026, 11, 24, tzinfo=timezone.utc)
     company.last_evaluated_at = evaluated_at
@@ -106,10 +107,10 @@ def test_not_evaluated_company_does_not_expose_placeholder_score():
     assert response.compliance_score is None
 
 
-def test_released_company_score_does_not_require_full_counsel_allowlist(monkeypatch):
-    monkeypatch.setattr(companies_api, "LEGAL_SCORE_RELEASED", True)
-    monkeypatch.setattr(companies_api, "PRODUCT_SCORING_RULE_IDS", {"AGM-001"})
-    monkeypatch.setattr(companies_api, "VERIFIED_RULE_IDS", set())
+def test_release_switch_does_not_publish_unverified_product_rules(monkeypatch):
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", {"AGM-001"})
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", set())
 
     from datetime import datetime, timezone
 
@@ -122,15 +123,15 @@ def test_released_company_score_does_not_require_full_counsel_allowlist(monkeypa
     )
     response = _company_to_response(company, evaluation_run=evaluation_run)
 
-    assert response.band == "GREEN"
-    assert response.compliance_score == 88
-    assert response.evaluation_status == "EVALUATED"
+    assert response.band == "NOT_EVALUATED"
+    assert response.compliance_score is None
+    assert response.evaluation_status == "NOT_EVALUATED"
 
 
-def test_unverified_product_flag_exposes_product_score_and_counsel_status(monkeypatch):
-    monkeypatch.setattr(companies_api, "LEGAL_SCORE_RELEASED", True)
-    monkeypatch.setattr(companies_api, "PRODUCT_SCORING_RULE_IDS", {"AGM-001"})
-    monkeypatch.setattr(companies_api, "VERIFIED_RULE_IDS", set())
+def test_unverified_product_flag_withholds_severity_and_score_impact(monkeypatch):
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", {"AGM-001"})
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", set())
     flag = SimpleNamespace(
         id=uuid4(),
         rule_id="AGM-001",
@@ -148,17 +149,17 @@ def test_unverified_product_flag_exposes_product_score_and_counsel_status(monkey
 
     response = _flag_to_response(flag)
 
-    assert response.severity == "RED"
-    assert response.score_impact == 15
+    assert response.severity == "NOT_EVALUATED"
+    assert response.score_impact == 0
     assert response.legal_review_status == "NOT_LEGALLY_VERIFIED"
     assert "Candidate product-risk signal" in response.rule_name
-    assert "pending independent counsel review" in response.rule_name
+    assert "pending source verification and product-owner legal disposition" in response.rule_name
 
 
 def test_unverified_unknown_product_flag_never_exposes_score_impact(monkeypatch):
-    monkeypatch.setattr(companies_api, "LEGAL_SCORE_RELEASED", True)
-    monkeypatch.setattr(companies_api, "PRODUCT_SCORING_RULE_IDS", {"AGM-001"})
-    monkeypatch.setattr(companies_api, "VERIFIED_RULE_IDS", set())
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", {"AGM-001"})
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", set())
     flag = SimpleNamespace(
         id=uuid4(),
         rule_id="AGM-001",
@@ -213,21 +214,9 @@ def test_flag_summary_separates_pending_review_from_released_findings(monkeypatc
 
 
 def test_release_switch_without_product_scoring_rules_hides_company_score(monkeypatch):
-    monkeypatch.setattr(companies_api, "LEGAL_SCORE_RELEASED", True)
-    monkeypatch.setattr(companies_api, "PRODUCT_SCORING_RULE_IDS", set())
-    monkeypatch.setattr(companies_api, "VERIFIED_RULE_IDS", set())
-
-    response = _company_to_response(_company(88, "GREEN"))
-
-    assert response.band == "NOT_EVALUATED"
-    assert response.compliance_score is None
-    assert response.violation_count == 0
-
-
-def test_product_switch_can_publish_score_without_counsel_status(monkeypatch):
-    monkeypatch.setattr(companies_api, "LEGAL_SCORE_RELEASED", True)
-    monkeypatch.setattr(companies_api, "PRODUCT_SCORING_RULE_IDS", {"AGM-001"})
-    monkeypatch.setattr(companies_api, "VERIFIED_RULE_IDS", set())
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", set())
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", set())
 
     from datetime import datetime, timezone
 
@@ -240,19 +229,40 @@ def test_product_switch_can_publish_score_without_counsel_status(monkeypatch):
     )
     response = _company_to_response(company, evaluation_run=run)
 
-    assert response.band == "GREEN"
-    assert response.compliance_score == 88
-    assert response.evaluation_status == "EVALUATED"
+    assert response.band == "NOT_EVALUATED"
+    assert response.compliance_score is None
+    assert response.violation_count == 0
 
 
-def test_released_flag_reports_rule_specific_counsel_verification(monkeypatch):
-    monkeypatch.setattr(companies_api, "LEGAL_SCORE_RELEASED", True)
-    monkeypatch.setattr(companies_api, "PRODUCT_SCORING_RULE_IDS", {"AGM-001"})
-    monkeypatch.setattr(companies_api, "VERIFIED_RULE_IDS", {"AGM-001"})
+def test_product_switch_alone_cannot_publish_unverified_score(monkeypatch):
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", {"AGM-001"})
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", set())
+
+    from datetime import datetime, timezone
+
+    company = _company(88, "GREEN")
+    evaluated_at = datetime.now(timezone.utc)
+    company.last_evaluated_at = evaluated_at
+    company.updated_at = evaluated_at
+    run = _valid_evaluation_run(
+        company, score=88, risk_band="GREEN", calculated_at=evaluated_at
+    )
+    response = _company_to_response(company, evaluation_run=run)
+
+    assert response.band == "NOT_EVALUATED"
+    assert response.compliance_score is None
+    assert response.evaluation_status == "NOT_EVALUATED"
+
+
+def test_released_flag_reports_rule_specific_source_verification(monkeypatch):
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", {"AGM-001"})
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", {"AGM-001"})
     flag = SimpleNamespace(
         id=uuid4(),
         rule_id="AGM-001",
-        description="Counsel-verified AGM finding",
+        description="Source-verified AGM finding",
         flag_code="AGM-001",
         severity="RED",
         score_impact=15,
@@ -271,12 +281,12 @@ def test_released_flag_reports_rule_specific_counsel_verification(monkeypatch):
     assert response.legal_review_status == "LEGALLY_VERIFIED"
 
 
-def test_partial_counsel_verification_does_not_block_product_score(monkeypatch):
-    monkeypatch.setattr(companies_api, "LEGAL_SCORE_RELEASED", True)
+def test_out_of_scope_unverified_product_rule_does_not_block_rjsc_score(monkeypatch):
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(
-        companies_api, "PRODUCT_SCORING_RULE_IDS", {"AGM-001", "TAX-001"}
+        engine_module, "PRODUCT_SCORING_RULE_IDS", {"AGM-001", "TAX-001"}
     )
-    monkeypatch.setattr(companies_api, "VERIFIED_RULE_IDS", {"AGM-001"})
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", {"AGM-001"})
 
     assert companies_api._legal_score_is_released() is True
     from datetime import datetime, timezone

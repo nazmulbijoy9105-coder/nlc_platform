@@ -1,9 +1,10 @@
-import pytest
 """Structured parity gate for engine, canonical registry, rescue registry and seed corpus.
 
 The engine is parsed as Python syntax. Rule IDs and statutory bases are read
 from the same ComplianceFlag constructor call, not inferred from nearby text.
 """
+
+import pytest
 import ast
 import re
 import csv
@@ -547,4 +548,4 @@ def test_counsel_docket_covers_all_85_rules_and_matches_unverified_candidates():
             "- **Current canonical provision candidate (unverified):** "
             f"{rule.provision}"
         ) in block
-        assert "OPEN — NOT COUNSEL VALIDATED" in block
+        assert "- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required." in block

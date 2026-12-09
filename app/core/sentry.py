@@ -4,10 +4,20 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from app.core.legal_gate_messages import (
+    CALENDAR_DEFINITIONS_UNAVAILABLE,
+    CALENDAR_GENERATION_WITHHELD,
+    COMMERCIAL_ENGAGEMENTS_WITHHELD,
+    COMPLIANCE_RISK_AGGREGATES_WITHHELD,
+    RESTRICTED_LEGAL_DOCUMENT_WITHHELD,
+)
+
 _EXPECTED_LEGAL_GATE_DETAILS = (
-    "Rescue plans are withheld until the underlying legal rules receive independent counsel approval and the legal score is released.",
-    "Statutory deadlines are unavailable pending rule-level legal validation, company-specific applicability and independent counsel approval.",
-    "Compliance risk aggregates are unavailable while statutory score release is disabled pending independent legal approval.",
+    COMMERCIAL_ENGAGEMENTS_WITHHELD,
+    CALENDAR_GENERATION_WITHHELD,
+    COMPLIANCE_RISK_AGGREGATES_WITHHELD,
+    RESTRICTED_LEGAL_DOCUMENT_WITHHELD,
+    CALENDAR_DEFINITIONS_UNAVAILABLE,
 )
 _SENSITIVE_KEY_PARTS = (
     "authorization",
@@ -68,7 +78,7 @@ def _is_expected_legal_gate_event(event: dict[str, Any]) -> bool:
     for value in values:
         if not isinstance(value, dict):
             continue
-        if value.get("type") not in {"HTTPException", "StarletteHTTPException"}:
+        if value.get("type") not in {"HTTPException", "StarletteHTTPException", "PermissionError"}:
             continue
         message = str(value.get("value") or "")
         if any(detail in message for detail in _EXPECTED_LEGAL_GATE_DETAILS):
@@ -80,7 +90,7 @@ def sentry_before_send(
     event: dict[str, Any],
     hint: dict[str, Any],
 ) -> dict[str, Any] | None:
-    """Drop only known legal-gate 503s and scrub all other event payloads."""
+    """Drop recognised legal-gate HTTP exceptions and PermissionError events; scrub all others."""
     del hint
     try:
         if _is_expected_legal_gate_event(event):

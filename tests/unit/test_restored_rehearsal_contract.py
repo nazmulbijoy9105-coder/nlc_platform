@@ -18,6 +18,7 @@ from scripts.rehearse_restored_neon_branch import (
 )
 
 ROOT = Path(__file__).resolve().parents[2]
+WORKFLOW = ROOT / ".github" / "workflows" / "production-0112-to-0122-rehearsal.yml"
 
 
 def _assignment_literal(tree: ast.AST, name: str):
@@ -49,7 +50,7 @@ def test_rehearsal_head_tracks_the_single_repository_alembic_head():
 
     heads = revisions - referenced
     assert heads == {EXPECTED_HEAD_REVISION}
-    assert EXPECTED_HEAD_REVISION == "0129_legal_rule_traceability"
+    assert EXPECTED_HEAD_REVISION == "0132_merge_legal_traceability_and_candidate_ledger"
     assert EXPECTED_START_REVISION == "0042_dedup_key"
 
 
@@ -234,7 +235,7 @@ def test_production_rehearsal_active_catalogue_guard_names_0125():
 
 def test_production_parity_audit_is_pinned_to_the_repository_head():
     assert PRODUCTION_AUDIT_EXPECTED_REVISION == EXPECTED_HEAD_REVISION
-    assert PRODUCTION_AUDIT_EXPECTED_REVISION == "0129_legal_rule_traceability"
+    assert PRODUCTION_AUDIT_EXPECTED_REVISION == "0132_merge_legal_traceability_and_candidate_ledger"
 
 
 def test_production_rehearsal_requires_exact_0112_baseline_and_rejects_resume():
@@ -242,7 +243,8 @@ def test_production_rehearsal_requires_exact_0112_baseline_and_rejects_resume():
         encoding="utf-8"
     )
     assert 'START_REVISION = "0112_runtime_acl_and_alembic_rls"' in source
-    assert 'HEAD_REVISION = "0129_legal_rule_traceability"' in source
+    assert 'HEAD_REVISION = "0132_merge_legal_traceability_and_candidate_ledger"' in source
+    assert 'HEAD_REVISION = "0132_merge_legal_traceability_and_candidate_ledger"' in source
     assert "Fresh disposable rehearsal must start at exactly" in source
     assert "if revisions != [START_REVISION]:" in source
     assert "verified_existing_rehearsal" not in source
@@ -256,7 +258,8 @@ def test_production_rehearsal_report_is_bound_to_clean_commit_and_input_hashes()
     assert "NLC_EXPECTED_SOURCE_SHA" in source
     assert '["git", "rev-parse", "HEAD"]' in source
     assert '["git", "status", "--porcelain", "--untracked-files=all"]' in source
-    assert 'line[:2] == "??"' in source
+    assert "line[3:].strip(" in source
+    assert '.startswith("artifacts/")' in source
     assert "line[3:].strip(" in source
     assert '.startswith("artifacts/")' in source
     assert '"input_sha256": hashes' in source
@@ -296,3 +299,12 @@ def test_controlled_render_deploy_requires_exact_sha_and_live_status():
     assert "limit=100" in workflow
     assert "live)" in workflow
     assert "accepted-no-id" not in workflow
+
+
+def test_disposable_branch_cleanup_uses_bounded_retry_helper_for_delete():
+    source = WORKFLOW.read_text(encoding="utf-8")
+    assert 'neon_request DELETE "${API}/branches/${BRANCH_ID}"' in source
+    assert '--request "${method}"' in source
+    assert "cleanup failed after bounded 423 retries" in source
+    assert "300-second retry deadline" in source
+    assert "while (( SECONDS < deadline && attempt < 8 ))" in source

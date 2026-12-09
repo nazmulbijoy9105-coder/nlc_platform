@@ -21,7 +21,6 @@ jobs:
         image: postgres:16
         env:
           POSTGRES_USER: nlc_restore
-          POSTGRES_PASSWORD: nlc_restore_ci_only
           POSTGRES_DB: nlc_restore
           POSTGRES_HOST_AUTH_METHOD: trust
         ports:
@@ -72,7 +71,7 @@ jobs:
           test -s "$ARCHIVE"
           sha256sum "$ARCHIVE" > "${ARCHIVE}.sha256"
           python scripts/verify_backup.py "$ARCHIVE"
-          RESTORE_URL="postgresql://nlc_restore:nlc_restore_ci_only@localhost:5432/nlc_restore"
+          RESTORE_URL="postgresql://nlc_restore@localhost:5432/nlc_restore"
           pg_restore --exit-on-error --no-owner --no-acl --dbname="$RESTORE_URL" "$ARCHIVE"
           psql "$RESTORE_URL" -v ON_ERROR_STOP=1 -Atc "
             SELECT CASE WHEN count(*) = 3 THEN 'PASS' ELSE
@@ -90,8 +89,8 @@ jobs:
 
       - name: Migrate the backup restored in this run to the repository Alembic head
         env:
-          MIGRATION_DATABASE_URL: postgresql+asyncpg://nlc_restore:nlc_restore_ci_only@localhost:5432/nlc_restore
-          DATABASE_URL: postgresql+asyncpg://nlc_restore:nlc_restore_ci_only@localhost:5432/nlc_restore
+          MIGRATION_DATABASE_URL: postgresql+asyncpg://nlc_restore@localhost:5432/nlc_restore
+          DATABASE_URL: postgresql+asyncpg://nlc_restore@localhost:5432/nlc_restore
           ENVIRONMENT: test
         run: |
           set -euo pipefail
@@ -105,7 +104,7 @@ jobs:
           test -n "$CURRENT"
           test -n "$HEAD"
           test "$CURRENT" = "$HEAD"
-          psql "postgresql://nlc_restore:nlc_restore_ci_only@localhost:5432/nlc_restore" \
+          psql "postgresql://nlc_restore@localhost:5432/nlc_restore" \
             -v ON_ERROR_STOP=1 -Atc "
               SELECT CASE WHEN count(*) = 3 THEN 'PASS' ELSE 'FAIL' END
               FROM information_schema.tables

@@ -8,6 +8,7 @@ from datetime import UTC, date, datetime
 from decimal import Decimal
 
 import structlog
+import app.rule_engine.engine as engine_module
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import select, update
@@ -15,6 +16,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.entitlement import require_entitlement
+from app.core.legal_gate_messages import COMPLIANCE_RISK_AGGREGATES_WITHHELD
 from app.compliance.live_rule_coverage import load_live_rule_coverage
 from canonical_architecture.coverage_report import CoverageInvariantError
 from app.core.dependencies import (
@@ -33,10 +35,8 @@ from app.models.infrastructure import RegisteredOfficeHistory
 from app.models.user import User
 from app.rule_engine.engine import (
     AUTHORIZED_BLACK_OVERRIDE_RULE_IDS,
-    LEGAL_SCORE_RELEASED,
-    PRODUCT_SCORING_RULE_IDS,
     SCORE_DEDUCTION_RULE_IDS,
-    VERIFIED_RULE_IDS,
+    legal_score_is_released as engine_legal_score_is_released,
 )
 from app.services.company_service import CompanyService
 from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
@@ -48,8 +48,8 @@ from app.services.pdf_report_service import PDFReportService
 
 
 def _legal_score_is_released() -> bool:
-    """Return product scoring availability, not independent legal approval."""
-    return LEGAL_SCORE_RELEASED is True and bool(PRODUCT_SCORING_RULE_IDS)
+    """Delegate to the canonical engine release predicate, including registry parity."""
+    return engine_legal_score_is_released()
 
 logger = structlog.get_logger(__name__)
 
@@ -65,7 +65,7 @@ def _require_legal_dashboard_release(*, deadlines: bool = False) -> None:
         raise HTTPException(
             status_code=503,
             detail=(
-                "Compliance risk aggregates are unavailable while product scoring is disabled."
+                COMPLIANCE_RISK_AGGREGATES_WITHHELD
             ),
         )
 
@@ -377,7 +377,7 @@ def _flag_to_response(flag) -> FlagResponse:
     )
     legally_verified = (
         is_rjsc_rule_in_scope(str(flag.rule_id))
-        and flag.rule_id in VERIFIED_RULE_IDS
+        and flag.rule_id in engine_module.VERIFIED_RULE_IDS
     )
     severity = getattr(flag.severity, "value", flag.severity)
     return FlagResponse(
@@ -387,7 +387,7 @@ def _flag_to_response(flag) -> FlagResponse:
             (getattr(flag, "description", flag.flag_code) or flag.flag_code)
             if legally_verified
             else (
-                "Candidate product-risk signal — pending independent counsel review: "
+                "Candidate product-risk signal — pending source verification and product-owner legal disposition: "
                 + (getattr(flag, "description", flag.flag_code) or flag.flag_code)
             )
         ),

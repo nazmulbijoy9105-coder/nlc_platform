@@ -9,8 +9,7 @@ def test_expected_legal_gate_http_exception_is_not_reported_as_application_error
                 {
                     "type": "HTTPException",
                     "value": (
-                        "503: Rescue plans are withheld until the underlying legal rules "
-                        "receive independent counsel approval and the legal score is released."
+                        "503: Commercial engagements are withheld because product scoring is disabled."
                     ),
                 }
             ]
@@ -18,6 +17,38 @@ def test_expected_legal_gate_http_exception_is_not_reported_as_application_error
     }
 
     assert sentry_before_send(event, {}) is None
+
+
+def test_exact_calendar_definition_permission_gate_is_not_reported():
+    from app.core.legal_gate_messages import CALENDAR_DEFINITIONS_UNAVAILABLE
+
+    event = {
+        "exception": {
+            "values": [
+                {
+                    "type": "PermissionError",
+                    "value": CALENDAR_DEFINITIONS_UNAVAILABLE,
+                }
+            ]
+        }
+    }
+
+    assert sentry_before_send(event, {}) is None
+
+
+def test_unrelated_permission_error_is_retained():
+    event = {
+        "exception": {
+            "values": [
+                {
+                    "type": "PermissionError",
+                    "value": "User is not allowed to access this company.",
+                }
+            ]
+        }
+    }
+
+    assert sentry_before_send(event, {}) is event
 
 
 def test_unexpected_database_error_is_retained_and_sensitive_values_are_redacted():

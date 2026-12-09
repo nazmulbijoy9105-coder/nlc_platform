@@ -2,6 +2,8 @@
 import pytest
 import pytest_asyncio
 
+import app.rule_engine.engine as engine_module
+
 
 class TestFullUserJourney:
     @pytest.mark.asyncio
@@ -50,16 +52,17 @@ class TestFullUserJourney:
         assert any("/rjsc-forms" in p for p in paths)
 
     @pytest.mark.asyncio
-    async def test_black_rules(self, api_client, super_admin_headers):
+    async def test_black_rules(self, api_client, super_admin_headers, monkeypatch):
+        monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
+        monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset())
         r = await api_client.get("/api/v1/rules", headers=super_admin_headers)
         assert r.status_code == 200
-        # Product-owner BLACK override authorization is separate from counsel
-        # verification. The API exposes the authorized product override while
-        # withholding unverified default legal severity metadata.
+        # Catalogue rows remain visible, but BLACK-override outcomes are
+        # withheld until the legal score publication gate opens.
         rules = r.json()
-        blacks = {x["rule_id"] for x in rules if x.get("is_black_override")}
-        assert blacks == {"INC-003"}
-        assert all(isinstance(x["product_scoring_enabled"], bool) for x in rules)
+        assert rules
+        assert all(isinstance(x.get("product_scoring_enabled"), bool) for x in rules)
+        assert not any(x.get("is_black_override") for x in rules)
         assert all(x["default_severity"] is None for x in rules)
         assert all(x["score_impact"] == 0 for x in rules)
 
@@ -69,3 +72,30 @@ class TestFullUserJourney:
         assert r.status_code == 200
         for rule in r.json()[:10]:
             assert rule.get("statutory_basis"), f"Rule {rule['rule_id']} missing statutory_basis"
+
+
+    @pytest.mark.asyncio
+    async def test_black_override_is_enabled_only_after_complete_release_gate(
+        self, api_client, super_admin_headers, monkeypatch
+    ):
+        required_ids = frozenset(
+            engine_module.PRODUCT_SCORING_RULE_IDS.intersection(
+                engine_module.RJSC_IN_SCOPE_RULE_IDS
+            )
+        )
+        assert required_ids
+        monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+        monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", required_ids)
+        monkeypatch.setattr(
+            engine_module, "AUTHORIZED_BLACK_OVERRIDE_RULE_IDS", frozenset({"INC-003"})
+        )
+        assert engine_module.legal_score_is_released() is True
+
+        response = await api_client.get("/api/v1/rules", headers=super_admin_headers)
+        assert response.status_code == 200
+        rules = response.json()
+        assert all(isinstance(rule.get("product_scoring_enabled"), bool) for rule in rules)
+        black_overrides = {
+            rule["rule_id"] for rule in rules if rule.get("is_black_override")
+        }
+        assert black_overrides == {"INC-003"}

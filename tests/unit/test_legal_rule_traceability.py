@@ -191,7 +191,7 @@ async def test_create_rule_provision_persists_hash_and_unresolved_status(monkeyp
     ])
     event = SimpleNamespace(id=uuid4(), event_hash="e" * 64)
 
-    async def append_event(**kwargs):
+    async def append_event(*args, **kwargs):
         assert kwargs["event_type"] == "RULE_PROVISION_MAPPED"
         assert kwargs["metadata"]["legal_status"] == "UNRESOLVED"
         return event
@@ -219,7 +219,7 @@ async def test_add_amendment_keeps_unknown_effective_date_and_hashes_text(monkey
     db = _FakeSession([_ScalarResult(provision), _ScalarResult(source)])
     event = SimpleNamespace(id=uuid4(), event_hash="f" * 64)
 
-    async def append_event(**kwargs):
+    async def append_event(*args, **kwargs):
         assert kwargs["event_type"] == "PROVISION_AMENDMENT_RECORDED"
         assert kwargs["metadata"]["effective_from"] is None
         return event

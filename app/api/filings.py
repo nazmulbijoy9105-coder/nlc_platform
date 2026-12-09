@@ -44,7 +44,7 @@ from app.core.entitlement import require_entitlement
 from app.models.filings import AGM, AGMNoticeEvidence, AnnualReturn
 from app.models.people import ShareComplianceEvent, Shareholder, ShareTransfer
 from app.models.user import User
-from app.rule_engine.engine import LEGAL_SCORE_RELEASED
+from app.rule_engine.engine import legal_score_is_released
 from app.services.compliance_calendar import LEGAL_CALENDAR_RELEASED
 from app.services.domain_events import DomainEventType, publish_domain_event
 from app.services.score_invalidation import invalidate_company_score
@@ -970,7 +970,7 @@ def _agm_to_response(agm) -> AGMResponse:
         accounts_adopted=None,
         agm_held_without_audit=None,
         minutes_prepared=None,
-        is_default=(agm.is_default if LEGAL_SCORE_RELEASED else None),
+        is_default=(agm.is_default if legal_score_is_released() else None),
         created_at=agm.created_at.isoformat() if hasattr(agm, 'created_at') and agm.created_at else '',
     )
 
@@ -1023,7 +1023,7 @@ def _return_to_response(r) -> AnnualReturnResponse:
             r.filing_deadline.isoformat()
             if LEGAL_CALENDAR_RELEASED and r.filing_deadline else None
         ),
-        is_default=(r.is_default if LEGAL_SCORE_RELEASED else None),
+        is_default=(r.is_default if legal_score_is_released() else None),
         filed_date=r.filed_date.isoformat() if r.filed_date else None,
         rjsc_acknowledgment_number=r.rjsc_receipt_number,
         late_fee_paid=bool(r.late_fee_paid_bdt),

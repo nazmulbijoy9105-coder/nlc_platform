@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import pytest
 
+import scripts.check_rule_verification as rule_guard
+
 from scripts.check_dependency_licenses import APPROVED_ALIASES, normalize
 from scripts.check_openapi_contract import (
     REQUIRED_OPERATIONS,
@@ -108,7 +110,10 @@ def test_dependency_license_expression_parser_preserves_fail_closed_policy():
     assert is_approved("3-Clause BSD License")
     assert is_approved("The Unlicense (Unlicense)")
     assert is_approved("ISC License (ISCL)")
-    assert is_approved("Apache Software License; BSD License")
+    assert not is_approved("BSD License")
+    assert not is_approved("Apache Software License; BSD License")
+    assert is_approved("Apache 2; Apache Software License")
+    assert is_approved("Apache License, Version 2.0; Apache Software License")
     assert is_approved("Apache Software License; MIT License")
     assert not is_approved("MPL-2.0 AND (Apache-2.0 OR MIT)")
     assert not is_approved("MIT OR GPL-3.0-only")
@@ -120,3 +125,114 @@ def test_dependency_license_expression_parser_preserves_fail_closed_policy():
     assert is_approved("BSD-3-Clause AND TCL")
     assert not is_approved("UNKNOWN")
     assert not is_approved("MIT OR")
+
+def test_legacy_bsd_metadata_requires_exact_package_version_and_label():
+    from scripts.check_dependency_licenses import is_row_approved
+
+    assert is_row_approved({
+        "Name": "amqp",
+        "Version": "5.3.1",
+        "License": "BSD; BSD License",
+    })
+    assert is_row_approved({
+        "Name": "pyasn1-modules",
+        "Version": "0.4.2",
+        "License": "BSD; BSD License",
+    })
+    assert is_row_approved({
+        "Name": "Jinja2",
+        "Version": "3.1.6",
+        "License": "BSD License",
+    })
+    assert is_row_approved({
+        "Name": "python-dateutil",
+        "Version": "2.9.0",
+        "License": "Apache Software License; BSD License; Dual License",
+    })
+    assert is_row_approved({
+        "Name": "weasyprint",
+        "Version": "70.0",
+        "License": "BSD License",
+    })
+    assert not is_row_approved({
+        "Name": "amqp",
+        "Version": "5.3.2",
+        "License": "BSD; BSD License",
+    })
+    assert not is_row_approved({
+        "Name": "unreviewed-package",
+        "Version": "1.0.0",
+        "License": "BSD; BSD License",
+    })
+    assert not is_row_approved({
+        "Name": "amqp",
+        "Version": "5.3.1",
+        "License": "BSD License",
+    })
+
+
+
+def test_runtime_image_and_license_audit_remove_bootstrap_setuptools():
+    from pathlib import Path
+
+    dockerfile = Path("Dockerfile").read_text(encoding="utf-8")
+    license_workflow = Path(".github/workflows/license-policy.yml").read_text(encoding="utf-8")
+
+    assert "pip uninstall -y pip setuptools" in dockerfile
+    assert ".venv-app/bin/python -m pip uninstall -y setuptools" in license_workflow
+
+
+
+def test_weasyprint_hard_pyphen_dependency_is_pinned_in_runtime_manifest():
+    from pathlib import Path
+
+    runtime_requirements = Path("requirements-runtime.txt").read_text(encoding="utf-8")
+    full_requirements = Path("requirements.txt").read_text(encoding="utf-8")
+
+    assert "pyphen==0.19.0" in runtime_requirements
+    assert "pyphen==0.19.0" in full_requirements
+    assert "certifi==2026.11.20" in runtime_requirements
+    assert "certifi==2026.11.20" in full_requirements
+    assert "release licence blocker" in runtime_requirements
+    assert "release licence blocker" in full_requirements
+
+
+
+def test_smmap_legacy_metadata_requires_exact_release_mapping():
+    from scripts.check_dependency_licenses import is_row_approved
+
+    assert is_row_approved({
+        "Name": "smmap",
+        "Version": "5.0.3",
+        "License": "BSD License; BSD-3-Clause",
+    })
+    assert not is_row_approved({
+        "Name": "smmap",
+        "Version": "5.0.4",
+        "License": "BSD License; BSD-3-Clause",
+    })
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "VERIFIED_RULE_IDS: frozenset[str] = frozenset()",
+        "VERIFIED_RULE_IDS = frozenset()",
+    ],
+)
+def test_rule_verification_guard_accepts_only_empty_literal_allowlist(source):
+    assert rule_guard._verified_rule_ids_empty(source) is True
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "VERIFIED_RULE_IDS = frozenset({'AGM-001'})",
+        "VERIFIED_RULE_IDS = frozenset(['AGM-001'])",
+        "VERIFIED_RULE_IDS = frozenset(tuple())",
+        "VERIFIED_RULE_IDS = build_verified_ids()",
+        "VERIFIED_RULE_IDS = frozenset()\nVERIFIED_RULE_IDS = frozenset()",
+    ],
+)
+def test_rule_verification_guard_rejects_populated_or_dynamic_allowlist(source):
+    assert rule_guard._verified_rule_ids_empty(source) is False

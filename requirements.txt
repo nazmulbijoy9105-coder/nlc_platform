@@ -23,6 +23,7 @@ brotli==1.2.1
 build==1.6.1
 CacheControl==0.14.4
 celery==5.6.3
+# Retained for Requests/Botocore TLS compatibility; MPL-2.0 remains a release licence blocker.
 certifi==2026.11.20
 ujson==6.1.0
 cffi==2.0.0
@@ -127,7 +128,8 @@ pyflakes==4.0.0
 Pygments==2.21.0
 pyotp==2.9.0
 pyparsing==3.3.2
-pyphen==0.17.2
+# Imported by WeasyPrint's text layout path; retain until a replacement renderer passes parity tests. GPL/LGPL/MPL choices remain a release licence blocker.
+pyphen==0.19.0
 pyproject_hooks==1.3.3
 pytest==9.1.1
 pytest-asyncio==1.4.0

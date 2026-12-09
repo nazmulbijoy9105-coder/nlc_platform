@@ -30,6 +30,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 
 from app.core.entitlement import require_entitlement
+from app.core.legal_gate_messages import COMMERCIAL_ENGAGEMENTS_WITHHELD
 from app.core.company_authorization import ensure_staff_company_scope
 from app.core.dependencies import (
     get_current_user,
@@ -75,9 +76,7 @@ def _require_commercial_engagement_release() -> None:
     if not legal_score_is_released():
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=(
-                "Commercial engagements are withheld because product scoring is disabled."
-            ),
+            detail=COMMERCIAL_ENGAGEMENTS_WITHHELD,
         )
 
 logger = structlog.get_logger(__name__)

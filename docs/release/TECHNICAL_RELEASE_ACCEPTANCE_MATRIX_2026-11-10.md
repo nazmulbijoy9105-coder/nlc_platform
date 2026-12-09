@@ -4,7 +4,7 @@
 
 This document tracks the technical implementation of scoring interfaces, compliance reports, rescue workflows, dashboard integration, audit evidence and release controls. It does not approve any Bangladesh legal rule, enable statutory scoring, certify a company, or authorize a production migration or deployment.
 
-The production-facing legal release remains fail-closed until the independently approved rule corpus and release evidence are present. The technical work must remain useful in evidence-review mode without presenting provisional engine output as a legal conclusion.
+The production-facing legal release remains fail-closed until the source-verified rule corpus and authorised product-owner dispositions are present. The technical work must remain useful in evidence-review mode without presenting provisional engine output as a legal conclusion.
 
 ## Component matrix
 
@@ -16,7 +16,7 @@ The production-facing legal release remains fail-closed until the independently 
 | Rescue lifecycle | `app/api/rescue.py`; `app/services/rescue_service.py`; `tests/unit/test_rescue_engagement_contract.py`; `tests/unit/test_rescue_lifecycle_coverage.py` | Creation, retrieval, update and engagement routes check legal release; service layer independently checks release; active-plan deduplication; tenant and entitlement checks; rescue audit log | No RED/BLACK legal rescue workflow from unreleased or unapproved findings |
 | Dashboard | `app/services/compliance_service.py:get_dashboard_kpis`; `app/api/companies.py`; frontend PR #51 | Evidence-review mode avoids legal risk aggregates; assigned-staff scoping tests; frontend distinguishes legal hold from ordinary service error | Switch to statutory risk dashboard only when the global gate and approved rule corpus are both valid |
 | Audit trail | `ComplianceEvaluationRun`, `ComplianceScoreHistory`, `rescue_audit_log`, activity logs | Per-evaluation hash and previous-hash linkage; immutable snapshot of flags and score breakdown; actor-attributed rescue actions; hash-chain tests | Report and rescue actions must point to one completed evaluation snapshot, actor and engine version |
-| Notifications and deadlines | Notification service, worker filters, calendar release gate | Unapproved rule alerts are suppressed; deadline/calendar API is separately gated | Do not send statutory alerts or expose deadlines from unapproved rules |
+| Notifications and deadlines | Notification service, worker filters, calendar release gate | Unapproved rule alerts are suppressed; database-backed deadlines require the global approved event manifest, a per-definition product-owner approval event and verified tenant-trigger fact; the global gate remains fail-closed until the exact event/rule allowlists and manifest are approved | Do not send statutory alerts or expose deadlines from unapproved rules |
 | Runtime and data integrity | Alembic migrations, PostgreSQL RLS integration suite, Docker runtime smoke | Single-head/fresh-upgrade tests, tenant-isolation tests, unique active-flag constraint, runtime image checks | Production migration requires backup/restore proof, role preflight, exact target DB verification and approved deployment window |
 
 ## Additional regression coverage in this change
@@ -29,8 +29,8 @@ The production-facing legal release remains fail-closed until the independently 
 
 ## Release invariants
 
-1. `LEGAL_SCORE_RELEASED` controls only the product risk metric and may be true under the separate product-owner release. It does not verify statutory rules. `VERIFIED_RULE_IDS` remains empty until independent rule-specific counsel decisions are recorded.
-2. `VERIFIED_RULE_IDS` remains empty until each rule has a documented independent legal disposition.
+1. `LEGAL_SCORE_RELEASED` defaults false and is necessary but not sufficient for score publication.
+2. Every RJSC-scoped product rule must have authenticated primary-source evidence, an operative interval, applicability analysis and an authorised product-owner legal disposition recorded in `VERIFIED_RULE_IDS`. Independent external-counsel review is optional, not a separate release prerequisite.
 3. `LEGAL_CALENDAR_RELEASED` remains false until the calendar rule corpus is validated.
 4. A candidate severity or internal review signal must not become a customer-facing RED/BLACK legal classification.
 5. Missing evidence is UNKNOWN, not proof of absence.
@@ -47,7 +47,7 @@ The production-facing legal release remains fail-closed until the independently 
 - Verify the complete migration chain through revision `0089_unique_active_compliance_flags` against the exact production-derived rehearsal database.
 - Provision and verify dedicated worker/Beat services and broker credentials before enabling background jobs.
 - Confirm the frontend dashboard legal-hold changes are merged and tested on the current mainline.
-- Obtain the required independent legal validation before changing any legal release gate.
+- Complete rule-specific primary-source verification and authorised product-owner legal disposition before changing any legal release gate; external counsel may be consulted but is not a separate mandatory gate.
 
 ## CI acceptance commands
 

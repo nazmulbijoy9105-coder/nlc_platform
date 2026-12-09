@@ -4,6 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
+import app.rule_engine.engine as engine_module
 from app.services.pdf_report_service import ScoreReconciliationError, build_compliance_report_html
 from app.services.rescue_service import _derive_plan_target
 from canonical_architecture.scoring_spec import allocate_flag_deductions
@@ -29,22 +30,15 @@ def _flag(rid, sev, imp):
 
 
 def _enable_authorized_score_for_report_test(monkeypatch, rule_ids):
-    # Arithmetic/report tests opt into an isolated complete catalogue. This
-    # fixture is local to the test and never changes production verification.
-    monkeypatch.setattr("app.services.pdf_report_service.LEGAL_SCORE_RELEASED", True)
-    monkeypatch.setattr(
-        "app.services.pdf_report_service.PRODUCT_SCORING_RULE_IDS",
-        frozenset(rule_ids),
-    )
+    # Report arithmetic uses only the in-scope rules exercised by each test.
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    test_rules = frozenset(rule_ids)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", test_rules)
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", test_rules)
     monkeypatch.setattr(
         "app.services.pdf_report_service.SCORE_DEDUCTION_RULE_IDS",
         frozenset(rule_ids),
     )
-    monkeypatch.setattr(
-        "app.services.pdf_report_service.VERIFIED_RULE_IDS",
-        frozenset(rule_ids),
-    )
-
 
 FLAGS = [
     _flag("REG-002", "BLACK", 12),

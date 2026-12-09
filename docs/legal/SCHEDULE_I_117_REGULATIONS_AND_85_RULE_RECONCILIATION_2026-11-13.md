@@ -17,7 +17,7 @@
 2. Therefore 48/85 rows are expressly CORRECTION_REQUIRED, REVIEW_REQUIRED or NO_MAPPING_YET. Another 13 are conditional, internal-derived or version-review items; the remaining 24 are CANDIDATE_ONLY, not approved rules. The seven conditional rows must not be treated as universal private-company obligations. The three internal-derived rows must not be represented as independent statutory offences.
 3. No authenticated, registered Articles of Association (AoA) for a named company were found in the repository or the relevant conversation/library search. No clause-by-clause company-specific AoA comparison can honestly be marked complete. The rule CSV itself marks COMPANY_ARTICLES_REQUIRED for TR-003 and TR-005.
 4. The official Bangladesh Laws source is the authentic Bangla Companies Act 1994. Its section 17(2) lists deemed Schedule I regulations as **56, 66, 71, 78, 79, 80, 81, 82, 95, 97, 105, 108, 112, 113, 114, 115 and 116**. A secondary ICAB 2024 table instead says regulation 96 for interim dividend. That is a material source discrepancy: section 17(2) says 97, and the schedule copy also places interim dividend at regulation 97. Do not use the ICAB table's 96 without correction.
-5. Section 17(2)'s deemed-inclusion mechanism and section 18's gap-filling mechanism must be modelled separately. For a private company, the proviso to s.17(2) says regs. 78–82 are not deemed included unless it is a subsidiary of a public company. Section 18 separately addresses Schedule I regulations not excluded or modified by registered Articles, so the precise interaction for regs. 78–82 and the phrase “so far as applicable” requires counsel opinion. Do not collapse this into a Boolean “private companies exempt from regs. 78–82”.
+5. Section 17(2)'s deemed-inclusion mechanism and section 18's gap-filling mechanism must be modelled separately. For a private company, the proviso to s.17(2) says regs. 78–82 are not deemed included unless it is a subsidiary of a public company. Section 18 separately addresses Schedule I regulations not excluded or modified by registered Articles, so the precise interaction for regs. 78–82 and the phrase “so far as applicable” requires qualified Bangladesh legal review. Do not collapse this into a Boolean “private companies exempt from regs. 78–82”.
 6. Schedule I is a governance/default-regulation framework, not a list of 117 recurring statutory filing deadlines. Many regulations operate only when a relevant transaction or governance event occurs; others are default terms that may be displaced by Articles, subject to mandatory Act provisions.
 7. The accessible full Schedule I text used for the provisional crosswalk is a third-party reproduced PDF, not the official Bangladesh Laws source. ICAB's 2024 workbook is also secondary and expressly educational. The authentic Bangla schedule text and Gazette/amendment chain still need to be pinned before final legal validation.
 
@@ -74,7 +74,7 @@ Important source defects to resolve:
 | 26 | Board resolution forfeiting shares | None | Missing; do not infer forfeiture from non-payment alone |
 | 27 | Sale/disposal or cancellation of forfeiture | None | Missing |
 | 28 | Consequences of forfeiture and continuing sums due | None | Missing |
-| 29 | Director declaration as evidence and title on sale | None | Missing; evidentiary consequence requires counsel |
+| 29 | Director declaration as evidence and title on sale | None | Missing; evidentiary consequence requires qualified legal review |
 | 30 | Fixed-time unpaid issue sums treated as calls for forfeiture | None | Missing |
 | 31 | Conversion of paid-up shares into stock / reconversion | CAP-001 | Missing specific transaction; current CAP-001 is too composite |
 | 32 | Transfer of stock and restrictions | None | Missing |
@@ -123,7 +123,7 @@ Important source defects to resolve:
 | 75 | Directors' statutory filing/compliance responsibilities | CAP-002; CAP-004; CHG-001; AR-001; DIR-001/002; SH-003 | Overbroad umbrella; decompose by specific filing and actor |
 | 76 | Board/member/committee minutes and director signatures | AGM-006; BOD-003; REG-001/002 | Partial; cite s.89 and distinguish minute books/records |
 | 77 | Common seal use and execution formalities | None | Missing; first verify whether/how seal is used and current legal effect |
-| 78 | Director vacation/disqualification events | DIR-008; DIR-004 | DEEMED-S17 only for public companies and private subsidiaries under s.17 proviso; s.18 interaction requires counsel |
+| 78 | Director vacation/disqualification events | DIR-008; DIR-004 | DEEMED-S17 only for public companies and private subsidiaries under s.17 proviso; s.18 interaction requires qualified legal review |
 | 79 | Retirement by rotation | None | Same conditional legal treatment as reg.78; not a universal ordinary-private-company scoring rule |
 | 80 | Which directors retire | None | Same conditional legal treatment; needs company type and Articles |
 | 81 | Eligibility for re-election | None | Same conditional legal treatment; needs company type and Articles |
@@ -168,7 +168,7 @@ Important source defects to resolve:
 
 - The 85 rules cover only fragments of Schedule I. The most serious missing Schedule I areas are lien/calls/forfeiture (regs. 9–17, 24–30), share warrants/stock (31–40), class rights/pre-emption (3–5, 42–43), EGM and voting mechanics (49, 51, 54–55, 57–68), board quorum/delegation/committee (89–94), dividend governance (96–103), and detailed accounts/inspection/circulation (104–111).
 - Several Schedule I matters are constitutional defaults or transaction controls, not recurring deadlines. They should be represented as event-triggered obligations/decision checks, not fabricated calendar reminders.
-- Regulations 78–82 need a legal applicability resolver, not a blanket private-company exclusion flag. The s.17(2) proviso and s.18 must be read together by counsel for the company's registration date, type, subsidiary status, Articles and amendments.
+- Regulations 78–82 need a legal applicability resolver, not a blanket private-company exclusion flag. The s.17(2) proviso and s.18 must be read together by a qualified Bangladesh legal reviewer for the company's registration date, type, subsidiary status, Articles and amendments.
 
 ## 4. Reconciliation of all 85 existing NLC rules
 
@@ -250,7 +250,7 @@ Every regulation/rule needs these independent fields:
 - Articles clause ID/version, whether expressly adopted, excluded, modified, inconsistent, or silent;
 - duty actor, action, trigger, computation formula, day-count convention, exceptions, extension/consent/order state;
 - evidence type, evidence provenance, identity binding, received/verified timestamps;
-- legal validation state (owner-attested, primary-source-pinned, legal proposition reviewed, independent counsel validated);
+- legal validation state (owner-attested, primary-source-pinned, legal proposition reviewed, qualified legal review recorded);
 - implementation state (unit/integration/parity tested) and production-release state (separate signed release event).
 
 Use tri-state/typed outcomes such as SATISFIED, NOT_SATISFIED, UNKNOWN, NOT_APPLICABLE and REQUIRES_LAWYER_JUDGMENT. Missing Articles or missing evidence must resolve to UNKNOWN / EVIDENCE_MISSING, never FAIL.
@@ -258,7 +258,7 @@ Use tri-state/typed outcomes such as SATISFIED, NOT_SATISFIED, UNKNOWN, NOT_APPL
 ## 8. Acceptance criteria before any Schedule I or 85-rule release
 
 1. Obtain and pin the authentic Bangla Schedule I text and all amendment/Gazette instruments affecting it.
-2. Have Bangladesh company-law counsel resolve s.17(2) and s.18 interaction, particularly regs.78–82 for private companies and private subsidiaries of public companies.
+2. Have a qualified Bangladesh legal practitioner resolve s.17(2) and s.18 interaction, particularly regs.78–82 for private companies and private subsidiaries of public companies.
 3. Correct the s.17(2) interim-dividend regulation number from 96 to 97 across seed data, source registry, documentation and tests.
 4. Compare every reg.1–117 with the actual registered AoA and every filed amendment for the target company; record clause-level match/exclude/modify/silent/conflict evidence.
 5. Reconcile all 85 CSV rows against the live canonical rule registry; explain any row absent from the database or any extra database rule absent from the CSV.

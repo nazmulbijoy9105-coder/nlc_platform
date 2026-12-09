@@ -16,6 +16,7 @@ IMPORTANT: All 29 ORM models must be imported below so Alembic
            via 'from app.models import *' through Base.metadata.
 """
 import asyncio
+import logging
 import os
 import sys
 from logging.config import fileConfig
@@ -36,6 +37,8 @@ from sqlalchemy import (
 )
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
+
+logger = logging.getLogger("alembic.runtime.migration")
 
 
 class NLCPostgresqlImpl(PostgresqlImpl):
@@ -194,6 +197,7 @@ MIGRATION_ONLY_TABLES = frozenset({
     "legal_release_quarantine_events",
     "legal_rule_identity_archive",
     "legal_rule_reconciliation_audit",
+    "legal_rule_revision_candidates",
     "rls_signing_key",
     "section150_legacy_status_snapshot",
     "share_transfer_legacy_status_snapshot",
@@ -406,7 +410,90 @@ def prepare_production_migration_role(connection: Connection) -> None:
     nlc_migration_owner group, which owns migration-managed objects and has
     BYPASSRLS for the SECURITY DEFINER RLS helpers.
     """
-    if not _is_production_migration_environment():
+    # Test and local integration databases also use the dedicated migration
+    # login. When that identity is present, assume the same non-login owner
+    # role used in production rather than granting DDL directly to the login.
+    session_user = connection.execute(
+        text("SELECT session_user")
+    ).scalar_one()
+    production_migration = _is_production_migration_environment()
+    if not production_migration and session_user == "nlc_migrator":
+        # Legacy CI compatibility path. The login is explicitly checked as
+        # non-superuser and NOBYPASSRLS before it may assume the owner role.
+        # This branch is never available when ENVIRONMENT marks production.
+        server_version = connection.execute(
+            text("SELECT current_setting('server_version_num')::int")
+        ).scalar_one()
+        if server_version < 160000:
+            raise RuntimeError(
+                "CI migration role validation requires PostgreSQL 16+ "
+                "for explicit SET-only membership checks."
+            )
+        current_user = connection.execute(
+            text("SELECT current_user")
+        ).scalar_one()
+        owner_role = connection.execute(
+            text(
+                """
+                SELECT rolcanlogin, rolsuper, rolcreatedb, rolcreaterole,
+                       rolinherit, rolreplication, rolbypassrls
+                  FROM pg_roles
+                 WHERE rolname = 'nlc_migration_owner'
+                """
+            )
+        ).one_or_none()
+        if current_user != "nlc_migrator":
+            raise RuntimeError(
+                "CI migration login mismatch: expected current_user "
+                "'nlc_migrator', observed " + repr(current_user) + "."
+            )
+        login_role = connection.execute(
+            text(
+                """
+                SELECT rolcanlogin, rolsuper, rolcreatedb, rolcreaterole,
+                       rolinherit, rolreplication, rolbypassrls
+                  FROM pg_roles
+                 WHERE rolname = 'nlc_migrator'
+                """
+            )
+        ).one_or_none()
+        if login_role is None or tuple(login_role) != (
+            True, False, False, False, False, False, False
+        ):
+            raise RuntimeError(
+                "CI migration login nlc_migrator must be LOGIN, NOSUPERUSER, "
+                "NOCREATEDB, NOCREATEROLE, NOINHERIT, NOREPLICATION and NOBYPASSRLS."
+            )
+        if owner_role is None or tuple(owner_role) != (
+            False, False, False, False, False, False, True
+        ):
+            raise RuntimeError(
+                "CI requires nlc_migration_owner to be NOLOGIN, "
+                "NOSUPERUSER, NOCREATEDB, NOCREATEROLE, NOINHERIT, "
+                "NOREPLICATION and BYPASSRLS."
+            )
+        membership = connection.execute(
+            text(
+                """
+                SELECT m.admin_option, m.inherit_option, m.set_option
+                  FROM pg_auth_members AS m
+                  JOIN pg_roles AS granted_role ON granted_role.oid = m.roleid
+                  JOIN pg_roles AS member_role ON member_role.oid = m.member
+                 WHERE granted_role.rolname = 'nlc_migration_owner'
+                   AND member_role.rolname = 'nlc_migrator'
+                """
+            )
+        ).one_or_none()
+        if membership is None or tuple(membership) != (False, False, True):
+            raise RuntimeError(
+                "CI nlc_migrator requires explicit SET-only membership in "
+                "nlc_migration_owner; superuser privilege is not accepted as "
+                "evidence of the declared membership contract."
+            )
+        connection.execute(text("SET ROLE nlc_migration_owner"))
+        return
+
+    if not production_migration and session_user != "nlc_migration_user":
         return
 
     session_user, current_user, server_version = connection.execute(
@@ -706,6 +793,7 @@ async def run_async_migrations() -> None:
 
     try:
         async with connectable.connect() as connection:
+            migration_error = None
             try:
                 await connection.execute(text("SET timezone = 'UTC'"))
                 await connection.commit()
@@ -718,14 +806,24 @@ async def run_async_migrations() -> None:
                 await connection.commit()
                 await connection.run_sync(do_run_migrations)
                 await connection.commit()
+            except BaseException as exc:
+                migration_error = exc
+                raise
             finally:
-                if _is_production_migration_environment():
-                    # RESET ROLE is essential with pooled PostgreSQL endpoints:
-                    # a second Alembic CLI invocation must not inherit the
-                    # previous process's elevated current_user state.
+                # RESET ROLE is required for production and isolated CI. A failed
+                # reset/rollback must be visible: the session may retain the owner
+                # role until the connection is definitively closed.
+                try:
                     await connection.rollback()
                     await connection.execute(text("RESET ROLE"))
                     await connection.commit()
+                except Exception:
+                    if migration_error is None:
+                        raise
+                    logger.exception(
+                        "Migration rollback/RESET ROLE failed while preserving "
+                        "the original migration exception; connection teardown is required."
+                    )
     finally:
         await connectable.dispose()
 

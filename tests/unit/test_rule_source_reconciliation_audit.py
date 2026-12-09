@@ -27,7 +27,7 @@ def test_ast_rule_source_reconciliation_is_complete_and_fail_closed(tmp_path: Pa
         ["git", "rev-parse", "HEAD"], cwd=ROOT, check=True, capture_output=True, text=True
     ).stdout.strip()
     assert report["baseline_commit"] == current_commit
-    assert report["schema_version"] == "1.5.0"
+    assert report["schema_version"] == "1.6.0"
     assert report["report_type"] == "AST_SOURCE_DEFINITION_RECONCILIATION_NOT_LEGAL_APPROVAL"
     expected_source_paths = {
         "scripts/seed_rules.py",
@@ -75,10 +75,10 @@ def test_ast_rule_source_reconciliation_is_complete_and_fail_closed(tmp_path: Pa
     assert approvals["product_status_approved_rule_ids"] == 85
     assert approvals["product_active_rule_ids"] == 85
     assert approvals["product_score_eligible_rule_ids"] == 85
-    assert approvals["counsel_approved_rule_ids"] == 0
-    assert approvals["counsel_approved_matches_verified"] is True
-    assert approvals["counsel_review_required_rule_ids"] == 85
-    assert approvals["independently_verified_rule_ids"] == 0
+    assert approvals["legal_disposition_approved_rule_ids"] == 0
+    assert approvals["legal_disposition_matches_verified"] is True
+    assert approvals["legal_review_required_rule_ids"] == 85
+    assert approvals["legal_review_verified_rule_ids"] == 0
     evaluator = report["evaluator_registry_summary"]
     assert evaluator["product_scoring_rule_ids"] == 85
     assert evaluator["product_scoring_ids_match_canonical"] is True
@@ -114,14 +114,14 @@ def test_ast_rule_source_reconciliation_is_complete_and_fail_closed(tmp_path: Pa
         assert approval_row["product_status_approved"] is True
         assert approval_row["product_active"] is True
         assert approval_row["product_score_eligible"] is True
-        assert approval_row["counsel_approved"] is False
-        assert approval_row["counsel_status"] == "REVIEW_REQUIRED"
-        assert approval_row["independently_verified"] is False
+        assert approval_row["legal_disposition_approved"] is False
+        assert approval_row["legal_review_status"] == "REVIEW_REQUIRED"
+        assert approval_row["legal_review_verified"] is False
         assert rule["product_decision_status"] == "PRODUCT_APPROVED"
         assert rule["legal_review_status"] == "REVIEW_REQUIRED"
         evaluator_row = rule["evaluator_registry"]
         assert evaluator_row["product_scoring_member"] is True
-        assert evaluator_row["verified_counsel_member"] is False
+        assert evaluator_row["legal_review_approved"] is False
         assert evaluator_row["score_deduction_member"] is True
         assert evaluator_row["authorized_black_override_member"] is (rule["historical_rule_id"] == "INC-003")
         identity_row = rule["identity_registry"]

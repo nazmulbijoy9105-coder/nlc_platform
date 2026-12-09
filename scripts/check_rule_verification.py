@@ -47,6 +47,42 @@ def _seed_rule_ids(source: str) -> set[str]:
 
 
 
+def _verified_rule_ids_empty(source: str) -> bool:
+    """Require one empty declaration and reject every later form of rebinding."""
+    tree = ast.parse(source)
+    stores = [
+        node for node in ast.walk(tree)
+        if isinstance(node, ast.Name)
+        and node.id == "VERIFIED_RULE_IDS"
+        and isinstance(node.ctx, ast.Store)
+    ]
+    if len(stores) != 1:
+        return False
+
+    declaration = stores[0]
+    assignments = [
+        node for node in ast.walk(tree)
+        if (
+            isinstance(node, ast.AnnAssign)
+            and node.target is declaration
+        ) or (
+            isinstance(node, ast.Assign)
+            and len(node.targets) == 1
+            and node.targets[0] is declaration
+        )
+    ]
+    if len(assignments) != 1:
+        return False
+    value = assignments[0].value
+    return (
+        isinstance(value, ast.Call)
+        and isinstance(value.func, ast.Name)
+        and value.func.id == "frozenset"
+        and not value.args
+        and not value.keywords
+    )
+
+
 def _seed_rule_rows(source: str) -> list[dict]:
     """Return literal seed rule dictionaries for release-policy validation."""
     tree = ast.parse(source)
@@ -83,11 +119,11 @@ def main() -> int:
 
     print(f"PASS: exact engine/seed inventory parity ({len(engine)}/{len(seed)})")
 
-    # Product approval and independent legal verification are separate registers.
+    # Product scoring approval and statutory-source verification are separate controls.
     product_path = Path("docs/product/product_rule_approval_register.yaml")
     legal_path = Path("docs/legal/legal_approval_register.yaml")
     if not product_path.exists() or not legal_path.exists():
-        print("FAIL: product-owner or independent-counsel approval register missing")
+        print("FAIL: product-owner approval or statutory-source verification register missing")
         return 1
     product_approval = product_path.read_text(encoding="utf-8")
     product_header = product_approval.split("rules:", 1)[0]
@@ -124,14 +160,22 @@ def main() -> int:
     legal_row_ids = set(re.findall(
         r"^\s*- rule_id:\s*([A-Z]{2,12}-\d{3})\s*$", legal_approval, re.MULTILINE
     ))
-    counsel_approved_ids = set(re.findall(
-        r"^\s+- ([A-Z]{2,12}-\d{3})\s*$", legal_header, re.MULTILINE
-    ))
+    # The header may use block or inline YAML lists; inspect every rule token
+    # before the rules: body so an inline approval cannot bypass this guard.
+    approved_legal_ids = set(re.findall(r"\b[A-Z]{2,12}-\d{3}\b", legal_header))
     review_required_count = len(re.findall(
         r"^\s+status:\s*REVIEW_REQUIRED\s*$", legal_approval, re.MULTILINE
     ))
-    if "approval_policy: independent_counsel_only" not in legal_header or counsel_approved_ids or legal_row_ids != seed or review_required_count != len(seed):
-        print("FAIL: legal register must retain all 85 rules as REVIEW_REQUIRED with no counsel approvals")
+    if (
+        "approval_policy: qualified_bd_legal_practitioner_plus_product_owner_disposition"
+        not in legal_header
+        or "qualified_legal_reviewer_required: true" not in legal_header
+        or "external_counsel_required: false" not in legal_header
+        or approved_legal_ids
+        or legal_row_ids != seed
+        or review_required_count != len(seed)
+    ):
+        print("FAIL: the checked-in fail-closed legal register must require qualified Bangladesh practitioner review plus separate product-owner disposition, retain all 85 REVIEW_REQUIRED rows and contain no approved IDs; independent external counsel is optional")
         return 1
 
     # Fail closed at the data source too: an empty engine allowlist is not
@@ -222,13 +266,13 @@ def main() -> int:
         print("FAIL: seed_rules.py must insert new canonical rows as active")
         return 1
 
-    expected_release_assignment = 'LEGAL_SCORE_RELEASED: bool = os.getenv("LEGAL_SCORE_RELEASED", "true").strip().lower() in {"true", "1", "yes", "on"}'
+    expected_release_assignment = 'LEGAL_SCORE_RELEASED: bool = os.getenv("LEGAL_SCORE_RELEASED", "false").strip().lower() in {"true", "1", "yes", "on"}'
     if expected_release_assignment not in engine_source:
-        print("FAIL: product release must use LEGAL_SCORE_RELEASED env var and default to true")
+        print("FAIL: product release must use LEGAL_SCORE_RELEASED env var and default to false")
         return 1
     env_example = Path(".env.example").read_text(encoding="utf-8")
-    if not re.search(r"^LEGAL_SCORE_RELEASED=true$", env_example, re.MULTILINE):
-        print("FAIL: .env.example must enable product scoring by default")
+    if not re.search(r"^LEGAL_SCORE_RELEASED=false$", env_example, re.MULTILINE):
+        print("FAIL: .env.example must keep product scoring disabled by default")
         return 1
     release_tree = ast.parse(engine_source)
     release_function = next(
@@ -236,25 +280,127 @@ def main() -> int:
          if isinstance(node, ast.FunctionDef) and node.name == "legal_score_is_released"),
         None,
     )
-    release_function_source = (
-        ast.get_source_segment(engine_source, release_function) or ""
-        if release_function is not None else ""
+    if release_function is None:
+        print("FAIL: canonical legal_score_is_released() function missing")
+        return 1
+    release_nodes = list(ast.walk(release_function))
+    # The guard must inspect the expression actually returned, not merely
+    # find gate-shaped fragments in dead branches or unused assignments.
+    returned_predicates = [
+        node.value for node in ast.walk(release_function)
+        if isinstance(node, ast.Return)
+        and isinstance(node.value, ast.BoolOp)
+        and isinstance(node.value.op, ast.And)
+    ]
+    if len(returned_predicates) != 1:
+        print("FAIL: release predicate must have one explicit returned AND expression")
+        return 1
+    returned_nodes = list(ast.walk(returned_predicates[0]))
+    has_explicit_switch = any(
+        isinstance(node, ast.Compare)
+        and isinstance(node.left, ast.Name)
+        and node.left.id == "LEGAL_SCORE_RELEASED"
+        and any(isinstance(op, ast.Is) for op in node.ops)
+        and any(isinstance(value, ast.Constant) and value.value is True for value in node.comparators)
+        for node in returned_nodes
     )
-    if (
-        "VERIFIED_RULE_IDS" in release_function_source
-        or "issubset" in release_function_source
-        or "PRODUCT_SCORING_RULE_IDS" not in release_function_source
-    ):
-        print("FAIL: product release function must depend on the product allowlist, not counsel verification")
+    has_nonempty_scoped_set = any(
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "bool"
+        and len(node.args) == 1
+        and isinstance(node.args[0], ast.Name)
+        and node.args[0].id == "required_rule_ids"
+        for node in returned_nodes
+    )
+    has_complete_verified_subset = any(
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "issubset"
+        and isinstance(node.func.value, ast.Name)
+        and node.func.value.id == "required_rule_ids"
+        and len(node.args) == 1
+        and isinstance(node.args[0], ast.Name)
+        and node.args[0].id == "VERIFIED_RULE_IDS"
+        for node in returned_nodes
+    )
+    scoped_assignment = next(
+        (
+            node for node in release_function.body
+            if isinstance(node, ast.Assign)
+            and any(isinstance(target, ast.Name) and target.id == "required_rule_ids" for target in node.targets)
+        ),
+        None,
+    )
+    has_rjsc_scope_intersection = bool(
+        scoped_assignment
+        and any(
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "intersection"
+            and isinstance(node.func.value, ast.Name)
+            and node.func.value.id == "PRODUCT_SCORING_RULE_IDS"
+            and len(node.args) == 1
+            and isinstance(node.args[0], ast.Name)
+            and node.args[0].id == "RJSC_IN_SCOPE_RULE_IDS"
+            for node in ast.walk(scoped_assignment.value)
+        )
+    )
+    parity_try = next(
+        (
+            node for node in release_function.body
+            if isinstance(node, ast.Try)
+            and any(
+                isinstance(call, ast.Call)
+                and isinstance(call.func, ast.Name)
+                and call.func.id == "assert_rjsc_scope_parity"
+                for call in ast.walk(node)
+            )
+        ),
+        None,
+    )
+    parity_call_in_try_body = bool(
+        parity_try
+        and any(
+            isinstance(call, ast.Call)
+            and isinstance(call.func, ast.Name)
+            and call.func.id == "assert_rjsc_scope_parity"
+            for statement in parity_try.body
+            for call in ast.walk(statement)
+        )
+    )
+    parity_exception_handler_returns_false = bool(
+        parity_try
+        and any(
+            isinstance(handler.type, ast.Name)
+            and handler.type.id == "Exception"
+            and any(
+                isinstance(stmt, ast.Return)
+                and isinstance(stmt.value, ast.Constant)
+                and stmt.value.value is False
+                for stmt in handler.body
+            )
+            for handler in parity_try.handlers
+        )
+    )
+    parity_fails_closed = (
+        parity_call_in_try_body and parity_exception_handler_returns_false
+    )
+    if not all((
+        has_explicit_switch,
+        has_nonempty_scoped_set,
+        has_complete_verified_subset,
+        has_rjsc_scope_intersection,
+        parity_fails_closed,
+    )):
+        print("FAIL: returned release predicate must depend on explicit switch, non-empty RJSC-scoped product IDs and complete VERIFIED_RULE_IDS; registry parity errors must fail closed")
         return 1
 
-    verified_match = re.search(
-        r"^VERIFIED_RULE_IDS:\s*frozenset\[str\]\s*=\s*frozenset\(\{([\s\S]*?)\}\)",
-        engine_source, re.MULTILINE
-    )
-    verified_engine_ids = set(re.findall(r'"([A-Z]{2,12}-\d{3})"', verified_match.group(1))) if verified_match else set()
-    if verified_engine_ids:
-        print(f"FAIL: default VERIFIED_RULE_IDS must remain empty pending independent Bangladesh-counsel verification; found={sorted(verified_engine_ids)}")
+    # The engine AST must contain exactly one literal empty allowlist declaration.
+    # This rejects populated, dynamic, list-backed, wrapped, missing or duplicate assignments.
+    verified_engine_ids: set[str] = set()
+    if not _verified_rule_ids_empty(engine_source):
+        print("FAIL: VERIFIED_RULE_IDS must have exactly one literal empty frozenset default until rule-specific verification and owner disposition exist")
         return 1
 
     engine_tree = ast.parse(engine_source)
@@ -282,7 +428,7 @@ def main() -> int:
         return 1
 
     print(f"PASS: {len(seed)} catalogue rules match engine, seed and legal register")
-    print(f"PASS: {len(product_ids)} rules are product-active and score-eligible; counsel-verified IDs remain separate: {len(verified_engine_ids)}")
+    print(f"PASS: {len(product_ids)} rules are product-active and score-eligible; source-verified IDs remain separate: {len(verified_engine_ids)}")
     return 0
 
 

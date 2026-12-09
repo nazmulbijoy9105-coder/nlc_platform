@@ -2,7 +2,7 @@
 
 ## Scope and authority
 
-Repository baseline reviewed: `main` at `d5d1e0a2c52cc0881c356e17b1628fdd0b4d915b` (PR #382 merge). Post-deployment verification updated 21 November 2026. This is a first-pass source-backed engineering audit of high-impact Companies Act 1994 (Bangladesh) mappings and the current production scoring data. It is not a completed 85-rule legal opinion, a statutory compliance certificate, or independent counsel approval.
+Repository baseline reviewed: `main` at `d5d1e0a2c52cc0881c356e17b1628fdd0b4d915b` (PR #382 merge). Post-deployment verification updated 21 November 2026. This is a first-pass source-backed engineering audit of high-impact Companies Act 1994 (Bangladesh) mappings and the current production scoring data. It is not a completed 85-rule legal opinion or a statutory compliance certificate; independent external-counsel review is optional.
 
 Primary sources checked:
 
@@ -15,7 +15,7 @@ Primary sources checked:
 - RJSC eBRS official filing FAQ (Form IX, Form XII, Form XV and filing periods): https://ebrs.roc.gov.bd/public/faqs
 - RJSC official Form IX PDF: https://roc.gov.bd/sites/default/files/files/roc.portal.gov.bd/forms/6ad39f2f_1cd0_4910_acce_7f477f3def68/FORM%20IX%20%282%29.pdf
 
-The promulgated Bangla text must be treated as controlling where an English translation differs. Each rule still requires amendment chronology, company-type applicability, Articles review, exceptions, evidence, remedies and counsel disposition.
+The promulgated Bangla text must be treated as controlling where an English translation differs. Each rule still requires amendment chronology, company-type applicability, Articles review, exceptions, evidence, remedies and an authorised product-owner legal disposition. Independent external counsel may be consulted, but separate counsel sign-off is not a mandatory product-release gate.
 
 ## Rule mapping checks
 
@@ -77,12 +77,12 @@ The audit script is a citation-anchor consistency check only. It does not establ
 
 The earlier CI result (`44775805744`: `0 FAIL / 63 WARN / 52 PASS`) is a historical snapshot and must not be represented as the current audit inventory. The current `tools/legal_citation_audit.py` disposition tables classify all 85 canonical IDs without overlap: 58 have candidate anchor expectations, 17 are explicitly out of scope for the Companies Act-only audit and require their separate statutory source review, and 10 are explicitly review-only with a recorded rationale. The audit inventory therefore has no unclassified canonical rule IDs; the new unit contract test locks this 85/85 classification and keeps `VERIFIED_RULE_IDS` empty.
 
-This is an engineering-audit reconciliation, **not resolution of the underlying legal questions**. A candidate anchor match is not proof that the legal proposition is correct, an out-of-scope disposition is not a pass, and a review-only disposition is not a legal finding. All 85 rules remain outside the independent counsel allowlist until the required primary-source, amendment, applicability, exception, evidence and reviewer provenance are approved. The older 54-ID warning list remains historical context only; do not use it as the current count of unclassified IDs.
+This is an engineering-audit reconciliation, **not resolution of the underlying legal questions**. A candidate anchor match is not proof that the legal proposition is correct, an out-of-scope disposition is not a pass, and a review-only disposition is not a legal finding. All 85 rules remain outside `VERIFIED_RULE_IDS` until the required primary-source, amendment, applicability, exception, evidence and authorised product-owner disposition are recorded. External counsel review is optional. The older 54-ID warning list remains historical context only; do not use it as the current count of unclassified IDs.
 
 ## Scoring and legal verification — separate controls
 
-- Product scoring: the engine's `LEGAL_SCORE_RELEASED` switch defaults to true; `PRODUCT_SCORING_RULE_IDS` and `SCORE_DEDUCTION_RULE_IDS` each contain the 85 product-owner-approved rule IDs. Production Render was explicitly set to `LEGAL_SCORE_RELEASED=true` on 20 November 2026 and deployment `dep-dc07cb61egvs7387q090` is confirmed live on SHA `dfdd96fa6fadd48e6080acf1375286ff78113f6b`.
-- Independent legal verification: `VERIFIED_RULE_IDS` remains empty. All 85 entries in `docs/legal/legal_approval_register.yaml` remain `REVIEW_REQUIRED / score_eligible: false`. No independent counsel approval is recorded.
+- Product scoring: the 20 November 2026 snapshot recorded `LEGAL_SCORE_RELEASED=true`. This is a historical, operator-reported deployment observation, not current live-production evidence. The current code and `.env.example` default to false, and customer-facing scoring remains blocked unless the full legal verification predicate succeeds.
+- Independent legal verification: `VERIFIED_RULE_IDS` remains empty in the last recorded engineering snapshot. All 85 entries in `docs/legal/legal_approval_register.yaml` remain `REVIEW_REQUIRED / score_eligible: false`. Product-owner legal disposition requires authenticated primary-source evidence and does not replace it. External counsel review is optional.
 - Product scoring is a deterministic NLC risk metric, not a legal opinion, statutory verification or compliance certificate. Deductions must remain gated by confirmed violation, applicability, provenance, evidence sufficiency, state and category caps. `UNKNOWN`, `NOT_EVALUATED`, `DISPUTED` and `REQUIRES_LAWYER_JUDGMENT` must not be treated as compliant or scored as a confirmed violation.
 
 ## Production database observations — read-only
@@ -106,10 +106,10 @@ On the same production branch, the runtime role `nlc_app_role` reported `rolsupe
 
 Post-migration policy inventory now shows `company_user_access_admin_write` and `company_user_access_scoped_read`; the former `company_user_access_staff_write` policy is absent. `compliance_score_history` has only tenant-scoped INSERT and SELECT policies; `user_activity_logs` still has exactly one actor/tenant policy. These catalog checks are spot checks, not a full signed-user cross-tenant denial matrix.
 
-## Release disposition
+## Release disposition — 20 November 2026 historical snapshot
 
-1. Keep product scoring enabled as an explicitly labelled product risk metric.
-2. Keep legal verification fail-closed: zero `VERIFIED_RULE_IDS` until actual independent, rule-specific counsel decisions are recorded.
+1. The 20 November snapshot recorded product scoring as enabled for an explicitly labelled product risk metric. This is a historical disposition only; it was superseded by the 3 December 2026 operator-reported OFF state below. Do not treat this item as current release authorisation.
+2. Keep legal verification fail-closed: zero `VERIFIED_RULE_IDS` until rule-specific primary-source evidence, operative intervals, applicability and authorised product-owner legal dispositions are recorded.
 3. Keep all unresolved rule outcomes non-scoring; no default GREEN, no missing-evidence breach and no automatic BLACK from a backlog or allegation.
 4. PR #382 is merged and the exact main SHA has passed CI; migration 0112→0122 is complete, Render is live, and liveness/readiness are green. Continue the full signed-user tenant-isolation matrix; the current RLS evidence is still a spot check.
 5. Obtain an authenticated production response from `GET /api/v1/companies/{company_id}/rule-coverage`, then run a fresh authorized evaluation only after reviewing its applicability and evidence inputs; reconcile the 15 November evaluation with score history.
@@ -163,7 +163,7 @@ The earlier citation-audit output reported unmapped candidate anchors across 54 
 - explicitly documented review-only propositions (including REG-001, REG-003, DEF-002, BNK-001..003, AGM-007, DIR-005/006 and ESC-003);
 - instruments requiring a separate statute-specific audit.
 
-This is a technical traceability correction, not source authentication. A candidate string in engine code is not proof that the provision is current, operative or applicable. The independent counsel register remains 85 `REVIEW_REQUIRED`, `VERIFIED_RULE_IDS` remains empty, and no rule is promoted by this audit.
+This is a technical traceability correction, not source authentication. A candidate string in engine code is not proof that the provision is current, operative or applicable. The legal approval register remains 85 `REVIEW_REQUIRED`, `VERIFIED_RULE_IDS` remains empty, and no rule is promoted by this audit. Independent external-counsel approval is not a separate prerequisite.
 
 REG-003 is expressly unresolved: Companies Act section 34(2) is not accepted as a registered-office-location authority. The engine/seed candidate basis is now recorded as an unresolved location proposition; no breach may be inferred pending primary-source and counsel review.
 
@@ -181,4 +181,11 @@ CI run [#44848489920](https://github.com/nazmulbijoy9105-coder/nlc_platform/acti
 - 91 candidate-anchor matches
 - 28 explicit review-only / separate-instrument dispositions
 
-The 54 previously reported unmapped rule IDs are now accounted for by candidate-anchor matches, explicit review-only holds or separate statute-specific audit scope. This closes the **technical unmapped-anchor warnings**. It does not close substantive source review: every counsel approval entry remains `REVIEW_REQUIRED`, source artifacts and effective-date intervals remain to be authenticated, and `VERIFIED_RULE_IDS` remains empty.
+The 54 previously reported unmapped rule IDs are now accounted for by candidate-anchor matches, explicit review-only holds or separate statute-specific audit scope. This closes the **technical unmapped-anchor warnings**. It does not close substantive source review: every rule remains `REVIEW_REQUIRED`, source artifacts and effective-date intervals remain to be authenticated, and `VERIFIED_RULE_IDS` remains empty; independent external-counsel review is optional.
+
+
+## Operational correction — 3 December 2026
+
+The 20 November 2026 product-scoring setting recorded above is historical and has been superseded. On 3 December 2026, production `LEGAL_SCORE_RELEASED` was set to `false`; Render deployment `dep-dc86bfqjnfac73dv760g` is live on SHA `c9d0a50e5246d2c77ffd79d26cd06eb191bfaff7`. Code and `.env.example` defaults are false. The runtime release predicate now requires every RJSC-scoped product rule to be present in `VERIFIED_RULE_IDS`.
+
+Independent external-counsel approval is not a separate release prerequisite. `VERIFIED_RULE_IDS` is reserved for rule-specific authenticated primary-source evidence, operative interval/applicability analysis, and authorised product-owner legal disposition. The last operator-reported production snapshot recorded zero active legal revisions and zero verified rules; this was not a live probe for this audit. This document does not assert the current live state; score publication remains withheld until the deployed environment and database are reverified. The staged 85 candidate records do not alter that state.
