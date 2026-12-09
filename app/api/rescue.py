@@ -247,11 +247,8 @@ async def create_rescue_plan(
         _reconcile_engine_output_identity_conflicts,
     )
 
-    # Serialize rescue evaluation with CompanyFact writers so the profile and
-    # fact overlay observe one committed latest-version ordering.
-    await db.execute(
-        select(Company.id).where(Company.id == body.company_id).with_for_update()
-    )
+    # The Company row lock acquired above is held for this transaction and
+    # serializes the fact overlay with CompanyFact writers.
     profile_data = await company_svc.build_company_profile(body.company_id, refresh=True)
     if not profile_data:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Company profile data not found")
@@ -273,6 +270,9 @@ async def create_rescue_plan(
         }
         tips = [item for item in versions if item.id not in superseded_ids]
         if len(tips) != 1:
+            # Ignore ambiguity in keys that do not feed the profile.
+            if fact_key not in CompanyProfile.__dataclass_fields__:
+                continue
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail=(
