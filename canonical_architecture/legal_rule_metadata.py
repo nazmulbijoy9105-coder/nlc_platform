@@ -459,17 +459,15 @@ def _source_metadata(rule_id: str, rule: Any) -> LegalSourceMetadata:
         [str(item.get("official_text_url")) for item in source_revisions_for_rule(rule_id) if item.get("official_text_url")]
         + [str(item.get("url") or item.get("official_text_url") or item.get("gazette")) for item in source_validation.get("related_official_instruments", []) if item.get("url") or item.get("official_text_url") or item.get("gazette")]
     )
-    source_uri = (
-        primary.get("url")
-        or primary.get("official_text_url")
-        or source_validation.get("primary_source_url")
-    )
+    interval_primary_uri = primary.get("url") or primary.get("official_text_url")
+    workpack_primary_uri = source_validation.get("primary_source_url")
+    source_uri = interval_primary_uri or workpack_primary_uri
     source_status = "UNVERIFIED_CANDIDATE"
-    capture_status = (
-        "OFFICIAL_PRIMARY_SOURCE_LOCATED_NOT_FULLY_AUTHENTICATED"
-        if source_uri else "OFFICIAL_PRIMARY_SOURCE_NOT_LOCATED"
-    )
-    if primary.get("status") and "NOT_LOCATED" in str(primary.get("status")):
+    if interval_primary_uri:
+        capture_status = "OFFICIAL_PRIMARY_SOURCE_LOCATED_NOT_FULLY_AUTHENTICATED"
+    elif workpack_primary_uri:
+        capture_status = "WORKPACK_PRIMARY_SOURCE_URL_CANDIDATE_NOT_AUTHENTICATED"
+    else:
         capture_status = "OFFICIAL_PRIMARY_SOURCE_NOT_LOCATED"
     authority = (
         anchors[0].issuer if anchors
