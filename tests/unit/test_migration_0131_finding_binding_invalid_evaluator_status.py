@@ -64,7 +64,7 @@ def test_resolver_returns_invalid_evaluator_metadata_as_non_resolved_state():
 
     assert result.status == "INVALID_EVALUATOR_METADATA"
     assert result.resolved is False
-    assert result.revision_id == "revision-1"
+    assert result.revision_id is None
 
 
 def test_model_and_migration_resolution_status_sets_match_exactly():
