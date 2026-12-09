@@ -125,6 +125,18 @@ PRIMARY_SOURCE_CATALOGUE: dict[str, PrimarySourceRecord] = {
         "Act 60 of 2026", "2026-04-10", None,
         "Official amendment source; check any effect on trade-licence requirements and transitional provisions.",
     ),
+    "GFET_2018_VOLUME_1": PrimarySourceRecord(
+        "GFET_2018_VOLUME_1", "Guidelines for Foreign Exchange Transactions 2018, Volume 1",
+        "https://www.bb.org.bd/feidportal/guidelines/fullguide_v1.pdf", "Bangladesh Bank, Foreign Exchange Policy Department",
+        "FE Circular No. 08 of 2018", "2018-03-04", None,
+        "Official Bangladesh Bank GFET 2018 Volume 1; instructions are stated as at 30 November 2017 and must be read with later circulars.",
+    ),
+    "BANGLADESH_BANK_FDI_PORTAL": PrimarySourceRecord(
+        "BANGLADESH_BANK_FDI_PORTAL", "Bangladesh Bank Foreign Investment and Financing Portal",
+        "https://www.bb.org.bd/feidportal/fdi.php", "Bangladesh Bank, Foreign Exchange Investment Department",
+        None, None, None,
+        "Official regulator portal summarising FE Circular No. 10 of 21 June 2023 and FEID Circular No. 1 of 27 January 2025; retrieve and map each underlying circular before rule validation.",
+    ),
     "BSEC_CGC_2018": PrimarySourceRecord(
         "BSEC_CGC_2018", "BSEC Corporate Governance Code 2018",
         "https://www.sec.gov.bd/slaws/Corporate_Governance_Code_10.06.2018.pdf",
@@ -157,6 +169,8 @@ def source_records_for_law(law: str) -> tuple[PrimarySourceRecord, ...]:
         selected.append("STAMP_ACT_1899")
     if "foreign exchange regulation act 1947" in text:
         selected.append("FOREIGN_EXCHANGE_REGULATION_ACT_1947")
+    if "gfet" in text or "fe circular" in text or "feid circular" in text:
+        selected.extend(("GFET_2018_VOLUME_1", "BANGLADESH_BANK_FDI_PORTAL"))
     if "city corporation" in text:
         selected.extend(("CITY_CORPORATION_ACT_2009", "CITY_CORPORATION_AMENDMENT_ACT_2026_61"))
     if "paurashava" in text or "municipality" in text:
