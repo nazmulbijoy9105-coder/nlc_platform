@@ -133,16 +133,41 @@ def test_sample_c_verified_accidental_omission_does_not_create_notice_default():
     assert _by_rule(_flags(profile), "AGM-004") == []
 
 
-def test_sample_d_missing_minutes_upload_is_unknown_not_a_breach():
+def test_sample_d_missing_minutes_upload_is_not_evidence_of_absence():
     profile = CompanyProfile(
-        company_id="sample-d-minutes",
+        company_id="sample-d-minutes-unverified",
         company_name="Sample D Ltd",
         agm_held_this_cycle=True,
         agm_minutes_prepared=False,
     )
+    assert _by_rule(_flags(profile), "AGM-006") == []
+
+
+def test_sample_d_verified_minute_book_inspection_routes_to_legal_review():
+    profile = CompanyProfile(
+        company_id="sample-d-minutes-inspected",
+        company_name="Sample D Inspected Ltd",
+        verified_fact_keys=frozenset({
+            "agm_minutes_prepared",
+            "minutes_book_agm_maintained",
+        }),
+        verified_fact_context={
+            "agm_minutes_prepared": {
+                "document_id": "fixture://agm-minutes-inspection",
+                "source_reference": "fixture://agm-minutes-inspection",
+            },
+            "minutes_book_agm_maintained": {
+                "document_id": "fixture://minute-book-inspection",
+                "source_reference": "fixture://minute-book-inspection",
+            },
+        },
+        agm_held_this_cycle=True,
+        agm_minutes_prepared=False,
+        minutes_book_agm_maintained=False,
+    )
     finding = _by_rule(_flags(profile), "AGM-006")
     assert len(finding) == 1
-    assert finding[0].state == RuleState.UNKNOWN
+    assert finding[0].state == RuleState.REQUIRES_LAWYER_JUDGMENT
     assert finding[0].severity == Severity.NOT_EVALUATED
     assert finding[0].score_impact == 0
 
