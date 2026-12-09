@@ -18,6 +18,8 @@ def test_authenticated_rule_information_api_exposes_all_85_schemas_without_uploa
     assert len(payload["rules"]) == 85
     assert payload["file_upload_required"] is False
     assert payload["coverage"]["evidence_role_mappings_approved"] == 0
+    assert payload["coverage"]["rules_with_authenticated_primary_source"] == 0
+    assert payload["coverage"]["rules_with_complete_source_and_temporal_validation"] == 0
     assert all(rule["file_upload_required"] is False for rule in payload["rules"])
     paths = {route.path for route in router.routes}
     assert "/legal-provenance/rules/information-schema" in paths
