@@ -81,11 +81,14 @@ def _source_provenance() -> dict[str, Any]:
         ["git", "status", "--porcelain", "--untracked-files=all"], cwd=root,
         check=True, capture_output=True, text=True,
     ).stdout.splitlines()
-    # CI may create artifacts/ before this check (for example the live
-    # dependency-audit JSON). Those are generated evidence outputs, not source.
+    # CI jobs create, replace, and clean generated evidence under artifacts/.
+    # These outputs are not source inputs; ignore all artifact-path status
+    # entries (including tracked deletions) while retaining strict checks for
+    # every source path. The exact source files consumed by the rehearsal are
+    # independently SHA-256 recorded below.
     dirty = [
         line for line in dirty_status
-        if not (line[:2] == "??" and line[3:].strip('"').startswith("artifacts/"))
+        if not line[3:].strip('"').startswith("artifacts/")
     ]
     if dirty:
         raise RuntimeError(
