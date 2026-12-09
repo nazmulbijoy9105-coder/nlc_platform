@@ -26,13 +26,13 @@ Status: Optional independent-counsel review aid; all fields initially pending. I
 - VALIDATED: source, interpretation, applicability and evidence predicates approved.
 - REJECTED: do not activate; preserve rejection rationale and history.
 
-## Required product-owner disposition and optional legal reviewer record
+## Required product-owner disposition and qualified legal reviewer record
 
 Product owner (required): ____________________  Role: ____________________
 Date: _______________________  Signature / recorded approval: ____________________________
 Rule IDs and exact scope covered: ____________________  Next review: __________________
 
-Qualified Bangladesh legal reviewer (internal or external, required where the rule is marked REQUIRES_LAWYER_JUDGMENT): ____________________
+Qualified Bangladesh legal reviewer (internal or external; required for every rule before legal verification eligibility): ____________________
 Qualification / Bar enrolment: ____________________  Date: ____________________
 Written reasoning reference: ____________________
 
