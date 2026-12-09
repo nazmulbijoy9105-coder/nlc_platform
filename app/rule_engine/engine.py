@@ -1618,7 +1618,7 @@ class NLCRuleEngine:
             and c.first_agm_date_verified_at is not None
             and bool(c.first_agm_date_verified_by)
             and "first_agm_date" in set(getattr(c, "verified_fact_keys", ()) or ())
-            and (c.agm_count != 1 or c.first_agm_date == c.last_agm_date)
+            and (c.agm_count != 1 or c.last_agm_date is None or c.first_agm_date == c.last_agm_date)
         )
 
     def _subsequent_agm_deadline_components(
@@ -1748,24 +1748,13 @@ class NLCRuleEngine:
             decision_context = (
                 getattr(c, "verified_fact_context", {}) or {}
             ).get("agm_court_order_lawyer_decision", {})
+            # No independent qualified-counsel registry is currently wired to
+            # the engine. A decision's own reviewer_id or qualification claims
+            # must never be used to construct its trust allowlist. Keep the
+            # court-order path fail-closed until an independently administered
+            # registry is available to this evaluation.
             qualified_counsel_ids: frozenset[str] | None = None
-            if (
-                "agm_court_order_lawyer_decision" in verified_keys
-                and isinstance(lawyer_decision, dict)
-                and lawyer_decision.get("reviewer_id")
-                and lawyer_decision.get("reviewer_qualification_verified") is True
-                and lawyer_decision.get("reviewer_qualification_evidence_ref")
-                and lawyer_decision.get("reviewer_qualification_verified_by")
-                and decision_context.get("verification_status") == "VERIFIED"
-                and decision_context.get("verified_by") == lawyer_decision.get("reviewer_qualification_verified_by")
-                and decision_context.get("verified_at")
-            ):
-                # CompanyFact verification independently checked the counsel
-                # qualification evidence. Only that verified record may
-                # populate the one-request trusted counsel allowlist.
-                qualified_counsel_ids = frozenset({str(lawyer_decision["reviewer_id"])})
-            else:
-                lawyer_decision = None
+            lawyer_decision = None
             review = agm_court_order_scoring_guard(
                 order_evidence, lawyer_decision, as_of=self.today,
                 qualified_counsel_ids=qualified_counsel_ids,
@@ -4568,7 +4557,10 @@ class NLCRuleEngine:
             final = None
             band = Severity.NOT_EVALUATED
 
-        if band == Severity.NOT_EVALUATED or band in (Severity.GREEN, Severity.YELLOW):
+        if court_order_review_pending:
+            # A publication hold must never be presented as LOW exposure.
+            exposure = ExposureBand.SEVERE
+        elif band == Severity.NOT_EVALUATED or band in (Severity.GREEN, Severity.YELLOW):
             exposure = ExposureBand.LOW
         elif band == Severity.RED:
             exposure = ExposureBand.HIGH
