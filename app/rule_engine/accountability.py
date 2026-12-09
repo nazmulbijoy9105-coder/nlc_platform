@@ -8,8 +8,8 @@ migration and independent review.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from datetime import date, datetime, timezone
+from dataclasses import dataclass
+from datetime import date, datetime
 from enum import Enum
 from typing import Iterable
 
@@ -136,8 +136,11 @@ class DependencyInventory:
     """Scope-bound inventory attestation; IDs must reconcile exactly.
 
     universe_reference points to the controlled dependency-universe artifact.
-    universe_hash is the SHA-256 digest of that artifact, not a user assertion
-    that can be inferred from the dependencies supplied to this function.
+    universe_hash is the claimed SHA-256 digest bound to the review attestation.
+    This pure contract validates its shape and binding only; a persistence or
+    ingestion layer must verify the digest against the retrieved artifact and
+    authenticate the reviewer credential before treating the attestation as
+    authoritative.
     """
     scope_id: str
     inventory_version: str
