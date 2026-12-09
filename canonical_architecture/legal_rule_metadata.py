@@ -920,6 +920,18 @@ def metadata_coverage_summary() -> dict[str, Any]:
             bool(rule.legal_source.official_source_uri)
             for rule in LEGAL_RULE_METADATA_REGISTRY.values()
         ),
+        "rules_with_exact_candidate_provisions": sum(
+            bool(rule.legal_source.candidate_provisions)
+            for rule in LEGAL_RULE_METADATA_REGISTRY.values()
+        ),
+        "rules_missing_exact_candidate_provisions": sum(
+            not bool(rule.legal_source.candidate_provisions)
+            for rule in LEGAL_RULE_METADATA_REGISTRY.values()
+        ),
+        "rules_with_related_provision_leads": sum(
+            bool(rule.legal_source.candidate_provision_leads)
+            for rule in LEGAL_RULE_METADATA_REGISTRY.values()
+        ),
         "rules_with_authenticated_primary_source": sum(
             rule.legal_source.source_status == "VERIFIED_PRIMARY_SOURCE"
             for rule in LEGAL_RULE_METADATA_REGISTRY.values()
