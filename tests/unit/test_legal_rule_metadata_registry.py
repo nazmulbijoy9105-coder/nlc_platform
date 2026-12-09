@@ -20,7 +20,6 @@ def test_all_85_rules_have_structured_metadata_and_information_inputs() -> None:
         assert metadata.legal_source.instrument_title
         assert metadata.legal_source.candidate_citation
         assert metadata.legal_source.source_status == "UNVERIFIED_CANDIDATE"
-        assert metadata.legal_source.official_source_uri is None
         assert metadata.legal_validation_status == "UNVERIFIED_CANDIDATE_REQUIRES_PRIMARY_SOURCE_AND_TEMPORAL_VALIDATION"
         assert metadata.information_inputs
         assert metadata.information_contract_status == "STRUCTURED_FIELDS_DEFINED_PENDING_RULE_SEMANTIC_VALIDATION"
@@ -99,3 +98,23 @@ def test_metadata_serialization_keeps_source_dates_unset_until_authenticated() -
     assert record["legal_source"]["effective_from"] is None
     assert record["file_upload_required"] is False
     assert record["scoring_release_eligible"] is False
+
+
+
+def test_official_source_urls_are_stored_without_auto_approving_legal_rules() -> None:
+    companies = LEGAL_RULE_METADATA_REGISTRY["AGM-001"].legal_source
+    assert companies.official_source_uri == "https://bdlaws.minlaw.gov.bd/act-788.html"
+    assert "COMPANIES_ACT_1994" in companies.source_record_ids
+    assert companies.commencement_date.isoformat() == "1994-12-01"
+    assert companies.source_status == "UNVERIFIED_CANDIDATE"
+
+
+def test_vat_section_64_uses_the_current_2026_act_113_revision_metadata() -> None:
+    vat = LEGAL_RULE_METADATA_REGISTRY["VAT-002"].legal_source
+    revision = next(
+        item for item in vat.source_revisions
+        if item.source_id == "VAT_AMENDMENT_ACT_2026_113"
+    )
+    assert revision.official_uri == "https://bdlaws.minlaw.gov.bd/upload/act/2026-11-26-10-27-01-Act-No.-113-of-2026.pdf"
+    assert revision.commencement_date.isoformat() == "2026-10-01"
+    assert vat.source_status == "UNVERIFIED_CANDIDATE"
