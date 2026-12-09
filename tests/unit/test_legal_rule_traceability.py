@@ -72,8 +72,8 @@ def test_provision_effective_interval_is_half_open_and_validated():
 
 def test_provision_cannot_self_assign_legal_approval():
     provision = ProvisionCreate(**_valid_provision())
-    assert "legal_status" not in provision.model_fields
-    assert "verified" not in provision.model_fields
+    assert "legal_status" not in type(provision).model_fields
+    assert "verified" not in type(provision).model_fields
 
 
 def test_amendment_preserves_unknown_commencement_and_effective_dates():
