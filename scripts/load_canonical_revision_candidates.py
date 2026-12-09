@@ -426,6 +426,7 @@ async def _load(manifest: dict[str, Any]) -> dict[str, Any]:
             "candidate_count": len(stored),
             "candidate_status": "SOURCE_CANDIDATE",
             "legal_revision_row_count": legal_revision_row_count_after,
+            "legal_revision_row_count_semantics": "TOTAL_ROWS_NOT_ACTIVE_OR_EFFECTIVE",
             "append_only_guards_verified": append_only_guards,
         }
     finally:
