@@ -16,7 +16,9 @@ from canonical_architecture.evidence_model import EVIDENCE_REGISTRY
 from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
 from canonical_architecture.legal_source_catalogue import (
     INTERVAL_REGISTER,
+    INTERVAL_RULES,
     WORKPACK,
+    WORKPACK_RULES,
     interval_rule_for,
     source_records_for_rule,
     source_revisions_for_rule,
@@ -434,9 +436,9 @@ def _source_metadata(rule_id: str, rule: Any) -> LegalSourceMetadata:
 def build_legal_rule_metadata_registry() -> dict[str, RuleLegalMetadata]:
     if WORKPACK.get("rule_count") != EXPECTED_RULE_COUNT or INTERVAL_REGISTER.get("canonical_rule_count") != EXPECTED_RULE_COUNT:
         raise RuntimeError("Legal workpack and operative interval register must each contain exactly 85 rules")
-    if set(WORKPACK_RULE_IDS := __import__("canonical_architecture.legal_source_catalogue", fromlist=["WORKPACK_RULES"]).WORKPACK_RULES) != set(STATUTORY_RULE_REGISTRY):
+    if set(WORKPACK_RULES) != set(STATUTORY_RULE_REGISTRY):
         raise RuntimeError("Fact/evidence workpack rule IDs do not match the live statutory registry")
-    if set(__import__("canonical_architecture.legal_source_catalogue", fromlist=["INTERVAL_RULES"]).INTERVAL_RULES) != set(STATUTORY_RULE_REGISTRY):
+    if set(INTERVAL_RULES) != set(STATUTORY_RULE_REGISTRY):
         raise RuntimeError("Operative interval register rule IDs do not match the live statutory registry")
 
     result: dict[str, RuleLegalMetadata] = {}
