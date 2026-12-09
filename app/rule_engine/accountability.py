@@ -1,0 +1,247 @@
+"""Fail-closed legal-accountability decision contract (M27.1).
+
+This module is deliberately pure and is not wired into production scoring.
+It provides a deterministic shadow-mode contract for dependency assessment,
+legal/technical validation, evidence, interpretation, audit transitions and
+correction impact. Database persistence and API integration require a later
+migration and independent review.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import date, datetime, timezone
+from enum import Enum
+from typing import Iterable
+
+
+class DependencyAssessment(str, Enum):
+    NOT_ASSESSED = "NOT_ASSESSED"
+    ASSESSED_INCOMPLETE = "ASSESSED_INCOMPLETE"
+    ASSESSED_COMPLETE = "ASSESSED_COMPLETE"
+
+
+class DependencyState(str, Enum):
+    RESOLVED = "RESOLVED"
+    UNRESOLVED = "UNRESOLVED"
+    MISSING = "MISSING"
+    DISPUTED = "DISPUTED"
+
+
+class EvidenceState(str, Enum):
+    ESTABLISHED = "ESTABLISHED"
+    ASSERTED = "ASSERTED"
+    DISPUTED = "DISPUTED"
+    MISSING = "MISSING"
+    CONTRADICTED = "CONTRADICTED"
+
+
+class SourceAuthentication(str, Enum):
+    AUTHENTICATED = "AUTHENTICATED"
+    UNAUTHENTICATED = "UNAUTHENTICATED"
+    CONFLICTING = "CONFLICTING"
+    UNAVAILABLE = "UNAVAILABLE"
+
+
+class LegalValidation(str, Enum):
+    AUTHORISED = "AUTHORISED"
+    PENDING = "PENDING"
+    DISPUTED = "DISPUTED"
+    OUT_OF_SCOPE = "OUT_OF_SCOPE"
+
+
+class TechnicalValidation(str, Enum):
+    PASS = "PASS"
+    FAIL = "FAIL"
+    NOT_TESTED = "NOT_TESTED"
+
+
+class InterpretationState(str, Enum):
+    APPROVED = "APPROVED"
+    DISPUTED = "DISPUTED"
+    UNDER_REVIEW = "UNDER_REVIEW"
+    REJECTED = "REJECTED"
+
+
+class OutputStatus(str, Enum):
+    DEFINITIVE = "DEFINITIVE"
+    CONDITIONAL = "CONDITIONAL"
+    WITHHELD = "WITHHELD"
+    REVIEW_REQUIRED = "REVIEW_REQUIRED"
+
+
+@dataclass(frozen=True)
+class ReviewProvenance:
+    reviewer_id: str
+    reviewed_at: datetime
+    review_method: str
+    evidence_reference: str
+
+    def valid(self) -> bool:
+        return bool(
+            self.reviewer_id.strip()
+            and self.review_method.strip()
+            and self.evidence_reference.strip()
+            and self.reviewed_at.tzinfo is not None
+        )
+
+
+@dataclass(frozen=True)
+class Interpretation:
+    interpretation_id: str
+    state: InterpretationState
+    authority_scope: str
+    rationale_reference: str
+
+
+@dataclass(frozen=True)
+class Dependency:
+    dependency_id: str
+    material: bool
+    state: DependencyState
+    evidence_state: EvidenceState
+    source_authentication: SourceAuthentication
+    effective_from: date
+    effective_to: date | None = None
+
+    def applies_on(self, evaluated_on: date) -> bool:
+        return self.effective_from <= evaluated_on and (
+            self.effective_to is None or evaluated_on < self.effective_to
+        )
+
+
+@dataclass(frozen=True)
+class AccountabilityAssessment:
+    assessment_id: str
+    evaluated_on: date
+    dependency_assessment: DependencyAssessment
+    completeness_review: ReviewProvenance | None
+    legal_validation: LegalValidation
+    technical_validation: TechnicalValidation
+    dependencies: tuple[Dependency, ...] = ()
+    interpretations: tuple[Interpretation, ...] = ()
+    conditional_assumptions: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class Decision:
+    status: OutputStatus
+    reasons: tuple[str, ...]
+
+
+def classify_assessment(assessment: AccountabilityAssessment) -> Decision:
+    """Classify without upgrading missing, disputed or unauthenticated inputs."""
+    reasons: list[str] = []
+
+    if assessment.dependency_assessment == DependencyAssessment.NOT_ASSESSED:
+        return Decision(OutputStatus.REVIEW_REQUIRED, ("DEPENDENCIES_NOT_ASSESSED",))
+    if (
+        assessment.completeness_review is None
+        or not assessment.completeness_review.valid()
+    ):
+        return Decision(OutputStatus.REVIEW_REQUIRED, ("COMPLETENESS_REVIEW_PROVENANCE_MISSING",))
+    if assessment.dependency_assessment == DependencyAssessment.ASSESSED_INCOMPLETE:
+        return Decision(OutputStatus.REVIEW_REQUIRED, ("DEPENDENCY_SET_INCOMPLETE",))
+
+    active = tuple(
+        dep for dep in assessment.dependencies
+        if dep.material and dep.applies_on(assessment.evaluated_on)
+    )
+    if not active:
+        # An empty dependency list is not evidence that the legal dependency
+        # universe is empty. Completeness must have been reviewed explicitly.
+        if assessment.dependency_assessment != DependencyAssessment.ASSESSED_COMPLETE:
+            return Decision(OutputStatus.REVIEW_REQUIRED, ("DEPENDENCY_COMPLETENESS_UNPROVEN",))
+
+    for dep in active:
+        if dep.state != DependencyState.RESOLVED:
+            reasons.append(f"DEPENDENCY_{dep.state.value}:{dep.dependency_id}")
+        if dep.evidence_state in {
+            EvidenceState.MISSING, EvidenceState.DISPUTED, EvidenceState.CONTRADICTED
+        }:
+            reasons.append(f"EVIDENCE_{dep.evidence_state.value}:{dep.dependency_id}")
+        if dep.source_authentication != SourceAuthentication.AUTHENTICATED:
+            reasons.append(f"SOURCE_{dep.source_authentication.value}:{dep.dependency_id}")
+
+    if reasons:
+        return Decision(OutputStatus.WITHHELD, tuple(sorted(reasons)))
+
+    approved = [item for item in assessment.interpretations
+                if item.state == InterpretationState.APPROVED]
+    unresolved_interpretations = [
+        item for item in assessment.interpretations
+        if item.state in {InterpretationState.DISPUTED, InterpretationState.UNDER_REVIEW}
+    ]
+    if unresolved_interpretations or len(approved) != 1:
+        return Decision(
+            OutputStatus.REVIEW_REQUIRED,
+            ("INTERPRETATION_NOT_UNIQUELY_APPROVED",),
+        )
+
+    if assessment.legal_validation != LegalValidation.AUTHORISED:
+        return Decision(OutputStatus.REVIEW_REQUIRED, (
+            f"LEGAL_VALIDATION_{assessment.legal_validation.value}",
+        ))
+    if assessment.technical_validation == TechnicalValidation.FAIL:
+        return Decision(OutputStatus.WITHHELD, ("TECHNICAL_VALIDATION_FAILED",))
+    if assessment.technical_validation != TechnicalValidation.PASS:
+        return Decision(OutputStatus.REVIEW_REQUIRED, ("TECHNICAL_VALIDATION_NOT_PASSED",))
+
+    if assessment.conditional_assumptions:
+        return Decision(OutputStatus.CONDITIONAL, ("EXPLICIT_ASSUMPTIONS",))
+    return Decision(OutputStatus.DEFINITIVE, ("ALL_GATES_SATISFIED",))
+
+
+@dataclass(frozen=True)
+class AuditTransition:
+    event_id: str
+    aggregate_id: str
+    actor_id: str
+    action: str
+    from_status: str
+    to_status: str
+    reason: str
+    occurred_at: datetime
+    correlation_id: str
+    source_reference: str
+
+    def valid(self) -> bool:
+        return all((
+            self.event_id.strip(), self.aggregate_id.strip(),
+            self.actor_id.strip(), self.action.strip(), self.reason.strip(),
+            self.correlation_id.strip(), self.source_reference.strip(),
+            self.occurred_at.tzinfo is not None,
+        ))
+
+
+@dataclass(frozen=True)
+class HistoricalOutput:
+    output_id: str
+    dependency_ids: frozenset[str]
+    original_status: OutputStatus
+    original_snapshot_hash: str
+    evaluated_at: datetime
+
+
+@dataclass(frozen=True)
+class CorrectionImpact:
+    corrected_dependency_id: str
+    affected_output_ids: tuple[str, ...]
+    historical_outputs_preserved: bool
+    follow_up_status: OutputStatus
+
+
+def calculate_correction_impact(
+    corrected_dependency_id: str,
+    outputs: Iterable[HistoricalOutput],
+) -> CorrectionImpact:
+    """Identify affected outputs; never mutate or rewrite historical snapshots."""
+    affected = tuple(sorted(
+        output.output_id for output in outputs
+        if corrected_dependency_id in output.dependency_ids
+    ))
+    return CorrectionImpact(
+        corrected_dependency_id=corrected_dependency_id,
+        affected_output_ids=affected,
+        historical_outputs_preserved=True,
+        follow_up_status=OutputStatus.REVIEW_REQUIRED if affected else OutputStatus.WITHHELD,
+    )
