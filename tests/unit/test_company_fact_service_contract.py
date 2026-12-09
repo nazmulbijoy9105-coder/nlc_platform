@@ -37,4 +37,4 @@ def test_reference_backed_fact_service_requires_complete_source_information() ->
     assert "source_reference" in source
     assert "verified_by" in source
     assert "supersedes_fact_id=fact.id" in source
-    assert "document upload" in source.lower()
+    assert "document-free verification" in source.lower()
