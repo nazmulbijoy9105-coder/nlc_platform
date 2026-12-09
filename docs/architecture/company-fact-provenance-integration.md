@@ -16,6 +16,9 @@ Rejected and superseded decisions remain explicit. AI-generated drafts are not a
 
 ## API
 
+- GET /api/v1/legal-provenance/rules/information-schema: authenticated catalogue of all 85 rule input schemas, source metadata and evidence-role mapping status.
+- GET /api/v1/legal-provenance/rules/{rule_id}/information-schema: one rule's structured fact and source-information contract.
+- POST /api/v1/legal-provenance/rules/{rule_id}/validate-information: non-persisting validation preview for supplied fact values and source information. It never issues a legal PASS, score or release decision.
 - POST /api/v1/documents/facts/company/{company_id}: record a scalar fact plus mandatory source type, source reference, source date and issuing authority. This is an information-only input; no file attachment is requested or required. It does not require the document-management entitlement.
 - POST /api/v1/documents/facts/document/{document_id}: optional legacy document-backed fact path for users who already maintain a vault record.
 - GET /api/v1/documents/facts/company/{company_id}: list current facts, source metadata and trust disclosures without requiring document-management entitlement.
