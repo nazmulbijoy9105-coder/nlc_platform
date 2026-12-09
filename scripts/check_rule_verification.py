@@ -351,15 +351,32 @@ def main() -> int:
         ),
         None,
     )
-    parity_fails_closed = bool(
+    parity_call_in_try_body = bool(
         parity_try
         and any(
-            isinstance(stmt, ast.Return)
-            and isinstance(stmt.value, ast.Constant)
-            and stmt.value.value is False
-            for handler in parity_try.handlers
-            for stmt in handler.body
+            isinstance(call, ast.Call)
+            and isinstance(call.func, ast.Name)
+            and call.func.id == "assert_rjsc_scope_parity"
+            for statement in parity_try.body
+            for call in ast.walk(statement)
         )
+    )
+    parity_exception_handler_returns_false = bool(
+        parity_try
+        and any(
+            isinstance(handler.type, ast.Name)
+            and handler.type.id == "Exception"
+            and any(
+                isinstance(stmt, ast.Return)
+                and isinstance(stmt.value, ast.Constant)
+                and stmt.value.value is False
+                for stmt in handler.body
+            )
+            for handler in parity_try.handlers
+        )
+    )
+    parity_fails_closed = (
+        parity_call_in_try_body and parity_exception_handler_returns_false
     )
     if not all((
         has_explicit_switch,
