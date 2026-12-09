@@ -42,7 +42,7 @@ class CompanyFact(UUIDPrimaryKeyMixin, TimestampMixin, Base):
             "AND source_reference IS NOT NULL AND length(btrim(source_reference)) > 0 "
             "AND source_type IS NOT NULL AND length(btrim(source_type)) > 0 "
             "AND source_date IS NOT NULL AND source_issuer IS NOT NULL "
-            "AND length(btrim(source_issuer)) > 0 AND verification_status = 'VERIFIED')",
+            "AND length(btrim(source_issuer)) > 0)",
             name="ck_company_fact_trust_source",
         ),
         CheckConstraint(
