@@ -2,7 +2,10 @@ import re
 from datetime import date
 from pathlib import Path
 
-from app.rule_engine.canonical_identity import canonical_definition_hash, resolve_rule_identity
+from app.rule_engine.canonical_identity import (
+    canonical_definition_hash,
+    resolve_rule_identity,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 MIGRATION = ROOT / "alembic" / "versions" / "0131_finding_binding_invalid_evaluator_status.py"
