@@ -513,6 +513,12 @@ def _source_metadata(rule_id: str, rule: Any) -> LegalSourceMetadata:
     supplementary = _unique(
         [str(item.get("official_text_url")) for item in source_revisions_for_rule(rule_id) if item.get("official_text_url")]
         + [str(item.get("url") or item.get("official_text_url") or item.get("gazette")) for item in source_validation.get("related_official_instruments", []) if item.get("url") or item.get("official_text_url") or item.get("gazette")]
+        + [str(uri) for uri in primary.get("alternate_official_source_urls", []) if uri]
+        + [
+            str(item.get("official_source_uri"))
+            for item in interval.get("related_provision_leads", [])
+            if item.get("official_source_uri")
+        ]
     )
     interval_primary_uri = primary.get("url") or primary.get("official_text_url")
     workpack_primary_uri = source_validation.get("primary_source_url")
