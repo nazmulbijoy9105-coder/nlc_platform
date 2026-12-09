@@ -130,6 +130,49 @@ def upgrade() -> None:
     )
 
     op.execute("""
+        CREATE FUNCTION public.canonical_jsonb_text(value jsonb)
+        RETURNS text
+        LANGUAGE plpgsql
+        IMMUTABLE
+        STRICT
+        AS $canonical_json$
+        DECLARE
+            result text;
+            value_type text := jsonb_typeof(value);
+        BEGIN
+            IF value_type = 'object' THEN
+                SELECT '{' || COALESCE(
+                    string_agg(
+                        to_json(entry.key)::text || ':' ||
+                        public.canonical_jsonb_text(entry.value),
+                        ',' ORDER BY entry.key COLLATE "C"
+                    ),
+                    ''
+                ) || '}'
+                INTO result
+                FROM jsonb_each(value) AS entry;
+                RETURN result;
+            ELSIF value_type = 'array' THEN
+                SELECT '[' || COALESCE(
+                    string_agg(
+                        public.canonical_jsonb_text(entry.value),
+                        ',' ORDER BY entry.ordinality
+                    ),
+                    ''
+                ) || ']'
+                INTO result
+                FROM jsonb_array_elements(value) WITH ORDINALITY
+                    AS entry(value, ordinality);
+                RETURN result;
+            ELSIF value_type = 'string' THEN
+                RETURN to_json(value #>> '{}')::text;
+            END IF;
+            RETURN value::text;
+        END;
+        $canonical_json$;
+    """)
+
+    op.execute("""
         CREATE FUNCTION public.validate_legal_rule_revision_candidate_insert()
         RETURNS trigger LANGUAGE plpgsql AS $candidate_validate$
         DECLARE
@@ -137,6 +180,7 @@ def upgrade() -> None:
             previous_candidate public.legal_rule_revision_candidates%ROWTYPE;
         BEGIN
             IF NEW.definition_canonical_text::jsonb IS DISTINCT FROM NEW.definition_json
+               OR public.canonical_jsonb_text(NEW.definition_json) <> NEW.definition_canonical_text
                OR encode(sha256(convert_to(NEW.definition_canonical_text, 'UTF8')), 'hex') <> NEW.definition_sha256 THEN
                 RAISE EXCEPTION 'Candidate definition text, JSON and SHA-256 do not match'
                     USING ERRCODE = '23514';
