@@ -37,6 +37,9 @@ def dependency(**overrides):
         evidence_state=EvidenceState.ESTABLISHED,
         source_authentication=SourceAuthentication.AUTHENTICATED,
         effective_from=date(2020, 1, 1),
+        source_version_id="SRC-V1",
+        legal_revision_id="REV-1",
+        source_hash="a" * 64,
     )
     values.update(overrides)
     return Dependency(**values)
@@ -149,6 +152,33 @@ def test_explicit_assumptions_produce_conditional_not_definitive():
     ))
     assert result.status == OutputStatus.CONDITIONAL
 
+
+
+def test_asserted_evidence_requires_review_unless_explicitly_conditional():
+    result = classify_assessment(assessment(
+        dependencies=(dependency(evidence_state=EvidenceState.ASSERTED),)
+    ))
+    assert result.status == OutputStatus.REVIEW_REQUIRED
+
+    conditional = classify_assessment(assessment(
+        dependencies=(dependency(evidence_state=EvidenceState.ASSERTED),),
+        conditional_assumptions=("Treat the client assertion as unverified.",),
+    ))
+    assert conditional.status == OutputStatus.CONDITIONAL
+
+
+def test_missing_versioned_source_identity_prevents_definitive_output():
+    result = classify_assessment(assessment(
+        dependencies=(dependency(source_version_id="", legal_revision_id=""),)
+    ))
+    assert result.status == OutputStatus.WITHHELD
+
+
+def test_invalid_source_hash_prevents_definitive_output():
+    result = classify_assessment(assessment(
+        dependencies=(dependency(source_hash="not-a-sha256"),)
+    ))
+    assert result.status == OutputStatus.WITHHELD
 
 def test_expired_dependency_is_not_applied_to_later_date():
     old = dependency(effective_from=date(2010, 1, 1), effective_to=date(2020, 1, 1))
