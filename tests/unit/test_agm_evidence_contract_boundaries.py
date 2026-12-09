@@ -174,3 +174,63 @@ def test_unknown_rule_state_cannot_create_score_impact():
         eval_state="UNKNOWN",
     )
     assert flag.score_impact == 0
+
+
+def test_missing_agm_minutes_upload_is_not_proof_of_section_89_breach():
+    from app.rule_engine.engine import CompanyProfile
+
+    profile = CompanyProfile(
+        company_id="s89-no-upload",
+        company_name="S89 No Upload Ltd",
+        agm_held_this_cycle=True,
+        agm_minutes_prepared=False,
+        minutes_book_agm_maintained=False,
+    )
+    engine = NLCRuleEngine(today=date(2026, 12, 9))
+    engine._flags = []
+    engine._rule_versions = {}
+    engine._rule_active = {}
+    engine._rule_bases = {}
+    engine._catalogue_binding_required = False
+    engine._run_agm_rules(profile)
+
+    assert not any(flag.rule_id == "AGM-006" for flag in engine._flags)
+
+
+def test_verified_minute_book_inspection_routes_section_89_to_review():
+    from app.rule_engine.engine import CompanyProfile
+
+    profile = CompanyProfile(
+        company_id="s89-inspected",
+        company_name="S89 Inspected Ltd",
+        agm_held_this_cycle=True,
+        agm_minutes_prepared=False,
+        minutes_book_agm_maintained=False,
+        verified_fact_keys=frozenset({
+            "agm_minutes_prepared",
+            "minutes_book_agm_maintained",
+        }),
+        verified_fact_context={
+            "agm_minutes_prepared": {
+                "document_id": "inspection-report-001",
+                "source_reference": "inspection://agm-minutes-001",
+            },
+            "minutes_book_agm_maintained": {
+                "document_id": "inspection-report-001",
+                "source_reference": "inspection://minute-book-001",
+            },
+        },
+    )
+    engine = NLCRuleEngine(today=date(2026, 12, 9))
+    engine._flags = []
+    engine._rule_versions = {}
+    engine._rule_active = {}
+    engine._rule_bases = {}
+    engine._catalogue_binding_required = False
+    engine._run_agm_rules(profile)
+
+    finding = next(flag for flag in engine._flags if flag.rule_id == "AGM-006")
+    assert finding.state == RuleState.REQUIRES_LAWYER_JUDGMENT
+    assert finding.severity == Severity.NOT_EVALUATED
+    assert finding.score_impact == 0
+    assert finding.detail["product_upload_absence_is_not_proof"] is True
