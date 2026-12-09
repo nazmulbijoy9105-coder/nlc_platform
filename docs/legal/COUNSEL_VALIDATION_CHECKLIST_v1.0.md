@@ -34,7 +34,7 @@ Rule IDs and exact scope covered: ____________________  Next review: ___________
 
 Qualified Bangladesh legal reviewer (internal or external; required for every rule before legal verification eligibility): ____________________
 Qualification / Bar enrolment: ____________________  Date: ____________________
-Written reasoning reference: ____________________
+Signature: ____________________  Written reasoning reference: ____________________
 
 Independent external counsel (optional, if separately engaged): ____________________
 Enrolment/chamber: ____________________  Date / signature: ____________________
