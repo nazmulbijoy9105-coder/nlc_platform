@@ -15,6 +15,7 @@ from canonical_architecture.applicability_model import APPLICABILITY_REGISTRY
 from canonical_architecture.evidence_model import EVIDENCE_REGISTRY
 from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
 from canonical_architecture.evidence_role_mapping_approvals import EVIDENCE_ROLE_MAPPING_APPROVALS
+from canonical_architecture.legal_source_verification_approvals import LEGAL_SOURCE_VERIFICATION_APPROVALS
 from canonical_architecture.legal_source_catalogue import (
     INTERVAL_REGISTER,
     INTERVAL_RULES,
@@ -70,6 +71,10 @@ class LegalSourceMetadata:
     operative_interval_reason: str
     source_text_sha256: str | None
     source_status: Literal["UNVERIFIED_CANDIDATE", "VERIFIED_PRIMARY_SOURCE", "CONFLICTED", "MISSING"]
+    source_verified_by: str | None
+    source_verified_at: date | None
+    source_verification_rationale: str | None
+    legal_validation_status: str
     legal_review_status: str
     source_notes: str
 
@@ -527,6 +532,61 @@ def _source_metadata(rule_id: str, rule: Any) -> LegalSourceMetadata:
         ) if part
     )
     candidate_provisions = interval.get("candidate_provisions") or source_validation.get("candidate_exact_provisions") or []
+    source_text_sha256 = (
+        source_validation.get("source_capture_sha256")
+        or next((a.artifact_sha256 for a in anchors if a.artifact_sha256), None)
+    )
+    source_approval = LEGAL_SOURCE_VERIFICATION_APPROVALS.get(rule_id, {})
+    source_approval_status = str(source_approval.get("status") or "PENDING").upper()
+    source_verified_by = str(source_approval.get("verified_by") or "").strip() or None
+    source_verified_at = _parse_date(source_approval.get("verified_at"))
+    source_verification_rationale = str(source_approval.get("rationale") or "").strip() or None
+    approved_hash = str(source_approval.get("source_text_sha256") or "").lower()
+    approved_uri = str(source_approval.get("official_source_uri") or "")
+    hash_is_valid = bool(
+        source_text_sha256
+        and len(str(source_text_sha256)) == 64
+        and all(ch in "0123456789abcdef" for ch in str(source_text_sha256).lower())
+    )
+    if source_approval_status == "VERIFIED":
+        if (
+            not source_uri
+            or approved_uri != str(source_uri)
+            or not hash_is_valid
+            or approved_hash != str(source_text_sha256).lower()
+            or not source_verified_by
+            or source_verified_at is None
+            or not source_verification_rationale
+        ):
+            raise RuntimeError(f"Invalid primary-source verification record for {rule_id}")
+        approved_provisions = tuple(sorted(str(item) for item in source_approval.get("candidate_provisions", [])))
+        if approved_provisions and approved_provisions != tuple(sorted(str(item) for item in candidate_provisions)):
+            raise RuntimeError(f"Verified source provisions do not match the current candidate list for {rule_id}")
+        source_status = "VERIFIED_PRIMARY_SOURCE"
+    elif source_approval_status not in {"PENDING", "REJECTED", "REQUIRES_REVIEW"}:
+        raise RuntimeError(f"Unsupported primary-source verification status for {rule_id}")
+
+    operative_interval = interval.get("operative_interval") or {}
+    operative_interval_status = str(operative_interval.get("status") or "UNRESOLVED_RULE_SPECIFIC_INTERVAL")
+    operative_interval_from = _parse_date(operative_interval.get("from"))
+    operative_interval_to = _parse_date(operative_interval.get("to_exclusive"))
+    approved_interval_status = str(source_approval.get("operative_interval_status") or "PENDING")
+    approved_interval_from = _parse_date(source_approval.get("operative_interval_from"))
+    approved_interval_to = _parse_date(source_approval.get("operative_interval_to_exclusive"))
+    if source_status != "VERIFIED_PRIMARY_SOURCE":
+        legal_validation_status = "SOURCE_AUTHENTICATION_PENDING"
+    elif (
+        operative_interval_status != "RESOLVED"
+        or approved_interval_status != "RESOLVED"
+        or operative_interval_from is None
+        or approved_interval_from != operative_interval_from
+        or approved_interval_to != operative_interval_to
+        or not str(source_approval.get("temporal_rationale") or "").strip()
+    ):
+        legal_validation_status = "OPERATIVE_INTERVAL_VALIDATION_PENDING"
+    else:
+        legal_validation_status = "SOURCE_AND_TEMPORAL_VALIDATION_COMPLETE"
+
     return LegalSourceMetadata(
         jurisdiction="Bangladesh",
         instrument_title=str(primary.get("title") or rule.law),
@@ -538,16 +598,17 @@ def _source_metadata(rule_id: str, rule: Any) -> LegalSourceMetadata:
         source_record_ids=source_ids,
         source_revisions=tuple(revisions),
         source_capture_status=capture_status,
-        operative_interval_status=str((interval.get("operative_interval") or {}).get("status") or "UNRESOLVED_RULE_SPECIFIC_INTERVAL"),
-        operative_interval_from=_parse_date((interval.get("operative_interval") or {}).get("from")),
-        operative_interval_to_exclusive=_parse_date((interval.get("operative_interval") or {}).get("to_exclusive")),
-        operative_interval_reason=str((interval.get("operative_interval") or {}).get("reason") or "Rule-specific interval not validated."),
-        source_text_sha256=(
-            source_validation.get("source_capture_sha256")
-            or next((a.artifact_sha256 for a in anchors if a.artifact_sha256), None)
-        ),
+        operative_interval_status=operative_interval_status,
+        operative_interval_from=operative_interval_from,
+        operative_interval_to_exclusive=operative_interval_to,
+        operative_interval_reason=str(operative_interval.get("reason") or "Rule-specific interval not validated."),
+        source_text_sha256=str(source_text_sha256) if source_text_sha256 else None,
         source_status=source_status,
-        legal_review_status=str(interval.get("legal_effect_status") or source_validation.get("legal_review_status") or "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW"),
+        source_verified_by=source_verified_by if source_status == "VERIFIED_PRIMARY_SOURCE" else None,
+        source_verified_at=source_verified_at if source_status == "VERIFIED_PRIMARY_SOURCE" else None,
+        source_verification_rationale=source_verification_rationale if source_status == "VERIFIED_PRIMARY_SOURCE" else None,
+        legal_validation_status=legal_validation_status,
+        legal_review_status=str(source_approval.get("rule_owner_review_status") or "RULE_OWNER_VALIDATION_PENDING"),
         source_notes=notes,
     )
 
