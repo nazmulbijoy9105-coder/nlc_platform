@@ -303,6 +303,20 @@ async def create_rescue_plan(
     profile.verified_fact_keys = verified_document_fact_keys(
         used_facts, as_of=business_date_today()
     )
+    if (
+        profile.first_agm_date is not None
+        and profile.first_agm_date_verified is True
+        and profile.first_agm_date_evidence_ref
+        and profile.first_agm_date_verified_at is not None
+        and profile.first_agm_date_verified_by
+        and profile.agm_history_verified is True
+        and profile.agm_history_evidence_ref
+        and profile.agm_history_verified_at is not None
+        and profile.agm_history_verified_by
+    ):
+        profile.verified_fact_keys = frozenset(
+            set(profile.verified_fact_keys) | {"first_agm_date"}
+        )
     profile.verified_fact_context = {
         fact.fact_key: {
             "document_id": str(fact.document_id) if fact.document_id else None,
@@ -315,6 +329,14 @@ async def create_rescue_plan(
         }
         for fact in used_facts
     }
+    if "first_agm_date" in profile.verified_fact_keys:
+        profile.verified_fact_context["first_agm_date"] = {
+            "source": "VERIFIED_AGM_HISTORY",
+            "source_reference": profile.first_agm_date_evidence_ref,
+            "verified_by": profile.first_agm_date_verified_by,
+            "verified_at": str(profile.first_agm_date_verified_at),
+            "verification_status": "VERIFIED",
+        }
 
     # Rescue-plan evaluation must use the same complete catalogue binding as
     # ordinary compliance evaluation. Never run an unbound rescue profile.
