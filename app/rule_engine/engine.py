@@ -1170,6 +1170,30 @@ class NLCRuleEngine:
                         detail={"current_count": count, "required": required,
                                 "private_subsidiary_of_public_company": c.is_private_subsidiary_of_public_company},
                     ))
+        if (
+            c.current_director_count is not None
+            and c.directors_verified is True
+            and bool(c.directors_verification_evidence_ref)
+            and c.directors_verified_at is not None
+            and bool(c.directors_verified_by)
+            and (
+                "company_type" not in verified
+                or c.company_type not in ("PRIVATE_LIMITED", "PUBLIC_LIMITED")
+            )
+        ):
+            self._add_flag(ComplianceFlag(
+                rule_id="INC-003",
+                flag_code="DIRECTOR_MINIMUM_COMPANY_TYPE_UNKNOWN",
+                severity=Severity.NOT_EVALUATED,
+                score_impact=0,
+                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                description="Director count is verified, but the company type needed to select the Section 90 minimum is not verified as private limited or public limited; no threshold is inferred.",
+                statutory_basis="Section 90, Companies Act 1994 (Bangladesh)",
+                state=RuleState.UNKNOWN,
+                eval_state="UNKNOWN",
+                detail={"current_count": c.current_director_count, "company_type": c.company_type},
+            ))
+
         if c.paid_up_capital_bdt > c.authorized_capital_bdt:
             self._add_flag(ComplianceFlag(
                 rule_id="INC-004",
