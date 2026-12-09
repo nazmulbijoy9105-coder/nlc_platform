@@ -690,6 +690,9 @@ class ComplianceService(BaseService[ComplianceFlag]):
             fact.fact_key: {
                 "document_id": str(fact.document_id) if fact.document_id else None,
                 "source_reference": fact.source_reference,
+                "source_type": fact.source_type,
+                "source_date": fact.source_date.isoformat() if fact.source_date else None,
+                "source_issuer": fact.source_issuer,
                 "verification_status": getattr(fact.verification_status, "value", fact.verification_status),
                 "freshness_status": fact_freshness_status(fact.fact_key, fact.observed_on, evaluation_date),
                 "observed_on": fact.observed_on.isoformat(),
@@ -737,7 +740,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
         verified_fact_records = {}
         for fact in current_facts:
             fact_record = fact.to_fact_record()
-            if fact_record.is_verified_document_fact():
+            if fact_record.is_verified_authoritative_fact:
                 verified_fact_records[fact.fact_key] = fact_record
 
         # ── Step 2: Run rule engine ────────────────────────────────
