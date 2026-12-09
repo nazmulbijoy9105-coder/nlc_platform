@@ -252,7 +252,7 @@ def test_amendment_history_coverage_counters_match_rule_records() -> None:
     payload = load_register()
     rules = payload["rules"]
     coverage = payload["coverage"]
-    assert coverage["located_primary_record_anchors"] == len(payload["located_primary_record_anchors"]) == 26
+    assert coverage["located_primary_record_anchors"] == len(payload["located_primary_record_anchors"]) == 27
     assert coverage["amendment_candidate_entries"] == sum(len(rule["amendment_candidates"]) for rule in rules) == 75
     assert coverage["rules_with_amendment_candidates"] == sum(bool(rule["amendment_candidates"]) for rule in rules) == 29
     assert coverage["rules_without_amendment_candidates"] == sum(not rule["amendment_candidates"] for rule in rules) == 56
