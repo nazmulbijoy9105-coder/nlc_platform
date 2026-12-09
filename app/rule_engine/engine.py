@@ -4573,6 +4573,20 @@ class NLCRuleEngine:
         )
         hash_payload = {
             "company_profile": _rjsc_score_profile_inputs(company),
+            # Bind the exact verified AGM event dates used by deadline logic;
+            # equal flag outcomes must not conceal different statutory anchors.
+            "verified_agm_event_inputs": {
+                "agm_count": company.agm_count if self._agm_history_is_verified(company) else None,
+                "first_agm_date": (
+                    company.first_agm_date.isoformat()
+                    if self._first_agm_date_is_verified(company) else None
+                ),
+                "last_agm_date": (
+                    company.last_agm_date.isoformat()
+                    if self._agm_history_is_verified(company) and company.last_agm_date
+                    else None
+                ),
+            },
             "evaluation_date": self.today.isoformat(),
             "engine_version": RULE_ENGINE_VERSION,
             "ilrmf_version": ILRMF_VERSION,
