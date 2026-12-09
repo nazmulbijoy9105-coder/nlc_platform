@@ -95,7 +95,9 @@ class EvidenceInformationRequirement:
     evidence_type: str
     polarity: Literal["COMPLIANCE", "NON_COMPLIANCE", "UNSPECIFIED"]
     linked_fact_keys: tuple[str, ...]
+    candidate_fact_keys: tuple[str, ...]
     mapping_status: str
+    mapping_approval_status: str
     expected_issuer_class: str
     issuer_status: str
     collection_guidance: str
@@ -289,6 +291,68 @@ def _fact_input(rule_id: str, fact: dict[str, Any]) -> FactInformationInput:
     )
 
 
+_EVIDENCE_TOKEN_STOP_WORDS = {
+    "EVIDENCE", "RECORD", "RECORDS", "REQUIRED", "OFFICIAL", "COMPANY",
+    "STATUTORY", "AUTHORITY", "SOURCE", "OR", "AND", "THE", "PRIMARY",
+    "CANDIDATE", "DOCUMENT", "DOCUMENTS", "ORIGINAL", "CERTIFIED", "PROOF",
+    "STATUS", "CURRENT", "OTHER", "RELATED", "EXTERNAL", "INTERNAL",
+    "TYPE", "REFERENCE", "REFERENCES", "INFORMATION", "REPORT", "REPORTS",
+    "PROCEDURE", "VERIFICATION",
+}
+_EVIDENCE_TOKEN_SYNONYMS = {
+    "AUDITED": "AUDIT",
+    "ACCOUNTS": "FINANCIAL_STATEMENTS",
+    "FINANCIAL": "FINANCIAL_STATEMENTS",
+    "ACKNOWLEDGEMENT": "ACK",
+    "ACKNOWLEDGMENT": "ACK",
+}
+_HIGH_SIGNAL_EVIDENCE_TOKENS = {
+    "RJSC", "AGM", "FORM_XII", "FORM_XVIII", "AUDIT", "FINANCIAL_STATEMENTS",
+    "NBR", "VAT", "BSEC", "DIRECTOR", "SHARE", "CAPITAL", "CHARGE", "COURT",
+    "REGISTER", "NOTICE", "RESOLUTION", "CONSENT", "BIN", "TAX", "RETURN",
+    "MEETING", "QUORUM", "APPOINTMENT", "TRANSFER", "ARTICLES", "AUDITOR",
+    "PAYMENT", "CHALLAN", "BOOKS", "LIQUIDATOR", "WINDING", "FACTORY",
+    "LICENSE", "LABOUR", "EXPORT", "IMPORT", "FOREIGN", "EXCHANGE", "BANK",
+    "MINUTES", "MEMBERS", "SHAREHOLDER",
+}
+
+
+def _evidence_tokens(value: str | None) -> set[str]:
+    import re
+
+    tokens = {
+        token for token in re.split(r"[^A-Z0-9]+", str(value or "").upper())
+        if token and token not in _EVIDENCE_TOKEN_STOP_WORDS
+    }
+    return {_EVIDENCE_TOKEN_SYNONYMS.get(token, token) for token in tokens}
+
+
+def _candidate_fact_links(
+    evidence_type: str,
+    facts: list[dict[str, Any]],
+) -> tuple[str, ...]:
+    """Suggest semantic links for review; never promote them to approved mappings."""
+    if evidence_type == "RULE_SPECIFIC_PRIMARY_EVIDENCE_REQUIRED":
+        return ()
+    role_tokens = _evidence_tokens(evidence_type)
+    scored: list[tuple[str, float]] = []
+    for fact in facts:
+        candidate = fact.get("candidate_evidence_contract") or {}
+        fact_tokens = _evidence_tokens(str(fact.get("fact_key") or ""))
+        fact_tokens |= _evidence_tokens(candidate.get("evidence_type"))
+        for link in fact.get("evidence_links", []):
+            fact_tokens |= _evidence_tokens(link.get("evidence_type"))
+        overlap = role_tokens & fact_tokens
+        high_signal = overlap & _HIGH_SIGNAL_EVIDENCE_TOKENS
+        score = len(overlap) + (0.75 * len(high_signal))
+        if score >= 1.75:
+            scored.append((str(fact["fact_key"]), score))
+    if not scored:
+        return ()
+    best_score = max(score for _, score in scored)
+    return tuple(sorted(key for key, score in scored if score == best_score))
+
+
 def _evidence_requirement(
     role: dict[str, Any],
     negative_types: set[str],
@@ -296,14 +360,23 @@ def _evidence_requirement(
 ) -> EvidenceInformationRequirement:
     evidence_type = str(role.get("evidence_type") or "UNSPECIFIED_EVIDENCE")
     polarity = "NON_COMPLIANCE" if evidence_type in negative_types else "COMPLIANCE"
+    candidate_fact_keys = (
+        () if linked_fact_keys else _candidate_fact_links(evidence_type, _CURRENT_RULE_FACTS)
+    )
+    mapping_status = (
+        "EXPLICIT_CANDIDATE_LINK_REQUIRES_REVIEW"
+        if linked_fact_keys
+        else "SEMANTIC_CANDIDATE_REQUIRES_REVIEW"
+        if candidate_fact_keys
+        else "UNMAPPED_REQUIRES_RULE_SPECIFIC_FACT_LINK"
+    )
     return EvidenceInformationRequirement(
         evidence_type=evidence_type,
         polarity=polarity,  # type: ignore[arg-type]
         linked_fact_keys=linked_fact_keys,
-        mapping_status=(
-            "LINKED_TO_STRUCTURED_FACT_INPUTS"
-            if linked_fact_keys else "UNMAPPED_REQUIRES_RULE_SPECIFIC_FACT_LINK"
-        ),
+        candidate_fact_keys=candidate_fact_keys,
+        mapping_status=mapping_status,
+        mapping_approval_status="PENDING",
         expected_issuer_class=str(role.get("expected_issuer_class") or "ISSUER_UNRESOLVED"),
         issuer_status=str(role.get("issuer_status") or "ISSUER_UNRESOLVED"),
         collection_guidance=(
@@ -478,6 +551,8 @@ def build_legal_rule_metadata_registry() -> dict[str, RuleLegalMetadata]:
             evidence_type = str(role.get("evidence_type") or "UNSPECIFIED_EVIDENCE")
             polarity = "NON_COMPLIANCE" if evidence_type in negative_types else "COMPLIANCE"
             role_by_key.setdefault((evidence_type, polarity), role)
+        global _CURRENT_RULE_FACTS
+        _CURRENT_RULE_FACTS = list(fact_by_key.values())
         evidence_requirements = tuple(
             _evidence_requirement(
                 role_by_key[key],
@@ -631,16 +706,16 @@ def validate_information_submission(rule_id: str, supplied: dict[str, Any]) -> d
             "field": "evidence_links",
             "error": "Every assessed fact must map to at least one candidate evidence role.",
         })
-    unmapped_evidence_roles = [
+    pending_evidence_role_mappings = [
         item.evidence_type for item in metadata.evidence_information_requirements
-        if not item.linked_fact_keys
+        if item.mapping_approval_status != "APPROVED"
     ]
-    if unmapped_evidence_roles:
+    if pending_evidence_role_mappings:
         errors.append({
             "field": "evidence_role_mapping",
             "error": (
-                f"{len(unmapped_evidence_roles)} candidate evidence roles are not linked "
-                "to a structured fact input and require rule-specific resolution."
+                f"{len(pending_evidence_role_mappings)} evidence-role mappings remain pending "
+                "rule-specific verification and approval."
             ),
         })
 
@@ -657,7 +732,7 @@ def validate_information_submission(rule_id: str, supplied: dict[str, Any]) -> d
         "validation_errors": errors,
         "required_source_information": list(PROVENANCE_REQUIRED_FIELDS),
         "candidate_evidence_roles": [item.evidence_type for item in metadata.evidence_information_requirements],
-        "unmapped_evidence_roles": unmapped_evidence_roles,
+        "pending_evidence_role_mappings": pending_evidence_role_mappings,
         "file_upload_required": False,
         "scoring_release_eligible": False,
         "legal_compliance_conclusion": None,
@@ -681,8 +756,14 @@ def metadata_coverage_summary() -> dict[str, Any]:
         "facts_with_evidence_links": sum(bool(fact.evidence_links) for fact in all_facts),
         "facts_without_evidence_links": sum(not fact.evidence_links for fact in all_facts),
         "evidence_information_requirements": len(all_evidence),
-        "evidence_roles_linked_to_facts": sum(bool(item.linked_fact_keys) for item in all_evidence),
-        "evidence_roles_unmapped": sum(not item.linked_fact_keys for item in all_evidence),
+        "evidence_roles_explicitly_linked": sum(bool(item.linked_fact_keys) for item in all_evidence),
+        "evidence_roles_with_semantic_candidates": sum(bool(item.candidate_fact_keys) for item in all_evidence),
+        "evidence_roles_unmapped": sum(
+            not item.linked_fact_keys and not item.candidate_fact_keys for item in all_evidence
+        ),
+        "evidence_role_mappings_approved": sum(
+            item.mapping_approval_status == "APPROVED" for item in all_evidence
+        ),
         "unique_evidence_types": len({item.evidence_type for item in all_evidence}),
         "facts_with_provisional_type_fallback": sum(
             fact.type_mapping_status == "PROVISIONAL_STRING_FALLBACK_REQUIRES_DOMAIN_VALIDATION"
