@@ -750,7 +750,7 @@ def build_compliance_report_html(
     <style>{_CSS}</style>
 </head>
 <body>
-    <div class="unsigned-banner">UNSIGNED — FOR LEGAL REVIEW ONLY — NO NLC LIABILITY WITHOUT SIGNATURE</div>
+    <div class="unsigned-banner">AUTOMATED REPORT — EVIDENCE AND REVIEW STATUS</div>
     <div class="header">
         {logo_html}
         <div class="title">RJSC Compliance Intelligence Report</div>
@@ -789,23 +789,19 @@ def build_compliance_report_html(
 
     <div class="liability-box">
         <strong>LIABILITY AND RELIANCE NOTICE</strong><br>
-        This is an unsigned, automated product output prepared for preliminary information and review only.
+        This is an automated product output for compliance-information and workflow purposes.
         It is not legal advice, a legal opinion, a statutory certificate, an RJSC determination, or confirmation
-        that any company is compliant or non-compliant. No NLC legal opinion, professional certification,
-        or liability for legal conclusions is assumed or represented by this unsigned report. NLC accepts no
-        liability for reliance on legal conclusions in this report unless and until an independent qualified Bangladesh legal practitioner has reviewed the relevant facts and sources and signed the approval block below.
-        Product scoring release is a product-owner setting and does not constitute independent legal verification.
+        that any company is compliant or non-compliant. Rule-level legal verification and release decisions,
+        where required, are recorded in the governed legal review register with source evidence, reviewer
+        qualification and product-owner disposition. A signature on this system-generated report is not required.
+        Product scoring release remains controlled separately and does not itself constitute legal verification.
     </div>
 
-    <div class="signature-box">
-        <h3>Legal Review &amp; Signature</h3>
-        <p><strong>Reviewing Bangladesh Company-Law Counsel:</strong> __________________________________</p>
-        <p><strong>Reviewer qualification / Bar enrolment:</strong> ______________________________________</p>
-        <p><strong>Date:</strong> ____________________ &nbsp; <strong>Comments / qualifications:</strong> ______________________________</p>
-        <p>☐ I have independently reviewed the relevant company facts, evidence, statutory sources, rule application and score reconciliation.</p>
-        <p>☐ I approve the legal conclusions stated in this report, subject to the comments or qualifications recorded above.</p>
-        <p><strong>Signature:</strong> _________________________________________________________________</p>
-        <p><strong>Approval status:</strong> UNSIGNED — no qualified legal-review approval is represented until completed and signed.</p>
+    <div class="review-governance">
+        <strong>LEGAL REVIEW GOVERNANCE</strong>
+        <p>Check the platform's rule-level evidence and disposition register for the applicable verification
+        status. Independent external counsel and a separate signature on this report are not mandatory
+        product-release prerequisites.</p>
     </div>
 
     {rule_outcomes_html}
@@ -820,8 +816,8 @@ def build_compliance_report_html(
 
     <div class="footer">
         <p>This compliance intelligence output is subject to professional review under the Companies Act 1994 (Bangladesh).</p>
-        <p><strong>Status: UNSIGNED</strong></p>
-        <p>Automated compliance screening. Not legal advice. For qualified legal review only.</p>
+        <p><strong>Status: SYSTEM-GENERATED REPORT — NO SIGNATURE REQUIRED</strong></p>
+        <p>Automated compliance screening. Not legal advice. Rule-level legal status is maintained in the platform register.</p>
         <div class="audit-meta">Engine: {esc(engine_version)} | Snapshot: {esc(snapshot_hash[:16]) if snapshot_hash else 'unknown'} | Generated: {esc(generated_at.isoformat())}</div>
     </div>
 </body>
