@@ -257,3 +257,6 @@ The contract is intentionally fail-closed. It does not itself recompute any dige
 The unit tests now include cases for absent source coverage, unsupported zero-dependency conclusions, empty source classes, unresolved material sources, unresolved conflicts, mismatched candidate sets, missing amendment/commencement/transitional checks, mismatched scope version or coverage digest, evaluation outside the reviewed period, source cut-off before evaluation, materiality/disposition mismatch, unresolved candidate disposition, and reviewer independence/conflict-disclosure failure.
 
 These tests are contract tests. They do not establish that the source coverage record is truthful or complete, and they do not replace independent legal review or the B0/B1/P1 experiment.
+
+
+M27.2.1 additionally introduces source-level dispositions. Every source recorded in the source universe must be classified as included or excluded from scope with a reason; unavailable or conflicting sources fail closed in this initial contract. This is separate from candidate-level dispositions, which classify the legal dependency candidates derived from the reviewed source universe.
