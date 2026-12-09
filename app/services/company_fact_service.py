@@ -238,7 +238,6 @@ class CompanyFactService:
             raise HTTPException(status_code=404, detail="Company fact not found.")
 
         # Serialize verification against concurrent fact-version creation.
-        # Fact writers take the same company-row lock before linking a successor.
         await self.db.execute(
             select(Company.id).where(Company.id == fact.company_id).with_for_update()
         )
@@ -248,8 +247,6 @@ class CompanyFactService:
         fact = locked_result.scalar_one_or_none()
         if fact is None:
             raise HTTPException(status_code=404, detail="Company fact not found.")
-        if fact.trust_level != "AUTHORIZED_DOCUMENT_BACKED" or fact.document_id is None:
-            raise HTTPException(status_code=422, detail="Only document-backed facts can be document-verified.")
         if fact.verification_status == "SUPERSEDED":
             raise HTTPException(status_code=409, detail="A superseded fact cannot be re-verified; create a new fact version.")
         successor = await self.db.execute(
@@ -257,82 +254,155 @@ class CompanyFactService:
         )
         if successor.scalar_one_or_none() is not None:
             raise HTTPException(status_code=409, detail="A newer fact version already supersedes this record.")
-        if decision == "VERIFIED":
-            doc_result = await self.db.execute(
-                select(Document).where(
-                    Document.id == fact.document_id,
-                    Document.company_id == fact.company_id,
-                    Document.is_active.is_(True),
-                    Document.ai_generated.is_(False),
-                )
-            )
-            source_document = doc_result.scalar_one_or_none()
-            if source_document is None:
-                raise HTTPException(status_code=409, detail="Source document is no longer an active eligible vault document.")
-            if (
-                source_document.created_by != fact.authorized_uploader_id
-                or not self._timestamps_equal(source_document.created_at, fact.uploaded_at)
-            ):
+
+        verified_at = datetime.now(timezone.utc)
+        verified_fact: CompanyFact
+        if fact.trust_level == "USER_ASSERTED" and decision == "VERIFIED":
+            if not all((fact.source_reference, fact.source_type, fact.source_date, fact.source_issuer)):
                 raise HTTPException(
-                    status_code=409,
-                    detail="Source document uploader or upload timestamp no longer matches the recorded fact provenance.",
+                    status_code=422,
+                    detail="Document-free verification requires source type, source reference, source date and issuing authority.",
                 )
-            verified_at = datetime.now(timezone.utc)
-            if fact.fact_key == "agm_court_order_evidence":
-                from app.compliance.agm_court_order import AgmCourtOrderEvidence
-                order_payload = dict(fact.fact_value or {})
-                order = AgmCourtOrderEvidence.from_mapping(order_payload)
-                if order.order_status == "UNKNOWN":
-                    raise HTTPException(
-                        status_code=422,
-                        detail="A current court-order status must be checked and recorded before verification.",
+            if not note or len(note.strip()) < 8:
+                raise HTTPException(
+                    status_code=422,
+                    detail="A verification note describing the source-reference check is required.",
+                )
+            if reviewer_id == fact.asserted_by:
+                raise HTTPException(
+                    status_code=403,
+                    detail="The person who asserted the fact cannot independently verify its source reference.",
+                )
+            # Promote by appending a new, immutable verified version. The
+            # original user assertion remains in the audit chain.
+            fact.verification_status = "SUPERSEDED"
+            fact.verification_note = "Superseded by an independently verified structured source-reference version."
+            verified_fact = CompanyFact(
+                company_id=fact.company_id,
+                fact_key=fact.fact_key,
+                fact_value=fact.fact_value,
+                observed_on=fact.observed_on,
+                trust_level="AUTHORIZED_REFERENCE_BACKED",
+                asserted_by=fact.asserted_by,
+                source_reference=fact.source_reference,
+                source_type=fact.source_type,
+                source_date=fact.source_date,
+                source_issuer=fact.source_issuer,
+                document_id=None,
+                authorized_uploader_id=None,
+                uploaded_at=None,
+                verification_status="VERIFIED",
+                verified_by=reviewer_id,
+                verified_at=verified_at,
+                verification_note=note.strip(),
+                supersedes_fact_id=fact.id,
+            )
+            self.db.add(verified_fact)
+            await self.db.flush()
+        elif fact.trust_level == "AUTHORIZED_DOCUMENT_BACKED":
+            if decision == "VERIFIED":
+                if fact.document_id is None:
+                    raise HTTPException(status_code=422, detail="Document-backed fact has no source document.")
+                doc_result = await self.db.execute(
+                    select(Document).where(
+                        Document.id == fact.document_id,
+                        Document.company_id == fact.company_id,
+                        Document.is_active.is_(True),
+                        Document.ai_generated.is_(False),
                     )
-                if fact.observed_on < business_date_today() - timedelta(days=30):
-                    raise HTTPException(
-                        status_code=422,
-                        detail="The recorded court-order status observation is stale; record a new document-backed fact after a fresh status check.",
-                    )
-                if reviewer_id == fact.authorized_uploader_id:
-                    raise HTTPException(
-                        status_code=403,
-                        detail="The document uploader cannot independently verify the court-order fact.",
-                    )
-                order_payload.update({
-                    "authenticated": True,
-                    "verified_by": str(reviewer_id),
-                    "verified_at": verified_at.isoformat(),
-                })
-                fact.fact_value = jsonable_encoder(order_payload)
-            elif fact.fact_key == "agm_court_order_lawyer_decision":
-                from app.compliance.agm_court_order import AgmLawyerDecision
-                lawyer_decision = AgmLawyerDecision.from_mapping(dict(fact.fact_value or {}))
+                )
+                source_document = doc_result.scalar_one_or_none()
+                if source_document is None:
+                    raise HTTPException(status_code=409, detail="Source document is no longer an active eligible vault document.")
                 if (
-                    str(reviewer_id) == lawyer_decision.reviewer_id
-                    or str(reviewer_id) != lawyer_decision.reviewer_qualification_verified_by
-                    or lawyer_decision.reviewer_qualification_verified_at > verified_at
+                    source_document.created_by != fact.authorized_uploader_id
+                    or not self._timestamps_equal(source_document.created_at, fact.uploaded_at)
                 ):
                     raise HTTPException(
-                        status_code=403,
-                        detail="The decision's counsel qualification must be verified by a separate reviewer recorded as its qualification verifier.",
+                        status_code=409,
+                        detail="Source document uploader or upload timestamp no longer matches the recorded fact provenance.",
                     )
-            fact.verified_by = reviewer_id
-            fact.verified_at = verified_at
-        else:
+                if fact.fact_key == "agm_court_order_evidence":
+                    from app.compliance.agm_court_order import AgmCourtOrderEvidence
+                    order_payload = dict(fact.fact_value or {})
+                    order = AgmCourtOrderEvidence.from_mapping(order_payload)
+                    if order.order_status == "UNKNOWN":
+                        raise HTTPException(
+                            status_code=422,
+                            detail="A current court-order status must be checked and recorded before verification.",
+                        )
+                    if fact.observed_on < business_date_today() - timedelta(days=30):
+                        raise HTTPException(
+                            status_code=422,
+                            detail="The recorded court-order status observation is stale; record a new document-backed fact after a fresh status check.",
+                        )
+                    if reviewer_id == fact.authorized_uploader_id:
+                        raise HTTPException(
+                            status_code=403,
+                            detail="The document uploader cannot independently verify the court-order fact.",
+                        )
+                    order_payload.update({
+                        "authenticated": True,
+                        "verified_by": str(reviewer_id),
+                        "verified_at": verified_at.isoformat(),
+                    })
+                    fact.fact_value = jsonable_encoder(order_payload)
+                elif fact.fact_key == "agm_court_order_lawyer_decision":
+                    from app.compliance.agm_court_order import AgmLawyerDecision
+                    lawyer_decision = AgmLawyerDecision.from_mapping(dict(fact.fact_value or {}))
+                    if (
+                        str(reviewer_id) == lawyer_decision.reviewer_id
+                        or str(reviewer_id) != lawyer_decision.reviewer_qualification_verified_by
+                        or lawyer_decision.reviewer_qualification_verified_at > verified_at
+                    ):
+                        raise HTTPException(
+                            status_code=403,
+                            detail="The decision's counsel qualification must be verified by a separate reviewer recorded as its qualification verifier.",
+                        )
+                fact.verified_by = reviewer_id
+                fact.verified_at = verified_at
+                fact.verification_status = "VERIFIED"
+                fact.verification_note = note
+            else:
+                fact.verified_by = None
+                fact.verified_at = None
+                fact.verification_status = "REJECTED"
+                fact.verification_note = note
+            verified_fact = fact
+        elif fact.trust_level == "AUTHORIZED_REFERENCE_BACKED" and decision == "REJECTED":
             fact.verified_by = None
             fact.verified_at = None
-        fact.verification_status = decision
-        fact.verification_note = note
+            fact.verification_status = "REJECTED"
+            fact.verification_note = note
+            verified_fact = fact
+        elif fact.trust_level == "USER_ASSERTED" and decision == "REJECTED":
+            fact.verified_by = None
+            fact.verified_at = None
+            fact.verification_status = "REJECTED"
+            fact.verification_note = note
+            verified_fact = fact
+        else:
+            raise HTTPException(
+                status_code=409,
+                detail="This fact trust level cannot be promoted by this action. Submit a new structured fact version or use the document-backed verification path.",
+            )
+
         await self.db.flush()
         await self._mark_company_facts_changed(fact.company_id)
         from app.services.domain_events import DomainEventType, publish_domain_event
         await publish_domain_event(
             self.db, company_id=fact.company_id,
             event_type=DomainEventType.COMPANY_FACT_VERIFIED,
-            aggregate_type="company_fact", aggregate_id=fact.id, actor_id=reviewer_id,
-            payload={"fact_key": fact.fact_key, "verification_status": decision},
+            aggregate_type="company_fact", aggregate_id=verified_fact.id, actor_id=reviewer_id,
+            payload={
+                "fact_key": fact.fact_key,
+                "verification_status": decision,
+                "trust_level": verified_fact.trust_level,
+                "source_reference": verified_fact.source_reference,
+            },
         )
-        await self.db.refresh(fact)
-        return fact
+        await self.db.refresh(verified_fact)
+        return verified_fact
 
     async def list_current(self, company_id: uuid.UUID) -> list[CompanyFact]:
         result = await self.db.execute(
