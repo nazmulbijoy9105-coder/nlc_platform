@@ -97,7 +97,7 @@ The following mappings are limited to the exact package versions and raw
 metadata strings shown. They do not create a general approval for the vague
 label "BSD License". Each mapping is tied to the exact package version and an identified evidence source. Evidence may be an upstream release-tagged LICENSE file, release metadata, or a distribution source package; the table labels the source type rather than treating every reference as an upstream license file.
 
-| Package / version | Exact inventory metadata | Verified SPDX | Upstream release license evidence |
+| Package / version | Exact inventory metadata | Verified SPDX | Evidence source and type |
 |---|---|---|---|
 | amqp 5.3.1 | `BSD; BSD License` | BSD-3-Clause | [celery/py-amqp LICENSE](https://github.com/celery/py-amqp/blob/main/LICENSE) (upstream license file; current branch, not a release-tagged URL) explicitly identifies the 3-clause BSD license. |
 | billiard 4.3.0 | `BSD; BSD License` | BSD-3-Clause | [billiard v4.3.0 LICENSE.txt](https://github.com/celery/billiard/blob/v4.3.0/LICENSE.txt) contains the three BSD conditions. |
