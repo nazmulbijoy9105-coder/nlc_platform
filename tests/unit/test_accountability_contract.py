@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import date, datetime, timezone
 
 import pytest
@@ -161,6 +162,106 @@ def test_empty_dependency_list_requires_scope_bound_inventory_and_review():
         dependency_inventory=inventory(),
     ))
     assert result.status == OutputStatus.DEFINITIVE
+
+
+def test_empty_inventory_without_source_coverage_is_not_complete():
+    base = inventory()
+    invalid = replace(base, source_coverage=None)
+    result = classify_assessment(assessment(
+        dependencies=(), dependency_inventory=invalid,
+    ))
+    assert result.status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_empty_inventory_requires_explicit_zero_dependency_rationale():
+    base = inventory()
+    coverage = replace(
+        base.source_coverage,
+        zero_dependency_rationale="",
+    )
+    invalid = replace(base, source_coverage=coverage)
+    result = classify_assessment(assessment(
+        dependencies=(), dependency_inventory=invalid,
+    ))
+    assert result.status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_source_coverage_requires_search_protocol_and_sources():
+    base = inventory("DEP-1")
+    coverage = replace(base.source_coverage, source_classes_searched=())
+    invalid = replace(base, source_coverage=coverage)
+    assert classify_assessment(assessment(dependency_inventory=invalid)).status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_source_coverage_rejects_unresolved_material_source():
+    base = inventory("DEP-1")
+    coverage = replace(
+        base.source_coverage,
+        unresolved_material_sources=("SRO-UNKNOWN",),
+    )
+    invalid = replace(base, source_coverage=coverage)
+    assert classify_assessment(assessment(dependency_inventory=invalid)).status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_source_coverage_rejects_unresolved_conflict():
+    base = inventory("DEP-1")
+    coverage = replace(
+        base.source_coverage,
+        unresolved_conflicts=("conflicting commencement date",),
+    )
+    invalid = replace(base, source_coverage=coverage)
+    assert classify_assessment(assessment(dependency_inventory=invalid)).status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_source_coverage_candidate_set_must_match_inventory():
+    base = inventory("DEP-1")
+    coverage = replace(base.source_coverage, discovered_candidate_ids=())
+    invalid = replace(base, source_coverage=coverage)
+    assert classify_assessment(assessment(dependency_inventory=invalid)).status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_source_coverage_requires_amendment_commencement_and_transitional_checks():
+    base = inventory("DEP-1")
+    coverage = replace(base.source_coverage, amendment_history_checked=False)
+    invalid = replace(base, source_coverage=coverage)
+    assert classify_assessment(assessment(dependency_inventory=invalid)).status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_review_must_bind_to_exact_scope_version_and_coverage_hash():
+    wrong_coverage = ReviewProvenance(
+        "reviewer-1", NOW, "independent-completeness-review",
+        "review:123", "RJSC_COMPANY_COMPLIANCE", "reviewer-authority:1",
+        "c" * 64, "v2", "e" * 64
+    )
+    assert classify_assessment(assessment(completeness_review=wrong_coverage)).status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_scope_evaluation_outside_reviewed_period_requires_review():
+    scope = replace(bounded_scope(), evaluation_to=date(2026, 12, 8))
+    assert classify_assessment(assessment(bounded_scope=scope)).status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_scope_source_cutoff_before_evaluation_date_requires_review():
+    scope = replace(bounded_scope(), source_cutoff=date(2026, 12, 8))
+    assert classify_assessment(assessment(bounded_scope=scope)).status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_candidate_materiality_must_match_review_disposition():
+    nonmaterial = dependency(material=False)
+    result = classify_assessment(assessment(dependencies=(nonmaterial,)))
+    assert result.status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_unresolved_candidate_disposition_blocks_definitive_output():
+    base = inventory("DEP-1")
+    coverage = replace(
+        base.source_coverage,
+        dispositions=(CandidateDispositionRecord(
+            "DEP-1", CandidateDisposition.UNRESOLVED
+        ),),
+    )
+    invalid = replace(base, source_coverage=coverage)
+    assert classify_assessment(assessment(dependency_inventory=invalid)).status == OutputStatus.REVIEW_REQUIRED
 
 
 def test_inventory_must_reconcile_exactly_with_supplied_dependencies():
