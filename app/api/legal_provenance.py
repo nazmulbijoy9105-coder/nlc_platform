@@ -14,9 +14,18 @@ from urllib.parse import urlparse
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.encoders import jsonable_encoder
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from canonical_architecture.legal_rule_metadata import (
+    LEGAL_RULE_METADATA_REGISTRY,
+    METADATA_SCHEMA_VERSION,
+    metadata_coverage_summary,
+    serialize_rule_metadata,
+    validate_information_submission,
+)
 
 from app.core.company_authorization import ensure_staff_company_scope
 from app.core.dependencies import get_current_user, get_db_for_user, require_company_access, require_roles
@@ -1609,3 +1618,52 @@ async def get_rule_provenance(
         "product_owner_source_mappings": results,
         "independent_legal_verification_claimed": False,
     }
+
+
+class RuleInformationValidationRequest(BaseModel):
+    """Information-only rule input preview; source audit/verification is server-managed."""
+
+    facts: dict[str, Any] = Field(default_factory=dict)
+    source_information: dict[str, dict[str, Any]] = Field(default_factory=dict)
+
+
+@router.get("/rules/information-schema")
+async def list_rule_information_schema(
+    _user=Depends(get_current_user),
+) -> dict[str, Any]:
+    """Return the 85-rule information forms and structured source metadata contract."""
+    return jsonable_encoder({
+        "schema_version": METADATA_SCHEMA_VERSION,
+        "coverage": metadata_coverage_summary(),
+        "file_upload_required": False,
+        "rules": [
+            serialize_rule_metadata(rule_id)
+            for rule_id in sorted(LEGAL_RULE_METADATA_REGISTRY)
+        ],
+    })
+
+
+@router.get("/rules/{rule_id}/information-schema")
+async def get_rule_information_schema(
+    rule_id: str,
+    _user=Depends(get_current_user),
+) -> dict[str, Any]:
+    """Return one rule's information-only input schema and legal-source metadata."""
+    if rule_id not in LEGAL_RULE_METADATA_REGISTRY:
+        raise HTTPException(status_code=404, detail="Canonical legal rule metadata not found.")
+    return jsonable_encoder(serialize_rule_metadata(rule_id))
+
+
+@router.post("/rules/{rule_id}/validate-information")
+async def validate_rule_information(
+    rule_id: str,
+    body: RuleInformationValidationRequest,
+    _user=Depends(get_current_user),
+) -> dict[str, Any]:
+    """Validate supplied facts/source information without issuing a legal conclusion."""
+    if rule_id not in LEGAL_RULE_METADATA_REGISTRY:
+        raise HTTPException(status_code=404, detail="Canonical legal rule metadata not found.")
+    supplied = dict(body.facts)
+    supplied["_provenance"] = body.source_information
+    result = validate_information_submission(rule_id, supplied)
+    return jsonable_encoder(result)
