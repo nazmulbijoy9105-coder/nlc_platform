@@ -75,7 +75,6 @@ def test_rescue_service_rejects_unknown_or_unapproved_rule_links(monkeypatch):
 
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
-    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
     unknown_flag = SimpleNamespace(
         rule_id="AGM-001",
         resolved=False,
