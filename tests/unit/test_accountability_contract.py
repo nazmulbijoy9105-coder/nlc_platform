@@ -43,6 +43,8 @@ def inventory(*dependency_ids):
         universe_hash="c" * 64,
         candidate_dependency_ids=ids,
         reviewed_dependency_ids=ids,
+        artifact_digest_verified=True,
+        reviewer_authority_verified=True,
     )
 
 
@@ -133,6 +135,26 @@ def test_review_must_bind_to_exact_inventory_hash():
         "d" * 64
     )
     result = classify_assessment(assessment(completeness_review=wrong_hash_review))
+    assert result.status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_inventory_artifact_digest_must_be_verified_by_ingestion_layer():
+    unverified = DependencyInventory(
+        "RJSC_COMPANY_COMPLIANCE", "v1", "dependency-universe:2026-12",
+        "c" * 64, ("DEP-1",), ("DEP-1",),
+        artifact_digest_verified=False, reviewer_authority_verified=True,
+    )
+    result = classify_assessment(assessment(dependency_inventory=unverified))
+    assert result.status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_reviewer_authority_must_be_verified_by_ingestion_layer():
+    unverified = DependencyInventory(
+        "RJSC_COMPANY_COMPLIANCE", "v1", "dependency-universe:2026-12",
+        "c" * 64, ("DEP-1",), ("DEP-1",),
+        artifact_digest_verified=True, reviewer_authority_verified=False,
+    )
+    result = classify_assessment(assessment(dependency_inventory=unverified))
     assert result.status == OutputStatus.REVIEW_REQUIRED
 
 
