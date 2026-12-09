@@ -98,6 +98,9 @@ class CompanyFactService:
         source_type: str | None = None, source_date: date | None = None,
         source_issuer: str | None = None,
     ) -> CompanyFact:
+        source_type = source_type.strip() if source_type else None
+        source_reference = source_reference.strip() if source_reference else None
+        source_issuer = source_issuer.strip() if source_issuer else None
         source_metadata = (source_type, source_date, source_issuer)
         if any(value is not None for value in source_metadata) and not all(
             (source_reference, source_type, source_date, source_issuer)
@@ -106,6 +109,12 @@ class CompanyFactService:
                 status_code=422,
                 detail="Structured source information requires source type, reference, date and issuer.",
             )
+        if source_type and len(source_type) > 80:
+            raise HTTPException(status_code=422, detail="source_type must be 80 characters or fewer.")
+        if source_reference and len(source_reference) > 1000:
+            raise HTTPException(status_code=422, detail="source_reference must be 1000 characters or fewer.")
+        if source_issuer and len(source_issuer) > 255:
+            raise HTTPException(status_code=422, detail="source_issuer must be 255 characters or fewer.")
         if source_date is not None and source_date > business_date_today():
             raise HTTPException(status_code=422, detail="Source date cannot be in the future.")
         if observed_on > business_date_today():
