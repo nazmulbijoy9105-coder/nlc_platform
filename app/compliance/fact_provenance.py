@@ -111,6 +111,17 @@ class CompanyFact:
         )
 
     @property
+    def is_verified_authoritative_fact(self) -> bool:
+        """A fresh verifier-backed source may be a document or structured reference."""
+        return (
+            self.trust_level in {
+                FactTrustLevel.AUTHORIZED_DOCUMENT_BACKED,
+                FactTrustLevel.AUTHORIZED_REFERENCE_BACKED,
+            }
+            and self.verification_status is FactVerificationStatus.VERIFIED
+        )
+
+    @property
     def finding_disclosure(self) -> str:
         if self.trust_level is FactTrustLevel.USER_ASSERTED:
             if self.source_reference:
