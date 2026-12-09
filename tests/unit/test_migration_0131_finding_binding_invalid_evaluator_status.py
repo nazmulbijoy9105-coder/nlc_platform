@@ -1,6 +1,6 @@
+import re
 from datetime import date
 from pathlib import Path
-import re
 
 from app.rule_engine.canonical_identity import canonical_definition_hash, resolve_rule_identity
 
@@ -70,7 +70,7 @@ def test_resolver_returns_invalid_evaluator_metadata_as_non_resolved_state():
 def test_model_and_migration_resolution_status_sets_match_exactly():
     migration = MIGRATION.read_text(encoding="utf-8")
     model = MODEL.read_text(encoding="utf-8")
-    migration_match = re.search(r"resolution_status IN \\((.*?)\\)", migration, re.DOTALL)
+    migration_match = re.search(r"resolution_status IN \((.*?)\)", migration, re.DOTALL)
     model_match = re.search(r"resolution_status IN \\((.*?)\\)", model, re.DOTALL)
     assert migration_match is not None
     assert model_match is not None
