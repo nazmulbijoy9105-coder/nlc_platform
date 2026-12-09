@@ -305,6 +305,52 @@ async def test_engine(request):
     await engine.dispose()
 
 
+@pytest_asyncio.fixture(scope="session")
+async def test_admin_engine(test_engine):
+    """Bootstrap-only connection for test setup, catalog inspection and teardown.
+
+    This is the disposable CI PostgreSQL administrator, never an application
+    connection. Runtime/RLS assertions must continue to use the restricted
+    nlc_app_role-backed db fixture.
+    """
+    engine = create_async_engine(TEST_DATABASE_URL, echo=False, poolclass=NullPool)
+    yield engine
+    await engine.dispose()
+
+
+@pytest_asyncio.fixture(scope="session")
+async def test_migration_engine(test_engine):
+    """Dedicated migration login for owner-only DDL and append-only trigger tests."""
+    engine = create_async_engine(
+        TEST_DATABASE_MIGRATION_URL, echo=False, poolclass=NullPool
+    )
+    yield engine
+    await engine.dispose()
+
+
+@pytest_asyncio.fixture
+async def db_admin(test_admin_engine) -> AsyncGenerator[AsyncSession, None]:
+    """Transaction-scoped bootstrap administrator session for database-only tests."""
+    async with test_admin_engine.connect() as conn:
+        await conn.begin()
+        session = AsyncSession(bind=conn, expire_on_commit=False)
+        yield session
+        await session.close()
+        await conn.rollback()
+
+
+@pytest_asyncio.fixture
+async def db_migration(test_migration_engine) -> AsyncGenerator[AsyncSession, None]:
+    """Transaction-scoped migration-owner session; never used by application code."""
+    async with test_migration_engine.connect() as conn:
+        await conn.begin()
+        await conn.execute(text("SET LOCAL ROLE nlc_migration_owner"))
+        session = AsyncSession(bind=conn, expire_on_commit=False)
+        yield session
+        await session.close()
+        await conn.rollback()
+
+
 # ---------------------------------------------------------------------------
 # Database session (function-scoped — transaction rolled back after each test)
 # ---------------------------------------------------------------------------
