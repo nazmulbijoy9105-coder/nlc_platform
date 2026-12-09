@@ -1407,7 +1407,7 @@ def test_rule_evaluator_scores_source_verified_candidate_without_separate_counse
     assert finding.state is engine_module.RuleState.NON_COMPLIANT
     assert finding.eval_state == "VIOLATION"
     assert finding.score_impact > 0
-    assert engine_module.VERIFIED_RULE_IDS == frozenset({"AUD-001"})
+    assert engine_module.legal_score_is_released() is True
     assert output.score_breakdown.category_deductions["AUD"] > 0
 
 
