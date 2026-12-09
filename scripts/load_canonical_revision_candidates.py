@@ -202,6 +202,18 @@ def _assert_disposable_neon_branch(branch_id: str) -> None:
         )
 
 
+def _assert_candidate_ledger_security(security: Mapping[str, Any] | None) -> None:
+    """Require forced RLS, migration-owner ownership, and the exact owner-only policy."""
+    if (
+        security is None
+        or security.get("relrowsecurity") is not True
+        or security.get("relforcerowsecurity") is not True
+        or security.get("owner") != "nlc_migration_owner"
+        or security.get("owner_policy") is not True
+    ):
+        raise RuntimeError("Candidate ledger ownership/RLS policy preflight failed.")
+
+
 def _decode_json(value: Any) -> Any:
     return json.loads(value) if isinstance(value, str) else value
 
@@ -321,19 +333,18 @@ async def _load(manifest: dict[str, Any]) -> dict[str, Any]:
                         WHERE p.schemaname = 'public'
                           AND p.tablename = 'legal_rule_revision_candidates'
                           AND p.policyname = 'legal_rule_revision_candidates_migration_owner'
+                          AND p.cmd = 'ALL'
+                          AND p.roles = ARRAY['nlc_migration_owner'::name]
+                          AND regexp_replace(lower(COALESCE(p.qual, '')), '\\s+', '', 'g')
+                              = '(current_user=''nlc_migration_owner''::name)'
+                          AND regexp_replace(lower(COALESCE(p.with_check, '')), '\\s+', '', 'g')
+                              = '(current_user=''nlc_migration_owner''::name)'
                    ) AS owner_policy
               FROM pg_class c
              WHERE c.oid = to_regclass('public.legal_rule_revision_candidates')
             """
         )
-        if (
-            security is None
-            or not security["relrowsecurity"]
-            or not security["relforcerowsecurity"]
-            or security["owner"] != "nlc_migration_owner"
-            or not security["owner_policy"]
-        ):
-            raise RuntimeError("Candidate ledger ownership/RLS policy preflight failed.")
+        _assert_candidate_ledger_security(security)
 
         legal_revision_row_count_before = await connection.fetchval(
             "SELECT count(*) FROM public.legal_rule_revisions"
