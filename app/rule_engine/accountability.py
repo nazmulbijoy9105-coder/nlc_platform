@@ -75,12 +75,17 @@ class ReviewProvenance:
     reviewed_at: datetime
     review_method: str
     evidence_reference: str
+    authority_scope: str = ""
+    authorization_reference: str = ""
 
-    def valid(self) -> bool:
+    def valid(self, required_scope: str | None = None) -> bool:
         return bool(
             self.reviewer_id.strip()
             and self.review_method.strip()
             and self.evidence_reference.strip()
+            and self.authority_scope.strip()
+            and self.authorization_reference.strip()
+            and (required_scope is None or self.authority_scope == required_scope)
             and self.reviewed_at.tzinfo is not None
         )
 
@@ -113,11 +118,47 @@ class Dependency:
 
 
 @dataclass(frozen=True)
+class DependencyInventory:
+    """Scope-bound inventory attestation; IDs must reconcile exactly.
+
+    universe_reference points to the controlled dependency-universe artifact.
+    universe_hash is the SHA-256 digest of that artifact, not a user assertion
+    that can be inferred from the dependencies supplied to this function.
+    """
+    scope_id: str
+    inventory_version: str
+    universe_reference: str
+    universe_hash: str
+    candidate_dependency_ids: tuple[str, ...]
+    reviewed_dependency_ids: tuple[str, ...]
+
+    def valid(self) -> bool:
+        digest_valid = (
+            len(self.universe_hash) == 64
+            and all(char in "0123456789abcdef" for char in self.universe_hash)
+        )
+        candidates = self.candidate_dependency_ids
+        reviewed = self.reviewed_dependency_ids
+        return bool(
+            self.scope_id.strip()
+            and self.inventory_version.strip()
+            and self.universe_reference.strip()
+            and digest_valid
+            and len(candidates) == len(set(candidates))
+            and len(reviewed) == len(set(reviewed))
+            and set(candidates) == set(reviewed)
+            and all(item.strip() for item in candidates)
+            and all(item.strip() for item in reviewed)
+        )
+
+
+@dataclass(frozen=True)
 class AccountabilityAssessment:
     assessment_id: str
     evaluated_on: date
     dependency_assessment: DependencyAssessment
     completeness_review: ReviewProvenance | None
+    dependency_inventory: DependencyInventory | None
     legal_validation: LegalValidation
     technical_validation: TechnicalValidation
     dependencies: tuple[Dependency, ...] = ()
@@ -137,23 +178,32 @@ def classify_assessment(assessment: AccountabilityAssessment) -> Decision:
 
     if assessment.dependency_assessment == DependencyAssessment.NOT_ASSESSED:
         return Decision(OutputStatus.REVIEW_REQUIRED, ("DEPENDENCIES_NOT_ASSESSED",))
-    if (
-        assessment.completeness_review is None
-        or not assessment.completeness_review.valid()
-    ):
-        return Decision(OutputStatus.REVIEW_REQUIRED, ("COMPLETENESS_REVIEW_PROVENANCE_MISSING",))
     if assessment.dependency_assessment == DependencyAssessment.ASSESSED_INCOMPLETE:
         return Decision(OutputStatus.REVIEW_REQUIRED, ("DEPENDENCY_SET_INCOMPLETE",))
+
+    inventory = assessment.dependency_inventory
+    if inventory is None or not inventory.valid():
+        return Decision(OutputStatus.REVIEW_REQUIRED, ("DEPENDENCY_INVENTORY_INVALID_OR_MISSING",))
+    if (
+        assessment.completeness_review is None
+        or not assessment.completeness_review.valid(required_scope=inventory.scope_id)
+    ):
+        return Decision(OutputStatus.REVIEW_REQUIRED, ("COMPLETENESS_REVIEW_PROVENANCE_MISSING_OR_OUT_OF_SCOPE",))
+
+    supplied_ids = tuple(dep.dependency_id for dep in assessment.dependencies)
+    if len(supplied_ids) != len(set(supplied_ids)):
+        return Decision(OutputStatus.REVIEW_REQUIRED, ("DUPLICATE_DEPENDENCY_IDENTIFIERS",))
+    if set(supplied_ids) != set(inventory.candidate_dependency_ids):
+        return Decision(OutputStatus.REVIEW_REQUIRED, ("DEPENDENCY_INVENTORY_RECONCILIATION_FAILED",))
+
+    for dep in assessment.dependencies:
+        if dep.effective_to is not None and dep.effective_to <= dep.effective_from:
+            return Decision(OutputStatus.REVIEW_REQUIRED, (f"INVALID_EFFECTIVE_INTERVAL:{dep.dependency_id}",))
 
     active = tuple(
         dep for dep in assessment.dependencies
         if dep.material and dep.applies_on(assessment.evaluated_on)
     )
-    if not active:
-        # An empty dependency list is not evidence that the legal dependency
-        # universe is empty. Completeness must have been reviewed explicitly.
-        if assessment.dependency_assessment != DependencyAssessment.ASSESSED_COMPLETE:
-            return Decision(OutputStatus.REVIEW_REQUIRED, ("DEPENDENCY_COMPLETENESS_UNPROVEN",))
 
     for dep in active:
         if dep.state != DependencyState.RESOLVED:
@@ -263,5 +313,5 @@ def calculate_correction_impact(
         corrected_dependency_id=corrected_dependency_id,
         affected_output_ids=affected,
         historical_outputs_preserved=True,
-        follow_up_status=OutputStatus.REVIEW_REQUIRED if affected else OutputStatus.WITHHELD,
+        follow_up_status=OutputStatus.REVIEW_REQUIRED if affected else OutputStatus.REVIEW_REQUIRED,
     )
