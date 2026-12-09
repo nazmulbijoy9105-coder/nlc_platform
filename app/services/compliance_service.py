@@ -37,7 +37,7 @@ from app.compliance.fact_provenance import (
     fact_freshness_max_age_days,
     fact_freshness_status,
     is_internal_profile_fact_key,
-    verified_document_fact_keys,
+    verified_authoritative_fact_keys,
 )
 from app.models.rules import LegalRule
 from app.compliance.fact_provenance import coerce_company_profile_fact_value
@@ -672,7 +672,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
         # Only independently verified, authorized document-backed facts can
         # authorize negative findings from legacy profile booleans. User
         # assertions and unattributed company-table defaults remain unknown.
-        profile.verified_fact_keys = verified_document_fact_keys(
+        profile.verified_fact_keys = verified_authoritative_fact_keys(
             used_facts, as_of=evaluation_date
         )
         if (
