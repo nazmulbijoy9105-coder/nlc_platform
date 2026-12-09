@@ -295,12 +295,16 @@ def evaluation_run_integrity_problems(run: Any) -> list[str]:
             if (
                 type(schema_version) is not int
                 or not (valid_v1_shape or valid_v2_shape)
-                or (schema_version == 1 and snapshot_keys == legacy_v1_fields)
-                or score_breakdown_snapshot.get("engine_version") != engine_version
-                or score_breakdown_snapshot.get("rjsc_scope_version") != RJSC_SCOPE_VERSION
-                or score_breakdown_snapshot.get("scoring_spec_version") != SCORING_SPEC_VERSION
-                or not isinstance(score_breakdown_snapshot.get("ilrmf_version"), str)
-                or not score_breakdown_snapshot.get("ilrmf_version")
+                or (
+                    snapshot_keys != legacy_v1_fields
+                    and (
+                        score_breakdown_snapshot.get("engine_version") != engine_version
+                        or score_breakdown_snapshot.get("rjsc_scope_version") != RJSC_SCOPE_VERSION
+                        or score_breakdown_snapshot.get("scoring_spec_version") != SCORING_SPEC_VERSION
+                        or not isinstance(score_breakdown_snapshot.get("ilrmf_version"), str)
+                        or not score_breakdown_snapshot.get("ilrmf_version")
+                    )
+                )
                 or score_breakdown_snapshot.get("status") != "NOT_RELEASED"
                 or not isinstance(score_breakdown_snapshot.get("reason"), str)
                 or score_breakdown_snapshot["reason"] not in _UNRELEASED_REASONS
