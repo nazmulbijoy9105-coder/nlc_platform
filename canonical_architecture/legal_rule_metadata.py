@@ -658,6 +658,8 @@ def metadata_coverage_summary() -> dict[str, Any]:
         "rules": len(LEGAL_RULE_METADATA_REGISTRY),
         "fact_input_records": len(all_facts),
         "unique_fact_keys": len({fact.key for fact in all_facts}),
+        "facts_with_evidence_links": sum(bool(fact.evidence_links) for fact in all_facts),
+        "facts_without_evidence_links": sum(not fact.evidence_links for fact in all_facts),
         "evidence_information_requirements": len(all_evidence),
         "unique_evidence_types": len({item.evidence_type for item in all_evidence}),
         "facts_with_provisional_type_fallback": sum(
