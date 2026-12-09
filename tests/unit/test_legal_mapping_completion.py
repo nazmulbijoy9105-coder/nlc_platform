@@ -1,0 +1,35 @@
+from canonical_architecture.legal_mapping_completion import legal_mapping_completion_report, rule_mapping_completion
+
+
+def test_completion_ledger_covers_exactly_the_pinned_85_rules():
+    report = legal_mapping_completion_report()
+    assert report["canonical_rule_count"] == 85
+    assert report["coverage"]["rules"] == 85
+    assert len(report["rules"]) == 85
+    assert report["coverage"]["mapping_complete_rules"] == 0
+    assert report["coverage"]["mapping_incomplete_rules"] == 85
+
+
+def test_candidate_source_and_candidate_evidence_do_not_count_as_approval():
+    row = rule_mapping_completion("AGM-001")
+    assert row["candidate_provisions"]
+    assert row["source_status"] == "UNVERIFIED_CANDIDATE"
+    assert row["operative_interval_status"] != "RESOLVED"
+    assert "PRIMARY_SOURCE_NOT_AUTHENTICATED" in row["closure_blockers"]
+    assert "RULE_SPECIFIC_OPERATIVE_INTERVAL_UNRESOLVED" in row["closure_blockers"]
+    assert "EVIDENCE_ROLE_MAPPINGS_NOT_APPROVED" in row["closure_blockers"]
+    assert row["mapping_complete"] is False
+
+
+def test_rule_mapping_ledger_keeps_uploads_optional_and_release_closed():
+    report = legal_mapping_completion_report()
+    assert report["coverage"]["file_upload_required_rules"] == 0
+    assert report["coverage"]["scoring_release_eligible_rules"] == 0
+    assert report["policy"]["legal_score_release_enabled"] is False
+    assert report["policy"]["missing_mandatory_information_state"] == "NOT_EVALUATED"
+
+
+def test_unknown_rule_has_no_implicit_mapping():
+    import pytest
+    with pytest.raises(KeyError):
+        rule_mapping_completion("UNKNOWN-999")
