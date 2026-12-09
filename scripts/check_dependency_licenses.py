@@ -205,7 +205,11 @@ def main() -> int:
             isinstance(value, str) and value.strip()
             for value in (name_value, version_value, license_value)
         ):
-            name = name_value.strip() if isinstance(name_value, str) and name_value.strip() else f"<row {index}>"
+            name = (
+                name_value.strip()
+                if isinstance(name_value, str) and name_value.strip()
+                else f"<row {index}>"
+            )
             offenders.append(
                 f"{name}: UNKNOWN / INCOMPLETE INVENTORY METADATA "
                 "(Name, Version and License are all required)"
