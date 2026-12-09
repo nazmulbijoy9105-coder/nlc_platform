@@ -38,7 +38,9 @@ async def test_postgres_accepts_invalid_evaluator_metadata_as_a_binding_status(d
 
 
 @pytest.mark.asyncio
-async def test_postgres_keeps_invalid_evaluator_bindings_without_resolved_revision_metadata(db):
+async def test_postgres_keeps_invalid_evaluator_bindings_without_resolved_revision_metadata(
+    db,
+):
     result = await db.execute(
         text(
             "SELECT pg_get_constraintdef(c.oid) "
