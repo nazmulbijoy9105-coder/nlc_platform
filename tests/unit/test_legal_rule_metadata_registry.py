@@ -193,6 +193,7 @@ def test_coverage_summary_reports_real_fact_and_evidence_counts_without_approval
 
 def test_every_rule_fact_input_matches_the_runtime_company_profile_type() -> None:
     from datetime import date
+    from decimal import Decimal
     from typing import get_args, get_origin, get_type_hints
 
     from app.rule_engine import CompanyProfile
@@ -209,7 +210,7 @@ def test_every_rule_fact_input_matches_the_runtime_company_profile_type() -> Non
                 expected = "DATE"
             elif int in args:
                 expected = "INTEGER"
-            elif float in args:
+            elif float in args or Decimal in args:
                 expected = "DECIMAL"
             elif str in args:
                 expected = "STRING"
