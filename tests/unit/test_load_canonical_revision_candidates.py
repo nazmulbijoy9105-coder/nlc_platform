@@ -10,7 +10,7 @@ import scripts.build_canonical_revision_candidates as exporter
 import scripts.load_canonical_revision_candidates as loader
 from scripts.build_canonical_revision_candidates import build_candidate_manifest
 from scripts.load_canonical_revision_candidates import (
-    _assert_isolated_target, _assert_stored_candidate_matches, _load_manifest,
+    _assert_candidate_ledger_security, _assert_isolated_target, _assert_stored_candidate_matches, _load_manifest,
 )
 
 
@@ -405,3 +405,36 @@ def test_loader_rejects_dirty_git_status_even_when_working_blob_matches(monkeypa
     monkeypatch.setattr(loader, "_git", dirty_status)
     with pytest.raises(RuntimeError, match="canonical_identity.py"):
         _load_manifest(path)
+
+
+def test_candidate_ledger_preflight_requires_exact_forced_rls_owner_policy():
+    valid = {
+        "relrowsecurity": True,
+        "relforcerowsecurity": True,
+        "owner": "nlc_migration_owner",
+        "owner_policy": True,
+    }
+    _assert_candidate_ledger_security(valid)
+
+    for field, invalid in (
+        ("relrowsecurity", False),
+        ("relforcerowsecurity", False),
+        ("owner", "postgres"),
+        ("owner_policy", False),
+    ):
+        candidate = dict(valid)
+        candidate[field] = invalid
+        with pytest.raises(RuntimeError, match="ownership/RLS policy preflight"):
+            _assert_candidate_ledger_security(candidate)
+
+    with pytest.raises(RuntimeError, match="ownership/RLS policy preflight"):
+        _assert_candidate_ledger_security(None)
+
+
+def test_candidate_loader_preflight_matches_policy_role_command_and_predicates():
+    source = Path(loader.__file__).read_text(encoding="utf-8")
+    assert "p.cmd = 'ALL'" in source
+    assert "p.roles = ARRAY['nlc_migration_owner'::name]" in source
+    assert "p.qual" in source
+    assert "p.with_check" in source
+    assert "_assert_candidate_ledger_security(security)" in source
