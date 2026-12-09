@@ -276,7 +276,9 @@ def resolve_rule_identity(
         return RuleResolution(
             status="INVALID_EVALUATOR_METADATA", **base,
             canonical_rule_id=canonical_id,
-            revision_id=str(revision.get("id") or "") or None,
+            # A failed evaluator binding is deliberately non-resolved. Do not
+            # persist revision identifiers or metadata that the binding table
+            # reserves for fully RESOLVED records.
             detail="Revision requires evaluator name, version, and a full SHA-256 artifact digest.",
         )
 
