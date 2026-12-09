@@ -588,11 +588,13 @@ BLACK_OVERRIDE_RULES: set[str] = set()
 # Product scoring eligibility is controlled separately by PRODUCT_SCORING_RULE_IDS
 # and LEGAL_SCORE_RELEASED. That product configuration is not legal approval.
 #
-# VERIFIED_RULE_IDS is the rule-specific primary-source verification and authorised
-# product-owner legal-disposition allowlist. It is not a mandatory external-counsel
-# sign-off register; independent counsel may be consulted but is not a separate gate.
+# VERIFIED_RULE_IDS is the rule-specific primary-source verification, qualified
+# Bangladesh legal-practitioner review, and authorised product-owner disposition
+# allowlist. A qualified reviewer may be internal or external; independent external
+# counsel is not a separate gate. Product-owner attestation alone is insufficient.
 # Each entry requires authenticated source evidence, operative interval, applicability,
-# reviewer, source digest and product-owner disposition. Keep empty until those records exist.
+# reviewer qualification, source digest and separate product-owner disposition.
+# Keep empty until those records exist.
 VERIFIED_RULE_IDS: frozenset[str] = frozenset()
 
 # Product catalogue: all 85 owner-approved rules remain available for deterministic
