@@ -547,4 +547,4 @@ def test_counsel_docket_covers_all_85_rules_and_matches_unverified_candidates():
             "- **Current canonical provision candidate (unverified):** "
             f"{rule.provision}"
         ) in block
-        assert "- **Counsel decision:** PENDING — reviewer, enrolment/chamber, signed date, exact scope and next review required." in block
+        assert "- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required." in block
