@@ -236,3 +236,24 @@ This implication is a proposed system-design condition. It is not a claim that a
 Coverage(S,C,T) is not derivable from a hash, identifier reconciliation or a passing unit test. It is a defeasible judgement supported by a documented search method, source coverage evidence, independent legal review and challenge cases. The corpus C and protocol T bound the claim. A source omitted from C, unavailable at the source cut-off, or not anticipated by T may defeat the claim. The system must preserve that possibility and must be capable of downgrading a prior completeness status when new sources or corrections emerge.
 
 The model therefore claims **reviewed bounded completeness under stated conditions**, not absolute completeness of law.
+
+
+## 14. M27.2.1 reference-contract implementation
+
+The M27.2.1 branch adds a pure Python reference contract to `app/rule_engine/accountability.py`:
+
+- `BoundedScope` binds the assessment to jurisdiction, legal domain, entity class, triggering event, output type, evaluation period and source cut-off.
+- `SourceCoverageEvidence` records source classes, repositories, retrieval protocol, source cut-off, discovered candidate IDs, candidate dispositions, and amendment/commencement/repeal/transitional checks.
+- `CandidateDispositionRecord` requires a reasoned disposition for each discovered candidate. Unresolved, unavailable or conflicting material candidates fail the completeness gate.
+- `DependencyInventory` must reconcile its candidate IDs with both the reviewed IDs and IDs extracted from the artifact, and must bind to the exact bounded scope and source-coverage evidence.
+- `ReviewProvenance` binds the review to the inventory digest, scope version and coverage digest, and requires competence reference, independence confirmation and disclosed conflict status.
+- A zero-candidate inventory requires an explicit `ZERO_MATERIAL_DEPENDENCIES` conclusion and a written rationale, together with documented source coverage and review.
+- Each dependency's materiality must agree with its reviewed disposition.
+
+The contract is intentionally fail-closed. It does not itself recompute any digest, parse source artifacts, query official legal repositories, validate a professional credential, establish reviewer independence, or determine whether the search protocol was legally adequate. The verification booleans and reviewer facts are trusted-ingestion outputs; caller-supplied values must never be accepted as proof in a production adapter.
+
+### Implementation-level adversarial cases
+
+The unit tests now include cases for absent source coverage, unsupported zero-dependency conclusions, empty source classes, unresolved material sources, unresolved conflicts, mismatched candidate sets, missing amendment/commencement/transitional checks, mismatched scope version or coverage digest, evaluation outside the reviewed period, source cut-off before evaluation, materiality/disposition mismatch, unresolved candidate disposition, and reviewer independence/conflict-disclosure failure.
+
+These tests are contract tests. They do not establish that the source coverage record is truthful or complete, and they do not replace independent legal review or the B0/B1/P1 experiment.
