@@ -138,9 +138,10 @@ class DependencyInventory:
     universe_reference points to the controlled dependency-universe artifact.
     universe_hash is the claimed SHA-256 digest bound to the review attestation.
     This pure contract validates its shape and binding only; a persistence or
-    ingestion layer must verify the digest against the retrieved artifact and
-    authenticate the reviewer credential before treating the attestation as
-    authoritative.
+    ingestion layer must set artifact_digest_verified only after recomputing
+    the digest from retrieved bytes, and reviewer_authority_verified only
+    after authenticating the reviewer's credential and scope. This pure
+    contract does not perform either verification itself.
     """
     scope_id: str
     inventory_version: str
@@ -148,6 +149,8 @@ class DependencyInventory:
     universe_hash: str
     candidate_dependency_ids: tuple[str, ...]
     reviewed_dependency_ids: tuple[str, ...]
+    artifact_digest_verified: bool = False
+    reviewer_authority_verified: bool = False
 
     def valid(self) -> bool:
         digest_valid = (
@@ -160,6 +163,8 @@ class DependencyInventory:
             self.scope_id.strip()
             and self.inventory_version.strip()
             and self.universe_reference.strip()
+            and self.artifact_digest_verified
+            and self.reviewer_authority_verified
             and digest_valid
             and len(candidates) == len(set(candidates))
             and len(reviewed) == len(set(reviewed))
