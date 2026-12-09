@@ -256,6 +256,10 @@ async def create_rescue_plan(
     # Match the ordinary compliance-evaluation fact overlay exactly: latest
     # non-rejected version per key wins, and only fresh, independently
     # verified document-backed facts authorize rule-engine evidence gates.
+    profile_field_names = {
+        name for name in CompanyProfile.__dataclass_fields__
+        if not is_internal_profile_fact_key(name)
+    } - {"company_id", "company_name"}
     fact_result = await db.execute(
         select(CompanyFact).where(CompanyFact.company_id == body.company_id)
     )
@@ -271,7 +275,7 @@ async def create_rescue_plan(
         tips = [item for item in versions if item.id not in superseded_ids]
         if len(tips) != 1:
             # Ignore ambiguity in keys that do not feed the profile.
-            if fact_key not in CompanyProfile.__dataclass_fields__:
+            if fact_key not in profile_field_names:
                 continue
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
@@ -283,10 +287,6 @@ async def create_rescue_plan(
         latest = tips[0]
         if latest.verification_status not in {"REJECTED", "SUPERSEDED"}:
             current_facts.append(latest)
-    profile_field_names = {
-        name for name in CompanyProfile.__dataclass_fields__
-        if not is_internal_profile_fact_key(name)
-    } - {"company_id", "company_name"}
     used_facts = []
     for fact in current_facts:
         if fact.fact_key in profile_field_names:
