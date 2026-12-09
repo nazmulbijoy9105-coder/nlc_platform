@@ -131,6 +131,7 @@ class CandidateDispositionRecord:
         return bool(
             self.candidate_id.strip()
             and self.rationale.strip()
+            and isinstance(self.disposition, CandidateDisposition)
             and self.disposition not in {
                 CandidateDisposition.UNRESOLVED,
                 CandidateDisposition.SOURCE_UNAVAILABLE,
@@ -181,6 +182,7 @@ class SourceCoverageEvidence:
         return bool(
             self.scope_id == scope.scope_id
             and self.scope_version == scope.version
+            and isinstance(self.conclusion, CoverageConclusion)
             and self.source_cutoff == scope.source_cutoff
             and self.coverage_reference.strip()
             and digest_valid
