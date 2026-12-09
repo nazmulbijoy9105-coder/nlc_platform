@@ -77,6 +77,15 @@ def calculate_evaluation_score_hash(
     return hashlib.sha256(hash_material.encode()).hexdigest()
 
 
+def _current_ilrmf_version() -> str | None:
+    """Read the active engine ILRMF version lazily to avoid import cycles."""
+    try:
+        from app.rule_engine.engine import ILRMF_VERSION
+    except (ImportError, AttributeError):
+        return None
+    return str(ILRMF_VERSION)
+
+
 def evaluation_run_integrity_problems(run: Any) -> list[str]:
     """Return stable problem codes; never infer or repair missing historical evidence."""
     problems: list[str] = []
@@ -303,6 +312,7 @@ def evaluation_run_integrity_problems(run: Any) -> list[str]:
                         or score_breakdown_snapshot.get("scoring_spec_version") != SCORING_SPEC_VERSION
                         or not isinstance(score_breakdown_snapshot.get("ilrmf_version"), str)
                         or not score_breakdown_snapshot.get("ilrmf_version")
+                        or score_breakdown_snapshot.get("ilrmf_version") != _current_ilrmf_version()
                     )
                 )
                 or score_breakdown_snapshot.get("status") != "NOT_RELEASED"
