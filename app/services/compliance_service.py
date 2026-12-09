@@ -1234,7 +1234,9 @@ class ComplianceService(BaseService[ComplianceFlag]):
                     flag.description if approved
                     else "Internal review signal only. No legal conclusion, breach, liability, penalty or compliance status is determined."
                 )
-                existing_flag.rule_version = str(engine_version)
+                # ComplianceFlag.rule_version is the catalogue revision; engine_version
+                # is stored on the evaluation run separately.
+                existing_flag.rule_version = flag.rule_version
                 existing_flag.exposure_band = (
                     getattr(flag, "exposure_band", None) if approved else None
                 )
@@ -1249,7 +1251,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
                     id=uuid.uuid4(),
                     company_id=company_id,
                     rule_id=flag.rule_id,
-                    rule_version=str(engine_version),
+                    rule_version=flag.rule_version,
                     flag_code=flag.rule_id,
                     statutory_basis=(
                         flag.statutory_basis
