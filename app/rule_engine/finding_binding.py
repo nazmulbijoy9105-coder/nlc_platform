@@ -58,7 +58,7 @@ def _normalise_fact(
     value_hash = _stable_hash({"value": fact.get("fact_value", fact.get("value"))})
     trust = str(fact.get("trust_level") or "USER_ASSERTED").upper()
     verification = str(fact.get("verification_status") or "UNVERIFIED").upper()
-    if trust not in {"USER_ASSERTED", "AUTHORIZED_DOCUMENT_BACKED"}:
+    if trust not in {"USER_ASSERTED", "AUTHORIZED_DOCUMENT_BACKED", "AUTHORIZED_REFERENCE_BACKED"}:
         raise ValueError("Unsupported evidence trust level")
     if verification not in {"UNVERIFIED", "VERIFIED", "REJECTED", "SUPERSEDED"}:
         raise ValueError("Unsupported evidence verification status")
@@ -74,11 +74,16 @@ def _normalise_fact(
         or not fact.get("source_reference")
     ):
         raise ValueError("Document-backed evidence requires document, uploader, upload time and source reference")
+    if trust == "AUTHORIZED_REFERENCE_BACKED":
+        if any(fact.get(field) for field in ("document_id", "authorized_uploader_id", "uploaded_at")):
+            raise ValueError("Reference-backed evidence cannot claim a document upload")
+        if not all(fact.get(field) for field in ("source_reference", "source_type", "source_date", "source_issuer")):
+            raise ValueError("Reference-backed evidence requires source type, reference, date and issuer")
     if verification == "VERIFIED" and (
         not fact.get("verified_by") or not fact.get("verified_at")
-        or trust != "AUTHORIZED_DOCUMENT_BACKED"
+        or trust not in {"AUTHORIZED_DOCUMENT_BACKED", "AUTHORIZED_REFERENCE_BACKED"}
     ):
-        raise ValueError("Verified evidence requires a verified document-backed source and verifier")
+        raise ValueError("Verified evidence requires an authorized document or structured source reference and verifier")
     snapshot = {
         "company_id": company_id,
         "company_fact_id": fact_id,
@@ -90,6 +95,13 @@ def _normalise_fact(
         "verification_status": verification,
         "observed_on": observed_date.isoformat(),
         "source_reference": fact.get("source_reference"),
+        "source_type": fact.get("source_type"),
+        "source_date": (
+            fact.get("source_date").isoformat()
+            if isinstance(fact.get("source_date"), date)
+            else str(fact.get("source_date")) if fact.get("source_date") else None
+        ),
+        "source_issuer": fact.get("source_issuer"),
         "document_id": _required_uuid(fact["document_id"], "document_id") if fact.get("document_id") else None,
         "document_sha256": document_hash,
         "asserted_by": _required_uuid(fact.get("asserted_by"), "asserted_by"),
@@ -128,7 +140,7 @@ def _evidence_status(
         return "PARTIAL"
     if any(
         item["verification_status"] != "VERIFIED"
-        or item["trust_level"] != "AUTHORIZED_DOCUMENT_BACKED"
+        or item["trust_level"] not in {"AUTHORIZED_DOCUMENT_BACKED", "AUTHORIZED_REFERENCE_BACKED"}
         for item in evidence
     ):
         return "UNVERIFIED"
