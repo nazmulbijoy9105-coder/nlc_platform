@@ -134,7 +134,7 @@ _EXPLICIT_TYPES: dict[str, str] = {
     "agm_count": "INTEGER", "member_count": "INTEGER", "members_present_at_agm": "INTEGER",
     "quorum_required": "INTEGER", "current_director_count": "INTEGER",
     "unfiled_returns_count": "INTEGER", "appointment_delay_days": "INTEGER",
-    "departure_delay_days": "INTEGER", "director_changes": "INTEGER",
+    "departure_delay_days": "INTEGER",
     "active_black_flags": "INTEGER", "active_red_flags": "INTEGER",
     "active_yellow_flags": "INTEGER", "pre_override_score": "INTEGER",
     "last_return_filed_year": "INTEGER", "penalty_notices_received": "INTEGER",
