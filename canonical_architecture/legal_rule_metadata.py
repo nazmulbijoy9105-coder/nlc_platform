@@ -257,18 +257,28 @@ def _evidence_requirement(rule_id: str, role: dict[str, Any], negative_types: se
 
 def _source_metadata(rule_id: str, rule: Any) -> LegalSourceMetadata:
     interval = interval_rule_for(rule_id)
+    workpack_rule = workpack_rule_for(rule_id)
     primary = interval.get("primary_instrument") or {}
+    source_validation = workpack_rule.get("source_validation") or {}
     anchors = source_records_for_rule(rule_id)
     anchor_by_id = {item.source_id: item for item in anchors}
+
     revisions: list[LegalSourceRevision] = []
+    seen_revision_keys: set[tuple[str, str]] = set()
     for item in source_revisions_for_rule(rule_id):
         source_id = item.get("primary_record_id")
         anchor = anchor_by_id.get(source_id) if source_id else None
+        title = str(item.get("instrument_title") or "UNNAMED_SOURCE_CANDIDATE")
+        uri = item.get("official_text_url") or (anchor.official_uri if anchor else None)
+        revision_key = (title, str(uri or ""))
+        if revision_key in seen_revision_keys:
+            continue
+        seen_revision_keys.add(revision_key)
         revisions.append(LegalSourceRevision(
             source_id=source_id,
-            instrument_title=str(item.get("instrument_title") or "UNNAMED_SOURCE_CANDIDATE"),
+            instrument_title=title,
             instrument_type=item.get("instrument_type"),
-            official_uri=item.get("official_text_url") or (anchor.official_uri if anchor else None),
+            official_uri=uri,
             publication_date=_parse_date(item.get("publication_date")),
             effective_from=_parse_date(item.get("claimed_effective_from")),
             effective_to=_parse_date(item.get("claimed_effective_to")),
@@ -277,14 +287,45 @@ def _source_metadata(rule_id: str, rule: Any) -> LegalSourceMetadata:
             superseded_by=item.get("superseded_by"),
             source_notes=str(item.get("commencement_or_effect_note") or item.get("current_status") or ""),
         ))
+
+    # The source/evidence workpack may contain official related instruments
+    # that pre-date the newer interval register. Merge them as source leads,
+    # but do not let a stale workpack entry override a newer interval entry.
+    for item in source_validation.get("related_official_instruments", []):
+        title = str(item.get("title") or item.get("instrument") or "RELATED_OFFICIAL_INSTRUMENT")
+        uri = item.get("url") or item.get("official_text_url") or item.get("gazette")
+        revision_key = (title, str(uri or ""))
+        if revision_key in seen_revision_keys:
+            continue
+        seen_revision_keys.add(revision_key)
+        revisions.append(LegalSourceRevision(
+            source_id=item.get("source_id") or item.get("primary_record_id"),
+            instrument_title=title,
+            instrument_type=item.get("instrument_type"),
+            official_uri=uri,
+            publication_date=_parse_date(item.get("publication_date") or item.get("date")),
+            effective_from=_parse_date(item.get("effective_from")),
+            effective_to=_parse_date(item.get("effective_to")),
+            source_claim_status=str(item.get("status") or "RELATED_OFFICIAL_SOURCE_CANDIDATE"),
+            rule_effect_status=str(item.get("rule_effect_status") or "RULE_EFFECT_REQUIRES_RULE_LEVEL_REVIEW"),
+            superseded_by=item.get("superseded_by"),
+            source_notes=str(item.get("note") or item.get("scope_note") or ""),
+        ))
+
     source_ids = _unique(
         ([str(primary.get("official_primary_record_id"))] if primary.get("official_primary_record_id") else [])
         + [str(item.get("primary_record_id")) for item in source_revisions_for_rule(rule_id) if item.get("primary_record_id")]
+        + [anchor.source_id for anchor in anchors]
     )
     supplementary = _unique(
         [str(item.get("official_text_url")) for item in source_revisions_for_rule(rule_id) if item.get("official_text_url")]
+        + [str(item.get("url") or item.get("official_text_url") or item.get("gazette")) for item in source_validation.get("related_official_instruments", []) if item.get("url") or item.get("official_text_url") or item.get("gazette")]
     )
-    source_uri = primary.get("url") or primary.get("official_text_url")
+    source_uri = (
+        primary.get("url")
+        or primary.get("official_text_url")
+        or source_validation.get("primary_source_url")
+    )
     source_status = "UNVERIFIED_CANDIDATE"
     capture_status = (
         "OFFICIAL_PRIMARY_SOURCE_LOCATED_NOT_FULLY_AUTHENTICATED"
@@ -292,22 +333,29 @@ def _source_metadata(rule_id: str, rule: Any) -> LegalSourceMetadata:
     )
     if primary.get("status") and "NOT_LOCATED" in str(primary.get("status")):
         capture_status = "OFFICIAL_PRIMARY_SOURCE_NOT_LOCATED"
+    authority = (
+        anchors[0].issuer if anchors
+        else "Bangladesh Securities and Exchange Commission" if "sec.gov.bd" in str(source_uri)
+        else "Bangladesh Bank" if "bb.org.bd" in str(source_uri)
+        else "Government of Bangladesh / Ministry of Law" if "bdlaws.minlaw.gov.bd" in str(source_uri)
+        else str(rule.authority).strip() or None
+    )
     notes = " ".join(
         part for part in (
             str(primary.get("scope_note") or ""),
             str(primary.get("status") or ""),
+            str(source_validation.get("historical_version_mapping_status") or ""),
             "Source anchors located: " + ", ".join(source_ids) if source_ids else "",
             "Exact provision, amendment completeness and operative interval remain subject to rule-level review.",
         ) if part
     )
+    candidate_provisions = interval.get("candidate_provisions") or source_validation.get("candidate_exact_provisions") or []
     return LegalSourceMetadata(
         jurisdiction="Bangladesh",
         instrument_title=str(primary.get("title") or rule.law),
         candidate_citation=str(rule.provision or rule.law),
-        candidate_provisions=tuple(str(x) for x in interval.get("candidate_provisions", [])),
-        issuing_authority=(
-            anchors[0].issuer if anchors else str(rule.authority).strip() or None
-        ),
+        candidate_provisions=tuple(str(x) for x in candidate_provisions),
+        issuing_authority=authority,
         official_source_uri=str(source_uri) if source_uri else None,
         supplementary_source_uris=supplementary,
         source_record_ids=source_ids,
@@ -317,12 +365,14 @@ def _source_metadata(rule_id: str, rule: Any) -> LegalSourceMetadata:
         operative_interval_from=_parse_date((interval.get("operative_interval") or {}).get("from")),
         operative_interval_to_exclusive=_parse_date((interval.get("operative_interval") or {}).get("to_exclusive")),
         operative_interval_reason=str((interval.get("operative_interval") or {}).get("reason") or "Rule-specific interval not validated."),
-        source_text_sha256=next((a.artifact_sha256 for a in anchors if a.artifact_sha256), None),
-        source_status=source_status,  # official URL located is not independent legal verification
-        legal_review_status=str(interval.get("legal_effect_status") or "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW"),
+        source_text_sha256=(
+            source_validation.get("source_capture_sha256")
+            or next((a.artifact_sha256 for a in anchors if a.artifact_sha256), None)
+        ),
+        source_status=source_status,
+        legal_review_status=str(interval.get("legal_effect_status") or source_validation.get("legal_review_status") or "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW"),
         source_notes=notes,
     )
-
 
 def build_legal_rule_metadata_registry() -> dict[str, RuleLegalMetadata]:
     if WORKPACK.get("rule_count") != EXPECTED_RULE_COUNT or INTERVAL_REGISTER.get("canonical_rule_count") != EXPECTED_RULE_COUNT:
