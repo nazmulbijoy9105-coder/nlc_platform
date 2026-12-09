@@ -631,6 +631,18 @@ def validate_information_submission(rule_id: str, supplied: dict[str, Any]) -> d
             "field": "evidence_links",
             "error": "Every assessed fact must map to at least one candidate evidence role.",
         })
+    unmapped_evidence_roles = [
+        item.evidence_type for item in metadata.evidence_information_requirements
+        if not item.linked_fact_keys
+    ]
+    if unmapped_evidence_roles:
+        errors.append({
+            "field": "evidence_role_mapping",
+            "error": (
+                f"{len(unmapped_evidence_roles)} candidate evidence roles are not linked "
+                "to a structured fact input and require rule-specific resolution."
+            ),
+        })
 
     if missing or missing_provenance or unverified or errors:
         status = "NOT_EVALUATED"
@@ -645,6 +657,7 @@ def validate_information_submission(rule_id: str, supplied: dict[str, Any]) -> d
         "validation_errors": errors,
         "required_source_information": list(PROVENANCE_REQUIRED_FIELDS),
         "candidate_evidence_roles": [item.evidence_type for item in metadata.evidence_information_requirements],
+        "unmapped_evidence_roles": unmapped_evidence_roles,
         "file_upload_required": False,
         "scoring_release_eligible": False,
         "legal_compliance_conclusion": None,
