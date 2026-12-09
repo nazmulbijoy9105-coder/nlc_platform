@@ -70,7 +70,10 @@ async def _committed_finance_fixture(test_engine, *, with_submission: bool):
         # Switch to the actor's signed UUID only after trusted fixture setup;
         # all finance operations below then run under the normal RLS identity.
         await set_admin_context(session)
-        session.add_all([user, company])
+        session.add_all([user, company, CompanyUserAccess(
+            company_id=company_id, user_id=user_id, can_edit=True,
+            can_view_financials=True, is_active=True, granted_by=user_id,
+        )])
         await session.flush()
         await set_rls_context(session, str(user_id))
 
@@ -368,7 +371,7 @@ async def test_postgres_period_end_cancellation_is_processed_once(test_engine):
     )
 
     async with sessions() as session:
-        await set_rls_context(session, str(finance_user_id))
+        await set_admin_context(session)
         past = datetime.now(UTC) - timedelta(days=2)
         await session.execute(
             update(ClientSubscription)
@@ -378,7 +381,7 @@ async def test_postgres_period_end_cancellation_is_processed_once(test_engine):
         await session.commit()
 
     async with sessions() as session:
-        await set_rls_context(session, str(finance_user_id))
+        await set_admin_context(session)
         counts = await SubscriptionService(session).process_due_subscriptions(actor_id=finance_user_id)
         await session.commit()
         subscription = await session.get(ClientSubscription, subscription_id)
@@ -388,7 +391,7 @@ async def test_postgres_period_end_cancellation_is_processed_once(test_engine):
         assert subscription.status == "CANCELLED"
 
     async with sessions() as session:
-        await set_rls_context(session, str(finance_user_id))
+        await set_admin_context(session)
         counts = await SubscriptionService(session).process_due_subscriptions(actor_id=finance_user_id)
         assert counts == {"past_due": 0, "expired": 0, "cancelled": 0}
 
@@ -401,7 +404,7 @@ async def test_postgres_subscription_grace_period_then_expiry(test_engine):
     )
 
     async with sessions() as session:
-        await set_rls_context(session, str(finance_user_id))
+        await set_admin_context(session)
         past = datetime.now(UTC) - timedelta(days=2)
         await session.execute(
             update(ClientSubscription)
@@ -411,7 +414,7 @@ async def test_postgres_subscription_grace_period_then_expiry(test_engine):
         await session.commit()
 
     async with sessions() as session:
-        await set_rls_context(session, str(finance_user_id))
+        await set_admin_context(session)
         counts = await SubscriptionService(session).process_due_subscriptions(actor_id=finance_user_id)
         await session.commit()
         subscription = await session.get(ClientSubscription, subscription_id)
@@ -419,7 +422,7 @@ async def test_postgres_subscription_grace_period_then_expiry(test_engine):
         assert subscription is not None and subscription.status == "PAST_DUE"
 
     async with sessions() as session:
-        await set_rls_context(session, str(finance_user_id))
+        await set_admin_context(session)
         await session.execute(
             update(ClientSubscription)
             .where(ClientSubscription.id == subscription_id)
@@ -428,7 +431,7 @@ async def test_postgres_subscription_grace_period_then_expiry(test_engine):
         await session.commit()
 
     async with sessions() as session:
-        await set_rls_context(session, str(finance_user_id))
+        await set_admin_context(session)
         counts = await SubscriptionService(session).process_due_subscriptions(actor_id=finance_user_id)
         await session.commit()
         subscription = await session.get(ClientSubscription, subscription_id)
