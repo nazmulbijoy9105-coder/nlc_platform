@@ -83,6 +83,13 @@ class CoverageConclusion(str, Enum):
     ZERO_MATERIAL_DEPENDENCIES = "ZERO_MATERIAL_DEPENDENCIES"
 
 
+class SourceDisposition(str, Enum):
+    INCLUDED = "INCLUDED"
+    EXCLUDED_OUT_OF_SCOPE = "EXCLUDED_OUT_OF_SCOPE"
+    UNAVAILABLE = "UNAVAILABLE"
+    CONFLICTING = "CONFLICTING"
+
+
 class ConflictDisclosure(str, Enum):
     DISCLOSED_NONE = "DISCLOSED_NONE"
     DISCLOSED_MANAGED = "DISCLOSED_MANAGED"
@@ -141,6 +148,24 @@ class CandidateDispositionRecord:
 
 
 @dataclass(frozen=True)
+class SourceDispositionRecord:
+    source_id: str
+    disposition: SourceDisposition
+    rationale: str
+
+    def valid(self) -> bool:
+        return bool(
+            self.source_id.strip()
+            and self.rationale.strip()
+            and isinstance(self.disposition, SourceDisposition)
+            and self.disposition not in {
+                SourceDisposition.UNAVAILABLE,
+                SourceDisposition.CONFLICTING,
+            }
+        )
+
+
+@dataclass(frozen=True)
 class SourceCoverageEvidence:
     scope_id: str
     scope_version: str
@@ -148,6 +173,7 @@ class SourceCoverageEvidence:
     coverage_hash: str
     source_classes_searched: tuple[str, ...]
     repositories_searched: tuple[str, ...]
+    source_dispositions: tuple[SourceDispositionRecord, ...]
     retrieval_protocol: str
     source_cutoff: date
     discovered_candidate_ids: tuple[str, ...]
@@ -171,6 +197,7 @@ class SourceCoverageEvidence:
             and all(char in "0123456789abcdef" for char in self.coverage_hash)
         )
         candidate_ids = self.discovered_candidate_ids
+        source_ids = tuple(item.source_id for item in self.source_dispositions)
         disposition_ids = tuple(item.candidate_id for item in self.dispositions)
         zero_case_valid = bool(
             candidate_ids
@@ -191,6 +218,13 @@ class SourceCoverageEvidence:
             and all(item.strip() for item in self.source_classes_searched)
             and self.repositories_searched
             and all(item.strip() for item in self.repositories_searched)
+            and source_ids
+            and len(source_ids) == len(set(source_ids))
+            and all(item.valid() for item in self.source_dispositions)
+            and any(
+                item.disposition is SourceDisposition.INCLUDED
+                for item in self.source_dispositions
+            )
             and self.retrieval_protocol.strip()
             and len(candidate_ids) == len(set(candidate_ids))
             and set(candidate_ids) == set(expected_candidate_ids)
