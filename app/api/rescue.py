@@ -291,7 +291,7 @@ async def create_rescue_plan(
             "source_date": fact.source_date.isoformat() if fact.source_date else None,
             "source_issuer": fact.source_issuer,
             "trust_level": getattr(fact.trust_level, "value", fact.trust_level),
-            "finding_disclosure": fact.finding_disclosure,
+            "finding_disclosure": fact.to_fact_record().finding_disclosure,
             "verification_status": getattr(fact.verification_status, "value", fact.verification_status),
             "freshness_status": fact_freshness_status(
                 fact.fact_key, fact.observed_on, business_date_today()
