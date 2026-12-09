@@ -81,6 +81,7 @@ def test_ci_migration_login_is_not_privileged_and_requires_set_only_owner_member
     assert "login_role is None or tuple(login_role) != (" in source
     assert "True, False, False, False, False, False, False" in source
     assert "CREATE ROLE nlc_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS;" in workflow
+    assert "GRANT nlc_migration_owner TO nlc_migrator WITH ADMIN FALSE, INHERIT FALSE, SET TRUE" in workflow
 
 
 def test_ordinary_test_database_sessions_use_restricted_app_identity():
@@ -104,6 +105,7 @@ def test_ci_uses_restricted_migration_user_without_making_login_database_owner()
     assert "GRANT nlc_migration_owner TO nlc_migration_user WITH ADMIN FALSE, INHERIT FALSE, SET TRUE" in workflow
     assert "postgresql+asyncpg://nlc_migration_user@localhost:5432/nlc_test" in workflow
     assert 'assert _migration_url.username == "nlc_migration_user"' in conftest
+    assert "ALTER DATABASE nlc_test OWNER TO nlc_migration_user" not in workflow
     assert "ALTER DATABASE nlc_test OWNER TO nlc_migration_user" not in tenant_workflow
 
 
@@ -113,6 +115,8 @@ def test_migration_executor_requires_pg16_set_membership_and_preserves_primary_e
     assert "migration_error = exc" in source
     assert "if migration_error is None:" in source
     assert "await connection.execute(text(\"RESET ROLE\"))" in source
+    assert "logger.exception(" in source
+    assert "closing the NullPool connection resets its session state" not in source
 
 
 
