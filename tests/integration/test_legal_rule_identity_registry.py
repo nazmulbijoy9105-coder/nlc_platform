@@ -110,7 +110,8 @@ async def _insert_alias(
 
 
 @pytest.mark.asyncio
-async def test_alias_overlap_guard_rejects_overlapping_resolved_intervals(db):
+async def test_alias_overlap_guard_rejects_overlapping_resolved_intervals(migration_owner_db):
+    db = migration_owner_db
     canonical_id = await _insert_alias_identity(db)
     historical_id = f"overlap-{uuid.uuid4()}"
     await _insert_alias(
@@ -129,7 +130,8 @@ async def test_alias_overlap_guard_rejects_overlapping_resolved_intervals(db):
 
 
 @pytest.mark.asyncio
-async def test_alias_overlap_guard_allows_adjacent_and_unresolved_intervals(db):
+async def test_alias_overlap_guard_allows_adjacent_and_unresolved_intervals(migration_owner_db):
+    db = migration_owner_db
     first_canonical_id = await _insert_alias_identity(db)
     second_canonical_id = await _insert_alias_identity(db)
     ambiguous_canonical_id = await _insert_alias_identity(db)
@@ -158,9 +160,10 @@ async def test_alias_overlap_guard_allows_adjacent_and_unresolved_intervals(db):
 
 
 @pytest.mark.asyncio
-async def test_alias_overlap_guard_serializes_concurrent_resolved_inserts(test_engine):
+async def test_alias_overlap_guard_serializes_concurrent_resolved_inserts(migration_owner_engine):
     historical_id = f"concurrent-{uuid.uuid4()}"
-    async with test_engine.begin() as setup:
+    async with migration_owner_engine.begin() as setup:
+        await setup.execute(text("SET LOCAL ROLE nlc_migration_owner"))
         ids = await setup.execute(
             text(
                 "INSERT INTO public.legal_rule_identities "
@@ -172,10 +175,12 @@ async def test_alias_overlap_guard_serializes_concurrent_resolved_inserts(test_e
         canonical_ids = [str(value) for value in ids.scalars().all()]
     assert len(canonical_ids) == 2
 
-    first = await test_engine.connect()
-    second = await test_engine.connect()
+    first = await migration_owner_engine.connect()
+    second = await migration_owner_engine.connect()
     first_tx = await first.begin()
     second_tx = await second.begin()
+    await first.execute(text("SET LOCAL ROLE nlc_migration_owner"))
+    await second.execute(text("SET LOCAL ROLE nlc_migration_owner"))
     second_started = asyncio.Event()
 
     try:
@@ -197,7 +202,7 @@ async def test_alias_overlap_guard_serializes_concurrent_resolved_inserts(test_e
         # Prove the second backend is actually blocked on the advisory lock
         # before releasing the first transaction; otherwise this is merely
         # a sequential duplicate-insert test.
-        async with test_engine.connect() as observer:
+        async with migration_owner_engine.connect() as observer:
             waiting_on_lock = False
             for _ in range(500):
                 wait_event = await observer.execute(
