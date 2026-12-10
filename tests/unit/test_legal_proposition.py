@@ -5,6 +5,7 @@ from canonical_architecture.legal_proposition import (
     QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
     assess_proposition_application,
     resolve_temporal_provision_version,
+    temporal_resolution_for_company_evaluation,
 )
 
 
@@ -100,7 +101,7 @@ def test_temporal_selector_records_event_date_and_all_unresolved_version_issues(
     assert result["selected_versions"] == []
     assert result["scoring_release_eligible"] is False
     assert any("AMENDMENT_CHAIN_NOT_PROVEN_COMPLETE" == issue for issue in result["unresolved_temporal_issues"])
-    assert all(v["selection_status"] == "REJECTED" for v in result["rejected_versions"])
+    assert result["unresolved_candidate_versions"] or result["rejected_versions"]
 
 
 def test_temporal_selector_refuses_unverified_or_unprovenanced_event_dates() -> None:
@@ -117,4 +118,29 @@ def test_temporal_selector_refuses_unverified_or_unprovenanced_event_dates() -> 
     assert result["status"] == "REVIEW_REQUIRED"
     assert "LEGAL_EVENT_DATE_NOT_VERIFIED" in result["unresolved_temporal_issues"]
     assert "LEGAL_EVENT_DATE_PROVENANCE_INCOMPLETE" in result["unresolved_temporal_issues"]
+    assert result["selected_versions"] == []
+
+
+
+def test_company_evaluation_requires_adjudicated_event_date_fact_mapping() -> None:
+    from types import SimpleNamespace
+
+    proposition = QUALIFIED_LEGAL_PROPOSITION_REGISTRY["AGM-001"]
+    company = SimpleNamespace(
+        last_agm_date=date(2025, 6, 1),
+        verified_fact_context={
+            "last_agm_date": {
+                "verification_status": "VERIFIED",
+                "source_reference": "rjsc:agm:2025",
+                "source_issuer": "RJSC",
+                "source_date": date(2025, 6, 2),
+            }
+        },
+    )
+    result = temporal_resolution_for_company_evaluation(proposition, company)
+    assert result["status"] == "REVIEW_REQUIRED"
+    assert result["event_date"] is None
+    assert result["event_date_mapping_status"] == "NOT_ADJUDICATED"
+    assert "EVENT_DATE_FACT_KEY_MAPPING_NOT_ADJUDICATED" in result["unresolved_temporal_issues"]
+    assert result["observed_candidate_event_date_facts"]
     assert result["selected_versions"] == []
