@@ -1,6 +1,7 @@
 """Negative database tests for invoice/allocation financial integrity."""
 from __future__ import annotations
 
+import uuid
 from datetime import UTC, date, datetime
 from decimal import Decimal
 
