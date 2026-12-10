@@ -730,3 +730,51 @@ async def test_legal_proposition_versions_require_persisted_temporal_mapping_fie
     assert "event_date_mapping" in definition
     assert "selected_fact_key" in definition
     assert "temporal_versions" in definition
+
+
+@pytest.mark.asyncio
+async def test_legal_proposition_registry_and_lineage_guards_are_restricted(db):
+    registry = "legal_reviewer_qualification_registry"
+    flags = await db.execute(text(
+        "SELECT c.relrowsecurity, c.relforcerowsecurity "
+        "FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace "
+        "WHERE n.nspname='public' AND c.relname=:table"
+    ), {"table": registry})
+    assert flags.one() == (True, True)
+
+    policies = await db.execute(text(
+        "SELECT policyname, cmd, qual FROM pg_policies "
+        "WHERE schemaname='public' AND tablename=:table"
+    ), {"table": registry})
+    policy_rows = policies.fetchall()
+    assert len(policy_rows) == 1
+    assert policy_rows[0][1] == "SELECT"
+    assert "nlc_current_user_is_staff" in (policy_rows[0][2] or "")
+
+    assert (await db.execute(text(
+        "SELECT has_table_privilege('nlc_app_role', :table, 'SELECT')"
+    ), {"table": f"public.{registry}"})).scalar_one() is True
+    for privilege in ("INSERT", "UPDATE", "DELETE", "TRUNCATE", "REFERENCES", "TRIGGER"):
+        assert (await db.execute(text(
+            "SELECT has_table_privilege('nlc_app_role', :table, :privilege)"
+        ), {"table": f"public.{registry}", "privilege": privilege})).scalar_one() is False
+
+    trigger_result = await db.execute(text(
+        "SELECT tgname FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid "
+        "JOIN pg_namespace n ON n.oid=c.relnamespace "
+        "WHERE n.nspname='public' AND c.relname='legal_proposition_versions' "
+        "AND NOT t.tgisinternal"
+    ))
+    trigger_names = {row[0] for row in trigger_result.fetchall()}
+    assert {
+        "legal_proposition_lineage_guard",
+        "legal_proposition_qualification_guard",
+    } <= trigger_names
+
+    constraints = await db.execute(text(
+        "SELECT conname FROM pg_constraint "
+        "WHERE conrelid='public.legal_proposition_versions'::regclass"
+    ))
+    constraint_names = {row[0] for row in constraints.fetchall()}
+    assert "fk_legal_proposition_rule_catalogue" in constraint_names
+    assert "uq_legal_proposition_supersedes" in constraint_names
