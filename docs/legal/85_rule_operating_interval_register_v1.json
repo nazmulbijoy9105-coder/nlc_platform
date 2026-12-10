@@ -1107,16 +1107,16 @@
           "publication_date": "2020-02-25",
           "claimed_effective_from": "2020-02-25",
           "claimed_effective_to": null,
-          "commencement_or_effect_note": "Section 1(2) says immediately effective. For s.85, section 8 specifically removes seal wording in s.85(2)(ch); do not treat this as amendment to notice/quorum rules.",
+          "commencement_or_effect_note": "Act 7/2020 s.1(2) immediately effective from 25-Feb-2020. Its s.8 amendment to Companies Act s.85(2)(f) removes seal wording only; it does not change the s.85(1)(a) notice period.",
           "amended_provisions": [
             85
           ],
           "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
           "gazette_index_url": null,
-          "gazette_artifact_url": "https://bdlaws.minlaw.gov.bd/upload/act/2020-10-28-11-09-18-Act-No-7-of-2020.pdf",
+          "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/35520_31945.pdf",
           "primary_record_id": "BD_ACT_7_2020",
-          "source_claim_status": "OFFICIAL_TEXT_AND_GAZETTE_LOCATED",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
+          "source_claim_status": "DPP_ORIGINAL_GAZETTE_LOCATED",
+          "rule_effect_status": "NO_CHANGE_TO_NOTICE_PERIOD; RECORD_ONLY_FOR_COMPLETE_SECTION_HISTORY"
         },
         {
           "instrument_title": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020)",
@@ -1124,16 +1124,16 @@
           "publication_date": "2020-11-26",
           "claimed_effective_from": "2020-11-26",
           "claimed_effective_to": null,
-          "commencement_or_effect_note": "Section 1(2) says immediately effective. Section 4 inserts s.38(3A); section 5 amends s.85(1) notice requirements and adds clauses; Gazette PDF locator still open.",
+          "commencement_or_effect_note": "Act 24/2020 s.1(2) immediately effective 26-Nov-2020. Section 5(1)(a) substitutes '21' for '14' in Companies Act s.85(1)(a); s.5 also adds AGM/EGM notice-content requirements.",
           "amended_provisions": [
-            85
+            "85(1)(a)"
           ],
           "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
           "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/get_extraordinary/37932",
-          "gazette_artifact_url": null,
+          "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
           "primary_record_id": "BD_ACT_24_2020",
-          "source_claim_status": "OFFICIAL_TEXT_LOCATED_GAZETTE_ARTIFACT_OPEN",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
+          "source_claim_status": "DPP_ORIGINAL_GAZETTE_LOCATED",
+          "rule_effect_status": "NOTICE_PERIOD_CHANGE_CONFIRMED_BY_ORIGINAL_GAZETTE; RULE_SCOPE_REVIEW_PENDING"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -1168,7 +1168,31 @@
         "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
       },
       "base_instrument_commencement_from": "1994-12-01",
-      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+      "provisional_interval_history": [
+        {
+          "from": "1994-12-01",
+          "to_exclusive": "2020-11-26",
+          "date_convention": "inclusive_from_exclusive_to",
+          "legal_proposition": "Companies Act 1994 s.85(1)(a) general-meeting notice period: 14 days",
+          "source_ids": [
+            "BD_DPP_SRO_321_LAW_1994",
+            "BD_COMPANIES_ACT_1994"
+          ],
+          "status": "PROVISIONAL_STATUTORY_TEXT_MATCHED_QUALIFIED_REVIEW_PENDING"
+        },
+        {
+          "from": "2020-11-26",
+          "to_exclusive": null,
+          "date_convention": "inclusive_from_exclusive_to",
+          "legal_proposition": "Companies Act 1994 s.85(1)(a), as amended by Companies (Second Amendment) Act 2020 s.5: general-meeting notice period: 21 days",
+          "source_ids": [
+            "BD_ACT_24_2020"
+          ],
+          "status": "PROVISIONAL_STATUTORY_TEXT_MATCHED_QUALIFIED_REVIEW_PENDING"
+        }
+      ],
+      "interval_determination_status": "PROVISIONAL_SOURCE_TEXT_MATCHED; QUALIFIED_BANGLADESH_LEGAL_PRACTITIONER_AND_PRODUCT_OWNER_DISPOSITION_PENDING"
     },
     {
       "rule_id": "AGM-004",
@@ -1192,16 +1216,16 @@
           "publication_date": "2020-02-25",
           "claimed_effective_from": "2020-02-25",
           "claimed_effective_to": null,
-          "commencement_or_effect_note": "Section 1(2) says immediately effective. For s.85, section 8 specifically removes seal wording in s.85(2)(ch); do not treat this as amendment to notice/quorum rules.",
+          "commencement_or_effect_note": "Act 7/2020 s.1(2) immediately effective from 25-Feb-2020. Its s.8 amendment to Companies Act s.85(2)(f) removes seal wording only; it does not change the s.85(1)(a) notice period.",
           "amended_provisions": [
             85
           ],
           "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
           "gazette_index_url": null,
-          "gazette_artifact_url": "https://bdlaws.minlaw.gov.bd/upload/act/2020-10-28-11-09-18-Act-No-7-of-2020.pdf",
+          "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/35520_31945.pdf",
           "primary_record_id": "BD_ACT_7_2020",
-          "source_claim_status": "OFFICIAL_TEXT_AND_GAZETTE_LOCATED",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
+          "source_claim_status": "DPP_ORIGINAL_GAZETTE_LOCATED",
+          "rule_effect_status": "NO_CHANGE_TO_NOTICE_PERIOD; RECORD_ONLY_FOR_COMPLETE_SECTION_HISTORY"
         },
         {
           "instrument_title": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020)",
@@ -1209,16 +1233,16 @@
           "publication_date": "2020-11-26",
           "claimed_effective_from": "2020-11-26",
           "claimed_effective_to": null,
-          "commencement_or_effect_note": "Section 1(2) says immediately effective. Section 4 inserts s.38(3A); section 5 amends s.85(1) notice requirements and adds clauses; Gazette PDF locator still open.",
+          "commencement_or_effect_note": "Act 24/2020 s.1(2) immediately effective 26-Nov-2020. Section 5(1)(a) substitutes '21' for '14' in Companies Act s.85(1)(a); s.5 also adds AGM/EGM notice-content requirements.",
           "amended_provisions": [
-            85
+            "85(1)(a)"
           ],
           "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
           "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/get_extraordinary/37932",
-          "gazette_artifact_url": null,
+          "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
           "primary_record_id": "BD_ACT_24_2020",
-          "source_claim_status": "OFFICIAL_TEXT_LOCATED_GAZETTE_ARTIFACT_OPEN",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
+          "source_claim_status": "DPP_ORIGINAL_GAZETTE_LOCATED",
+          "rule_effect_status": "NOTICE_PERIOD_CHANGE_CONFIRMED_BY_ORIGINAL_GAZETTE; RULE_SCOPE_REVIEW_PENDING"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -1253,7 +1277,31 @@
         "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
       },
       "base_instrument_commencement_from": "1994-12-01",
-      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+      "provisional_interval_history": [
+        {
+          "from": "1994-12-01",
+          "to_exclusive": "2020-11-26",
+          "date_convention": "inclusive_from_exclusive_to",
+          "legal_proposition": "Companies Act 1994 s.85(1)(a) general-meeting notice period: 14 days",
+          "source_ids": [
+            "BD_DPP_SRO_321_LAW_1994",
+            "BD_COMPANIES_ACT_1994"
+          ],
+          "status": "PROVISIONAL_STATUTORY_TEXT_MATCHED_QUALIFIED_REVIEW_PENDING"
+        },
+        {
+          "from": "2020-11-26",
+          "to_exclusive": null,
+          "date_convention": "inclusive_from_exclusive_to",
+          "legal_proposition": "Companies Act 1994 s.85(1)(a), as amended by Companies (Second Amendment) Act 2020 s.5: general-meeting notice period: 21 days",
+          "source_ids": [
+            "BD_ACT_24_2020"
+          ],
+          "status": "PROVISIONAL_STATUTORY_TEXT_MATCHED_QUALIFIED_REVIEW_PENDING"
+        }
+      ],
+      "interval_determination_status": "PROVISIONAL_SOURCE_TEXT_MATCHED; QUALIFIED_BANGLADESH_LEGAL_PRACTITIONER_AND_PRODUCT_OWNER_DISPOSITION_PENDING"
     },
     {
       "rule_id": "AGM-005",
@@ -1369,7 +1417,23 @@
         "commencement_date": "1994-12-01",
         "commencement_evidence": "SRO No. 321-Law/1994 dated 1994-11-10, footnoted in official section 1 text"
       },
-      "amendment_candidates": [],
+      "amendment_candidates": [
+        {
+          "instrument_title": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020)",
+          "publication_date": "2020-11-26",
+          "claimed_effective_from": "2020-11-26",
+          "claimed_effective_to": null,
+          "amended_provisions": [
+            "85(1)(a)"
+          ],
+          "official_text_url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
+          "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
+          "primary_record_id": "BD_ACT_24_2020",
+          "commencement_or_effect_note": "Act 24/2020 s.5(1)(a) changes general-meeting notice from 14 to 21 days, effective immediately from 26-Nov-2020. Whether this applies to an adjourned meeting under AGM-007 requires rule-specific interpretation.",
+          "source_claim_status": "DPP_ORIGINAL_GAZETTE_LOCATED",
+          "rule_effect_status": "RULE_SCOPE_REVIEW_REQUIRED"
+        }
+      ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -1469,64 +1533,7 @@
         "commencement_date": "1994-12-01",
         "status": "OFFICIAL_PARENT_ACT_AND_COMMENCEMENT_SRO_LOCATED"
       },
-      "amendment_candidates": [
-        {
-          "instrument_title": "Companies (Amendment) Act, 2020 (Act No. 7 of 2020)",
-          "instrument_type": null,
-          "publication_date": "2020-02-25",
-          "claimed_effective_from": null,
-          "claimed_effective_to": null,
-          "commencement_or_effect_note": "Section 1(2) says immediately effective. For s.85, section 8 specifically removes seal wording in s.85(2)(ch); do not treat this as amendment to notice/quorum rules.",
-          "amended_provisions": [
-            2,
-            24,
-            31,
-            46,
-            78,
-            79,
-            85,
-            128,
-            129,
-            208,
-            225,
-            262,
-            347,
-            363
-          ],
-          "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
-          "gazette_index_url": null,
-          "gazette_artifact_url": "https://bdlaws.minlaw.gov.bd/upload/act/2020-10-28-11-09-18-Act-No-7-of-2020.pdf",
-          "primary_record_id": "BD_ACT_7_2020",
-          "source_claim_status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
-        },
-        {
-          "instrument_title": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020)",
-          "instrument_type": null,
-          "publication_date": "2020-11-26",
-          "claimed_effective_from": null,
-          "claimed_effective_to": null,
-          "commencement_or_effect_note": "Section 1(2) says immediately effective. Section 4 inserts s.38(3A); section 5 amends s.85(1) notice requirements and adds clauses; Gazette PDF locator still open.",
-          "amended_provisions": [
-            2,
-            11,
-            38,
-            85,
-            255,
-            262,
-            327,
-            392,
-            400,
-            401
-          ],
-          "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/get_extraordinary/37932",
-          "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
-          "primary_record_id": "BD_ACT_24_2020",
-          "source_claim_status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -1559,7 +1566,19 @@
         "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
       },
       "base_instrument_commencement_from": "1994-12-01",
-      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+      "excluded_amendment_candidates": [
+        {
+          "instrument_title": "Companies (Amendment) Act, 2020 (Act No. 7 of 2020)",
+          "source_url": "https://bdlaws.minlaw.gov.bd/upload/act/2020-10-28-11-09-18-Act-No-7-of-2020.pdf",
+          "reason": "The cited rule provisions are Companies Act ss.36 and 346. Act 7/2020 amended s.347(4), not s.346; Act 24/2020 did not amend s.36 or s.346. Do not treat these Acts as operative amendments to this rule without a provision-specific basis."
+        },
+        {
+          "instrument_title": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020)",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
+          "reason": "The cited rule provisions are Companies Act ss.36 and 346. Act 7/2020 amended s.347(4), not s.346; Act 24/2020 did not amend s.36 or s.346. Do not treat these Acts as operative amendments to this rule without a provision-specific basis."
+        }
+      ]
     },
     {
       "rule_id": "AR-003",
@@ -1577,64 +1596,7 @@
         "commencement_date": "1994-12-01",
         "status": "OFFICIAL_PARENT_ACT_AND_COMMENCEMENT_SRO_LOCATED"
       },
-      "amendment_candidates": [
-        {
-          "instrument_title": "Companies (Amendment) Act, 2020 (Act No. 7 of 2020)",
-          "instrument_type": null,
-          "publication_date": "2020-02-25",
-          "claimed_effective_from": null,
-          "claimed_effective_to": null,
-          "commencement_or_effect_note": "Section 1(2) says immediately effective. For s.85, section 8 specifically removes seal wording in s.85(2)(ch); do not treat this as amendment to notice/quorum rules.",
-          "amended_provisions": [
-            2,
-            24,
-            31,
-            46,
-            78,
-            79,
-            85,
-            128,
-            129,
-            208,
-            225,
-            262,
-            347,
-            363
-          ],
-          "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
-          "gazette_index_url": null,
-          "gazette_artifact_url": "https://bdlaws.minlaw.gov.bd/upload/act/2020-10-28-11-09-18-Act-No-7-of-2020.pdf",
-          "primary_record_id": "BD_ACT_7_2020",
-          "source_claim_status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
-        },
-        {
-          "instrument_title": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020)",
-          "instrument_type": null,
-          "publication_date": "2020-11-26",
-          "claimed_effective_from": null,
-          "claimed_effective_to": null,
-          "commencement_or_effect_note": "Section 1(2) says immediately effective. Section 4 inserts s.38(3A); section 5 amends s.85(1) notice requirements and adds clauses; Gazette PDF locator still open.",
-          "amended_provisions": [
-            2,
-            11,
-            38,
-            85,
-            255,
-            262,
-            327,
-            392,
-            400,
-            401
-          ],
-          "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/get_extraordinary/37932",
-          "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
-          "primary_record_id": "BD_ACT_24_2020",
-          "source_claim_status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -1667,7 +1629,19 @@
         "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
       },
       "base_instrument_commencement_from": "1994-12-01",
-      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+      "excluded_amendment_candidates": [
+        {
+          "instrument_title": "Companies (Amendment) Act, 2020 (Act No. 7 of 2020)",
+          "source_url": "https://bdlaws.minlaw.gov.bd/upload/act/2020-10-28-11-09-18-Act-No-7-of-2020.pdf",
+          "reason": "The cited rule provisions are Companies Act ss.36 and 346. Act 7/2020 amended s.347(4), not s.346; Act 24/2020 did not amend s.36 or s.346. Do not treat these Acts as operative amendments to this rule without a provision-specific basis."
+        },
+        {
+          "instrument_title": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020)",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
+          "reason": "The cited rule provisions are Companies Act ss.36 and 346. Act 7/2020 amended s.347(4), not s.346; Act 24/2020 did not amend s.36 or s.346. Do not treat these Acts as operative amendments to this rule without a provision-specific basis."
+        }
+      ]
     },
     {
       "rule_id": "AR-004",
@@ -2037,16 +2011,16 @@
           "publication_date": "2020-11-26",
           "claimed_effective_from": "2020-11-26",
           "claimed_effective_to": null,
-          "commencement_or_effect_note": "Section 1(2) says immediately effective. Section 4 inserts s.38(3A); section 5 amends s.85(1) notice requirements and adds clauses; Gazette PDF locator still open.",
+          "commencement_or_effect_note": "Act 24/2020 s.1(2) immediately effective 26-Nov-2020. Section 6 inserts Companies Act s.255(8A), allowing creditors to object at their first meeting to appointment of the Official Liquidator after winding-up proceedings begin. Whether this changes the rule's trigger or only the procedural review outcome requires scope review.",
           "amended_provisions": [
-            255
+            "255(8A)"
           ],
           "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
           "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/get_extraordinary/37932",
-          "gazette_artifact_url": null,
+          "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
           "primary_record_id": "BD_ACT_24_2020",
-          "source_claim_status": "OFFICIAL_TEXT_LOCATED_GAZETTE_ARTIFACT_OPEN",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
+          "source_claim_status": "DPP_ORIGINAL_GAZETTE_LOCATED",
+          "rule_effect_status": "PROCEDURAL_AMENDMENT_LOCATED; RULE_TRIGGER_SCOPE_REVIEW_REQUIRED"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -5592,7 +5566,8 @@
       "rule_name": "Share Transfer Instrument — Section 38(3) Evidence Review",
       "recorded_basis": "Section 38(3), Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "38(3)"
+        "38(3)",
+        "38(3A)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -5608,16 +5583,16 @@
           "publication_date": "2020-11-26",
           "claimed_effective_from": "2020-11-26",
           "claimed_effective_to": null,
-          "commencement_or_effect_note": "Section 1(2) says immediately effective. Section 4 inserts s.38(3A); section 5 amends s.85(1) notice requirements and adds clauses; Gazette PDF locator still open.",
+          "commencement_or_effect_note": "Act 24/2020 s.1(2) immediately effective 26-Nov-2020. Section 4 inserts Companies Act s.38(3A), adding prescribed confirmation steps for the transferor's signature. This is distinct from s.38(3); rule facts and applicability must account for the new subsection.",
           "amended_provisions": [
-            38
+            "38(3A)"
           ],
           "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
           "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/get_extraordinary/37932",
-          "gazette_artifact_url": null,
+          "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
           "primary_record_id": "BD_ACT_24_2020",
-          "source_claim_status": "OFFICIAL_TEXT_LOCATED_GAZETTE_ARTIFACT_OPEN",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
+          "source_claim_status": "DPP_ORIGINAL_GAZETTE_LOCATED",
+          "rule_effect_status": "NEW_SUBSECTION_LOCATED; RULE_FACT_AND_SCOPE_REVIEW_REQUIRED"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -5757,25 +5732,7 @@
         "commencement_date": "1994-12-01",
         "commencement_evidence": "SRO No. 321-Law/1994 dated 1994-11-10, footnoted in official section 1 text"
       },
-      "amendment_candidates": [
-        {
-          "instrument_title": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020)",
-          "instrument_type": null,
-          "publication_date": "2020-11-26",
-          "claimed_effective_from": "2020-11-26",
-          "claimed_effective_to": null,
-          "commencement_or_effect_note": "Section 1(2) says immediately effective. Section 4 inserts s.38(3A); section 5 amends s.85(1) notice requirements and adds clauses; Gazette PDF locator still open.",
-          "amended_provisions": [
-            38
-          ],
-          "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/get_extraordinary/37932",
-          "gazette_artifact_url": null,
-          "primary_record_id": "BD_ACT_24_2020",
-          "source_claim_status": "OFFICIAL_TEXT_LOCATED_GAZETTE_ARTIFACT_OPEN",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -5808,7 +5765,14 @@
         "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
       },
       "base_instrument_commencement_from": "1994-12-01",
-      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+      "excluded_amendment_candidates": [
+        {
+          "instrument_title": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020)",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
+          "reason": "Original Gazette s.4 inserts new Companies Act s.38(3A); it does not amend the rule's cited s.38(4) or s.38(7) text. Retain only if a qualified reviewer identifies an indirect effect."
+        }
+      ]
     },
     {
       "rule_id": "TR-004",
@@ -5824,25 +5788,7 @@
         "commencement_date": "1994-12-01",
         "commencement_evidence": "SRO No. 321-Law/1994 dated 1994-11-10, footnoted in official section 1 text"
       },
-      "amendment_candidates": [
-        {
-          "instrument_title": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020)",
-          "instrument_type": null,
-          "publication_date": "2020-11-26",
-          "claimed_effective_from": "2020-11-26",
-          "claimed_effective_to": null,
-          "commencement_or_effect_note": "Section 1(2) says immediately effective. Section 4 inserts s.38(3A); section 5 amends s.85(1) notice requirements and adds clauses; Gazette PDF locator still open.",
-          "amended_provisions": [
-            38
-          ],
-          "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/get_extraordinary/37932",
-          "gazette_artifact_url": null,
-          "primary_record_id": "BD_ACT_24_2020",
-          "source_claim_status": "OFFICIAL_TEXT_LOCATED_GAZETTE_ARTIFACT_OPEN",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -5875,7 +5821,14 @@
         "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
       },
       "base_instrument_commencement_from": "1994-12-01",
-      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+      "excluded_amendment_candidates": [
+        {
+          "instrument_title": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020)",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
+          "reason": "Original Gazette s.4 inserts new Companies Act s.38(3A); it does not amend the rule's cited s.38(4) or s.38(7) text. Retain only if a qualified reviewer identifies an indirect effect."
+        }
+      ]
     },
     {
       "rule_id": "TR-005",
@@ -5891,25 +5844,7 @@
         "commencement_date": "1994-12-01",
         "commencement_evidence": "SRO No. 321-Law/1994 dated 1994-11-10, footnoted in official section 1 text"
       },
-      "amendment_candidates": [
-        {
-          "instrument_title": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020)",
-          "instrument_type": null,
-          "publication_date": "2020-11-26",
-          "claimed_effective_from": "2020-11-26",
-          "claimed_effective_to": null,
-          "commencement_or_effect_note": "Section 1(2) says immediately effective. Section 4 inserts s.38(3A); section 5 amends s.85(1) notice requirements and adds clauses; Gazette PDF locator still open.",
-          "amended_provisions": [
-            38
-          ],
-          "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/get_extraordinary/37932",
-          "gazette_artifact_url": null,
-          "primary_record_id": "BD_ACT_24_2020",
-          "source_claim_status": "OFFICIAL_TEXT_LOCATED_GAZETTE_ARTIFACT_OPEN",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -5942,7 +5877,14 @@
         "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
       },
       "base_instrument_commencement_from": "1994-12-01",
-      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+      "excluded_amendment_candidates": [
+        {
+          "instrument_title": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020)",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
+          "reason": "Original Gazette s.4 inserts new Companies Act s.38(3A); it does not amend the rule's cited s.38(4) or s.38(7) text. Retain only if a qualified reviewer identifies an indirect effect."
+        }
+      ]
     },
     {
       "rule_id": "TR-006",
