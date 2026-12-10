@@ -246,6 +246,7 @@ def evaluation_run_integrity_problems(run: Any) -> list[str]:
         problems.append("FACT_PROVENANCE_SNAPSHOT_MALFORMED")
 
     score_breakdown_snapshot = getattr(run, "score_breakdown_snapshot", None)
+    engine_version = getattr(run, "engine_version", None)
     evaluation_status = getattr(run, "evaluation_status", None)
     if score_breakdown_snapshot is None and evaluation_status == "NOT_RELEASED":
         # Mixed-version rollout compatibility: old writers persisted NULL for
@@ -273,18 +274,42 @@ def evaluation_run_integrity_problems(run: Any) -> list[str]:
             # A withheld evaluation is auditable without fabricating a score.
             # Keep this envelope deliberately minimal: no deductions, module
             # scores, raw total, coverage or inferred risk classification.
-            expected_unreleased_fields = {
-                "snapshot_schema_version",
-                "status",
-                "reason",
-                "score",
-                "risk_band",
-                "scoring_data",
+            legacy_unversioned_fields = {
+                "status", "reason", "score", "risk_band", "scoring_data",
             }
+            legacy_v1_fields = legacy_unversioned_fields | {"snapshot_schema_version"}
+            versioned_fields = legacy_v1_fields | {
+                "engine_version", "rjsc_scope_version",
+                "scoring_spec_version", "ilrmf_version",
+            }
+            schema_version = score_breakdown_snapshot.get("snapshot_schema_version")
+            snapshot_keys = set(score_breakdown_snapshot)
+            valid_legacy_shape = (
+                schema_version is None and snapshot_keys == legacy_unversioned_fields
+            )
+            valid_v1_shape = (
+                type(schema_version) is int
+                and schema_version == 1
+                and snapshot_keys in (legacy_v1_fields, versioned_fields)
+            )
+            valid_v2_shape = (
+                type(schema_version) is int
+                and schema_version == 2
+                and snapshot_keys == versioned_fields
+            )
             if (
-                set(score_breakdown_snapshot) != expected_unreleased_fields
-                or type(score_breakdown_snapshot.get("snapshot_schema_version")) is not int
-                or score_breakdown_snapshot["snapshot_schema_version"] != 1
+                not (valid_legacy_shape or valid_v1_shape or valid_v2_shape)
+                or (
+                    not valid_legacy_shape
+                    and snapshot_keys != legacy_v1_fields
+                    and (
+                        score_breakdown_snapshot.get("engine_version") != engine_version
+                        or score_breakdown_snapshot.get("rjsc_scope_version") != RJSC_SCOPE_VERSION
+                        or score_breakdown_snapshot.get("scoring_spec_version") != SCORING_SPEC_VERSION
+                        or not isinstance(score_breakdown_snapshot.get("ilrmf_version"), str)
+                        or not score_breakdown_snapshot.get("ilrmf_version")
+                    )
+                )
                 or score_breakdown_snapshot.get("status") != "NOT_RELEASED"
                 or not isinstance(score_breakdown_snapshot.get("reason"), str)
                 or score_breakdown_snapshot["reason"] not in _UNRELEASED_REASONS
