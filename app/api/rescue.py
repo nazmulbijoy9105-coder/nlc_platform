@@ -40,6 +40,14 @@ from app.core.dependencies import (
 )
 from app.models.user import User
 from app.models.company import Company
+from app.models.company_fact import CompanyFact
+from app.compliance.fact_provenance import (
+    business_date_today,
+    coerce_company_profile_fact_value,
+    fact_freshness_status,
+    is_internal_profile_fact_key,
+    verified_document_fact_keys,
+)
 from app.services.company_service import CompanyService
 from app.services.notification_service import ActivityService
 from app.services.rescue_service import ActiveRescuePlanExistsError, RescueService
@@ -238,20 +246,19 @@ async def create_rescue_plan(
         _reconcile_engine_output_identity_conflicts,
     )
 
-    profile_data = await company_svc.build_company_profile(body.company_id)
+    profile_data = await company_svc.build_company_profile(body.company_id, refresh=True)
     if not profile_data:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Company profile data not found")
     profile = CompanyProfile(**_company_profile_kwargs(profile_data, CompanyProfile))
 
     from dataclasses import fields as dataclass_fields
-    from app.models.company_fact import CompanyFact
-    from app.compliance.fact_provenance import (
-        business_date_today, coerce_company_profile_fact_value,
-        fact_freshness_status, verified_authoritative_fact_keys,
-    )
     fact_rows = list((await db.execute(
         select(CompanyFact).where(CompanyFact.company_id == body.company_id)
     )).scalars().all())
+    profile_fields = {
+        item.name for item in dataclass_fields(CompanyProfile)
+        if not is_internal_profile_fact_key(item.name)
+    } - {"company_id", "company_name"}
     grouped_facts: dict[str, list[CompanyFact]] = {}
     for fact in fact_rows:
         grouped_facts.setdefault(fact.fact_key, []).append(fact)
@@ -263,6 +270,8 @@ async def create_rescue_plan(
         }
         tips = [item for item in versions if item.id not in superseded_ids]
         if len(tips) != 1:
+            if fact_key not in profile_fields:
+                continue
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail=f"Company fact version chain for {fact_key} is ambiguous; rescue evaluation is withheld.",
@@ -270,7 +279,6 @@ async def create_rescue_plan(
         latest = tips[0]
         if latest.verification_status not in {"REJECTED", "SUPERSEDED"}:
             current_facts.append(latest)
-    profile_fields = {item.name for item in dataclass_fields(CompanyProfile)}
     used_facts = []
     for fact in current_facts:
         if fact.fact_key in profile_fields and fact.fact_key not in {
@@ -279,10 +287,24 @@ async def create_rescue_plan(
             setattr(profile, fact.fact_key, coerce_company_profile_fact_value(
                 fact.fact_key, fact.fact_value
             ))
-            used_facts.append(fact.to_fact_record())
-    profile.verified_fact_keys = verified_authoritative_fact_keys(
+            used_facts.append(fact)
+    profile.verified_fact_keys = verified_document_fact_keys(
         used_facts, as_of=business_date_today()
     )
+    if (
+        profile.first_agm_date is not None
+        and profile.first_agm_date_verified is True
+        and profile.first_agm_date_evidence_ref
+        and profile.first_agm_date_verified_at is not None
+        and profile.first_agm_date_verified_by
+        and profile.agm_history_verified is True
+        and profile.agm_history_evidence_ref
+        and profile.agm_history_verified_at is not None
+        and profile.agm_history_verified_by
+    ):
+        profile.verified_fact_keys = frozenset(
+            set(profile.verified_fact_keys) | {"first_agm_date"}
+        )
     profile.verified_fact_context = {
         fact.fact_key: {
             "document_id": fact.document_id,
@@ -302,6 +324,14 @@ async def create_rescue_plan(
         }
         for fact in used_facts
     }
+    if "first_agm_date" in profile.verified_fact_keys:
+        profile.verified_fact_context["first_agm_date"] = {
+            "source": "VERIFIED_AGM_HISTORY",
+            "source_reference": profile.first_agm_date_evidence_ref,
+            "verified_by": profile.first_agm_date_verified_by,
+            "verified_at": str(profile.first_agm_date_verified_at),
+            "verification_status": "VERIFIED",
+        }
 
     # Rescue-plan evaluation must use the same complete catalogue binding as
     # ordinary compliance evaluation. Never run an unbound rescue profile.
