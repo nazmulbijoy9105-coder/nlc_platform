@@ -176,11 +176,26 @@ def proposition_authorization_status(rule_id: str) -> dict[str, Any]:
             "authorized": False,
             "reason": "RULE_HAS_NO_CANONICAL_LEGAL_PROPOSITION",
         }
-    authority_verified = proposition.authority.authentication_status == "VERIFIED_PRIMARY_SOURCE"
+    authority_verified = (
+        proposition.authority.authentication_status == "VERIFIED_PRIMARY_SOURCE"
+        and bool(proposition.authority.official_uri)
+        and bool(proposition.authority.source_sha256)
+        and len(proposition.authority.source_sha256 or "") == 64
+    )
     adjudication = proposition.adjudication
+    conditions_resolved = all(
+        item.get("status") == "ADJUDICATED" for item in proposition.conditions
+    )
+    exceptions_resolved = all(
+        item.get("status") == "ADJUDICATED" for item in proposition.exceptions
+    )
     required_fields_resolved = (
         bool(proposition.proposition_text)
         and authority_verified
+        and proposition.applicability.get("mapping_status") == "RESOLVED"
+        and conditions_resolved
+        and exceptions_resolved
+        and proposition.temporal.interval_status == "RESOLVED"
         and proposition.dependency_mapping_status == "RESOLVED"
         and proposition.uncertainty_assessment_status == "RESOLVED"
         and proposition.contradiction_assessment_status == "ASSESSED"
