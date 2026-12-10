@@ -70,8 +70,21 @@
         "workpack_candidate_exact_provision_rule_count",
         "workpack_rules_without_candidate_exact_provisions",
         "blocker_register_provision_mapping_claim",
-        "discrepancy"
-      ]
+        "discrepancy",
+        "discrepancy_status",
+        "discrepancy_resolved"
+      ],
+      "properties": {
+        "discrepancy_status": {
+          "enum": [
+            "UNRESOLVED",
+            "RECONCILED"
+          ]
+        },
+        "discrepancy_resolved": {
+          "type": "boolean"
+        }
+      }
     },
     "rules": {
       "type": "array",
