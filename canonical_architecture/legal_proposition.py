@@ -334,6 +334,7 @@ def resolve_temporal_provision_version(
     event_date_source_reference: str | None,
     event_date_source_issuer: str | None,
     event_date_source_date: date | None,
+    event_date_fact_id: str | None = None,
     candidate_event_date_fact_keys: tuple[str, ...] = (),
 ) -> dict[str, Any]:
     """Resolve law in force for a legally relevant event without guessing.
@@ -359,6 +360,8 @@ def resolve_temporal_provision_version(
         unresolved.append("RULE_OPERATIVE_INTERVAL_NOT_ADJUDICATED")
     if not versions:
         unresolved.append("NO_CANDIDATE_PROVISION_VERSIONS")
+    if proposition.validation_state == "CONFLICTED":
+        unresolved.append("PROPOSITION_OR_AUTHORITY_CONFLICTED")
 
     selected: list[dict[str, Any]] = []
     rejected: list[dict[str, Any]] = []
@@ -396,7 +399,7 @@ def resolve_temporal_provision_version(
             record["selection_status"] = "CANDIDATE_NOT_SELECTED"
             candidate_records.append(record)
 
-    status = "REVIEW_REQUIRED"
+    status = "CONFLICTED" if proposition.validation_state == "CONFLICTED" else "REVIEW_REQUIRED"
     if not unresolved and len(candidate_records) == 1:
         selected = [dict(candidate_records[0], selection_status="SELECTED")]
         status = "SELECTED"
@@ -410,6 +413,7 @@ def resolve_temporal_provision_version(
         "rule_id": proposition.rule_id,
         "event_date": event_date.isoformat() if event_date else None,
         "event_date_fact_key": event_date_fact_key,
+        "event_date_fact_id": event_date_fact_id,
         "candidate_event_date_fact_keys": list(candidate_event_date_fact_keys),
         "event_date_verification_status": event_date_verification_status,
         "event_date_provenance": {
@@ -444,6 +448,7 @@ def temporal_resolution_for_company_evaluation(
         context = context_map.get(key) or {}
         observed.append({
             "fact_key": key,
+            "fact_id": context.get("fact_id"),
             "value": value.isoformat() if hasattr(value, "isoformat") else str(value),
             "verification_status": context.get("verification_status", "UNVERIFIED"),
             "source_reference": context.get("source_reference"),
@@ -473,6 +478,7 @@ def temporal_resolution_for_company_evaluation(
         event_date_verification_status=selected.get("verification_status", "UNVERIFIED") if selected else "UNVERIFIED",
         event_date_source_reference=selected.get("source_reference") if selected else None,
         event_date_source_issuer=selected.get("source_issuer") if selected else None,
+        event_date_fact_id=selected.get("fact_id") if selected else None,
         event_date_source_date=(
             date.fromisoformat(selected["source_date"])
             if selected and isinstance(selected.get("source_date"), str)
