@@ -55,3 +55,41 @@ revisions are generally readable by the application; staff can inspect only
 candidate revisions they created. Company-specific facts and evidence remain in
 the existing tenant-scoped fact/evidence tables and must continue to pass their
 own RLS and authorization checks.
+
+
+## Event-date-specific provision selection
+
+Every rule finding emitted by the rule engine now carries a
+`legal_temporal_resolution` trace. The trace:
+
+1. records candidate date-valued company facts and their verification/source metadata;
+2. refuses to choose an event date until the rule's event-date fact mapping has an
+   adjudicated `RESOLVED` mapping and the selected fact is verified;
+3. enumerates the original provision and every amendment candidate retained in the
+   source register;
+4. evaluates commencement/effective intervals, transitional status, amendment
+   effects, repeal effects and amendment-chain completeness;
+5. records selected, rejected and unresolved candidate versions separately; and
+6. remains `REVIEW_REQUIRED` when any source, date, transition, amendment, repeal,
+   interval or event-date mapping remains unresolved.
+
+A publication date or claimed effective date is not automatically treated as a
+commencement date. A source candidate is not treated as an operative amendment
+until its original authority is authenticated and its rule-specific legal effect
+is adjudicated. Multiple overlapping versions are never resolved by arbitrary
+ordering.
+
+The append-only `legal_temporal_selection_audits` table stores the event-date
+provenance and the complete candidate/selected/rejected/unresolved version trace
+under company-scoped RLS. The engine keeps the same trace on the finding detail
+for the existing compliance/rescue evidence path. The audit table is append-only;
+it does not grant score publication.
+
+## Current data limitation
+
+All 85 event-date fact mappings remain `NOT_ADJUDICATED` until a rule-specific
+legal source docket establishes which fact represents the legally relevant event.
+Accordingly the new engine trace will identify observed date candidates but will
+not guess which one controls. The current amendment and operative-interval register
+also remains unresolved; this implementation creates the deterministic selection
+mechanism, not a claim that the 85 historical legal chains have been completed.
