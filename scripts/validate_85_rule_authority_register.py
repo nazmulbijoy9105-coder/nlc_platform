@@ -26,7 +26,7 @@ def _sha(value: Any) -> bool: return isinstance(value, str) and bool(SHA256_RE.f
 
 def _date(value: Any) -> bool:
     if not _nonempty(value): return False
-    try: date.fromisoformat(value); return True
+    try: date.fromisoformat(value[:10]); return True
     except (TypeError, ValueError): return False
 
 def assess_rule(rule: dict[str, Any]) -> dict[str, Any]:
@@ -86,8 +86,12 @@ def assess_rule(rule: dict[str, Any]) -> dict[str, Any]:
 def validate(register: dict[str, Any], workpack: dict[str, Any], manifest: dict[str, Any]):
     errors=[]
     rules=register.get("rules")
+    if register.get("canonical_rule_count") != 85 or register.get("jurisdiction") != "BD":
+        errors.append("register metadata must declare canonical_rule_count=85 and jurisdiction=BD")
+    if register.get("status_policy") != "FAIL_CLOSED_NO_INFERRED_LEGAL_VERIFICATION":
+        errors.append("register status policy must remain fail-closed")
     if not isinstance(rules,list) or len(rules)!=85:
-        return [f"register must contain exactly 85 rows; found {len(rules) if isinstance(rules,list) else 'non-list'}"],[]
+        return errors + [f"register must contain exactly 85 rows; found {len(rules) if isinstance(rules,list) else 'non-list'}"],[]
     ids=[row.get("rule_id") for row in rules]
     if len(set(ids))!=len(ids): errors.append("duplicate rule_id values in consolidated register")
     for label,source in (("workpack",workpack),("provenance manifest",manifest)):
@@ -100,14 +104,28 @@ def validate(register: dict[str, Any], workpack: dict[str, Any], manifest: dict[
     for row in rules:
         missing=[key for key in required if key not in row]
         if missing: errors.append(f"{row.get('rule_id')}: missing register fields {', '.join(missing)}")
-        if row.get("release",{}).get("score_eligible") is True:
-            errors.append(f"{row.get('rule_id')}: score_eligible cannot be true in this research register")
         result=assess_rule(row)
+        if row.get("release",{}).get("score_eligible") is True and not result["ready"]:
+            errors.append(f"{row.get('rule_id')}: score_eligible is true while one or more legal gates are incomplete")
         if row.get("record_status")=="VERIFIED" and not result["ready"]:
             errors.append(f"{row.get('rule_id')}: VERIFIED status lacks complete gates")
-    if register.get("legal_release_authorized") is True or register.get("scoring_release_authorized") is True:
-        if not all(assess_rule(row)["ready"] for row in rules):
-            errors.append("register release authorization is true while one or more rule gates are incomplete")
+    all_ready=all(assess_rule(row)["ready"] for row in rules)
+    if register.get("legal_release_authorized") is True and not all_ready:
+        errors.append("legal release authorization is true while one or more rule gates are incomplete")
+    if register.get("scoring_release_authorized") is True and not all_ready:
+        errors.append("scoring release authorization is true while one or more rule gates are incomplete")
+    boundary=register.get("scope_boundary",{})
+    if boundary.get("expected_out_of_scope_rule_count") != 26:
+        errors.append("scope boundary must declare the 26-rule out-of-scope invariance target")
+    scope_test=ROOT / boundary.get("runtime_invariance_test_path","")
+    if not scope_test.is_file() or boundary.get("runtime_invariance_test_name","") not in scope_test.read_text(encoding="utf-8"):
+        errors.append("26-rule RJSC out-of-scope injection invariance test is missing")
+    try:
+        from canonical_architecture.rjsc_scope import RJSC_OUT_OF_SCOPE_RULE_IDS
+        if len(RJSC_OUT_OF_SCOPE_RULE_IDS) != 26:
+            errors.append(f"RJSC scope registry has {len(RJSC_OUT_OF_SCOPE_RULE_IDS)} out-of-scope IDs; expected 26")
+    except Exception as exc:
+        errors.append(f"unable to load RJSC scope registry: {exc}")
     return errors,[assess_rule(row) for row in rules]
 
 def build_report(register, assessments, errors):
@@ -118,7 +136,11 @@ def build_report(register, assessments, errors):
     return {"register_id":register.get("register_id"),"as_of_date":register.get("as_of_date"),
         "canonical_rule_count":len(assessments),"legally_ready_rule_count":ready,
         "legal_verification_status":"COMPLETE" if ready==85 and not errors else "NOT_ESTABLISHED",
-        "legal_release_authorized":ready==85 and not errors,"scoring_release_authorized":ready==85 and not errors,
+        "legal_verification_complete":ready==85 and not errors,
+        "legal_release_authorized":ready==85 and not errors and register.get("legal_release_authorized") is True,
+        "scoring_release_authorized":ready==85 and not errors and register.get("scoring_release_authorized") is True,
+        "scope_out_of_scope_rule_count":register.get("scope_boundary",{}).get("expected_out_of_scope_rule_count"),
+        "event_specific_guardrails":register.get("event_specific_guardrails",{}),
         "gate_pass_counts":counts,"unready_rule_ids":[x["rule_id"] for x in assessments if not x["ready"]],
         "structural_errors":errors,"source_reconciliation":register.get("source_reconciliation",{})}
 
