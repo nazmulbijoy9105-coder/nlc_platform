@@ -23,7 +23,7 @@ import uuid
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 
-import httpx
+from app.core.http_transport import create_http_session
 from sqlalchemy import select
 
 from app.core.config import get_settings
@@ -406,14 +406,15 @@ async def _call_openai(system_prompt: str, user_prompt: str, settings) -> str:
         "max_tokens":   4096,
         "temperature":  0.1,   # Low temp for legal docs
     }
-    async with httpx.AsyncClient(timeout=settings.ai_request_timeout_seconds) as client:
-        resp = await client.post(
+    async with create_http_session(settings.ai_request_timeout_seconds) as client:
+        async with client.post(
             "https://api.openai.com/v1/chat/completions",
             headers=headers,
             json=payload,
-        )
-        resp.raise_for_status()
-        return resp.json()["choices"][0]["message"]["content"]  # type: ignore
+        ) as response:
+            response.raise_for_status()
+            result = await response.json()
+            return result["choices"][0]["message"]["content"]  # type: ignore
 
 
 async def _call_anthropic(system_prompt: str, user_prompt: str, settings) -> str:
@@ -429,14 +430,15 @@ async def _call_anthropic(system_prompt: str, user_prompt: str, settings) -> str
         "system":     system_prompt,
         "messages":   [{"role": "user", "content": user_prompt}],
     }
-    async with httpx.AsyncClient(timeout=settings.ai_request_timeout_seconds) as client:
-        resp = await client.post(
+    async with create_http_session(settings.ai_request_timeout_seconds) as client:
+        async with client.post(
             "https://api.anthropic.com/v1/messages",
             headers=headers,
             json=payload,
-        )
-        resp.raise_for_status()
-        return resp.json()["content"][0]["text"]  # type: ignore
+        ) as response:
+            response.raise_for_status()
+            result = await response.json()
+            return result["content"][0]["text"]  # type: ignore
 
 
 async def _call_local_llm(system_prompt: str, user_prompt: str, settings) -> str:
@@ -449,13 +451,14 @@ async def _call_local_llm(system_prompt: str, user_prompt: str, settings) -> str
         ],
         "stream": False,
     }
-    async with httpx.AsyncClient(timeout=settings.ai_request_timeout_seconds) as client:
-        resp = await client.post(
+    async with create_http_session(settings.ai_request_timeout_seconds) as client:
+        async with client.post(
             f"{settings.local_llm_base_url}/api/chat",
             json=payload,
-        )
-        resp.raise_for_status()
-        return resp.json()["message"]["content"]  # type: ignore
+        ) as response:
+            response.raise_for_status()
+            result = await response.json()
+            return result["message"]["content"]  # type: ignore
 
 
 async def _log_ai_call(
