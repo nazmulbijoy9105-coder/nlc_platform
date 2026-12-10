@@ -375,16 +375,24 @@ _sentry_dsn = _os.environ.get("SENTRY_DSN", "")
 if _sentry_dsn:
     try:
         import sentry_sdk
-        sentry_sdk.init(
-            dsn=_sentry_dsn,
-            environment=_os.environ.get("ENVIRONMENT", "development"),
-            traces_sample_rate=0.1,
-            send_default_pii=False,
-            before_send=sentry_before_send,
-        )
-        print("Sentry initialized")
-    except Exception as _sentry_err:
-        print(f"Sentry disabled: {_sentry_err}")
+    except ImportError:
+        # The production runtime deliberately excludes sentry-sdk because its
+        # mandatory Certifi dependency is MPL-2.0 and not in the approved
+        # runtime licence set. Do not fail API startup; Render structured
+        # logs and health checks remain the production telemetry baseline.
+        print("Sentry disabled: optional SDK is not installed in the production runtime")
+    else:
+        try:
+            sentry_sdk.init(
+                dsn=_sentry_dsn,
+                environment=_os.environ.get("ENVIRONMENT", "development"),
+                traces_sample_rate=0.1,
+                send_default_pii=False,
+                before_send=sentry_before_send,
+            )
+            print("Sentry initialized")
+        except Exception as _sentry_err:
+            print(f"Sentry disabled: {_sentry_err}")
 
 def create_app() -> FastAPI:
     app = FastAPI(
