@@ -1959,7 +1959,7 @@
       ],
       "primary_instrument": {
         "title": "BSEC Corporate Governance Code 2018",
-        "url": "https://sec.gov.bd/slaws/Corporate_Governance_Code_10.06.2018.pdf",
+        "url": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
         "gazette": "https://sec.gov.bd/slaws/Corporate_Governance_Code_10.06.2018.pdf",
         "date": "2018-06-10",
         "publication_date": "2018-06-10",
@@ -1968,7 +1968,10 @@
         "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
         "official_primary_record_id": "BD_BSEC_CGC_2018",
         "relevant_provision": "Condition 9(1)–(3)",
-        "scope_note": "Companies listed with any stock exchange in Bangladesh; not ordinary private companies solely by reason of incorporation."
+        "scope_note": "Companies listed with any stock exchange in Bangladesh; not ordinary private companies solely by reason of incorporation.",
+        "official_document_url": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
+        "gazette_publication_date": "2018-06-10",
+        "source_claim_status": "DPP_ORIGINAL_GAZETTE_COPY_LOCATED; ORIGINAL_BYTES_HASH_PENDING"
       },
       "amendment_candidates": [
         {
@@ -2061,13 +2064,16 @@
       ],
       "primary_instrument": {
         "title": "BSEC Corporate Governance Code 2018",
-        "url": "https://sec.gov.bd/slaws/Corporate_Governance_Code_10.06.2018.pdf",
+        "url": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
         "gazette": "https://sec.gov.bd/slaws/Corporate_Governance_Code_10.06.2018.pdf",
         "date": "2018-06-10",
         "publication_date": "2018-06-10",
         "effective_from": null,
         "effective_to": null,
-        "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+        "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
+        "official_document_url": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
+        "gazette_publication_date": "2018-06-10",
+        "source_claim_status": "DPP_ORIGINAL_GAZETTE_COPY_LOCATED; ORIGINAL_BYTES_HASH_PENDING"
       },
       "amendment_candidates": [
         {
@@ -2186,7 +2192,7 @@
       ],
       "primary_instrument": {
         "title": "BSEC Corporate Governance Code 2018",
-        "url": "https://sec.gov.bd/slaws/Corporate_Governance_Code_10.06.2018.pdf",
+        "url": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
         "gazette": "https://sec.gov.bd/slaws/Corporate_Governance_Code_10.06.2018.pdf",
         "date": "2018-06-10",
         "publication_date": "2018-06-10",
@@ -2195,7 +2201,10 @@
         "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
         "official_primary_record_id": "BD_BSEC_CGC_2018",
         "relevant_provision": "Condition 5(1)(a)",
-        "scope_note": "Listed-company Code candidate conflicts with recorded FERA 1947 basis; preserve conflict pending source identity decision."
+        "scope_note": "Listed-company Code candidate conflicts with recorded FERA 1947 basis; preserve conflict pending source identity decision.",
+        "official_document_url": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
+        "gazette_publication_date": "2018-06-10",
+        "source_claim_status": "DPP_ORIGINAL_GAZETTE_COPY_LOCATED; ORIGINAL_BYTES_HASH_PENDING"
       },
       "amendment_candidates": [
         {
