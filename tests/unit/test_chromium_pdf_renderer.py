@@ -172,4 +172,4 @@ def test_chromium_cannot_embed_local_files_or_fetch_external_resources(tmp_path)
     extracted = "\n".join(_page_text(reader))
     assert "TOP-SECRET-LOCAL-FILE-CONTENT" not in extracted
     names = reader.trailer["/Root"].get("/Names")
-    assert names is None or "/EmbeddedFiles" not in names
+    assert names is None or names.get("/EmbeddedFiles") is None
