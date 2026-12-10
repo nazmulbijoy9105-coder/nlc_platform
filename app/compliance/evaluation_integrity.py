@@ -22,6 +22,8 @@ from canonical_architecture.rjsc_scope import (
     is_rjsc_rule_in_scope,
 )
 
+from canonical_architecture.scoring_spec import SCORING_SPEC_VERSION
+
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 _UNMAPPED_SOURCE = "ENGINE_FINDING_WITHOUT_ACTIVE_CATALOGUE_RULE"
 UNRELEASED_REASON_GATE_CLOSED = "LEGAL_SCORE_RELEASE_GATE_CLOSED"
