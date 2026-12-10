@@ -1,33 +1,22 @@
-"""Least-privilege regression tests for the production rule-parity principal.
-
-The historical role name includes "ci", but this role is also used by the
-manual production-parity workflow. It must be connectable while remaining
-read-only and isolated from tenant/application tables.
-"""
+"""Least-privilege regression tests for the production rule-parity principal."""
 from __future__ import annotations
-
 import os
-
 import asyncpg
 import pytest
-
 
 pytestmark = [pytest.mark.integration]
 
 
 @pytest.mark.asyncio
 async def test_rule_parity_role_is_login_and_can_read_only_the_audit_view():
-    database_url = os.environ["DATABASE_URL"].replace("+asyncpg", "", 1)
-    connection = await asyncpg.connect(database_url)
+    admin = await asyncpg.connect(os.environ["DATABASE_URL_TEST"].replace("+asyncpg", "", 1))
+    audit = await asyncpg.connect(os.environ["AUDIT_DATABASE_URL"].replace("+asyncpg", "", 1))
     try:
-        role = await connection.fetchrow(
-            """
+        role = await admin.fetchrow("""
             SELECT rolcanlogin, rolsuper, rolcreatedb, rolcreaterole,
                    rolinherit, rolreplication, rolbypassrls
-            FROM pg_roles
-            WHERE rolname = 'nlc_ci_audit_role'
-            """
-        )
+            FROM pg_roles WHERE rolname='nlc_ci_audit_role'
+        """)
         assert role is not None
         assert role["rolcanlogin"] is True
         assert role["rolsuper"] is False
@@ -37,115 +26,65 @@ async def test_rule_parity_role_is_login_and_can_read_only_the_audit_view():
         assert role["rolreplication"] is False
         assert role["rolbypassrls"] is False
 
-        # The audit inventory must never equate is_active with legal review.
-        # Verify this as the migration/test administrator before assuming the
-        # intentionally isolated audit role (which cannot read public tables).
-        view_definition = await connection.fetchval(
+        definition = await admin.fetchval(
             "SELECT pg_get_viewdef('audit.active_legal_rule_ids'::regclass, true)"
         )
-        normalized_view = " ".join(view_definition.lower().split())
-        assert "verification_status" in normalized_view
-        assert "verified" in normalized_view
-        pending_active_rule_count = await connection.fetchval(
-            """
-            SELECT count(*)
-            FROM audit.active_legal_rule_ids AS visible
-            JOIN public.legal_rules AS rule USING (rule_id)
-            WHERE rule.verification_status <> 'VERIFIED'
-               OR rule.is_active IS NOT TRUE
-            """
-        )
-        assert pending_active_rule_count == 0
+        normalized = " ".join(definition.lower().split())
+        assert "verification_status" in normalized and "verified" in normalized
+        invalid = await admin.fetchval("""
+            SELECT count(*) FROM audit.active_legal_rule_ids visible
+            JOIN public.legal_rules rule USING (rule_id)
+            WHERE rule.verification_status <> 'VERIFIED' OR rule.is_active IS NOT TRUE
+        """)
+        assert invalid == 0
 
-        # The CI database administrator can assume the dedicated role to
-        # verify its effective grants without exposing its password.
-        await connection.execute("SET ROLE nlc_ci_audit_role")
-        visible_rule_count = await connection.fetchval(
-            "SELECT count(*) FROM audit.active_legal_rule_ids"
-        )
-        assert visible_rule_count is not None
-        assert await connection.fetchval(
-            "SELECT has_schema_privilege(current_user, 'audit', 'CREATE')"
-        ) is False
+        assert await audit.fetchval("SELECT current_user") == "nlc_ci_audit_role"
+        assert await audit.fetchval("SELECT count(*) FROM audit.active_legal_rule_ids") is not None
+        assert await audit.fetchval("SELECT has_schema_privilege(current_user,'audit','CREATE')") is False
+        for privilege in ("INSERT","UPDATE","DELETE","TRUNCATE","REFERENCES","TRIGGER"):
+            assert await audit.fetchval(
+                "SELECT has_table_privilege(current_user,'audit.active_legal_rule_ids',$1)", privilege
+            ) is False
 
-        # The audit principal is read-only even on its one permitted view.
-        for privilege in ("INSERT", "UPDATE", "DELETE", "TRUNCATE", "REFERENCES", "TRIGGER"):
-            allowed = await connection.fetchval(
-                "SELECT has_table_privilege(current_user, 'audit.active_legal_rule_ids', $1)",
-                privilege,
-            )
-            assert allowed is False, f"audit role unexpectedly has {privilege} on the audit view"
-
-        # PUBLIC EXECUTE on a SECURITY DEFINER routine would silently widen
-        # the audit role's authority. None may be executable by this principal.
-        executable_definers = await connection.fetch(
-            """
-            SELECT p.oid::regprocedure::text AS signature
-            FROM pg_proc p
-            JOIN pg_namespace n ON n.oid = p.pronamespace
-            WHERE n.nspname = 'public'
-              AND p.prosecdef IS TRUE
-              AND has_function_privilege(current_user, p.oid, 'EXECUTE')
-            ORDER BY signature
-            """
-        )
-        assert executable_definers == []
-
-        for privilege in ("SELECT", "INSERT", "UPDATE", "DELETE", "TRUNCATE", "REFERENCES", "TRIGGER"):
-            allowed = await connection.fetchval(
-                "SELECT has_table_privilege(current_user, 'public.companies', $1)",
-                privilege,
-            )
-            assert allowed is False, f"audit role unexpectedly has {privilege} on public.companies"
-
-        # Check every public table/view, not just companies. The audit role
-        # must not inherit tenant access through a different table grant.
-        public_relation_privileges = await connection.fetch(
-            """
-            SELECT c.relname AS relation_name, p.privilege
-            FROM pg_class c
-            JOIN pg_namespace n ON n.oid = c.relnamespace
-            CROSS JOIN (VALUES
-                ('SELECT'), ('INSERT'), ('UPDATE'), ('DELETE'),
-                ('TRUNCATE'), ('REFERENCES'), ('TRIGGER')
-            ) AS p(privilege)
-            WHERE n.nspname = 'public'
-              AND c.relkind IN ('r', 'p', 'v', 'm', 'f')
-              AND has_table_privilege(current_user, c.oid, p.privilege)
-            ORDER BY relation_name, p.privilege
-            """
-        )
-        assert public_relation_privileges == []
-
-        public_sequence_privileges = await connection.fetch(
-            """
-            SELECT c.relname AS sequence_name, p.privilege
-            FROM pg_class c
-            JOIN pg_namespace n ON n.oid = c.relnamespace
-            CROSS JOIN (VALUES ('USAGE'), ('SELECT'), ('UPDATE')) AS p(privilege)
-            WHERE n.nspname = 'public'
-              AND c.relkind = 'S'
-              AND has_sequence_privilege(current_user, c.oid, p.privilege)
-            ORDER BY sequence_name, p.privilege
-            """
-        )
-        assert public_sequence_privileges == []
-        assert await connection.fetchval(
-            "SELECT has_schema_privilege(current_user, 'public', 'CREATE')"
-        ) is False
-
-        # NOINHERIT alone does not prevent SET ROLE. Reject memberships
-        # both from and to this principal.
-        memberships = await connection.fetch(
-            """
-            SELECT parent.rolname AS granted_role, member.rolname AS member_role
-            FROM pg_auth_members membership
-            JOIN pg_roles parent ON parent.oid = membership.roleid
-            JOIN pg_roles member ON member.oid = membership.member
-            WHERE member.rolname = current_user
-               OR parent.rolname = current_user
-            """
-        )
+        definers = await audit.fetch("""
+            SELECT p.oid::regprocedure::text FROM pg_proc p
+            JOIN pg_namespace n ON n.oid=p.pronamespace
+            WHERE n.nspname='public' AND p.prosecdef IS TRUE
+              AND has_function_privilege(current_user,p.oid,'EXECUTE')
+            ORDER BY 1
+        """)
+        assert definers == []
+        for privilege in ("SELECT","INSERT","UPDATE","DELETE","TRUNCATE","REFERENCES","TRIGGER"):
+            assert await audit.fetchval(
+                "SELECT has_table_privilege(current_user,'public.companies',$1)", privilege
+            ) is False
+        relation_privileges = await audit.fetch("""
+            SELECT c.relname,p.privilege FROM pg_class c
+            JOIN pg_namespace n ON n.oid=c.relnamespace
+            CROSS JOIN (VALUES ('SELECT'),('INSERT'),('UPDATE'),('DELETE'),
+                        ('TRUNCATE'),('REFERENCES'),('TRIGGER')) p(privilege)
+            WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','f')
+              AND has_table_privilege(current_user,c.oid,p.privilege)
+            ORDER BY 1,2
+        """)
+        assert relation_privileges == []
+        sequence_privileges = await audit.fetch("""
+            SELECT c.relname,p.privilege FROM pg_class c
+            JOIN pg_namespace n ON n.oid=c.relnamespace
+            CROSS JOIN (VALUES ('USAGE'),('SELECT'),('UPDATE')) p(privilege)
+            WHERE n.nspname='public' AND c.relkind='S'
+              AND has_sequence_privilege(current_user,c.oid,p.privilege)
+            ORDER BY 1,2
+        """)
+        assert sequence_privileges == []
+        assert await audit.fetchval("SELECT has_schema_privilege(current_user,'public','CREATE')") is False
+        memberships = await audit.fetch("""
+            SELECT parent.rolname,member.rolname FROM pg_auth_members m
+            JOIN pg_roles parent ON parent.oid=m.roleid
+            JOIN pg_roles member ON member.oid=m.member
+            WHERE member.rolname=current_user OR parent.rolname=current_user
+        """)
         assert memberships == []
     finally:
-        await connection.close()
+        await audit.close()
+        await admin.close()
