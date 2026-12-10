@@ -142,3 +142,39 @@ A missing secret, stale evidence artifact, unknown starting revision, multiple h
 ## 10. Production non-actions
 
 This contract does not authorize production SQL, migration execution, Alembic stamping/downgrade, role/grant changes, PITR cutover, seed execution, or deployment. Those actions require the separate approved change/release process.
+
+
+## Separate live-production snapshot rehearsal: 0127 to 0133
+
+The current Neon branch named `production` (branch ID
+`br-purple-fog-aodj8s04`) is the default read-write branch. Its observed
+Alembic revision is `0127_one_active_rescue_plan_per_company`. The live
+AGM-001 row has the Section 81(1) citation from migration 0125 but still
+contains the fixed 548-day trigger. Migration `0128_agm001_calendar_month_definition`
+is therefore pending on this production branch; the earlier 0112 backup
+rehearsal is not evidence that the live 0127 branch has received it.
+
+A separately named workflow,
+`.github/workflows/production-0127-to-0133-rehearsal.yml`, creates a uniquely
+named disposable child directly from the live `production` branch. This is
+a read-only snapshot operation against the parent: all SQL connections,
+Alembic upgrades, candidate loading, role checks and report generation use
+the returned child branch ID and its own read-write endpoint. The workflow
+must verify the parent name and default status, verify the child is
+non-default and has the expected parent, and verify the endpoint belongs to
+that child before obtaining connection URIs. Cleanup deletes only that
+disposable child with bounded retry handling.
+
+The current-baseline rehearsal requires exactly
+`0127_one_active_rescue_plan_per_company`, retrieves the immutable 0125
+AGM-001 before-image from `legal_rule_versions.previous_definition`, then
+upgrades the child through the sole Alembic head
+`0133_agm_multi_extraordinary`. It verifies preservation of historical
+finding/score data, the 0128 AGM-001 calendar-month definition and migration
+history, the 85-active-rule catalogue invariant, canonical identity/alias
+counts, role separation, RLS, audit-view parity, and the isolated 85-row
+candidate load. Any production-head drift fails closed and requires a new
+reviewed baseline rather than silently resuming from an intermediate state.
+
+The historical 0112 backup rehearsal remains a distinct recovery-path test.
+Neither workflow applies migrations to the live production branch.
