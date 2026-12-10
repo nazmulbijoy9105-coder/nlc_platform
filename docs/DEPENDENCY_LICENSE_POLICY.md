@@ -142,7 +142,7 @@ or custom terms.
 
 
 
-The optional Sentry SDK is kept in the development dependency manifest only. Its mandatory Certifi dependency is MPL-2.0, which is not part of the approved runtime licence families. Production must therefore rely on structured platform logs and health/metrics telemetry unless a separately approved permissive telemetry transport is implemented; setting `SENTRY_DSN` alone does not enable Sentry in the production image. The application logs the disabled state rather than failing startup.
+The Sentry SDK is removed from both dependency manifests because its mandatory Certifi dependency is MPL-2.0 and is not part of the approved runtime licence families. The optional `SENTRY_DSN` integration is preserved through `app/core/sentry_transport.py`, a small envelope sender built on the already-pinned aiohttp transport and operating-system CA trust. It sends only exception class, request ID, method and path; it excludes exception messages, locals, cookies, authorization headers and request bodies. It enforces HTTPS, hostname/certificate verification, a one-second timeout and no redirects. Performance tracing is not provided by this minimal transport; platform metrics and structured logs remain the operational telemetry baseline.
 
 ### Chromium PDF renderer disposition (2026-12-10)
 
