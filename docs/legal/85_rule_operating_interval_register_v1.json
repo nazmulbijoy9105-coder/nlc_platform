@@ -1090,8 +1090,7 @@
       "rule_name": "AGM Notice Defective — Insufficient Days",
       "recorded_basis": "Section 85, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "85",
-        "85(1)"
+        "85(1)(a)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -1199,8 +1198,7 @@
       "rule_name": "AGM Notice Missing",
       "recorded_basis": "Section 85, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "85",
-        "85(1)"
+        "85(1)(a)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -1308,8 +1306,7 @@
       "rule_name": "AGM Quorum Not Met",
       "recorded_basis": "Section 89, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "89",
-        "85(2)"
+        "85(2)(b)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -1351,7 +1348,13 @@
         "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
       },
       "base_instrument_commencement_from": "1994-12-01",
-      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+      "excluded_provision_candidates": [
+        {
+          "provision": "89",
+          "reason": "Section 89 concerns minutes; it is not the AGM quorum provision. Retain s.89 under AGM-006 only."
+        }
+      ]
     },
     {
       "rule_id": "AGM-006",
@@ -1407,8 +1410,7 @@
       "rule_name": "AGM Adjourned Without Proper Notice",
       "recorded_basis": "Section 130, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "130",
-        "85"
+        "85(1)(a)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -1449,7 +1451,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Citation correction: section 130 is not supported for adjourned-meeting notice. Section 85(1)(a) is only a candidate; the operative Articles and adjournment-specific requirements must be reviewed."
       ],
       "commencement_instrument": {
         "source_id": "BD_DPP_SRO_321_LAW_1994",
@@ -1466,7 +1469,13 @@
         "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
       },
       "base_instrument_commencement_from": "1994-12-01",
-      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+      "excluded_provision_candidates": [
+        {
+          "provision": "130",
+          "reason": "Section 130 concerns director interests in contracts/arrangements; it is not substantiated as an adjourned-meeting notice provision. Articles and adjournment-specific text remain to be reviewed."
+        }
+      ]
     },
     {
       "rule_id": "AR-001",
@@ -1522,8 +1531,7 @@
       "rule_name": "Annual Return Backlog — Review Required",
       "recorded_basis": "Section 36 and Schedule X (annual-return duty); Section 346 is a separate Registrar strike-off process",
       "candidate_provisions": [
-        "36",
-        "346"
+        "36"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -1578,6 +1586,12 @@
           "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
           "reason": "The cited rule provisions are Companies Act ss.36 and 346. Act 7/2020 amended s.347(4), not s.346; Act 24/2020 did not amend s.36 or s.346. Do not treat these Acts as operative amendments to this rule without a provision-specific basis."
         }
+      ],
+      "excluded_provision_candidates": [
+        {
+          "provision": "346",
+          "reason": "Section 346 is the Registrar's defunct-company strike-off procedure, not the annual-return obligation. Annual return duty is s.36 read with Schedule X; strike-off process is separate and should be handled by ESC rules."
+        }
       ]
     },
     {
@@ -1585,8 +1599,7 @@
       "rule_name": "Annual Return Backlog — Extended Review Required",
       "recorded_basis": "Section 36 and Schedule X (annual-return duty); Section 346 requires separate Registrar grounds and notice steps",
       "candidate_provisions": [
-        "36",
-        "346"
+        "36"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -1640,6 +1653,12 @@
           "instrument_title": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020)",
           "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
           "reason": "The cited rule provisions are Companies Act ss.36 and 346. Act 7/2020 amended s.347(4), not s.346; Act 24/2020 did not amend s.36 or s.346. Do not treat these Acts as operative amendments to this rule without a provision-specific basis."
+        }
+      ],
+      "excluded_provision_candidates": [
+        {
+          "provision": "346",
+          "reason": "Section 346 is the Registrar's defunct-company strike-off procedure, not the annual-return obligation. Annual return duty is s.36 read with Schedule X; strike-off process is separate and should be handled by ESC rules."
         }
       ]
     },
