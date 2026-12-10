@@ -56,6 +56,8 @@ def test_scope_register_contains_26_out_of_scope_rules_and_adversarial_test():
     register=load("85_rule_consolidated_authority_register_v1.json")
     assert len(RJSC_OUT_OF_SCOPE_RULE_IDS)==26
     assert register["scope_boundary"]["expected_out_of_scope_rule_count"]==26
+    assert register["scope_boundary"]["expected_in_scope_rule_count"]==59
+    assert register["scope_boundary"]["out_of_scope_rule_ids"]==sorted(RJSC_OUT_OF_SCOPE_RULE_IDS)
     test_file=ROOT/"tests/unit/test_rjsc_scope_registry.py"
     assert register["scope_boundary"]["runtime_invariance_test_name"] in test_file.read_text(encoding="utf-8")
 
