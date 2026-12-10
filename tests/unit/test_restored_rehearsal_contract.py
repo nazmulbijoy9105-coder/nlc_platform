@@ -286,6 +286,8 @@ def test_neon_rehearsal_workflow_has_bounded_423_retry_and_exact_source_sha():
     assert "deadline=$((SECONDS + 300))" in workflow
     assert "NLC_EXPECTED_SOURCE_SHA" in workflow
     assert "upload-artifact@v4" in workflow
+    assert 'BRANCH_NAME="nlc-0133-candidate-rehearsal-' in workflow
+    assert "artifacts/neon-production-0112-to-0133.json" in workflow
 
 
 def test_controlled_render_deploy_requires_exact_sha_and_live_status():
