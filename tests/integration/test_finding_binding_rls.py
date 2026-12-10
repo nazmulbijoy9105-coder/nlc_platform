@@ -709,3 +709,24 @@ async def test_temporal_selection_audit_is_tenant_scoped_and_append_only(db):
             "SELECT has_table_privilege('nlc_app_role', :table, :privilege)"
         ), {"table": f"public.{table}", "privilege": privilege})
         assert result.scalar_one() is False
+
+
+
+@pytest.mark.asyncio
+async def test_legal_proposition_versions_require_persisted_temporal_mapping_fields(db):
+    result = await db.execute(text(
+        "SELECT column_name FROM information_schema.columns "
+        "WHERE table_schema='public' AND table_name='legal_proposition_versions'"
+    ))
+    columns = {row[0] for row in result.fetchall()}
+    assert {"temporal_versions", "event_date_mapping", "temporal"} <= columns
+
+    constraint = await db.execute(text(
+        "SELECT pg_get_constraintdef(oid) FROM pg_constraint "
+        "WHERE conrelid='public.legal_proposition_versions'::regclass "
+        "AND conname='ck_legal_proposition_validated_complete'"
+    ))
+    definition = constraint.scalar_one()
+    assert "event_date_mapping" in definition
+    assert "selected_fact_key" in definition
+    assert "temporal_versions" in definition
