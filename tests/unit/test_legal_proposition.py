@@ -144,3 +144,57 @@ def test_company_evaluation_requires_adjudicated_event_date_fact_mapping() -> No
     assert "EVENT_DATE_FACT_KEY_MAPPING_NOT_ADJUDICATED" in result["unresolved_temporal_issues"]
     assert result["observed_candidate_event_date_facts"]
     assert result["selected_versions"] == []
+
+
+
+def test_temporal_selector_records_exact_selected_and_rejected_versions(monkeypatch) -> None:
+    import canonical_architecture.legal_proposition as proposition_module
+
+    item = QUALIFIED_LEGAL_PROPOSITION_REGISTRY["ACC-002"]
+    monkeypatch.setattr(
+        proposition_module,
+        "interval_rule_for",
+        lambda _rule_id: {
+            "amendment_completeness": "COMPLETE",
+            "operative_interval": {"status": "RESOLVED"},
+        },
+    )
+    item = replace(
+        item,
+        temporal_versions=(
+            {
+                "version_id": "COMPANIES_ACT_1994_S190_ORIGINAL",
+                "effective_from": "1994-12-01",
+                "effective_to_exclusive": "2015-09-09",
+                "transitional_status": "RESOLVED",
+                "legal_effect_status": "CONFIRMED_APPLIES",
+                "source_authentication_status": "AUTHENTICATED",
+            },
+            {
+                "version_id": "FINANCIAL_REPORTING_ACT_2015_S62B",
+                "effective_from": "2015-09-09",
+                "effective_to_exclusive": None,
+                "transitional_status": "RESOLVED",
+                "legal_effect_status": "CONFIRMED_APPLIES",
+                "source_authentication_status": "AUTHENTICATED",
+            },
+        ),
+    )
+    result = resolve_temporal_provision_version(
+        item,
+        event_date=date(2020, 1, 1),
+        event_date_fact_key="financial_statement_event_date",
+        event_date_verification_status="VERIFIED",
+        event_date_source_reference="rjsc:filing-record:123",
+        event_date_source_issuer="RJSC",
+        event_date_source_date=date(2020, 1, 2),
+    )
+    assert result["status"] == "SELECTED"
+    assert [v["version_id"] for v in result["selected_versions"]] == [
+        "FINANCIAL_REPORTING_ACT_2015_S62B"
+    ]
+    assert [v["version_id"] for v in result["rejected_versions"]] == [
+        "COMPANIES_ACT_1994_S190_ORIGINAL"
+    ]
+    assert result["unresolved_temporal_issues"] == []
+    assert result["scoring_release_eligible"] is False
