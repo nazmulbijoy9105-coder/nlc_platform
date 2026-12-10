@@ -1,4 +1,4 @@
-"""persist adjudicated temporal candidate chain and event-date mapping
+"""Persist adjudicated temporal candidate chains and event-date mappings.
 
 Revision ID: 0136_proposition_temporal_mapping
 Revises: 0135_temporal_provision_selection_audit
@@ -16,13 +16,21 @@ depends_on = None
 def upgrade() -> None:
     op.add_column(
         "legal_proposition_versions",
-        sa.Column("temporal_versions", postgresql.JSONB(), nullable=False,
-                  server_default=sa.text("'[]'::jsonb")),
+        sa.Column(
+            "temporal_versions",
+            postgresql.JSONB(),
+            nullable=False,
+            server_default=sa.text("'[]'::jsonb"),
+        ),
     )
     op.add_column(
         "legal_proposition_versions",
-        sa.Column("event_date_mapping", postgresql.JSONB(), nullable=False,
-                  server_default=sa.text("'{}'::jsonb")),
+        sa.Column(
+            "event_date_mapping",
+            postgresql.JSONB(),
+            nullable=False,
+            server_default=sa.text("'{}'::jsonb"),
+        ),
     )
     op.drop_constraint(
         "ck_legal_proposition_validated_complete",
@@ -46,8 +54,8 @@ def upgrade() -> None:
         "AND authority->>'source_sha256' ~ '^[0-9a-fA-F]{64}$' "
         "AND authority->>'authentication_status' = 'VERIFIED_PRIMARY_SOURCE' "
         "AND applicability->>'mapping_status' = 'RESOLVED' "
-        "AND NOT jsonb_path_exists(conditions, '$[*] ? (@.status != \"ADJUDICATED\")') "
-        "AND NOT jsonb_path_exists(exceptions, '$[*] ? (@.status != \"ADJUDICATED\")') "
+        "AND NOT jsonb_path_exists(conditions, '$[*] ? (@.status != \\"ADJUDICATED\\")') "
+        "AND NOT jsonb_path_exists(exceptions, '$[*] ? (@.status != \\"ADJUDICATED\\")') "
         "AND dependency_mapping_status = 'RESOLVED' "
         "AND uncertainty_assessment_status = 'RESOLVED' "
         "AND contradiction_assessment_status = 'ASSESSED' "
@@ -66,18 +74,10 @@ def upgrade() -> None:
         "AND length(coalesce(adjudication->>'reviewer_qualification_verified_by','')) > 0 "
         "AND adjudication->>'reviewer_qualification_verified_by' <> adjudication->>'reviewer_id' "
         "AND length(coalesce(adjudication->>'reviewer_qualification_verified_at','')) > 0 "
-        "AND adjudication->>'reviewer_qualification_source_sha256' ~ '^[0-9a-fA-F]{64}
-        "AND adjudication->>'reviewer_qualification_verified_by' <> created_by::text)",
-
-    )
-
- "
+        "AND adjudication->>'reviewer_qualification_source_sha256' ~ '^[0-9a-fA-F]{64}$' "
         "AND adjudication->>'reviewer_id' <> created_by::text "
         "AND adjudication->>'reviewer_qualification_verified_by' <> created_by::text)",
-
     )
-
-
 
 
 def downgrade() -> None:
