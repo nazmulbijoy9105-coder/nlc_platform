@@ -272,7 +272,9 @@ def coerce_company_profile_fact_value(fact_key: str, value: Any) -> Any:
         if isinstance(value, str) and value.strip().lower() in {"true", "false"}:
             return value.strip().lower() == "true"
         raise ValueError(f"Company fact {fact_key} must be a boolean.")
-    if int in candidates and (isinstance(value, bool) or not isinstance(value, int)):
+    if int in candidates and isinstance(value, bool):
+        raise ValueError(f"Company fact {fact_key} must be an integer.")
+    if int in candidates and not isinstance(value, int):
         if isinstance(value, float) and not value.is_integer():
             raise ValueError(f"Company fact {fact_key} must be an integer.")
         try:
