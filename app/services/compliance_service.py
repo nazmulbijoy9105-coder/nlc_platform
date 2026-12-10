@@ -835,6 +835,87 @@ class ComplianceService(BaseService[ComplianceFlag]):
         applicability_results = build_rule_applicability_results(
             active_rule_ids, verified_fact_records
         )
+
+        # Applicability is a decision gate, not a dashboard-only annotation.
+        # A verified NOT_APPLICABLE rule is excluded from findings; UNKNOWN
+        # remains NOT_EVALUATED and blocks publication. No candidate finding
+        # may become a breach merely because the rule engine's raw trigger ran.
+        not_applicable_rule_ids = {
+            rule_id for rule_id, result in applicability_results.items()
+            if result.get("status") == "NOT_APPLICABLE"
+        }
+        applicability_unresolved_rule_ids = {
+            rule_id for rule_id in active_rule_ids
+            if rule_id not in applicability_results
+            or applicability_results[rule_id].get("status") == "UNKNOWN"
+        }
+        if not_applicable_rule_ids:
+            output.flags = [
+                flag for flag in output.flags
+                if flag.rule_id not in not_applicable_rule_ids
+            ]
+        for flag in output.flags:
+            applicability = applicability_results.get(flag.rule_id)
+            if applicability is None or applicability.get("status") == "UNKNOWN":
+                detail = _plain_json_mappings(getattr(flag, "detail", None) or {})
+                if not isinstance(detail, dict):
+                    detail = {}
+                detail["entity_applicability"] = applicability or {
+                    "status": "UNKNOWN",
+                    "reason": "NO_APPLICABILITY_RESULT",
+                }
+                detail["legal_determination_status"] = "NOT_EVALUATED"
+                detail["legal_conclusion"] = None
+                flag.detail = detail
+                flag.eval_state = "UNKNOWN"
+                flag.score_impact = 0
+                severity_type = type(flag.severity)
+                flag.severity = (
+                    severity_type.NOT_EVALUATED
+                    if hasattr(severity_type, "NOT_EVALUATED")
+                    else "NOT_EVALUATED"
+                )
+            else:
+                detail = _plain_json_mappings(getattr(flag, "detail", None) or {})
+                if not isinstance(detail, dict):
+                    detail = {}
+                detail["entity_applicability"] = applicability
+                detail["legal_determination_status"] = "CANDIDATE_REQUIRES_LEGAL_AUTHORITY_GATE"
+                detail["legal_conclusion"] = None
+                flag.detail = detail
+
+        # Recompute from the applicability-filtered findings so a verified
+        # out-of-scope obligation cannot contribute a deduction or rescue step.
+        if not_applicable_rule_ids or applicability_unresolved_rule_ids:
+            scoped_applicability_flags = filter_rjsc_items(output.flags)
+            output.score_breakdown = engine._calculate_score(
+                scoped_applicability_flags, profile
+            )
+            output.rescue_sequence = engine._generate_rescue_sequence(
+                profile, scoped_applicability_flags, output.score_breakdown
+            )
+            output.rescue_dispositions = engine._build_rescue_dispositions(
+                scoped_applicability_flags,
+                output.score_breakdown,
+                output.rescue_sequence,
+            )
+
+        fact_provenance_snapshot.append({
+            "record_type": "RULE_APPLICABILITY_AUDIT",
+            "schema_version": "1.0",
+            "policy_version": "NLC-APPLICABILITY-2026-11-20.1",
+            "rule_count": len(applicability_results),
+            "results": [
+                {"rule_id": rule_id, **result}
+                for rule_id, result in sorted(applicability_results.items())
+            ],
+            "disclosure": (
+                "Entity applicability is evaluated only from verified facts. "
+                "NOT_APPLICABLE findings are excluded; UNKNOWN applicability "
+                "withholds legal conclusions and score publication."
+            ),
+        })
+
         applicability_fact_ids = {
             evidence.get("fact_id")
             for result in applicability_results.values()
@@ -860,6 +941,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
             legal_score_is_released()
             and risk_band_value != "NOT_EVALUATED"
             and not score_blocking_identity_conflicts
+            and not applicability_unresolved_rule_ids
         )
         public_risk_band = risk_band_value if score_is_released else "NOT_EVALUATED"
         api_score = output.score_breakdown.final_score if score_is_released else None
@@ -1321,7 +1403,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 existing_flag.evaluation_state = str(
                     getattr(flag, "eval_state", "LEGACY_UNCLASSIFIED")
                 )
-                existing_flag.detail = getattr(flag, "detail", None)
+                existing_flag.detail = _plain_json_mappings(getattr(flag, "detail", None))
                 existing_flag.fact_provenance_snapshot = fact_provenance_snapshot
                 self.db.add(existing_flag)
             else:
@@ -1359,7 +1441,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
                         if legal_score_is_released() and flag.rule_id in PRODUCT_SCORING_RULE_IDS
                         else "Internal review signal only. No legal conclusion, breach, liability, penalty or compliance status is determined."
                     ),
-                    detail=getattr(flag, "detail", None),
+                    detail=_plain_json_mappings(getattr(flag, "detail", None)),
                     fact_provenance_snapshot=fact_provenance_snapshot,
                     notification_sent=False,
                 )
@@ -1462,7 +1544,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 "score_impact_applied": int(applied["applied"]),
                 "scoring_status": applied["status"],
                 "description": getattr(flag, "description", None),
-                "detail": getattr(flag, "detail", None),
+                "detail": _plain_json_mappings(getattr(flag, "detail", None)),
                 "statutory_basis": getattr(flag, "statutory_basis", None),
                 "eval_state": getattr(getattr(flag, "eval_state", None), "value", getattr(flag, "eval_state", None)),
                 "state": getattr(getattr(flag, "state", None), "value", getattr(flag, "state", None)),
