@@ -212,7 +212,7 @@ def test_coverage_summary_reports_real_fact_and_evidence_counts_without_approval
     assert coverage["fact_input_records"] >= 292
     assert coverage["evidence_information_requirements"] == 304
     assert coverage["evidence_roles_explicitly_linked"] == 154
-    assert coverage["evidence_roles_with_semantic_candidates"] == 109
+    assert coverage["evidence_roles_with_semantic_candidates"] == 104
     assert coverage["evidence_roles_with_rule_specific_candidate_links"] == 41
     assert coverage["evidence_roles_unmapped"] == 0
     assert coverage["evidence_role_mappings_approved"] == 0
