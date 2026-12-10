@@ -33,14 +33,31 @@ def complete_manifest():
             },
             "disposition": "VERIFIED_IN_SCOPE",
         })
+        scenarios = [
+            {"kind": "POSITIVE", "status": "PASSED", "expected": "PASS", "actual": "PASS"},
+            {"kind": "UNRESOLVED", "status": "PASSED", "expected": "REVIEW_REQUIRED", "actual": "REVIEW_REQUIRED"},
+        ]
+        if rule_id == RULE_IDS[0]:
+            scenarios.extend(
+                {"kind": kind, "status": "PASSED", "expected": expected, "actual": expected}
+                for kind, expected in (
+                    ("NEGATIVE", "FAIL"),
+                    ("BOUNDARY_DATE", "PASS"),
+                    ("AMENDMENT_TRANSITION", "PASS"),
+                    ("EXCEPTION", "NOT_APPLICABLE"),
+                    ("MISSING_FACT", "NOT_EVALUATED"),
+                    ("STALE_FACT", "REVIEW_REQUIRED"),
+                    ("CONTRADICTORY_FACT", "REVIEW_REQUIRED"),
+                    ("AMBIGUOUS_PROVENANCE", "REVIEW_REQUIRED"),
+                    ("TENANT_ISOLATION", "NO_CROSS_TENANT_ACCESS"),
+                    ("OUT_OF_SCOPE_INJECTION", "NO_SCORE_IMPACT"),
+                )
+            )
         mechanism.append({
             "rule_id": rule_id,
             "evaluator_version": "test-evaluator-1",
             "evaluator_artifact_sha256": DIGEST,
-            "scenarios": [
-                {"kind": "DETERMINATE", "status": "PASSED", "expected": "PASS", "actual": "PASS"},
-                {"kind": "UNRESOLVED", "status": "PASSED", "expected": "REVIEW_REQUIRED", "actual": "REVIEW_REQUIRED"},
-            ],
+            "scenarios": scenarios,
         })
     return {
         "catalogue": {"active_rule_ids": RULE_IDS},
@@ -59,7 +76,7 @@ def complete_manifest():
                     "operational_definition": f"Pre-registered definition for {condition}",
                     "dataset_sha256": DIGEST,
                     "system_sha256": DIGEST,
-                    "runs": [{"status": "COMPLETE", "run_id": f"{condition}-001"}],
+                    "runs": [{\n                        "status": "COMPLETE", "run_id": f"{condition}-001",\n                        "protocol_sha256": DIGEST, "dataset_sha256": DIGEST,\n                        "system_sha256": DIGEST,\n                    }],
                 }
                 for condition in ("B0", "B1", "P1")
             },
