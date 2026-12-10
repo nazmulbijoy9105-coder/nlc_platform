@@ -183,7 +183,7 @@ def test_runtime_image_and_license_audit_remove_bootstrap_setuptools():
 
 
 
-def test_weasyprint_hard_pyphen_dependency_is_pinned_in_runtime_manifest():
+def test_weasyprint_pyphen_is_pinned_and_unused_requests_stack_is_absent():
     from pathlib import Path
 
     runtime_requirements = Path("requirements-runtime.txt").read_text(encoding="utf-8")
@@ -191,10 +191,10 @@ def test_weasyprint_hard_pyphen_dependency_is_pinned_in_runtime_manifest():
 
     assert "pyphen==0.19.0" in runtime_requirements
     assert "pyphen==0.19.0" in full_requirements
-    assert "certifi==2026.11.20" in runtime_requirements
-    assert "certifi==2026.11.20" in full_requirements
-    assert "release licence blocker" in runtime_requirements
-    assert "release licence blocker" in full_requirements
+    for manifest in (runtime_requirements, full_requirements):
+        assert "certifi==" not in manifest
+        assert "requests==" not in manifest
+        assert "huggingface_hub==" not in manifest
 
 
 
