@@ -94,3 +94,16 @@ def test_counsel_decision_fact_fails_closed_without_trusted_credential_registry(
     source = inspect.getsource(CompanyFactService.verify_fact)
     assert "No independently administered counsel credential registry is configured" in source
     assert "cannot be marked verified from self-asserted metadata" in source
+
+
+def test_branched_court_order_history_fails_closed_even_when_nonprofile():
+    import pytest
+    from types import SimpleNamespace
+    from uuid import uuid4
+    from app.compliance.fact_provenance import resolve_company_fact_tips
+    root_id = uuid4()
+    root = SimpleNamespace(id=root_id, fact_key="agm_court_order_evidence", supersedes_fact_id=None, verification_status="VERIFIED")
+    left = SimpleNamespace(id=uuid4(), fact_key="agm_court_order_evidence", supersedes_fact_id=root_id, verification_status="UNVERIFIED")
+    right = SimpleNamespace(id=uuid4(), fact_key="agm_court_order_evidence", supersedes_fact_id=root_id, verification_status="UNVERIFIED")
+    with pytest.raises(ValueError, match="ambiguous"):
+        resolve_company_fact_tips([root, left, right], profile_field_names=set())

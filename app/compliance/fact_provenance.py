@@ -302,7 +302,11 @@ def resolve_company_fact_tips(rows: Any, *, profile_field_names: set[str] | None
         }
         tips = [item for item in versions if item.id not in superseded_ids]
         if len(tips) != 1:
-            if profile_field_names is None or fact_key in profile_field_names:
+            if (
+                fact_key == "agm_court_order_evidence"
+                or profile_field_names is None
+                or fact_key in profile_field_names
+            ):
                 raise ValueError(
                     f"Company fact version chain for {fact_key} is ambiguous; reconciliation is required."
                 )
