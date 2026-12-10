@@ -92,7 +92,7 @@ The following are NLC product-policy choices, not penalties enacted by the Compa
 | Primary statutory source | Official Bangladesh Laws consolidated Companies Act 1994 and General Clauses Act 1897 |
 | Qualified legal review and owner disposition | **NOT RECORDED** |
 | Qualified legal reviewer / date | Not assigned / not recorded |
-| AGM-001 implementation | Deterministic calendar-month calculation; tests/unit/test_85_rule_authority_register.py (register invariant) and the AGM deadline test suite (calendar-month arithmetic) |
+| AGM-001 implementation | Deterministic calendar-month calculation; tests/unit/test_85_rule_authority_register.py (register invariant) and tests/unit/test_agm001_deadline_boundaries.py (18-calendar-month boundary arithmetic) |
 | AGM-002 interpretation | Open where first-AGM proviso affects later scheduling |
 | Court-order effect | Open; no automatic clearance |
 | Month-end clamp | Engineering convention; legal confirmation pending |
