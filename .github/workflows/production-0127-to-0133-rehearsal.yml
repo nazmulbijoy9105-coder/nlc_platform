@@ -206,6 +206,10 @@ jobs:
           echo "::add-mask::${REHEARSAL_HMAC_SECRET}"
 
           export NLC_TARGET_BRANCH_ID="${BRANCH_ID}" NLC_REHEARSAL_BRANCH_ID="${BRANCH_ID}"
+          # Permit the candidate loader to accept only this run's disposable child
+          # of the pinned live production branch; the loader still verifies exact
+          # branch ID, parent, run name, default=false and protected=false.
+          export NLC_ALLOW_PRODUCTION_CHILD_REHEARSAL=1
           export MIGRATION_DATABASE_URL="${MIGRATION_URL}" APP_DATABASE_URL="${APP_URL}"
           export NLC_AUDIT_DATABASE_URL="${AUDIT_URL}" NLC_RLS_HMAC_SECRET="${REHEARSAL_HMAC_SECRET}"
           export ENVIRONMENT=production
