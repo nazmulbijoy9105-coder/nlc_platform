@@ -83,6 +83,7 @@ class QualifiedLegalProposition:
     adjudication: dict[str, Any]
     scoring_release_eligible: bool = False
     temporal_versions: tuple[dict[str, Any], ...] = ()
+    event_date_mapping: dict[str, Any] | None = None
 
 
 def _qualification_items(keys: tuple[str, ...], kind: str) -> tuple[dict[str, Any], ...]:
@@ -193,6 +194,12 @@ def proposition_from_metadata(rule: RuleLegalMetadata) -> QualifiedLegalProposit
         },
         scoring_release_eligible=False,
         temporal_versions=tuple(temporal_versions),
+        event_date_mapping={
+            "status": "NOT_ADJUDICATED",
+            "candidate_fact_keys": [fact.key for fact in rule.fact_inputs if fact.value_type == "DATE"],
+            "selected_fact_key": None,
+            "adjudication_reference": None,
+        },
     )
 
 
@@ -321,6 +328,7 @@ def resolve_temporal_provision_version(
     event_date_source_reference: str | None,
     event_date_source_issuer: str | None,
     event_date_source_date: date | None,
+    candidate_event_date_fact_keys: tuple[str, ...] = (),
 ) -> dict[str, Any]:
     """Resolve law in force for a legally relevant event without guessing.
 
@@ -332,6 +340,8 @@ def resolve_temporal_provision_version(
     unresolved: list[str] = []
     if event_date is None or not event_date_fact_key:
         unresolved.append("LEGAL_EVENT_DATE_NOT_IDENTIFIED")
+    if candidate_event_date_fact_keys and not event_date_fact_key:
+        unresolved.append("EVENT_DATE_FACT_KEY_MAPPING_NOT_ADJUDICATED")
     if event_date_verification_status != "VERIFIED":
         unresolved.append("LEGAL_EVENT_DATE_NOT_VERIFIED")
     if not event_date_source_reference or not event_date_source_issuer or event_date_source_date is None:
@@ -394,6 +404,7 @@ def resolve_temporal_provision_version(
         "rule_id": proposition.rule_id,
         "event_date": event_date.isoformat() if event_date else None,
         "event_date_fact_key": event_date_fact_key,
+        "candidate_event_date_fact_keys": list(candidate_event_date_fact_keys),
         "event_date_verification_status": event_date_verification_status,
         "event_date_provenance": {
             "source_reference": event_date_source_reference,
@@ -408,3 +419,61 @@ def resolve_temporal_provision_version(
         "selection_basis": "EVENT_DATE_WITH_COMMENCEMENT_TRANSITION_AMENDMENT_REPEAL_AND_INTERVAL_CHECKS",
         "scoring_release_eligible": False,
     }
+
+
+
+def temporal_resolution_for_company_evaluation(
+    proposition: QualifiedLegalProposition,
+    company: Any,
+) -> dict[str, Any]:
+    """Attach a conservative event-date resolution trace to each rule evaluation."""
+    mapping = proposition.event_date_mapping or {}
+    candidate_keys = tuple(str(key) for key in mapping.get("candidate_fact_keys", []))
+    context_map = getattr(company, "verified_fact_context", {}) or {}
+    observed: list[dict[str, Any]] = []
+    for key in candidate_keys:
+        value = getattr(company, key, None)
+        if value is None:
+            continue
+        context = context_map.get(key) or {}
+        observed.append({
+            "fact_key": key,
+            "value": value.isoformat() if hasattr(value, "isoformat") else str(value),
+            "verification_status": context.get("verification_status", "UNVERIFIED"),
+            "source_reference": context.get("source_reference"),
+            "source_issuer": context.get("source_issuer"),
+            "source_date": (
+                context.get("source_date").isoformat()
+                if hasattr(context.get("source_date"), "isoformat")
+                else context.get("source_date")
+            ),
+        })
+    selected_key = (
+        mapping.get("selected_fact_key")
+        if mapping.get("status") == "RESOLVED" and mapping.get("selected_fact_key")
+        else None
+    )
+    selected = next((item for item in observed if item["fact_key"] == selected_key), None)
+    event_date_value = getattr(company, selected_key, None) if selected_key else None
+    if isinstance(event_date_value, str):
+        try:
+            event_date_value = date.fromisoformat(event_date_value)
+        except ValueError:
+            event_date_value = None
+    result = resolve_temporal_provision_version(
+        proposition,
+        event_date=event_date_value if isinstance(event_date_value, date) else None,
+        event_date_fact_key=selected_key,
+        event_date_verification_status=selected.get("verification_status", "UNVERIFIED") if selected else "UNVERIFIED",
+        event_date_source_reference=selected.get("source_reference") if selected else None,
+        event_date_source_issuer=selected.get("source_issuer") if selected else None,
+        event_date_source_date=(
+            date.fromisoformat(selected["source_date"])
+            if selected and isinstance(selected.get("source_date"), str)
+            else selected.get("source_date") if selected else None
+        ),
+        candidate_event_date_fact_keys=candidate_keys,
+    )
+    result["event_date_mapping_status"] = mapping.get("status", "NOT_ADJUDICATED")
+    result["observed_candidate_event_date_facts"] = observed
+    return result
