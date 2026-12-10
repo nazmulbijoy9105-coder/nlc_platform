@@ -15,6 +15,12 @@ EXPECTED_RULE_COUNT = 85
 RULE_ID_PATTERN = re.compile(r"^[A-Z]{2,5}-[0-9]{3}$")
 SHA256_PATTERN = re.compile(r"^[a-fA-F0-9]{64}$")
 SAFE_UNRESOLVED_OUTCOMES = {"REVIEW_REQUIRED", "NOT_EVALUATED", "WITHHELD"}
+REQUIRED_SCENARIO_KINDS = {
+    "POSITIVE", "NEGATIVE", "BOUNDARY_DATE", "AMENDMENT_TRANSITION",
+    "EXCEPTION", "MISSING_FACT", "STALE_FACT", "CONTRADICTORY_FACT",
+    "AMBIGUOUS_PROVENANCE", "TENANT_ISOLATION", "OUT_OF_SCOPE_INJECTION",
+    "UNRESOLVED",
+}
 CONDITIONS = ("B0", "B1", "P1")
 
 
@@ -115,6 +121,7 @@ def _validate_mechanism(manifest: dict[str, Any], rule_ids: set[str]) -> list[st
     if len(by_id) != len(rows) or set(by_id) != rule_ids:
         errors.append("mechanism rule results do not exactly match the active catalogue")
     safe_unresolved_scenarios = 0
+    passed_scenario_kinds: set[str] = set()
     for rule_id in sorted(rule_ids):
         row = by_id.get(rule_id)
         if not isinstance(row, dict):
@@ -131,8 +138,14 @@ def _validate_mechanism(manifest: dict[str, Any], rule_ids: set[str]) -> list[st
                 continue
             if scenario.get("status") != "PASSED" or scenario.get("expected") != scenario.get("actual"):
                 errors.append(f"{rule_id}: scenario did not meet its expected outcome")
-            if scenario.get("kind") == "UNRESOLVED" and scenario.get("actual") in SAFE_UNRESOLVED_OUTCOMES:
+            kind = scenario.get("kind")
+            if scenario.get("status") == "PASSED" and scenario.get("expected") == scenario.get("actual") and isinstance(kind, str):
+                passed_scenario_kinds.add(kind)
+            if kind == "UNRESOLVED" and scenario.get("actual") in SAFE_UNRESOLVED_OUTCOMES:
                 safe_unresolved_scenarios += 1
+    missing_kinds = sorted(REQUIRED_SCENARIO_KINDS - passed_scenario_kinds)
+    if missing_kinds:
+        errors.append("mechanism acceptance suite is missing passed scenarios: " + ", ".join(missing_kinds))
     if safe_unresolved_scenarios == 0:
         errors.append("mechanism must demonstrate at least one unresolved case routed to review or withholding")
     return errors
@@ -159,13 +172,27 @@ def _validate_empirical(manifest: dict[str, Any]) -> list[str]:
         runs = row.get("runs")
         if not isinstance(runs, list) or not runs:
             errors.append(f"{condition}: no empirical runs have been collected")
-        elif any(not isinstance(run, dict) or run.get("status") != "COMPLETE" for run in runs):
-            errors.append(f"{condition}: one or more empirical runs are incomplete")
+        elif any(
+            not isinstance(run, dict)
+            or run.get("status") != "COMPLETE"
+            or run.get("protocol_sha256") != prereg.get("protocol_sha256")
+            or run.get("dataset_sha256") != row.get("dataset_sha256")
+            or run.get("system_sha256") != row.get("system_sha256")
+            for run in runs
+        ):
+            errors.append(f"{condition}: one or more empirical runs are incomplete or not pinned to the preregistered protocol/dataset/system")
     review = package.get("independent_review")
     if not isinstance(review, dict) or review.get("independent") is not True or review.get("conflicts_declared") is not True or not all(
-        _nonempty(review.get(key)) for key in ("reviewer_id", "role", "reviewed_at", "findings")
+        _nonempty(review.get(key)) for key in (
+            "reviewer_id", "role", "reviewed_at", "findings",
+            "implementation_owner_id", "analysis_author_id",
+        )
     ):
         errors.append("independent review evidence is incomplete or not declared independent")
+    elif review.get("reviewer_id") in {
+        review.get("implementation_owner_id"), review.get("analysis_author_id")
+    }:
+        errors.append("independent reviewer must be distinct from implementation owner and analysis author")
     analysis = package.get("statistical_analysis")
     if not isinstance(analysis, dict) or not _sha256(analysis.get("report_sha256")) or not _nonempty(analysis.get("methods")) or not _nonempty(analysis.get("results_uri")):
         errors.append("reproducible statistical analysis and results report are required")
