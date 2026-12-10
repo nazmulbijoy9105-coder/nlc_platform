@@ -287,3 +287,41 @@ def coerce_company_profile_fact_value(fact_key: str, value: Any) -> Any:
     if str in candidates and not isinstance(value, str):
         raise ValueError(f"Company fact {fact_key} must be a string.")
     return value
+
+
+def resolve_company_fact_tips(rows: Any, *, profile_field_names: set[str] | None = None) -> dict[str, Any]:
+    """Resolve version chains consistently for compliance and rescue evaluation."""
+    grouped: dict[str, list[Any]] = {}
+    for row in rows:
+        grouped.setdefault(row.fact_key, []).append(row)
+    resolved: dict[str, Any] = {}
+    for fact_key, versions in grouped.items():
+        superseded_ids = {
+            item.supersedes_fact_id
+            for item in versions if item.supersedes_fact_id is not None
+        }
+        tips = [item for item in versions if item.id not in superseded_ids]
+        if len(tips) != 1:
+            if profile_field_names is None or fact_key in profile_field_names:
+                raise ValueError(
+                    f"Company fact version chain for {fact_key} is ambiguous; reconciliation is required."
+                )
+            continue
+        selected = tips[0]
+        # A pending successor cannot remove a still-verified court-order hold.
+        if fact_key == "agm_court_order_evidence" and selected.verification_status != "VERIFIED":
+            by_id = {item.id: item for item in versions}
+            cursor = selected
+            visited: set[Any] = set()
+            while cursor.supersedes_fact_id is not None and cursor.supersedes_fact_id not in visited:
+                visited.add(cursor.supersedes_fact_id)
+                ancestor = by_id.get(cursor.supersedes_fact_id)
+                if ancestor is None:
+                    break
+                if ancestor.verification_status == "VERIFIED":
+                    selected = ancestor
+                    break
+                cursor = ancestor
+        if selected.verification_status not in {"REJECTED", "SUPERSEDED"}:
+            resolved[fact_key] = selected
+    return resolved

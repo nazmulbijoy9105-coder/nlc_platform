@@ -172,9 +172,33 @@ class CompanyFactService:
             except ValueError as exc:
                 raise HTTPException(status_code=422, detail=str(exc)) from exc
         fact_value = jsonable_encoder(fact_value)
+        # Lock order is Company -> Document -> CompanyFact. The first read is
+        # only an ownership lookup; eligibility must be rechecked under lock.
         await self.db.execute(
             select(Company.id).where(Company.id == document.company_id).with_for_update()
         )
+        locked_document_result = await self.db.execute(
+            select(Document)
+            .where(
+                Document.id == document_id,
+                Document.company_id == document.company_id,
+            )
+            .with_for_update()
+        )
+        locked_document = locked_document_result.scalar_one_or_none()
+        if locked_document is None or not locked_document.is_active:
+            raise HTTPException(status_code=404, detail="Active source document not found.")
+        if locked_document.ai_generated:
+            raise HTTPException(
+                status_code=422,
+                detail="AI-generated drafts cannot be used as source evidence for company facts.",
+            )
+        if locked_document.created_by is None or locked_document.created_at is None:
+            raise HTTPException(
+                status_code=422,
+                detail="The source document has no recorded uploader/timestamp and cannot establish document provenance.",
+            )
+        document = locked_document
         existing_result = await self.db.execute(
             select(CompanyFact)
             .where(
