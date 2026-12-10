@@ -247,8 +247,9 @@ def test_html_builder_suppresses_stale_score_flags_and_rescue_while_release_clos
 
 
 def test_html_builder_includes_logo_only_when_given():
-    page = build_compliance_report_html(COMPANY, FLAGS, WHEN, logo_uri="file:///x/logo.png")
-    assert '<img class="logo" src="file:///x/logo.png"' in page
+    logo_data_uri = "data:image/svg+xml;base64,PHN2Zy8+"
+    page = build_compliance_report_html(COMPANY, FLAGS, WHEN, logo_uri=logo_data_uri)
+    assert f'<img class="logo" src="{logo_data_uri}"' in page
 
 
 @pytest.mark.parametrize(
