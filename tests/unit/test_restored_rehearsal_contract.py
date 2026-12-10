@@ -33,7 +33,7 @@ def _assignment_literal(tree: ast.AST, name: str):
     raise AssertionError(f"Missing literal assignment: {name}")
 
 
-def test_rehearsal_head_tracks_the_single_repository_alembic_head():
+def test_restored_rehearsal_stays_pinned_to_historical_production_head():
     revisions: set[str] = set()
     referenced: set[str] = set()
     for path in (ROOT / "alembic/versions").glob("*.py"):
@@ -48,9 +48,11 @@ def test_rehearsal_head_tracks_the_single_repository_alembic_head():
                 item for item in down_revision if isinstance(item, str)
             )
 
-    heads = revisions - referenced
-    assert heads == {EXPECTED_HEAD_REVISION}
+    repository_heads = revisions - referenced
+    assert len(repository_heads) == 1
     assert EXPECTED_HEAD_REVISION == "0132_merge_legal_traceability_and_candidate_ledger"
+    assert EXPECTED_HEAD_REVISION in revisions
+    assert EXPECTED_HEAD_REVISION in referenced
     assert EXPECTED_START_REVISION == "0042_dedup_key"
 
 
