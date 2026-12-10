@@ -63,3 +63,14 @@ The source-hash register's 85/85 row coverage is byte-integrity coverage across 
 Any transition from a candidate state to a legally determined state must be recorded as a rule-specific, versioned disposition with its supporting primary sources, event interval, entity-scope analysis, trigger/exception semantics, evidence requirements, reviewer identity, rationale and date. A product owner may not override a missing primary source or unresolved matter that requires qualified legal judgment.
 
 Acceptance requires unit and integration tests for positive, negative, missing, stale, contradictory, out-of-scope and out-of-interval cases, plus tenant-isolation, provenance/hash integrity and fail-closed publication tests on the exact release SHA.
+
+## 7. Runtime enforcement points
+
+The current implementation binds the standard to the evaluation path:
+
+- `canonical_architecture/legal_proposition.py` requires an adjudicated event-date mapping, resolved operative interval, authenticated authority, resolved applicability mapping, adjudicated conditions/exceptions, evidence-role coverage and contradiction assessment before a proposition can be authorised.
+- `app/compliance/rule_applicability.py` evaluates entity class, verified scope conditions and exceptions from verified facts only; missing or unverified inputs remain `UNKNOWN`.
+- `app/services/compliance_service.py` now consumes those applicability results before persistence/publication: verified `NOT_APPLICABLE` findings are removed from the finding set, `UNKNOWN` findings are marked non-definitive with zero score impact, and unresolved applicability blocks score release. The applicability result and fact evidence are persisted in the evaluation audit snapshot.
+- Immutable mapping wrappers in rule/evidence snapshots are converted to JSON-compatible structures at the persistence boundary; serialization failure must fail the evaluation transaction rather than drop provenance.
+
+These controls do not make any of the 85 candidate propositions legally validated. They enforce the required refusal to produce a definitive result while the authority, scope, time, trigger or evidence conditions remain unresolved.
