@@ -45,3 +45,13 @@ The adapter creates 85 candidate objects from the canonical registry. It does
 not fabricate proposition text, authority authentication, commencement dates,
 dependency relationships, counsel approvals, or contradiction clearance.
 These fields remain explicitly pending until source-backed adjudication.
+
+## Access and tenancy boundary
+
+The proposition table is a shared legal master-data catalogue, not a company
+record table, so it intentionally has no tenant/company identifier. Its rows
+contain legal-source and adjudication metadata, not company facts. Only validated
+revisions are generally readable by the application; staff can inspect only
+candidate revisions they created. Company-specific facts and evidence remain in
+the existing tenant-scoped fact/evidence tables and must continue to pass their
+own RLS and authorization checks.
