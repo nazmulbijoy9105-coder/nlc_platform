@@ -110,10 +110,8 @@ def upgrade() -> None:
         BEFORE UPDATE OR DELETE ON public.legal_proposition_versions
         FOR EACH ROW EXECUTE FUNCTION public.nlc_legal_proposition_append_only()
     """)
-    op.execute("""
-        REVOKE ALL ON public.legal_proposition_versions FROM PUBLIC;
-        GRANT SELECT, INSERT ON public.legal_proposition_versions TO nlc_app_role;
-    """)
+    op.execute("REVOKE ALL ON public.legal_proposition_versions FROM PUBLIC")
+    op.execute("GRANT SELECT, INSERT ON public.legal_proposition_versions TO nlc_app_role")
 
 
 def downgrade() -> None:
