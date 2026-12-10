@@ -191,6 +191,7 @@ def test_not_released_snapshot_rejects_invented_or_invalid_score_data(mutation):
         score_breakdown_snapshot=run.score_breakdown_snapshot,
         rule_outcomes_hash=run.rule_outcomes_hash,
         rule_outcomes_snapshot=run.rule_outcomes_snapshot,
+        evaluation_status=run.evaluation_status,
     )
     assert "UNRELEASED_SCORE_BREAKDOWN_INVALID" in evaluation_run_integrity_problems(run)
 @pytest.mark.parametrize(
