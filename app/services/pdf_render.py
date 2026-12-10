@@ -1,90 +1,127 @@
-"""
-NEUM LEX COUNSEL — shared HTML-to-PDF rendering
-app/services/pdf_render.py
+"""Chromium-backed HTML-to-PDF rendering for NLC.
 
-WeasyPrint fetches every URL it finds in the HTML or CSS (<img>, <link>,
-url(...)), including file:// URLs, through its default fetcher. A company name
-such as <link rel="attachment" href="file:///..."> is enough to make the
-default fetcher embed a local file into the PDF. Tenant-supplied text (company
-names, flag descriptions, document bodies) must therefore be escaped before it
-is placed in HTML, and rendering must use a fetcher that refuses everything
-except our own bundled brand assets (app/static/brand).
-
-Written against WeasyPrint 70 (pinned in requirements.txt), where url_fetcher
-must be a weasyprint.urls.URLFetcher instance, not a plain function.
+All tenant values must be HTML-escaped by their template builders. The browser
+runs with a restrictive Content-Security-Policy and an abort-all request route;
+only trusted, bundled brand assets are embedded as data URIs. This prevents
+HTML/CSS from reaching the network or reading local files during PDF creation.
 """
 from __future__ import annotations
 
 import asyncio
-import os
+import base64
 import html
+import mimetypes
 import re
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlsplit
-from urllib.request import url2pathname
 
-# app/services/pdf_render.py -> app/static/brand
 ASSET_DIR = (Path(__file__).resolve().parent.parent / "static" / "brand").resolve()
+
+# This remains false until the required Bangla-font, pagination and fidelity
+# parity suite has passed on the production image and its evidence is reviewed.
+PDF_RENDERER_PARITY_VERIFIED = False
+
+_RENDER_TIMEOUT_MS = 30_000
+_RENDER_CSP = (
+    "<meta http-equiv=\"Content-Security-Policy\" "
+    "content=\"default-src 'none'; img-src data:; font-src data:; "
+    "style-src 'unsafe-inline' data:; script-src 'none'; connect-src 'none'; "
+    "frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'\">"
+)
 
 
 def esc(value: Any) -> str:
-    """HTML-escape any value. None becomes "", Enums are rendered by .value."""
+    """HTML-escape any value. None becomes empty; Enums render by .value."""
     if value is None:
         return ""
     return html.escape(str(getattr(value, "value", value)), quote=True)
 
 
 def safe_filename_part(value: Any, fallback: str = "company") -> str:
-    """Reduce a user-supplied string to characters that are safe in a filename."""
+    """Reduce a user-supplied string to characters safe in a filename."""
     cleaned = re.sub(r"[^A-Za-z0-9._-]+", "_", str(value or "")).strip("._-")
     return cleaned[:60] or fallback
 
 
 def asset_uri(name: str) -> str | None:
-    """file:// URI of a bundled brand asset, or None if it is missing or not directly in ASSET_DIR."""
+    """Return a data URI for a single trusted asset directly inside ASSET_DIR."""
+    if not name or Path(name).name != name or name in {".", ".."}:
+        return None
     path = (ASSET_DIR / name).resolve()
     if path.parent != ASSET_DIR or not path.is_file():
         return None
-    return path.as_uri()
+    mime_type, _ = mimetypes.guess_type(path.name)
+    if mime_type not in {"image/svg+xml", "image/png", "image/jpeg", "image/webp"}:
+        return None
+    encoded = base64.b64encode(path.read_bytes()).decode("ascii")
+    return f"data:{mime_type};base64,{encoded}"
 
 
-def make_safe_fetcher():
-    """A WeasyPrint URLFetcher that serves files from ASSET_DIR and refuses everything else.
+def require_pdf_renderer_parity() -> None:
+    """Fail closed until the renderer's release-parity evidence is accepted."""
+    if not PDF_RENDERER_PARITY_VERIFIED:
+        raise RuntimeError(
+            "PDF generation is disabled until Chromium Bangla-font, pagination, "
+            "and document-fidelity parity tests are verified."
+        )
 
-    Refused resources (other file paths, http, https, data, ...) are logged by
-    WeasyPrint as warnings and skipped; the render itself continues.
-    """
-    from weasyprint.urls import URLFetcher
 
-    class AssetOnlyFetcher(URLFetcher):
-        def fetch(self, url, headers=None):
-            parts = urlsplit(url)
-            if parts.scheme.lower() != "file" or parts.netloc not in ("", "localhost"):
-                raise ValueError("External resource blocked")
-            path = Path(url2pathname(parts.path)).resolve()
-            if path.parent != ASSET_DIR:
-                raise ValueError("Resource outside the brand asset directory blocked")
-            return super().fetch(url, headers)
-
-    return AssetOnlyFetcher(allowed_protocols=("file",))
+def _inject_render_csp(html_content: str) -> str:
+    """Apply a restrictive CSP before any template-controlled resources load."""
+    match = re.search(r"<head(?:\s[^>]*)?>", html_content, flags=re.IGNORECASE)
+    if match:
+        return html_content[: match.end()] + _RENDER_CSP + html_content[match.end() :]
+    return _RENDER_CSP + html_content
 
 
 def render_html_to_pdf(html_content: str) -> bytes:
-    """Render an HTML string to PDF bytes. Only app/static/brand files can be loaded."""
-    # Render containers may have a read-only/absent home directory. Configure a
-    # writable ephemeral Fontconfig cache before importing Pango/WeasyPrint.
-    cache_root = Path("/tmp/nlc-fontconfig-cache")
-    cache_root.mkdir(parents=True, exist_ok=True)
-    os.environ["XDG_CACHE_HOME"] = str(cache_root)
-    os.environ.setdefault("HOME", "/tmp")
+    """Render HTML to an A4 PDF with Chromium; external/local resources are blocked."""
+    from playwright.sync_api import sync_playwright
 
-    from weasyprint import HTML  # imported lazily: pulls in Pango/Cairo
-
-    result = HTML(string=html_content, url_fetcher=make_safe_fetcher()).write_pdf()
-    return bytes(result) if not isinstance(result, bytes) else result
+    safe_html = _inject_render_csp(str(html_content))
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(
+            headless=True,
+            args=["--disable-dev-shm-usage"],
+        )
+        try:
+            context = browser.new_context(
+                accept_downloads=False,
+                color_scheme="light",
+                reduced_motion="reduce",
+                service_workers="block",
+            )
+            try:
+                page = context.new_page()
+                # CSP is the primary control; the route is a second, independent
+                # boundary against network and file requests initiated by markup.
+                page.route("**/*", lambda route: route.abort())
+                page.set_content(
+                    safe_html,
+                    wait_until="domcontentloaded",
+                    timeout=_RENDER_TIMEOUT_MS,
+                )
+                page.emulate_media(media="print")
+                page.evaluate(
+                    "() => document.fonts.ready.then(() => true)",
+                    timeout=_RENDER_TIMEOUT_MS,
+                )
+                pdf = page.pdf(
+                    format="A4",
+                    prefer_css_page_size=True,
+                    print_background=True,
+                    tagged=True,
+                    outline=True,
+                )
+                if not isinstance(pdf, bytes) or not pdf.startswith(b"%PDF"):
+                    raise RuntimeError("Chromium returned an invalid PDF payload")
+                return pdf
+            finally:
+                context.close()
+        finally:
+            browser.close()
 
 
 async def render_html_to_pdf_async(html_content: str) -> bytes:
-    """Run the CPU-bound render in a worker thread so the event loop stays free."""
+    """Run Chromium rendering off the event loop."""
     return await asyncio.to_thread(render_html_to_pdf, html_content)
