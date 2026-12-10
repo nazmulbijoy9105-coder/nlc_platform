@@ -33,3 +33,10 @@ AGM-001 and AGM-002 remain distinct. The seed implementation claim for AGM-001 u
 ## Court-order evidence guardrail
 
 For AGM-related court orders, retain event-specific source/certification, appeal, stay, variation, discharge and successor-order evidence. Evidence older than 30 days must be refreshed before relying on current order status. An undecided order, stale status or unverified successor must withhold the affected published risk band; it must not automatically clear a verified operative hold. A qualified reviewer must record a timely, reasoned, event-scoped decision.
+
+
+## Scope and court-order controls
+
+The RJSC-only scope registry currently classifies 26 rules OUT_OF_SCOPE. The existing parameterized injection test runs once for each of those IDs and includes an in-scope positive control. This is runtime isolation evidence only; it is not a legal-validity finding. The consolidated register checker verifies that the test and 26-ID scope inventory remain present.
+
+The fact-provenance policy assigns AGM court-order status a 30-day maximum age. Stale status is not a discharge of the order and the affected risk band remains withheld. The AGM interpretation matrix also requires a reasoned, event-scoped decision before the next affected score publication; a missing decision keeps publication withheld.
