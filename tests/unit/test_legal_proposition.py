@@ -258,7 +258,6 @@ def _fully_adjudicated_proposition(**overrides):
             "selected_fact_key": "agm_event_date",
             "adjudication_reference": "test-event-date-map",
         },
-        "dependency_mapping_status": "RESOLVED",
         "uncertainty_assessment_status": "RESOLVED",
         "contradiction_assessment_status": "ASSESSED",
         "adjudication": {
