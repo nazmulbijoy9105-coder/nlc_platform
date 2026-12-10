@@ -40,24 +40,36 @@ def upgrade() -> None:
         "legal_proposition_versions",
         "validation_state <> 'VALIDATED' OR "
         "(length(btrim(coalesce(proposition_text,''))) > 0 "
-        "AND authority ? 'official_uri' AND authority->>'official_uri' IS NOT NULL "
-        "AND authority ? 'source_sha256' AND length(coalesce(authority->>'source_sha256','')) = 64 "
+        "AND authority ? 'official_uri' "
+        "AND authority->>'official_uri' ~ '^https?://[^[:space:]]+$' "
+        "AND authority ? 'source_sha256' "
+        "AND authority->>'source_sha256' ~ '^[0-9a-fA-F]{64}$' "
         "AND authority->>'authentication_status' = 'VERIFIED_PRIMARY_SOURCE' "
         "AND applicability->>'mapping_status' = 'RESOLVED' "
-        "AND NOT jsonb_path_exists(conditions, '$[*] ? (@.status != \"ADJUDICATED\")') "
-        "AND NOT jsonb_path_exists(exceptions, '$[*] ? (@.status != \"ADJUDICATED\")') "
+        "AND NOT jsonb_path_exists(conditions, '$[*] ? (@.status != \\"ADJUDICATED\\")') "
+        "AND NOT jsonb_path_exists(exceptions, '$[*] ? (@.status != \\"ADJUDICATED\\")') "
         "AND dependency_mapping_status = 'RESOLVED' "
         "AND uncertainty_assessment_status = 'RESOLVED' "
         "AND contradiction_assessment_status = 'ASSESSED' "
         "AND temporal->>'interval_status' = 'RESOLVED' "
+        "AND length(coalesce(temporal->>'effective_from','')) > 0 "
+        "AND (temporal->>'effective_to_exclusive' IS NULL "
+        "OR temporal->>'effective_to_exclusive' > temporal->>'effective_from') "
         "AND jsonb_array_length(temporal_versions) > 0 "
         "AND event_date_mapping->>'status' = 'RESOLVED' "
         "AND length(coalesce(event_date_mapping->>'selected_fact_key','')) > 0 "
         "AND adjudication->>'status' = 'APPROVED' "
         "AND length(coalesce(adjudication->>'reviewer_id','')) > 0 "
         "AND length(coalesce(adjudication->>'rationale','')) > 0 "
+        "AND adjudication->>'reviewer_qualification_verified' = 'true' "
+        "AND length(coalesce(adjudication->>'reviewer_qualification_evidence_ref','')) > 0 "
+        "AND length(coalesce(adjudication->>'reviewer_qualification_verified_by','')) > 0 "
+        "AND adjudication->>'reviewer_qualification_verified_by' <> adjudication->>'reviewer_id' "
+        "AND length(coalesce(adjudication->>'reviewer_qualification_verified_at','')) > 0 "
         "AND created_by IS NOT NULL "
-        "AND adjudication->>'reviewer_id' <> created_by::text)",
+        "AND adjudication->>'reviewer_id' <> created_by::text "
+        "AND adjudication->>'reviewer_qualification_verified_by' <> created_by::text)",
+
     )
 
 
