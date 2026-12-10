@@ -2283,7 +2283,7 @@
     {
       "rule_id": "AGM-006",
       "rule_name": "AGM Minutes Not Prepared",
-      "recorded_statutory_basis": "Section 89, Companies Act 1994 (Bangladesh)",
+      "recorded_statutory_basis": "Section 89(1), Companies Act 1994 (Bangladesh)",
       "statutory_chain": {
         "primary_instrument": {
           "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -2293,7 +2293,7 @@
           "commencement_evidence": "SRO No. 321-Law/1994 dated 1994-11-10, footnoted in official section 1 text"
         },
         "provision_candidates": [
-          "89"
+          "89(1)"
         ],
         "amendment_events": [],
         "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -2401,14 +2401,14 @@
         "score_eligible": false
       },
       "current_canonical_source_claim": {
-        "law": "Section 89, Companies Act 1994 (Bangladesh)",
-        "provision": "UNVERIFIED CANDIDATE — Section 89, Companies Act 1994 (Bangladesh)",
+        "law": "Section 89(1), Companies Act 1994 (Bangladesh)",
+        "provision": "UNVERIFIED CANDIDATE — Section 89(1), Companies Act 1994 (Bangladesh)",
         "requirement": "Review prompt only: the record indicates minutes may be absent, but the minute book and contemporaneous records have not been independently verified.",
         "source_path": "canonical_architecture/statutory_rules.py",
         "verification_status": "UNVERIFIED_CANDIDATE_NOT_LEGAL_APPROVAL"
       },
       "seed_rule_claim": {
-        "statutory_basis": "Section 89, Companies Act 1994 (Bangladesh)",
+        "statutory_basis": "Section 89(1), Companies Act 1994 (Bangladesh)",
         "description": "Review prompt only: the record indicates minutes may be absent, but the minute book and contemporaneous records have not been independently verified.",
         "rule_type": "THRESHOLD",
         "trigger": "agm_held == True AND agm_minutes_prepared == False",
@@ -2423,7 +2423,7 @@
       "source_validation": {
         "jurisdiction": "BD",
         "candidate_exact_provisions": [
-          "89"
+          "89(1)"
         ],
         "confirmed_exact_provisions": [],
         "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",

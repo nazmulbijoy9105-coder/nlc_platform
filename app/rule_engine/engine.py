@@ -1791,7 +1791,14 @@ class NLCRuleEngine:
                 order_evidence, lawyer_decision, as_of=self.today,
                 qualified_counsel_ids=qualified_counsel_ids,
             )
-            order_publication_hold = bool(review.get("evidence_verified"))
+            order_evidence_invalid = str(review.get("reason") or "").startswith(
+                "INVALID_OR_INCOMPLETE_ORDER_EVIDENCE"
+            )
+            order_publication_hold = bool(review.get("evidence_verified")) or (
+                order_status_stale
+                and bool(review.get("present"))
+                and not order_evidence_invalid
+            )
             affected_event = str(
                 order_details.get("affected_event") or ""
             ).upper()

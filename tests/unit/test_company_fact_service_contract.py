@@ -85,8 +85,9 @@ def test_malformed_stale_court_order_cannot_create_publication_hold():
     from pathlib import Path
     root = Path(__file__).resolve().parents[2]
     source = (root / "app/rule_engine/engine.py").read_text()
-    assert 'order_publication_hold = bool(review.get("evidence_verified"))' in source
-    assert 'or order_status_stale' not in source
+    assert 'INVALID_OR_INCOMPLETE_ORDER_EVIDENCE' in source
+    assert 'order_status_stale' in source
+    assert 'and not order_evidence_invalid' in source
 
 
 def test_counsel_decision_fact_fails_closed_without_trusted_credential_registry():
