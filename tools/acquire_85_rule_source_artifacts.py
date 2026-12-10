@@ -12,6 +12,7 @@ import json
 import re
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
@@ -27,7 +28,7 @@ ALLOWED_HOSTS = {
     "bida.gov.bd", "www.bida.gov.bd", "scs.ssd.gov.bd",
 }
 MAX_BYTES = 50 * 1024 * 1024
-TIMEOUT_SECONDS = 60
+TIMEOUT_SECONDS = 30
 URL_FIELDS = (
     "gazette_pdf_url", "gazette_artifact_url", "official_document_url",
     "official_text_url", "primary_source_url", "source_url", "url",
@@ -95,7 +96,7 @@ def acquire(item: dict, out: Path) -> dict:
         return {**item, "status": "REJECTED_NON_ALLOWLISTED_ISSUER_HOST"}
     headers = {"User-Agent": "NLC-85-Rule-Source-Acquisition/1.0"}
     last_error = None
-    for attempt in range(1, 4):
+    for attempt in range(1, 3):
         try:
             request = urllib.request.Request(url, headers=headers)
             retrieved = datetime.now(timezone.utc).isoformat()
@@ -122,7 +123,7 @@ def acquire(item: dict, out: Path) -> dict:
                 }
         except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
             last_error = str(exc)
-            if attempt < 3:
+            if attempt < 2:
                 time.sleep(attempt * 2)
     return {**item, "status": "DOWNLOAD_FAILED", "error": last_error}
 
@@ -135,8 +136,20 @@ def main() -> int:
     register = json.loads(args.register.read_text(encoding="utf-8"))
     args.out.mkdir(parents=True, exist_ok=True)
     candidates = source_candidates(register)
-    records = [acquire(item, args.out) for item in candidates]
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        records = list(pool.map(lambda item: acquire(item, args.out), candidates))
     rule_ids = sorted(row["rule_id"] for row in register.get("rules", []))
+    missing_url_by_rule: dict[str, list[dict]] = {rid: [] for rid in rule_ids}
+    for row in register.get("rules", []):
+        rid = row.get("rule_id")
+        objects = [("RULE_PRIMARY_INSTRUMENT", row.get("primary_instrument"))]
+        objects.extend(("RULE_AMENDMENT_CANDIDATE", item) for item in row.get("amendment_candidates", []))
+        for role, obj in objects:
+            if not isinstance(obj, dict) or not any(isinstance(obj.get(key), str) and obj.get(key).startswith("https://") for key in URL_FIELDS):
+                missing_url_by_rule.setdefault(rid, []).append({
+                    "role": role,
+                    "title": (obj or {}).get("title") or (obj or {}).get("instrument_title") or (obj or {}).get("instrument") or "Untitled source",
+                })
     rule_map = {
         rid: [r["url"] for r in records if rid in r["rule_ids"]]
         for rid in rule_ids
@@ -146,7 +159,9 @@ def main() -> int:
         rid: {
             "candidate_source_count": len(urls),
             "captured_source_count": sum(url in captured_urls for url in urls),
-            "all_recorded_candidates_captured": bool(urls) and all(url in captured_urls for url in urls),
+            "missing_url_candidate_count": len(missing_url_by_rule.get(rid, [])),
+            "missing_url_candidates": missing_url_by_rule.get(rid, []),
+            "all_recorded_candidates_captured": bool(urls) and all(url in captured_urls for url in urls) and not missing_url_by_rule.get(rid),
         }
         for rid, urls in rule_map.items()
     }
@@ -158,6 +173,8 @@ def main() -> int:
         "unique_recorded_source_urls": len(candidates),
         "captured_source_urls": len(captured_urls),
         "failed_or_rejected_source_urls": len(candidates) - len(captured_urls),
+        "rules_with_missing_source_urls": sum(bool(v) for v in missing_url_by_rule.values()),
+        "missing_source_url_candidates": missing_url_by_rule,
         "per_rule_candidate_capture": per_rule,
         "records": records,
         "limitations": [
@@ -171,7 +188,7 @@ def main() -> int:
     path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"rules={len(rule_ids)} unique_urls={len(candidates)} captured={len(captured_urls)} failed={len(candidates)-len(captured_urls)}")
     print(path)
-    return 0 if candidates and len(captured_urls) == len(candidates) and len(rule_ids) == 85 else 2
+    return 0 if candidates and len(captured_urls) == len(candidates) and len(rule_ids) == 85 and not any(missing_url_by_rule.values()) else 2
 
 
 if __name__ == "__main__":
