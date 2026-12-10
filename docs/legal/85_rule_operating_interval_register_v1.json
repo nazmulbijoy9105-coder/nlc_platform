@@ -3027,7 +3027,7 @@
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
       "missing_provision_candidate": true,
       "unresolved_items": [
-        "PROVISION GAP: FX-001 is currently a generic 'foreign exchange violation' label, not a sufficiently particularised legal obligation. Sections 4(1)-(3) and 5(1)-(4) are parent-Act leads only; do not treat them as a complete or exclusive mapping.",
+        "PROVISION GAP: exact enabling section is not yet mapped. FX-001 is currently a generic 'foreign exchange violation' label, not a sufficiently particularised legal obligation. Sections 4(1)-(3) and 5(1)-(4) are parent-Act leads only; do not treat them as a complete or exclusive mapping.",
         "Identify the actual transaction class (foreign-exchange dealing, payment to non-resident, export proceeds, import payment, securities, capital-account transaction, or other regulated event) and the applicable authorisation/exemption.",
         "Map the selected transaction to the exact FERA section and current Bangladesh Bank GFET chapter/paragraph/circular clause; verify the full amendment, repeal and transition chain.",
         "Exact statutory provision / delegated instrument and current rule-specific operative interval remain unresolved.",
@@ -5082,7 +5082,7 @@
           "publication_date": "2026-11-22",
           "claimed_effective_from": "2026-10-01",
           "claimed_effective_to": null,
-          "commencement_or_effect_note": "Section 1(2) deems Act 113 effective from 1-Oct-2026. Section 2 replaces VAT Act 2012 s.64. The Act repeals Ordinance 38/2026; use Act 113 as the current source for the interval beginning 1-Oct-2026. Section 64 remains a tax-period return rule, not a universal annual return.",
+          "commencement_or_effect_note": "Section 1(2) deems Act 113 effective from 1-Oct-2026. Section 2 replaces VAT Act 2012 s.64. Section 64 requires filing within 15 days after each tax period, subject to the specified 20-day class exceptions and next-working-day rule. The Act repeals Ordinance 38/2026. This is the current located source for the interval beginning 1-Oct-2026; it does not create a universal annual return.",
           "amended_provisions": [
             64
           ],
