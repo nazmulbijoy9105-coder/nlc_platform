@@ -665,3 +665,47 @@ async def test_flag_evaluation_finding_and_evidence_rollback_atomically(db):
         {"user_id": user_id},
     )
     assert result.scalar_one() == 0
+
+
+
+@pytest.mark.asyncio
+async def test_temporal_selection_audit_is_tenant_scoped_and_append_only(db):
+    table = "legal_temporal_selection_audits"
+    flags = await db.execute(text(
+        "SELECT c.relrowsecurity, c.relforcerowsecurity "
+        "FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace "
+        "WHERE n.nspname='public' AND c.relname=:table"
+    ), {"table": table})
+    assert flags.one() == (True, True)
+
+    policies = await db.execute(text(
+        "SELECT policyname, cmd, qual, with_check FROM pg_policies "
+        "WHERE schemaname='public' AND tablename=:table ORDER BY policyname"
+    ), {"table": table})
+    rows = policies.fetchall()
+    assert len(rows) == 2
+    by_command = {row[1]: row for row in rows}
+    assert set(by_command) == {"SELECT", "INSERT"}
+    assert "nlc_can_access_company" in (by_command["SELECT"][2] or "")
+    assert "nlc_can_access_company" in (by_command["INSERT"][3] or "")
+    assert "nlc_current_user_id" in (by_command["INSERT"][3] or "")
+
+    triggers = await db.execute(text(
+        "SELECT tgname FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid "
+        "JOIN pg_namespace n ON n.oid=c.relnamespace "
+        "WHERE n.nspname='public' AND c.relname=:table AND NOT t.tgisinternal"
+    ), {"table": table})
+    assert "legal_temporal_selection_audits_immutable" in {
+        row[0] for row in triggers.fetchall()
+    }
+
+    for privilege in ("SELECT", "INSERT"):
+        result = await db.execute(text(
+            "SELECT has_table_privilege('nlc_app_role', :table, :privilege)"
+        ), {"table": f"public.{table}", "privilege": privilege})
+        assert result.scalar_one() is True
+    for privilege in ("UPDATE", "DELETE", "TRUNCATE", "REFERENCES", "TRIGGER"):
+        result = await db.execute(text(
+            "SELECT has_table_privilege('nlc_app_role', :table, :privilege)"
+        ), {"table": f"public.{table}", "privilege": privilege})
+        assert result.scalar_one() is False
