@@ -69,8 +69,16 @@ async def _committed_finance_fixture(test_engine, *, with_submission: bool):
         # cannot legitimately INSERT it through companies_tenant_insert.
         # Switch to the actor's signed UUID only after trusted fixture setup;
         # all finance operations below then run under the normal RLS identity.
+        access = CompanyUserAccess(
+            company_id=company_id,
+            user_id=user_id,
+            can_edit=True,
+            can_view_financials=True,
+            is_active=True,
+            granted_by=user_id,
+        )
         await set_admin_context(session)
-        session.add_all([user, company])
+        session.add_all([user, company, access])
         await session.flush()
         await set_rls_context(session, str(user_id))
 
