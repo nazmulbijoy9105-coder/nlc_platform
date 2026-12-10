@@ -31,6 +31,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.entitlement import require_entitlement
+from app.core.legal_gate_messages import RESTRICTED_LEGAL_DOCUMENT_WITHHELD
 from app.core.company_authorization import ensure_staff_company_scope
 from app.core.dependencies import (
     get_current_user,
@@ -50,21 +51,17 @@ router = APIRouter()
 
 def _require_document_legal_release(document_type: DocumentType) -> None:
     """Hold restricted AI legal documents while product scoring release is disabled."""
-    from app.rule_engine.engine import LEGAL_SCORE_RELEASED
+    from app.rule_engine.engine import legal_score_is_released
 
     restricted_types = {
         DocumentType.RESCUE_PLAN,
         DocumentType.DUE_DILIGENCE,
         DocumentType.STATUTORY_NOTICE,
     }
-    if document_type in restricted_types and not LEGAL_SCORE_RELEASED:
+    if document_type in restricted_types and not legal_score_is_released():
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=(
-                "This AI-generated legal document type cannot be released while " 
-                "product scoring is disabled. " 
-                "Human review and document approval remain separate requirements before client release."
-            ),
+            detail=RESTRICTED_LEGAL_DOCUMENT_WITHHELD,
         )
 
 

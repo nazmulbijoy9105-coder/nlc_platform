@@ -151,6 +151,7 @@ FACT_NO_EXPIRY_KEYS = frozenset({
     "incorporation_date",
     "company_registration_number",
     "tin_obtained",
+    "agm_court_order_lawyer_decision",
 })
 
 

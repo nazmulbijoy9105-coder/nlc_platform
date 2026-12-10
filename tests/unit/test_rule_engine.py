@@ -1309,9 +1309,9 @@ class TestLabourRules:
             build_profile(is_manufacturing=None)
         )
 
-        assert applicable.state is ApplicabilityState.APPLICABLE
-        assert not_applicable.state is ApplicabilityState.NOT_APPLICABLE
-        assert unknown.state is ApplicabilityState.UNKNOWN
+        assert applicable.state == ApplicabilityState.APPLICABLE
+        assert not_applicable.state == ApplicabilityState.NOT_APPLICABLE
+        assert unknown.state == ApplicabilityState.UNKNOWN
         assert applicable.reason
         assert not_applicable.reason
         assert unknown.reason
@@ -1360,8 +1360,8 @@ class TestLabourRules:
             factory_license_obtained=False,
         ))
         finding = next(f for f in output.flags if f.rule_id == "LBR-001")
-        assert finding.state is RuleState.REQUIRES_LAWYER_JUDGMENT
-        assert finding.severity is Severity.NOT_EVALUATED
+        assert finding.state == RuleState.REQUIRES_LAWYER_JUDGMENT
+        assert finding.severity == Severity.NOT_EVALUATED
         assert finding.score_impact == 0
 
     def test_LBR002_uses_printed_expiry_without_computing_term(
@@ -1382,7 +1382,7 @@ class TestLabourRules:
             factory_license_expiry=date(2026, 10, 31),
         ))
         finding = next(f for f in output.flags if f.rule_id == "LBR-002")
-        assert finding.state is RuleState.REQUIRES_LAWYER_JUDGMENT
+        assert finding.state == RuleState.REQUIRES_LAWYER_JUDGMENT
         assert finding.detail["renewal_term_calculated_automatically"] is False
         assert finding.score_impact == 0
 
@@ -1936,3 +1936,30 @@ def test_black_override_requires_separate_authorization(
     authorized = engine_module.NLCRuleEngine()._calculate_score([flag], profile)
     assert authorized.override_applied is True
     assert authorized.final_score == 0
+
+
+def test_s90_director_threshold_is_unknown_when_company_type_is_unverified():
+    profile = engine_module.CompanyProfile(
+        company_id="s90-unknown-type",
+        company_name="S90 Unknown Type Ltd",
+        company_type="UNKNOWN",
+        current_director_count=2,
+        directors_verified=True,
+        directors_verification_evidence_ref="rjsc://director-register",
+        directors_verified_at=date(2026, 12, 1),
+        directors_verified_by="reviewer-1",
+        verified_fact_keys=frozenset({"current_director_count"}),
+    )
+    engine = engine_module.NLCRuleEngine(today=date(2026, 12, 9))
+    engine._flags = []
+    engine._rule_versions = {}
+    engine._rule_active = {}
+    engine._rule_bases = {}
+    engine._catalogue_binding_required = False
+    engine._run_incorporation_rules(profile)
+
+    finding = next(flag for flag in engine._flags if flag.rule_id == "INC-003")
+    assert finding.flag_code == "DIRECTOR_MINIMUM_COMPANY_TYPE_UNKNOWN"
+    assert finding.state == engine_module.RuleState.UNKNOWN
+    assert finding.severity == engine_module.Severity.NOT_EVALUATED
+    assert finding.score_impact == 0

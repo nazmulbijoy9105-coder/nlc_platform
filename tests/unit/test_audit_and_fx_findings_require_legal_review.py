@@ -37,8 +37,8 @@ def test_aud002_pre_agm_readiness_is_not_a_statutory_default():
     )
     finding = _one_flag(output, "AUD-002")
     assert finding.flag_code == "AUDIT_READINESS_REQUIRES_REVIEW"
-    assert finding.severity is Severity.NOT_EVALUATED
-    assert finding.state is RuleState.UNKNOWN
+    assert finding.severity == Severity.NOT_EVALUATED
+    assert finding.state == RuleState.UNKNOWN
     assert finding.eval_state == "UNKNOWN"
     assert finding.score_impact == 0
     assert finding.detail["statutory_default_established"] is False
@@ -54,8 +54,8 @@ def test_aud003_incomplete_audit_at_agm_remains_lawyer_review_not_red_finding():
         audit_completion_verified_by="reviewer-1",
     )
     finding = _one_flag(output, "AUD-003")
-    assert finding.severity is Severity.NOT_EVALUATED
-    assert finding.state is RuleState.REQUIRES_LAWYER_JUDGMENT
+    assert finding.severity == Severity.NOT_EVALUATED
+    assert finding.state == RuleState.REQUIRES_LAWYER_JUDGMENT
     assert finding.detail["candidate_state"] == RuleState.REQUIRES_LAWYER_JUDGMENT.value
     assert finding.eval_state == "UNKNOWN"
     assert finding.score_impact == 0
@@ -65,8 +65,8 @@ def test_fx_profile_boolean_does_not_establish_a_foreign_exchange_violation():
     output = _evaluate(foreign_exchange_violation=True)
     finding = _one_flag(output, "FX-001")
     assert finding.flag_code == "FOREIGN_EXCHANGE_TRANSACTION_REQUIRES_LEGAL_REVIEW"
-    assert finding.severity is Severity.NOT_EVALUATED
-    assert finding.state is RuleState.REQUIRES_LAWYER_JUDGMENT
+    assert finding.severity == Severity.NOT_EVALUATED
+    assert finding.state == RuleState.REQUIRES_LAWYER_JUDGMENT
     assert finding.detail["candidate_state"] == RuleState.REQUIRES_LAWYER_JUDGMENT.value
     assert finding.eval_state == "UNKNOWN"
     assert finding.score_impact == 0

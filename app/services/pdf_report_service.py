@@ -8,13 +8,15 @@ files from app/static/brand.
 from __future__ import annotations
 
 from datetime import datetime
+from types import SimpleNamespace
 from typing import Any
 from uuid import UUID
-from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
 from fastapi import HTTPException, Response
 from sqlalchemy import select
+
+import app.rule_engine.engine as engine_module
 
 from app.models.compliance import ComplianceEvaluationRun
 from app.compliance.evaluation_integrity import (
@@ -26,11 +28,9 @@ from app.compliance.evaluation_integrity import (
 from app.rule_engine.engine import (
     AUTHORIZED_BLACK_OVERRIDE_RULE_IDS,
     CATEGORY_CAPS,
-    LEGAL_SCORE_RELEASED,
-    PRODUCT_SCORING_RULE_IDS,
     RULE_ENGINE_VERSION,
     SCORE_DEDUCTION_RULE_IDS,
-    VERIFIED_RULE_IDS,
+    legal_score_is_released as engine_legal_score_is_released,
 )
 from app.services.company_service import CompanyService
 from app.services.pdf_render import (
@@ -43,7 +43,6 @@ from app.services.rescue_service import RescueService
 from canonical_architecture.scoring_spec import allocate_flag_deductions
 from canonical_architecture.scoring_spec import SCORING_SPEC_VERSION
 from canonical_architecture.rjsc_scope import (
-    RJSC_IN_SCOPE_RULE_IDS,
     RJSC_RULE_SCOPE,
     is_rjsc_rule_in_scope,
 )
@@ -169,7 +168,7 @@ def _render_exec_summary(company: Any, flags: Any, band: str, score: int, rescue
     def verified_severity(flag):
         if (
             not is_rjsc_rule_in_scope(str(getattr(flag, "rule_id", "")))
-            or getattr(flag, "rule_id", "") not in PRODUCT_SCORING_RULE_IDS
+            or getattr(flag, "rule_id", "") not in engine_module.PRODUCT_SCORING_RULE_IDS
         ):
             return None
         return getattr(
@@ -185,7 +184,7 @@ def _render_exec_summary(company: Any, flags: Any, band: str, score: int, rescue
     if band == "BLACK":
         urgency = "<strong>Critical product-risk indicator detected.</strong> A product-allowlisted BLACK-severity finding requires urgent professional review and remediation. The compliance score has been overridden to 0 pending resolution of the critical flag(s)."
     elif band == "RED":
-        urgency = "<strong>Significant product-risk findings detected.</strong> Review the active RED-severity product findings and determine appropriate remediation with qualified counsel."
+        urgency = "<strong>Significant product-risk findings detected.</strong> Review the active RED-severity product findings and determine appropriate remediation with a qualified legal reviewer."
     elif band == "YELLOW":
         urgency = "<strong>Product-risk monitoring recommended.</strong> The company has product findings that should be reviewed and addressed where appropriate."
     elif band == "NOT_EVALUATED":
@@ -327,11 +326,8 @@ def _render_rescue_section(rescue_plan: Any) -> str:
 
 
 def _legal_score_is_released() -> bool:
-    """Mirror the product-owner scoring switch; legal review is disclosed separately."""
-    return (
-        LEGAL_SCORE_RELEASED is True
-        and bool(PRODUCT_SCORING_RULE_IDS.intersection(RJSC_IN_SCOPE_RULE_IDS))
-    )
+    """Delegate to the canonical engine release predicate, including registry parity."""
+    return engine_legal_score_is_released()
 
 
 def _is_active_confirmed_violation(flag: Any) -> bool:
@@ -586,8 +582,8 @@ def _render_review_queue(flags: Any) -> str:
         return ""
     items = "".join(
         f"<li>{esc(getattr(flag, 'rule_id', 'Unknown rule'))}: "
-        "Independent Bangladesh-counsel/source verification remains pending. "
-        "Product scoring release is not legal approval or certification.</li>"
+        "Rule-specific primary-source verification and product-owner legal disposition remain pending. "
+        "External counsel review is optional; product scoring release is not legal approval or certification.</li>"
         for flag in flags
     )
     return (
@@ -713,12 +709,12 @@ def build_compliance_report_html(
         review_flags = [
             flag for flag in (flags or [])
             if is_rjsc_rule_in_scope(str(getattr(flag, "rule_id", "")))
-            and getattr(flag, "rule_id", "") not in VERIFIED_RULE_IDS
+            and getattr(flag, "rule_id", "") not in engine_module.VERIFIED_RULE_IDS
         ]
         flags = [
             flag for flag in (flags or [])
             if is_rjsc_rule_in_scope(str(getattr(flag, "rule_id", "")))
-            and getattr(flag, "rule_id", "") in PRODUCT_SCORING_RULE_IDS
+            and getattr(flag, "rule_id", "") in engine_module.PRODUCT_SCORING_RULE_IDS
         ]
     company_name = company.company_name or "[COMPANY NAME NOT ON FILE]"
     score_display = "NOT EVALUATED" if band == "NOT_EVALUATED" else f"{score} / 100"
@@ -754,7 +750,7 @@ def build_compliance_report_html(
     <style>{_CSS}</style>
 </head>
 <body>
-    <div class="unsigned-banner">UNSIGNED — FOR COUNSEL REVIEW ONLY — NO NLC LIABILITY WITHOUT SIGNATURE</div>
+    <div class="unsigned-banner">AUTOMATED REPORT — EVIDENCE AND REVIEW STATUS</div>
     <div class="header">
         {logo_html}
         <div class="title">RJSC Compliance Intelligence Report</div>
@@ -793,23 +789,19 @@ def build_compliance_report_html(
 
     <div class="liability-box">
         <strong>LIABILITY AND RELIANCE NOTICE</strong><br>
-        This is an unsigned, automated product output prepared for preliminary information and review only.
+        This is an automated product output for compliance-information and workflow purposes.
         It is not legal advice, a legal opinion, a statutory certificate, an RJSC determination, or confirmation
-        that any company is compliant or non-compliant. No NLC legal opinion, professional certification,
-        or liability for legal conclusions is assumed or represented by this unsigned report. NLC accepts no
-        liability for reliance on legal conclusions in this report unless and until an independent Bangladesh
-        company-law counsel has reviewed the relevant facts and sources and signed the approval block below.
-        Product scoring release is a product-owner setting and does not constitute independent legal verification.
+        that any company is compliant or non-compliant. Rule-level legal verification and release decisions,
+        where required, are recorded in the governed legal review register with source evidence, reviewer
+        qualification and product-owner disposition. A signature on this system-generated report is not required.
+        Product scoring release remains controlled separately and does not itself constitute legal verification.
     </div>
 
-    <div class="signature-box">
-        <h3>Lawyer Review &amp; Signature</h3>
-        <p><strong>Reviewing Bangladesh Company-Law Counsel:</strong> __________________________________</p>
-        <p><strong>Date:</strong> ____________________ &nbsp; <strong>Comments / qualifications:</strong> ______________________________</p>
-        <p>☐ I have independently reviewed the relevant company facts, evidence, statutory sources, rule application and score reconciliation.</p>
-        <p>☐ I approve the legal conclusions stated in this report, subject to the comments or qualifications recorded above.</p>
-        <p><strong>Signature:</strong> _________________________________________________________________</p>
-        <p><strong>Approval status:</strong> UNSIGNED — no counsel approval is represented until completed and signed.</p>
+    <div class="review-governance">
+        <strong>LEGAL REVIEW GOVERNANCE</strong>
+        <p>Check the platform's rule-level evidence and disposition register for the applicable verification
+        status. Independent external counsel and a separate signature on this report are not mandatory
+        product-release prerequisites.</p>
     </div>
 
     {rule_outcomes_html}
@@ -824,8 +816,8 @@ def build_compliance_report_html(
 
     <div class="footer">
         <p>This compliance intelligence output is subject to professional review under the Companies Act 1994 (Bangladesh).</p>
-        <p><strong>Status: UNSIGNED</strong></p>
-        <p>Automated compliance screening. Not legal advice. For counsel review only.</p>
+        <p><strong>Status: SYSTEM-GENERATED REPORT — NO SIGNATURE REQUIRED</strong></p>
+        <p>Automated compliance screening. Not legal advice. Rule-level legal status is maintained in the platform register.</p>
         <div class="audit-meta">Engine: {esc(engine_version)} | Snapshot: {esc(snapshot_hash[:16]) if snapshot_hash else 'unknown'} | Generated: {esc(generated_at.isoformat())}</div>
     </div>
 </body>

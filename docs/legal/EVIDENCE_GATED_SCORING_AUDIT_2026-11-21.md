@@ -2,12 +2,12 @@
 
 ## Purpose and limits
 
-This is a technical release-control record for the evidence-gating patch. It is not a Bangladesh counsel opinion, statutory certification, or approval to mark any rule `VERIFIED`. The independent counsel register remains fail-closed: the 85 rule-specific legal dispositions remain `RECONCILE` / `PENDING`.
+This is a technical release-control record for the evidence-gating patch. It is not a Bangladesh counsel opinion, statutory certification, or approval to mark any rule `VERIFIED`. The legal-verification register remains fail-closed: the 85 rule-specific legal dispositions remain `RECONCILE` / `PENDING`. Independent external-counsel review is optional.
 
 ## Product scoring control
 - Statutory date comparisons and evidence observation-date validation use the Bangladesh calendar date (Asia/Dhaka); persisted timestamps remain UTC and are converted only for display.
 
-- This patch does not turn off `LEGAL_SCORE_RELEASED` or remove the 85-rule product scoring allowlist.
+- This 21 November patch did not turn off `LEGAL_SCORE_RELEASED` or remove the 85-rule product scoring allowlist.
 - Product scoring and independent statutory verification are separate controls. The product score may be produced only from sufficient evidence-backed inputs and score-eligible findings.
 - `CompanyProfile.verified_fact_keys` is internal trust metadata. It is populated only from CompanyFact rows with `trust_level=AUTHORIZED_DOCUMENT_BACKED` and `verification_status=VERIFIED`.
 - User assertions, unattributed legacy company-table booleans, missing uploads, and empty arrays do not become verified negative facts.
@@ -63,4 +63,9 @@ Section 34(2) is treated as a penalty provision and is not used as authority for
 3. Confirm the deployed engine version is 2.3 and that the old 2.2 TechBridge evaluation is presented as stale/not current.
 4. Obtain an authenticated production response from `GET /api/v1/companies/{company_id}/rule-coverage` using a signed user with company access. Do not share the bearer token in chat.
 5. Review the six-state applicability and evidence counts before requesting a fresh authorized evaluation.
-6. Keep independent counsel sign-off pending. Do not populate `VERIFIED_RULE_IDS` or claim legal certification based solely on this technical audit.
+6. Keep rule-specific qualified legal review and authorised product-owner disposition pending. A qualified Bangladesh legal practitioner may act internally or externally; independent external-counsel sign-off is not a separate release requirement. Do not populate `VERIFIED_RULE_IDS` or claim legal certification based solely on this technical audit.
+
+
+## Dated addendum — 3 December 2026
+
+The operator reported that the production `LEGAL_SCORE_RELEASED` switch was OFF on 3 December 2026. This is an operator-reported observation, not a live production probe performed for this audit. The code default remains `false`; verify the current deployed environment and live database state again before any release. The last reported deployment was `dep-dc86bfqjnfac73dv760g` on SHA `c9d0a50e5246d2c77ffd79d26cd06eb191bfaff7`; this identifier is historical evidence, not proof of the current live SHA.

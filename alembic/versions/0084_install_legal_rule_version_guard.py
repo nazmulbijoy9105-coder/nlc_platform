@@ -4,10 +4,10 @@ Revision ID: 0084_install_legal_rule_version_guard
 Revises: 0083_merge_all_release_heads
 
 Historical rule corrections run on independent Alembic branches. Install the
-version-snapshot trigger only after those branches are joined. The database
-owner remains the only trusted migration principal allowed to bypass the
-application-level SUPER_ADMIN snapshot requirement; the runtime role must
-never own the database.
+version-snapshot trigger only after those branches are joined. The controlled nlc_migration_user / nlc_migration_owner pair is the production
+migration principal allowed to bypass the application-level SUPER_ADMIN
+snapshot requirement. A direct database-owner session is accepted only for
+disposable integration databases; the runtime role must never own the database.
 """
 from alembic import op
 import sqlalchemy as sa
@@ -41,14 +41,19 @@ def upgrade() -> None:
             "migration-owner bypass would otherwise be available to the runtime"
         )
 
-    migration_is_database_owner = bind.execute(
+    migration_principal_is_trusted = bind.execute(
         sa.text(
-            "SELECT pg_has_role(session_user, 'pg_database_owner', 'USAGE')"
+            "SELECT (session_user = 'nlc_migration_user' "
+            "AND current_user = 'nlc_migration_owner' "
+            "AND pg_has_role(session_user, 'nlc_migration_owner', 'SET')) "
+            "OR pg_has_role(session_user, 'pg_database_owner', 'USAGE')"
         )
     ).scalar_one()
-    if not migration_is_database_owner:
+    if not migration_principal_is_trusted:
         raise RuntimeError(
-            "Legal-rule guard migration must run under the database-owner migration principal"
+            "Legal-rule guard migration requires nlc_migration_user with "
+            "nlc_migration_owner active through its SET-only membership, "
+            "or a direct database-owner session confined to disposable tests"
         )
 
     op.execute("""
@@ -61,10 +66,15 @@ def upgrade() -> None:
         DECLARE
             actor_id uuid;
         BEGIN
-            -- Trusted database-owner sessions are migration principals, not
-            -- application users. The runtime role is explicitly rejected
-            -- above if it owns the database.
-            IF pg_has_role(session_user, 'pg_database_owner', 'USAGE') THEN
+            -- The dedicated migration login may bypass the interactive
+            -- SUPER_ADMIN snapshot requirement only through its SET-only
+            -- membership in the non-login migration-owner role. Direct
+            -- database-owner sessions remain available for disposable tests.
+            IF pg_has_role(session_user, 'pg_database_owner', 'USAGE')
+               OR (
+                   session_user = 'nlc_migration_user'
+                   AND pg_has_role(session_user, 'nlc_migration_owner', 'SET')
+               ) THEN
                 RETURN NEW;
             END IF;
 

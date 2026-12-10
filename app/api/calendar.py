@@ -4,8 +4,9 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.entitlement import require_entitlement
 from app.core.company_authorization import ensure_staff_company_scope
+from app.core.entitlement import require_entitlement
+from app.core.legal_gate_messages import CALENDAR_GENERATION_WITHHELD
 from app.core.dependencies import (
     get_current_user,
     get_db_for_user,
@@ -15,37 +16,40 @@ from app.api.legal_provenance import DeadlinePreviewRequest, preview_or_release_
 from app.models.company_fact import CompanyFact
 from app.models.legal_provenance import LegalDeadlineDefinition
 from app.services.compliance_calendar import (
-    ComplianceCalendarService,
     calendar_manifest_is_released,
+    ComplianceCalendarService,
 )
-
-
-def _require_calendar_release() -> None:
-    if not calendar_manifest_is_released():
-        raise HTTPException(
-            status_code=503,
-            detail=(
-                "No registered product-owner approved deadline manifest is available for generation."
-            ),
-        )
 
 
 router = APIRouter(prefix="/calendar", tags=["Compliance Calendar"])
 
 
-@router.post("/companies/{company_id}/generate",
-            dependencies=[Depends(require_company_access("company_id")), Depends(require_entitlement("compliance_package"))])
+def _require_calendar_release() -> None:
+    """Global statutory-calendar release gate; per-definition approval is an additional gate."""
+    if not calendar_manifest_is_released():
+        raise HTTPException(status_code=503, detail=CALENDAR_GENERATION_WITHHELD)
+
+
+@router.post(
+    "/companies/{company_id}/generate",
+    dependencies=[
+        Depends(require_company_access("company_id")),
+        Depends(require_entitlement("compliance_package")),
+    ],
+)
 async def generate_calendar(
     company_id: UUID,
     years_ahead: int = Query(3, ge=1, le=5),
     db: AsyncSession = Depends(get_db_for_user),
     current_user=Depends(get_current_user),
 ):
+    _require_calendar_release()
     if current_user.role == "LEGAL_STAFF":
         await ensure_staff_company_scope(company_id, current_user, db)
-    # Use the same database-backed source/mapping/owner-decision lifecycle
-    # used by per-deadline preview. The legacy static manifest is intentionally
-    # empty and must not remain the customer calendar's only generation path.
+    # The global versioned event manifest gates the statutory event/rule
+    # catalogue. Each database-backed deadline must additionally pass its
+    # per-definition product-owner approval and verified tenant-trigger checks
+    # in preview_or_release_deadline.
     definitions = (
         await db.execute(
             select(LegalDeadlineDefinition).order_by(
@@ -142,6 +146,7 @@ async def get_calendar(
     db: AsyncSession = Depends(get_db_for_user),
     current_user=Depends(get_current_user),
 ):
+    _require_calendar_release()
     if current_user.role == "LEGAL_STAFF":
         await ensure_staff_company_scope(company_id, current_user, db)
     service = ComplianceCalendarService(db)

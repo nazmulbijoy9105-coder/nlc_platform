@@ -137,6 +137,21 @@ profiles = {
         agm_held_this_cycle=True, audit_complete=False,
         auditor_reappointed_at_agm=False,
         members_present_at_agm=0, agm_minutes_prepared=False,
+        minutes_book_agm_maintained=False,
+        verified_fact_keys=frozenset({
+            "agm_minutes_prepared",
+            "minutes_book_agm_maintained",
+        }),
+        verified_fact_context={
+            "agm_minutes_prepared": {
+                "document_id": "ENGINE-INTROSPECTION-AGM-MINUTES-INSPECTION",
+                "source_reference": "ENGINE-INTROSPECTION-AGM-MINUTES-INSPECTION",
+            },
+            "minutes_book_agm_maintained": {
+                "document_id": "ENGINE-INTROSPECTION-MINUTE-BOOK-INSPECTION",
+                "source_reference": "ENGINE-INTROSPECTION-MINUTE-BOOK-INSPECTION",
+            },
+        },
         agm_scheduled_date=today + timedelta(days=10),
         notice_sent_date=today,  # < 21 clear days
         annual_return_filed=True, annual_return_content_complete=False,

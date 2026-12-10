@@ -1,5 +1,6 @@
 """Real HTTP integration tests."""
 import pytest
+import app.rule_engine.engine as engine_module
 import pytest_asyncio
 
 
@@ -36,13 +37,16 @@ class TestRulesAPI:
         assert "rule_id" in data[0]
 
     @pytest.mark.asyncio
-    async def test_black_overrides(self, api_client, super_admin_headers):
+    async def test_black_overrides(self, api_client, super_admin_headers, monkeypatch):
+        monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
+        monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset())
         r = await api_client.get("/api/v1/rules", headers=super_admin_headers)
         assert r.status_code == 200
-        # Product override authority is independent of counsel verification.
+        # The catalogue remains visible, but no BLACK override is active while
+        # the global legal-score publication gate remains closed.
         rules = r.json()
-        assert all(isinstance(x["product_scoring_enabled"], bool) for x in rules)
-        assert [x["rule_id"] for x in rules if x["is_black_override"]] == ["INC-003"]
+        assert rules
+        assert all(not x["is_black_override"] for x in rules)
         assert all(x["default_severity"] is None for x in rules)
         assert all(x["score_impact"] == 0 for x in rules)
         assert all(

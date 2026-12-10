@@ -6,6 +6,7 @@ import uuid
 
 import pytest
 
+import app.rule_engine.engine as engine_module
 from app.models.database import set_rls_context
 from app.models.enums import UserRole
 from app.models.user import User
@@ -17,37 +18,64 @@ pytestmark = pytest.mark.integration
 
 @pytest.mark.asyncio
 async def test_super_admin_kpis_include_the_authorized_portfolio(
-    db, db_company, db_other_company, db_super_admin
+    db, db_company, db_other_company, db_super_admin, monkeypatch
 ):
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset())
     await set_rls_context(db, str(db_super_admin.id))
 
     result = await ComplianceService(db).get_dashboard_kpis()
 
     assert result["total_companies"] >= 2
+    assert result["dashboard_mode"] == "EVIDENCE_REVIEW"
+    assert result["statutory_score_release_status"] == "NOT_RELEASED"
+    assert result["statutory_risk_aggregates_available"] is False
+    assert result["green_count"] is None
+    assert result["yellow_count"] is None
+    assert result["red_black_count"] is None
+    assert result["not_evaluated_count"] == result["total_companies"]
+    assert result["upcoming_deadlines"] is None
+
+
+@pytest.mark.asyncio
+async def test_released_risk_kpis_have_deterministic_empty_buckets(
+    db, db_company, db_other_company, db_super_admin, monkeypatch
+):
+    # Exercise the released aggregate SQL branch while PostgreSQL RLS remains
+    # active; this is a scope regression test, not a production release toggle.
+    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda: True)
+    await set_rls_context(db, str(db_super_admin.id))
+
+    result = await ComplianceService(db).get_dashboard_kpis()
+
     assert result["dashboard_mode"] == "STATUTORY_RISK"
     assert result["statutory_score_release_status"] == "RELEASED"
     assert result["statutory_risk_aggregates_available"] is True
+    assert result["total_companies"] == 2
     assert result["green_count"] == 0
     assert result["yellow_count"] == 0
     assert result["red_black_count"] == 0
     assert result["not_evaluated_count"] == result["total_companies"]
-    assert result["upcoming_deadlines"] == 0
 
 
 @pytest.mark.asyncio
 async def test_admin_staff_kpis_include_the_authorized_portfolio(
-    db, db_company, db_other_company, db_user
+    db, db_company, db_other_company, db_user, monkeypatch
 ):
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset())
     assert db_user.role == UserRole.ADMIN_STAFF
     await set_rls_context(db, str(db_user.id))
 
     result = await ComplianceService(db).get_dashboard_kpis()
 
     assert result["total_companies"] >= 2
-    assert result["dashboard_mode"] == "STATUTORY_RISK"
-    assert result["not_evaluated_count"] >= 2
-    assert result["green_count"] == 0
-    assert result["red_black_count"] == 0
+    assert result["dashboard_mode"] == "EVIDENCE_REVIEW"
+    assert result["statutory_score_release_status"] == "NOT_RELEASED"
+    assert result["statutory_risk_aggregates_available"] is False
+    assert result["not_evaluated_count"] == result["total_companies"]
+    assert result["green_count"] is None
+    assert result["red_black_count"] is None
 
 
 @pytest.mark.asyncio

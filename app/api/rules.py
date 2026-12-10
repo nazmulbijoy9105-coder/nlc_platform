@@ -23,6 +23,7 @@ Governance notes:
 
 
 import structlog
+import app.rule_engine.engine as engine_module
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -35,10 +36,6 @@ from app.core.dependencies import (
 )
 from app.models.enums import SeverityLevel
 from app.rule_engine.engine import (
-    AUTHORIZED_BLACK_OVERRIDE_RULE_IDS,
-    PRODUCT_SCORING_RULE_IDS,
-    SCORE_DEDUCTION_RULE_IDS,
-    VERIFIED_RULE_IDS as VERIFIED_RULE_IDS,  # Compatibility export; not used to claim independent legal review.
     legal_score_is_released,
 )
 from app.models.user import User
@@ -80,12 +77,12 @@ class RuleResponse(BaseModel):
     statutory_basis: str
     description: str
     default_severity: str | None
-    product_scoring_enabled: bool = Field(description="Whether the product scoring configuration includes this rule; separate from legal citation verification.")
+    product_scoring_enabled: bool = Field(description="Whether this rule can contribute to customer score publication. True only when the rule is in the product catalogue and the global release switch plus complete RJSC source-verification allowlist pass; catalogue membership alone is insufficient.")
     score_impact: int
     revenue_tier: str
     is_black_override: bool
     is_active: bool
-    verification_status: str = Field(description="Independent legal/source review status; PENDING means no trusted verification record exists. Product-owner release is separate.")
+    verification_status: str = Field(description="Rule-specific primary-source verification plus authorised product-owner legal disposition; PENDING means no trusted verification record exists. Independent external-counsel sign-off is optional and is not part of this product release gate.")
     verified_at: str | None = Field(description="Independent legal/source verification timestamp; unavailable until a trusted verification record exists.")
     statutory_effective_date: str | None = Field(description="Authoritatively source-verified statutory effective date; omitted until source verification is recorded.")
     version: str
@@ -128,11 +125,11 @@ class MessageResponse(BaseModel):
 # ---------------------------------------------------------------------------
 
 def _rule_to_response(rule) -> RuleResponse:
-    scoring_catalogue_member = rule.rule_id in PRODUCT_SCORING_RULE_IDS
-    legally_verified = rule.rule_id in VERIFIED_RULE_IDS
+    scoring_catalogue_member = rule.rule_id in engine_module.PRODUCT_SCORING_RULE_IDS
+    legally_verified = rule.rule_id in engine_module.VERIFIED_RULE_IDS
     product_scoring_enabled = (
         legal_score_is_released()
-        and rule.rule_id in SCORE_DEDUCTION_RULE_IDS
+        and rule.rule_id in engine_module.SCORE_DEDUCTION_RULE_IDS
     )
     return RuleResponse(
         rule_id=rule.rule_id,
@@ -164,7 +161,7 @@ def _rule_to_response(rule) -> RuleResponse:
         is_black_override=(
             product_scoring_enabled
             and scoring_catalogue_member
-            and rule.rule_id in AUTHORIZED_BLACK_OVERRIDE_RULE_IDS
+            and rule.rule_id in engine_module.AUTHORIZED_BLACK_OVERRIDE_RULE_IDS
         ),
         is_active=bool(rule.is_active),
         verification_status="VERIFIED" if legally_verified else "PENDING",
@@ -234,13 +231,13 @@ async def get_rule_summary(
         module = r.rule_id.split("-")[0]
         by_module[module] = by_module.get(module, 0) + 1
         by_severity[r.default_severity] = by_severity.get(r.default_severity, 0) + 1
-        if r.is_active and r.rule_id in PRODUCT_SCORING_RULE_IDS:
+        if r.is_active and r.rule_id in engine_module.PRODUCT_SCORING_RULE_IDS:
             active_count += 1
             if score_release_available:
                 total_max_deduction += r.score_impact
         if (
-            r.rule_id in PRODUCT_SCORING_RULE_IDS
-            and r.rule_id in AUTHORIZED_BLACK_OVERRIDE_RULE_IDS
+            r.rule_id in engine_module.PRODUCT_SCORING_RULE_IDS
+            and r.rule_id in engine_module.AUTHORIZED_BLACK_OVERRIDE_RULE_IDS
         ):
             black_overrides += 1
 
@@ -275,8 +272,8 @@ async def get_black_overrides(
     return [
         _rule_to_response(rule)
         for rule in rules
-        if rule.rule_id in AUTHORIZED_BLACK_OVERRIDE_RULE_IDS
-        and rule.rule_id in PRODUCT_SCORING_RULE_IDS
+        if rule.rule_id in engine_module.AUTHORIZED_BLACK_OVERRIDE_RULE_IDS
+        and rule.rule_id in engine_module.PRODUCT_SCORING_RULE_IDS
         and legal_score_is_released()
     ]
 

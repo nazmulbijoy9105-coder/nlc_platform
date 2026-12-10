@@ -310,10 +310,8 @@ class TestCompanies:
         self, api_client, admin_token, monkeypatch
     ):
         import app.rule_engine.engine as engine_module
-        import app.api.companies as companies_module
 
         monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
-        monkeypatch.setattr(companies_module, "LEGAL_SCORE_RELEASED", False)
         resp = await api_client.get(
             "/api/v1/companies/dashboard/kpis",
             headers=_auth(admin_token),
@@ -333,10 +331,8 @@ class TestCompanies:
         self, api_client, admin_token, db_company, db, monkeypatch
     ):
         import app.rule_engine.engine as engine_module
-        import app.api.companies as companies_module
 
         monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
-        monkeypatch.setattr(companies_module, "LEGAL_SCORE_RELEASED", False)
         from sqlalchemy import select
         from app.models.compliance import ComplianceEvaluationRun, ComplianceScoreHistory
 
@@ -376,7 +372,7 @@ class TestCompanies:
             assert flag["severity"] == "NOT_EVALUATED"
             assert flag["score_impact"] == 0
             assert flag["legal_review_status"] == "NOT_LEGALLY_VERIFIED"
-            assert "pending independent counsel review" in flag["rule_name"].lower()
+            assert "pending source verification and product-owner legal disposition" in flag["rule_name"].lower()
             assert "No legal conclusion" in flag["rule_name"]
 
         history_response = await api_client.get(
@@ -769,10 +765,10 @@ class TestRescue:
         assert resp.status_code == 200
 
     @pytest.mark.asyncio
-    async def test_existing_rescue_detail_mutation_and_engagement_are_withheld_until_release(
+    async def test_missing_rescue_record_is_not_found_and_engagement_is_withheld_while_release_closed(
         self, api_client, super_admin_tok
     ):
-        """Missing legacy rescue records return not-found after the product gate opens."""
+        """Missing records return 404; commercial engagement stays withheld while release is closed."""
         plan_id = "00000000-0000-4000-8000-000000000001"
         headers = _auth(super_admin_tok)
 
@@ -787,7 +783,7 @@ class TestRescue:
             headers=headers,
             json={"status": "IN_PROGRESS"},
         )
-        # Product scoring is released, but this fixture has no such plan.
+        # The fixture has no legacy rescue plan; the score-release gate is not opened.
         assert update_step.status_code == 404
 
         engagement = await api_client.post(
@@ -795,8 +791,9 @@ class TestRescue:
             headers=headers,
             json={"confirmed_fee_bdt": 1000},
         )
-        # Product scoring is released, but this fixture has no such plan.
-        assert engagement.status_code == 404
+        # Commercial engagement remains unavailable while score publication
+        # is closed, even when the referenced plan is absent.
+        assert engagement.status_code == 503
 
     @pytest.mark.asyncio
     async def test_rescue_requires_auth(self, api_client):
@@ -819,9 +816,18 @@ class TestRescue:
 
     @pytest.mark.asyncio
     async def test_admin_engagement_creation_reaches_plan_lookup_after_product_release(
-        self, api_client, super_admin_tok
+        self, api_client, super_admin_tok, monkeypatch
     ):
-        """Engagement creation remains withheld while statutory scoring is paused."""
+        """A released product reaches plan lookup; a missing plan returns 404."""
+        import app.rule_engine.engine as engine_module
+
+        monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+        monkeypatch.setattr(
+            engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"})
+        )
+        monkeypatch.setattr(
+            engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"})
+        )
         plan_id = "00000000-0000-4000-8000-000000000001"
         response = await api_client.post(
             f"/api/v1/rescue/plans/{plan_id}/engagement",
@@ -1238,9 +1244,9 @@ class TestRules:
         assert resp.status_code == 200
         rules = resp.json()
         assert isinstance(rules, list)
-        # Product BLACK-override authority is independent of counsel approval.
-        assert [item["rule_id"] for item in rules] == ["INC-003"]
-        assert rules[0]["verification_status"] == "PENDING"
+        # The global publication gate is closed, so no BLACK override is
+        # exposed as active even though the catalogue contains candidates.
+        assert rules == []
 
     @pytest.mark.asyncio
     async def test_get_rule_summary(self, api_client, super_admin_token):
@@ -1304,7 +1310,7 @@ class TestRules:
         assert resp.status_code == 200, resp.text
         assert resp.json()["rule_id"] == "AUD-003"
         # Admin edits remain versioned, but the public rule API withholds
-        # statutory severity until this rule has independent counsel approval.
+        # statutory severity until this rule has qualified legal review and authorised product-owner disposition.
         assert resp.json()["default_severity"] is None
         assert resp.json()["score_impact"] == 0
         assert resp.json()["is_black_override"] is False
@@ -1348,19 +1354,18 @@ class TestRules:
                 # The storage sentinel is not a default severity or legal
                 # conclusion, so expose null and a separate product switch.
                 assert item["default_severity"] is None
-                assert item["product_scoring_enabled"] is True
+                assert item["product_scoring_enabled"] is False
                 assert item["score_impact"] == 0
                 assert item["is_active"] is True
             else:
-                # SH-002 is owner-approved and score-eligible under the
-                # same evidence/state controls. Counsel verification remains
-                # independently pending and does not disable product scoring.
+                # SH-002 is an in-scope catalogue candidate, but the global
+                # publication gate remains closed until source verification.
                 assert item["statutory_basis"] == (
                     "Section 158, Companies Act 1994 (Bangladesh)"
                 )
                 assert "Section 158" in item["description"]
                 assert item["default_severity"] is None
-                assert item["product_scoring_enabled"] is True
+                assert item["product_scoring_enabled"] is False
                 assert item["score_impact"] == 0
                 assert item["is_active"] is True
 

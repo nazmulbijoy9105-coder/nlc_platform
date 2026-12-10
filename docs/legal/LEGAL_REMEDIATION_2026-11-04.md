@@ -10,7 +10,7 @@
 - All 85 approval entries remain REVIEW_REQUIRED / score_eligible: false.
 - LEGAL_SCORE_RELEASED = False.
 - A numeric arithmetic placeholder is not a legal compliance certificate. The risk band remains NOT_EVALUATED.
-- Independent Bangladesh-qualified counsel has not signed any rule in this branch.
+- No rule in this branch has a completed qualified legal review and authorised product-owner disposition recorded. Independent external-counsel sign-off is optional.
 
 ## Verified code changes in this branch
 
@@ -43,17 +43,17 @@
 3. All 2026 VAT Rules, SROs, GOs, Ordinance 38/2026 text and post-1 October implementation orders screened against TAX-002/VAT-002/VAT-003.
 4. Full Labour Rules 2015 amendment history, DIFE directions, factory/establishment classifications, exemptions and licence procedures.
 5. All TBD legal provisions resolved with exact official source, commencement, applicability, exceptions and remedy.
-6. Independent counsel review and signed disposition for each of 85 rules.
+6. Qualified Bangladesh legal-practitioner review and authorised product-owner disposition for each of 85 rules; the reviewer may act internally or externally, and independent external-counsel sign-off is optional.
 7. Canonical engine/seed/registry/rescue/catalogue/approval/DB/API parity passing with no skipped integrity tests.
 8. Full unit and integration suites passing on the latest PR head.
 
 ## Required evidence for each rule
 
-Every signed rule record must contain: exact official Act/Gazette/SRO/Rule and section; authentic text extract; publication and commencement dates; retrospective/transitional/repeal effect; duty-holder; company class; trigger; deadline calculation; exceptions/exemptions; extension/condonation/order/stay; required evidence and identity/provenance; legal consequence; separate NLC severity/score rationale; positive and negative test vectors; counsel name, Bangladesh Bar enrolment, signature, date and next review.
+Every signed rule record must contain: exact official Act/Gazette/SRO/Rule and section; authentic text extract; publication and commencement dates; retrospective/transitional/repeal effect; duty-holder; company class; trigger; deadline calculation; exceptions/exemptions; extension/condonation/order/stay; required evidence and identity/provenance; legal consequence; separate NLC severity/score rationale; positive and negative test vectors; qualified legal reviewer name, qualification and Bar enrolment, signed review, written reasoning, date, product-owner disposition and next review.
 
 ## Release criteria
 
-No rule enters approved_rule_ids unless its own complete evidence record is signed by independent Bangladesh-qualified counsel, its negative tests pass, its canonical representations match, and its version is active for the relevant assessment date. Do not enable scoring or BLACK overrides by changing one global flag or by bulk approval.
+No rule enters approved_rule_ids unless its own complete evidence record is reviewed by a qualified Bangladesh legal practitioner (internal or external) and accompanied by authorised product-owner disposition, its negative tests pass, its canonical representations match, and its version is active for the relevant assessment date. Do not enable scoring or BLACK overrides by changing one global flag or by bulk approval.
 
 11. TAX-001 is now NOT_EVALUATED / zero score: the profile's TIN boolean is not authenticated proof of absence or the exact company duty; verify Income Tax Act ss.166, 261 and 264.
 12. LBR-003 is now NOT_EVALUATED / zero score: a profile boolean does not establish a certified, operative Labour Court order, service, parties, appeal or stay.

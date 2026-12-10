@@ -35,7 +35,7 @@ def test_unknown_rule_identity_fails_closed():
 
 
 def test_known_rjsc_rule_is_explicitly_classified():
-    assert is_rjsc_rule_in_scope("AR-001") is True
+    assert is_rjsc_rule_in_scope("AGM-001") is True
 
 
 
@@ -81,17 +81,19 @@ def test_injecting_any_out_of_scope_rule_cannot_change_any_engine_rjsc_decision(
     profile = CompanyProfile(company_id="scope-test-company", company_name="Scope Test Ltd")
 
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    # Isolate scope filtering from the independent 85-rule publication gate.
+    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda: True)
     monkeypatch.setattr(
         engine_module, "PRODUCT_SCORING_RULE_IDS",
-        frozenset(engine_module.PRODUCT_SCORING_RULE_IDS | {"AR-001", rule_id}),
+        frozenset(engine_module.PRODUCT_SCORING_RULE_IDS | {"AGM-001", rule_id}),
     )
     monkeypatch.setattr(
         engine_module, "SCORE_DEDUCTION_RULE_IDS",
-        frozenset(engine_module.SCORE_DEDUCTION_RULE_IDS | {"AR-001", rule_id}),
+        frozenset(engine_module.SCORE_DEDUCTION_RULE_IDS | {"AGM-001", rule_id}),
     )
     monkeypatch.setattr(
         engine_module, "VERIFIED_RULE_IDS",
-        frozenset(engine_module.VERIFIED_RULE_IDS | {"AR-001", rule_id}),
+        frozenset(engine_module.VERIFIED_RULE_IDS | {"AGM-001", rule_id}),
     )
     monkeypatch.setattr(
         engine_module, "AUTHORIZED_BLACK_OVERRIDE_RULE_IDS",
@@ -104,13 +106,13 @@ def test_injecting_any_out_of_scope_rule_cannot_change_any_engine_rjsc_decision(
     # in-scope scoring rule. Otherwise a no-op scorer would make every
     # out-of-scope invariance assertion pass vacuously.
     in_scope = ComplianceFlag(
-        rule_id="AR-001",
+        rule_id="AGM-001",
         flag_code="IN_SCOPE_SCORING_CONTROL",
         severity=Severity.RED,
         score_impact=15,
         revenue_tier=RevenueTier.CORPORATE_RESCUE,
         description="In-scope scoring control",
-        statutory_basis="Companies Act 1994, Section 36",
+        statutory_basis="Companies Act 1994, Section 81(1)",
         state=RuleState.NON_COMPLIANT,
         eval_state="VIOLATION",
         is_black_override=False,
@@ -164,9 +166,9 @@ def test_out_of_scope_flag_injection_cannot_change_persisted_rjsc_outcome_snapsh
     )
 
     in_scope_rule = SimpleNamespace(
-        rule_id="AR-001",
+        rule_id="AGM-001",
         rule_version="1",
-        statutory_basis="Companies Act 1994, Section 36",
+        statutory_basis="Companies Act 1994, Section 81(1)",
         verification_status="PENDING",
         verified_by=None,
         verified_at=None,

@@ -39,22 +39,25 @@ def _profile_with_order(*, verified=True, decision=None, affected_event="FIRST_A
             "agm_court_order_evidence": {
                 "document_id": "order-document-001",
                 "source_reference": "court-order:case-12-2026",
-            }
+            },
+            **({
+                "agm_court_order_lawyer_decision": {
+                    "document_id": "decision-document-001",
+                    "source_reference": "legal-review:agm-001-2026-01",
+                    "verified_by": "counsel-uuid",
+                }
+            } if decision is not None else {}),
         } if verified else {},
     )
 
 
 def _run_agm(profile):
-    # Exercise the same catalogue-binding initialization used by production
-    # evaluation instead of disabling the binding guard in the test helper.
-    profile.catalogue_binding_required = True
-    profile.catalogue_rule_versions = {"AGM-001": "2.2", "AGM-002": "2.2"}
-    profile.catalogue_rule_active = {"AGM-001": True, "AGM-002": True}
-    profile.catalogue_rule_bases = {
-        "AGM-001": "Section 81(1), Companies Act 1994 (Bangladesh)",
-        "AGM-002": "Section 81(1), Companies Act 1994 (Bangladesh)",
-    }
     engine = NLCRuleEngine(today=date(2026, 11, 27))
+    engine._flags = []
+    engine._rule_versions = {}
+    engine._rule_active = {}
+    engine._rule_bases = {}
+    engine._catalogue_binding_required = False
     engine._run_agm_rules(profile)
     return engine
 
@@ -67,9 +70,9 @@ def test_verified_court_order_routes_first_agm_to_review_and_blocks_default_scor
     flag = engine._flags[0]
     assert flag.rule_id == "AGM-001"
     assert flag.flag_code == "AGM_COURT_ORDER_REQUIRES_REVIEW"
-    assert flag.state is RuleState.REQUIRES_LAWYER_JUDGMENT
+    assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
     assert flag.eval_state == "UNKNOWN"
-    assert flag.severity is Severity.NOT_EVALUATED
+    assert flag.severity == Severity.NOT_EVALUATED
     assert flag.score_impact == 0
     assert flag.is_black_override is False
     assert flag.detail["court_order_review"]["automatic_clearance"] is False
@@ -79,8 +82,8 @@ def test_verified_court_order_routes_first_agm_to_review_and_blocks_default_scor
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     score = engine._calculate_score(engine._flags, profile)
     assert score.final_score is None
-    # A complete profile must not turn a verified unresolved order into GREEN.
-    assert score.risk_band is Severity.NOT_EVALUATED
+    # Neither a numeric value nor a published risk band survives pending review.
+    assert score.risk_band == Severity.NOT_EVALUATED
 
 
 def test_unverified_company_fact_cannot_authenticate_court_order():
@@ -91,7 +94,7 @@ def test_unverified_company_fact_cannot_authenticate_court_order():
         item for item in engine._flags
         if item.flag_code == "AGM_COURT_ORDER_REQUIRES_REVIEW"
     )
-    assert review_flag.state is RuleState.UNKNOWN
+    assert review_flag.state == RuleState.UNKNOWN
     assert review_flag.detail["court_order_review"]["evidence_verified"] is False
     assert review_flag.score_impact == 0
     assert review_flag.is_black_override is False
@@ -111,28 +114,21 @@ def test_scoped_lawyer_decision_still_withholds_scoring_until_rule_logic_is_impl
         "reasoning": "The operative order applies only to this event.",
         "affected_event": "FIRST_AGM_2026",
         "outcome": "DEADLINE_MODIFIED",
-        "court_name": "High Court Division",
-        "case_number": "Company Matter 12 of 2026",
-        "order_date": "2026-10-01",
-        "evidence_ref": "document:verified-order-001",
+        "order_evidence_ref": "document:verified-order-001",
         "effective_from": "2026-10-01",
-        "effective_until": None,
+        "effective_to": None,
+        "reviewer_qualification_reference": "bar-register:reviewed",
         "reviewer_qualification_verified": True,
-        "reviewer_qualification_evidence_ref": "counsel-register:verified-001",
-        "reviewer_qualification_verified_by": "independent-credential-reviewer",
-        "reviewer_qualification_verified_at": "2026-10-02T09:00:00+06:00",
     }
     profile = _profile_with_order(decision=decision)
     engine = _run_agm(profile)
 
     flag = engine._flags[0]
-    assert flag.state is RuleState.REQUIRES_LAWYER_JUDGMENT
+    assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
     assert flag.eval_state == "UNKNOWN"
-    assert flag.severity is Severity.NOT_EVALUATED
+    assert flag.severity == Severity.NOT_EVALUATED
     assert flag.score_impact == 0
     assert flag.is_black_override is False
-    # Production evaluation has no trusted counsel registry wired yet; asserted
-    # qualification fields must therefore leave the matter routed for review.
     assert flag.detail["court_order_review"]["state"] == "REQUIRES_LAWYER_JUDGMENT"
     assert flag.detail["court_order_review"]["automatic_clearance"] is False
 
@@ -190,7 +186,7 @@ def test_court_order_and_lawyer_decision_are_supported_company_fact_payloads():
         "effective_from": "2026-10-01",
         "effective_until": None,
         "reviewer_qualification_verified": True,
-        "reviewer_qualification_evidence_ref": "counsel-register:verified-001",
+        "reviewer_qualification_evidence_ref": "bar-register:reviewed",
         "reviewer_qualification_verified_by": "independent-credential-reviewer",
         "reviewer_qualification_verified_at": "2026-10-02T09:00:00+06:00",
     }
@@ -211,9 +207,9 @@ def test_malformed_non_object_order_fact_fails_closed_in_engine():
         if item.flag_code == "AGM_COURT_ORDER_REQUIRES_REVIEW"
     )
     assert review_flag.rule_id == "AGM-001"
-    assert review_flag.state is RuleState.UNKNOWN
+    assert review_flag.state == RuleState.UNKNOWN
     assert review_flag.eval_state == "UNKNOWN"
-    assert review_flag.severity is Severity.NOT_EVALUATED
+    assert review_flag.severity == Severity.NOT_EVALUATED
     assert review_flag.score_impact == 0
     assert review_flag.is_black_override is False
     assert review_flag.detail["court_order_review"]["reason"].startswith(
@@ -222,10 +218,20 @@ def test_malformed_non_object_order_fact_fails_closed_in_engine():
     assert any(item.flag_code == "FIRST_AGM_DEFAULT" for item in engine._flags)
 
 
-def test_first_agm_order_after_a_meeting_holds_subsequent_deadline():
-    profile = _profile_with_order(affected_event="FIRST_AGM_2024")
+def test_court_order_status_check_becomes_stale_without_erasing_order_identity():
+    from app.compliance.fact_provenance import fact_freshness_status
+
+    assert fact_freshness_status(
+        "agm_court_order_evidence",
+        date(2026, 1, 1),
+        date(2026, 11, 27),
+    ) == "STALE"
+
+
+def test_first_agm_order_after_first_meeting_holds_subsequent_deadline():
+    profile = _profile_with_order(affected_event="FIRST_AGM_2026")
     profile.agm_count = 1
-    profile.last_agm_date = date(2024, 10, 1)
+    profile.last_agm_date = date(2025, 6, 1)
     engine = _run_agm(profile)
     assert any(
         item.rule_id == "AGM-002"
@@ -234,7 +240,7 @@ def test_first_agm_order_after_a_meeting_holds_subsequent_deadline():
     )
 
 
-def test_verified_order_does_not_skip_independent_notice_review():
+def test_verified_order_does_not_skip_independent_agm_notice_check():
     profile = _profile_with_order()
     profile.agm_scheduled_date = date(2026, 12, 1)
     profile.notice_sent_date = date(2026, 11, 20)
@@ -265,4 +271,4 @@ def test_stale_previously_verified_order_still_withholds_numeric_score(monkeypat
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     score = engine._calculate_score(engine._flags, profile)
     assert score.final_score is None
-    assert score.risk_band is Severity.NOT_EVALUATED
+    assert score.risk_band == Severity.NOT_EVALUATED

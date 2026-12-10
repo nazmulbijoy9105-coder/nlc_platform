@@ -26,7 +26,7 @@ PROJECT_ID = "rapid-bonus-26545234"
 PARENT_BRANCH_ID = "br-divine-glade-aovapmi5"
 DATABASE = "neondb"
 START_REVISION = "0112_runtime_acl_and_alembic_rls"
-HEAD_REVISION = "0128_agm001_calendar_month_definition"
+HEAD_REVISION = "0132_merge_legal_traceability_and_candidate_ledger"
 AGM_MIGRATION_REVISION = "0125_reconcile_agm001_statutory_basis"
 AGM_PRE_0125_REVISION = "0124_restore_85_rule_catalogue_parity"
 AGM_POST_0125_REVISION = "0125_reconcile_agm001_statutory_basis"
@@ -61,7 +61,7 @@ LEGACY_FINGERPRINTS = {
          "paid_up_capital_bdt > 0 AND form_iii_filed == False AND days_since_incorporation > 28"),
     },
 }
-REPORT = Path("artifacts/neon-production-0112-to-0128.json")
+REPORT = Path("artifacts/neon-production-0112-to-0132.json")
 
 
 
@@ -81,11 +81,14 @@ def _source_provenance() -> dict[str, Any]:
         ["git", "status", "--porcelain", "--untracked-files=all"], cwd=root,
         check=True, capture_output=True, text=True,
     ).stdout.splitlines()
-    # CI may create artifacts/ before this check (for example the live
-    # dependency-audit JSON). Those are generated evidence outputs, not source.
+    # CI jobs create, replace, and clean generated evidence under artifacts/.
+    # These outputs are not source inputs; ignore all artifact-path status
+    # entries (including tracked deletions) while retaining strict checks for
+    # every source path. The exact source files consumed by the rehearsal are
+    # independently SHA-256 recorded below.
     dirty = [
         line for line in dirty_status
-        if not (line[:2] == "??" and line[3:].strip('"').startswith("artifacts/"))
+        if not line[3:].strip('"').startswith("artifacts/")
     ]
     if dirty:
         raise RuntimeError(
@@ -785,6 +788,7 @@ async def _audit_view_parity() -> dict[str, Any]:
             "membership_write_scope_restricted", "membership_reads_scoped",
             "app_role_cannot_bypass_rls", "migration_role_isolated",
             "legal_rule_migration_guard_scoped", "core_tenant_rls_forced",
+            "inc001_quarantined", "inc002_quarantined",
         )
         failed = [key for key in required_true if result.get(key) is not True]
         actual_revision = result.get("alembic_revision")

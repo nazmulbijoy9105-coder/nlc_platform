@@ -11,7 +11,6 @@ ast_serialize==0.11.2
 async-timeout==5.0.1
 asyncpg==0.30.0
 attrs==20.3.0
-bce-python-sdk==0.9.60
 bcrypt==5.0.0
 beautifulsoup4==4.12.3
 billiard==4.3.0
@@ -24,9 +23,10 @@ brotli==1.2.1
 build==1.6.1
 CacheControl==0.14.4
 celery==5.6.3
+# Retained for Requests/Botocore TLS compatibility; MPL-2.0 remains a release licence blocker.
 certifi==2026.11.20
+ujson==6.1.0
 cffi==2.0.0
-chardet==6.0.0.post1
 charset-normalizer==3.5.2
 click==8.4.0
 click-didyoumean==0.3.1
@@ -52,7 +52,6 @@ filelock==4.2.12
 Flask==3.1.3
 flower==2.2.0
 fonttools==4.62.1
-fsspec==2026.9.0
 future==1.0.0
 git-filter-repo==2.47.0
 gitdb==4.0.12
@@ -61,7 +60,6 @@ google-auth==2.49.1
 google-genai==1.70.0
 greenlet==3.3.1
 h11==0.16.0
-hf-xet==1.5.0
 html5lib==1.1
 httpcore==1.0.9
 httpcore2==2.13.1
@@ -78,7 +76,6 @@ itsdangerous==2.2.0
 Jinja2==3.1.6
 jiter==0.17.0
 jmespath==1.1.0
-joblib==1.4.2
 kombu==5.6.2
 librt==0.16.0
 license-expression==30.4.4
@@ -89,35 +86,17 @@ mangum==0.22.0
 markdown-it-py==4.0.0
 MarkupSafe==2.1.5
 mdurl==0.1.2
-modelscope==1.34.0
 msgpack==1.2.3
 mypy==2.3.1
 mypy_extensions==1.1.0
-nab==0.0.18
-nab-index==0.0.18
-nab-markersets==0.0.18
-nab-project==0.0.18
-nab-provider==0.0.18
-nab-resolver==0.0.18
-narwhals==2.26.0
-networkx==3.6.1
 nox==2022.11.21
-numpy==2.2.6
 openai==3.22.1
-opencv-contrib-python==4.10.0.84
-opencv-python==4.12.0.88
 opentelemetry-api==1.45.2
-opt-einsum==3.3.0
 orjson==3.12.0
 packageurl-python==0.17.6
 packaging==26.3
-paddleocr==3.4.0
-paddlepaddle==3.3.0
-paddlex==3.4.2
-pandas==2.2.2
 passlib==1.7.4
 pathspec==1.1.1
-pdf2image==1.17.0
 # Production Docker target: reviewed CPython 3.11 Linux x86_64 wheel with bundled Brotli 1.2.1.
 pillow @ https://github.com/nazmulbijoy9105-coder/nlc_platform/releases/download/nlc-pillow-13.0.0-brotli1.2.1-cp311-wheel0480/pillow-13.0.0-1brotli121-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl#sha256=90fea45cb80408dbaa03a0aee58d0e8de01e936e423fd6f645441712e49676d9 ; sys_platform == "linux" and python_version == "3.11" and platform_machine == "x86_64"
 # Non-production developer platforms retain upstream Pillow; do not deploy those targets.
@@ -136,11 +115,9 @@ psutil==7.2.2
 psycopg==3.3.6
 psycopg-binary==3.3.6
 psycopg2-binary==2.9.10
-py-cpuinfo==9.0.0
 py-serializable==1.1.2
 pyasn1==0.6.5
 pyasn1_modules==0.4.2
-pyclipper==1.4.0
 pycparser==3.0
 pycryptodome==3.23.0
 pydantic==2.13.5
@@ -149,15 +126,13 @@ pydantic_core==2.46.5
 pydyf==0.12.1
 pyflakes==4.0.0
 Pygments==2.21.0
-PyMuPDF==1.27.1
 pyotp==2.9.0
 pyparsing==3.3.2
-pypdfium2==5.5.0
-pyphen==0.17.2
+# Imported by WeasyPrint's text layout path; retain until a replacement renderer passes parity tests. GPL/LGPL/MPL choices remain a release licence blocker.
+pyphen==0.19.0
 pyproject_hooks==1.3.3
 pytest==9.1.1
 pytest-asyncio==1.4.0
-python-bidi==0.6.7
 python-dateutil==2.9.0
 python-discovery==1.6.1
 python-dotenv==1.2.4
@@ -175,12 +150,8 @@ rsa==4.9.1
 ruamel.yaml==0.19.1
 ruff==0.15.14
 s3transfer==0.19.2
-safetensors==0.7.0
-scikit-learn==1.9.1
-scipy==1.17.1
 sendgrid==6.11.0
 sentry-sdk==2.71.0
-shapely==2.1.2
 shellingham==1.5.4
 six==1.17.0
 slowapi==0.1.10
@@ -193,14 +164,12 @@ starkbank-ecdsa==2.3.1
 starlette==1.10.0
 structlog==26.1.0
 tenacity==9.1.4
-threadpoolctl==3.6.0
 tinycss2==1.5.1
 tinyhtml5==2.1.0
 toml==0.10.2
 tomli==2.4.1
 tomli_w==1.2.0
 tornado==6.6.1
-tqdm==4.67.3
 truststore==0.10.4
 typer==0.25.1
 typer-slim==0.24.0
@@ -208,7 +177,6 @@ typing-inspection==0.4.2
 typing_extensions==4.16.0
 tzdata==2025.3
 tzlocal==5.4.4
-ujson==6.0.0
 urllib3==2.8.0
 uvicorn==0.54.0
 uvloop==0.23.0 ; sys_platform != "win32"

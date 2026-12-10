@@ -23,6 +23,7 @@ def test_coverage_counts_reconcile_to_register_contents() -> None:
     assert coverage["rules_without_amendment_candidates"] == sum(not r["amendment_candidates"] for r in rules) == 56
     assert coverage["rules_with_provision_candidates"] == 84
     assert coverage["rules_missing_provision_candidates"] == 1
+    assert coverage["qualified_legal_reviewed_rules"] == 0
 
 
 def test_register_contains_exactly_85_unique_rules() -> None:
@@ -43,7 +44,7 @@ def test_every_rule_fails_closed_until_interval_review_is_complete() -> None:
         assert interval["status"] == "UNRESOLVED_RULE_SPECIFIC_INTERVAL"
         assert rule["amendment_completeness"] == "OPEN_NOT_EXHAUSTIVE"
         assert rule["issuer_document_authentication_status"] == "NOT_INDEPENDENTLY_VERIFIED"
-        assert rule["legal_effect_status"] == "REQUIRES_INDEPENDENT_BANGLADESH_COUNSEL_REVIEW"
+        assert rule["legal_effect_status"] == "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW"
 
 
 def test_missing_provision_candidates_are_explicit() -> None:
