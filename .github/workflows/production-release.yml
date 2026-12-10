@@ -195,10 +195,8 @@ jobs:
 
           # SAFETY: the current workflow points the rehearsal script at production.
           # Refuse to run it until a disposable child branch is provisioned and pinned.
-          if [[ "$NEON_PRODUCTION_BRANCH_ID" == "$NLC_TARGET_BRANCH_ID" ]]; then
-            echo "::error::Refusing to run the 0112-to-0132 rehearsal against production. Use an isolated child of the preserved 0112 backup."
-            exit 1
-          fi
+          echo "::error::Release is intentionally blocked: the rehearsal target has not yet been provisioned as an isolated child of the preserved 0112 backup. The script upgrades its target and must never run against production or the preserved backup."
+          exit 1
 
       - name: Verify preserved backup is exactly at revision 0112
         shell: bash
