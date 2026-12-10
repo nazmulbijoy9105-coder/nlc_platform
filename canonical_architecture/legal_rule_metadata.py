@@ -12,7 +12,6 @@ from decimal import Decimal
 from typing import Any, Literal
 
 from canonical_architecture.applicability_model import APPLICABILITY_REGISTRY
-from canonical_architecture.evidence_model import EVIDENCE_REGISTRY
 from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
 from canonical_architecture.evidence_role_mapping_approvals import EVIDENCE_ROLE_MAPPING_APPROVALS
 from canonical_architecture.legal_source_verification_approvals import LEGAL_SOURCE_VERIFICATION_APPROVALS
@@ -225,8 +224,6 @@ _EXPLICIT_TYPES: dict[str, str] = {
     "satisfaction_filing_evidence_ref": "STRING", "shareholder_resolution_evidence_ref": "STRING",
     "stamp_duty_applicability_verified": "BOOLEAN", "stamp_duty_evidence_ref": "STRING",
     "stamp_duty_paid": "BOOLEAN", "transfer_registered": "BOOLEAN",
-    "register_of_contracts": "BOOLEAN", "register_of_directors_interests": "BOOLEAN",
-    "maintained_registers": "JSON", "disqualification_grounds": "JSON",
 }
 
 
@@ -646,7 +643,6 @@ def build_legal_rule_metadata_registry() -> dict[str, RuleLegalMetadata]:
     result: dict[str, RuleLegalMetadata] = {}
     for rule_id, rule in STATUTORY_RULE_REGISTRY.items():
         workpack_rule = workpack_rule_for(rule_id)
-        interval_rule = interval_rule_for(rule_id)
         applicability = APPLICABILITY_REGISTRY.get(rule_id)
         workpack_applicability = workpack_rule.get("applicability") or {}
 
