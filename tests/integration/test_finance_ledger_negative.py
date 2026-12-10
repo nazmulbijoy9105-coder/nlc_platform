@@ -10,7 +10,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
 from app.models.company import Company
-from app.models.database import set_rls_context
+from app.models.database import _rls_signature, set_rls_context
 from app.models.enums import CompanyStatus, RiskBand, UserRole
 from app.models.user import User
 from app.models.finance import Payment, PaymentAllocation, PaymentSubmission
@@ -243,7 +243,11 @@ async def test_allocation_append_only_trigger_rejects_owner_mutation(migration_d
     )
     migration_db.add_all([company, actor])
     await migration_db.flush()
-    await set_rls_context(migration_db, str(actor_id))
+    # Set the signed actor GUCs without switching away from nlc_migration_owner.
+    await migration_db.execute(text(
+        "SELECT set_config('app.current_user_id', :uid, true), "
+        "set_config('app.current_user_signature', :signature, true)"
+    ), {"uid": str(actor_id), "signature": _rls_signature(str(actor_id))})
     invoice = await _issued_invoice(migration_db, company, actor)
     now = datetime.now(UTC)
     payment = Payment(
