@@ -38,3 +38,103 @@ def test_reference_backed_fact_service_requires_complete_source_information() ->
     assert "verified_by" in source
     assert "supersedes_fact_id=fact.id" in source
     assert "document-free verification" in source.lower()
+
+
+def test_unverified_court_order_successor_does_not_erase_verified_hold():
+    from datetime import datetime, timezone
+    from types import SimpleNamespace
+
+    from app.compliance.fact_provenance import resolve_current_fact_versions
+
+    verified_at = datetime(2026, 12, 1, tzinfo=timezone.utc)
+    verified = SimpleNamespace(
+        id="order-v1",
+        fact_key="agm_court_order_evidence",
+        supersedes_fact_id=None,
+        verification_status="SUPERSEDED",
+        trust_level="AUTHORIZED_DOCUMENT_BACKED",
+        verified_by="independent-reviewer",
+        verified_at=verified_at,
+    )
+    successor = SimpleNamespace(
+        id="order-v2",
+        fact_key="agm_court_order_evidence",
+        supersedes_fact_id="order-v1",
+        verification_status="UNVERIFIED",
+        trust_level="AUTHORIZED_DOCUMENT_BACKED",
+        verified_by=None,
+        verified_at=None,
+    )
+
+    current, pending = resolve_current_fact_versions([verified, successor])
+
+    assert current == [verified]
+    assert pending == [successor]
+
+
+def test_verified_court_order_successor_replaces_prior_hold():
+    from datetime import datetime, timezone
+    from types import SimpleNamespace
+
+    from app.compliance.fact_provenance import resolve_current_fact_versions
+
+    first = SimpleNamespace(
+        id="order-v1",
+        fact_key="agm_court_order_evidence",
+        supersedes_fact_id=None,
+        verification_status="SUPERSEDED",
+        trust_level="AUTHORIZED_DOCUMENT_BACKED",
+        verified_by="reviewer-1",
+        verified_at=datetime(2026, 11, 1, tzinfo=timezone.utc),
+    )
+    successor = SimpleNamespace(
+        id="order-v2",
+        fact_key="agm_court_order_evidence",
+        supersedes_fact_id="order-v1",
+        verification_status="VERIFIED",
+        trust_level="AUTHORIZED_DOCUMENT_BACKED",
+        verified_by="reviewer-2",
+        verified_at=datetime(2026, 12, 1, tzinfo=timezone.utc),
+    )
+
+    current, pending = resolve_current_fact_versions([first, successor])
+
+    assert current == [successor]
+    assert pending == []
+
+
+def test_ambiguous_court_order_fact_chain_fails_closed():
+    from types import SimpleNamespace
+
+    from app.compliance.fact_provenance import resolve_current_fact_versions
+
+    first = SimpleNamespace(
+        id="order-v1",
+        fact_key="agm_court_order_evidence",
+        supersedes_fact_id=None,
+        verification_status="VERIFIED",
+        trust_level="AUTHORIZED_DOCUMENT_BACKED",
+        verified_by="reviewer-1",
+        verified_at=object(),
+    )
+    left = SimpleNamespace(
+        id="order-v2a",
+        fact_key="agm_court_order_evidence",
+        supersedes_fact_id="order-v1",
+        verification_status="UNVERIFIED",
+        trust_level="AUTHORIZED_DOCUMENT_BACKED",
+        verified_by=None,
+        verified_at=None,
+    )
+    right = SimpleNamespace(
+        id="order-v2b",
+        fact_key="agm_court_order_evidence",
+        supersedes_fact_id="order-v1",
+        verification_status="UNVERIFIED",
+        trust_level="AUTHORIZED_DOCUMENT_BACKED",
+        verified_by=None,
+        verified_at=None,
+    )
+
+    with pytest.raises(ValueError, match="ambiguous"):
+        resolve_current_fact_versions([first, left, right])
