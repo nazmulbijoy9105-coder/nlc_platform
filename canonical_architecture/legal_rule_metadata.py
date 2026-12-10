@@ -276,8 +276,25 @@ def _fact_input(rule_id: str, fact: dict[str, Any]) -> FactInformationInput:
     key = str(fact["fact_key"])
     data_type, type_status = _infer_fact_type(key)
     candidate = fact.get("candidate_evidence_contract") or {}
-    links = _unique(
-        [str(link.get("evidence_type")) for link in fact.get("evidence_links", []) if link.get("evidence_type")]
+    explicit_links = [
+        str(link.get("evidence_type"))
+        for link in fact.get("evidence_links", [])
+        if link.get("evidence_type")
+    ]
+    candidate_links = [
+        evidence_type
+        for (candidate_rule_id, evidence_type), candidate in EVIDENCE_ROLE_FACT_CANDIDATE_LINKS.items()
+        if candidate_rule_id == rule_id and key in candidate.get("fact_keys", [])
+    ]
+    links = _unique(explicit_links + candidate_links)
+    source_mapping_status = str(
+        fact.get("mapping_status")
+        or fact.get("fact_status")
+        or (
+            "RULE_SPECIFIC_CANDIDATE_EVIDENCE_LINK_REQUIRES_REVIEW"
+            if candidate_links and not explicit_links
+            else "CANDIDATE_FACT_REQUIRES_DOMAIN_MAPPING"
+        )
     )
     verification = str(candidate.get("verification_standard") or "No fact-specific verification standard is declared; mapping remains open.")
     collection = str(candidate.get("collection_procedure") or "Record the structured fact and its source reference; do not attach a file.")
@@ -296,7 +313,7 @@ def _fact_input(rule_id: str, fact: dict[str, Any]) -> FactInformationInput:
             f"Require {data_type}; reject malformed values and contradictions. "
             "A reported value without complete provenance remains NOT_EVALUATED."
         ),
-        source_mapping_status=str(fact.get("mapping_status") or fact.get("fact_status") or "CANDIDATE_FACT_REQUIRES_DOMAIN_MAPPING"),
+        source_mapping_status=source_mapping_status,
         type_mapping_status=type_status,
         input_channel="DEDICATED_TYPED_WORKFLOW" if data_type == "JSON" else "COMPANY_FACT_LEDGER",
         evidence_links=links,
