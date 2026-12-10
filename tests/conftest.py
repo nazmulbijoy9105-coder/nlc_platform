@@ -306,6 +306,88 @@ async def test_engine(request):
 
 
 # ---------------------------------------------------------------------------
+# Privileged migration-owner fixtures for schema/trigger contract tests only.
+# Ordinary application tests must continue to use db (nlc_app_role).
+# ---------------------------------------------------------------------------
+
+@pytest_asyncio.fixture
+async def migration_owner_db() -> AsyncGenerator[AsyncSession, None]:
+    """Disposable transaction as the dedicated migration owner, never app role."""
+    migration_url = _require_test_migration_url()
+    engine = create_async_engine(migration_url, echo=False, poolclass=NullPool)
+    async with engine.connect() as connection:
+        transaction = await connection.begin()
+        await connection.execute(text("SET LOCAL ROLE nlc_migration_owner"))
+        session = AsyncSession(bind=connection, expire_on_commit=False)
+        try:
+            yield session
+        finally:
+            await session.close()
+            if transaction.is_active:
+                await transaction.rollback()
+    await engine.dispose()
+
+
+@pytest_asyncio.fixture
+async def migration_owner_engine():
+    """Separate migration-login engine for concurrency/ownership integration tests."""
+    migration_url = _require_test_migration_url()
+    engine = create_async_engine(migration_url, echo=False, poolclass=NullPool)
+    try:
+        yield engine
+    finally:
+        await engine.dispose()
+
+
+@pytest_asyncio.fixture
+async def migration_owner_company(migration_owner_db: AsyncSession) -> Company:
+    """Company fixture created by the migration-owner connection for DDL/trigger tests."""
+    from app.models.company import Company
+    from app.models.enums import CompanyStatus, RiskBand
+
+    today = date.today()
+    company = Company(
+        id=uuid.uuid4(),
+        company_name="Migration Owner Test Company Ltd",
+        registration_number=f"C-MIG-{uuid.uuid4().hex[:8].upper()}",
+        incorporation_date=today - timedelta(days=365 * 2),
+        registered_address="123 Test Street, Dhaka, Bangladesh",
+        company_type="PRIVATE_LIMITED",
+        member_count=5,
+        financial_year_end=date(2025, 12, 31),
+        current_compliance_score=85,
+        current_risk_band=RiskBand.GREEN,
+        company_status=CompanyStatus.ACTIVE,
+        is_active=True,
+        is_dormant=False,
+        is_fdi_registered=False,
+    )
+    migration_owner_db.add(company)
+    await migration_owner_db.flush()
+    return company
+
+
+@pytest_asyncio.fixture
+async def migration_owner_user(migration_owner_db: AsyncSession) -> User:
+    """User fixture created by the migration-owner connection for FK-backed tests."""
+    from app.models.enums import UserRole
+    from app.models.user import User
+
+    user = User(
+        id=uuid.uuid4(),
+        email=f"migration_owner_{uuid.uuid4().hex[:8]}@nlctest.com",
+        full_name="Migration Owner Test User",
+        password_hash="!seeded-no-login",
+        role=UserRole.ADMIN_STAFF,
+        is_active=True,
+        totp_enabled=False,
+    )
+    migration_owner_db.add(user)
+    await migration_owner_db.flush()
+    return user
+
+
+# ---------------------------------------------------------------------------
 # Database session (function-scoped — transaction rolled back after each test)
 # ---------------------------------------------------------------------------
 
