@@ -40,6 +40,7 @@ jobs:
             --out artifacts/85-rule-source-hash-register-updates
       - name: Commit 85-row primary-source hash metadata to this PR branch
         if: always() && steps.apply.outcome == 'success'
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           TARGET_BRANCH: ${{ github.head_ref || github.ref_name }}
