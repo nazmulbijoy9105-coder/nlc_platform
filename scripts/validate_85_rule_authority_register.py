@@ -111,11 +111,12 @@ def validate(register: dict[str, Any], workpack: dict[str, Any], manifest: dict[
             errors.append(f"{row.get('rule_id')}: VERIFIED status lacks complete gates")
     all_ready=all(assess_rule(row)["ready"] for row in rules)
     any_score_eligible=any(row.get("release",{}).get("score_eligible") is True for row in rules)
-    if register.get("legal_release_authorized") is True and not all_ready:
-        errors.append("legal release authorization is true while one or more rule gates are incomplete")
-    if register.get("scoring_release_authorized") is True and not all_ready:
-        errors.append("scoring release authorization is true while one or more rule gates are incomplete")
-    if any_score_eligible and not (all_ready and register.get("scoring_release_authorized") is True):
+    source_reconciled=(register.get("source_reconciliation",{}).get("discrepancy_status")=="RECONCILED" and register.get("source_reconciliation",{}).get("discrepancy_resolved") is True)
+    if register.get("legal_release_authorized") is True and not (all_ready and source_reconciled):
+        errors.append("legal release authorization is true while rule gates or source reconciliation remain incomplete")
+    if register.get("scoring_release_authorized") is True and not (all_ready and source_reconciled):
+        errors.append("scoring release authorization is true while rule gates or source reconciliation remain incomplete")
+    if any_score_eligible and not (all_ready and source_reconciled and register.get("scoring_release_authorized") is True):
         errors.append("partial score eligibility is forbidden; all 85 gates and the global scoring release must be complete")
     if register.get("legal_verification_status") == "COMPLETE" and not all_ready:
         errors.append("legal_verification_status cannot be COMPLETE while one or more rule gates are incomplete")
@@ -140,10 +141,10 @@ def build_report(register, assessments, errors):
     ready=sum(item["ready"] for item in assessments)
     return {"register_id":register.get("register_id"),"as_of_date":register.get("as_of_date"),
         "canonical_rule_count":len(assessments),"legally_ready_rule_count":ready,
-        "legal_verification_status":"COMPLETE" if ready==85 and not errors else "NOT_ESTABLISHED",
-        "legal_verification_complete":ready==85 and not errors,
-        "legal_release_authorized":ready==85 and not errors and register.get("legal_release_authorized") is True,
-        "scoring_release_authorized":ready==85 and not errors and register.get("scoring_release_authorized") is True,
+        "legal_verification_status":"COMPLETE" if ready==85 and not errors and register.get("source_reconciliation",{}).get("discrepancy_status")=="RECONCILED" and register.get("source_reconciliation",{}).get("discrepancy_resolved") is True else "NOT_ESTABLISHED",
+        "legal_verification_complete":ready==85 and not errors and register.get("source_reconciliation",{}).get("discrepancy_status")=="RECONCILED" and register.get("source_reconciliation",{}).get("discrepancy_resolved") is True,
+        "legal_release_authorized":ready==85 and not errors and register.get("source_reconciliation",{}).get("discrepancy_resolved") is True and register.get("legal_release_authorized") is True,
+        "scoring_release_authorized":ready==85 and not errors and register.get("source_reconciliation",{}).get("discrepancy_resolved") is True and register.get("scoring_release_authorized") is True,
         "scope_out_of_scope_rule_count":register.get("scope_boundary",{}).get("expected_out_of_scope_rule_count"),
         "event_specific_guardrails":register.get("event_specific_guardrails",{}),
         "gate_pass_counts":counts,"unready_rule_ids":[x["rule_id"] for x in assessments if not x["ready"]],
@@ -155,8 +156,10 @@ def main():
     parser.add_argument("--workpack",type=Path,default=WORKPACK)
     parser.add_argument("--manifest",type=Path,default=MANIFEST)
     parser.add_argument("--report",type=Path)
+    parser.add_argument("--legal-completeness-check",action="store_true",
+        help="exit non-zero unless all 85 legal gates and source reconciliation are complete")
     parser.add_argument("--release-check",action="store_true",
-        help="exit non-zero unless all 85 rule-specific legal gates are complete")
+        help="exit non-zero unless legal completeness and explicit legal/score release dispositions are complete")
     args=parser.parse_args()
     register,workpack,manifest=_load(args.register),_load(args.workpack),_load(args.manifest)
     errors,assessments=validate(register,workpack,manifest)
