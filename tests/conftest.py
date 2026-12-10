@@ -370,6 +370,7 @@ async def migration_owner_company(migration_owner_db: AsyncSession) -> Company:
 @pytest_asyncio.fixture
 async def migration_owner_user(migration_owner_db: AsyncSession) -> User:
     """User fixture created by the migration-owner connection for FK-backed tests."""
+    from app.core.security import hash_password
     from app.models.enums import UserRole
     from app.models.user import User
 
@@ -377,7 +378,7 @@ async def migration_owner_user(migration_owner_db: AsyncSession) -> User:
         id=uuid.uuid4(),
         email=f"migration_owner_{uuid.uuid4().hex[:8]}@nlctest.com",
         full_name="Migration Owner Test User",
-        password_hash="!seeded-no-login",
+        password_hash=hash_password("TestPassword123!"),
         role=UserRole.ADMIN_STAFF,
         is_active=True,
         totp_enabled=False,
