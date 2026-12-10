@@ -41,7 +41,7 @@ jobs:
           import importlib.util
           import ssl
 
-          for package in ("certifi", "requests", "httpx", "weasyprint", "pyphen"):
+          for package in ("certifi", "requests", "httpx", "weasyprint", "pyphen", "sentry_sdk"):
               assert importlib.util.find_spec(package) is None, (
                   f"{package} must not be installed in the production runtime"
               )
