@@ -116,7 +116,10 @@ def _deep_freeze(value: Any) -> Any:
 
 
 def _authority_is_usable(authority: AuthorityReference) -> bool:
-    uri = urlparse(authority.official_uri or "")
+    try:
+        uri = urlparse(authority.official_uri or "")
+    except ValueError:
+        return False
     digest = authority.source_sha256 or ""
     return bool(
         authority.authentication_status == "VERIFIED_PRIMARY_SOURCE"
@@ -137,11 +140,17 @@ def _temporal_versions_are_resolved(versions: tuple[Mapping[str, Any], ...]) -> 
             end = date.fromisoformat(str(end_raw)) if end_raw else None
         except (TypeError, ValueError):
             return False
-        uri = urlparse(str(version.get("official_uri") or ""))
+        try:
+            uri = urlparse(str(version.get("official_uri") or ""))
+        except ValueError:
+            return False
         if not (
             version.get("version_id")
             and uri.scheme in {"http", "https"}
             and uri.netloc
+            and re.fullmatch(
+                r"[0-9a-fA-F]{64}", str(version.get("source_sha256") or "")
+            )
             and version.get("transitional_status") == "RESOLVED"
             and version.get("legal_effect_status") in {
                 "CONFIRMED_APPLIES", "CONFIRMED_NO_EFFECT", "CONFIRMED_REPEALED"
@@ -231,6 +240,7 @@ def proposition_from_metadata(rule: RuleLegalMetadata) -> QualifiedLegalProposit
         "repeal_effect": "NOT_ASSESSED",
         "legal_effect_status": "NOT_AUTHENTICATED_OR_ADJUDICATED",
         "source_authentication_status": interval.get("issuer_document_authentication_status", "NOT_INDEPENDENTLY_VERIFIED"),
+        "source_sha256": primary.get("source_sha256") or source.source_text_sha256,
     }]
     for revision_candidate in interval.get("amendment_candidates", []):
         temporal_versions.append({
@@ -255,6 +265,7 @@ def proposition_from_metadata(rule: RuleLegalMetadata) -> QualifiedLegalProposit
             "repeal_effect": revision_candidate.get("repeal_effect", "NOT_ASSESSED"),
             "legal_effect_status": revision_candidate.get("rule_effect_status", "RULE_EFFECT_UNRESOLVED"),
             "source_authentication_status": revision_candidate.get("source_claim_status", "SOURCE_CLAIM_NOT_CLASSIFIED"),
+            "source_sha256": revision_candidate.get("source_sha256"),
         })
     return QualifiedLegalProposition(
         rule_id=rule.rule_id,
