@@ -60,3 +60,14 @@ def _evidence_fixture():
         polarity="CONTEXT",
         notes="Test fixture only.",
     )
+
+
+
+def test_shared_proposition_authorization_gate_rejects_all_unadjudicated_candidates() -> None:
+    from canonical_architecture.legal_proposition import proposition_authorization_status
+
+    for rule_id in QUALIFIED_LEGAL_PROPOSITION_REGISTRY:
+        result = proposition_authorization_status(rule_id)
+        assert result["authorized"] is False
+        assert result["status"] == "CANDIDATE"
+        assert result["reason"] == "SOURCE_OR_QUALIFICATION_ADJUDICATION_INCOMPLETE"
