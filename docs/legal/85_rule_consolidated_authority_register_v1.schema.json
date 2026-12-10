@@ -149,7 +149,7 @@
             ],
             "properties": {
               "score_eligible": {
-                "const": false
+                "type": "boolean"
               }
             }
           }
