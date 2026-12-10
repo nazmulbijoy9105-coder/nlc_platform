@@ -36,7 +36,7 @@ PROJECT_ID = "rapid-bonus-26545234"
 PRODUCTION_BRANCH_ID = "br-purple-fog-aodj8s04"
 REHEARSAL_PARENT_BRANCH_ID = "br-divine-glade-aovapmi5"
 EXPECTED_CONFIRMATION = "LOAD_85_CANDIDATE_RECORDS"
-EXPECTED_REVISION = "0132_merge_legal_traceability_and_candidate_ledger"
+EXPECTED_REVISION = "0133_agm_multi_extraordinary"
 EXPECTED_NAMESPACE = "NLC_STATIC_STATUTORY_REGISTRY"
 SOURCE_PATH = "canonical_architecture/statutory_rules.py"
 
@@ -187,7 +187,7 @@ def _assert_disposable_neon_branch(branch_id: str) -> None:
     except (urllib.error.URLError, TimeoutError, ValueError) as exc:
         raise RuntimeError("Unable to verify disposable Neon branch metadata; refusing candidate writes.") from exc
     metadata = payload.get("branch") if isinstance(payload, dict) else None
-    expected_name = f"nlc-0132-candidate-rehearsal-{run_id}-{run_attempt}"
+    expected_name = f"nlc-0133-candidate-rehearsal-{run_id}-{run_attempt}"
     if not isinstance(metadata, dict) or (
         metadata.get("id") != branch_id
         or metadata.get("project_id") != PROJECT_ID

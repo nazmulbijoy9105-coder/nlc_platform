@@ -54,14 +54,14 @@ def test_inc001_quarantine_parity_matches_active_zero_impact_policy():
 
 def test_rehearsal_requires_both_inc_collision_quarantine_invariants():
     source = REHEARSAL.read_text(encoding="utf-8")
-    assert 'HEAD_REVISION = "0132_merge_legal_traceability_and_candidate_ledger"' in source
+    assert 'HEAD_REVISION = "0133_agm_multi_extraordinary"' in source
     assert '"inc001_quarantined", "inc002_quarantined"' in source
-    assert 'REPORT = Path("artifacts/neon-production-0112-to-0132.json")' in source
+    assert 'REPORT = Path("artifacts/neon-production-0112-to-0133.json")' in source
 
 
 def test_candidate_loader_pins_to_corrected_audit_head():
     source = LOADER.read_text(encoding="utf-8")
-    assert 'EXPECTED_REVISION = "0132_merge_legal_traceability_and_candidate_ledger"' in source
+    assert 'EXPECTED_REVISION = "0133_agm_multi_extraordinary"' in source
 
 
 def test_rehearsal_checks_out_and_hashes_exact_pr_head():
