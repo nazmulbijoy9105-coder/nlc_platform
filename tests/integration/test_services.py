@@ -378,6 +378,18 @@ class TestComplianceService:
             .limit(1)
         )
         persisted_run = persisted_result.scalar_one()
+        temporal_audit = next(
+            item for item in persisted_run.fact_provenance_snapshot
+            if item.get("record_type") == "LEGAL_TEMPORAL_SELECTION_AUDIT"
+        )
+        assert temporal_audit["rule_count"] == 85
+        assert len(temporal_audit["rules"]) == 85
+        assert all(
+            item["status"] == "REVIEW_REQUIRED"
+            and item["selected_versions"] == []
+            and item["scoring_release_eligible"] is False
+            for item in temporal_audit["rules"]
+        )
         assert persisted_run.score_breakdown_snapshot == {
             "snapshot_schema_version": 1,
             "status": "NOT_RELEASED",

@@ -12,7 +12,6 @@ from decimal import Decimal
 from typing import Any, Literal
 
 from canonical_architecture.applicability_model import APPLICABILITY_REGISTRY
-from canonical_architecture.evidence_model import EVIDENCE_REGISTRY
 from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
 from canonical_architecture.evidence_role_mapping_approvals import EVIDENCE_ROLE_MAPPING_APPROVALS
 from canonical_architecture.legal_source_verification_approvals import LEGAL_SOURCE_VERIFICATION_APPROVALS
@@ -173,7 +172,7 @@ _EXPLICIT_TYPES: dict[str, str] = {
     "share_transfer": "BOOLEAN", "is_active": "BOOLEAN", "has_black_override": "BOOLEAN",
     "company_type": "STRING", "authority": "STRING", "director_name": "STRING",
     "tin_number": "STRING", "rjsc_status": "STRING", "rjsc_registry_search_result": "STRING",
-    "register_location": "STRING", "disqualification_grounds": "STRING",
+    "register_location": "STRING", "disqualification_grounds": "JSON",
     "charges": "JSON", "share_transfers": "JSON", "director_changes": "JSON",
     "RJSC_form_version": "STRING", "agm_adjourned_without_notice": "BOOLEAN",
     "agm_extension_granted_until": "DATE", "agm_held_this_cycle": "BOOLEAN",
@@ -198,7 +197,7 @@ _EXPLICIT_TYPES: dict[str, str] = {
     "investigation_order": "BOOLEAN", "is_irregular": "BOOLEAN",
     "is_private_subsidiary_of_public_company": "BOOLEAN",
     "labour_court_order_pending": "BOOLEAN", "labour_establishment_category": "STRING",
-    "liquidator_appointed": "BOOLEAN", "maintained_registers": "BOOLEAN",
+    "liquidator_appointed": "BOOLEAN", "maintained_registers": "JSON",
     "managing_director_appointed": "BOOLEAN", "name_change": "BOOLEAN",
     "name_change_pending": "BOOLEAN", "object_clause_change": "BOOLEAN",
     "object_clause_change_pending": "BOOLEAN", "on_rjsc_strike_off_list": "BOOLEAN",
@@ -225,8 +224,6 @@ _EXPLICIT_TYPES: dict[str, str] = {
     "satisfaction_filing_evidence_ref": "STRING", "shareholder_resolution_evidence_ref": "STRING",
     "stamp_duty_applicability_verified": "BOOLEAN", "stamp_duty_evidence_ref": "STRING",
     "stamp_duty_paid": "BOOLEAN", "transfer_registered": "BOOLEAN",
-    "register_of_contracts": "BOOLEAN", "register_of_directors_interests": "BOOLEAN",
-    "maintained_registers": "JSON", "disqualification_grounds": "JSON",
 }
 
 
@@ -523,7 +520,7 @@ def _source_metadata(rule_id: str, rule: Any) -> LegalSourceMetadata:
     interval_primary_uri = primary.get("url") or primary.get("official_text_url")
     workpack_primary_uri = source_validation.get("primary_source_url")
     source_uri = interval_primary_uri or workpack_primary_uri
-    source_status = "UNVERIFIED_CANDIDATE"
+    source_status: Literal["UNVERIFIED_CANDIDATE", "VERIFIED_PRIMARY_SOURCE", "CONFLICTED", "MISSING"] = "UNVERIFIED_CANDIDATE"
     if interval_primary_uri:
         capture_status = "OFFICIAL_PRIMARY_SOURCE_LOCATED_NOT_FULLY_AUTHENTICATED"
     elif workpack_primary_uri:
@@ -646,7 +643,6 @@ def build_legal_rule_metadata_registry() -> dict[str, RuleLegalMetadata]:
     result: dict[str, RuleLegalMetadata] = {}
     for rule_id, rule in STATUTORY_RULE_REGISTRY.items():
         workpack_rule = workpack_rule_for(rule_id)
-        interval_rule = interval_rule_for(rule_id)
         applicability = APPLICABILITY_REGISTRY.get(rule_id)
         workpack_applicability = workpack_rule.get("applicability") or {}
 

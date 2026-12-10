@@ -68,6 +68,38 @@ def test_rescue_service_requires_released_rule_findings_and_rule_linked_steps(mo
     assert validate_rescue_engine_output(output) == frozenset({"AGM-001"})
 
 
+
+def test_rescue_service_rejects_findings_blocked_by_shared_legal_proposition_gate(monkeypatch):
+    from types import SimpleNamespace
+
+    import app.rule_engine.engine as engine_module
+    from app.services.rescue_service import validate_rescue_engine_output
+
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
+    flag = SimpleNamespace(
+        rule_id="AGM-001",
+        resolved=False,
+        conditional_applies=True,
+        state="NON_COMPLIANT",
+        eval_state="VIOLATION",
+        severity="RED",
+        score_impact=5,
+        detail={
+            "legal_proposition_status": "CANDIDATE",
+            "statutory_finding_authorized": False,
+        },
+    )
+    output = SimpleNamespace(
+        company_id="company-1",
+        score_breakdown=SimpleNamespace(risk_band="NOT_EVALUATED", final_score=None),
+        flags=[flag],
+        rescue_sequence=[{"title": "Remediate AGM", "related_rules": ["AGM-001"]}],
+    )
+    with pytest.raises(PermissionError, match="without one unique"):
+        validate_rescue_engine_output(output, expected_company_id="company-1", score_withheld=True)
+
+
 def test_rescue_service_rejects_unknown_or_unapproved_rule_links(monkeypatch):
     from types import SimpleNamespace
 

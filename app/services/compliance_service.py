@@ -37,6 +37,7 @@ from app.compliance.fact_provenance import (
     fact_freshness_max_age_days,
     fact_freshness_status,
     is_internal_profile_fact_key,
+    resolve_current_fact_versions,
     verified_authoritative_fact_keys,
 )
 from app.models.rules import LegalRule
@@ -607,20 +608,9 @@ class ComplianceService(BaseService[ComplianceFlag]):
         grouped_facts: dict[str, list[CompanyFact]] = {}
         for fact in fact_result.scalars().all():
             grouped_facts.setdefault(fact.fact_key, []).append(fact)
-        current_facts: list[CompanyFact] = []
-        for fact_key, versions in grouped_facts.items():
-            superseded_ids = {
-                item.supersedes_fact_id
-                for item in versions if item.supersedes_fact_id is not None
-            }
-            tips = [item for item in versions if item.id not in superseded_ids]
-            if len(tips) != 1:
-                raise ValueError(
-                    f"Company fact version chain for {fact_key} is ambiguous; evaluation is withheld."
-                )
-            latest = tips[0]
-            if latest.verification_status not in {"REJECTED", "SUPERSEDED"}:
-                current_facts.append(latest)
+        current_facts, pending_fact_successors = resolve_current_fact_versions(
+            fact_result.scalars().all()
+        )
         used_facts = []
         profile_field_names = {
             field.name
@@ -635,6 +625,18 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 used_facts.append(fact)
         evaluation_date = getattr(rule_engine, "today", business_date_today())
         fact_provenance_snapshot = []
+        if pending_fact_successors:
+            fact_provenance_snapshot.append({
+                "record_type": "UNVERIFIED_SUCCESSOR_RETAINED_HOLD",
+                "fact_ids": [str(fact.id) for fact in pending_fact_successors],
+                "fact_keys": sorted({fact.fact_key for fact in pending_fact_successors}),
+                "disposition": "PRIOR_VERIFIED_COURT_ORDER_HOLD_RETAINED",
+                "disclosure": (
+                    "An unverified successor was recorded but cannot displace the "
+                    "previously verified court-order fact. The successor remains "
+                    "pending independent verification and legal review."
+                ),
+            })
         for fact in used_facts:
             payload = fact.provenance_payload()
             payload["freshness_status"] = fact_freshness_status(
@@ -688,6 +690,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
             )
         profile.verified_fact_context = {
             fact.fact_key: {
+                "fact_id": str(fact.id),
                 "document_id": str(fact.document_id) if fact.document_id else None,
                 "source_reference": fact.source_reference,
                 "source_type": fact.source_type,
@@ -750,6 +753,30 @@ class ComplianceService(BaseService[ComplianceFlag]):
         output = engine.evaluate(profile)
         from canonical_architecture.rjsc_scope import filter_rjsc_items
         output.flags = filter_rjsc_items(output.flags)
+
+        # Persist a temporal selection trace for every canonical rule on every
+        # evaluation, including rules that did not emit a finding. Event-date
+        # mappings remain unselected until their rule-specific legal mapping is
+        # adjudicated; no profile date is guessed as the controlling event.
+        from canonical_architecture.legal_proposition import (
+            QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
+            temporal_resolution_for_company_evaluation,
+        )
+        temporal_selection_records = [
+            temporal_resolution_for_company_evaluation(proposition, profile)
+            for _, proposition in sorted(QUALIFIED_LEGAL_PROPOSITION_REGISTRY.items())
+        ]
+        fact_provenance_snapshot.append({
+            "record_type": "LEGAL_TEMPORAL_SELECTION_AUDIT",
+            "schema_version": "1.0",
+            "rule_count": len(temporal_selection_records),
+            "rules": temporal_selection_records,
+            "disclosure": (
+                "This is the event-date and legal-version selection trace for this evaluation. "
+                "Unadjudicated mappings or source chains remain REVIEW_REQUIRED; candidate "
+                "dates and claimed commencement dates are not promoted to legal conclusions."
+            ),
+        })
 
         # Catalogue identity conflicts remain authoritative even when no finding is emitted.
         _reconcile_engine_output_identity_conflicts(
@@ -1252,6 +1279,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 existing_flag.evaluation_state = str(
                     getattr(flag, "eval_state", "LEGACY_UNCLASSIFIED")
                 )
+                existing_flag.detail = getattr(flag, "detail", None)
                 existing_flag.fact_provenance_snapshot = fact_provenance_snapshot
                 self.db.add(existing_flag)
             else:

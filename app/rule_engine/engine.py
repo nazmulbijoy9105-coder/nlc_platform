@@ -1108,25 +1108,38 @@ class NLCRuleEngine:
         # workflows. The RJSC scope registry controls only RJSC decision paths.
         rjsc_flags = filter_rjsc_items(self._flags)
 
-        # Product-owner approval does not replace rule-specific source verification.
-        # The release predicate withholds customer-facing scores until every
-        # RJSC-scoped product rule is source-verified. Preserve a neutral legal-review
-        # annotation for candidates without promoting their evaluator state.
+        # One proposition gate is shared by compliance output and rescue authorization.
+        # Candidate findings remain visible for review but cannot be treated as
+        # adjudicated statutory findings until the proposition has authenticated
+        # authority, resolved qualifications and a recorded adjudication.
+        from canonical_architecture.legal_proposition import (
+            QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
+            proposition_authorization_status,
+            temporal_resolution_for_company_evaluation,
+        )
+
         for flag in self._flags:
-            if (
-                flag.rule_id in PRODUCT_SCORING_RULE_IDS
-                and flag.rule_id not in VERIFIED_RULE_IDS
-            ):
-                detail = dict(flag.detail or {})
+            if flag.rule_id not in PRODUCT_SCORING_RULE_IDS:
+                continue
+            proposition_gate = proposition_authorization_status(flag.rule_id)
+            proposition = QUALIFIED_LEGAL_PROPOSITION_REGISTRY.get(flag.rule_id)
+            detail = dict(flag.detail or {})
+            if proposition is not None:
+                detail["legal_temporal_resolution"] = temporal_resolution_for_company_evaluation(
+                    proposition, company
+                )
+            detail["legal_proposition"] = proposition_gate
+            detail["legal_proposition_status"] = proposition_gate["status"]
+            detail["statutory_finding_authorized"] = proposition_gate["authorized"]
+            if not proposition_gate["authorized"]:
                 detail.update({
                     "legal_validation_status": "PENDING_SOURCE_VERIFICATION_AND_OWNER_DISPOSITION",
                     "candidate_severity": str(getattr(flag.severity, "value", flag.severity)),
                     "candidate_state": str(getattr(flag.state, "value", flag.state)),
                     "candidate_eval_state": flag.eval_state,
                     "candidate_score_impact": flag.score_impact,
-                    "statutory_finding_authorized": False,
                 })
-                flag.detail = detail
+            flag.detail = detail
 
         # Coverage is calculated in _calculate_score via _input_coverage(company)
 

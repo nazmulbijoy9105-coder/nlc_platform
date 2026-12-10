@@ -103,8 +103,15 @@ def validate_rescue_engine_output(
         severity = getattr(severity_value, "value", severity_value)
         score_impact = getattr(flag, "score_impact", 0)
 
+        detail = getattr(flag, "detail", None)
+        proposition_gate_ok = (
+            not isinstance(detail, dict)
+            or "legal_proposition_status" not in detail
+            or detail.get("statutory_finding_authorized") is True
+        )
         if (
-            getattr(flag, "resolved", None) is False
+            proposition_gate_ok
+            and getattr(flag, "resolved", None) is False
             and getattr(flag, "conditional_applies", None) is True
             and is_rjsc_rule_in_scope(rule_id)
             and rule_id in PRODUCT_SCORING_RULE_IDS
