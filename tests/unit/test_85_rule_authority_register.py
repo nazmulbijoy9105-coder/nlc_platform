@@ -58,3 +58,11 @@ def test_scope_register_contains_26_out_of_scope_rules_and_adversarial_test():
     assert register["scope_boundary"]["expected_out_of_scope_rule_count"]==26
     test_file=ROOT/"tests/unit/test_rjsc_scope_registry.py"
     assert register["scope_boundary"]["runtime_invariance_test_name"] in test_file.read_text(encoding="utf-8")
+
+
+def test_source_snapshot_discrepancy_prevents_legal_completeness():
+    register=load("85_rule_consolidated_authority_register_v1.json")
+    assert register["source_reconciliation"]["discrepancy_status"]=="UNRESOLVED"
+    assert register["source_reconciliation"]["discrepancy_resolved"] is False
+    assert register["legal_release_authorized"] is False
+    assert register["scoring_release_authorized"] is False
