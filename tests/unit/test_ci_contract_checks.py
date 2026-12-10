@@ -149,7 +149,7 @@ def test_legacy_bsd_metadata_requires_exact_package_version_and_label():
         "Version": "2.9.0",
         "License": "Apache Software License; BSD License; Dual License",
     })
-    assert is_row_approved({
+    assert not is_row_approved({
         "Name": "weasyprint",
         "Version": "70.0",
         "License": "BSD License",
@@ -183,18 +183,23 @@ def test_runtime_image_and_license_audit_remove_bootstrap_setuptools():
 
 
 
-def test_weasyprint_pyphen_is_pinned_and_unused_requests_stack_is_absent():
+def test_chromium_pdf_renderer_replaces_weasyprint_and_pyphen():
     from pathlib import Path
 
     runtime_requirements = Path("requirements-runtime.txt").read_text(encoding="utf-8")
     full_requirements = Path("requirements.txt").read_text(encoding="utf-8")
+    renderer = Path("app/services/pdf_render.py").read_text(encoding="utf-8")
 
-    assert "pyphen==0.19.0" in runtime_requirements
-    assert "pyphen==0.19.0" in full_requirements
+    assert "playwright==1.65.3" in runtime_requirements
+    assert "playwright==1.65.3" in full_requirements
+    assert "pypdf==7.3.1" in full_requirements
     for manifest in (runtime_requirements, full_requirements):
+        assert "pyphen==" not in manifest
+        assert "weasyprint==" not in manifest
         assert "certifi==" not in manifest
         assert "requests==" not in manifest
         assert "huggingface_hub==" not in manifest
+    assert "PDF_RENDERER_PARITY_VERIFIED = False" in renderer
 
 
 
