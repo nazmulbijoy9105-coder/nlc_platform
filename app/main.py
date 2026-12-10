@@ -345,7 +345,8 @@ async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONR
     """Catch-all for unexpected 500s. Never leaks stack traces to client."""
     request_id = getattr(request.state, "request_id", None)
     # Do not emit exception locals: request scope locals can contain
-    # Authorization/Cookie headers. Sentry retains a separately scrubbed trace.
+    # Authorization/Cookie headers. Sentry receives only exception class and
+    # safe request-correlation metadata through the bounded system-CA transport.
     logger.error(
         "unhandled_exception",
         path=request.url.path,
