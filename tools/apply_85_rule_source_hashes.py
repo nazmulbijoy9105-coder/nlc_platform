@@ -55,8 +55,9 @@ def main():
         chain=row.get("statutory_chain") or {}
         primary=chain.get("primary_instrument") or {}
         source=(row.get("source_validation") or {})
-        url=source.get("primary_source_url") or primary.get("url")
-        if url in urls:
+        candidates=[source.get("primary_source_url"), primary.get("url"), primary.get("official_document_url"), primary.get("gazette"), primary.get("gazette_artifact_url")]
+        url=next((candidate for candidate in candidates if candidate in urls), None)
+        if url:
             rec=urls[url]
             source["source_capture_sha256"]=rec["sha256"]
             source["source_capture_status"]="BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
@@ -78,8 +79,9 @@ def main():
         auth=row.get("authority") or {}
         primary=auth.get("primary_instrument") or {}
         source=auth.get("source_validation") or {}
-        url=source.get("primary_source_url") or primary.get("url")
-        if url in urls:
+        candidates=[source.get("primary_source_url"), primary.get("url"), primary.get("official_document_url"), primary.get("gazette"), primary.get("gazette_artifact_url")]
+        url=next((candidate for candidate in candidates if candidate in urls), None)
+        if url:
             rec=urls[url]
             source["source_capture_sha256"]=rec["sha256"]
             source["source_capture_status"]="BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
