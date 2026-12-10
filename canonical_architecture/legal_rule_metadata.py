@@ -523,7 +523,7 @@ def _source_metadata(rule_id: str, rule: Any) -> LegalSourceMetadata:
     interval_primary_uri = primary.get("url") or primary.get("official_text_url")
     workpack_primary_uri = source_validation.get("primary_source_url")
     source_uri = interval_primary_uri or workpack_primary_uri
-    source_status = "UNVERIFIED_CANDIDATE"
+    source_status: Literal["UNVERIFIED_CANDIDATE", "VERIFIED_PRIMARY_SOURCE", "CONFLICTED", "MISSING"] = "UNVERIFIED_CANDIDATE"
     if interval_primary_uri:
         capture_status = "OFFICIAL_PRIMARY_SOURCE_LOCATED_NOT_FULLY_AUTHENTICATED"
     elif workpack_primary_uri:
