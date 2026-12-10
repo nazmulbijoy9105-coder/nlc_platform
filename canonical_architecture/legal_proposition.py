@@ -16,6 +16,8 @@ from canonical_architecture.legal_rule_metadata import (
     LEGAL_RULE_METADATA_REGISTRY,
     RuleLegalMetadata,
 )
+from canonical_architecture.legal_source_catalogue import interval_rule_for
+
 
 ValidationState = Literal[
     "CANDIDATE", "VALIDATED", "CONFLICTED", "REVIEW_REQUIRED", "DEPRECATED"
@@ -80,6 +82,7 @@ class QualifiedLegalProposition:
     contradiction_assessment_status: str
     adjudication: dict[str, Any]
     scoring_release_eligible: bool = False
+    temporal_versions: tuple[dict[str, Any], ...] = ()
 
 
 def _qualification_items(keys: tuple[str, ...], kind: str) -> tuple[dict[str, Any], ...]:
@@ -119,6 +122,47 @@ def proposition_from_metadata(rule: RuleLegalMetadata) -> QualifiedLegalProposit
         "status": "OPEN",
         "rationale": "No approved rule-specific interpretive determination is recorded.",
     },)
+    interval = interval_rule_for(rule.rule_id)
+    primary = interval.get("primary_instrument") or {}
+    temporal_versions: list[dict[str, Any]] = [{
+        "version_id": primary.get("official_primary_record_id") or f"{rule.rule_id}:PRIMARY",
+        "version_kind": "ORIGINAL_INSTRUMENT",
+        "instrument_title": primary.get("title"),
+        "official_uri": primary.get("url"),
+        "publication_date": primary.get("publication_date"),
+        "commencement_date": primary.get("commencement_date"),
+        "effective_from": primary.get("commencement_date"),
+        "effective_to_exclusive": None,
+        "transitional_rule": primary.get("transitional_rule"),
+        "transitional_status": primary.get("transitional_status", "NOT_ADJUDICATED"),
+        "amendment_effect": "ORIGINAL_TEXT",
+        "repeal_effect": "NOT_ASSESSED",
+        "legal_effect_status": "NOT_AUTHENTICATED_OR_ADJUDICATED",
+        "source_authentication_status": interval.get("issuer_document_authentication_status", "NOT_INDEPENDENTLY_VERIFIED"),
+    }]
+    for revision_candidate in interval.get("amendment_candidates", []):
+        temporal_versions.append({
+            "version_id": revision_candidate.get("primary_record_id") or (
+                f"{rule.rule_id}:AMENDMENT:{len(temporal_versions)}"
+            ),
+            "version_kind": revision_candidate.get("instrument_type", "AMENDMENT_CANDIDATE"),
+            "instrument_title": revision_candidate.get("instrument_title"),
+            "official_uri": revision_candidate.get("official_text_url"),
+            "publication_date": revision_candidate.get("publication_date"),
+            "commencement_date": revision_candidate.get("claimed_effective_from"),
+            "effective_from": revision_candidate.get("claimed_effective_from"),
+            "effective_to_exclusive": revision_candidate.get("claimed_effective_to"),
+            "transitional_rule": revision_candidate.get("transitional_rule"),
+            "transitional_status": revision_candidate.get("transitional_status", "NOT_ADJUDICATED"),
+            "amendment_effect": {
+                "clause": revision_candidate.get("amendment_clause_reference"),
+                "provisions": revision_candidate.get("amended_provisions", []),
+                "effect_note": revision_candidate.get("commencement_or_effect_note"),
+            },
+            "repeal_effect": revision_candidate.get("repeal_effect", "NOT_ASSESSED"),
+            "legal_effect_status": revision_candidate.get("rule_effect_status", "RULE_EFFECT_UNRESOLVED"),
+            "source_authentication_status": revision_candidate.get("source_claim_status", "SOURCE_CLAIM_NOT_CLASSIFIED"),
+        })
     return QualifiedLegalProposition(
         rule_id=rule.rule_id,
         revision=1,
@@ -148,6 +192,7 @@ def proposition_from_metadata(rule: RuleLegalMetadata) -> QualifiedLegalProposit
             "approved_authority_refs": [],
         },
         scoring_release_eligible=False,
+        temporal_versions=tuple(temporal_versions),
     )
 
 
@@ -264,4 +309,102 @@ def assess_proposition_application(
             item.polarity == "CONTRADICTS" for item in evidence
         ),
         "requires_human_adjudication": state in {"REVIEW_REQUIRED", "CONFLICTED"},
+    }
+
+
+def resolve_temporal_provision_version(
+    proposition: QualifiedLegalProposition,
+    *,
+    event_date: date | None,
+    event_date_fact_key: str | None,
+    event_date_verification_status: str,
+    event_date_source_reference: str | None,
+    event_date_source_issuer: str | None,
+    event_date_source_date: date | None,
+) -> dict[str, Any]:
+    """Resolve law in force for a legally relevant event without guessing.
+
+    Candidate amendment dates are not treated as operative dates until source
+    authentication, commencement, transitional treatment, legal effect and
+    amendment-chain completeness have been adjudicated.
+    """
+    versions = list(proposition.temporal_versions)
+    unresolved: list[str] = []
+    if event_date is None or not event_date_fact_key:
+        unresolved.append("LEGAL_EVENT_DATE_NOT_IDENTIFIED")
+    if event_date_verification_status != "VERIFIED":
+        unresolved.append("LEGAL_EVENT_DATE_NOT_VERIFIED")
+    if not event_date_source_reference or not event_date_source_issuer or event_date_source_date is None:
+        unresolved.append("LEGAL_EVENT_DATE_PROVENANCE_INCOMPLETE")
+    interval = interval_rule_for(proposition.rule_id)
+    if interval.get("amendment_completeness") != "COMPLETE":
+        unresolved.append("AMENDMENT_CHAIN_NOT_PROVEN_COMPLETE")
+    if interval.get("operative_interval", {}).get("status") != "RESOLVED":
+        unresolved.append("RULE_OPERATIVE_INTERVAL_NOT_ADJUDICATED")
+    if not versions:
+        unresolved.append("NO_CANDIDATE_PROVISION_VERSIONS")
+
+    selected: list[dict[str, Any]] = []
+    rejected: list[dict[str, Any]] = []
+    candidate_records: list[dict[str, Any]] = []
+    for version in versions:
+        record = dict(version)
+        start_raw = version.get("effective_from")
+        end_raw = version.get("effective_to_exclusive")
+        legal_status = str(version.get("legal_effect_status") or "")
+        auth_status = str(version.get("source_authentication_status") or "")
+        start = date.fromisoformat(start_raw) if isinstance(start_raw, str) and start_raw else None
+        end = date.fromisoformat(end_raw) if isinstance(end_raw, str) and end_raw else None
+        record["event_date_test"] = "NOT_RUN"
+        record["selection_status"] = "UNRESOLVED"
+        if event_date is not None and start is not None and event_date < start:
+            record["event_date_test"] = "BEFORE_EFFECTIVE_INTERVAL"
+            record["selection_status"] = "REJECTED"
+            record["rejection_reason"] = "EVENT_PRECEDES_EFFECTIVE_FROM"
+            rejected.append(record)
+        elif event_date is not None and end is not None and event_date >= end:
+            record["event_date_test"] = "AFTER_EFFECTIVE_INTERVAL"
+            record["selection_status"] = "REJECTED"
+            record["rejection_reason"] = "EVENT_ON_OR_AFTER_EXCLUSIVE_END"
+            rejected.append(record)
+        else:
+            if start is None:
+                unresolved.append(f"COMMENCEMENT_OR_EFFECTIVE_FROM_UNRESOLVED:{version.get('version_id')}")
+            if version.get("transitional_status") != "RESOLVED":
+                unresolved.append(f"TRANSITIONAL_RULE_UNRESOLVED:{version.get('version_id')}")
+            if legal_status not in {"CONFIRMED_APPLIES", "CONFIRMED_NO_EFFECT", "CONFIRMED_REPEALED"}:
+                unresolved.append(f"AMENDMENT_OR_REPEAL_EFFECT_UNRESOLVED:{version.get('version_id')}")
+            if auth_status not in {"VERIFIED_PRIMARY_SOURCE", "AUTHENTICATED"} and not str(auth_status).startswith("AUTHENTICATED"):
+                unresolved.append(f"ORIGINAL_AUTHORITY_NOT_AUTHENTICATED:{version.get('version_id')}")
+            record["event_date_test"] = "WITHIN_CANDIDATE_INTERVAL" if start else "INTERVAL_UNKNOWN"
+            record["selection_status"] = "CANDIDATE_NOT_SELECTED"
+            candidate_records.append(record)
+
+    status = "REVIEW_REQUIRED"
+    if not unresolved and len(candidate_records) == 1:
+        selected = [dict(candidate_records[0], selection_status="SELECTED")]
+        status = "SELECTED"
+        candidate_records = []
+    elif not unresolved and len(candidate_records) > 1:
+        unresolved.append("MULTIPLE_PROVISION_VERSIONS_OVERLAP_EVENT_DATE")
+    elif not unresolved and not candidate_records:
+        status = "OUT_OF_TEMPORAL_SCOPE"
+    return {
+        "status": status,
+        "rule_id": proposition.rule_id,
+        "event_date": event_date.isoformat() if event_date else None,
+        "event_date_fact_key": event_date_fact_key,
+        "event_date_verification_status": event_date_verification_status,
+        "event_date_provenance": {
+            "source_reference": event_date_source_reference,
+            "source_issuer": event_date_source_issuer,
+            "source_date": event_date_source_date.isoformat() if event_date_source_date else None,
+        },
+        "candidate_provision_versions": versions,
+        "selected_versions": selected,
+        "rejected_versions": rejected,
+        "unresolved_candidate_versions": candidate_records,
+        "unresolved_temporal_issues": sorted(set(unresolved)),
+        "selection_basis": "EVENT_DATE_WITH_COMMENCEMENT_TRANSITION_AMENDMENT_REPEAL_AND_INTERVAL_CHECKS",
+        "scoring_release_eligible": False,
     }
