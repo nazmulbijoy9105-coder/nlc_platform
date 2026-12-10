@@ -1112,13 +1112,22 @@ class NLCRuleEngine:
         # Candidate findings remain visible for review but cannot be treated as
         # adjudicated statutory findings until the proposition has authenticated
         # authority, resolved qualifications and a recorded adjudication.
-        from canonical_architecture.legal_proposition import proposition_authorization_status
+        from canonical_architecture.legal_proposition import (
+            QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
+            proposition_authorization_status,
+            temporal_resolution_for_company_evaluation,
+        )
 
         for flag in self._flags:
             if flag.rule_id not in PRODUCT_SCORING_RULE_IDS:
                 continue
             proposition_gate = proposition_authorization_status(flag.rule_id)
+            proposition = QUALIFIED_LEGAL_PROPOSITION_REGISTRY.get(flag.rule_id)
             detail = dict(flag.detail or {})
+            if proposition is not None:
+                detail["legal_temporal_resolution"] = temporal_resolution_for_company_evaluation(
+                    proposition, company
+                )
             detail["legal_proposition"] = proposition_gate
             detail["legal_proposition_status"] = proposition_gate["status"]
             detail["statutory_finding_authorized"] = proposition_gate["authorized"]
