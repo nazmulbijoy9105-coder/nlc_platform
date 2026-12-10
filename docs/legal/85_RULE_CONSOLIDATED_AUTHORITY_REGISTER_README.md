@@ -1,0 +1,35 @@
+# Consolidated 85-rule legal authority register
+
+This register consolidates the pinned 85-rule provenance manifest, rule-specific source/evidence workpack, operative-interval research register and the 59-row legacy authority evidence workpaper. It is a research and verification control record, not a legal opinion.
+
+## Status semantics
+
+- Candidate source/provision claims remain candidates until source bytes, issuer competence, exact text and legal effect are authenticated.
+- Every row is unresolved and score-ineligible at this snapshot.
+- The structural check rejects identity drift and premature promotion.
+- The strict release check exits non-zero unless all 85 rows pass every legal gate.
+
+## Required per-rule gates
+
+Canonical identity; primary authority and original artifact hash; legal proposition; company applicability; fact-to-evidence mapping; evidence issuer authentication; operative interval and exhaustive amendment history; runtime mapping and tests; qualified Bangladesh legal-practitioner review; authorised product-owner disposition.
+
+A legal-review record must identify the reviewer and qualification, date, reasoning and reviewed-payload hash. External counsel is optional; a qualified internal Bangladesh legal practitioner may perform the review. A product-owner decision cannot replace source authentication or a required legal interpretation.
+
+## Commands
+
+    python scripts/validate_85_rule_authority_register.py --report artifacts/85-rule-authority-register-check.json
+    python scripts/validate_85_rule_authority_register.py --release-check
+
+The second command is expected to fail until every rule is genuinely complete. Do not weaken it by treating candidate records as verified.
+
+## Known source-reconciliation discrepancy
+
+The pinned source workpack reports 78/85 candidate exact-provision mappings and seven rows without a candidate provision. The 2026-12-09 blocker register reports 84/85 and identifies FX-001 as the only missing provision. These source records are not silently reconciled. The register preserves both claims and lists the seven workpack rows: FX-001, INC-005, INC-006, TL-001, TL-002, TR-002 and VAT-003. Refresh/reconcile the underlying workpack before treating the provision count as current.
+
+## AGM invariant
+
+AGM-001 and AGM-002 remain distinct. The seed implementation claim for AGM-001 uses 18 calendar months; AGM-002 uses the annual-calendar-year and 15-month subsequent-meeting test. The register preserves these as source-code claims, not as proof of legal correctness. The invariant is tested in tests/unit/test_85_rule_authority_register.py.
+
+## Court-order evidence guardrail
+
+For AGM-related court orders, retain event-specific source/certification, appeal, stay, variation, discharge and successor-order evidence. Evidence older than 30 days must be refreshed before relying on current order status. An undecided order, stale status or unverified successor must withhold the affected published risk band; it must not automatically clear a verified operative hold. A qualified reviewer must record a timely, reasoned, event-scoped decision.
