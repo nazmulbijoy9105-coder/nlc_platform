@@ -1,0 +1,178 @@
+#!/usr/bin/env python3
+"""Acquire every currently recorded 85-rule issuer/source candidate.
+
+This captures exact response bytes and hashes them. It does not authenticate an
+instrument, prove that a URL is the original Gazette, or determine legal effect.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import urlparse
+
+ALLOWED_HOSTS = {
+    "dpp.gov.bd", "www.dpp.gov.bd", "bdlaws.minlaw.gov.bd",
+    "www.bdlaws.minlaw.gov.bd", "old.bdlaws.minlaw.gov.bd",
+    "bsec.gov.bd", "www.bsec.gov.bd", "sec.gov.bd", "www.sec.gov.bd",
+    "bb.org.bd", "www.bb.org.bd", "bangladesh-bank.org",
+    "www.bangladesh-bank.org", "nbr.gov.bd", "www.nbr.gov.bd",
+    "bida.gov.bd", "www.bida.gov.bd", "scs.ssd.gov.bd",
+}
+MAX_BYTES = 50 * 1024 * 1024
+TIMEOUT_SECONDS = 60
+URL_FIELDS = (
+    "gazette_pdf_url", "gazette_artifact_url", "official_document_url",
+    "official_text_url", "primary_source_url", "source_url", "url",
+)
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def source_candidates(register: dict) -> list[dict]:
+    by_url: dict[str, dict] = {}
+
+    def add(obj: object, rule_id: str | None, role: str) -> None:
+        if not isinstance(obj, dict):
+            return
+        title = obj.get("title") or obj.get("instrument_title") or obj.get("instrument") or "Untitled source"
+        for field in URL_FIELDS:
+            url = obj.get(field)
+            if not isinstance(url, str) or not url.startswith("https://"):
+                continue
+            item = by_url.setdefault(url, {
+                "url": url, "title": title, "source_id": (
+                    obj.get("source_id") or obj.get("primary_record_id")
+                    or "SRC-" + hashlib.sha256(url.encode("utf-8")).hexdigest()[:16]
+                ),
+                "source_roles": [], "rule_ids": [], "metadata": [],
+            })
+            if role not in item["source_roles"]:
+                item["source_roles"].append(role)
+            if rule_id and rule_id not in item["rule_ids"]:
+                item["rule_ids"].append(rule_id)
+            meta = {k: obj[k] for k in (
+                "publication_date", "claimed_effective_from", "claimed_effective_to",
+                "commencement_or_effect_note", "amended_provisions",
+                "amendment_clause_reference", "issuer", "instrument_type",
+            ) if k in obj}
+            if meta and meta not in item["metadata"]:
+                item["metadata"].append(meta)
+
+    for anchor in register.get("located_primary_record_anchors", []):
+        add(anchor, None, "LOCATED_PRIMARY_RECORD_ANCHOR")
+    for row in register.get("rules", []):
+        rid = row.get("rule_id")
+        add(row.get("primary_instrument"), rid, "RULE_PRIMARY_INSTRUMENT")
+        for event in row.get("amendment_candidates", []):
+            add(event, rid, "RULE_AMENDMENT_CANDIDATE")
+    for candidate in register.get("unresolved_instrument_candidates", []):
+        add(candidate, None, "UNRESOLVED_INSTRUMENT_CANDIDATE")
+    return sorted(by_url.values(), key=lambda x: x["url"])
+
+
+def safe_filename(source_id: str, url: str) -> str:
+    suffix = Path(urlparse(url).path).suffix.lower()
+    if suffix not in {".pdf", ".html", ".htm", ".doc", ".docx", ".zip"}:
+        suffix = ".bin"
+    clean = re.sub(r"[^A-Za-z0-9_.-]+", "_", source_id)[:90]
+    return clean + suffix
+
+
+def acquire(item: dict, out: Path) -> dict:
+    url = item["url"]
+    host = (urlparse(url).hostname or "").lower()
+    if urlparse(url).scheme != "https" or host not in ALLOWED_HOSTS:
+        return {**item, "status": "REJECTED_NON_ALLOWLISTED_ISSUER_HOST"}
+    headers = {"User-Agent": "NLC-85-Rule-Source-Acquisition/1.0"}
+    last_error = None
+    for attempt in range(1, 4):
+        try:
+            request = urllib.request.Request(url, headers=headers)
+            retrieved = datetime.now(timezone.utc).isoformat()
+            with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+                final_url = response.geturl()
+                final_host = (urlparse(final_url).hostname or "").lower()
+                if final_host not in ALLOWED_HOSTS:
+                    return {**item, "status": "REJECTED_REDIRECT_HOST", "final_url": final_url}
+                length = response.headers.get("Content-Length")
+                if length and int(length) > MAX_BYTES:
+                    return {**item, "status": "REJECTED_SIZE", "content_length": int(length)}
+                data = response.read(MAX_BYTES + 1)
+                if len(data) > MAX_BYTES:
+                    return {**item, "status": "REJECTED_SIZE", "bytes_read": len(data)}
+                path = out / "artifacts" / safe_filename(item["source_id"], url)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(data)
+                return {
+                    **item, "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+                    "retrieved_at_utc": retrieved, "http_status": response.status,
+                    "final_url": final_url, "content_type": response.headers.get("Content-Type"),
+                    "bytes": len(data), "sha256": sha256_bytes(data),
+                    "artifact_path": str(path.relative_to(out)),
+                }
+        except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+            last_error = str(exc)
+            if attempt < 3:
+                time.sleep(attempt * 2)
+    return {**item, "status": "DOWNLOAD_FAILED", "error": last_error}
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--register", required=True, type=Path)
+    parser.add_argument("--out", required=True, type=Path)
+    args = parser.parse_args()
+    register = json.loads(args.register.read_text(encoding="utf-8"))
+    args.out.mkdir(parents=True, exist_ok=True)
+    candidates = source_candidates(register)
+    records = [acquire(item, args.out) for item in candidates]
+    rule_ids = sorted(row["rule_id"] for row in register.get("rules", []))
+    rule_map = {
+        rid: [r["url"] for r in records if rid in r["rule_ids"]]
+        for rid in rule_ids
+    }
+    captured_urls = {r["url"] for r in records if r.get("sha256")}
+    per_rule = {
+        rid: {
+            "candidate_source_count": len(urls),
+            "captured_source_count": sum(url in captured_urls for url in urls),
+            "all_recorded_candidates_captured": bool(urls) and all(url in captured_urls for url in urls),
+        }
+        for rid, urls in rule_map.items()
+    }
+    manifest = {
+        "manifest_type": "NLC_85_RULE_ISSUER_SOURCE_BYTE_ACQUISITION",
+        "created_at_utc": datetime.now(timezone.utc).isoformat(),
+        "register_as_of": register.get("as_of_date"),
+        "canonical_rule_count": len(rule_ids),
+        "unique_recorded_source_urls": len(candidates),
+        "captured_source_urls": len(captured_urls),
+        "failed_or_rejected_source_urls": len(candidates) - len(captured_urls),
+        "per_rule_candidate_capture": per_rule,
+        "records": records,
+        "limitations": [
+            "A SHA-256 proves byte integrity only; it does not prove issuer authenticity or legal validity.",
+            "A consolidated issuer webpage is not represented as an original Gazette unless the artifact itself is the Gazette.",
+            "The register's candidate source inventory may be incomplete; missing amendment or commencement sources are not discovered by this acquisition pass.",
+            "No operative interval, provision mapping, legal interpretation or product-owner disposition is approved by this tool.",
+        ],
+    }
+    path = args.out / "acquisition_manifest.json"
+    path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"rules={len(rule_ids)} unique_urls={len(candidates)} captured={len(captured_urls)} failed={len(candidates)-len(captured_urls)}")
+    print(path)
+    return 0 if candidates and len(captured_urls) == len(candidates) and len(rule_ids) == 85 else 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
