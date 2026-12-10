@@ -1982,12 +1982,13 @@
           "claimed_effective_to": null,
           "commencement_or_effect_note": null,
           "amended_provisions": [],
-          "official_text_url": "https://sec.gov.bd/slaws/Notification_28.11.2023.pdf",
+          "official_text_url": "https://www.dpp.gov.bd/upload_file/gazettes/51180_72018.pdf",
           "gazette_index_url": null,
-          "gazette_artifact_url": "https://www.dpp.gov.bd/bgpress/bangla/index.php/home/download_file/gazettes/51180_72018.pdf",
+          "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/51180_72018.pdf",
           "primary_record_id": null,
-          "source_claim_status": "GAZETTE_LOCATED_EFFECTIVE_CLAUSE_REVIEW_REQUIRED",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
+          "source_claim_status": "DPP_ORIGINAL_GAZETTE_ENDPOINT",
+          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW",
+          "url": "https://www.dpp.gov.bd/upload_file/gazettes/51180_72018.pdf"
         },
         {
           "instrument_title": "BSEC Corporate Governance Code amendment notification 4 April 2024",
@@ -1997,12 +1998,13 @@
           "claimed_effective_to": null,
           "commencement_or_effect_note": null,
           "amended_provisions": [],
-          "official_text_url": "https://sec.gov.bd/slaws/Notification_26.05.2024.pdf",
+          "official_text_url": "https://www.dpp.gov.bd/upload_file/gazettes/53776_78027.pdf",
           "gazette_index_url": null,
-          "gazette_artifact_url": "https://sec.gov.bd/slaws/Notification_26.05.2024.pdf",
+          "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/53776_78027.pdf",
           "primary_record_id": null,
-          "source_claim_status": "OFFICIAL_GAZETTE_TEXT_LOCATED_EFFECTIVE_CLAUSE_REVIEW_REQUIRED",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
+          "source_claim_status": "DPP_ORIGINAL_GAZETTE_ENDPOINT",
+          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW",
+          "url": "https://www.dpp.gov.bd/upload_file/gazettes/53776_78027.pdf"
         },
         {
           "instrument_title": "BSEC female independent director appointment extension, 29 July 2025",
@@ -2016,7 +2018,7 @@
           "gazette_index_url": null,
           "gazette_artifact_url": "https://sec.gov.bd/slaws/Notification_29.07.2025.pdf",
           "primary_record_id": null,
-          "source_claim_status": "OFFICIAL_BSEC_CURRENT_DOWNLOAD_ENDPOINT_LOCATED",
+          "source_claim_status": "BSEC_ISSUER_DOWNLOAD_ENDPOINT",
           "rule_effect_status": "EXTENSION_NOTICE_LOCATED; RULE_SCOPE_AND_LATER_EXTENSION_REVIEW_REQUIRED",
           "url": "https://sec.gov.bd/storage/laws/Notification_29.07.2025.pdf"
         },
@@ -2032,8 +2034,9 @@
           "gazette_index_url": null,
           "gazette_artifact_url": "https://sec.gov.bd/storage/laws/Notification__26.07.2026.pdf",
           "primary_record_id": null,
-          "source_claim_status": "OFFICIAL_NOTICE_LOCATED_DEADLINE_TEXT_AND_SCOPE_REVIEW_REQUIRED",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
+          "source_claim_status": "BSEC_ISSUER_DOWNLOAD_ENDPOINT",
+          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW",
+          "url": "https://sec.gov.bd/storage/laws/Notification__26.07.2026.pdf"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -2090,8 +2093,9 @@
           "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/get_extraordinary/26317",
           "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
           "primary_record_id": "BD_BSEC_CGC_2018",
-          "source_claim_status": "DPP_INDEX_AND_GAZETTE_HEADER_MATCH",
-          "rule_effect_status": "LISTED_COMPANY_SCOPE_AND_COMMENCEMENT_REVIEW_REQUIRED"
+          "source_claim_status": "DPP_ORIGINAL_GAZETTE_ENDPOINT",
+          "rule_effect_status": "LISTED_COMPANY_SCOPE_AND_COMMENCEMENT_REVIEW_REQUIRED",
+          "url": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf"
         },
         {
           "instrument_title": "BSEC Corporate Governance Code amendment notification dated 16 October 2023",
@@ -2215,12 +2219,13 @@
           "claimed_effective_to": null,
           "commencement_or_effect_note": null,
           "amended_provisions": [],
-          "official_text_url": "https://sec.gov.bd/slaws/Notification_28.11.2023.pdf",
+          "official_text_url": "https://www.dpp.gov.bd/upload_file/gazettes/51180_72018.pdf",
           "gazette_index_url": null,
-          "gazette_artifact_url": "https://www.dpp.gov.bd/bgpress/bangla/index.php/home/download_file/gazettes/51180_72018.pdf",
+          "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/51180_72018.pdf",
           "primary_record_id": null,
-          "source_claim_status": "GAZETTE_LOCATED_EFFECTIVE_CLAUSE_REVIEW_REQUIRED",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
+          "source_claim_status": "DPP_ORIGINAL_GAZETTE_ENDPOINT",
+          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW",
+          "url": "https://www.dpp.gov.bd/upload_file/gazettes/51180_72018.pdf"
         },
         {
           "instrument_title": "BSEC Corporate Governance Code amendment notification 4 April 2024",
@@ -2230,12 +2235,13 @@
           "claimed_effective_to": null,
           "commencement_or_effect_note": null,
           "amended_provisions": [],
-          "official_text_url": "https://sec.gov.bd/slaws/Notification_26.05.2024.pdf",
+          "official_text_url": "https://www.dpp.gov.bd/upload_file/gazettes/53776_78027.pdf",
           "gazette_index_url": null,
-          "gazette_artifact_url": "https://sec.gov.bd/slaws/Notification_26.05.2024.pdf",
+          "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/53776_78027.pdf",
           "primary_record_id": null,
-          "source_claim_status": "OFFICIAL_GAZETTE_TEXT_LOCATED_EFFECTIVE_CLAUSE_REVIEW_REQUIRED",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
+          "source_claim_status": "DPP_ORIGINAL_GAZETTE_ENDPOINT",
+          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW",
+          "url": "https://www.dpp.gov.bd/upload_file/gazettes/53776_78027.pdf"
         },
         {
           "instrument_title": "BSEC female independent director appointment extension, 29 July 2025",
@@ -2249,7 +2255,7 @@
           "gazette_index_url": null,
           "gazette_artifact_url": "https://sec.gov.bd/slaws/Notification_29.07.2025.pdf",
           "primary_record_id": null,
-          "source_claim_status": "OFFICIAL_BSEC_CURRENT_DOWNLOAD_ENDPOINT_LOCATED",
+          "source_claim_status": "BSEC_ISSUER_DOWNLOAD_ENDPOINT",
           "rule_effect_status": "EXTENSION_NOTICE_LOCATED; RULE_SCOPE_AND_LATER_EXTENSION_REVIEW_REQUIRED",
           "url": "https://sec.gov.bd/storage/laws/Notification_29.07.2025.pdf"
         },
@@ -2265,8 +2271,9 @@
           "gazette_index_url": null,
           "gazette_artifact_url": "https://sec.gov.bd/storage/laws/Notification__26.07.2026.pdf",
           "primary_record_id": null,
-          "source_claim_status": "OFFICIAL_NOTICE_LOCATED_DEADLINE_TEXT_AND_SCOPE_REVIEW_REQUIRED",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
+          "source_claim_status": "BSEC_ISSUER_DOWNLOAD_ENDPOINT",
+          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW",
+          "url": "https://sec.gov.bd/storage/laws/Notification__26.07.2026.pdf"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
