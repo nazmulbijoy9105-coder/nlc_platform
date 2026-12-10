@@ -17,7 +17,13 @@ pytestmark = [pytest.mark.integration]
 
 @pytest.mark.asyncio
 async def test_rule_parity_role_is_login_and_can_read_only_the_audit_view():
-    database_url = os.environ["DATABASE_URL"].replace("+asyncpg", "", 1)
+    # Privilege introspection and SET ROLE must use the isolated CI database
+    # administrator, not DATABASE_URL (which conftest deliberately rewrites to
+    # the restricted nlc_app_role identity for ordinary application tests).
+    database_url = os.environ.get(
+        "DATABASE_URL_TEST",
+        "postgresql://nlc_test@localhost:5432/nlc_test",
+    ).replace("+asyncpg", "", 1)
     connection = await asyncpg.connect(database_url)
     try:
         role = await connection.fetchrow(
