@@ -194,9 +194,37 @@ class CompanyFactService:
             except ValueError as exc:
                 raise HTTPException(status_code=422, detail=str(exc)) from exc
         fact_value = jsonable_encoder(fact_value)
-        await self.db.execute(
-            select(Company.id).where(Company.id == document.company_id).with_for_update()
+        locked_company = await self.db.execute(
+            select(Company.id)
+            .where(Company.id == document.company_id)
+            .with_for_update()
         )
+        if locked_company.scalar_one_or_none() is None:
+            raise HTTPException(status_code=404, detail="Source document company is no longer available.")
+        # Re-read and lock the source document only after acquiring the company
+        # lock. This closes the eligibility race between the initial lookup and
+        # fact insertion (deactivation, AI-draft conversion, or provenance change).
+        locked_document_result = await self.db.execute(
+            select(Document)
+            .where(
+                Document.id == document_id,
+                Document.company_id == document.company_id,
+                Document.is_active.is_(True),
+                Document.ai_generated.is_(False),
+            )
+            .with_for_update()
+        )
+        document = locked_document_result.scalar_one_or_none()
+        if document is None:
+            raise HTTPException(
+                status_code=409,
+                detail="Source document is no longer an active eligible vault document.",
+            )
+        if document.created_by is None or document.created_at is None:
+            raise HTTPException(
+                status_code=422,
+                detail="The locked source document has no uploader/timestamp provenance.",
+            )
         existing_result = await self.db.execute(
             select(CompanyFact)
             .where(
@@ -435,26 +463,15 @@ class CompanyFactService:
             .where(CompanyFact.company_id == company_id)
             .order_by(CompanyFact.fact_key, CompanyFact.created_at.desc(), CompanyFact.id.desc())
         )
-        grouped: dict[str, list[CompanyFact]] = {}
-        for fact in result.scalars().all():
-            grouped.setdefault(fact.fact_key, []).append(fact)
-        latest: list[CompanyFact] = []
-        for fact_key, rows in grouped.items():
-            superseded_ids = {
-                row.supersedes_fact_id
-                for row in rows if row.supersedes_fact_id is not None
-            }
-            tips = [row for row in rows if row.id not in superseded_ids]
-            if len(tips) != 1:
-                raise HTTPException(
-                    status_code=409,
-                    detail=f"Company fact version chain for {fact_key} is ambiguous.",
-                )
-            latest.append(tips[0])
-        return [
-            fact for fact in latest
-            if fact.verification_status not in {"REJECTED", "SUPERSEDED"}
-        ]
+        from app.compliance.fact_provenance import resolve_current_fact_versions
+
+        try:
+            latest, _pending_successors = resolve_current_fact_versions(
+                result.scalars().all()
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        return latest
 
 
 def fact_response(fact: CompanyFact) -> dict[str, Any]:
