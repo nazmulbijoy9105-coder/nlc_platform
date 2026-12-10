@@ -18447,7 +18447,9 @@
           "effective_to": null,
           "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
         },
-        "provision_candidates": [],
+        "provision_candidates": [
+          "64"
+        ],
         "amendment_events": [
           {
             "instrument": "Value Added Tax and Supplementary Duty (Amendment) Ordinance, 2026 (Ordinance No. 38 of 2026)",
@@ -18457,6 +18459,15 @@
             "scope": "Ordinance s.2 substitutes VAT Act s.64; official consolidated VAT Act footnote states effective 1 October 2026.",
             "status": "OFFICIAL_TEXT_AND_CONSOLIDATED_EFFECTIVE_DATE_LOCATED",
             "gazette_evidence_url": "https://www.dpp.gov.bd/bgpress/bangla/index.php/home/download_file/gazettes/63234_51897.pdf"
+          },
+          {
+            "instrument": "Value Added Tax and Supplementary Duty (Amendment) Act, 2026 (Act No. 113 of 2026)",
+            "publication_date": "2026-11-22",
+            "effective_from": "2026-10-01",
+            "official_text_url": "https://www.dpp.gov.bd/upload_file/gazettes/63510_75719.pdf",
+            "gazette_evidence_url": "https://www.dpp.gov.bd/upload_file/gazettes/63510_75719.pdf",
+            "scope": "Act 113 ss.1(2), 2 and 3: deemed effective 1-Oct-2026; substitutes VAT Act s.64; repeals Ordinance 38/2026 while saving acts/actions under it.",
+            "status": "DPP_ORIGINAL_GAZETTE_LOCATED_BYTE_HASH_PENDING; RULE_PERIODICITY_REVIEW_REQUIRED"
           }
         ],
         "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -18497,6 +18508,15 @@
             "effective_from": null,
             "effective_to": null,
             "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          },
+          {
+            "title": "Value Added Tax and Supplementary Duty (Amendment) Act, 2026 (Act No. 113 of 2026)",
+            "url": "https://www.dpp.gov.bd/upload_file/gazettes/63510_75719.pdf",
+            "date": "2026-11-22",
+            "publication_date": "2026-11-22",
+            "effective_from": "2026-10-01",
+            "note": "DPP original Gazette Act 113/2026, ss.1(2), 2 and 3; replaces VAT Act s.64 and repeals Ordinance 38/2026 with savings.",
+            "status": "DPP_ORIGINAL_GAZETTE_LOCATED_BYTE_HASH_PENDING"
           }
         ]
       },
@@ -18582,7 +18602,7 @@
       "current_canonical_source_claim": {
         "law": "Value Added Tax Act 2012 (Bangladesh); specific annual-return obligation and due date require current-law verification",
         "provision": "UNVERIFIED CANDIDATE — Value Added Tax Act 2012 (Bangladesh); specific annual-return obligation and due date require current-law verification",
-        "requirement": "Review prompt only: no universal annual return obligation is assumed; identify the taxpayer-specific operative Act/Rule/SRO before assessing a filing default.",
+        "requirement": "Review prompt only: VAT-003's annual-return label and seed facts conflict with current VAT Act s.64, which requires returns for each tax period. Identify the correct annual-return authority or redesign this rule; do not infer an annual obligation from s.64.",
         "source_path": "canonical_architecture/statutory_rules.py",
         "verification_status": "UNVERIFIED_CANDIDATE_NOT_LEGAL_APPROVAL"
       },
@@ -18601,7 +18621,9 @@
       },
       "source_validation": {
         "jurisdiction": "BD",
-        "candidate_exact_provisions": [],
+        "candidate_exact_provisions": [
+          "64"
+        ],
         "confirmed_exact_provisions": [],
         "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-1106.html",
         "related_official_instruments": [
@@ -18634,6 +18656,14 @@
             "effective_from": null,
             "effective_to": null,
             "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          },
+          {
+            "title": "Value Added Tax and Supplementary Duty (Amendment) Act, 2026 (Act No. 113 of 2026)",
+            "url": "https://www.dpp.gov.bd/upload_file/gazettes/63510_75719.pdf",
+            "date": "2026-11-22",
+            "publication_date": "2026-11-22",
+            "effective_from": "2026-10-01",
+            "status": "DPP_ORIGINAL_GAZETTE_LOCATED_BYTE_HASH_PENDING"
           }
         ],
         "commencement_or_effective_from": null,
