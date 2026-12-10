@@ -5669,11 +5669,12 @@
         "official_primary_record_id": "BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE",
         "relevant_provision": "Article 61(a) transfer of shares; Article 5(b)(ii) separate agreement relating to sale of shares",
         "scope_note": "Instrument classification, execution date, consideration and listed-public-company exemption determine duty. Private-company share transfers do not fall within the listed-public-company exemption in Article 61(2).",
-        "url": "https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf",
+        "url": "https://bdlaws.minlaw.gov.bd/act-print-77.html",
         "official_document_url": "https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf",
         "publication_date": "2022-06-30",
         "issuer": "National Parliament of Bangladesh; published by Bangladesh Government Press",
-        "source_claim_status": "DPP_ORIGINAL_GAZETTE_FOR_FINANCE_ACT_13_2022_LOCATED; ORIGINAL_BYTES_HASH_PENDING"
+        "source_claim_status": "BDLAWS_OFFICIAL_CONSOLIDATED_STAMP_ACT_TEXT_LOCATED; ORIGINAL_1899_GAZETTE_BYTE_HASH_NOT_CAPTURED",
+        "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-77.html"
       },
       "amendment_candidates": [
         {
@@ -5722,7 +5723,7 @@
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
       "missing_provision_candidate": false,
       "unresolved_items": [
-        "SOURCE UPDATE: The primary source for current Stamp Act Schedule I Article 61(a) is Finance Act 13/2022, s.3, published in the DPP Gazette on 30-Jun-2022; the original Gazette PDF is located. Instrument classification, consideration, execution date and listed-company exemption still require rule-specific legal disposition.",
+        "SOURCE CORRECTION: Stamp Act 1899 remains the primary instrument; Finance Act 2022 s.3 is the amendment instrument for Schedule I Article 61(a). The primary source URL is the official BDLaws Stamp Act text; the DPP original Gazette for Finance Act 2022 is a separate amendment artifact. The rule interval and exact date of effect remain unadjudicated.",
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
