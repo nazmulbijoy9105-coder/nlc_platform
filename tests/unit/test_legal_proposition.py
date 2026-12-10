@@ -4,6 +4,7 @@ from datetime import date
 from canonical_architecture.legal_proposition import (
     QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
     assess_proposition_application,
+    resolve_temporal_provision_version,
 )
 
 
@@ -71,3 +72,49 @@ def test_shared_proposition_authorization_gate_rejects_all_unadjudicated_candida
         assert result["authorized"] is False
         assert result["status"] == "CANDIDATE"
         assert result["reason"] == "SOURCE_OR_QUALIFICATION_ADJUDICATION_INCOMPLETE"
+
+
+
+def test_each_rule_retains_all_candidate_provision_versions_for_temporal_selection() -> None:
+    for rule_id, item in QUALIFIED_LEGAL_PROPOSITION_REGISTRY.items():
+        assert item.temporal_versions
+        assert all(version.get("version_id") for version in item.temporal_versions)
+        assert all("legal_effect_status" in version for version in item.temporal_versions)
+
+
+def test_temporal_selector_records_event_date_and_all_unresolved_version_issues() -> None:
+    item = QUALIFIED_LEGAL_PROPOSITION_REGISTRY["ACC-002"]
+    result = resolve_temporal_provision_version(
+        item,
+        event_date=date(2020, 1, 1),
+        event_date_fact_key="financial_statement_event_date",
+        event_date_verification_status="VERIFIED",
+        event_date_source_reference="rjsc:filing-record:123",
+        event_date_source_issuer="RJSC",
+        event_date_source_date=date(2020, 1, 2),
+    )
+    assert result["status"] == "REVIEW_REQUIRED"
+    assert result["event_date"] == "2020-01-01"
+    assert result["event_date_fact_key"] == "financial_statement_event_date"
+    assert result["candidate_provision_versions"]
+    assert result["selected_versions"] == []
+    assert result["scoring_release_eligible"] is False
+    assert any("AMENDMENT_CHAIN_NOT_PROVEN_COMPLETE" == issue for issue in result["unresolved_temporal_issues"])
+    assert all(v["selection_status"] == "REJECTED" for v in result["rejected_versions"])
+
+
+def test_temporal_selector_refuses_unverified_or_unprovenanced_event_dates() -> None:
+    item = QUALIFIED_LEGAL_PROPOSITION_REGISTRY["AGM-001"]
+    result = resolve_temporal_provision_version(
+        item,
+        event_date=date(2025, 6, 1),
+        event_date_fact_key="last_agm_date",
+        event_date_verification_status="USER_ASSERTED",
+        event_date_source_reference=None,
+        event_date_source_issuer=None,
+        event_date_source_date=None,
+    )
+    assert result["status"] == "REVIEW_REQUIRED"
+    assert "LEGAL_EVENT_DATE_NOT_VERIFIED" in result["unresolved_temporal_issues"]
+    assert "LEGAL_EVENT_DATE_PROVENANCE_INCOMPLETE" in result["unresolved_temporal_issues"]
+    assert result["selected_versions"] == []
