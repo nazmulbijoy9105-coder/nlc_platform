@@ -102,6 +102,7 @@ pip-requirements-parser==32.0.1
 pip_audit==2.7.1
 pipdeptree==4.2.5
 platformdirs==4.10.0
+playwright==1.65.3
 pluggy==1.6.0
 prettytable==3.17.0
 prometheus_client==0.24.1
@@ -113,6 +114,7 @@ psycopg-binary==3.3.6
 psycopg2-binary==2.9.10
 py-serializable==1.1.2
 pyasn1==0.6.5
+pyee==13.0.1
 pyasn1_modules==0.4.2
 pycparser==3.0
 pycryptodome==3.23.0
@@ -124,10 +126,9 @@ pyflakes==4.0.0
 Pygments==2.21.0
 pyotp==2.9.0
 pyparsing==3.3.2
-# Imported by WeasyPrint's text layout path; retain until a replacement renderer passes parity tests. GPL/LGPL/MPL choices remain a release licence blocker.
-pyphen==0.19.0
 pyproject_hooks==1.3.3
 pytest==9.1.1
+pypdf==7.3.1
 pytest-asyncio==1.4.0
 python-dateutil==2.9.0
 python-discovery==1.6.1
@@ -179,7 +180,6 @@ vine==5.1.0
 virtualenv==21.15.11
 watchfiles==1.1.1
 wcwidth==0.6.0
-weasyprint==70.0
 webencodings==0.5.1
 websockets==16.0
 Werkzeug==3.1.9
