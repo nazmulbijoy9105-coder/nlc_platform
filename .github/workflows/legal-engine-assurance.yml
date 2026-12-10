@@ -50,6 +50,8 @@ jobs:
         run: |
           python scripts/validate_85_rule_authority_register.py \
             --report artifacts/85-rule-authority-register-check.json
+      - name: Test consolidated authority register controls
+        run: python -m pytest tests/unit/test_85_rule_authority_register.py -q --tb=short
       - name: Assert 85-rule catalogue cardinality
         run: |
           python - <<'PY'
