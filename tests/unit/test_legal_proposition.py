@@ -210,3 +210,235 @@ def test_evaluation_date_is_never_substituted_for_missing_legal_event_date() -> 
     )
     assert result["status"] == "REVIEW_REQUIRED"
     assert result["legal_compliance_conclusion"] is None
+
+
+def _fully_adjudicated_proposition(**overrides):
+    from canonical_architecture.legal_proposition import (
+        AuthorityReference,
+        EvidenceLink,
+        TemporalQualification,
+    )
+
+    item = QUALIFIED_LEGAL_PROPOSITION_REGISTRY["AGM-001"]
+    values = {
+        "validation_state": "VALIDATED",
+        "proposition_text": "Synthetic test proposition; not a statement of Bangladesh law.",
+        "authority": AuthorityReference(
+            jurisdiction="BD",
+            instrument_title="Synthetic Test Instrument",
+            citation="Synthetic s.1",
+            official_uri="https://example.invalid/authority",
+            source_record_ids=("test-source",),
+            source_sha256="a" * 64,
+            authentication_status="VERIFIED_PRIMARY_SOURCE",
+        ),
+        "applicability": {"mapping_status": "RESOLVED", "company_classes": ("PRIVATE",)},
+        "conditions": ({"fact_key": "agm_held", "status": "ADJUDICATED"},),
+        "exceptions": ({"fact_key": "court_order", "status": "ADJUDICATED"},),
+        "dependency_mapping_status": "RESOLVED",
+        "temporal": TemporalQualification(
+            publication_date=date(1994, 1, 1),
+            commencement_date=date(1994, 12, 1),
+            effective_from=date(1994, 12, 1),
+            effective_to_exclusive=None,
+            interval_status="RESOLVED",
+            rationale="Synthetic bounded test interval.",
+        ),
+        "temporal_versions": ({
+            "version_id": "synthetic-v1",
+            "effective_from": "1994-12-01",
+            "transitional_status": "RESOLVED",
+            "legal_effect_status": "CONFIRMED_APPLIES",
+            "source_authentication_status": "VERIFIED_PRIMARY_SOURCE",
+        },),
+        "event_date_mapping": {
+            "status": "RESOLVED",
+            "selected_fact_key": "agm_event_date",
+            "adjudication_reference": "test-event-date-map",
+        },
+        "dependency_mapping_status": "RESOLVED",
+        "uncertainty_assessment_status": "RESOLVED",
+        "contradiction_assessment_status": "ASSESSED",
+        "adjudication": {
+            "status": "APPROVED",
+            "reviewer_id": "counsel-1",
+            "rationale": "Synthetic test-only independent review.",
+            "reviewer_qualification_verified": True,
+            "reviewer_qualification_evidence_ref": "qualification:test",
+            "reviewer_qualification_verified_by": "verifier-2",
+            "reviewer_qualification_verified_at": "2026-12-01T00:00:00+00:00",
+        },
+        "required_fact_keys": ("agm_held", "agm_event_date"),
+        "required_evidence_roles": ("OFFICIAL_FILINGS",),
+        "evidence_links": (
+            EvidenceLink(
+                evidence_id="filing-1",
+                evidence_kind="OFFICIAL_FILINGS",
+                source_reference="test:filing",
+                source_date=date(2026, 1, 1),
+                issuer="TEST_ISSUER",
+                verification_status="VERIFIED",
+                polarity="SUPPORTS",
+                notes="Synthetic test evidence.",
+            ),
+        ),
+    }
+    values.update(overrides)
+    return replace(item, **values)
+
+
+def test_validated_proposition_with_missing_authority_is_not_ready():
+    item = _fully_adjudicated_proposition(
+        authority=__import__(
+            "canonical_architecture.legal_proposition",
+            fromlist=["AuthorityReference"],
+        ).AuthorityReference(
+            jurisdiction="BD",
+            instrument_title="Synthetic",
+            citation="s.1",
+            official_uri="not-a-uri",
+            source_record_ids=(),
+            source_sha256="z" * 64,
+            authentication_status="VERIFIED_PRIMARY_SOURCE",
+        )
+    )
+    result = assess_proposition_application(
+        item,
+        event_date=date(2026, 1, 1),
+        required_fact_states={"agm_held": "VERIFIED", "agm_event_date": "VERIFIED"},
+        qualified_counsel_ids=frozenset({"counsel-1"}),
+    )
+    assert result["status"] == "REVIEW_REQUIRED"
+
+
+def test_missing_required_fact_keys_are_reported_and_block_readiness():
+    item = _fully_adjudicated_proposition()
+    result = assess_proposition_application(
+        item,
+        event_date=date(2026, 1, 1),
+        required_fact_states={"agm_held": "VERIFIED"},
+        qualified_counsel_ids=frozenset({"counsel-1"}),
+    )
+    assert result["status"] == "NOT_EVALUATED"
+    assert result["missing_or_unverified_facts"] == ["agm_event_date"]
+
+
+def test_conflicted_required_fact_is_reported_as_conflicted():
+    item = _fully_adjudicated_proposition()
+    result = assess_proposition_application(
+        item,
+        event_date=date(2026, 1, 1),
+        required_fact_states={"agm_held": "CONFLICTED", "agm_event_date": "VERIFIED"},
+        qualified_counsel_ids=frozenset({"counsel-1"}),
+    )
+    assert result["status"] == "CONFLICTED"
+    assert result["conflicted_fact_keys"] == ["agm_held"]
+
+
+def test_verified_contradictory_evidence_cannot_pass_readiness():
+    from canonical_architecture.legal_proposition import EvidenceLink
+
+    item = _fully_adjudicated_proposition(
+        evidence_links=(
+            EvidenceLink(
+                evidence_id="contradictory-filing",
+                evidence_kind="OFFICIAL_FILINGS",
+                source_reference="test:contrary",
+                source_date=date(2026, 1, 2),
+                issuer="TEST_ISSUER",
+                verification_status="VERIFIED",
+                polarity="CONTRADICTS",
+                notes="Synthetic contradiction.",
+            ),
+        )
+    )
+    result = assess_proposition_application(
+        item,
+        event_date=date(2026, 1, 1),
+        required_fact_states={"agm_held": "VERIFIED", "agm_event_date": "VERIFIED"},
+        qualified_counsel_ids=frozenset({"counsel-1"}),
+    )
+    assert result["status"] == "CONFLICTED"
+    assert result["contradictory_evidence_count"] == 1
+
+
+def test_stored_conflicted_evidence_is_not_ignored_when_argument_omitted():
+    from canonical_architecture.legal_proposition import EvidenceLink
+
+    item = _fully_adjudicated_proposition(
+        contradictory_evidence=(
+            EvidenceLink(
+                evidence_id="stored-conflict",
+                evidence_kind="COURT_ORDER",
+                source_reference="test:conflict",
+                source_date=date(2026, 1, 2),
+                issuer="TEST_COURT",
+                verification_status="CONFLICTED",
+                polarity="CONTRADICTS",
+                notes="Synthetic stored conflict.",
+            ),
+        )
+    )
+    result = assess_proposition_application(
+        item,
+        event_date=date(2026, 1, 1),
+        required_fact_states={"agm_held": "VERIFIED", "agm_event_date": "VERIFIED"},
+        qualified_counsel_ids=frozenset({"counsel-1"}),
+    )
+    assert result["status"] == "CONFLICTED"
+    assert result["contradictory_evidence_count"] == 1
+
+
+def test_required_evidence_roles_cannot_be_omitted():
+    item = _fully_adjudicated_proposition(evidence_links=())
+    result = assess_proposition_application(
+        item,
+        event_date=date(2026, 1, 1),
+        required_fact_states={"agm_held": "VERIFIED", "agm_event_date": "VERIFIED"},
+        qualified_counsel_ids=frozenset({"counsel-1"}),
+    )
+    assert result["status"] == "REVIEW_REQUIRED"
+    assert result["missing_evidence_roles"] == ["OFFICIAL_FILINGS"]
+
+
+def test_unbounded_or_invalid_temporal_interval_cannot_be_ready():
+    from canonical_architecture.legal_proposition import TemporalQualification
+
+    item = _fully_adjudicated_proposition(
+        temporal=TemporalQualification(
+            publication_date=None,
+            commencement_date=None,
+            effective_from=None,
+            effective_to_exclusive=None,
+            interval_status="RESOLVED",
+            rationale="Synthetic invalid interval.",
+        )
+    )
+    result = assess_proposition_application(
+        item,
+        event_date=date(2026, 1, 1),
+        required_fact_states={"agm_held": "VERIFIED", "agm_event_date": "VERIFIED"},
+        qualified_counsel_ids=frozenset({"counsel-1"}),
+    )
+    assert result["status"] == "REVIEW_REQUIRED"
+
+
+def test_unregistered_counsel_cannot_authorize_validated_proposition():
+    item = _fully_adjudicated_proposition()
+    result = assess_proposition_application(
+        item,
+        event_date=date(2026, 1, 1),
+        required_fact_states={"agm_held": "VERIFIED", "agm_event_date": "VERIFIED"},
+        qualified_counsel_ids=frozenset({"another-counsel"}),
+    )
+    assert result["status"] == "REVIEW_REQUIRED"
+
+
+def test_proposition_registry_and_nested_metadata_are_immutable():
+    import pytest
+
+    item = QUALIFIED_LEGAL_PROPOSITION_REGISTRY["AGM-001"]
+    with pytest.raises(TypeError):
+        QUALIFIED_LEGAL_PROPOSITION_REGISTRY["NEW-RULE"] = item
+    with pytest.raises(TypeError):
+        item.applicability["mapping_status"] = "RESOLVED"
