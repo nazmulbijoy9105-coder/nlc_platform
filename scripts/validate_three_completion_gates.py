@@ -6,7 +6,6 @@ empirical evidence and never upgrades source candidates by inference.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import re
 from pathlib import Path
