@@ -1,42 +1,51 @@
-"""Regression checks for the runtime's TLS trust roots without Certifi/Requests."""
+"""Regression checks for the production HTTP transport and runtime dependency boundary."""
 from __future__ import annotations
 
-import importlib.util
 import ssl
 from pathlib import Path
 
+import aiohttp
+import pytest
 
-def test_runtime_uses_secure_httpx_and_botocore_tls_without_certifi():
-    # The application has no Requests or Hugging Face client call sites. Their
-    # direct pins were removed rather than accepting MPL terms or bypassing CI.
-    assert importlib.util.find_spec("requests") is None
-    assert importlib.util.find_spec("certifi") is None
-    assert importlib.util.find_spec("huggingface_hub") is None
+from app.core.http_transport import create_http_session, create_verified_ssl_context
 
-    # HTTPX (used by OpenAI/Anthropic/Google API clients) follows Python's
-    # system OpenSSL trust store and keeps certificate/hostname verification.
-    from httpx._config import create_ssl_context
 
-    httpx_context = create_ssl_context(verify=True)
-    assert httpx_context.verify_mode == ssl.CERT_REQUIRED
-    assert httpx_context.check_hostname is True
+def test_production_manifest_excludes_unapproved_http_clients_and_ca_bundle():
+    runtime_requirements = Path("requirements-runtime.txt").read_text(encoding="utf-8")
+    for dependency in (
+        "certifi==",
+        "requests==",
+        "httpx==",
+        "httpx2==",
+        "openai==",
+        "anthropic==",
+        "google-genai==",
+    ):
+        assert dependency not in runtime_requirements
 
-    # Botocore uses its own bundled CA bundle when the optional Certifi package
-    # is absent. This preserves verified S3 TLS without a Certifi dependency.
-    from botocore.httpsession import DEFAULT_CA_BUNDLE, where
 
-    ca_bundle = Path(where())
-    assert str(ca_bundle) == DEFAULT_CA_BUNDLE
-    assert ca_bundle.is_file()
-    assert ca_bundle.stat().st_size > 0
+def test_verified_system_ssl_context_requires_chain_and_hostname_validation():
+    context = create_verified_ssl_context()
+    assert context.verify_mode == ssl.CERT_REQUIRED
+    assert context.check_hostname is True
 
-    # urllib3-backed transports (including Sentry and Google auth) must
-    # retain certificate verification when Certifi is absent.
-    from urllib3.util.ssl_ import create_urllib3_context
 
-    urllib3_context = create_urllib3_context()
-    assert urllib3_context.verify_mode == ssl.CERT_REQUIRED
+@pytest.mark.asyncio
+async def test_aiohttp_session_has_bounded_timeout_and_verified_ssl():
+    session = create_http_session(4.5)
+    try:
+        assert isinstance(session, aiohttp.ClientSession)
+        assert session.timeout.total == 4.5
+        assert isinstance(session.connector, aiohttp.TCPConnector)
+        context = session.connector._ssl
+        assert isinstance(context, ssl.SSLContext)
+        assert context.verify_mode == ssl.CERT_REQUIRED
+        assert context.check_hostname is True
+    finally:
+        await session.close()
 
-    system_context = ssl.create_default_context()
-    assert system_context.verify_mode == ssl.CERT_REQUIRED
-    assert system_context.check_hostname is True
+
+def test_invalid_http_timeouts_fail_closed():
+    for value in (0, -1, float("inf"), float("nan"), True, "5"):
+        with pytest.raises(ValueError, match="positive finite number"):
+            create_http_session(value)
