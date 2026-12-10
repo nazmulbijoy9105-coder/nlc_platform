@@ -35,6 +35,10 @@ jobs:
           .venv-license-tools/bin/python -m pip install pip-licenses
 
       - name: Verify production TLS transport without Certifi or Requests
+        env:
+          # Importing the app package loads security settings; this is a test-only
+          # value and is never exposed to a deployment environment.
+          JWT_SECRET_KEY: nlc-license-policy-ci-only-secret-not-for-production-2026
         run: |
           set -euo pipefail
           .venv-app/bin/python - <<'PY'
