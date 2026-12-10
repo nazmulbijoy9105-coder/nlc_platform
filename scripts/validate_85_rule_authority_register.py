@@ -127,9 +127,13 @@ def validate(register: dict[str, Any], workpack: dict[str, Any], manifest: dict[
     if not scope_test.is_file() or boundary.get("runtime_invariance_test_name","") not in scope_test.read_text(encoding="utf-8"):
         errors.append("26-rule RJSC out-of-scope injection invariance test is missing")
     try:
-        from canonical_architecture.rjsc_scope import RJSC_OUT_OF_SCOPE_RULE_IDS
+        from canonical_architecture.rjsc_scope import RJSC_IN_SCOPE_RULE_IDS, RJSC_OUT_OF_SCOPE_RULE_IDS
         if len(RJSC_OUT_OF_SCOPE_RULE_IDS) != 26:
             errors.append(f"RJSC scope registry has {len(RJSC_OUT_OF_SCOPE_RULE_IDS)} out-of-scope IDs; expected 26")
+        if sorted(RJSC_OUT_OF_SCOPE_RULE_IDS) != boundary.get("out_of_scope_rule_ids"):
+            errors.append("consolidated register out-of-scope IDs do not match the versioned RJSC scope registry")
+        if len(RJSC_OUT_OF_SCOPE_RULE_IDS) != boundary.get("expected_out_of_scope_rule_count") or len(RJSC_IN_SCOPE_RULE_IDS) != boundary.get("expected_in_scope_rule_count"):
+            errors.append("RJSC in-scope/out-of-scope cardinalities do not match the consolidated register")
     except Exception as exc:
         errors.append(f"unable to load RJSC scope registry: {exc}")
     return errors,[assess_rule(row) for row in rules]
