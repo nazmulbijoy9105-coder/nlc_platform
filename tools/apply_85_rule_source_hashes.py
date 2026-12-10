@@ -47,6 +47,7 @@ def main():
             report["anchor_hashes_recorded"]+=1
     for row in interval.get("rules",[]):
         attach(row.get("primary_instrument"),urls,("url","official_document_url","gazette_artifact_url","official_text_url"))
+        attach(row.get("commencement_instrument"),urls,("gazette_pdf_url","official_document_url","url"))
         for ev in row.get("amendment_candidates",[]):
             attach(ev,urls,("gazette_artifact_url","official_text_url","url","official_document_url"))
     for row in workpack.get("rules",[]):
@@ -67,6 +68,7 @@ def main():
             report["rules_missing_primary_source_hash"].append(rid)
         row["source_validation"]=source
         attach(primary,urls,("url","official_document_url","gazette_artifact_url","official_text_url"))
+        attach(chain.get("commencement_instrument"),urls,("gazette_pdf_url","official_document_url","url"))
         for ev in chain.get("amendment_events",[]):
             attach(ev,urls,("gazette_evidence_url","official_text_url","url","official_document_url"))
         for ev in chain.get("related_instruments",[]):
@@ -87,6 +89,7 @@ def main():
         auth["source_validation"]=source
         row["authority"]=auth
         attach(primary,urls,("url","official_document_url","gazette_artifact_url","official_text_url"))
+        attach(auth.get("commencement_instrument"),urls,("gazette_pdf_url","official_document_url","url"))
         for ev in auth.get("amendment_events",[]):
             attach(ev,urls,("gazette_evidence_url","official_text_url","url","official_document_url"))
         for ev in source.get("related_official_instruments",[]):
