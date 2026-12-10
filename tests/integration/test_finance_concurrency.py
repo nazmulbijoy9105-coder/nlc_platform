@@ -363,7 +363,7 @@ async def _committed_active_subscription(
 @pytest.mark.asyncio
 async def test_postgres_period_end_cancellation_is_processed_once(test_engine):
     """A paid recurring term scheduled for cancellation ends as CANCELLED in PostgreSQL."""
-    sessions, company_id, _, finance_user_id, subscription_id = await _committed_active_subscription(
+    sessions, company_id, client_user_id, finance_user_id, subscription_id = await _committed_active_subscription(
         test_engine, cancel_at_period_end=True
     )
 
@@ -381,6 +381,7 @@ async def test_postgres_period_end_cancellation_is_processed_once(test_engine):
         await set_rls_context(session, str(finance_user_id))
         counts = await SubscriptionService(session).process_due_subscriptions(actor_id=finance_user_id)
         await session.commit()
+        await set_rls_context(session, str(client_user_id))
         subscription = await session.get(ClientSubscription, subscription_id)
         assert counts == {"past_due": 0, "expired": 0, "cancelled": 1}
         assert subscription is not None
@@ -396,7 +397,7 @@ async def test_postgres_period_end_cancellation_is_processed_once(test_engine):
 @pytest.mark.asyncio
 async def test_postgres_subscription_grace_period_then_expiry(test_engine):
     """A paid term enters PAST_DUE during grace, then EXPIRED after grace ends."""
-    sessions, _, _, finance_user_id, subscription_id = await _committed_active_subscription(
+    sessions, _, client_user_id, finance_user_id, subscription_id = await _committed_active_subscription(
         test_engine, grace_days=5
     )
 
@@ -414,6 +415,7 @@ async def test_postgres_subscription_grace_period_then_expiry(test_engine):
         await set_rls_context(session, str(finance_user_id))
         counts = await SubscriptionService(session).process_due_subscriptions(actor_id=finance_user_id)
         await session.commit()
+        await set_rls_context(session, str(client_user_id))
         subscription = await session.get(ClientSubscription, subscription_id)
         assert counts == {"past_due": 1, "expired": 0, "cancelled": 0}
         assert subscription is not None and subscription.status == "PAST_DUE"
