@@ -45,23 +45,27 @@
       "instrument": "SRO No. 321-Law/1994",
       "instrument_type": "COMMENCEMENT_SRO",
       "issuer": "Government of Bangladesh; Ministry of Commerce (as listed in Government Press index)",
-      "publication_date": "1994-11-10",
+      "publication_date": "1994-11-14",
       "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
       "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
       "record_evidence": [
         "DPP November 1994 extraordinary-gazette index lists SRO 321-Law/94, date 10-Nov-1994, Ministry of Commerce, page 5033",
         "DPP-hosted Gazette PDF exists at the indexed artifact URL",
-        "Companies Act 1994 section 1 official text footnote identifies SRO 321-Law/1994 and commencement 1-Dec-1994"
+        "Companies Act 1994 section 1 official text footnote identifies SRO 321-Law/1994 and commencement 1-Dec-1994",
+        "Visual review of the original one-page DPP Gazette PDF shows the Gazette issue date as 14-Nov-1994 and the operative text appoints 1-Dec-1994 as the Companies Act 1994 commencement date under section 1(2).",
+        "The DPP monthly index entry currently records 10-Nov-1994, which conflicts with the date printed on the original Gazette page; retain this discrepancy for source-register reconciliation."
       ],
-      "commencement_clause": "Companies Act 1994 section 1(2), as footnoted in official consolidated text",
+      "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
       "effective_from": "1994-12-01",
       "effective_to": null,
-      "document_authentication_status": "OFFICIAL_INDEX_AND_ARTIFACT_LOCATED; TEXTUAL_AUTHENTICATION_PARTIAL",
+      "document_authentication_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN",
       "limitations": [
         "The one-page scanned PDF text extraction is garbled; compare the visual original and a certified copy before treating every character as authenticated.",
-        "The BDLaws consolidated text is an official legal-information source but is not a substitute for the original Gazette artifact."
+        "The BDLaws consolidated text is an official legal-information source but is not a substitute for the original Gazette artifact.",
+        "Original Gazette page date (14-Nov-1994) conflicts with DPP index date (10-Nov-1994); original page image controls the printed date but index discrepancy must remain recorded."
       ],
-      "artifact_sha256": null
+      "artifact_sha256": null,
+      "indexed_publication_date": "1994-11-10"
     },
     {
       "source_id": "BD_ACT_7_2020",
@@ -5146,5 +5150,19 @@
         "Check whether the amendment affects any of the 85 rule applicability/scope propositions; do not infer an operative interval from the consolidated footnote."
       ]
     }
-  ]
+  ],
+  "reconciliation": {
+    "status": "UNRESOLVED_BRANCH_DIFFERENCES_PRESERVED_FOR_RULE_SPECIFIC_REVIEW",
+    "prior_snapshot_path": "docs/legal/archive/85_rule_operating_interval_register_pr494_snapshot_2026-12-11.json",
+    "prior_snapshot_as_of_date": "2026-11-18",
+    "prior_snapshot_sha256": null,
+    "notes": [
+      "The archived PR494 register is retained byte-for-byte. It must be consulted when resolving any differing candidate provisions, amendment mappings, source claims or commencement records.",
+      "The Companies Act commencement SRO index date (10-Nov-1994) conflicts with the date printed on the visually reviewed original Gazette page (14-Nov-1994). The operative commencement date is recorded as 1-Dec-1994; publication-date discrepancy and original-byte SHA-256 remain open.",
+      "AGM-003/004/005/007 candidate provision and amendment mappings differ between snapshots; no conflicting candidate is promoted to an adjudicated proposition.",
+      "TR-001/TR-006 treatment of Companies Act section 38(3A) differs between snapshots; retain the provision-level amendment question for legal review.",
+      "FX-001 remains outside RJSC scoring scope; related Bangladesh Bank circulars are contextual evidence only and do not enter the product scoring population.",
+      "VAT-003 working version reflects Act 113/2026 as the current located section 64 source from 1-Oct-2026 and retains Ordinance 38/2026 as repealed historical context."
+    ]
+  }
 }
