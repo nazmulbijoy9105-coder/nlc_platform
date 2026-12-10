@@ -1,9 +1,9 @@
 """
-Service to generate branded PDF compliance reports using WeasyPrint.
+Service to generate branded PDF compliance reports using locked-down Chromium.
 
-Every value interpolated into the HTML goes through esc(), and rendering goes
-through pdf_render.render_html_to_pdf_async, which only lets WeasyPrint load
-files from app/static/brand.
+Every tenant-controlled value interpolated into the HTML goes through esc().
+Bundled brand assets are embedded as data URIs, while the shared Chromium
+renderer blocks network and local-file resource access.
 """
 from __future__ import annotations
 
