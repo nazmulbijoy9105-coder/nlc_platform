@@ -59,9 +59,9 @@ def _json_object(value):
     return json.loads(value) if isinstance(value, str) else value
 
 
-async def test_0125_persists_complete_agm001_before_image_and_version(db):
+async def test_0125_persists_complete_agm001_before_image_and_version(migration_db):
     history_rows = (
-        await db.execute(
+        await migration_db.execute(
             text(
                 """
                 SELECT version, change_reason, changed_by, actor_type,
@@ -81,7 +81,7 @@ async def test_0125_persists_complete_agm001_before_image_and_version(db):
 
     current = _json_object(
         (
-            await db.execute(
+            await migration_db.execute(
                 text(
                     """
                     SELECT to_jsonb(rule) AS row_json
@@ -127,7 +127,7 @@ async def test_0125_persists_complete_agm001_before_image_and_version(db):
     version_after_0125 = ".".join(version_parts)
 
     history_0128_rows = (
-        await db.execute(
+        await migration_db.execute(
             text(
                 """
                 SELECT version, change_reason, changed_by, actor_type,
