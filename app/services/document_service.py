@@ -327,6 +327,12 @@ class DocumentService(BaseService[Document]):
         if doc.ai_generated and not doc.human_approved:
             raise ValueError("AI Constitution violation: Unapproved AI document cannot be rendered to PDF.")
 
+        from app.services.pdf_render import require_pdf_renderer_parity
+
+        # Production PDF delivery stays disabled until the renderer parity suite
+        # is verified and the release gate is deliberately opened in code.
+        require_pdf_renderer_parity()
+
         # Download current content from S3
         content = await _download_from_s3(doc.s3_key, self._settings)
 
