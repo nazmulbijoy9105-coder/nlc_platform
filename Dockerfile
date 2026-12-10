@@ -31,7 +31,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 TZ=UTC \
     FONTCONFIG_PATH="/etc/fonts"
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    libpq5 libmagic1 libpango-1.0-0 libpangoft2-1.0-0 \
+    ca-certificates libpq5 libmagic1 libpango-1.0-0 libpangoft2-1.0-0 \
     libharfbuzz0b libharfbuzz-icu0 libfontconfig1 fontconfig \
     libcairo2 libgdk-pixbuf2.0-0 libxml2 libxslt1.1 \
     shared-mime-info fonts-liberation fonts-noto curl tzdata \
