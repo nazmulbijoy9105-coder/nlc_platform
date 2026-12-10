@@ -30,7 +30,7 @@ def upgrade() -> None:
     # least-privilege grant as well; otherwise the dedicated audit login
     # cannot resolve audit.active_legal_rule_ids.
     op.execute("""
-        DO $
+        DO $$
         BEGIN
             IF EXISTS (
                 SELECT 1 FROM pg_roles WHERE rolname = 'nlc_ci_audit_role'
@@ -42,7 +42,7 @@ def upgrade() -> None:
                         'TO nlc_ci_audit_role';
             END IF;
         END
-        $
+        $$
     """)
 
 
