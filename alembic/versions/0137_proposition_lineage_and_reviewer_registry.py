@@ -63,6 +63,23 @@ def upgrade() -> None:
         "GRANT SELECT ON public.legal_reviewer_qualification_registry TO nlc_app_role"
     )
 
+    op.add_column(
+        "legal_proposition_versions",
+        sa.Column("required_fact_keys", postgresql.JSONB(), nullable=False,
+                  server_default=sa.text("'[]'::jsonb")),
+    )
+    op.add_column(
+        "legal_proposition_versions",
+        sa.Column("required_evidence_roles", postgresql.JSONB(), nullable=False,
+                  server_default=sa.text("'[]'::jsonb")),
+    )
+    op.create_check_constraint(
+        "ck_legal_proposition_required_manifest_shapes",
+        "legal_proposition_versions",
+        "jsonb_typeof(required_fact_keys) = 'array' "
+        "AND jsonb_typeof(required_evidence_roles) = 'array'",
+    )
+
     op.create_foreign_key(
         "fk_legal_proposition_rule_catalogue",
         "legal_proposition_versions",
@@ -126,6 +143,8 @@ def upgrade() -> None:
             reviewer_uuid uuid;
             qualification public.legal_reviewer_qualification_registry%ROWTYPE;
             qualification_verified_at timestamptz;
+            required_role text;
+            temporal_version jsonb;
         BEGIN
             IF NEW.validation_state <> 'VALIDATED' THEN
                 RETURN NEW;
@@ -169,6 +188,91 @@ def upgrade() -> None:
             IF qualification_verified_at IS DISTINCT FROM qualification.verified_at THEN
                 RAISE EXCEPTION 'Proposition qualification verification timestamp does not match the trusted registry';
             END IF;
+
+            FOR required_role IN
+                SELECT jsonb_array_elements_text(NEW.required_evidence_roles)
+            LOOP
+                IF NOT EXISTS (
+                    SELECT 1
+                      FROM jsonb_array_elements(NEW.evidence_links) AS evidence(item)
+                     WHERE evidence.item->>'evidence_kind' = required_role
+                       AND evidence.item->>'verification_status' = 'VERIFIED'
+                       AND evidence.item->>'polarity' <> 'CONTRADICTS'
+                ) THEN
+                    RAISE EXCEPTION 'Validated proposition is missing verified evidence role: %', required_role;
+                END IF;
+            END LOOP;
+
+            FOR temporal_version IN
+                SELECT jsonb_array_elements(NEW.temporal_versions)
+            LOOP
+                IF coalesce(temporal_version->>'version_id','') = ''
+                   OR coalesce(temporal_version->>'official_uri','') !~ '^https?://[^[:space:]]+        END;
+        $function$
+    """)
+    op.execute("""
+        CREATE TRIGGER legal_proposition_qualification_guard
+        BEFORE INSERT ON public.legal_proposition_versions
+        FOR EACH ROW EXECUTE FUNCTION public.nlc_validate_legal_proposition_qualification()
+    """)
+    op.execute(
+        "REVOKE ALL ON FUNCTION public.nlc_validate_legal_proposition_lineage() FROM PUBLIC"
+    )
+    op.execute(
+        "REVOKE ALL ON FUNCTION public.nlc_validate_legal_proposition_qualification() FROM PUBLIC"
+    )
+
+
+def downgrade() -> None:
+    op.execute(
+        "DROP TRIGGER IF EXISTS legal_proposition_qualification_guard "
+        "ON public.legal_proposition_versions"
+    )
+    op.execute(
+        "DROP TRIGGER IF EXISTS legal_proposition_lineage_guard "
+        "ON public.legal_proposition_versions"
+    )
+    op.execute(
+        "DROP FUNCTION IF EXISTS public.nlc_validate_legal_proposition_qualification()"
+    )
+    op.execute(
+        "DROP FUNCTION IF EXISTS public.nlc_validate_legal_proposition_lineage()"
+    )
+    op.drop_constraint(
+        "ck_legal_proposition_required_manifest_shapes",
+        "legal_proposition_versions",
+        type_="check",
+    )
+    op.drop_column("legal_proposition_versions", "required_evidence_roles")
+    op.drop_column("legal_proposition_versions", "required_fact_keys")
+    op.drop_constraint(
+        "uq_legal_proposition_supersedes",
+        "legal_proposition_versions",
+        type_="unique",
+    )
+    op.drop_constraint(
+        "fk_legal_proposition_rule_catalogue",
+        "legal_proposition_versions",
+        type_="foreignkey",
+    )
+    op.drop_table("legal_reviewer_qualification_registry")
+
+                   OR temporal_version->>'transitional_status' <> 'RESOLVED'
+                   OR temporal_version->>'legal_effect_status' NOT IN (
+                       'CONFIRMED_APPLIES','CONFIRMED_NO_EFFECT','CONFIRMED_REPEALED'
+                   )
+                   OR temporal_version->>'source_authentication_status' NOT IN (
+                       'VERIFIED_PRIMARY_SOURCE','AUTHENTICATED'
+                   )
+                   OR coalesce(temporal_version->>'effective_from','') = ''
+                   OR (
+                       temporal_version->>'effective_to_exclusive' IS NOT NULL
+                       AND temporal_version->>'effective_to_exclusive'
+                           <= temporal_version->>'effective_from'
+                   ) THEN
+                    RAISE EXCEPTION 'Validated proposition contains an unresolved or unauthenticated temporal provision version';
+                END IF;
+            END LOOP;
             RETURN NEW;
         END;
         $function$
