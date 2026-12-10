@@ -25,25 +25,16 @@ def upgrade() -> None:
         WHERE is_active IS TRUE
           AND verification_status = 'VERIFIED'
     """)
-    # The catalogue inventory migration grants schema access for its own
-    # view. This later view is a distinct object and needs an explicit,
-    # least-privilege grant as well; otherwise the dedicated audit login
-    # cannot resolve audit.active_legal_rule_ids.
-    op.execute("""
-        DO $$
-        BEGIN
-            IF EXISTS (
-                SELECT 1 FROM pg_roles WHERE rolname = 'nlc_ci_audit_role'
-            ) THEN
-                EXECUTE 'GRANT USAGE ON SCHEMA audit TO nlc_ci_audit_role';
-                EXECUTE 'REVOKE ALL PRIVILEGES ON TABLE audit.active_legal_rule_ids '
-                        'FROM PUBLIC, nlc_ci_audit_role';
-                EXECUTE 'GRANT SELECT ON TABLE audit.active_legal_rule_ids '
-                        'TO nlc_ci_audit_role';
-            END IF;
-        END
-        $$
-    """)
+    # Revision 0086 requires this login to exist on every upgraded database.
+    # Use static DDL with the asyncpg-backed migration runner.
+    op.execute("GRANT USAGE ON SCHEMA audit TO nlc_ci_audit_role")
+    op.execute(
+        "REVOKE ALL PRIVILEGES ON TABLE audit.active_legal_rule_ids "
+        "FROM PUBLIC, nlc_ci_audit_role"
+    )
+    op.execute(
+        "GRANT SELECT ON TABLE audit.active_legal_rule_ids TO nlc_ci_audit_role"
+    )
 
 
 def downgrade() -> None:
