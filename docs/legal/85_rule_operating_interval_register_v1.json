@@ -727,6 +727,56 @@
         "Rule-level periodicity and scope remain unresolved."
       ],
       "artifact_sha256": null
+    },
+    {
+      "source_id": "BD_FERA_1947_BB_ISSUER_COPY",
+      "instrument": "Foreign Exchange Regulation Act, 1947 (Act VII of 1947)",
+      "instrument_type": "ACT_ISSUER_COPY",
+      "issuer": "Bangladesh Bank",
+      "publication_date": "1947-03-11",
+      "official_document_url": "https://www.bb.org.bd/feidportal/guidelines/fera1947.pdf",
+      "record_evidence": [
+        "Bangladesh Bank Foreign Investment and Financing Portal hosts the official FERA 1947 PDF.",
+        "BDLaws section 1(3) states the Act commences on a date appointed by Government notification in the Official Gazette; the commencement notification has not yet been located in this source capture."
+      ],
+      "commencement_clause": "FERA 1947 s.1(3)",
+      "effective_from": null,
+      "effective_to": null,
+      "document_authentication_status": "ISSUER_COPY_LOCATED; ORIGINAL_GAZETTE_AND_COMMENCEMENT_NOTIFICATION_NOT_LOCATED",
+      "artifact_sha256": null
+    },
+    {
+      "source_id": "BD_BIDA_PROCEDURE_2023_29_MAY",
+      "instrument": "BIDA Procedure 2023, Memo No. 03.219.344.00.00.1142.2019-849",
+      "instrument_type": "ADMINISTRATIVE_PROCEDURE_GAZETTED",
+      "issuer": "Bangladesh Investment Development Authority; Prime Minister's Office; published by Bangladesh Government Press",
+      "publication_date": "2023-09-07",
+      "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/50274_17214.pdf",
+      "record_evidence": [
+        "DPP-hosted Bangladesh Gazette dated 7-Sep-2023 reproduces BIDA Procedure 2023 with Memo No. 03.219.344.00.00.1142.2019-849 dated 29-May-2023.",
+        "Paragraph 2 states the procedure is effective from its issue date."
+      ],
+      "commencement_clause": "Paragraph 2",
+      "effective_from": "2023-05-29",
+      "effective_to": null,
+      "document_authentication_status": "DPP_GAZETTE_ARTIFACT_LOCATED; ORIGINAL_BYTES_HASH_PENDING",
+      "artifact_sha256": null
+    },
+    {
+      "source_id": "BD_BSEC_FEMALE_ID_EXTENSION_2025",
+      "instrument": "BSEC notification dated 29-Jul-2025 extending female independent director appointment deadline",
+      "instrument_type": "REGULATOR_NOTIFICATION",
+      "issuer": "Bangladesh Securities and Exchange Commission",
+      "publication_date": "2025-07-29",
+      "official_document_url": "https://sec.gov.bd/storage/laws/Notification_29.07.2025.pdf",
+      "record_evidence": [
+        "BSEC Act, Rules and Regulations index lists the notification dated 29-Jul-2025.",
+        "BSEC official download endpoint /storage/laws/Notification_29.07.2025.pdf resolves to the notification."
+      ],
+      "effective_from": null,
+      "effective_to": null,
+      "document_authentication_status": "BSEC_ISSUER_COPY_LOCATED; GAZETTE_STATUS_AND_EFFECT_CLAUSE_REVIEW_REQUIRED",
+      "artifact_sha256": null
     }
   ],
   "interval_method": {
@@ -1954,12 +2004,13 @@
           "claimed_effective_to": "2025-12-31",
           "commencement_or_effect_note": null,
           "amended_provisions": [],
-          "official_text_url": "https://sec.gov.bd/slaws/Notification_29.07.2025.pdf",
+          "official_text_url": "https://sec.gov.bd/storage/laws/Notification_29.07.2025.pdf",
           "gazette_index_url": null,
           "gazette_artifact_url": "https://sec.gov.bd/slaws/Notification_29.07.2025.pdf",
           "primary_record_id": null,
-          "source_claim_status": "OFFICIAL_EXTENSION_NOTICE_LOCATED",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
+          "source_claim_status": "OFFICIAL_BSEC_CURRENT_DOWNLOAD_ENDPOINT_LOCATED",
+          "rule_effect_status": "EXTENSION_NOTICE_LOCATED; RULE_SCOPE_AND_LATER_EXTENSION_REVIEW_REQUIRED",
+          "url": "https://sec.gov.bd/storage/laws/Notification_29.07.2025.pdf"
         },
         {
           "instrument_title": "BSEC female independent director appointment extension, 26 July 2026",
@@ -2080,9 +2131,10 @@
             "Corporate Governance Code Condition 1(2)(a) compliance deadline"
           ],
           "primary_record_id": null,
-          "official_text_url": "https://sec.gov.bd/slaws/Notification_29.07.2025.pdf",
-          "source_claim_status": "REFERENCED_BY_2026_OFFICIAL_BSEC_LETTER; ORIGINAL_ARTIFACT_NOT_RETRIEVED",
-          "rule_effect_status": "HISTORICAL_DEADLINE_CONFIRMED_BY_LATER_ISSUER_LETTER"
+          "official_text_url": "https://sec.gov.bd/storage/laws/Notification_29.07.2025.pdf",
+          "source_claim_status": "OFFICIAL_BSEC_CURRENT_DOWNLOAD_ENDPOINT_LOCATED",
+          "rule_effect_status": "EXTENSION_NOTICE_LOCATED; RULE_SCOPE_AND_LATER_EXTENSION_REVIEW_REQUIRED",
+          "url": "https://sec.gov.bd/storage/laws/Notification_29.07.2025.pdf"
         },
         {
           "instrument_title": "BSEC extension letter dated 26 July 2026",
@@ -2179,12 +2231,13 @@
           "claimed_effective_to": "2025-12-31",
           "commencement_or_effect_note": null,
           "amended_provisions": [],
-          "official_text_url": "https://sec.gov.bd/slaws/Notification_29.07.2025.pdf",
+          "official_text_url": "https://sec.gov.bd/storage/laws/Notification_29.07.2025.pdf",
           "gazette_index_url": null,
           "gazette_artifact_url": "https://sec.gov.bd/slaws/Notification_29.07.2025.pdf",
           "primary_record_id": null,
-          "source_claim_status": "OFFICIAL_EXTENSION_NOTICE_LOCATED",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
+          "source_claim_status": "OFFICIAL_BSEC_CURRENT_DOWNLOAD_ENDPOINT_LOCATED",
+          "rule_effect_status": "EXTENSION_NOTICE_LOCATED; RULE_SCOPE_AND_LATER_EXTENSION_REVIEW_REQUIRED",
+          "url": "https://sec.gov.bd/storage/laws/Notification_29.07.2025.pdf"
         },
         {
           "instrument_title": "BSEC female independent director appointment extension, 26 July 2026",
@@ -2941,12 +2994,15 @@
       "candidate_provisions": [],
       "primary_instrument": {
         "title": "Foreign Exchange Regulation Act, 1947 (Act VII of 1947)",
-        "url": "https://old.bdlaws.minlaw.gov.bd/upload/bdcodeact/2023-12-11-15-13-10-234.-FOREIGN-EXCHANGE-REGULATION-ACT-1947.pdf",
+        "url": "https://www.bb.org.bd/feidportal/guidelines/fera1947.pdf",
         "date": "1947-03-11",
         "publication_date": "1947-03-11",
         "effective_from": null,
         "effective_to": null,
-        "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+        "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
+        "official_document_url": "https://www.bb.org.bd/feidportal/guidelines/fera1947.pdf",
+        "issuer": "Bangladesh Bank official Foreign Investment and Financing Portal",
+        "source_claim_status": "OFFICIAL_BANGLADESH_BANK_ISSUER_COPY_LOCATED; ORIGINAL_GAZETTE_AND_ACT_COMMENCEMENT_STILL_TO_BE_CHECKED"
       },
       "amendment_candidates": [
         {
@@ -3022,7 +3078,8 @@
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
       "missing_provision_candidate": true,
       "unresolved_items": [
-        "PROVISION GAP: FERA 1947 is only the recorded parent-law claim; the exact enabling section and current GFET chapter/paragraph/circular clause for this rule proposition have not been identified. Do not treat the GFET index or FDI portal as a substitute for a provision-level legal mapping.",
+        "PROVISION GAP REMAINS: FERA s.4 is a candidate for unauthorized foreign-exchange dealing, but the rule proposition is too broad to confirm that s.4 is the complete authority. Map the exact conduct, applicable GFET paragraph/circular, permission/exception and transaction class before confirming.",
+        "SOURCE UPDATE: Bangladesh Bank's official FERA 1947 issuer-copy PDF is located at https://www.bb.org.bd/feidportal/guidelines/fera1947.pdf. The prior BDLaws legacy PDF endpoint reset during acquisition. This is an issuer-source copy, not the original 1947 Gazette; commencement still requires the Government Gazette notification under s.1(3).",
         "Exact statutory provision / paragraph / schedule not identified in current workpack.",
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
@@ -3294,7 +3351,14 @@
         "title": "BIDA Procedure 2023 for foreign commercial offices, visa recommendations and work permits",
         "official_primary_record_id": "BD_BIDA_GUIDELINE_2023_21_MAY_COPY",
         "relevant_provision": "Paragraph 6.5.2.3 and Appendix 9",
-        "scope_note": "Conditional administrative requirement; distinguish foreign commercial office permission from work-permit application for foreign/joint-investment companies. Not a universal company capitalization minimum."
+        "scope_note": "Conditional administrative requirement; distinguish foreign commercial office permission from work-permit application for foreign/joint-investment companies. Not a universal company capitalization minimum.",
+        "url": "https://www.dpp.gov.bd/upload_file/gazettes/50274_17214.pdf",
+        "official_document_url": "https://www.dpp.gov.bd/upload_file/gazettes/50274_17214.pdf",
+        "issue_date": "2023-05-29",
+        "gazette_publication_date": "2023-09-07",
+        "effective_from": "2023-05-29",
+        "commencement_clause": "Paragraph 2: procedure effective from date of issue",
+        "status": "DPP_GAZETTE_COPY_LOCATED; ORIGINAL_BYTES_HASH_PENDING; RULE_SCOPE_REVIEW_REQUIRED"
       },
       "amendment_candidates": [
         {
@@ -3315,17 +3379,18 @@
         {
           "instrument_title": "BIDA updated Procedure 2023 (29-May-2023, Memo No. 03.219.344.00.00.1142.2019-849)",
           "instrument_type": "ADMINISTRATIVE_GUIDELINE_UPDATE",
-          "publication_date": "2023-05-29",
-          "claimed_effective_from": null,
+          "publication_date": "2023-09-07",
+          "claimed_effective_from": "2023-05-29",
           "claimed_effective_to": null,
           "commencement_or_effect_note": "Bangladesh Bank FEID Circular Letter No.06 dated 17-Oct-2023 confirms BIDA issued this updated version and gives the BIDA-hosted Guideline2023.pdf URL. The original updated BIDA PDF was not retrievable in this review, so no provision text or interval is assumed from the earlier 21-May copy.",
           "amended_provisions": [
             "BIDA Procedure 2023; exact changes versus 21-May copy not yet authenticated"
           ],
-          "official_text_url": "https://www.bida.gov.bd/storage/app/media/pdf/Guideline2023.pdf",
+          "official_text_url": "https://www.dpp.gov.bd/upload_file/gazettes/50274_17214.pdf",
           "primary_record_id": "BD_BB_FEID_CIRCULAR_LETTER_06_2023",
-          "source_claim_status": "UPDATED_VERSION_REFERENCE_CONFIRMED_BY_BB; ORIGINAL_BIDA_PDF_NOT_RETRIEVED",
-          "rule_effect_status": "SUPERSEDING_VERSION_CANDIDATE; EXACT_CONTENT_AND_EFFECTIVE_DATE_UNRESOLVED"
+          "source_claim_status": "DPP_GAZETTE_ARTIFACT_LOCATED; ISSUE_DATE_AND_EFFECT_CLAUSE_LOCATED",
+          "rule_effect_status": "UPDATED_29_MAY_2023_VERSION_LOCATED; FINAL_APPLICABILITY_AND_RULE_MAPPING_REVIEW_REQUIRED",
+          "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/50274_17214.pdf"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -3340,7 +3405,7 @@
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
       "missing_provision_candidate": false,
       "unresolved_items": [
-        "VERSION GAP: a signed BIDA Procedure 2023 copy dated 21-May-2023 is located, but Bangladesh Bank FEID Circular Letter 06/2023 confirms an updated 29-May-2023 version whose original BIDA PDF was not retrieved. Do not treat the 21-May copy as definitive or assign a final operative interval until the updated version is authenticated.",
+        "SOURCE UPDATE: The 29-May-2023 BIDA Procedure 2023 bearing Memo No. 03.219.344.00.00.1142.2019-849 is located in the DPP-hosted Bangladesh Gazette dated 7-Sep-2023 (gazette PDF 50274_17214.pdf). Paragraph 2 states the procedure takes effect from its issue date, 29-May-2023. The earlier 21-May copy is not the controlling version for this memo. Original-byte hash remains pending.",
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
