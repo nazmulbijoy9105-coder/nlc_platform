@@ -1269,7 +1269,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 ### REG-003 — Registers Not Kept at Registered Office
 
 - **Catalogue anchor:** Unresolved location proposition; Companies Act 1994 (Bangladesh)
-- **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — UNRESOLVED: Section 34(2) is not relied on as location authority; primary-source/qualified legal review required
+- **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — UNRESOLVED: Section 34(2) is not relied on as location authority; primary-source/counsel review required
 
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
