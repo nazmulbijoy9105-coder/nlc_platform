@@ -74,6 +74,7 @@ def source_candidates(register: dict) -> list[dict]:
     for row in register.get("rules", []):
         rid = row.get("rule_id")
         add(row.get("primary_instrument"), rid, "RULE_PRIMARY_INSTRUMENT")
+        add(row.get("commencement_instrument"), rid, "RULE_COMMENCEMENT_INSTRUMENT")
         for event in row.get("amendment_candidates", []):
             add(event, rid, "RULE_AMENDMENT_CANDIDATE")
     for candidate in register.get("unresolved_instrument_candidates", []):
@@ -142,7 +143,10 @@ def main() -> int:
     missing_url_by_rule: dict[str, list[dict]] = {rid: [] for rid in rule_ids}
     for row in register.get("rules", []):
         rid = row.get("rule_id")
-        objects = [("RULE_PRIMARY_INSTRUMENT", row.get("primary_instrument"))]
+        objects = [
+            ("RULE_PRIMARY_INSTRUMENT", row.get("primary_instrument")),
+            ("RULE_COMMENCEMENT_INSTRUMENT", row.get("commencement_instrument")),
+        ]
         objects.extend(("RULE_AMENDMENT_CANDIDATE", item) for item in row.get("amendment_candidates", []))
         for role, obj in objects:
             if not isinstance(obj, dict) or not any(isinstance(obj.get(key), str) and obj.get(key).startswith("https://") for key in URL_FIELDS):
