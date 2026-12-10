@@ -1,0 +1,35 @@
+name: 85-rule issuer source acquisition
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "docs/legal/85_rule_operating_interval_register_v1.json"
+      - "tools/acquire_85_rule_source_artifacts.py"
+      - ".github/workflows/85-rule-source-acquisition.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  acquire-official-source-bytes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Acquire all recorded 85-rule source candidates and calculate SHA-256
+        run: |
+          python tools/acquire_85_rule_source_artifacts.py \
+            --register docs/legal/85_rule_operating_interval_register_v1.json \
+            --out artifacts/85-rule-source-capture
+      - name: Retain original bytes and acquisition manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 85-rule-source-capture-${{ github.sha }}
+          path: artifacts/85-rule-source-capture/
+          if-no-files-found: warn
+          retention-days: 90
