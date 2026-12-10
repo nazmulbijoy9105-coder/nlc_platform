@@ -1149,6 +1149,13 @@ class ComplianceService(BaseService[ComplianceFlag]):
         )
 
         fact_provenance_snapshot = fact_provenance_snapshot or []
+        # Re-check the persisted fact-version chain at the evaluation boundary.
+        # Ambiguous successors fail closed; an unverified court-order successor
+        # cannot silently displace a previously verified hold.
+        fact_rows_result = await self.db.execute(
+            select(CompanyFact).where(CompanyFact.company_id == company_id)
+        )
+        resolve_current_fact_versions(fact_rows_result.scalars().all())
         # Defence in depth: persistence accepts only findings explicitly admitted
         # by the same versioned scope registry used by the evaluator.
         output.flags = filter_rjsc_items(output.flags)
