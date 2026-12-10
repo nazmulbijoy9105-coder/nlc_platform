@@ -36,6 +36,7 @@ def parse_sentry_dsn(dsn: str) -> tuple[str, str, str]:
         parts.scheme.lower() != "https"
         or not hostname
         or not parts.username
+        or parts.password
         or parts.query
         or parts.fragment
     ):
