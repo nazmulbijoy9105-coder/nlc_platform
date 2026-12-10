@@ -14743,10 +14743,19 @@
               "date": "2025-09-30",
               "publication_date": "2025-09-30",
               "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+            },
+            {
+              "title": "Bangladesh Bank FEPD-2 Circular No. 09, 29 October 2026 — consolidated foreign-exchange regulations and operations",
+              "url": "https://www.bb.org.bd/mediaroom/circulars/fepd-2/oct292026fepd-209e.pdf",
+              "publication_date": "2026-10-29",
+              "effective_from": "2026-10-29",
+              "effective_to": "2027-10-28",
+              "status": "BANGLADESH_BANK_OFFICIAL_CIRCULAR_LOCATED; ORIGINAL_BYTES_HASH_PENDING"
             }
           ]
         },
-        "legacy_59_row": null
+        "legacy_59_row": null,
+        "scope_mapping_status": "OUT_OF_SCOPE_RJSC; FOREIGN_EXCHANGE_OBLIGATION_DOES_NOT_AFFECT_RJSC_SCORE_RISK_RESCUE_RELEASE_OR_DECISION_HASH"
       },
       "applicability": {
         "manifest_scope": {
@@ -14876,7 +14885,22 @@
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
         "legacy_evidence_path": null
-      }
+      },
+      "rjsc_scope": {
+        "scope_version": "RJSC_SCOPE_2026-11-24.1",
+        "scope_class": "OUT_OF_SCOPE",
+        "scope_boundary": "NON_RJSC_EXTERNAL_REGULATORY",
+        "rationale": "Foreign-exchange obligations administered by Bangladesh Bank/Authorised Dealer banks, not RJSC.",
+        "score_eligible": false,
+        "risk_eligible": false,
+        "rescue_eligible": false,
+        "release_eligible": false,
+        "scope_decision_status": "EXPLICIT_VERSIONED_SCOPE_REGISTRY_ENTRY; LEGAL_REVIEW_STATUS_REQUIRES_INDEPENDENT_LEGAL_REVIEW"
+      },
+      "scope_mapping_status": "OUT_OF_SCOPE_RJSC; FOREIGN_EXCHANGE_OBLIGATION_DOES_NOT_AFFECT_RJSC_SCORE_RISK_RESCUE_RELEASE_OR_DECISION_HASH",
+      "unresolved_items": [
+        "RJSC SCOPE: FX-001 is explicitly OUT_OF_SCOPE under scope version RJSC_SCOPE_2026-11-24.1 (NON_RJSC_EXTERNAL_REGULATORY). It must not affect RJSC score, risk band, rescue triggers, release, persistence or decision hashing. The underlying external foreign-exchange duty is not waived; its exact conduct/provision remains unmapped because the seed rule is generic."
+      ]
     },
     {
       "rule_id": "INC-001",
