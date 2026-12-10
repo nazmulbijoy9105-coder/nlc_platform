@@ -82,7 +82,10 @@ def upgrade() -> None:
     op.execute("""
         CREATE POLICY legal_proposition_read_validated
         ON public.legal_proposition_versions FOR SELECT
-        USING (validation_state = 'VALIDATED')
+        USING (
+            validation_state = 'VALIDATED'
+            OR (public.nlc_current_user_is_staff() AND created_by = public.nlc_current_user_id())
+        )
     """)
     op.execute("""
         CREATE POLICY legal_proposition_staff_insert
