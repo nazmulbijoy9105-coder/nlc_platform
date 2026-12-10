@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Machine checks for the consolidated 85-rule legal authority register.
+
+Default mode checks structural integrity and rejects premature legal/score
+promotion. --release-check applies the full per-rule legal verification gate.
+This tool does not itself authenticate legal sources or provide legal advice.
+"""
+from __future__ import annotations
+import argparse, json, re, sys
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+REGISTER = ROOT / "docs/legal/85_rule_consolidated_authority_register_v1.json"
+WORKPACK = ROOT / "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
+MANIFEST = ROOT / "docs/legal/85_rule_provenance_manifest.json"
+SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+
+def _load(path: Path) -> dict[str, Any]:
+    with path.open(encoding="utf-8") as handle: return json.load(handle)
+
+def _nonempty(value: Any) -> bool: return isinstance(value, str) and bool(value.strip())
+
+def _sha(value: Any) -> bool: return isinstance(value, str) and bool(SHA256_RE.fullmatch(value))
+
+def _date(value: Any) -> bool:
+    if not _nonempty(value): return False
+    try: date.fromisoformat(value); return True
+    except (TypeError, ValueError): return False
+
+def assess_rule(rule: dict[str, Any]) -> dict[str, Any]:
+    identity=rule.get("canonical_identity") or {}
+    authority=rule.get("authority") or {}
+    source=authority.get("source_validation") or {}
+    proposition=authority.get("current_source_claim") or {}
+    scope=(rule.get("applicability") or {}).get("manifest_scope") or {}
+    facts=(rule.get("fact_schema") or {}).get("required_facts") or []
+    evidence=rule.get("evidence_contract") or {}
+    temporal=rule.get("temporal") or {}
+    interval=temporal.get("rule_interval") or {}
+    runtime=rule.get("runtime_mapping") or {}
+    evaluator=runtime.get("evaluator") or {}
+    legal=rule.get("legal_review") or {}
+    product=rule.get("product_decision") or {}
+    fact_complete=bool(facts) and all(
+        fact.get("mapping_status")=="VERIFIED"
+        and bool(fact.get("candidate_evidence_contract"))
+        and fact["candidate_evidence_contract"].get("issuer_status")=="VERIFIED"
+        and fact["candidate_evidence_contract"].get("status")=="VERIFIED"
+        and any(link.get("status")=="VERIFIED" for link in fact.get("evidence_links",[]))
+        for fact in facts)
+    evidence_complete=(evidence.get("collection_and_verification_status")=="VERIFIED"
+        and evidence.get("evidence_role_status")=="VERIFIED" and bool(evidence.get("evidence_roles"))
+        and all(role.get("issuer_status")=="VERIFIED" for role in evidence.get("evidence_roles",[])))
+    scope_complete=(scope.get("status")=="ASSESSED" and
+        (bool(scope.get("entity_types")) or bool(scope.get("conditions")) or bool(scope.get("exclusions"))))
+    interval_complete=(interval.get("status")=="RESOLVED" and _date(interval.get("from"))
+        and (interval.get("to") is None or _date(interval.get("to")))
+        and authority.get("amendment_completeness")=="COMPLETE")
+    primary=authority.get("primary_instrument") or {}
+    authority_complete=(_nonempty(primary.get("title")) and _nonempty(primary.get("url"))
+        and (bool(source.get("confirmed_exact_provisions")) or
+             (source.get("approved_provision_exception") or {}).get("status")=="APPROVED")
+        and source.get("exact_provision_verification_status")=="VERIFIED"
+        and _sha(source.get("source_capture_sha256")))
+    identity_complete=(identity.get("alias_resolution_status")=="RESOLVED"
+        and _nonempty(identity.get("canonical_rule_uuid")) and _nonempty(identity.get("source_namespace"))
+        and _nonempty(identity.get("identity_rationale")))
+    proposition_complete=(_nonempty(proposition.get("requirement")) and
+        proposition.get("verification_status")=="VERIFIED")
+    runtime_complete=(_nonempty(runtime.get("evaluator_source")) and _nonempty(evaluator.get("source_commit"))
+        and _sha(evaluator.get("artifact_sha256")) and evaluator.get("emitted_rule_ids_tested") is True)
+    legal_complete=(legal.get("status")=="APPROVED" and _nonempty(legal.get("reviewer_id"))
+        and _nonempty(legal.get("reviewer_qualification")) and _date(legal.get("reviewed_at"))
+        and _nonempty(legal.get("review_basis")) and _sha(legal.get("reviewed_payload_sha256")))
+    product_complete=(product.get("status")=="APPROVED" and _nonempty(product.get("decision_owner"))
+        and _date(product.get("decided_at")) and _nonempty(product.get("decision_basis")))
+    gates={"canonical_identity":identity_complete,"primary_authority_and_artifact":authority_complete,
+        "legal_proposition":proposition_complete,"company_applicability":scope_complete,
+        "fact_to_evidence_mapping":fact_complete,"evidence_issuer_authentication":evidence_complete,
+        "operative_interval_and_amendment_history":interval_complete,"runtime_mapping_and_tests":runtime_complete,
+        "qualified_legal_review":legal_complete,"product_owner_disposition":product_complete}
+    return {"rule_id":rule.get("rule_id"),"gates":gates,"ready":all(gates.values())}
+
+def validate(register: dict[str, Any], workpack: dict[str, Any], manifest: dict[str, Any]):
+    errors=[]
+    rules=register.get("rules")
+    if not isinstance(rules,list) or len(rules)!=85:
+        return [f"register must contain exactly 85 rows; found {len(rules) if isinstance(rules,list) else 'non-list'}"],[]
+    ids=[row.get("rule_id") for row in rules]
+    if len(set(ids))!=len(ids): errors.append("duplicate rule_id values in consolidated register")
+    for label,source in (("workpack",workpack),("provenance manifest",manifest)):
+        source_ids=[row.get("rule_id") for row in source.get("rules",[])]
+        if len(source_ids)!=85 or set(source_ids)!=set(ids):
+            errors.append(f"{label} rule identities do not match the consolidated 85-rule set")
+    required=("rule_id","rule_name","recorded_statutory_basis","canonical_identity","authority",
+        "applicability","fact_schema","evidence_contract","temporal","runtime_mapping",
+        "legal_review","product_decision","release")
+    for row in rules:
+        missing=[key for key in required if key not in row]
+        if missing: errors.append(f"{row.get('rule_id')}: missing register fields {', '.join(missing)}")
+        if row.get("release",{}).get("score_eligible") is True:
+            errors.append(f"{row.get('rule_id')}: score_eligible cannot be true in this research register")
+        result=assess_rule(row)
+        if row.get("record_status")=="VERIFIED" and not result["ready"]:
+            errors.append(f"{row.get('rule_id')}: VERIFIED status lacks complete gates")
+    if register.get("legal_release_authorized") is True or register.get("scoring_release_authorized") is True:
+        if not all(assess_rule(row)["ready"] for row in rules):
+            errors.append("register release authorization is true while one or more rule gates are incomplete")
+    return errors,[assess_rule(row) for row in rules]
+
+def build_report(register, assessments, errors):
+    counts={}
+    for item in assessments:
+        for gate,passed in item["gates"].items(): counts[gate]=counts.get(gate,0)+int(passed)
+    ready=sum(item["ready"] for item in assessments)
+    return {"register_id":register.get("register_id"),"as_of_date":register.get("as_of_date"),
+        "canonical_rule_count":len(assessments),"legally_ready_rule_count":ready,
+        "legal_verification_status":"COMPLETE" if ready==85 and not errors else "NOT_ESTABLISHED",
+        "legal_release_authorized":ready==85 and not errors,"scoring_release_authorized":ready==85 and not errors,
+        "gate_pass_counts":counts,"unready_rule_ids":[x["rule_id"] for x in assessments if not x["ready"]],
+        "structural_errors":errors,"source_reconciliation":register.get("source_reconciliation",{})}
+
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--register",type=Path,default=REGISTER)
+    parser.add_argument("--workpack",type=Path,default=WORKPACK)
+    parser.add_argument("--manifest",type=Path,default=MANIFEST)
+    parser.add_argument("--report",type=Path)
+    parser.add_argument("--release-check",action="store_true",
+        help="exit non-zero unless all 85 rule-specific legal gates are complete")
+    args=parser.parse_args()
+    register,workpack,manifest=_load(args.register),_load(args.workpack),_load(args.manifest)
+    errors,assessments=validate(register,workpack,manifest)
+    report=build_report(register,assessments,errors)
+    if args.report:
+        args.report.parent.mkdir(parents=True,exist_ok=True)
+        args.report.write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
+    print(json.dumps(report,indent=2))
+    if errors: return 2
+    if args.release_check and report["legal_verification_status"]!="COMPLETE":
+        print("LEGAL RELEASE BLOCKED: one or more of the 85 rule-specific gates remain incomplete.",file=sys.stderr)
+        return 1
+    return 0
+
+if __name__=="__main__": raise SystemExit(main())
