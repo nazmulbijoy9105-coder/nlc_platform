@@ -732,7 +732,10 @@ jobs:
 
       - name: Run integration tests with coverage baseline
         run: |
-          python -m pytest tests/integration -q -rs --tb=short \
+          python -m pytest tests/integration \
+            tests/unit/test_accountability_contract.py \
+            tests/unit/test_finding_binding.py \
+            -q -rs --tb=short \
             --cov=app --cov-report=term-missing \
             --cov-report=xml:coverage-integration.xml --cov-fail-under=58.0
 
