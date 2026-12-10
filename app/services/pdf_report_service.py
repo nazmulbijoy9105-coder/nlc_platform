@@ -37,6 +37,7 @@ from app.services.pdf_render import (
     asset_uri,
     esc,
     render_html_to_pdf_async,
+    require_pdf_renderer_parity,
     safe_filename_part,
 )
 from app.services.rescue_service import RescueService
@@ -946,6 +947,13 @@ class PDFReportService:
             raise HTTPException(
                 status_code=409,
                 detail="PDF withheld: score reconciliation does not match the authoritative evaluation.",
+            ) from exc
+        try:
+            require_pdf_renderer_parity()
+        except RuntimeError as exc:
+            raise HTTPException(
+                status_code=503,
+                detail="PDF withheld: Chromium renderer Bangla-font, pagination, and document-fidelity parity is not yet verified.",
             ) from exc
         pdf_bytes = await render_html_to_pdf_async(html_content)
 
