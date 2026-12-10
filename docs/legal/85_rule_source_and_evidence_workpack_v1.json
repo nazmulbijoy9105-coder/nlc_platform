@@ -19216,9 +19216,23 @@
         },
         "provision_candidates": [
           "34",
-          "38"
+          "38",
+          "38(3A)"
         ],
-        "amendment_events": [],
+        "amendment_events": [
+          {
+            "instrument": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020)",
+            "publication_date": "2020-11-26",
+            "effective_from": "2020-11-26",
+            "amended_sections": [
+              "38(3A)"
+            ],
+            "official_text_url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
+            "gazette_evidence_url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
+            "scope_note": "Section 4 inserts Companies Act s.38(3A), immediately effective 26-Nov-2020. TR-006 is a composite review prompt; fact applicability and impact require review.",
+            "status": "DPP_ORIGINAL_GAZETTE_LOCATED_SCOPE_REVIEW_PENDING"
+          }
+        ],
         "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
         "operative_interval": {
           "from": null,
@@ -19242,7 +19256,17 @@
           "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         },
         "base_instrument_commencement_from": "1994-12-01",
-        "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
+        "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+        "provisional_provision_effects": [
+          {
+            "provision": "38(3A)",
+            "from": "2020-11-26",
+            "to_exclusive": null,
+            "date_convention": "inclusive_from_exclusive_to",
+            "source_id": "BD_ACT_24_2020",
+            "status": "PROVISIONAL_SOURCE_MATCHED_SCOPE_REVIEW_PENDING"
+          }
+        ]
       },
       "applicability": {
         "company_type_candidates": [],
