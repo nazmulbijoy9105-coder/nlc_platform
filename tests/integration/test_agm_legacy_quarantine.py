@@ -30,7 +30,7 @@ async def test_0055_preserves_legacy_defaults_and_quarantines_unverified_values(
     )
     verified = AGM(
         id=verified_id,
-        company_id=db_company.id,
+        company_id=migration_owner_company.id,
         financial_year=2026,
         members_present=1,
         members_present_verified=True,
@@ -55,7 +55,7 @@ async def test_0055_preserves_legacy_defaults_and_quarantines_unverified_values(
     # The migration has already run in the integration database. Re-execute
     # its idempotent upgrade body against controlled rows to prove the actual
     # SQL preserves legacy values and leaves provenance-backed values intact.
-        migration_path = (
+    migration_path = (
         Path(__file__).resolve().parents[2]
         / "alembic"
         / "versions"
