@@ -1,10 +1,9 @@
 aiofiles==23.2.1
-aistudio-sdk==0.3.8
+aiohttp==3.14.5
 alembic==1.20.0
 amqp==5.3.1
 annotated-doc==0.0.4
 annotated-types==0.7.0
-anthropic==1.11.0
 anyio==4.15.1
 argcomplete==2.1.2
 ast_serialize==0.11.2
@@ -55,16 +54,11 @@ future==1.0.0
 git-filter-repo==2.47.0
 gitdb==4.0.12
 GitPython==3.2.1
-google-auth==2.49.1
-google-genai==1.70.0
 greenlet==3.3.1
 h11==0.16.0
 html5lib==1.1
-httpcore==1.0.9
-httpcore2==2.13.1
 httptools==0.8.0
 httpx==0.28.1
-httpx2==2.13.1
 humanize==4.15.0
 idna==3.20
 imagesize==1.4.1
@@ -88,7 +82,6 @@ msgpack==1.2.3
 mypy==2.3.1
 mypy_extensions==1.1.0
 nox==2022.11.21
-openai==3.22.1
 opentelemetry-api==1.45.2
 orjson==3.12.0
 packageurl-python==0.17.6
