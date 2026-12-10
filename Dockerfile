@@ -19,7 +19,7 @@ COPY requirements-runtime.txt .
 # the customer-facing image. Install binary wheels only; pip is temporary.
 RUN pip install --upgrade "pip==24.0" && \
     pip install --no-cache-dir --no-deps --only-binary=:all: -r requirements-runtime.txt && \
-    pip uninstall -y pip setuptools
+    pip check && pip uninstall -y pip setuptools
 
 # STAGE 2: runtime-base
 FROM python:3.11-slim-bookworm AS runtime-base
