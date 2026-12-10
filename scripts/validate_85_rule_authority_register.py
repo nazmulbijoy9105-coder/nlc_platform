@@ -110,10 +110,15 @@ def validate(register: dict[str, Any], workpack: dict[str, Any], manifest: dict[
         if row.get("record_status")=="VERIFIED" and not result["ready"]:
             errors.append(f"{row.get('rule_id')}: VERIFIED status lacks complete gates")
     all_ready=all(assess_rule(row)["ready"] for row in rules)
+    any_score_eligible=any(row.get("release",{}).get("score_eligible") is True for row in rules)
     if register.get("legal_release_authorized") is True and not all_ready:
         errors.append("legal release authorization is true while one or more rule gates are incomplete")
     if register.get("scoring_release_authorized") is True and not all_ready:
         errors.append("scoring release authorization is true while one or more rule gates are incomplete")
+    if any_score_eligible and not (all_ready and register.get("scoring_release_authorized") is True):
+        errors.append("partial score eligibility is forbidden; all 85 gates and the global scoring release must be complete")
+    if register.get("legal_verification_status") == "COMPLETE" and not all_ready:
+        errors.append("legal_verification_status cannot be COMPLETE while one or more rule gates are incomplete")
     boundary=register.get("scope_boundary",{})
     if boundary.get("expected_out_of_scope_rule_count") != 26:
         errors.append("scope boundary must declare the 26-rule out-of-scope invariance target")
