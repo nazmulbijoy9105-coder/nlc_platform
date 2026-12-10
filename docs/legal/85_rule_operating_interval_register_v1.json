@@ -703,6 +703,30 @@
         "No SHA-256 captured from original downloaded bytes."
       ],
       "artifact_sha256": null
+    },
+    {
+      "source_id": "BD_VAT_AMENDMENT_ACT_113_2026",
+      "instrument": "Value Added Tax and Supplementary Duty (Amendment) Act, 2026 (Act No. 113 of 2026)",
+      "instrument_type": "ACT",
+      "issuer": "National Parliament of Bangladesh; published by Bangladesh Government Press",
+      "publication_date": "2026-11-22",
+      "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/2026-11-04",
+      "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/63510_75719.pdf",
+      "record_evidence": [
+        "DPP November 2026 Extraordinary Gazette index lists Act No. 113 of 2026 on 22-Nov-2026, pages 27279-27280.",
+        "Original DPP Gazette PDF page image identifies Act No. 113 of 2026 and presidential assent/publication on 22-Nov-2026.",
+        "Section 1(2) deems the Act effective 1-Oct-2026; section 2 replaces VAT Act 2012 s.64; section 3 repeals Ordinance 38/2026 and saves acts/actions under it."
+      ],
+      "commencement_clause": "Section 1(2)",
+      "effective_from": "2026-10-01",
+      "effective_to": null,
+      "document_authentication_status": "DPP_INDEX_AND_ORIGINAL_GAZETTE_PDF_PAGE_IMAGES_LOCATED; ORIGINAL_BYTES_HASH_PENDING",
+      "limitations": [
+        "Original byte SHA-256 not yet captured.",
+        "Bangla Gazette text is authoritative; OCR/text extraction is not a substitute for the original page images.",
+        "Rule-level periodicity and scope remain unresolved."
+      ],
+      "artifact_sha256": null
     }
   ],
   "interval_method": {
@@ -4934,7 +4958,8 @@
       "rule_name": "VAT Annual Return Overdue",
       "recorded_basis": "Value Added Tax Act 2012 (Bangladesh)",
       "candidate_provisions": [
-        "Value Added Tax and Supplementary Duty Act 2012, s.64, as substituted by Finance Act 2026 s.11 (effective 1-Jul-2026) and again by VAT Amendment Ordinance 38/2026 s.2 (deemed effective 1-Oct-2026)"
+        "Value Added Tax and Supplementary Duty Act 2012, s.64, as substituted by Finance Act 2026 s.11 (effective 1-Jul-2026) and again by VAT Amendment Ordinance 38/2026 s.2 (deemed effective 1-Oct-2026)",
+        "64"
       ],
       "primary_instrument": {
         "title": "Value Added Tax and Supplementary Duty Act 2012, s.64 (periodic return provision)",
@@ -5000,6 +5025,24 @@
           "primary_record_id": "BD_VAT_AMENDMENT_ORDINANCE_38_2026",
           "source_claim_status": "DPP_INDEX_AND_GAZETTE_HEADER_MATCH",
           "rule_effect_status": "CURRENT_S64_PERIODIC_RETURN_RULE_LOCATED; AS_OF_2026_11_18"
+        },
+        {
+          "instrument_title": "Value Added Tax and Supplementary Duty (Amendment) Act, 2026 (Act No. 113 of 2026)",
+          "instrument_type": "ACT",
+          "publication_date": "2026-11-22",
+          "claimed_effective_from": "2026-10-01",
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Official Bangladesh Gazette Act No. 113 of 2026, published 22-Nov-2026: section 1(2) deems the Act effective from 1-Oct-2026; section 2 substitutes VAT Act 2012 section 64; section 3 repeals VAT Amendment Ordinance 38/2026 and saves acts/actions taken under the repealed Ordinance. Gazette pages 27279-27280. The new section 64 requires returns for each tax period, generally within 15 days, with a 20-day class exception.",
+          "amended_provisions": [
+            64
+          ],
+          "amendment_clause_reference": "Act 113 of 2026 ss.1(2), 2, 3",
+          "official_text_url": "https://www.dpp.gov.bd/upload_file/gazettes/63510_75719.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/2026-11-04",
+          "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/63510_75719.pdf",
+          "primary_record_id": "BD_VAT_AMENDMENT_ACT_113_2026",
+          "source_claim_status": "DPP_OFFICIAL_INDEX_AND_ORIGINAL_GAZETTE_PDF_LOCATED; BYTE_HASH_PENDING",
+          "rule_effect_status": "SECTION_64_REPLACEMENT_AND_ORDINANCE_REPEAL_SAVINGS_LOCATED; RULE_PERIODICITY_AND_SCOPE_REVIEW_REQUIRED"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -5014,7 +5057,8 @@
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
       "missing_provision_candidate": false,
       "unresolved_items": [
-        "CURRENT-LAW WATCH: BSS reported that Parliament passed a VAT and Supplementary Duty (Amendment) Bill on 16-Nov-2026. No authenticated assent/Gazette artifact or Act number for that post-Ordinance bill is pinned in this register as of 18-Nov-2026. Verify the official parliamentary/Gazette record before treating Ordinance 38/2026 as the current s.64 text beyond that point; this news report is a discovery lead, not legal authority.",
+        "RULE/ENGINE MISMATCH: VAT-003 is named 'VAT Annual Return Overdue' and its seed facts test an annual return, while the current s.64 text requires a return for each tax period (generally 15 days, with specified 20-day classes). Identify the actual annual-return provision, if any, or redesign the rule under legal review; do not treat s.64 as an annual-return source.",
+        "CURRENT LAW UPDATE: DPP's original Gazette for VAT and Supplementary Duty (Amendment) Act 2026, Act No. 113 of 2026, published 22-Nov-2026, has been located at pages 27279-27280. Section 1(2) deems it effective from 1-Oct-2026; section 2 substitutes VAT Act 2012 s.64; section 3 repeals Ordinance 38/2026 and saves actions taken under it. Original-byte SHA-256 is pending acquisition. Do not close the interval until the exact repeal/savings effect is reviewed.",
         "Exact statutory provision / paragraph / schedule not identified in current workpack.",
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
