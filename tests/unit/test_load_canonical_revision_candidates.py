@@ -145,7 +145,7 @@ def test_disposable_neon_branch_requires_exact_ephemeral_run_metadata(monkeypatc
                 "id": "br-target",
                 "project_id": loader.PROJECT_ID,
                 "parent_id": loader.REHEARSAL_PARENT_BRANCH_ID,
-                "name": "nlc-0132-candidate-rehearsal-123456-2",
+                "name": "nlc-0133-candidate-rehearsal-123456-2",
                 "default": False,
                 "protected": False,
             }}).encode()
@@ -170,7 +170,7 @@ def test_disposable_neon_branch_rejects_non_ephemeral_or_unverified_metadata(mon
         "id": "br-target",
         "project_id": loader.PROJECT_ID,
         "parent_id": loader.REHEARSAL_PARENT_BRANCH_ID,
-        "name": "nlc-0132-candidate-rehearsal-123456-2",
+        "name": "nlc-0133-candidate-rehearsal-123456-2",
         "default": False,
         "protected": False,
     }
