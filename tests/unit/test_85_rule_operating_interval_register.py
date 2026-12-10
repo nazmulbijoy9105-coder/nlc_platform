@@ -237,15 +237,21 @@ def test_provision_gap_records_explain_missing_legal_mapping() -> None:
         )
 
 
-def test_vat_bill_passage_is_only_a_watch_item_not_an_enacted_source() -> None:
+def test_vat_amendment_act_113_is_the_located_current_s64_source() -> None:
     payload = load_register()
     vat = next(rule for rule in payload["rules"] if rule["rule_id"] == "VAT-003")
-    assert any(
-        item.startswith("CURRENT-LAW WATCH:")
-        and "No authenticated assent/Gazette artifact" in item
-        and "not legal authority" in item
-        for item in vat["unresolved_items"]
+    act113 = next(
+        item for item in vat["amendment_candidates"]
+        if item["primary_record_id"] == "BD_VAT_AMENDMENT_ACT_113_2026"
     )
+    assert act113["claimed_effective_from"] == "2026-10-01"
+    assert "CURRENT_S64_SOURCE" in act113["rule_effect_status"]
+    assert "each tax period" in act113["commencement_or_effect_note"]
+    assert "REPEALED" in next(
+        item["rule_effect_status"] for item in vat["amendment_candidates"]
+        if item["primary_record_id"] == "BD_VAT_AMENDMENT_ORDINANCE_38_2026"
+    )
+    assert vat["source_status"] == "UNVERIFIED_CANDIDATE"
 
 
 def test_amendment_history_coverage_counters_match_rule_records() -> None:
@@ -253,7 +259,7 @@ def test_amendment_history_coverage_counters_match_rule_records() -> None:
     rules = payload["rules"]
     coverage = payload["coverage"]
     assert coverage["located_primary_record_anchors"] == len(payload["located_primary_record_anchors"]) == 27
-    assert coverage["amendment_candidate_entries"] == sum(len(rule["amendment_candidates"]) for rule in rules) == 75
+    assert coverage["amendment_candidate_entries"] == sum(len(rule["amendment_candidates"]) for rule in rules) == 76
     assert coverage["rules_with_amendment_candidates"] == sum(bool(rule["amendment_candidates"]) for rule in rules) == 29
     assert coverage["rules_without_amendment_candidates"] == sum(not rule["amendment_candidates"] for rule in rules) == 56
 
