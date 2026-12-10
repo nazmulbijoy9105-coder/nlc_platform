@@ -24,6 +24,7 @@ RUN pip install --upgrade "pip==24.0" && \
 # STAGE 2: runtime-base
 FROM python:3.11-slim-bookworm AS runtime-base
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 TZ=UTC \
+    PLAYWRIGHT_BROWSERS_PATH="/ms-playwright" \
     PATH="/opt/venv/bin:$PATH" \
     PYTHONPATH="/app" \
     HOME="/tmp" \
@@ -31,13 +32,21 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 TZ=UTC \
     FONTCONFIG_PATH="/etc/fonts"
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    ca-certificates libpq5 libmagic1 libpango-1.0-0 libpangoft2-1.0-0 \
+    ca-certificates libatomic1 libpq5 libmagic1 libpango-1.0-0 libpangoft2-1.0-0 \
     libharfbuzz0b libharfbuzz-icu0 libfontconfig1 fontconfig \
     libcairo2 libgdk-pixbuf2.0-0 libxml2 libxslt1.1 \
-    shared-mime-info fonts-liberation fonts-noto curl tzdata \
+    shared-mime-info fonts-liberation fonts-noto fonts-noto-core curl tzdata \
     && apt-get clean && rm -rf /var/lib/apt/lists/* && fc-cache -fv
 
 COPY --from=builder /opt/venv /opt/venv
+
+# Install only the pinned Playwright Chromium headless shell. The Playwright
+# package pins its browser revision; --with-deps installs the required runtime
+# libraries into this final shared base used by API and worker containers.
+RUN python -m playwright install --with-deps --only-shell chromium && \
+    rm -rf /var/lib/apt/lists/* && \
+    chmod -R a+rX /ms-playwright && \
+    fc-cache -fv
 
 # Fail the production image build unless the exact Pillow payload contains the
 # fixed bundled Brotli decoder and common library. Load common globally first
@@ -86,6 +95,34 @@ RUN mkdir -p /app/static/fonts /app/templates/pdf /tmp/nlc_pdfs && \
 
 COPY --chown=nlc:nlc . /app/
 USER nlc
+
+# Validate the actual non-root production runtime, including the Bengali font
+# and a successful headless Chromium PDF before any image can be promoted.
+RUN python - <<'PY'
+import subprocess
+from playwright.sync_api import sync_playwright
+
+family = subprocess.check_output(
+    ["fc-match", "-f", "%{family}", "Noto Sans Bengali"],
+    text=True,
+).strip()
+assert "Noto Sans Bengali" in family, f"Bangla font unavailable: {family}"
+with sync_playwright() as playwright:
+    browser = playwright.chromium.launch(headless=True, args=["--disable-dev-shm-usage"])
+    try:
+        page = browser.new_page()
+        page.set_content(
+            '<html lang="bn"><body style="font-family: Noto Sans Bengali">'
+            '<p>বাংলাদেশ কোম্পানি আইন, ১৯৯৪</p></body></html>'
+        )
+        page.evaluate("() => document.fonts.ready.then(() => true)")
+        pdf = page.pdf(format="A4", print_background=True, tagged=True)
+        assert pdf.startswith(b"%PDF"), "Chromium did not return a PDF"
+        assert len(pdf) > 1000, "Chromium returned an unexpectedly small PDF"
+    finally:
+        browser.close()
+print(f"Chromium PDF smoke passed; Bangla font: {family}")
+PY
 
 # STAGE 3: worker
 FROM runtime-base AS worker
