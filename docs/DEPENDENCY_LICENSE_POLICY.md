@@ -81,7 +81,7 @@ does not waive notice or attribution obligations.
 | PyMuPDF 1.27.1 | AGPL-3.0 or Artifex commercial | Removed from runtime and development requirement sets after repository search found no application import or use. No AGPL/commercial acceptance is granted. | Not installed by the application; reintroduction requires a new review. |
 | pypdfium2 5.5.0 | BSD-3-Clause / Apache-2.0 plus PDFium bundled dependency licenses | Removed from the production runtime dependency set after repository search found no application import or use. | Reintroduction requires review of the exact wheel's bundled PDFium notices and every included license. |
 | greenlet 3.3.1 | MIT AND Python-2.0 | Approved under the existing MIT and PSFL approvals; retain both sets of applicable notices. | Allowlisted as an explicitly reviewed compound expression. |
-| certifi 2026.11.20 | MPL-2.0 | Not approved; direct pin and unused Requests/Hugging Face client dependencies removed after source scan found no application imports. | Exact-head runtime inventory must prove Certifi is absent transitively; if present, it remains a release blocker. |
+| certifi 2026.11.20 | MPL-2.0 | Not approved; production HTTPX/Requests transport replaced with aiohttp after confirming application code did not use the OpenAI, Anthropic or Google SDK packages. HTTPX remains development-only for ASGI tests. | Runtime inventory must prove Certifi and Requests are absent; development-only copies are not shipped. Any runtime reintroduction remains a release blocker. |
 | Pillow 13.0.0 | MIT-CMU | Approved as the distinct CMU License under the owner decision above; preserve notices and the no-endorsement condition. | Allowed when the license text and notices are retained. |
 | chardet 7.7.0 | LGPL-2.1-or-later | Direct runtime pin removed after repository search found no application import. No LGPL approval is granted. | If installed transitively, remains a release blocker pending replacement or written review. |
 | pyphen 0.19.0 | GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1 | Not approved; its tri-license alternatives require an explicit choice and review of the selected terms and included dictionaries. | Release blocker while present in the installed runtime inventory. |
@@ -150,20 +150,22 @@ pinned `pyphen==0.19.0` consistently in the runtime and development manifests so
 runtime module. This is a technical dependency correction, **not** a licence
 approval. Its GPL/LGPL/MPL alternative expression remains a release blocker.
 
-The application source has no direct Requests or Hugging Face client imports.
-The direct Requests, Hugging Face Hub, and Certifi pins have therefore been
-removed together rather than accepting MPL-2.0 or hiding it from the checker.
-HTTPX-backed API clients retain Python's system OpenSSL verification, while
-Botocore 1.43.106 falls back to its own bundled CA bundle when Certifi is not
-installed ([Botocore TLS implementation](https://github.com/boto/botocore/blob/1.43.106/botocore/httpsession.py)).
-A new runtime regression test asserts that Requests, Certifi, and
-Hugging Face Hub are absent, HTTPX certificate and hostname verification
-remain enabled, and Botocore's bundled CA file exists. The license workflow
-must still confirm Certifi is not pulled transitively; if it is, the checker
-continues to block release. This is a dependency removal and verified TLS
-fallback path, not a license exception or checker change.
+The production HTTP transport has now been moved from HTTPX to
+[aiohttp 3.14.5](https://pypi.org/project/aiohttp/3.14.5/), licensed
+Apache-2.0 AND MIT. The AI drafting and webhook code use a shared transport
+that explicitly creates an OpenSSL system-trust context with certificate-chain
+and hostname verification. Unused OpenAI, Anthropic and Google GenAI SDK
+packages were removed; the application calls the configured AI HTTP APIs
+through the shared transport. Botocore 1.43.106 uses its bundled CA file when
+Certifi is absent ([Botocore TLS implementation](https://github.com/boto/botocore/blob/1.43.106/botocore/httpsession.py)).
+HTTPX remains only in the development manifest for Starlette/FastAPI ASGI
+tests; it is not installed in the production runtime. The license workflow
+now runs a production-environment smoke check requiring Certifi, Requests and
+HTTPX to be absent, and verifies the aiohttp, urllib3 and Botocore TLS
+verification paths. This is a real runtime transport migration, not a
+license exception, allowlist change or checker suppression.
 
-### 5.2 Safe-mode disposition for required PDF and TLS dependencies (2026-12-09)
+### 5.2 Safe-mode disposition for required PDF and TLS dependencies (2026-12-10)
 
 No licence exception or new licence-family approval is made by this disposition.
 
@@ -175,25 +177,27 @@ No licence exception or new licence-family approval is made by this disposition.
   regression tests on representative production reports. The installed
   Pyphen distribution remains a GPL/LGPL/MPL review blocker; version pinning
   is inventory accuracy only.
-- **Certifi 2026.11.20:** remove the direct pin together with the unused
-  Requests and Hugging Face client pins. Keep the license checker unchanged.
-  HTTPX clients must continue using a verified system SSL context, and
-  Botocore/S3 must use its bundled CA fallback when Certifi is absent. The
-  exact-head runtime test covers these configuration invariants; the resolved
-  license inventory must also prove Certifi is absent transitively. If any
-  dependency reintroduces it, release remains blocked. Never disable TLS
-  verification or shadow the Certifi module.
-- **Release behavior:** dependency-license CI remains fail-closed while either
-  package is installed and lacks an authorised, dated disposition. These
-  packages are retained for runtime correctness, not allowlisted. Production
-  image promotion, deployment, and release acceptance remain blocked. No
-  blanket exception, scanner suppression, or weakened checker is permitted.
+- **Certifi 2026.11.20:** removed from the production dependency graph
+  by replacing runtime HTTPX usage with aiohttp and removing unused SDKs that
+  pulled Requests/Certifi transitively. Keep HTTPX development-only for ASGI
+  tests. The production TLS smoke check verifies the OS trust store, aiohttp
+  and urllib3 certificate verification, and Botocore's bundled CA fallback.
+  The exact-head runtime inventory must confirm no Certifi or Requests
+  distribution is installed. If either reappears transitively, release remains
+  blocked. Never disable TLS verification or shadow the Certifi module.
+- **Release behavior:** dependency-license CI remains fail-closed while any
+  unapproved package remains in the production runtime. Pyphen is still a
+  blocker; Certifi removal is pending exact-head inventory and TLS test results.
+  Production image promotion, deployment, and release acceptance remain
+  blocked. No blanket exception, scanner suppression, or weakened checker is
+  permitted.
 
-The alternative-renderer and system-trust-store work must be implemented and
-validated in a separate, reviewable change before either dependency can be
-removed from the resolved runtime inventory. Re-run the complete installed
-runtime inventory and preserve exact-SHA test evidence before changing either
-disposition.
+The PDF renderer replacement must be implemented and validated in a separate,
+reviewable change before Pyphen can be removed. The system-trust transport
+migration is implemented on this branch and must pass the exact-head runtime
+inventory, integration tests and TLS smoke check before Certifi is considered
+closed. Re-run the complete installed runtime inventory and preserve exact-SHA
+test evidence before changing either disposition.
 
 ## 6. Change control
 
