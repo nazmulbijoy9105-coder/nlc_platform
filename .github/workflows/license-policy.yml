@@ -46,8 +46,8 @@ jobs:
                   f"{package} must not be installed in the production runtime"
               )
 
-          import playwright
-          assert playwright.__version__ == "1.65.3"
+          from importlib.metadata import version
+          assert version("playwright") == "1.65.3"
 
           from app.core.http_transport import create_verified_ssl_context
           context = create_verified_ssl_context()
