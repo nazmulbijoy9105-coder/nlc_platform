@@ -143,6 +143,7 @@ async def test_concurrent_pending_submissions_cannot_overbook_invoice(test_engin
     assert sorted(result for result, _ in outcomes) == ["accepted", "rejected"]
 
     async with sessions() as verify:
+        await set_rls_context(verify, str(user_id))
         accepted = await verify.execute(
             select(func.count(PaymentSubmission.id)).where(
                 PaymentSubmission.invoice_id == invoice_id,
@@ -186,6 +187,7 @@ async def test_concurrent_approval_posts_one_payment_and_one_allocation(test_eng
     assert payment_ids[0] == payment_ids[1]
 
     async with sessions() as verify:
+        await set_rls_context(verify, str(user_id))
         payments = await verify.execute(
             select(func.count(Payment.id)).where(
                 Payment.source_submission_id == submission_id
