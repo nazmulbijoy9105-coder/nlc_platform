@@ -77,7 +77,8 @@ def upgrade() -> None:
 
     )
 
-\n
+
+
 
 def downgrade() -> None:
     op.drop_constraint(
