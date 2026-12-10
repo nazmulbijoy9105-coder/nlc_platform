@@ -45,23 +45,27 @@
       "instrument": "SRO No. 321-Law/1994",
       "instrument_type": "COMMENCEMENT_SRO",
       "issuer": "Government of Bangladesh; Ministry of Commerce (as listed in Government Press index)",
-      "publication_date": "1994-11-10",
+      "publication_date": "1994-11-14",
       "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
       "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
       "record_evidence": [
         "DPP November 1994 extraordinary-gazette index lists SRO 321-Law/94, date 10-Nov-1994, Ministry of Commerce, page 5033",
         "DPP-hosted Gazette PDF exists at the indexed artifact URL",
-        "Companies Act 1994 section 1 official text footnote identifies SRO 321-Law/1994 and commencement 1-Dec-1994"
+        "Companies Act 1994 section 1 official text footnote identifies SRO 321-Law/1994 and commencement 1-Dec-1994",
+        "Visual review of the original one-page DPP Gazette PDF shows the Gazette issue date as 14-Nov-1994 and the operative text appoints 1-Dec-1994 as the Companies Act 1994 commencement date under section 1(2).",
+        "The DPP monthly index entry currently records 10-Nov-1994, which conflicts with the date printed on the original Gazette page; retain this discrepancy for source-register reconciliation."
       ],
-      "commencement_clause": "Companies Act 1994 section 1(2), as footnoted in official consolidated text",
+      "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
       "effective_from": "1994-12-01",
       "effective_to": null,
-      "document_authentication_status": "OFFICIAL_INDEX_AND_ARTIFACT_LOCATED; TEXTUAL_AUTHENTICATION_PARTIAL",
+      "document_authentication_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN",
       "limitations": [
         "The one-page scanned PDF text extraction is garbled; compare the visual original and a certified copy before treating every character as authenticated.",
-        "The BDLaws consolidated text is an official legal-information source but is not a substitute for the original Gazette artifact."
+        "The BDLaws consolidated text is an official legal-information source but is not a substitute for the original Gazette artifact.",
+        "Original Gazette page date (14-Nov-1994) conflicts with DPP index date (10-Nov-1994); original page image controls the printed date but index discrepancy must remain recorded."
       ],
-      "artifact_sha256": null
+      "artifact_sha256": null,
+      "indexed_publication_date": "1994-11-10"
     },
     {
       "source_id": "BD_ACT_7_2020",
@@ -846,7 +850,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "ACC-002",
@@ -898,7 +918,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "ACC-003",
@@ -931,7 +967,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "AGM-001",
@@ -965,7 +1017,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "AGM-002",
@@ -999,7 +1067,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "AGM-003",
@@ -1068,7 +1152,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "AGM-004",
@@ -1137,7 +1237,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "AGM-005",
@@ -1171,7 +1287,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "AGM-006",
@@ -1204,7 +1336,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "AGM-007",
@@ -1238,7 +1386,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "AR-001",
@@ -1271,7 +1435,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "AR-002",
@@ -1363,7 +1543,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "AR-003",
@@ -1455,7 +1651,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "AR-004",
@@ -1488,7 +1700,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "AUD-001",
@@ -1521,7 +1749,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "AUD-002",
@@ -1554,7 +1798,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "AUD-003",
@@ -1589,7 +1849,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "AUD-004",
@@ -1623,7 +1899,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "AUD-005",
@@ -1656,7 +1948,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "BNK-001",
@@ -1690,7 +1998,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "BNK-002",
@@ -1741,7 +2065,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "BNK-003",
@@ -1775,7 +2115,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "BOD-001",
@@ -1808,7 +2164,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "BOD-002",
@@ -1841,7 +2213,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "BOD-003",
@@ -1874,7 +2262,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "BSEC-001",
@@ -2329,7 +2733,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "CAP-002",
@@ -2362,7 +2782,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "CAP-003",
@@ -2396,7 +2832,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "CAP-004",
@@ -2430,7 +2882,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "CHG-001",
@@ -2464,7 +2932,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "DEF-001",
@@ -2498,7 +2982,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "DEF-002",
@@ -2531,7 +3031,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "DIR-001",
@@ -2565,7 +3081,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "DIR-002",
@@ -2599,7 +3131,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "DIR-003",
@@ -2632,7 +3180,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "DIR-004",
@@ -2666,7 +3230,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "DIR-005",
@@ -2699,7 +3279,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "DIR-006",
@@ -2732,7 +3328,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "DIR-007",
@@ -2766,7 +3378,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "DIR-008",
@@ -2802,7 +3430,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "DIR-010",
@@ -2835,7 +3479,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "ESC-001",
@@ -2868,7 +3528,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "ESC-002",
@@ -2901,7 +3577,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "ESC-003",
@@ -2937,7 +3629,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "ESC-004",
@@ -2971,7 +3679,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "ESC-005",
@@ -3006,7 +3730,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "FX-001",
@@ -3139,7 +3879,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "INC-003",
@@ -3173,7 +3929,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "INC-004",
@@ -3207,7 +3979,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "INC-005",
@@ -3477,7 +4265,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "LBR-001",
@@ -3716,7 +4520,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "OFF-001",
@@ -3749,7 +4569,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "REG-001",
@@ -3782,7 +4618,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "REG-002",
@@ -3818,7 +4670,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "REG-003",
@@ -3851,7 +4719,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "SH-001",
@@ -3884,7 +4768,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "SH-002",
@@ -3917,7 +4817,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "SH-003",
@@ -3950,7 +4866,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "STR-001",
@@ -3985,7 +4917,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "STR-002",
@@ -4022,7 +4970,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "STR-003",
@@ -4057,7 +5021,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "TAX-001",
@@ -4656,7 +5636,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "TR-002",
@@ -4795,7 +5791,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "TR-004",
@@ -4846,7 +5858,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "TR-005",
@@ -4897,7 +5925,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "TR-006",
@@ -4931,7 +5975,23 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "commencement_instrument": {
+        "source_id": "BD_DPP_SRO_321_LAW_1994",
+        "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+        "instrument_type": "COMMENCEMENT_SRO",
+        "issuer": "Government of Bangladesh; Ministry of Commerce",
+        "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+        "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+        "publication_date": "1994-11-14",
+        "indexed_publication_date": "1994-11-10",
+        "effective_from": "1994-12-01",
+        "effective_to": null,
+        "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+        "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+      },
+      "base_instrument_commencement_from": "1994-12-01",
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
     },
     {
       "rule_id": "VAT-002",
