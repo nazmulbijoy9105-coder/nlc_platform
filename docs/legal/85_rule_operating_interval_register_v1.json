@@ -5167,19 +5167,20 @@
     {
       "instrument_title": "Companies (Amendment) Act, 2005 (candidate Act No. 7 of 2005)",
       "source_lead": "A Bangladesh Government Trade Portal-hosted Companies Act 1994 PDF carries a footnote attributing replacement of Companies Act 1994 s.2(2) and s.2(3) to section 7 of the Companies (Amendment) Act, 2005.",
-      "source_url": "https://www.bangladeshtradeportal.gov.bd/kcfinder/upload/files/Companies%20Act-1994.pdf",
+      "source_url": null,
       "primary_gazette_status": "NOT_LOCATED",
       "publication_date": null,
       "commencement_date": null,
       "affected_parent_provisions": [
         2
       ],
-      "status": "SECONDARY_CONSOLIDATED_FOOTNOTE_ONLY; ORIGINAL_GAZETTE_AND_EFFECTIVE_DATE_UNVERIFIED",
+      "status": "CANDIDATE_INSTRUMENT_IDENTITY_AND_ORIGINAL_GAZETTE_UNVERIFIED; PRIOR_URL_IS_CONSOLIDATED_COMPANIES_ACT_COPY_NOT_AMENDING_ACT",
       "required_next_evidence": [
-        "Locate original Bangladesh Gazette copy of Act No. 7 of 2005 and its DPP index entry.",
-        "Verify Act number/year, assent/publication date, exact section 7 text and commencement clause.",
+        "Locate the original Bangladesh Gazette copy of the alleged Companies (Amendment) Act, 2005 and verify the correct Act number/year; the prior URL was a consolidated Companies Act 1994 copy, not the amending Act.",
+        "Verify the alleged amending Act's exact section 7 text, assent/publication date and commencement clause against the original Gazette.",
         "Check whether the amendment affects any of the 85 rule applicability/scope propositions; do not infer an operative interval from the consolidated footnote."
-      ]
+      ],
+      "rejected_source_url": "https://www.bangladeshtradeportal.gov.bd/kcfinder/upload/files/Companies%20Act-1994.pdf"
     }
   ]
 }
