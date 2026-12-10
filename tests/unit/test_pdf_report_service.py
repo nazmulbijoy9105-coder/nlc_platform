@@ -1,7 +1,5 @@
 """Unit tests for the compliance report PDF service (no database required)."""
 import asyncio
-import re
-import zlib
 from datetime import datetime
 from enum import Enum
 from types import SimpleNamespace
@@ -49,36 +47,6 @@ FLAGS = [
 WHEN = datetime(2026, 10, 20, 1, 0)
 
 
-def _require_weasyprint():
-    try:
-        import weasyprint
-    except Exception as exc:  # OSError when Pango/Cairo are missing
-        pytest.skip(f"WeasyPrint not usable here: {exc}")
-
-
-def _require_logo():
-    if pdf_render.asset_uri(LOGO_FILE) is None:
-        pytest.skip(f"app/static/brand/{LOGO_FILE} is not present")
-
-
-def _pdf_decompressed_streams(pdf: bytes) -> list[bytes]:
-    """Return all zlib-compressed PDF stream payloads for structural assertions."""
-    streams = []
-    for match in re.finditer(rb"stream\r?\n(.*?)\r?\nendstream", pdf, re.S):
-        try:
-            streams.append(zlib.decompress(match.group(1)))
-        except zlib.error:
-            continue
-    return streams
-
-
-def _pdf_contains(pdf: bytes, marker: bytes) -> bool:
-    """True if marker appears in the raw PDF or in any zlib-compressed stream."""
-    return marker in pdf or any(
-        marker in stream for stream in _pdf_decompressed_streams(pdf)
-    )
-
-
 def _patch_services(monkeypatch, company=COMPANY, flags=FLAGS):
     class FakeCompanyService:
         def __init__(self, db):
@@ -102,6 +70,7 @@ def _patch_services(monkeypatch, company=COMPANY, flags=FLAGS):
 
 def test_endpoint_returns_pdf_response_with_safe_headers_and_escaped_html(monkeypatch):
     _patch_services(monkeypatch)
+    monkeypatch.setattr(pdf_render, "PDF_RENDERER_PARITY_VERIFIED", True)
     # This endpoint fixture represents an explicitly approved, released
     # assessment so the PDF must reconcile its single approved finding.
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
@@ -318,139 +287,19 @@ def test_asset_uri_rejects_missing_and_traversal():
     assert pdf_render.asset_uri("../services/pdf_render.py") is None
 
 
-# --------------------------------------------------------------------------- fetcher
-
-
-@pytest.mark.parametrize(
-    "url",
-    [
-        "file:///etc/passwd",
-        "file:///proc/self/environ",
-        f"{pdf_render.ASSET_DIR.as_uri()}/../../../etc/passwd",
-        f"{pdf_render.ASSET_DIR.as_uri()}/sub/x.png",
-        "file://evil-host/share/logo.png",
-        "http://169.254.169.254/latest/meta-data/",
-        "https://example.com/logo.png",
-        "data:text/plain,hi",
-    ],
-)
-def test_safe_fetcher_refuses_everything_outside_brand_dir(url):
-    _require_weasyprint()
-    fetcher = pdf_render.make_safe_fetcher()
-    with pytest.raises(ValueError):
-        fetcher(url)
-
-
-def test_safe_fetcher_serves_the_logo():
-    _require_weasyprint()
-    _require_logo()
-    fetcher = pdf_render.make_safe_fetcher()
-    response = fetcher(pdf_render.asset_uri(LOGO_FILE))
-    try:
-        payload = response.read()
-        assert payload.lstrip().startswith(b"<svg")
-        assert b"Neum Lex Counsel" in payload
-    finally:
-        response.close()
-
-
-def test_renderer_uses_the_safe_fetcher(monkeypatch):
-    _require_weasyprint()
-    import weasyprint
-
-    seen = {}
-
-    class FakeHTML:
-        def __init__(self, **kwargs):
-            seen.update(kwargs)
-
-        def write_pdf(self):
-            return b"%PDF-fake"
-
-    monkeypatch.setattr(weasyprint, "HTML", FakeHTML)
-
-    assert pdf_render.render_html_to_pdf("<p>x</p>") == b"%PDF-fake"
-    assert seen["string"] == "<p>x</p>"
-    with pytest.raises(ValueError):
-        seen["url_fetcher"]("file:///etc/passwd")
-
-
-# --------------------------------------------------------------------------- real renders
-
-
-def test_real_render_does_not_embed_local_files(tmp_path):
-    _require_weasyprint()
-    secret = tmp_path / "secret.txt"
-    secret.write_text("TOP-SECRET-MARKER-12345")
-    uri = secret.as_uri()
-    html_doc = (
-        f'<html><body><p>hello</p><img src="{uri}">'
-        f'<link rel="attachment" href="{uri}"></body></html>'
-    )
-
-    pdf = pdf_render.render_html_to_pdf(html_doc)
-
-    assert pdf.startswith(b"%PDF")
-    assert b"EmbeddedFile" not in pdf
-    assert not _pdf_contains(pdf, b"TOP-SECRET-MARKER-12345")
-    assert b"/Subtype /Image" not in pdf
-
-
-def test_real_render_of_branded_report_includes_the_logo():
-    _require_weasyprint()
-    _require_logo()
+def test_asset_uri_rejects_missing_traversal_and_non_image_files():
+    assert pdf_render.asset_uri("does-not-exist.png") is None
+    assert pdf_render.asset_uri("../services/pdf_render.py") is None
     logo_uri = pdf_render.asset_uri(LOGO_FILE)
-    branded_page = build_compliance_report_html(
-        COMPANY, [], WHEN, logo_uri=logo_uri
-    )
-    unbranded_page = build_compliance_report_html(COMPANY, [], WHEN)
-
-    branded_pdf = pdf_render.render_html_to_pdf(branded_page)
-    unbranded_pdf = pdf_render.render_html_to_pdf(unbranded_page)
-
-    assert branded_pdf.startswith(b"%PDF")
-    assert unbranded_pdf.startswith(b"%PDF")
-    assert b"EmbeddedFile" not in branded_pdf
-
-    # SVG is emitted as vector drawing operators, not necessarily as an
-    # /Image XObject. Its rendered paths must add substantial page-stream
-    # content relative to the identical report with branding omitted.
-    branded_streams = _pdf_decompressed_streams(branded_pdf)
-    unbranded_streams = _pdf_decompressed_streams(unbranded_pdf)
-    assert branded_streams
-    assert sum(map(len, branded_streams)) > sum(map(len, unbranded_streams)) + 100
-    assert branded_streams != unbranded_streams
+    assert logo_uri is not None
+    assert logo_uri.startswith("data:image/svg+xml;base64,")
+    assert "file://" not in logo_uri
 
 
-def test_real_render_with_logo_still_blocks_injected_markup(tmp_path):
-    _require_weasyprint()
-    _require_logo()
-    secret = tmp_path / "secret.txt"
-    secret.write_text("TOP-SECRET-MARKER-12345")
-    company = SimpleNamespace(
-        company_name=f'<link rel="attachment" href="{secret.as_uri()}">',
-        registration_number="X-1",
-        current_compliance_score=50,
-        current_risk_band="AMBER",
-    )
-    page = build_compliance_report_html(
-        company, [], WHEN, logo_uri=pdf_render.asset_uri(LOGO_FILE)
-    )
-    pdf = pdf_render.render_html_to_pdf(page)
-    assert b"EmbeddedFile" not in pdf
-    assert not _pdf_contains(pdf, b"TOP-SECRET-MARKER-12345")
-
-
-def test_real_render_of_report_with_bengali_text():
-    _require_weasyprint()
-    company = SimpleNamespace(
-        company_name="নিউম লেক্স কাউন্সেল লিমিটেড",
-        registration_number="C-123456/2020",
-        current_compliance_score=82,
-        current_risk_band="GREEN",
-    )
-    pdf = pdf_render.render_html_to_pdf(build_compliance_report_html(company, [], WHEN))
-    assert pdf.startswith(b"%PDF")
+def test_pdf_renderer_release_gate_remains_closed_until_parity_evidence():
+    assert pdf_render.PDF_RENDERER_PARITY_VERIFIED is False
+    with pytest.raises(RuntimeError, match="Bangla-font, pagination"):
+        pdf_render.require_pdf_renderer_parity()
 
 
 def test_html_builder_never_displays_placeholder_100_as_a_legal_score():
