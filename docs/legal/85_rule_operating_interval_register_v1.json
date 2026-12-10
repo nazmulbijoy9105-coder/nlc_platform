@@ -3833,6 +3833,21 @@
           "official_text_url": "https://www.bb.org.bd/mediaroom/circulars/fepd-2/oct292026fepd-209e.pdf",
           "source_claim_status": "BANGLADESH_BANK_OFFICIAL_CIRCULAR_LOCATED; ORIGINAL_BYTES_HASH_PENDING",
           "rule_effect_status": "LATEST_CONSOLIDATED_FX_INSTRUCTION_LOCATED; FX-001_RJSC_OUT_OF_SCOPE"
+        },
+        {
+          "instrument_title": "Bangladesh Bank FEPD-2 Circular No. 12, 12 November 2026 — consolidated circular on foreign-exchange regulations: Foreign Currency and Taka Accounts",
+          "instrument_type": "CENTRAL_BANK_CIRCULAR",
+          "publication_date": "2026-11-12",
+          "claimed_effective_from": "2026-11-12",
+          "claimed_effective_to": "2027-11-11",
+          "commencement_or_effect_note": "Issued under FERA 1947 s.20(3). One-year validity from issue date. Repeals existing instructions on foreign-currency accounts in GFET-2018 Volume 1 and subsequent circulars, except monthly reporting instructions in GFET-2018 Volume 2. Covers non-resident/foreign-national foreign-currency and Taka accounts; relevance to any particular FX-001 transaction is unassigned because the seed rule does not identify a transaction.",
+          "amended_provisions": [
+            "FERA 1947 s.20(3) (delegated authority; circular effect)"
+          ],
+          "url": "https://www.bb.org.bd/mediaroom/circulars/fepd-2/nov122026fepd-212e.pdf",
+          "official_text_url": "https://www.bb.org.bd/mediaroom/circulars/fepd-2/nov122026fepd-212e.pdf",
+          "source_claim_status": "BANGLADESH_BANK_OFFICIAL_CIRCULAR_LOCATED; ORIGINAL_BYTES_HASH_PENDING",
+          "rule_effect_status": "RELATED_FX_ACCOUNT_CIRCULAR; TRANSACTION_SPECIFIC_RULE_MAPPING_UNRESOLVED"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
