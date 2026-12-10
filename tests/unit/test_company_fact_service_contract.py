@@ -87,3 +87,10 @@ def test_malformed_stale_court_order_cannot_create_publication_hold():
     source = (root / "app/rule_engine/engine.py").read_text()
     assert 'order_publication_hold = bool(review.get("evidence_verified"))' in source
     assert 'or order_status_stale' not in source
+
+
+def test_counsel_decision_fact_fails_closed_without_trusted_credential_registry():
+    import inspect
+    source = inspect.getsource(CompanyFactService.verify_fact)
+    assert "No independently administered counsel credential registry is configured" in source
+    assert "cannot be marked verified from self-asserted metadata" in source

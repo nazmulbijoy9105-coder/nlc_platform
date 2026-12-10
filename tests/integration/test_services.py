@@ -392,7 +392,8 @@ class TestComplianceService:
         assert persisted_run.flags_snapshot[0]["scoring_status"] == "LEGAL_SCORE_NOT_RELEASED"
         assert persisted_run.flags_snapshot[0]["score_impact_applied"] == 0
         assert persisted_run.engine_version == "test-engine-v1"
-        assert persisted_run.flags_snapshot[0]["rule_version"] == "UNBOUND"
+        assert persisted_run.flags_snapshot[0]["rule_version"] == "test-engine-v1"
+        assert persisted_run.flags_snapshot[0]["catalogue_rule_version"] == ""
         assert persisted_run.flags_snapshot[0]["legal_source_revision_id"] is None
         assert persisted_run.flags_snapshot[0]["legal_revision_binding_status"] == (
             "NOT_BOUND_TO_EFFECTIVE_DATED_LEGAL_REVISION"

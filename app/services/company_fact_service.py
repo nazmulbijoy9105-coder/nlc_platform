@@ -355,17 +355,13 @@ class CompanyFactService:
                 })
                 fact.fact_value = jsonable_encoder(order_payload)
             elif fact.fact_key == "agm_court_order_lawyer_decision":
-                from app.compliance.agm_court_order import AgmLawyerDecision
-                lawyer_decision = AgmLawyerDecision.from_mapping(dict(fact.fact_value or {}))
-                if (
-                    str(reviewer_id) == lawyer_decision.reviewer_id
-                    or str(reviewer_id) != lawyer_decision.reviewer_qualification_verified_by
-                    or lawyer_decision.reviewer_qualification_verified_at > verified_at
-                ):
-                    raise HTTPException(
-                        status_code=403,
-                        detail="The decision's counsel qualification must be verified by a separate reviewer recorded as its qualification verifier.",
-                    )
+                raise HTTPException(
+                    status_code=403,
+                    detail=(
+                        "No independently administered counsel credential registry is configured; "
+                        "a lawyer-decision fact cannot be marked verified from self-asserted metadata."
+                    ),
+                )
             fact.verified_by = reviewer_id
             fact.verified_at = verified_at
         else:
