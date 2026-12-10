@@ -288,6 +288,7 @@ def assess_proposition_application(
     assessment_date remains accepted for caller compatibility but is deliberately
     not used to select the law applicable to an earlier legal event.
     """
+    _ = assessment_date  # Compatibility-only; never substitutes for event_date.
     if proposition.validation_state == "CONFLICTED" or any(
         item.verification_status == "CONFLICTED" for item in evidence
     ):
