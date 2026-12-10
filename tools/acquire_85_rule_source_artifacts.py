@@ -149,7 +149,7 @@ def main() -> int:
         ]
         objects.extend(("RULE_AMENDMENT_CANDIDATE", item) for item in row.get("amendment_candidates", []))
         for role, obj in objects:
-            if not isinstance(obj, dict) or not any(isinstance(obj.get(key), str) and obj.get(key).startswith("https://") for key in URL_FIELDS):
+            if isinstance(obj, dict) and not any(isinstance(obj.get(key), str) and obj.get(key).startswith("https://") for key in URL_FIELDS):
                 missing_url_by_rule.setdefault(rid, []).append({
                     "role": role,
                     "title": (obj or {}).get("title") or (obj or {}).get("instrument_title") or (obj or {}).get("instrument") or "Untitled source",
