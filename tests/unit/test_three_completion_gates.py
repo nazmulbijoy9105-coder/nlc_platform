@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from copy import deepcopy
-
 from scripts.validate_three_completion_gates import evaluate_completion_gates
 
 
