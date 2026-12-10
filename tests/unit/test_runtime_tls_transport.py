@@ -30,6 +30,13 @@ def test_runtime_uses_secure_httpx_and_botocore_tls_without_certifi():
     assert ca_bundle.is_file()
     assert ca_bundle.stat().st_size > 0
 
+    # urllib3-backed transports (including Sentry and Google auth) must
+    # retain certificate verification when Certifi is absent.
+    from urllib3.util.ssl_ import create_urllib3_context
+
+    urllib3_context = create_urllib3_context()
+    assert urllib3_context.verify_mode == ssl.CERT_REQUIRED
+
     system_context = ssl.create_default_context()
     assert system_context.verify_mode == ssl.CERT_REQUIRED
     assert system_context.check_hostname is True
