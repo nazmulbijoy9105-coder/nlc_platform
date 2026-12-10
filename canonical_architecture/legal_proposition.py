@@ -275,22 +275,27 @@ def proposition_authorization_status(rule_id: str) -> dict[str, Any]:
 def assess_proposition_application(
     proposition: QualifiedLegalProposition,
     *,
-    assessment_date: date | None,
+    event_date: date | None = None,
+    assessment_date: date | None = None,
     required_fact_states: dict[str, str],
     evidence: tuple[EvidenceLink, ...] = (),
 ) -> dict[str, Any]:
-    """Gate rule evaluation; this function does not itself decide compliance."""
+    """Gate rule evaluation using the legal event date, never the evaluation date.
+
+    assessment_date remains accepted for caller compatibility but is deliberately
+    not used to select the law applicable to an earlier legal event.
+    """
     if proposition.validation_state == "CONFLICTED" or any(
         item.verification_status == "CONFLICTED" for item in evidence
     ):
         state: AssessmentState = "CONFLICTED"
     elif proposition.validation_state != "VALIDATED":
         state = "REVIEW_REQUIRED"
-    elif proposition.temporal.interval_status != "RESOLVED" or assessment_date is None:
+    elif proposition.temporal.interval_status != "RESOLVED" or event_date is None:
         state = "NOT_EVALUATED"
-    elif proposition.temporal.effective_from and assessment_date < proposition.temporal.effective_from:
+    elif proposition.temporal.effective_from and event_date < proposition.temporal.effective_from:
         state = "OUT_OF_TEMPORAL_SCOPE"
-    elif proposition.temporal.effective_to_exclusive and assessment_date >= proposition.temporal.effective_to_exclusive:
+    elif proposition.temporal.effective_to_exclusive and event_date >= proposition.temporal.effective_to_exclusive:
         state = "OUT_OF_TEMPORAL_SCOPE"
     elif proposition.dependency_mapping_status != "RESOLVED":
         state = "REVIEW_REQUIRED"
