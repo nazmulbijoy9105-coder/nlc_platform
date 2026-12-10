@@ -24,6 +24,10 @@ def _page_text(reader: PdfReader) -> list[str]:
     return [page.extract_text() or "" for page in reader.pages]
 
 
+def _normalise_text(value: str) -> str:
+    return " ".join(value.split())
+
+
 def _a4(page) -> None:
     width = float(page.mediabox.width)
     height = float(page.mediabox.height)
@@ -75,7 +79,7 @@ def test_chromium_preserves_explicit_pagination_and_page_counters():
         </body></html>"""
     )
     assert len(reader.pages) == 3
-    texts = _page_text(reader)
+    texts = [_normalise_text(value) for value in _page_text(reader)]
     for page in reader.pages:
         _a4(page)
     assert "Page-One-Anchor" in texts[0]
@@ -140,7 +144,7 @@ def test_document_fidelity_preserves_report_sections_tables_and_signature():
         </section></body></html>"""
     )
     assert len(reader.pages) == 2
-    first, second = _page_text(reader)
+    first, second = [_normalise_text(value) for value in _page_text(reader)]
     for page in reader.pages:
         _a4(page)
     for anchor in (
