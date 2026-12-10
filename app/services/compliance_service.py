@@ -22,6 +22,7 @@ from __future__ import annotations
 import hashlib
 import logging
 import uuid
+from collections.abc import Mapping
 from fastapi.encoders import jsonable_encoder
 from dataclasses import fields as dataclass_fields
 from datetime import UTC, datetime
@@ -61,6 +62,15 @@ from app.services.notification_service import NotificationService
 from canonical_architecture.scoring_spec import allocate_flag_deductions, category_for_rule, duplicate_event_indices, SCORING_SPEC_VERSION
 
 logger = logging.getLogger("nlc.compliance")
+
+
+def _plain_json_mappings(value: Any) -> Any:
+    """Convert immutable Mapping wrappers into ordinary JSON-compatible containers."""
+    if isinstance(value, Mapping):
+        return {str(key): _plain_json_mappings(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_plain_json_mappings(item) for item in value]
+    return value
 
 
 class RescueWorkflowOutcome(NamedTuple):
@@ -1148,7 +1158,9 @@ class ComplianceService(BaseService[ComplianceFlag]):
             legal_score_is_released,
         )
 
-        fact_provenance_snapshot = fact_provenance_snapshot or []
+        fact_provenance_snapshot = jsonable_encoder(
+            _plain_json_mappings(fact_provenance_snapshot or [])
+        )
         # Re-check the persisted fact-version chain at the evaluation boundary.
         # Ambiguous successors fail closed; an unverified court-order successor
         # cannot silently displace a previously verified hold.
