@@ -126,6 +126,35 @@ def _authority_is_usable(authority: AuthorityReference) -> bool:
     )
 
 
+def _temporal_versions_are_resolved(versions: tuple[Mapping[str, Any], ...]) -> bool:
+    if not versions:
+        return False
+    for version in versions:
+        start_raw = version.get("effective_from")
+        end_raw = version.get("effective_to_exclusive")
+        try:
+            start = date.fromisoformat(str(start_raw))
+            end = date.fromisoformat(str(end_raw)) if end_raw else None
+        except (TypeError, ValueError):
+            return False
+        uri = urlparse(str(version.get("official_uri") or ""))
+        if not (
+            version.get("version_id")
+            and uri.scheme in {"http", "https"}
+            and uri.netloc
+            and version.get("transitional_status") == "RESOLVED"
+            and version.get("legal_effect_status") in {
+                "CONFIRMED_APPLIES", "CONFIRMED_NO_EFFECT", "CONFIRMED_REPEALED"
+            }
+            and version.get("source_authentication_status") in {
+                "VERIFIED_PRIMARY_SOURCE", "AUTHENTICATED"
+            }
+            and (end is None or end > start)
+        ):
+            return False
+    return True
+
+
 def _independent_qualified_adjudication(
     adjudication: Mapping[str, Any], qualified_counsel_ids: frozenset[str] | None
 ) -> bool:
@@ -315,11 +344,12 @@ def proposition_authorization_status(
         )
         for role in proposition.required_evidence_roles
     )
+    all_stored_evidence = tuple(proposition.evidence_links) + tuple(proposition.contradictory_evidence)
     no_stored_contradictions = not any(
         item.polarity == "CONTRADICTS"
         or item.verification_status == "CONFLICTED"
-        for item in proposition.contradictory_evidence
-    )
+        for item in all_stored_evidence
+    ) and all(item.verification_status == "VERIFIED" for item in all_stored_evidence)
     required_fields_resolved = (
         bool(proposition.proposition_text)
         and authority_verified
@@ -327,7 +357,7 @@ def proposition_authorization_status(
         and conditions_resolved
         and exceptions_resolved
         and proposition.temporal.interval_status == "RESOLVED"
-        and bool(proposition.temporal_versions)
+        and _temporal_versions_are_resolved(proposition.temporal_versions)
         and required_roles_resolved
         and no_stored_contradictions
         and proposition.temporal.effective_from is not None
@@ -337,6 +367,7 @@ def proposition_authorization_status(
         )
         and (proposition.event_date_mapping or {}).get("status") == "RESOLVED"
         and bool((proposition.event_date_mapping or {}).get("selected_fact_key"))
+        and (proposition.event_date_mapping or {}).get("selected_fact_key") in proposition.required_fact_keys
         and proposition.dependency_mapping_status == "RESOLVED"
         and proposition.uncertainty_assessment_status == "RESOLVED"
         and proposition.contradiction_assessment_status == "ASSESSED"
@@ -445,6 +476,8 @@ def assess_proposition_application(
         or not proposition.event_date_mapping
         or proposition.event_date_mapping.get("status") != "RESOLVED"
         or not proposition.event_date_mapping.get("selected_fact_key")
+        or proposition.event_date_mapping.get("selected_fact_key") not in supplied_states
+        or not _temporal_versions_are_resolved(proposition.temporal_versions)
         or not proposition.adjudication.get("reviewer_id")
         or not proposition.adjudication.get("rationale")
     ):
