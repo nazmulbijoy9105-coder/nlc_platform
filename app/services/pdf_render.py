@@ -102,10 +102,7 @@ def render_html_to_pdf(html_content: str) -> bytes:
                     timeout=_RENDER_TIMEOUT_MS,
                 )
                 page.emulate_media(media="print")
-                page.evaluate(
-                    "() => document.fonts.ready.then(() => true)",
-                    timeout=_RENDER_TIMEOUT_MS,
-                )
+                page.evaluate("() => document.fonts.ready.then(() => true)")
                 pdf = page.pdf(
                     format="A4",
                     prefer_css_page_size=True,
