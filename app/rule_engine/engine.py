@@ -1188,7 +1188,7 @@ class NLCRuleEngine:
                 score_impact=0,
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                 description="Director count is verified, but the company type needed to select the Section 90 minimum is not verified as private limited or public limited; no threshold is inferred.",
-                statutory_basis="Section 90, Companies Act 1994 (Bangladesh)",
+                statutory_basis="Sections 90(1) and 90(2), Companies Act 1994 (Bangladesh)",
                 state=RuleState.UNKNOWN,
                 eval_state="UNKNOWN",
                 detail={"current_count": c.current_director_count, "company_type": c.company_type},
