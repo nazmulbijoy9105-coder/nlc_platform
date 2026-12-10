@@ -34096,5 +34096,20 @@
     }
    }
   }
- ]
+ ],
+ "scope_boundary": {
+  "assessment_scope": "RJSC_ONLY",
+  "expected_out_of_scope_rule_count": 26,
+  "runtime_invariance_test_path": "tests/unit/test_rjsc_scope_registry.py",
+  "runtime_invariance_test_name": "test_injecting_any_out_of_scope_rule_cannot_change_any_engine_rjsc_decision",
+  "status": "REQUIRES_EXACT_SHA_CI_PASS",
+  "limitation": "Runtime scope isolation is not proof of legal validity or applicability."
+ },
+ "event_specific_guardrails": {
+  "agm_court_order_status_refresh_max_age_days": 30,
+  "stale_or_undecided_order_effect": "WITHHOLD_AFFECTED_PUBLISHED_RISK_BAND",
+  "preserve_verified_operational_hold_when_unverified_successor_submitted": true,
+  "reviewer_decision_timing": "A reasoned event-scoped decision must be recorded before the next affected score publication; absent a configured deadline or decision, keep the outcome withheld.",
+  "status": "30_DAY_FACT_FRESHNESS_POLICY_PRESENT; PUBLICATION_TIMING_REQUIRES_ACCEPTANCE_TEST"
+ }
 }
