@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 REGISTER = ROOT / "docs/legal/85_rule_consolidated_authority_register_v1.json"
 WORKPACK = ROOT / "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
 MANIFEST = ROOT / "docs/legal/85_rule_provenance_manifest.json"
