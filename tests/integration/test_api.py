@@ -395,7 +395,7 @@ class TestCompanies:
         assert run.score is None
         assert run.risk_band == "NOT_EVALUATED"
         assert run.score_breakdown_snapshot == {
-            "snapshot_schema_version": 1,
+            "snapshot_schema_version": 2,
             "status": "NOT_RELEASED",
             "reason": "LEGAL_SCORE_RELEASE_GATE_CLOSED",
             "score": None,
