@@ -1629,8 +1629,7 @@
       "source_validation": {
         "jurisdiction": "BD",
         "candidate_exact_provisions": [
-          "85",
-          "85(1)"
+          "85(1)(a)"
         ],
         "confirmed_exact_provisions": [],
         "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
@@ -2017,8 +2016,7 @@
       "source_validation": {
         "jurisdiction": "BD",
         "candidate_exact_provisions": [
-          "85",
-          "85(1)"
+          "85(1)(a)"
         ],
         "confirmed_exact_provisions": [],
         "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
@@ -2443,8 +2441,7 @@
       "source_validation": {
         "jurisdiction": "BD",
         "candidate_exact_provisions": [
-          "89",
-          "85(2)"
+          "85(2)(b)"
         ],
         "confirmed_exact_provisions": [],
         "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
@@ -2835,8 +2832,7 @@
       "source_validation": {
         "jurisdiction": "BD",
         "candidate_exact_provisions": [
-          "130",
-          "85"
+          "85(1)(a)"
         ],
         "confirmed_exact_provisions": [],
         "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
@@ -5003,7 +4999,8 @@
       "source_validation": {
         "jurisdiction": "BD",
         "candidate_exact_provisions": [
-          "255"
+          "255",
+          "255(8A)"
         ],
         "confirmed_exact_provisions": [],
         "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
@@ -18122,7 +18119,8 @@
       "source_validation": {
         "jurisdiction": "BD",
         "candidate_exact_provisions": [
-          "38(3)"
+          "38(3)",
+          "38(3A)"
         ],
         "confirmed_exact_provisions": [],
         "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
@@ -19380,7 +19378,8 @@
         "jurisdiction": "BD",
         "candidate_exact_provisions": [
           "34",
-          "38"
+          "38",
+          "38(3A)"
         ],
         "confirmed_exact_provisions": [],
         "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
