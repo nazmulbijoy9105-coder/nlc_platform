@@ -26,7 +26,7 @@ def test_all_85_rules_have_versioned_qualified_candidate_objects() -> None:
 def test_candidate_or_missing_authority_never_yields_definitive_conclusion() -> None:
     item = QUALIFIED_LEGAL_PROPOSITION_REGISTRY["AGM-001"]
     result = assess_proposition_application(
-        item, assessment_date=date(2026, 12, 10), required_fact_states={}
+        item, event_date=date(2020, 1, 1), assessment_date=date(2026, 12, 10), required_fact_states={}
     )
     assert result["status"] == "REVIEW_REQUIRED"
     assert result["legal_compliance_conclusion"] is None
@@ -198,3 +198,15 @@ def test_temporal_selector_records_exact_selected_and_rejected_versions(monkeypa
     ]
     assert result["unresolved_temporal_issues"] == []
     assert result["scoring_release_eligible"] is False
+
+
+
+def test_evaluation_date_is_never_substituted_for_missing_legal_event_date() -> None:
+    item = QUALIFIED_LEGAL_PROPOSITION_REGISTRY["AGM-001"]
+    result = assess_proposition_application(
+        item,
+        assessment_date=date(2026, 12, 10),
+        required_fact_states={"last_agm_date": "VERIFIED"},
+    )
+    assert result["status"] == "REVIEW_REQUIRED"
+    assert result["legal_compliance_conclusion"] is None
