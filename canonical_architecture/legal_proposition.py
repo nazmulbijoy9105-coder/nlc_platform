@@ -9,7 +9,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date
-from typing import Any, Literal
+from types import MappingProxyType
+from typing import Any, Literal, Mapping
+from urllib.parse import urlparse
+import re
 
 from canonical_architecture.legal_rule_metadata import (
     EXPECTED_RULE_COUNT,
@@ -84,6 +87,58 @@ class QualifiedLegalProposition:
     scoring_release_eligible: bool = False
     temporal_versions: tuple[dict[str, Any], ...] = ()
     event_date_mapping: dict[str, Any] | None = None
+    required_fact_keys: tuple[str, ...] = ()
+    required_evidence_roles: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "applicability", _deep_freeze(self.applicability))
+        object.__setattr__(self, "conditions", _deep_freeze(self.conditions))
+        object.__setattr__(self, "dependencies", _deep_freeze(self.dependencies))
+        object.__setattr__(self, "exceptions", _deep_freeze(self.exceptions))
+        object.__setattr__(self, "interpretive_uncertainty", _deep_freeze(self.interpretive_uncertainty))
+        object.__setattr__(self, "contradictory_evidence", tuple(self.contradictory_evidence))
+        object.__setattr__(self, "adjudication", _deep_freeze(self.adjudication))
+        object.__setattr__(self, "temporal_versions", _deep_freeze(self.temporal_versions))
+        object.__setattr__(self, "event_date_mapping", _deep_freeze(self.event_date_mapping or {}))
+
+
+def _deep_freeze(value: Any) -> Any:
+    if isinstance(value, Mapping):
+        return MappingProxyType({key: _deep_freeze(item) for key, item in value.items()})
+    if isinstance(value, (list, tuple)):
+        return tuple(_deep_freeze(item) for item in value)
+    if isinstance(value, set):
+        return frozenset(_deep_freeze(item) for item in value)
+    return value
+
+
+def _authority_is_usable(authority: AuthorityReference) -> bool:
+    uri = urlparse(authority.official_uri or "")
+    digest = authority.source_sha256 or ""
+    return bool(
+        authority.authentication_status == "VERIFIED_PRIMARY_SOURCE"
+        and uri.scheme in {"http", "https"}
+        and uri.netloc
+        and re.fullmatch(r"[0-9a-fA-F]{64}", digest)
+    )
+
+
+def _independent_qualified_adjudication(
+    adjudication: Mapping[str, Any], qualified_counsel_ids: frozenset[str] | None
+) -> bool:
+    reviewer_id = str(adjudication.get("reviewer_id") or "")
+    verifier_id = str(adjudication.get("reviewer_qualification_verified_by") or "")
+    return bool(
+        qualified_counsel_ids is not None
+        and reviewer_id in qualified_counsel_ids
+        and adjudication.get("reviewer_qualification_verified") is True
+        and adjudication.get("reviewer_qualification_evidence_ref")
+        and verifier_id
+        and verifier_id != reviewer_id
+        and adjudication.get("reviewer_qualification_verified_at")
+        and adjudication.get("rationale")
+        and adjudication.get("status") == "APPROVED"
+    )
 
 
 def _qualification_items(keys: tuple[str, ...], kind: str) -> tuple[dict[str, Any], ...]:
@@ -201,10 +256,16 @@ def proposition_from_metadata(rule: RuleLegalMetadata) -> QualifiedLegalProposit
             "selected_fact_key": None,
             "adjudication_reference": None,
         },
+        required_fact_keys=tuple(
+            fact.key for fact in rule.fact_inputs if fact.required_for_assessment
+        ),
+        required_evidence_roles=tuple(
+            requirement.evidence_type for requirement in rule.evidence_information_requirements
+        ),
     )
 
 
-def build_qualified_proposition_registry() -> dict[str, QualifiedLegalProposition]:
+def build_qualified_proposition_registry() -> Mapping[str, QualifiedLegalProposition]:
     registry = {
         rule_id: proposition_from_metadata(metadata)
         for rule_id, metadata in LEGAL_RULE_METADATA_REGISTRY.items()
@@ -213,13 +274,15 @@ def build_qualified_proposition_registry() -> dict[str, QualifiedLegalPropositio
         raise RuntimeError("Qualified legal proposition registry must contain exactly 85 canonical rules")
     if any(item.validation_state != "CANDIDATE" or item.scoring_release_eligible for item in registry.values()):
         raise RuntimeError("Candidate registry must not imply legal validation or scoring release")
-    return registry
+    return MappingProxyType(registry)
 
 
 QUALIFIED_LEGAL_PROPOSITION_REGISTRY = build_qualified_proposition_registry()
 
 
-def proposition_authorization_status(rule_id: str) -> dict[str, Any]:
+def proposition_authorization_status(
+    rule_id: str, *, qualified_counsel_ids: frozenset[str] | None = None
+) -> dict[str, Any]:
     """Return the shared legal-authority gate consumed by compliance and rescue."""
     proposition = QUALIFIED_LEGAL_PROPOSITION_REGISTRY.get(rule_id)
     if proposition is None:
@@ -229,12 +292,7 @@ def proposition_authorization_status(rule_id: str) -> dict[str, Any]:
             "authorized": False,
             "reason": "RULE_HAS_NO_CANONICAL_LEGAL_PROPOSITION",
         }
-    authority_verified = (
-        proposition.authority.authentication_status == "VERIFIED_PRIMARY_SOURCE"
-        and bool(proposition.authority.official_uri)
-        and bool(proposition.authority.source_sha256)
-        and len(proposition.authority.source_sha256 or "") == 64
-    )
+    authority_verified = _authority_is_usable(proposition.authority)
     adjudication = proposition.adjudication
     conditions_resolved = all(
         item.get("status") == "ADJUDICATED" for item in proposition.conditions
@@ -250,6 +308,11 @@ def proposition_authorization_status(rule_id: str) -> dict[str, Any]:
         and exceptions_resolved
         and proposition.temporal.interval_status == "RESOLVED"
         and bool(proposition.temporal_versions)
+        and proposition.temporal.effective_from is not None
+        and (
+            proposition.temporal.effective_to_exclusive is None
+            or proposition.temporal.effective_to_exclusive > proposition.temporal.effective_from
+        )
         and (proposition.event_date_mapping or {}).get("status") == "RESOLVED"
         and bool((proposition.event_date_mapping or {}).get("selected_fact_key"))
         and proposition.dependency_mapping_status == "RESOLVED"
@@ -258,6 +321,7 @@ def proposition_authorization_status(rule_id: str) -> dict[str, Any]:
         and adjudication.get("status") == "APPROVED"
         and bool(adjudication.get("reviewer_id"))
         and bool(adjudication.get("rationale"))
+        and _independent_qualified_adjudication(adjudication, qualified_counsel_ids)
     )
     authorized = proposition.validation_state == "VALIDATED" and required_fields_resolved
     return {
@@ -282,48 +346,111 @@ def assess_proposition_application(
     assessment_date: date | None = None,
     required_fact_states: dict[str, str],
     evidence: tuple[EvidenceLink, ...] = (),
+    qualified_counsel_ids: frozenset[str] | None = None,
 ) -> dict[str, Any]:
-    """Gate rule evaluation using the legal event date, never the evaluation date.
-
-    assessment_date remains accepted for caller compatibility but is deliberately
-    not used to select the law applicable to an earlier legal event.
-    """
+    """Gate rule evaluation using the legal event date, never the evaluation date."""
     _ = assessment_date  # Compatibility-only; never substitutes for event_date.
-    if proposition.validation_state == "CONFLICTED" or any(
-        item.verification_status == "CONFLICTED" for item in evidence
+    supplied_states = required_fact_states or {}
+    required_keys = set(proposition.required_fact_keys)
+    missing_facts = sorted(
+        key for key in required_keys if supplied_states.get(key) != "VERIFIED"
+    )
+    conflicted_facts = {
+        key for key, status in supplied_states.items() if status == "CONFLICTED"
+    }
+    all_evidence = tuple(proposition.evidence_links) + tuple(
+        proposition.contradictory_evidence
+    ) + tuple(evidence)
+    verified_contradictions = [
+        item for item in all_evidence
+        if item.polarity == "CONTRADICTS" and item.verification_status == "VERIFIED"
+    ]
+    unverified_contradictions = [
+        item for item in all_evidence
+        if item.polarity == "CONTRADICTS" and item.verification_status != "VERIFIED"
+    ]
+    stored_conflicts = [
+        item for item in tuple(proposition.contradictory_evidence) + tuple(evidence)
+        if item.verification_status == "CONFLICTED"
+    ]
+    authority_ready = _authority_is_usable(proposition.authority)
+    qualifications_ready = _independent_qualified_adjudication(
+        proposition.adjudication, qualified_counsel_ids
+    )
+    conditions_ready = all(
+        item.get("status") == "ADJUDICATED" for item in proposition.conditions
+    )
+    exceptions_ready = all(
+        item.get("status") == "ADJUDICATED" for item in proposition.exceptions
+    )
+    interval_ready = bool(
+        proposition.temporal.interval_status == "RESOLVED"
+        and proposition.temporal.effective_from is not None
+        and (
+            proposition.temporal.effective_to_exclusive is None
+            or proposition.temporal.effective_to_exclusive
+            > proposition.temporal.effective_from
+        )
+    )
+    roles_missing = [
+        role for role in proposition.required_evidence_roles
+        if not any(
+            item.evidence_kind == role and item.verification_status == "VERIFIED"
+            and item.polarity != "CONTRADICTS"
+            for item in all_evidence
+        )
+    ]
+    if (
+        proposition.validation_state == "CONFLICTED"
+        or conflicted_facts
+        or stored_conflicts
+        or verified_contradictions
     ):
         state: AssessmentState = "CONFLICTED"
     elif proposition.validation_state != "VALIDATED":
         state = "REVIEW_REQUIRED"
-    elif proposition.temporal.interval_status != "RESOLVED" or event_date is None:
+    elif (
+        not authority_ready
+        or not qualifications_ready
+        or proposition.applicability.get("mapping_status") != "RESOLVED"
+        or not conditions_ready
+        or not exceptions_ready
+        or not interval_ready
+        or proposition.dependency_mapping_status != "RESOLVED"
+        or proposition.uncertainty_assessment_status != "RESOLVED"
+        or proposition.contradiction_assessment_status != "ASSESSED"
+        or not proposition.proposition_text
+        or not proposition.event_date_mapping
+        or proposition.event_date_mapping.get("status") != "RESOLVED"
+        or not proposition.event_date_mapping.get("selected_fact_key")
+        or not proposition.adjudication.get("reviewer_id")
+        or not proposition.adjudication.get("rationale")
+    ):
+        state = "REVIEW_REQUIRED"
+    elif event_date is None:
         state = "NOT_EVALUATED"
-    elif proposition.temporal.effective_from and event_date < proposition.temporal.effective_from:
+    elif event_date < proposition.temporal.effective_from or (
+        proposition.temporal.effective_to_exclusive
+        and event_date >= proposition.temporal.effective_to_exclusive
+    ):
         state = "OUT_OF_TEMPORAL_SCOPE"
-    elif proposition.temporal.effective_to_exclusive and event_date >= proposition.temporal.effective_to_exclusive:
-        state = "OUT_OF_TEMPORAL_SCOPE"
-    elif proposition.dependency_mapping_status != "RESOLVED":
-        state = "REVIEW_REQUIRED"
-    elif proposition.uncertainty_assessment_status != "RESOLVED":
-        state = "REVIEW_REQUIRED"
-    elif proposition.contradiction_assessment_status != "ASSESSED":
-        state = "REVIEW_REQUIRED"
-    elif not proposition.proposition_text or not proposition.adjudication.get("reviewer_id") or not proposition.adjudication.get("rationale"):
-        state = "REVIEW_REQUIRED"
-    elif any(status != "VERIFIED" for status in required_fact_states.values()):
+    elif missing_facts:
         state = "NOT_EVALUATED"
-    elif any(item.verification_status != "VERIFIED" for item in evidence):
-        state = "NOT_EVALUATED"
+    elif roles_missing or unverified_contradictions:
+        state = "REVIEW_REQUIRED"
+    elif any(item.verification_status != "VERIFIED" for item in all_evidence):
+        state = "REVIEW_REQUIRED"
     else:
         state = "READY_FOR_RULE_EVALUATION"
     return {
         "status": state,
         "legal_compliance_conclusion": None,
         "scoring_release_eligible": False,
-        "missing_or_unverified_facts": sorted(
-            key for key, status in required_fact_states.items() if status != "VERIFIED"
-        ),
+        "missing_or_unverified_facts": missing_facts,
+        "conflicted_fact_keys": sorted(conflicted_facts),
+        "missing_evidence_roles": sorted(roles_missing),
         "contradictory_evidence_count": sum(
-            item.polarity == "CONTRADICTS" for item in evidence
+            item.polarity == "CONTRADICTS" for item in all_evidence
         ),
         "requires_human_adjudication": state in {"REVIEW_REQUIRED", "CONFLICTED"},
     }
