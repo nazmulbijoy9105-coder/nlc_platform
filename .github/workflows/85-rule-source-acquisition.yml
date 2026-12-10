@@ -29,6 +29,7 @@ jobs:
             --register docs/legal/85_rule_operating_interval_register_v1.json \
             --out artifacts/85-rule-source-capture
       - name: Apply captured hashes to all three legal registers without legal promotion
+        id: apply
         if: always()
         run: |
           python tools/apply_85_rule_source_hashes.py \
@@ -37,6 +38,31 @@ jobs:
             --workpack docs/legal/85_rule_source_and_evidence_workpack_v1.json \
             --authority-register docs/legal/85_rule_consolidated_authority_register_v1.json \
             --out artifacts/85-rule-source-hash-register-updates
+      - name: Commit 85-row primary-source hash metadata to this PR branch
+        if: always() && steps.apply.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("artifacts/85-rule-source-hash-register-updates/hash_application_report.json").read_text())
+          if report.get("rules_with_primary_source_hash_count") != 85:
+              raise SystemExit("Refusing to commit incomplete primary-source hash metadata")
+          PY
+          cp artifacts/85-rule-source-hash-register-updates/85_rule_operating_interval_register_v1.json docs/legal/
+          cp artifacts/85-rule-source-hash-register-updates/85_rule_source_and_evidence_workpack_v1.json docs/legal/
+          cp artifacts/85-rule-source-hash-register-updates/85_rule_consolidated_authority_register_v1.json docs/legal/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/legal/85_rule_operating_interval_register_v1.json docs/legal/85_rule_source_and_evidence_workpack_v1.json docs/legal/85_rule_consolidated_authority_register_v1.json
+          if git diff --cached --quiet; then
+            echo "No source hash metadata changes to commit."
+            exit 0
+          fi
+          git commit -m "Record acquired primary-source SHA-256 hashes for 85 rules"
+          git push origin "HEAD:${TARGET_BRANCH}"
       - name: Require 85 of 85 primary source hashes and complete recorded-source capture
         if: always()
         env:
