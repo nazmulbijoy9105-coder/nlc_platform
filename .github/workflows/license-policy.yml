@@ -34,6 +34,31 @@ jobs:
           .venv-app/bin/python -m pip uninstall -y setuptools
           .venv-license-tools/bin/python -m pip install pip-licenses
 
+      - name: Verify production TLS transport without Certifi or Requests
+        run: |
+          set -euo pipefail
+          .venv-app/bin/python - <<'PY'
+          import importlib.util
+          import ssl
+
+          for package in ("certifi", "requests", "httpx"):
+              assert importlib.util.find_spec(package) is None, (
+                  f"{package} must not be installed in the production runtime"
+              )
+
+          from app.core.http_transport import create_verified_ssl_context
+          context = create_verified_ssl_context()
+          assert context.verify_mode == ssl.CERT_REQUIRED
+          assert context.check_hostname is True
+
+          from botocore.httpsession import DEFAULT_CA_BUNDLE, where
+          assert where() == DEFAULT_CA_BUNDLE
+          assert __import__("pathlib").Path(DEFAULT_CA_BUNDLE).is_file()
+
+          from urllib3.util.ssl_ import create_urllib3_context
+          assert create_urllib3_context().verify_mode == ssl.CERT_REQUIRED
+          PY
+
       - name: Enforce explicit approved-license allowlist
         run: |
           set -euo pipefail
