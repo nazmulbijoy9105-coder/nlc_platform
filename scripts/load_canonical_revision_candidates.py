@@ -171,8 +171,19 @@ def _assert_disposable_neon_branch(branch_id: str) -> None:
             "Candidate staging requires the authenticated GitHub Actions run "
             "and Neon API metadata; manual/shared-branch loads are refused."
         )
-    if parent_id != REHEARSAL_PARENT_BRANCH_ID:
-        raise RuntimeError("Candidate staging parent is not the pinned non-default rehearsal backup.")
+    allow_production_child = os.environ.get("NLC_ALLOW_PRODUCTION_CHILD_REHEARSAL") == "1"
+    if parent_id == PRODUCTION_BRANCH_ID:
+        if not allow_production_child:
+            raise RuntimeError(
+                "Production-child candidate staging requires the explicit rehearsal-only opt-in."
+            )
+        expected_parent_id = PRODUCTION_BRANCH_ID
+        expected_name_prefix = "nlc-0133-live-production-rehearsal"
+    elif parent_id == REHEARSAL_PARENT_BRANCH_ID:
+        expected_parent_id = REHEARSAL_PARENT_BRANCH_ID
+        expected_name_prefix = "nlc-0133-candidate-rehearsal"
+    else:
+        raise RuntimeError("Candidate staging parent is not an explicitly approved rehearsal source.")
     request = urllib.request.Request(
         f"https://console.neon.tech/api/v2/projects/{PROJECT_ID}/branches/{branch_id}",
         headers={
@@ -187,11 +198,11 @@ def _assert_disposable_neon_branch(branch_id: str) -> None:
     except (urllib.error.URLError, TimeoutError, ValueError) as exc:
         raise RuntimeError("Unable to verify disposable Neon branch metadata; refusing candidate writes.") from exc
     metadata = payload.get("branch") if isinstance(payload, dict) else None
-    expected_name = f"nlc-0133-candidate-rehearsal-{run_id}-{run_attempt}"
+    expected_name = f"{expected_name_prefix}-{run_id}-{run_attempt}"
     if not isinstance(metadata, dict) or (
         metadata.get("id") != branch_id
         or metadata.get("project_id") != PROJECT_ID
-        or metadata.get("parent_id") != REHEARSAL_PARENT_BRANCH_ID
+        or metadata.get("parent_id") != expected_parent_id
         or metadata.get("name") != expected_name
         or metadata.get("default") is not False
         or metadata.get("protected") is not False
