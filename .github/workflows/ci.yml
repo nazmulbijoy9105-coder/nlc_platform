@@ -73,7 +73,7 @@ jobs:
       - name: Install PDF native test dependency
         run: |
           sudo apt-get update
-          sudo apt-get install -y libharfbuzz-subset0
+          sudo apt-get install -y libharfbuzz-subset0 fonts-noto-core
 
       - name: Install dependencies
         run: |
