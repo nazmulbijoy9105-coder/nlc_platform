@@ -41,3 +41,20 @@ def test_missing_original_source_hash_blocks_authority_gate():
         "exact_provision_verification_status":"VERIFIED","source_capture_sha256":None})
     row["authority"]["primary_instrument"]={"title":"Example Act","url":"https://example.invalid/act"}
     assert assess_rule(row)["gates"]["primary_authority_and_artifact"] is False
+
+
+def test_partial_score_eligibility_is_rejected_even_when_one_rule_is_complete():
+    register=load("85_rule_consolidated_authority_register_v1.json")
+    register["rules"][0]["release"]["score_eligible"]=True
+    workpack=load("85_rule_source_and_evidence_workpack_v1.json")
+    manifest=load("85_rule_provenance_manifest.json")
+    errors,_=validate(register,workpack,manifest)
+    assert any("partial score eligibility is forbidden" in error for error in errors)
+
+def test_scope_register_contains_26_out_of_scope_rules_and_adversarial_test():
+    from canonical_architecture.rjsc_scope import RJSC_OUT_OF_SCOPE_RULE_IDS
+    register=load("85_rule_consolidated_authority_register_v1.json")
+    assert len(RJSC_OUT_OF_SCOPE_RULE_IDS)==26
+    assert register["scope_boundary"]["expected_out_of_scope_rule_count"]==26
+    test_file=ROOT/"tests/unit/test_rjsc_scope_registry.py"
+    assert register["scope_boundary"]["runtime_invariance_test_name"] in test_file.read_text(encoding="utf-8")
