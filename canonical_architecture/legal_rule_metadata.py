@@ -201,7 +201,7 @@ _EXPLICIT_TYPES: dict[str, str] = {
     "managing_director_appointed": "BOOLEAN", "name_change": "BOOLEAN",
     "name_change_pending": "BOOLEAN", "object_clause_change": "BOOLEAN",
     "object_clause_change_pending": "BOOLEAN", "on_rjsc_strike_off_list": "BOOLEAN",
-    "register_of_contracts": "JSON", "register_of_directors_interests": "JSON",
+    "register_of_contracts": "JSON", "register_of_directors_interests": "BOOLEAN",
     "registration_refused": "BOOLEAN", "shares_allotted": "BOOLEAN",
     "voluntary_winding_up": "BOOLEAN",
     "agm_date": "DATE", "agm_held": "BOOLEAN", "agm_quorum_required": "INTEGER",
@@ -879,7 +879,7 @@ def validate_information_submission(rule_id: str, supplied: dict[str, Any]) -> d
     source_verification_status = (
         "VERIFIED_PRIMARY_SOURCE"
         if metadata.legal_source.source_status == "VERIFIED_PRIMARY_SOURCE"
-        else "PENDING_AUTHORIZED_STAFF_VERIFICATION"
+        else "PENDING_AUTHORIZED_RULE_OWNER_VERIFICATION"
     )
     return {
         "rule_id": rule_id,
