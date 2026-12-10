@@ -1641,7 +1641,8 @@
         },
         "candidate_provisions": [
           "85",
-          "85(1)"
+          "85(1)",
+          "85(1)(a)"
         ],
         "amendment_events": [
           {
@@ -2052,7 +2053,8 @@
         },
         "candidate_provisions": [
           "85",
-          "85(1)"
+          "85(1)",
+          "85(1)(a)"
         ],
         "amendment_events": [
           {
@@ -3174,7 +3176,20 @@
           "130",
           "85"
         ],
-        "amendment_events": [],
+        "amendment_events": [
+          {
+            "instrument": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020)",
+            "publication_date": "2020-11-26",
+            "effective_from": "2020-11-26",
+            "amended_sections": [
+              "85(1)(a)"
+            ],
+            "official_text_url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
+            "gazette_evidence_url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
+            "scope_note": "Section 5(1)(a) substitutes 21 days for 14 days in s.85(1)(a). Whether this applies to the notice requirements for an adjourned AGM under AGM-007 requires qualified legal scope review.",
+            "status": "DPP_ORIGINAL_GAZETTE_LOCATED_RULE_SCOPE_REVIEW_PENDING"
+          }
+        ],
         "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
         "current_source_claim": {
           "law": "Companies Act 1994, Section 85 and the company Articles; exact adjournment provision requires counsel verification",
@@ -3348,7 +3363,31 @@
             "original_gazette": "1994-11-14",
             "dpp_index": "1994-11-10"
           }
-        }
+        },
+        "provisional_interval_history": [
+          {
+            "from": "1994-12-01",
+            "to_exclusive": "2020-11-26",
+            "date_convention": "inclusive_from_exclusive_to",
+            "legal_proposition": "Companies Act 1994 s.85(1)(a) general-meeting notice period: 14 days",
+            "source_ids": [
+              "BD_DPP_SRO_321_LAW_1994",
+              "BD_COMPANIES_ACT_1994"
+            ],
+            "status": "PROVISIONAL_STATUTORY_TEXT_MATCHED_RULE_SCOPE_REVIEW_PENDING"
+          },
+          {
+            "from": "2020-11-26",
+            "to_exclusive": null,
+            "date_convention": "inclusive_from_exclusive_to",
+            "legal_proposition": "Companies Act 1994 s.85(1)(a), as amended by Companies (Second Amendment) Act 2020 s.5: general-meeting notice period: 21 days",
+            "source_ids": [
+              "BD_ACT_24_2020"
+            ],
+            "status": "PROVISIONAL_STATUTORY_TEXT_MATCHED_RULE_SCOPE_REVIEW_PENDING"
+          }
+        ],
+        "interval_determination_status": "PROVISIONAL_NOTICE_TEXT_MATCHED; ADJOURNED-MEETING_SCOPE_REVIEW_PENDING"
       },
       "runtime_mapping": {
         "seed_rule_claim": {
@@ -6024,15 +6063,21 @@
           "commencement_evidence": "SRO No. 321-Law/1994 dated 1994-11-10, footnoted in official section 1 text"
         },
         "candidate_provisions": [
-          "255"
+          "255",
+          "255(8A)"
         ],
         "amendment_events": [
           {
             "instrument": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020)",
             "publication_date": "2020-11-26",
             "effective_from": "2020-11-26",
-            "status": "OFFICIAL_TEXT_LOCATED_GAZETTE_ARTIFACT_OPEN",
-            "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html"
+            "status": "DPP_ORIGINAL_GAZETTE_LOCATED_RULE_TRIGGER_SCOPE_REVIEW_PENDING",
+            "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+            "gazette_evidence_url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
+            "amended_sections": [
+              "255(8A)"
+            ],
+            "scope_note": "Act 24/2020 s.1(2) immediately effective 26-Nov-2020. Section 6 inserts s.255(8A), allowing creditors to object at their first meeting to appointment of the Official Liquidator after winding-up proceedings begin. This may affect only procedural review, not the generic liquidator-appointed trigger; qualified scope decision pending."
           }
         ],
         "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -21957,15 +22002,21 @@
           "commencement_evidence": "SRO No. 321-Law/1994 dated 1994-11-10, footnoted in official section 1 text"
         },
         "candidate_provisions": [
-          "38(3)"
+          "38(3)",
+          "38(3A)"
         ],
         "amendment_events": [
           {
             "instrument": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020)",
             "publication_date": "2020-11-26",
             "effective_from": "2020-11-26",
-            "status": "OFFICIAL_TEXT_LOCATED_GAZETTE_ARTIFACT_OPEN",
-            "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html"
+            "status": "DPP_ORIGINAL_GAZETTE_LOCATED_RULE_FACT_AND_SCOPE_REVIEW_PENDING",
+            "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+            "gazette_evidence_url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
+            "amended_sections": [
+              "38(3A)"
+            ],
+            "scope_note": "Act 24/2020 s.1(2) immediately effective 26-Nov-2020. Section 4 inserts s.38(3A), adding prescribed transferor-signature confirmation steps. This is distinct from s.38(3); rule facts and applicability must account for the new subsection."
           }
         ],
         "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
