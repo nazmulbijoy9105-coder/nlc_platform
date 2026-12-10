@@ -76,6 +76,7 @@ pillow @ https://github.com/nazmulbijoy9105-coder/nlc_platform/releases/download
 # Non-production developer platforms retain upstream Pillow; do not deploy those targets.
 pillow==13.0.0 ; sys_platform != "linux" or python_version != "3.11" or platform_machine != "x86_64"
 platformdirs==4.10.0
+playwright==1.65.3
 prettytable==3.17.0
 prometheus_client==0.24.1
 prompt_toolkit==3.0.52
@@ -83,6 +84,7 @@ protobuf==7.34.0
 psutil==7.2.2
 py-serializable==1.1.2
 pyasn1==0.6.5
+pyee==13.0.1
 pyasn1_modules==0.4.2
 pycparser==3.0
 pydantic==2.13.5
@@ -135,9 +137,6 @@ uvicorn==0.54.0
 uvloop==0.23.0 ; sys_platform != "win32"
 vine==5.1.0
 wcwidth==0.6.0
-# Imported by WeasyPrint's text layout path; GPL/LGPL/MPL alternatives remain a release licence blocker.
-pyphen==0.19.0
-weasyprint==70.0
 webencodings==0.5.1
 websockets==16.0
 Werkzeug==3.1.9
