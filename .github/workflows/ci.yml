@@ -333,6 +333,7 @@ jobs:
       JWT_SECRET_KEY: test-secret-key-not-for-production
       NLC_RLS_HMAC_SECRET: ci-only-rls-hmac-secret-not-for-production-2026
       APP_DATABASE_URL: postgresql+asyncpg://nlc_app_role@localhost:5432/nlc_test
+      AUDIT_DATABASE_URL: postgresql+asyncpg://nlc_ci_audit_role@localhost:5432/nlc_test
       REQUIRE_RLS_APP_ROLE: "true"
       ENVIRONMENT: test
 
