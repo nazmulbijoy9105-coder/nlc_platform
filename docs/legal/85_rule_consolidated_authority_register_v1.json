@@ -175,6 +175,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -294,6 +308,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -415,6 +439,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -534,6 +572,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -655,6 +703,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -769,6 +831,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -893,6 +965,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -1050,6 +1136,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -1175,6 +1271,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -1439,6 +1549,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -1596,6 +1716,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -1800,6 +1934,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -1954,6 +2098,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -2158,6 +2316,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -2285,6 +2453,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -2590,6 +2772,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -2713,6 +2905,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -2822,6 +3028,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -2946,6 +3162,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -3050,6 +3280,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -3171,6 +3411,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -3294,6 +3548,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -3439,6 +3703,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -3539,6 +3817,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -3683,6 +3971,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -3783,6 +4085,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -3905,6 +4217,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -4004,6 +4330,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -4126,6 +4462,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -4237,6 +4587,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -4359,6 +4719,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -4500,6 +4874,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -4628,6 +5012,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -4771,6 +5169,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -4897,6 +5305,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -5003,6 +5425,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -5125,6 +5557,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -5230,6 +5676,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -5330,7 +5786,21 @@
           "legal_review_status": "NOT_VALIDATED",
           "historical_version_mapping_status": "NOT_VALIDATED"
         },
-        "legacy_59_row": null
+        "legacy_59_row": null,
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+        }
       },
       "applicability": {
         "manifest_scope": {
@@ -5412,6 +5882,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -5524,7 +6004,21 @@
             }
           ]
         },
-        "legacy_59_row": null
+        "legacy_59_row": null,
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+        }
       },
       "applicability": {
         "manifest_scope": {
@@ -5605,6 +6099,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -5704,7 +6208,21 @@
           "legal_review_status": "NOT_VALIDATED",
           "historical_version_mapping_status": "NOT_VALIDATED"
         },
-        "legacy_59_row": null
+        "legacy_59_row": null,
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+        }
       },
       "applicability": {
         "manifest_scope": {
@@ -5786,6 +6304,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -5907,6 +6435,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -6026,6 +6568,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -6147,6 +6699,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -6267,6 +6833,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -6388,6 +6964,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -6508,6 +7098,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -7635,6 +8235,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -7840,6 +8454,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -7965,6 +8589,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -8186,6 +8824,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -8314,6 +8962,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -8454,6 +9116,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -8578,6 +9250,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -8699,6 +9385,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -8823,6 +9519,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -9042,6 +9752,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -9170,6 +9890,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -9404,6 +10138,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -9530,6 +10274,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -9641,6 +10399,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -9765,6 +10533,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -9950,6 +10732,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -10075,6 +10867,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -10225,6 +11031,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -10348,6 +11164,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -10605,6 +11435,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -10735,6 +11575,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -10921,6 +11775,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -11045,6 +11909,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -11146,6 +12024,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -11267,6 +12155,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -11348,6 +12250,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -11471,6 +12383,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -11741,6 +12667,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -11876,6 +12812,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -11999,6 +12949,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -12120,6 +13080,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -12233,6 +13207,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -12330,7 +13314,21 @@
           "legal_review_status": "NOT_VALIDATED",
           "historical_version_mapping_status": "NOT_VALIDATED"
         },
-        "legacy_59_row": null
+        "legacy_59_row": null,
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+        }
       },
       "applicability": {
         "manifest_scope": {
@@ -12501,6 +13499,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -12600,7 +13608,21 @@
           "legal_review_status": "NOT_VALIDATED",
           "historical_version_mapping_status": "NOT_VALIDATED"
         },
-        "legacy_59_row": null
+        "legacy_59_row": null,
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+        }
       },
       "applicability": {
         "manifest_scope": {
@@ -12776,6 +13798,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -12881,7 +13913,21 @@
           "legal_review_status": "NOT_VALIDATED",
           "historical_version_mapping_status": "NOT_VALIDATED"
         },
-        "legacy_59_row": null
+        "legacy_59_row": null,
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+        }
       },
       "applicability": {
         "manifest_scope": {
@@ -13019,6 +14065,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -13121,7 +14177,21 @@
           "legal_review_status": "NOT_VALIDATED",
           "historical_version_mapping_status": "NOT_VALIDATED"
         },
-        "legacy_59_row": null
+        "legacy_59_row": null,
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+        }
       },
       "applicability": {
         "manifest_scope": {
@@ -13203,6 +14273,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -13304,7 +14384,21 @@
           "legal_review_status": "NOT_VALIDATED",
           "historical_version_mapping_status": "NOT_VALIDATED"
         },
-        "legacy_59_row": null
+        "legacy_59_row": null,
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+        }
       },
       "applicability": {
         "manifest_scope": {
@@ -13387,6 +14481,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -13719,6 +14823,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -13894,6 +15012,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -14020,6 +15148,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -14185,6 +15327,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -14311,6 +15463,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -14449,6 +15615,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -14988,6 +16164,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -15225,6 +16415,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -16365,6 +17565,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -16479,6 +17693,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -16600,6 +17824,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -16731,6 +17969,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -16853,6 +18101,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -16967,6 +18229,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -17094,6 +18366,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -17279,6 +18565,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -17402,6 +18698,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -17547,6 +18857,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -17669,6 +18989,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -17774,6 +19108,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -17896,6 +19240,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -18001,6 +19359,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -18123,6 +19491,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -18228,6 +19610,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -18354,6 +19746,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -18492,6 +19898,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -18622,6 +20038,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -18762,6 +20192,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -18888,6 +20328,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -19021,6 +20475,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -20491,6 +21955,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -20664,6 +22142,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -21081,6 +22569,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -21240,6 +22742,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -21379,6 +22891,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -21538,6 +23064,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -21678,6 +23214,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -21855,6 +23405,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
@@ -21982,6 +23542,20 @@
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
           "counsel_disposition_status": "NOT_APPROVED"
+        },
+        "commencement_instrument": {
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "instrument_title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+          "instrument_type": "COMMENCEMENT_SRO",
+          "issuer": "Government of Bangladesh; Ministry of Commerce",
+          "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
+          "publication_date": "1994-11-14",
+          "indexed_publication_date": "1994-11-10",
+          "effective_from": "1994-12-01",
+          "effective_to": null,
+          "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
+          "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
         }
       },
       "applicability": {
@@ -22088,6 +23662,16 @@
           "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
           "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
           "missing_provision_candidate": false
+        },
+        "base_instrument_commencement_evidence": {
+          "from": "1994-12-01",
+          "source_id": "BD_DPP_SRO_321_LAW_1994",
+          "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+          "status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+          "publication_date_conflict": {
+            "original_gazette": "1994-11-14",
+            "dpp_index": "1994-11-10"
+          }
         }
       },
       "runtime_mapping": {
