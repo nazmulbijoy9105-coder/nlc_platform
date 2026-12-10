@@ -247,6 +247,7 @@ def _fully_adjudicated_proposition(**overrides):
         "temporal_versions": ({
             "version_id": "synthetic-v1",
             "official_uri": "https://example.invalid/provision",
+            "source_sha256": "c" * 64,
             "effective_from": "1994-12-01",
             "transitional_status": "RESOLVED",
             "legal_effect_status": "CONFIRMED_APPLIES",
