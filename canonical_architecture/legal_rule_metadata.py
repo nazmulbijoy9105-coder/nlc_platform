@@ -235,6 +235,8 @@ def _infer_fact_type(key: str) -> tuple[str, str]:
     """Conservative field typing; fallback strings remain explicitly provisional."""
     if key in _EXPLICIT_TYPES:
         return _EXPLICIT_TYPES[key], "EXPLICIT_FIELD_TYPE_MAP"
+    if key == "register_of_directors_interests":
+        return "BOOLEAN", "EXPLICIT_FIELD_TYPE_MAP"
     k = key.lower()
     if k.endswith("_evidence_ref") or k.endswith("_ref") or k.endswith("_by") or k.endswith("_name"):
         return "STRING", "KEY_SUFFIX_TYPE_RULE"
@@ -860,7 +862,7 @@ def validate_information_submission(rule_id: str, supplied: dict[str, Any]) -> d
     source_verification_status = (
         "VERIFIED_PRIMARY_SOURCE"
         if metadata.legal_source.source_status == "VERIFIED_PRIMARY_SOURCE"
-        else "PENDING_AUTHORIZED_RULE_OWNER_VERIFICATION"
+        else "PENDING_AUTHORIZED_STAFF_VERIFICATION"
     )
     return {
         "rule_id": rule_id,
