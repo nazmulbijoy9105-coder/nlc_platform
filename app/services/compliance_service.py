@@ -37,6 +37,7 @@ from app.compliance.fact_provenance import (
     fact_freshness_max_age_days,
     fact_freshness_status,
     is_internal_profile_fact_key,
+    resolve_current_fact_versions,
     verified_authoritative_fact_keys,
 )
 from app.models.rules import LegalRule
@@ -607,20 +608,9 @@ class ComplianceService(BaseService[ComplianceFlag]):
         grouped_facts: dict[str, list[CompanyFact]] = {}
         for fact in fact_result.scalars().all():
             grouped_facts.setdefault(fact.fact_key, []).append(fact)
-        current_facts: list[CompanyFact] = []
-        for fact_key, versions in grouped_facts.items():
-            superseded_ids = {
-                item.supersedes_fact_id
-                for item in versions if item.supersedes_fact_id is not None
-            }
-            tips = [item for item in versions if item.id not in superseded_ids]
-            if len(tips) != 1:
-                raise ValueError(
-                    f"Company fact version chain for {fact_key} is ambiguous; evaluation is withheld."
-                )
-            latest = tips[0]
-            if latest.verification_status not in {"REJECTED", "SUPERSEDED"}:
-                current_facts.append(latest)
+        current_facts, pending_fact_successors = resolve_current_fact_versions(
+            fact_result.scalars().all()
+        )
         used_facts = []
         profile_field_names = {
             field.name
@@ -635,6 +625,18 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 used_facts.append(fact)
         evaluation_date = getattr(rule_engine, "today", business_date_today())
         fact_provenance_snapshot = []
+        if pending_fact_successors:
+            fact_provenance_snapshot.append({
+                "record_type": "UNVERIFIED_SUCCESSOR_RETAINED_HOLD",
+                "fact_ids": [str(fact.id) for fact in pending_fact_successors],
+                "fact_keys": sorted({fact.fact_key for fact in pending_fact_successors}),
+                "disposition": "PRIOR_VERIFIED_COURT_ORDER_HOLD_RETAINED",
+                "disclosure": (
+                    "An unverified successor was recorded but cannot displace the "
+                    "previously verified court-order fact. The successor remains "
+                    "pending independent verification and legal review."
+                ),
+            })
         for fact in used_facts:
             payload = fact.provenance_payload()
             payload["freshness_status"] = fact_freshness_status(
