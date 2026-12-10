@@ -166,6 +166,44 @@ def build_qualified_proposition_registry() -> dict[str, QualifiedLegalPropositio
 QUALIFIED_LEGAL_PROPOSITION_REGISTRY = build_qualified_proposition_registry()
 
 
+def proposition_authorization_status(rule_id: str) -> dict[str, Any]:
+    """Return the shared legal-authority gate consumed by compliance and rescue."""
+    proposition = QUALIFIED_LEGAL_PROPOSITION_REGISTRY.get(rule_id)
+    if proposition is None:
+        return {
+            "status": "MISSING_PROPOSITION",
+            "revision": None,
+            "authorized": False,
+            "reason": "RULE_HAS_NO_CANONICAL_LEGAL_PROPOSITION",
+        }
+    authority_verified = proposition.authority.authentication_status == "VERIFIED_PRIMARY_SOURCE"
+    adjudication = proposition.adjudication
+    required_fields_resolved = (
+        bool(proposition.proposition_text)
+        and authority_verified
+        and proposition.dependency_mapping_status == "RESOLVED"
+        and proposition.uncertainty_assessment_status == "RESOLVED"
+        and proposition.contradiction_assessment_status == "ASSESSED"
+        and adjudication.get("status") == "APPROVED"
+        and bool(adjudication.get("reviewer_id"))
+        and bool(adjudication.get("rationale"))
+    )
+    authorized = proposition.validation_state == "VALIDATED" and required_fields_resolved
+    return {
+        "status": "AUTHORIZED" if authorized else proposition.validation_state,
+        "revision": proposition.revision,
+        "authorized": authorized,
+        "reason": (
+            "SOURCE_BACKED_PROPOSITION_ADJUDICATED"
+            if authorized else "SOURCE_OR_QUALIFICATION_ADJUDICATION_INCOMPLETE"
+        ),
+        "authority_authentication_status": proposition.authority.authentication_status,
+        "dependency_mapping_status": proposition.dependency_mapping_status,
+        "uncertainty_assessment_status": proposition.uncertainty_assessment_status,
+        "contradiction_assessment_status": proposition.contradiction_assessment_status,
+    }
+
+
 def assess_proposition_application(
     proposition: QualifiedLegalProposition,
     *,
