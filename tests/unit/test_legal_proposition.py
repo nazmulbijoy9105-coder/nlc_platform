@@ -267,6 +267,7 @@ def _fully_adjudicated_proposition(**overrides):
             "reviewer_qualification_evidence_ref": "qualification:test",
             "reviewer_qualification_verified_by": "verifier-2",
             "reviewer_qualification_verified_at": "2026-12-01T00:00:00+00:00",
+            "reviewer_qualification_source_sha256": "b" * 64,
         },
         "required_fact_keys": ("agm_held", "agm_event_date"),
         "required_evidence_roles": ("OFFICIAL_FILINGS",),
