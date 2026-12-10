@@ -164,14 +164,15 @@ def _temporal_versions_are_resolved(versions: tuple[Mapping[str, Any], ...]) -> 
     return True
 
 
-def _independent_qualified_adjudication(
-    adjudication: Mapping[str, Any], qualified_counsel_ids: frozenset[str] | None
+def _qualified_legal_reviewer_adjudication(
+    adjudication: Mapping[str, Any], qualified_legal_reviewer_ids: frozenset[str] | None
 ) -> bool:
+    """Require a qualified internal or external legal reviewer, not external counsel sign-off."""
     reviewer_id = str(adjudication.get("reviewer_id") or "")
     verifier_id = str(adjudication.get("reviewer_qualification_verified_by") or "")
     return bool(
-        qualified_counsel_ids is not None
-        and reviewer_id in qualified_counsel_ids
+        qualified_legal_reviewer_ids is not None
+        and reviewer_id in qualified_legal_reviewer_ids
         and adjudication.get("reviewer_qualification_verified") is True
         and adjudication.get("reviewer_qualification_evidence_ref")
         and verifier_id
@@ -328,9 +329,19 @@ QUALIFIED_LEGAL_PROPOSITION_REGISTRY = build_qualified_proposition_registry()
 
 
 def proposition_authorization_status(
-    rule_id: str, *, qualified_counsel_ids: frozenset[str] | None = None
+    rule_id: str,
+    *,
+    qualified_legal_reviewer_ids: frozenset[str] | None = None,
+    qualified_counsel_ids: frozenset[str] | None = None,
 ) -> dict[str, Any]:
-    """Return the shared legal-authority gate consumed by compliance and rescue."""
+    """Return the shared legal-authority gate consumed by compliance and rescue.
+
+    A qualified Bangladesh legal practitioner may be an internal or external
+    reviewer. There is no separate independent-external-counsel sign-off gate.
+    `qualified_counsel_ids` remains as a backwards-compatible keyword alias.
+    """
+    if qualified_legal_reviewer_ids is None:
+        qualified_legal_reviewer_ids = qualified_counsel_ids
     proposition = QUALIFIED_LEGAL_PROPOSITION_REGISTRY.get(rule_id)
     if proposition is None:
         return {
@@ -385,7 +396,7 @@ def proposition_authorization_status(
         and adjudication.get("status") == "APPROVED"
         and bool(adjudication.get("reviewer_id"))
         and bool(adjudication.get("rationale"))
-        and _independent_qualified_adjudication(adjudication, qualified_counsel_ids)
+        and _qualified_legal_reviewer_adjudication(adjudication, qualified_legal_reviewer_ids)
     )
     authorized = proposition.validation_state == "VALIDATED" and required_fields_resolved
     return {
@@ -410,9 +421,16 @@ def assess_proposition_application(
     assessment_date: date | None = None,
     required_fact_states: dict[str, str],
     evidence: tuple[EvidenceLink, ...] = (),
+    qualified_legal_reviewer_ids: frozenset[str] | None = None,
     qualified_counsel_ids: frozenset[str] | None = None,
 ) -> dict[str, Any]:
-    """Gate rule evaluation using the legal event date, never the evaluation date."""
+    """Gate evaluation using the legal event date and a qualified internal/external reviewer.
+
+    No separate external-counsel approval is required. The legacy
+    `qualified_counsel_ids` keyword is accepted as an alias.
+    """
+    if qualified_legal_reviewer_ids is None:
+        qualified_legal_reviewer_ids = qualified_counsel_ids
     _ = assessment_date  # Compatibility-only; never substitutes for event_date.
     supplied_states = required_fact_states or {}
     required_keys = set(proposition.required_fact_keys)
@@ -438,8 +456,8 @@ def assess_proposition_application(
         if item.verification_status == "CONFLICTED"
     ]
     authority_ready = _authority_is_usable(proposition.authority)
-    qualifications_ready = _independent_qualified_adjudication(
-        proposition.adjudication, qualified_counsel_ids
+    qualifications_ready = _qualified_legal_reviewer_adjudication(
+        proposition.adjudication, qualified_legal_reviewer_ids
     )
     conditions_ready = all(
         item.get("status") == "ADJUDICATED" for item in proposition.conditions
