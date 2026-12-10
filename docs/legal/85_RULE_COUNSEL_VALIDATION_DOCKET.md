@@ -1135,7 +1135,7 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 ### LBR-001 — Factory License Missing
 
 - **Catalogue anchor:** Bangladesh Labour Act 2006, section 326(1)(b), as amended by Act No. 43 of 2026; Bangladesh Labour Rules 2015, rules 354-355
-- **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — establishment/factory licence applicability and status require source evidence and qualified legal review
+- **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — establishment/factory licence applicability and status require source evidence and counsel review
 
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
