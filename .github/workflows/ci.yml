@@ -81,6 +81,9 @@ jobs:
           pip install -r requirements.txt
           pip install pytest pytest-asyncio pytest-cov==7.1.0
 
+      - name: Install Chromium for PDF parity tests
+        run: python -m playwright install --with-deps --only-shell chromium
+
       - name: Compile check
         run: python -m compileall app/ canonical_architecture/
       - name: Application import smoke check
