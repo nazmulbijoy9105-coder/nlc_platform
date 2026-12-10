@@ -1298,8 +1298,6 @@
           "commencement_evidence": "SRO No. 321-Law/1994 dated 1994-11-10, footnoted in official section 1 text"
         },
         "provision_candidates": [
-          "85",
-          "85(1)",
           "85(1)(a)"
         ],
         "amendment_events": [
@@ -1688,8 +1686,6 @@
           "commencement_evidence": "SRO No. 321-Law/1994 dated 1994-11-10, footnoted in official section 1 text"
         },
         "provision_candidates": [
-          "85",
-          "85(1)",
           "85(1)(a)"
         ],
         "amendment_events": [
@@ -2078,8 +2074,7 @@
           "commencement_evidence": "SRO No. 321-Law/1994 dated 1994-11-10, footnoted in official section 1 text"
         },
         "provision_candidates": [
-          "89",
-          "85(2)"
+          "85(2)(b)"
         ],
         "amendment_events": [],
         "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -2464,7 +2459,13 @@
         "reviewer_decision_reference": null,
         "source_capture_sha256": null,
         "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+      },
+      "excluded_provision_candidates": [
+        {
+          "provision": "89",
+          "reason": "Section 89 concerns minutes; it is not the AGM quorum provision. Retain s.89 under AGM-006 only."
+        }
+      ]
     },
     {
       "rule_id": "AGM-006",
@@ -2655,8 +2656,7 @@
           "commencement_evidence": "SRO No. 321-Law/1994 dated 1994-11-10, footnoted in official section 1 text"
         },
         "provision_candidates": [
-          "130",
-          "85"
+          "85(1)(a)"
         ],
         "amendment_events": [
           {
@@ -2851,7 +2851,16 @@
         "reviewer_decision_reference": null,
         "source_capture_sha256": null,
         "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+      },
+      "excluded_provision_candidates": [
+        {
+          "provision": "130",
+          "reason": "Section 130 concerns director interests in contracts/arrangements; it is not substantiated as an adjourned-meeting notice provision. Articles and adjournment-specific text remain to be reviewed."
+        }
+      ],
+      "unresolved_items": [
+        "Citation correction: section 130 is not supported for adjourned-meeting notice. Section 85(1)(a) is only a candidate; the operative Articles and adjournment-specific requirements must be reviewed."
+      ]
     },
     {
       "rule_id": "AR-001",
@@ -3058,8 +3067,7 @@
           "status": "OFFICIAL_PARENT_ACT_AND_COMMENCEMENT_SRO_LOCATED"
         },
         "provision_candidates": [
-          "36",
-          "346"
+          "36"
         ],
         "amendment_events": [],
         "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -3245,8 +3253,7 @@
       "source_validation": {
         "jurisdiction": "BD",
         "candidate_exact_provisions": [
-          "36",
-          "346"
+          "36"
         ],
         "confirmed_exact_provisions": [],
         "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
@@ -3316,7 +3323,13 @@
         "reviewer_decision_reference": null,
         "source_capture_sha256": null,
         "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+      },
+      "excluded_provision_candidates": [
+        {
+          "provision": "346",
+          "reason": "Section 346 is the Registrar's defunct-company strike-off procedure, not the annual-return obligation. Annual return duty is s.36 read with Schedule X; strike-off process is separate and should be handled by ESC rules."
+        }
+      ]
     },
     {
       "rule_id": "AR-003",
@@ -3332,8 +3345,7 @@
           "status": "OFFICIAL_PARENT_ACT_AND_COMMENCEMENT_SRO_LOCATED"
         },
         "provision_candidates": [
-          "36",
-          "346"
+          "36"
         ],
         "amendment_events": [],
         "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -3519,8 +3531,7 @@
       "source_validation": {
         "jurisdiction": "BD",
         "candidate_exact_provisions": [
-          "36",
-          "346"
+          "36"
         ],
         "confirmed_exact_provisions": [],
         "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
@@ -3590,7 +3601,13 @@
         "reviewer_decision_reference": null,
         "source_capture_sha256": null,
         "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+      },
+      "excluded_provision_candidates": [
+        {
+          "provision": "346",
+          "reason": "Section 346 is the Registrar's defunct-company strike-off procedure, not the annual-return obligation. Annual return duty is s.36 read with Schedule X; strike-off process is separate and should be handled by ESC rules."
+        }
+      ]
     },
     {
       "rule_id": "AR-004",
