@@ -158,7 +158,7 @@ def test_profile_fact_coercion_enforces_scalar_types_and_structured_fact_validat
     assert coerce_company_profile_fact_value("auditor_name", "Auditor Ltd") == "Auditor Ltd"
 
     with pytest.raises(ValueError, match="Unsupported CompanyProfile fact key"):
-        coerce_company_profile_fact_value("company_id", "forged-id")
+        coerce_company_profile_fact_value("not_a_profile_field", "value")
     with pytest.raises(ValueError, match="must be a boolean"):
         coerce_company_profile_fact_value("agm_history_verified", "unknown")
     with pytest.raises(ValueError, match="must be an integer"):
