@@ -60,6 +60,22 @@ def _json_object(value):
 
 
 async def test_0125_persists_complete_agm001_before_image_and_version(migration_db):
+    identity = (
+        await migration_db.execute(
+            text(
+                """
+                SELECT session_user,
+                       current_user,
+                       pg_get_userbyid(relation.relowner) AS table_owner
+                  FROM pg_class AS relation
+                 WHERE relation.oid = 'public.legal_rules'::regclass
+                """
+            )
+        )
+    ).one()
+    assert identity.session_user == "nlc_migration_user"
+    assert identity.current_user == "nlc_migration_owner"
+    assert identity.table_owner == "nlc_migration_owner"
     history_rows = (
         await migration_db.execute(
             text(
