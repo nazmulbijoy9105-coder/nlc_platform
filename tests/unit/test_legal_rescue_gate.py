@@ -72,6 +72,7 @@ def test_rescue_service_requires_released_rule_findings_and_rule_linked_steps(mo
 def test_rescue_service_rejects_findings_blocked_by_shared_legal_proposition_gate(monkeypatch):
     from types import SimpleNamespace
 
+    import app.rule_engine.engine as engine_module
     from app.services.rescue_service import validate_rescue_engine_output
 
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
