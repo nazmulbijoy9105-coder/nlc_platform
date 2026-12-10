@@ -24,6 +24,22 @@ def _page_text(reader: PdfReader) -> list[str]:
     return [page.extract_text() or "" for page in reader.pages]
 
 
+def _poppler_text(payload: bytes) -> str:
+    """Use an independent Unicode-aware PDF text extractor for complex scripts."""
+    import tempfile
+
+    with tempfile.NamedTemporaryFile(suffix=".pdf") as handle:
+        handle.write(payload)
+        handle.flush()
+        result = subprocess.run(
+            ["pdftotext", "-enc", "UTF-8", handle.name, "-"],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+    return result.stdout
+
+
 def _normalise_text(value: str) -> str:
     return " ".join(value.split())
 
@@ -45,16 +61,16 @@ def test_chromium_has_noto_sans_bengali_and_preserves_bangla_text():
     assert "Noto Sans Bengali" in family, f"Expected Noto Sans Bengali, got {family!r}"
 
     bangla = "বাংলাদেশ কোম্পানি আইন, ১৯৯৪"
-    reader = _reader(
-        f"""<!doctype html>
+    html = f"""<!doctype html>
         <html lang="bn"><head><meta charset="utf-8">
         <style>
           @page {{ size: A4; margin: 20mm; }}
           body {{ font-family: "Noto Sans Bengali", sans-serif; font-size: 14pt; }}
         </style></head><body><h1>{bangla}</h1>
         <p>কোম্পানির নাম: নিউম লেক্স কাউন্সেল লিমিটেড</p></body></html>"""
-    )
-    extracted = "\n".join(_page_text(reader))
+    payload = pdf_render.render_html_to_pdf(html)
+    reader = PdfReader(BytesIO(payload))
+    extracted = _poppler_text(payload)
     assert bangla in extracted
     assert "নিউম লেক্স কাউন্সেল লিমিটেড" in extracted
     assert len(reader.pages) == 1
