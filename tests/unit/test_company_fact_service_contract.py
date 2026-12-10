@@ -138,3 +138,26 @@ def test_ambiguous_court_order_fact_chain_fails_closed():
 
     with pytest.raises(ValueError, match="ambiguous"):
         resolve_current_fact_versions([first, left, right])
+
+
+def test_document_fact_eligibility_is_rechecked_after_company_lock():
+    import inspect
+
+    source = inspect.getsource(CompanyFactService.record_document_fact)
+    company_lock = source.index("with_for_update()")
+    document_recheck = source.index("locked_document_result")
+    document_lock = source.index("Document.ai_generated.is_(False)", document_recheck)
+    fact_insert = source.index("self.db.add(fact)", document_recheck)
+    assert company_lock < document_recheck < document_lock < fact_insert
+    assert "Document.is_active.is_(True)" in source[document_recheck:fact_insert]
+
+
+def test_fact_service_and_compliance_share_verified_hold_chain_resolver():
+    import inspect
+
+    from app.services import compliance_service
+
+    list_current_source = inspect.getsource(CompanyFactService.list_current)
+    compliance_source = inspect.getsource(compliance_service.ComplianceService._persist_evaluation)
+    assert "resolve_current_fact_versions" in list_current_source
+    assert "resolve_current_fact_versions" in compliance_source
