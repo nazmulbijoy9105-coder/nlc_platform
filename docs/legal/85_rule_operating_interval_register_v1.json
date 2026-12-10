@@ -5911,7 +5911,8 @@
       "recorded_basis": "Sections 34 and 38, Companies Act 1994 (Bangladesh), and applicable Articles",
       "candidate_provisions": [
         "34",
-        "38"
+        "38",
+        "38(3A)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -5920,7 +5921,22 @@
         "commencement_date": "1994-12-01",
         "commencement_evidence": "SRO No. 321-Law/1994 appoints 1994-12-01 as commencement; BDLaws footnote/DPP index state 1994-11-10, while the original Gazette page prints 1994-11-14; publication-date discrepancy retained in the source register."
       },
-      "amendment_candidates": [],
+      "amendment_candidates": [
+        {
+          "instrument_title": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020)",
+          "publication_date": "2020-11-26",
+          "claimed_effective_from": "2020-11-26",
+          "amended_provisions": [
+            "38(3A)"
+          ],
+          "official_text_url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
+          "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
+          "primary_record_id": "BD_ACT_24_2020",
+          "commencement_or_effect_note": "Section 4 inserts Companies Act s.38(3A), immediately effective 26-Nov-2020. TR-006 is a composite record-review prompt; exact fact applicability and whether the inserted subsection changes any specific evaluation outcome require review.",
+          "source_claim_status": "DPP_ORIGINAL_GAZETTE_LOCATED",
+          "rule_effect_status": "NEW_SUBSECTION_SOURCE_MAPPED; COMPOSITE_RULE_SCOPE_REVIEW_REQUIRED"
+        }
+      ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -5953,7 +5969,17 @@
         "source_claim_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
       },
       "base_instrument_commencement_from": "1994-12-01",
-      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED"
+      "base_instrument_commencement_status": "COMMENCEMENT_DATE_LOCATED; RULE_SPECIFIC_OPERATIVE_INTERVAL_STILL_UNRESOLVED",
+      "provisional_provision_effects": [
+        {
+          "provision": "38(3A)",
+          "from": "2020-11-26",
+          "to_exclusive": null,
+          "date_convention": "inclusive_from_exclusive_to",
+          "source_id": "BD_ACT_24_2020",
+          "status": "PROVISIONAL_SOURCE_MATCHED_SCOPE_REVIEW_PENDING"
+        }
+      ]
     },
     {
       "rule_id": "VAT-002",
