@@ -66,7 +66,9 @@ def upgrade() -> None:
             "AND contradiction_assessment_status = 'ASSESSED' "
             "AND adjudication->>'status' = 'APPROVED' "
             "AND length(coalesce(adjudication->>'reviewer_id','')) > 0 "
-            "AND length(coalesce(adjudication->>'rationale','')) > 0)",
+            "AND length(coalesce(adjudication->>'rationale','')) > 0 "
+            "AND created_by IS NOT NULL "
+            "AND adjudication->>'reviewer_id' <> created_by::text)",
             name="ck_legal_proposition_validated_complete",
         ),
     )
@@ -81,6 +83,14 @@ def upgrade() -> None:
         CREATE POLICY legal_proposition_read_validated
         ON public.legal_proposition_versions FOR SELECT
         USING (validation_state = 'VALIDATED')
+    """)
+    op.execute("""
+        CREATE POLICY legal_proposition_staff_insert
+        ON public.legal_proposition_versions FOR INSERT
+        WITH CHECK (
+            public.nlc_current_user_is_staff()
+            AND created_by = public.nlc_current_user_id()
+        )
     """)
     op.execute("""
         CREATE FUNCTION public.nlc_legal_proposition_append_only()
@@ -99,7 +109,7 @@ def upgrade() -> None:
     """)
     op.execute("""
         REVOKE ALL ON public.legal_proposition_versions FROM PUBLIC;
-        GRANT SELECT ON public.legal_proposition_versions TO nlc_app_role;
+        GRANT SELECT, INSERT ON public.legal_proposition_versions TO nlc_app_role;
     """)
 
 
