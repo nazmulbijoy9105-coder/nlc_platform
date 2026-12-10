@@ -2,7 +2,7 @@ from dataclasses import replace
 from datetime import date
 
 from canonical_architecture.legal_proposition import (
-    EXPECTED_RULE_COUNT if False else QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
+    QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
     assess_proposition_application,
 )
 
@@ -33,10 +33,11 @@ def test_candidate_or_missing_authority_never_yields_definitive_conclusion() -> 
 
 def test_conflicting_evidence_forces_conflicted_state() -> None:
     item = QUALIFIED_LEGAL_PROPOSITION_REGISTRY["AGM-001"]
-    evidence = replace(
-        item.evidence_links,
+    contradictory = replace(
+        item.evidence_links[0] if item.evidence_links else _evidence_fixture(),
+        verification_status="CONFLICTED",
+        polarity="CONTRADICTS",
     )
-    contradictory = type("Evidence", (), {"verification_status": "CONFLICTED", "polarity": "CONTRADICTS"})()
     result = assess_proposition_application(
         item, assessment_date=date(2026, 12, 10),
         required_fact_states={"agm_held": "VERIFIED"},
@@ -45,3 +46,17 @@ def test_conflicting_evidence_forces_conflicted_state() -> None:
     assert result["status"] == "CONFLICTED"
     assert result["legal_compliance_conclusion"] is None
     assert result["contradictory_evidence_count"] == 1
+
+
+def _evidence_fixture():
+    from canonical_architecture.legal_proposition import EvidenceLink
+    return EvidenceLink(
+        evidence_id="test-conflict",
+        evidence_kind="COURT_ORDER",
+        source_reference="test-reference",
+        source_date=date(2026, 1, 1),
+        issuer="TEST_ISSUER",
+        verification_status="UNVERIFIED",
+        polarity="CONTEXT",
+        notes="Test fixture only.",
+    )
