@@ -249,6 +249,9 @@ def proposition_authorization_status(rule_id: str) -> dict[str, Any]:
         and conditions_resolved
         and exceptions_resolved
         and proposition.temporal.interval_status == "RESOLVED"
+        and bool(proposition.temporal_versions)
+        and (proposition.event_date_mapping or {}).get("status") == "RESOLVED"
+        and bool((proposition.event_date_mapping or {}).get("selected_fact_key"))
         and proposition.dependency_mapping_status == "RESOLVED"
         and proposition.uncertainty_assessment_status == "RESOLVED"
         and proposition.contradiction_assessment_status == "ASSESSED"
