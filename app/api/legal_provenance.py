@@ -1632,7 +1632,7 @@ async def list_rule_information_schema(
     _user=Depends(get_current_user),
 ) -> dict[str, Any]:
     """Return the 85-rule information forms and structured source metadata contract."""
-    return jsonable_encoder({
+    return cast(dict[str, Any], jsonable_encoder({
         "schema_version": METADATA_SCHEMA_VERSION,
         "coverage": metadata_coverage_summary(),
         "file_upload_required": False,
@@ -1640,7 +1640,7 @@ async def list_rule_information_schema(
             serialize_rule_metadata(rule_id)
             for rule_id in sorted(LEGAL_RULE_METADATA_REGISTRY)
         ],
-    })
+    }))
 
 
 @router.get("/rules/{rule_id}/information-schema")
@@ -1651,7 +1651,7 @@ async def get_rule_information_schema(
     """Return one rule's information-only input schema and legal-source metadata."""
     if rule_id not in LEGAL_RULE_METADATA_REGISTRY:
         raise HTTPException(status_code=404, detail="Canonical legal rule metadata not found.")
-    return jsonable_encoder(serialize_rule_metadata(rule_id))
+    return cast(dict[str, Any], jsonable_encoder(serialize_rule_metadata(rule_id)))
 
 
 @router.post("/rules/{rule_id}/validate-information")
@@ -1666,4 +1666,4 @@ async def validate_rule_information(
     supplied = dict(body.facts)
     supplied["_provenance"] = body.source_information
     result = validate_information_submission(rule_id, supplied)
-    return jsonable_encoder(result)
+    return cast(dict[str, Any], jsonable_encoder(result))
