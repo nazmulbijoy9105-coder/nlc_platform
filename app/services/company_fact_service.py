@@ -210,15 +210,42 @@ class CompanyFactService:
             .limit(1)
         )
         existing = existing_result.scalar_one_or_none()
+
+        def source_payload(value: Any) -> Any:
+            # Verification metadata is assigned by this service, not by the uploader.
+            if isinstance(value, dict):
+                return {
+                    key: item for key, item in value.items()
+                    if key not in {"authenticated", "verified_by", "verified_at"}
+                }
+            return value
+
         if (
             existing is not None
             and existing.verification_status not in {"REJECTED", "SUPERSEDED"}
-            and existing.fact_value == fact_value
+            and source_payload(existing.fact_value) == source_payload(fact_value)
             and existing.observed_on == observed_on
             and existing.authorized_uploader_id == document.created_by
             and self._timestamps_equal(existing.uploaded_at, document.created_at)
         ):
             return existing
+
+        # A delayed retry of a superseded payload must not overwrite a newer
+        # correction from the same document. Intentional reversion needs a new source.
+        history_result = await self.db.execute(
+            select(CompanyFact).where(
+                CompanyFact.company_id == document.company_id,
+                CompanyFact.fact_key == normalized_key,
+                CompanyFact.document_id == document.id,
+            ).order_by(CompanyFact.created_at.asc(), CompanyFact.id.asc())
+        )
+        history = list(history_result.scalars().all())
+        if existing is not None and source_payload(existing.fact_value) != source_payload(fact_value):
+            if any(source_payload(item.fact_value) == source_payload(fact_value) for item in history):
+                raise HTTPException(
+                    status_code=409,
+                    detail="This document payload was already superseded; a delayed retry cannot replace the newer correction.",
+                )
         previous_id = await self._latest_fact_id(document.company_id, normalized_key)
         fact = CompanyFact(
             company_id=document.company_id,

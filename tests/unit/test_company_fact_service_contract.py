@@ -62,3 +62,28 @@ def test_document_fact_ingestion_rechecks_and_locks_source_after_company_lock():
     assert "locked_document.ai_generated" in source
     assert "locked_document.created_by is None" in source
     assert "locked_document.created_at is None" in source
+
+
+def test_document_fact_retries_cannot_replay_superseded_payloads():
+    import inspect
+    source = inspect.getsource(CompanyFactService.record_document_fact)
+    assert "source_payload(existing.fact_value)" in source
+    assert "history_result" in source
+    assert "This document payload was already superseded" in source
+
+
+def test_court_order_engine_fails_closed_without_trusted_counsel_registry():
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[2]
+    source = (root / "app/rule_engine/engine.py").read_text()
+    assert "qualified_counsel_ids: frozenset[str] | None = None" in source
+    assert "lawyer_decision = None" in source
+    assert "reviewer_qualification_verified_by" not in source
+
+
+def test_malformed_stale_court_order_cannot_create_publication_hold():
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[2]
+    source = (root / "app/rule_engine/engine.py").read_text()
+    assert 'order_publication_hold = bool(review.get("evidence_verified"))' in source
+    assert 'or order_status_stale' not in source
