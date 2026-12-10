@@ -193,6 +193,85 @@ FACT_NO_EXPIRY_KEYS = frozenset({
 })
 
 
+COURT_ORDER_HOLD_FACT_KEYS = frozenset({
+    "agm_court_order_evidence",
+    "agm_court_order_lawyer_decision",
+})
+
+
+def _fact_status(value: Any) -> str:
+    return str(getattr(value, "value", value))
+
+
+def resolve_current_fact_versions(facts: Any) -> tuple[list[Any], list[Any]]:
+    """Resolve one current fact per key while preserving verified court-order holds.
+
+    An unverified/rejected successor is retained as an unresolved candidate but
+    cannot erase a previously verified court-order fact. The verified ancestor
+    remains the effective hold until a successor is independently verified.
+    Ambiguous chains fail closed for every fact key.
+    """
+    grouped: dict[str, list[Any]] = {}
+    for fact in facts:
+        grouped.setdefault(str(fact.fact_key), []).append(fact)
+
+    current: list[Any] = []
+    pending_successors: list[Any] = []
+    for fact_key, rows in grouped.items():
+        by_id = {row.id: row for row in rows}
+        superseded_ids = {
+            row.supersedes_fact_id
+            for row in rows
+            if getattr(row, "supersedes_fact_id", None) is not None
+        }
+        tips = [row for row in rows if row.id not in superseded_ids]
+        if len(tips) != 1:
+            raise ValueError(
+                f"Company fact version chain for {fact_key} is ambiguous; evaluation is withheld."
+            )
+        tip = tips[0]
+        tip_status = _fact_status(getattr(tip, "verification_status", "UNVERIFIED"))
+
+        if fact_key in COURT_ORDER_HOLD_FACT_KEYS and tip_status != "VERIFIED":
+            ancestor_id = getattr(tip, "supersedes_fact_id", None)
+            verified_ancestor = None
+            visited: set[Any] = set()
+            while ancestor_id is not None and ancestor_id not in visited:
+                visited.add(ancestor_id)
+                ancestor = by_id.get(ancestor_id)
+                if ancestor is None:
+                    break
+                ancestor_status = _fact_status(
+                    getattr(ancestor, "verification_status", "UNVERIFIED")
+                )
+                trust_level = _fact_status(getattr(ancestor, "trust_level", ""))
+                has_verification = bool(
+                    getattr(ancestor, "verified_by", None)
+                    and getattr(ancestor, "verified_at", None)
+                )
+                if (
+                    ancestor_status in {"VERIFIED", "SUPERSEDED"}
+                    and trust_level in {
+                        "AUTHORIZED_DOCUMENT_BACKED",
+                        "AUTHORIZED_REFERENCE_BACKED",
+                    }
+                    and has_verification
+                ):
+                    verified_ancestor = ancestor
+                    break
+                ancestor_id = getattr(ancestor, "supersedes_fact_id", None)
+
+            if verified_ancestor is not None:
+                current.append(verified_ancestor)
+                pending_successors.append(tip)
+                continue
+
+        if tip_status not in {"REJECTED", "SUPERSEDED"}:
+            current.append(tip)
+
+    return current, pending_successors
+
+
 def fact_freshness_max_age_days(fact_key: str) -> int | None:
     """Return NLC's maximum age; unknown facts default to 365 days, not infinity."""
     if fact_key in FACT_NO_EXPIRY_KEYS:
