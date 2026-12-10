@@ -1,0 +1,15 @@
+diff --git a/.github/workflows/deploy-vercel-backend.yml b/.github/workflows/deploy-vercel-backend.yml
+index d1c6891e..7d5abbbd 100644
+--- a/.github/workflows/deploy-vercel-backend.yml
++++ b/.github/workflows/deploy-vercel-backend.yml
+@@ -19,7 +19,9 @@ concurrency:
+ jobs:
+   deploy-render:
+     name: Migrate then deploy Render
+-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
++    # Fail closed: no automatic migration/deploy unless the owner opts in
++    # with repository variable NLC_AUTO_DEPLOY=true.
++    if: ${{ github.event.workflow_run.conclusion == 'success' && vars.NLC_AUTO_DEPLOY == 'true' }}
+     runs-on: ubuntu-latest
+     steps:
+       - name: Checkout the CI-tested commit
