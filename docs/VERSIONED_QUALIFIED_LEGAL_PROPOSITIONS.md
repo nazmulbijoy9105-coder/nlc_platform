@@ -79,11 +79,13 @@ until its original authority is authenticated and its rule-specific legal effect
 is adjudicated. Multiple overlapping versions are never resolved by arbitrary
 ordering.
 
-The append-only `legal_temporal_selection_audits` table stores the event-date
-provenance and the complete candidate/selected/rejected/unresolved version trace
-under company-scoped RLS. The engine keeps the same trace on the finding detail
-for the existing compliance/rescue evidence path. The audit table is append-only;
-it does not grant score publication.
+Every compliance evaluation persists a `LEGAL_TEMPORAL_SELECTION_AUDIT` record in
+the evaluation run fact-provenance snapshot for all 85 canonical rules, including
+rules that emitted no finding. Each finding also carries its own trace in its
+detail for the compliance/rescue evidence path. The append-only
+`legal_temporal_selection_audits` table provides a normalized, company-scoped RLS
+storage contract for future row-level consumers; the evaluation-run snapshot is
+the currently wired persistence path. Neither grants score publication.
 
 ## Current data limitation
 
