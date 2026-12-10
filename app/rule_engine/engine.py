@@ -932,18 +932,6 @@ def _rjsc_score_profile_inputs(company: CompanyProfile) -> dict[str, Any]:
         "financial_year_end": company.financial_year_end,
         # AGM first-event date changes statutory deadline calculations and must
         # participate in evaluation identity even when the resulting score is unchanged.
-        "first_agm_date": (
-            getattr(company, "first_agm_date", None)
-            if (
-                getattr(company, "first_agm_date", None) is not None
-                and getattr(company, "first_agm_date_verified", False) is True
-                and bool(getattr(company, "first_agm_date_evidence_ref", None))
-                and getattr(company, "first_agm_date_verified_at", None) is not None
-                and bool(getattr(company, "first_agm_date_verified_by", None))
-                and "first_agm_date" in set(getattr(company, "verified_fact_keys", ()) or ())
-            )
-            else None
-        ),
         "coverage_inputs": {
             field_name: getattr(company, field_name, None)
             for field_name in _COVERAGE_FIELDS
@@ -1794,9 +1782,6 @@ class NLCRuleEngine:
                     if order_status_stale:
                         order_evidence["order_status"] = "UNKNOWN"
             lawyer_decision = c.agm_court_order_lawyer_decision
-            decision_context = (
-                getattr(c, "verified_fact_context", {}) or {}
-            ).get("agm_court_order_lawyer_decision", {})
             # No independent qualified-counsel registry is currently wired to
             # the engine. A decision's own reviewer_id or qualification claims
             # must never be used to construct its trust allowlist. Keep the
@@ -4651,7 +4636,8 @@ class NLCRuleEngine:
                 "agm_count": company.agm_count if self._agm_history_is_verified(company) else None,
                 "first_agm_date": (
                     company.first_agm_date.isoformat()
-                    if self._first_agm_date_is_verified(company) else None
+                    if self._first_agm_date_is_verified(company) and company.first_agm_date is not None
+                    else None
                 ),
                 "last_agm_date": (
                     company.last_agm_date.isoformat()

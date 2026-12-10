@@ -381,7 +381,7 @@ class TestComplianceService:
         )
         persisted_run = persisted_result.scalar_one()
         assert persisted_run.score_breakdown_snapshot == {
-            "snapshot_schema_version": 1,
+            "snapshot_schema_version": 2,
             "status": "NOT_RELEASED",
             "reason": "LEGAL_SCORE_RELEASE_GATE_CLOSED",
             "score": None,
