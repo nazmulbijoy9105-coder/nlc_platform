@@ -95,3 +95,11 @@ Accordingly the new engine trace will identify observed date candidates but will
 not guess which one controls. The current amendment and operative-interval register
 also remains unresolved; this implementation creates the deterministic selection
 mechanism, not a claim that the 85 historical legal chains have been completed.
+
+
+The proposition table also persists the full `temporal_versions` candidate chain
+and the adjudicated `event_date_mapping` separately from the current temporal
+interval. A proposition cannot pass the database `VALIDATED` constraint unless
+its temporal interval, candidate chain and controlling event-date fact mapping
+are all resolved. The event-date fact identity is retained in the evaluation
+audit trace.
