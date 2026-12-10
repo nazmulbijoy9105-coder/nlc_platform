@@ -251,7 +251,8 @@ def test_vat_amendment_act_113_is_the_located_current_s64_source() -> None:
         item["rule_effect_status"] for item in vat["amendment_candidates"]
         if item["primary_record_id"] == "BD_VAT_AMENDMENT_ORDINANCE_38_2026"
     )
-    assert vat["source_status"] == "UNVERIFIED_CANDIDATE"
+    assert vat["issuer_document_authentication_status"] == "NOT_INDEPENDENTLY_VERIFIED"
+    assert vat["legal_effect_status"] == "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW"
 
 
 def test_amendment_history_coverage_counters_match_rule_records() -> None:
