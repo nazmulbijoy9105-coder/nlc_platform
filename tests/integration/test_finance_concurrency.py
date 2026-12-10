@@ -433,6 +433,7 @@ async def test_postgres_subscription_grace_period_then_expiry(test_engine):
         await set_rls_context(session, str(finance_user_id))
         counts = await SubscriptionService(session).process_due_subscriptions(actor_id=finance_user_id)
         await session.commit()
+        await set_rls_context(session, str(client_user_id))
         subscription = await session.get(ClientSubscription, subscription_id)
         assert counts == {"past_due": 0, "expired": 1, "cancelled": 0}
         assert subscription is not None and subscription.status == "EXPIRED"
