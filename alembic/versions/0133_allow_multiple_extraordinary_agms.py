@@ -6,8 +6,8 @@ allowing multiple EXTRAORDINARY meetings for the same company and year.
 from alembic import op
 import sqlalchemy as sa
 
-revision = "0131_agm_multi_extraordinary"
-down_revision = "0130_inc001_quarantine_parity_view"
+revision = "0133_agm_multi_extraordinary"
+down_revision = "0132_merge_legal_traceability_and_candidate_ledger"
 branch_labels = None
 depends_on = None
 
