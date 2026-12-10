@@ -1,10 +1,10 @@
-name: Controlled Production Release 0112 to 0128
+name: Controlled Production Release 0112 to 0132
 
 on:
   workflow_dispatch:
     inputs:
       confirm_production_release:
-        description: Type APPLY_0128_AND_DEPLOY to authorize the controlled production release
+        description: Type APPLY_0132_AND_DEPLOY to authorize the controlled production release
         required: true
         type: string
       api_url:
@@ -193,18 +193,12 @@ jobs:
             echo "::add-mask::${!key}"
           done
 
-          REHEARSAL_HMAC_SECRET=$(python -c 'import secrets; print(secrets.token_urlsafe(48))')
-          echo "::add-mask::$REHEARSAL_HMAC_SECRET"
-          {
-            echo "MIGRATION_DATABASE_URL=$MIGRATION_URL"
-            echo "APP_DATABASE_URL=$APP_URL"
-            echo "NLC_AUDIT_DATABASE_URL=$AUDIT_URL"
-            echo "NLC_PRODUCTION_DATABASE_URL=$AUDIT_URL"
-            echo "BACKUP_DATABASE_URL=$BACKUP_URL"
-            echo "NLC_REHEARSAL_BRANCH_ID=$NEON_PRODUCTION_BRANCH_ID"
-            echo "NLC_TARGET_BRANCH_ID=$NEON_PRODUCTION_BRANCH_ID"
-            echo "NLC_RLS_HMAC_SECRET=$REHEARSAL_HMAC_SECRET"
-          } >> "$GITHUB_ENV"
+          # SAFETY: the current workflow points the rehearsal script at production.
+          # Refuse to run it until a disposable child branch is provisioned and pinned.
+          if [[ "$NEON_PRODUCTION_BRANCH_ID" == "$NLC_TARGET_BRANCH_ID" ]]; then
+            echo "::error::Refusing to run the 0112-to-0132 rehearsal against production. Use an isolated child of the preserved 0112 backup."
+            exit 1
+          fi
 
       - name: Verify preserved backup is exactly at revision 0112
         shell: bash
@@ -444,6 +438,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: nlc-production-release-0128-evidence
+          name: nlc-production-release-0132-evidence
           path: artifacts/*.json
           if-no-files-found: warn
