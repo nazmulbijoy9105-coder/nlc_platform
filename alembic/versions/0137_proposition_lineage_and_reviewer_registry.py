@@ -44,12 +44,10 @@ def upgrade() -> None:
         ),
     )
     op.execute(
-        "ALTER TABLE public.legal_reviewer_qualification_registry "
-        "ENABLE ROW LEVEL SECURITY"
+        "ALTER TABLE public.legal_reviewer_qualification_registry ENABLE ROW LEVEL SECURITY"
     )
     op.execute(
-        "ALTER TABLE public.legal_reviewer_qualification_registry "
-        "FORCE ROW LEVEL SECURITY"
+        "ALTER TABLE public.legal_reviewer_qualification_registry FORCE ROW LEVEL SECURITY"
     )
     op.execute("""
         CREATE POLICY legal_reviewer_qualification_staff_read
@@ -207,56 +205,8 @@ def upgrade() -> None:
                 SELECT jsonb_array_elements(NEW.temporal_versions)
             LOOP
                 IF coalesce(temporal_version->>'version_id','') = ''
-                   OR coalesce(temporal_version->>'official_uri','') !~ '^https?://[^[:space:]]+        END;
-        $function$
-    """)
-    op.execute("""
-        CREATE TRIGGER legal_proposition_qualification_guard
-        BEFORE INSERT ON public.legal_proposition_versions
-        FOR EACH ROW EXECUTE FUNCTION public.nlc_validate_legal_proposition_qualification()
-    """)
-    op.execute(
-        "REVOKE ALL ON FUNCTION public.nlc_validate_legal_proposition_lineage() FROM PUBLIC"
-    )
-    op.execute(
-        "REVOKE ALL ON FUNCTION public.nlc_validate_legal_proposition_qualification() FROM PUBLIC"
-    )
-
-
-def downgrade() -> None:
-    op.execute(
-        "DROP TRIGGER IF EXISTS legal_proposition_qualification_guard "
-        "ON public.legal_proposition_versions"
-    )
-    op.execute(
-        "DROP TRIGGER IF EXISTS legal_proposition_lineage_guard "
-        "ON public.legal_proposition_versions"
-    )
-    op.execute(
-        "DROP FUNCTION IF EXISTS public.nlc_validate_legal_proposition_qualification()"
-    )
-    op.execute(
-        "DROP FUNCTION IF EXISTS public.nlc_validate_legal_proposition_lineage()"
-    )
-    op.drop_constraint(
-        "ck_legal_proposition_required_manifest_shapes",
-        "legal_proposition_versions",
-        type_="check",
-    )
-    op.drop_column("legal_proposition_versions", "required_evidence_roles")
-    op.drop_column("legal_proposition_versions", "required_fact_keys")
-    op.drop_constraint(
-        "uq_legal_proposition_supersedes",
-        "legal_proposition_versions",
-        type_="unique",
-    )
-    op.drop_constraint(
-        "fk_legal_proposition_rule_catalogue",
-        "legal_proposition_versions",
-        type_="foreignkey",
-    )
-    op.drop_table("legal_reviewer_qualification_registry")
-
+                   OR coalesce(temporal_version->>'official_uri','') !~ '^https?://[^[:space:]]+$'
+                   OR coalesce(temporal_version->>'source_sha256','') !~ '^[0-9a-fA-F]{64}$'
                    OR coalesce(temporal_version->>'transitional_status','') <> 'RESOLVED'
                    OR coalesce(temporal_version->>'legal_effect_status','') NOT IN (
                        'CONFIRMED_APPLIES','CONFIRMED_NO_EFFECT','CONFIRMED_REPEALED'
@@ -305,6 +255,13 @@ def downgrade() -> None:
     op.execute(
         "DROP FUNCTION IF EXISTS public.nlc_validate_legal_proposition_lineage()"
     )
+    op.drop_constraint(
+        "ck_legal_proposition_required_manifest_shapes",
+        "legal_proposition_versions",
+        type_="check",
+    )
+    op.drop_column("legal_proposition_versions", "required_evidence_roles")
+    op.drop_column("legal_proposition_versions", "required_fact_keys")
     op.drop_constraint(
         "uq_legal_proposition_supersedes",
         "legal_proposition_versions",
