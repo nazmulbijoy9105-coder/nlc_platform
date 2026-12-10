@@ -102,7 +102,9 @@
    "VAT-003"
   ],
   "blocker_register_provision_mapping_claim": "84/85 provision candidates; FX-001 remains unmapped",
-  "discrepancy": "The pinned workpack reports 78/85 candidate provision mappings (7 missing); the 2026-12-09 blocker register reports 84/85 (FX-001 missing). These source records are not silently reconciled. Refresh/reconcile the underlying workpack before legal completeness is asserted."
+  "discrepancy": "The pinned workpack reports 78/85 candidate provision mappings (7 missing); the 2026-12-09 blocker register reports 84/85 (FX-001 missing). These source records are not silently reconciled. Refresh/reconcile the underlying workpack before legal completeness is asserted.",
+  "discrepancy_status": "UNRESOLVED",
+  "discrepancy_resolved": false
  },
  "rules": [
   {
