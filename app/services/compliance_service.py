@@ -688,6 +688,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
             )
         profile.verified_fact_context = {
             fact.fact_key: {
+                "fact_id": str(fact.id),
                 "document_id": str(fact.document_id) if fact.document_id else None,
                 "source_reference": fact.source_reference,
                 "source_type": fact.source_type,
