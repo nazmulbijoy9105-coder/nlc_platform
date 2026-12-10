@@ -611,11 +611,10 @@ async def _presign_s3_url(s3_key: str, settings) -> str:
 
 async def _render_pdf(content: str, title: str, settings) -> bytes:
     """
-    Render document content to PDF using WeasyPrint.
-    Uses NLC branded templates.
+    Render the configured NLC document template through the shared Chromium
+    renderer. Jinja autoescaping protects tenant-controlled title and content.
     """
     import jinja2
-    import weasyprint
 
     loader = jinja2.FileSystemLoader(settings.pdf_template_path)
     env = jinja2.Environment(loader=loader, autoescape=True)
@@ -623,18 +622,17 @@ async def _render_pdf(content: str, title: str, settings) -> bytes:
     try:
         template = env.get_template("document.html")
     except jinja2.TemplateNotFound:
-        # Fallback minimal template
         from html import escape
 
-        # The fallback is assembled as an HTML string rather than rendered by
-        # Jinja, so escape all untrusted text before interpolating it.
         safe_title = escape(str(title), quote=True)
         safe_content = escape(str(content), quote=True)
         html = f"""
-        <html><head><style>
-          body {{ font-family: Arial, sans-serif; padding: 40px; }}
+        <!doctype html>
+        <html lang="bn"><head><meta charset="utf-8"><style>
+          @page {{ size: A4; margin: 20mm; }}
+          body {{ font-family: "Noto Sans Bengali", "Noto Sans", sans-serif; }}
           h1 {{ color: #1a1a2e; }}
-          pre {{ white-space: pre-wrap; }}
+          pre {{ white-space: pre-wrap; overflow-wrap: anywhere; }}
         </style></head>
         <body>
           <h1>{safe_title}</h1>
@@ -649,5 +647,6 @@ async def _render_pdf(content: str, title: str, settings) -> bytes:
     else:
         html = template.render(title=title, content=content)
 
-    pdf = weasyprint.HTML(string=html).write_pdf()
-    return pdf  # type: ignore
+    from app.services.pdf_render import render_html_to_pdf_async
+
+    return await render_html_to_pdf_async(html)
