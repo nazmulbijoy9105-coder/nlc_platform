@@ -85,6 +85,9 @@ does not waive notice or attribution obligations.
 | Pillow 13.0.0 | MIT-CMU | Approved as the distinct CMU License under the owner decision above; preserve notices and the no-endorsement condition. | Allowed when the license text and notices are retained. |
 | chardet 7.7.0 | LGPL-2.1-or-later | Direct runtime pin removed after repository search found no application import. No LGPL approval is granted. | If installed transitively, remains a release blocker pending replacement or written review. |
 | pyphen 0.19.0 | GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1 | Not accepted or allowlisted; removed from runtime and development manifests with the WeasyPrint replacement. | Any reappearance in an installed runtime is a release blocker. |
+| APScheduler 3.11.3 | MIT License | MIT | Required by the API entrypoint's scheduler module import; pinned in runtime. |
+| click-repl 0.3.0 | MIT License | MIT | Required by Celery 5.6.3 runtime dependency metadata; pinned in runtime. |
+| python-dateutil 2.9.0 | Apache Software License; BSD License; Dual License | Apache-2.0 AND BSD-3-Clause | Required by APScheduler; exact package/version metadata is verified in the dependency checker. |
 | Playwright 1.65.3 | Apache-2.0 | Permissive Apache-2.0 distribution metadata; pinned to the Chromium headless-shell revision used by the renderer. | Runtime package and browser are pinned; the installed browser bundle and its included notices are retained. |
 | python-bidi 0.6.7 | LGPL | Removed from the production runtime dependency set together with the unused OCR stack; no LGPL approval is granted. | The resolved runtime inventory must confirm it is no longer installed transitively; otherwise release remains blocked. |
 | tqdm 4.67.3 | MPL-2.0 AND MIT | Removed from the production runtime dependency set with the unused OCR/scientific stack; no MPL approval is granted. | The resolved runtime inventory must confirm it is no longer installed transitively; otherwise release remains blocked. |
@@ -137,6 +140,9 @@ The Apache metadata aliases `Apache 2` and `Apache License, Version 2.0` are
 also normalized as Apache-2.0. They do not authorize any other Apache-family
 or custom terms.
 
+
+
+The optional Sentry SDK is kept in the development dependency manifest only. Its mandatory Certifi dependency is MPL-2.0, which is not part of the approved runtime licence families. Production must therefore rely on structured platform logs and health/metrics telemetry unless a separately approved permissive telemetry transport is implemented; setting `SENTRY_DSN` alone does not enable Sentry in the production image. The application logs the disabled state rather than failing startup.
 
 ### Chromium PDF renderer disposition (2026-12-10)
 
