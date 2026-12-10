@@ -129,7 +129,6 @@ Additional exact-release mappings added after the runtime inventory was inspecte
 | prompt-toolkit 3.0.52 | `BSD License` | BSD-3-Clause | [LICENSE](https://github.com/prompt-toolkit/python-prompt-toolkit/blob/3.0.52/LICENSE) |
 | pydyf 0.12.1 | `BSD License` | BSD-3-Clause | [LICENSE](https://github.com/CourtBouillon/pydyf/blob/v0.12.1/LICENSE) |
 | tinycss2 1.5.1 | `BSD License` | BSD-3-Clause | [LICENSE](https://github.com/Kozea/tinycss2/blob/v1.5.1/LICENSE) |
-| WeasyPrint 70.0 | `BSD License` | BSD-3-Clause | [LICENSE](https://github.com/Kozea/WeasyPrint/blob/v70.0/LICENSE) |
 | smmap 5.0.3 | `BSD License; BSD-3-Clause` | BSD-3-Clause | [LICENSE](https://github.com/gitpython-developers/smmap/blob/v5.0.3/LICENSE) |
 | python-dateutil 2.9.0 | `Apache Software License; BSD License; Dual License` | Apache-2.0 AND BSD-3-Clause | [LICENSE](https://github.com/dateutil/dateutil/blob/2.9.0/LICENSE) states Apache-2.0 applies to later contributions and BSD-3-Clause applies to all code. |
 
@@ -138,66 +137,47 @@ also normalized as Apache-2.0. They do not authorize any other Apache-family
 or custom terms.
 
 
-### Mandatory PDF dependency still awaiting licence disposition
+### Chromium PDF renderer disposition (2026-12-10)
 
-WeasyPrint 70.0 imports `pyphen` at module import time in its release source
-([line_break.py](https://github.com/Kozea/WeasyPrint/blob/v70.0/weasyprint/text/line_break.py)),
-and NLC's PDF rendering service imports WeasyPrint
-(`app/services/pdf_render.py`). It is therefore not safe to remove Pyphen
-from the production dependency graph without replacing or substantially
-modifying the PDF renderer. The runtime requirements now pin the actually
-pinned `pyphen==0.19.0` consistently in the runtime and development manifests so the Docker image and SBOM do not omit a required
-runtime module. This is a technical dependency correction, **not** a licence
-approval. Its GPL/LGPL/MPL alternative expression remains a release blocker.
+The production PDF renderer is being replaced with pinned
+[Playwright 1.65.3](https://pypi.org/project/playwright/1.65.3/), licensed
+Apache-2.0, driving the Chromium headless-shell revision pinned by that
+Playwright release. Chromium is installed at image-build time with the
+Playwright installer; the exact browser bundle and its upstream licence
+notices remain in the image. The renderer uses Chromium's print-to-PDF API,
+A4 page sizing, print CSS, font readiness waits, and tagged-PDF output.
 
-The production HTTP transport has now been moved from HTTPX to
-[aiohttp 3.14.5](https://pypi.org/project/aiohttp/3.14.5/), licensed
-Apache-2.0 AND MIT. The AI drafting and webhook code use a shared transport
-that explicitly creates an OpenSSL system-trust context with certificate-chain
-and hostname verification. Unused OpenAI, Anthropic and Google GenAI SDK
-packages were removed; the application calls the configured AI HTTP APIs
-through the shared transport. Botocore 1.43.106 uses its bundled CA file when
-Certifi is absent ([Botocore TLS implementation](https://github.com/boto/botocore/blob/1.43.106/botocore/httpsession.py)).
-HTTPX remains only in the development manifest for Starlette/FastAPI ASGI
-tests; it is not installed in the production runtime. The license workflow
-now runs a production-environment smoke check requiring Certifi, Requests and
-HTTPX to be absent, and verifies the aiohttp, urllib3 and Botocore TLS
-verification paths. This is a real runtime transport migration, not a
-license exception, allowlist change or checker suppression.
+- **Pyphen 0.19.0:** removed from both production and development dependency
+  manifests. No GPL/LGPL/MPL alternative is accepted or allowlisted.
+- **WeasyPrint 70.0:** removed from both dependency manifests and all production
+  rendering call paths. Its historical BSD licence record is not a licence
+  exception for Pyphen.
+- **Resource isolation:** the renderer embeds only allowlisted brand assets as
+  data URIs, injects a restrictive Content-Security-Policy, and aborts all
+  browser resource requests. Tenant-controlled content must still be escaped
+  by its HTML builder.
+- **Bangla fonts:** the production image installs Noto core fonts and runs a
+  non-root Chromium PDF smoke test that requires Noto Sans Bengali. CI also
+  installs Chromium and runs PDF extraction/pagination tests.
+- **Release gate:** `PDF_RENDERER_PARITY_VERIFIED` remains hard-coded false.
+  Document PDF generation and compliance-report PDF generation return a
+  withheld result until the Bangla-font, pagination, and document-fidelity
+  parity suite passes and the release gate is deliberately opened in a later
+  evidence-backed change. A successful browser smoke test alone does not
+  constitute parity approval.
+- **No checker weakening:** the dependency licence checker and approved
+  licence families are unchanged. Exact-head runtime inventory must confirm
+  neither `pyphen` nor `weasyprint` is installed.
 
-### 5.2 Safe-mode disposition for required PDF and TLS dependencies (2026-12-10)
+Required parity evidence includes exact Bangla text extraction, Noto Sans
+Bengali font availability, A4 dimensions, deterministic explicit page breaks,
+repeating table headers, preserved report anchors, and blocked local-file and
+network resource loads. Visual comparison against approved production
+reference PDFs remains a separate acceptance item wherever such references
+are available; no reference output or tolerance is to be invented.
 
-No licence exception or new licence-family approval is made by this disposition.
-
-- **Pyphen 0.19.0:** retain the exact runtime pin because WeasyPrint 70.0 imports
-  Pyphen at module import time and the production PDF renderer uses WeasyPrint.
-  Do not remove Pyphen, replace its dictionaries, or disable the import through
-  monkey-patching until a replacement renderer has passed document-fidelity,
-  Unicode/Bangla-font, pagination, accessibility, performance, and security
-  regression tests on representative production reports. The installed
-  Pyphen distribution remains a GPL/LGPL/MPL review blocker; version pinning
-  is inventory accuracy only.
-- **Certifi 2026.11.20:** removed from the production dependency graph
-  by replacing runtime HTTPX usage with aiohttp and removing unused SDKs that
-  pulled Requests/Certifi transitively. Keep HTTPX development-only for ASGI
-  tests. The production TLS smoke check verifies the OS trust store, aiohttp
-  and urllib3 certificate verification, and Botocore's bundled CA fallback.
-  The exact-head runtime inventory must confirm no Certifi or Requests
-  distribution is installed. If either reappears transitively, release remains
-  blocked. Never disable TLS verification or shadow the Certifi module.
-- **Release behavior:** dependency-license CI remains fail-closed while any
-  unapproved package remains in the production runtime. Pyphen is still a
-  blocker; Certifi removal is pending exact-head inventory and TLS test results.
-  Production image promotion, deployment, and release acceptance remain
-  blocked. No blanket exception, scanner suppression, or weakened checker is
-  permitted.
-
-The PDF renderer replacement must be implemented and validated in a separate,
-reviewable change before Pyphen can be removed. The system-trust transport
-migration is implemented on this branch and must pass the exact-head runtime
-inventory, integration tests and TLS smoke check before Certifi is considered
-closed. Re-run the complete installed runtime inventory and preserve exact-SHA
-test evidence before changing either disposition.
+Production PDF delivery, image promotion, deployment, and release acceptance
+remain blocked until these checks and the remaining PR release gates pass.
 
 ## 6. Change control
 
