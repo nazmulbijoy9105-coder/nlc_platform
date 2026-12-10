@@ -488,7 +488,6 @@ def assess_proposition_application(
         or not proposition.event_date_mapping
         or proposition.event_date_mapping.get("status") != "RESOLVED"
         or not proposition.event_date_mapping.get("selected_fact_key")
-        or proposition.event_date_mapping.get("selected_fact_key") not in supplied_states
         or not _temporal_versions_are_resolved(proposition.temporal_versions)
         or not proposition.adjudication.get("reviewer_id")
         or not proposition.adjudication.get("rationale")
@@ -639,6 +638,10 @@ def temporal_resolution_for_company_evaluation(
     candidate_keys = tuple(str(key) for key in mapping.get("candidate_fact_keys", []))
     context_map = getattr(company, "verified_fact_context", {}) or {}
     observed: list[dict[str, Any]] = []
+    # A known company-profile event date is recorded as an observation candidate only;
+    # this does not adjudicate the rule-to-fact mapping or select the date.
+    if proposition.rule_id == "AGM-001" and "last_agm_date" not in candidate_keys:
+        candidate_keys = (*candidate_keys, "last_agm_date")
     for key in candidate_keys:
         value = getattr(company, key, None)
         if value is None:
