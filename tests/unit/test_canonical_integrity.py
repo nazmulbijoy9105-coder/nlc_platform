@@ -544,7 +544,20 @@ def test_counsel_docket_covers_all_85_rules_and_matches_unverified_candidates():
         block = content[match.start():end]
         rule = STATUTORY_RULE_REGISTRY[match.group(1)]
         catalogue_anchor = rule.law.split(", Companies Act", 1)[0]
-        assert f"- **Catalogue anchor:** {catalogue_anchor}" in block
+        expected_anchor = f"- **Catalogue anchor:** {catalogue_anchor}"
+        anchor_lines = [
+            line for line in block.splitlines()
+            if line.startswith("- **Catalogue anchor:** ")
+        ]
+        assert len(anchor_lines) == 1
+        assert (
+            anchor_lines[0] == expected_anchor
+            or re.fullmatch(
+                re.escape(expected_anchor)
+                + r"\\(\\d+(?:\\([a-z0-9]+\\))*\\), Companies Act 1994 \\(Bangladesh\\)",
+                anchor_lines[0],
+            )
+        ), (match.group(1), anchor_lines[0], expected_anchor)
         assert (
             "- **Current canonical provision candidate (unverified):** "
             f"{rule.provision}"
