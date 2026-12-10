@@ -136,6 +136,10 @@ def _independent_qualified_adjudication(
         and verifier_id
         and verifier_id != reviewer_id
         and adjudication.get("reviewer_qualification_verified_at")
+        and re.fullmatch(
+            r"[0-9a-fA-F]{64}",
+            str(adjudication.get("reviewer_qualification_source_sha256") or ""),
+        )
         and adjudication.get("rationale")
         and adjudication.get("status") == "APPROVED"
     )
@@ -300,6 +304,19 @@ def proposition_authorization_status(
     exceptions_resolved = all(
         item.get("status") == "ADJUDICATED" for item in proposition.exceptions
     )
+    required_roles_resolved = all(
+        any(
+            item.evidence_kind == role and item.verification_status == "VERIFIED"
+            and item.polarity != "CONTRADICTS"
+            for item in proposition.evidence_links
+        )
+        for role in proposition.required_evidence_roles
+    )
+    no_stored_contradictions = not any(
+        item.polarity == "CONTRADICTS"
+        or item.verification_status == "CONFLICTED"
+        for item in proposition.contradictory_evidence
+    )
     required_fields_resolved = (
         bool(proposition.proposition_text)
         and authority_verified
@@ -308,6 +325,8 @@ def proposition_authorization_status(
         and exceptions_resolved
         and proposition.temporal.interval_status == "RESOLVED"
         and bool(proposition.temporal_versions)
+        and required_roles_resolved
+        and no_stored_contradictions
         and proposition.temporal.effective_from is not None
         and (
             proposition.temporal.effective_to_exclusive is None
