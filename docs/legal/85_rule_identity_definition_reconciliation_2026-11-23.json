@@ -3807,7 +3807,7 @@
       "main_definition": {
         "rule_name": "AGM Minutes Status Requires Verification",
         "rule_type": "THRESHOLD",
-        "statutory_basis": "Section 89, Companies Act 1994 (Bangladesh)",
+        "statutory_basis": "Section 89(1), Companies Act 1994 (Bangladesh)",
         "description": "Review prompt only: the record indicates minutes may be absent, but the minute book and contemporaneous records have not been independently verified.",
         "rule_condition": {
           "check_fn": "check_agm_006",
