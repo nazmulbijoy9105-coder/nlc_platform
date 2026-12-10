@@ -8,7 +8,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 import pytest
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, text
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from app.core.security import create_access_token
@@ -395,21 +395,15 @@ async def _seed_concurrent_quotation_fixture(test_engine):
 
 
 async def _cleanup_concurrent_quotation_fixture(
-    session_factory, user_id, company_id, engagement_id
+    migration_engine, user_id, company_id, engagement_id
 ):
-    # This is test-fixture teardown, not an application workflow. Keep the
-    # owner connection out of nlc_app_role so least-privilege runtime DELETE
-    # revocations do not require granting business-table deletion to the API.
-    async with session_factory() as session:
-        await session.execute(
-            delete(Quotation).where(Quotation.engagement_id == engagement_id)
-        )
-        await session.execute(
-            delete(Engagement).where(Engagement.id == engagement_id)
-        )
-        await session.execute(delete(Company).where(Company.id == company_id))
-        await session.execute(delete(User).where(User.id == user_id))
-        await session.commit()
+    # Fixture teardown uses the dedicated migration login and NOLOGIN owner role.
+    async with migration_engine.begin() as connection:
+        await connection.execute(text("SET LOCAL ROLE nlc_migration_owner"))
+        await connection.execute(delete(Quotation).where(Quotation.engagement_id == engagement_id))
+        await connection.execute(delete(Engagement).where(Engagement.id == engagement_id))
+        await connection.execute(delete(Company).where(Company.id == company_id))
+        await connection.execute(delete(User).where(User.id == user_id))
 
 
 async def _accept_in_independent_session(session_factory, user_id, quotation_id):
@@ -449,7 +443,7 @@ async def _reject_in_independent_session(
 
 
 @pytest.mark.asyncio
-async def test_concurrent_competing_quotation_acceptance_is_serialized(test_engine):
+async def test_concurrent_competing_quotation_acceptance_is_serialized(test_engine, test_migration_engine):
     (
         session_factory,
         user_id,
@@ -468,12 +462,12 @@ async def test_concurrent_competing_quotation_acceptance_is_serialized(test_engi
         assert accepted == ["ACCEPTED"]
     finally:
         await _cleanup_concurrent_quotation_fixture(
-            session_factory, user_id, company_id, engagement_id
+            test_migration_engine, user_id, company_id, engagement_id
         )
 
 
 @pytest.mark.asyncio
-async def test_concurrent_accept_and_reject_of_same_quotation_is_serialized(test_engine):
+async def test_concurrent_accept_and_reject_of_same_quotation_is_serialized(test_engine, test_migration_engine):
     (
         session_factory,
         user_id,
@@ -492,7 +486,7 @@ async def test_concurrent_accept_and_reject_of_same_quotation_is_serialized(test
         assert successful[0] in {"ACCEPTED", "REJECTED"}
     finally:
         await _cleanup_concurrent_quotation_fixture(
-            session_factory, user_id, company_id, engagement_id
+            test_migration_engine, user_id, company_id, engagement_id
         )
 
 
