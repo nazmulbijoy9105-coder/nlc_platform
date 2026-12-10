@@ -64,6 +64,20 @@ def test_document_fact_ingestion_rechecks_and_locks_source_after_company_lock():
     assert "locked_document.created_at is None" in source
 
 
+def test_fact_verification_locks_source_document_after_company_lock():
+    import inspect
+    source = inspect.getsource(CompanyFactService.verify_fact)
+    company_lock = source.index("select(Company.id)")
+    document_lock = source.index("select(Document)", company_lock)
+    fact_lock = source.index("locked_result = await self.db.execute(", document_lock)
+    assert company_lock < document_lock < fact_lock
+    assert ".with_for_update()" in source[document_lock:fact_lock]
+    assert "source_document.is_active" in source
+    assert "source_document.ai_generated" in source
+    assert "source_document.created_by is None" in source
+    assert "source_document.created_at is None" in source
+
+
 def test_document_fact_retries_cannot_replay_superseded_payloads():
     import inspect
     source = inspect.getsource(CompanyFactService.record_document_fact)

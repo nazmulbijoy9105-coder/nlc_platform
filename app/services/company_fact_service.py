@@ -293,6 +293,41 @@ class CompanyFactService:
         await self.db.execute(
             select(Company.id).where(Company.id == fact.company_id).with_for_update()
         )
+        # Keep the same lock order as fact ingestion: Company -> Document -> Fact.
+        # This closes the race where a source is deactivated while verification waits.
+        source_document = None
+        if decision == "VERIFIED":
+            doc_result = await self.db.execute(
+                select(Document)
+                .where(
+                    Document.id == fact.document_id,
+                    Document.company_id == fact.company_id,
+                )
+                .with_for_update()
+            )
+            source_document = doc_result.scalar_one_or_none()
+            if (
+                source_document is None
+                or not source_document.is_active
+                or source_document.ai_generated
+            ):
+                raise HTTPException(
+                    status_code=409,
+                    detail="Source document is no longer an active eligible vault document.",
+                )
+            if source_document.created_by is None or source_document.created_at is None:
+                raise HTTPException(
+                    status_code=409,
+                    detail="Source document uploader/timestamp provenance is missing.",
+                )
+            if (
+                source_document.created_by != fact.authorized_uploader_id
+                or not self._timestamps_equal(source_document.created_at, fact.uploaded_at)
+            ):
+                raise HTTPException(
+                    status_code=409,
+                    detail="Source document uploader or upload timestamp no longer matches the recorded fact provenance.",
+                )
         locked_result = await self.db.execute(
             select(CompanyFact).where(CompanyFact.id == fact_id).with_for_update()
         )
@@ -309,24 +344,10 @@ class CompanyFactService:
         if successor.scalar_one_or_none() is not None:
             raise HTTPException(status_code=409, detail="A newer fact version already supersedes this record.")
         if decision == "VERIFIED":
-            doc_result = await self.db.execute(
-                select(Document).where(
-                    Document.id == fact.document_id,
-                    Document.company_id == fact.company_id,
-                    Document.is_active.is_(True),
-                    Document.ai_generated.is_(False),
-                )
-            )
-            source_document = doc_result.scalar_one_or_none()
-            if source_document is None:
-                raise HTTPException(status_code=409, detail="Source document is no longer an active eligible vault document.")
-            if (
-                source_document.created_by != fact.authorized_uploader_id
-                or not self._timestamps_equal(source_document.created_at, fact.uploaded_at)
-            ):
+            if source_document is None or source_document.id != fact.document_id:
                 raise HTTPException(
                     status_code=409,
-                    detail="Source document uploader or upload timestamp no longer matches the recorded fact provenance.",
+                    detail="The verified fact no longer references its locked source document.",
                 )
             verified_at = datetime.now(timezone.utc)
             if fact.fact_key == "agm_court_order_evidence":
