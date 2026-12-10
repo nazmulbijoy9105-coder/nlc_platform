@@ -11980,6 +11980,15 @@
             "effective_from": "2026-10-29",
             "effective_to": "2027-10-28",
             "status": "BANGLADESH_BANK_OFFICIAL_CIRCULAR_LOCATED; ORIGINAL_BYTES_HASH_PENDING"
+          },
+          {
+            "title": "Bangladesh Bank FEPD-2 Circular No. 12, 12 November 2026 — consolidated circular on foreign-exchange regulations: Foreign Currency and Taka Accounts",
+            "url": "https://www.bb.org.bd/mediaroom/circulars/fepd-2/nov122026fepd-212e.pdf",
+            "publication_date": "2026-11-12",
+            "effective_from": "2026-11-12",
+            "effective_to": "2027-11-11",
+            "status": "BANGLADESH_BANK_OFFICIAL_CIRCULAR_LOCATED; ORIGINAL_BYTES_HASH_PENDING",
+            "note": "Issued under FERA 1947 s.20(3). One-year validity from issue date. Repeals existing instructions on foreign-currency accounts in GFET-2018 Volume 1 and subsequent circulars, except monthly reporting instructions in GFET-2018 Volume 2. Covers non-resident/foreign-national foreign-currency and Taka accounts; relevance to any particular FX-001 transaction is unassigned because the seed rule does not identify a transaction."
           }
         ],
         "scope_mapping_status": "OUT_OF_SCOPE_RJSC; FOREIGN_EXCHANGE_OBLIGATION_DOES_NOT_AFFECT_RJSC_SCORE_RISK_RESCUE_RELEASE_OR_DECISION_HASH"
@@ -12108,6 +12117,14 @@
             "publication_date": "2026-10-29",
             "effective_from": "2026-10-29",
             "effective_to": "2027-10-28",
+            "status": "BANGLADESH_BANK_OFFICIAL_CIRCULAR_LOCATED; ORIGINAL_BYTES_HASH_PENDING"
+          },
+          {
+            "title": "Bangladesh Bank FEPD-2 Circular No. 12, 12 November 2026 — consolidated circular on foreign-exchange regulations: Foreign Currency and Taka Accounts",
+            "url": "https://www.bb.org.bd/mediaroom/circulars/fepd-2/nov122026fepd-212e.pdf",
+            "publication_date": "2026-11-12",
+            "effective_from": "2026-11-12",
+            "effective_to": "2027-11-11",
             "status": "BANGLADESH_BANK_OFFICIAL_CIRCULAR_LOCATED; ORIGINAL_BYTES_HASH_PENDING"
           }
         ],
