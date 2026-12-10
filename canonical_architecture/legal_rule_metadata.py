@@ -736,7 +736,7 @@ def build_legal_rule_metadata_registry() -> dict[str, RuleLegalMetadata]:
             evaluator_mapping_status=(
                 "RUNTIME_EVALUATOR_COVERAGE_TEST_EXISTS; FACT_TO_EVIDENCE_AND_RULE_SEMANTICS_REQUIRE_VALIDATION"
             ),
-            legal_validation_status=source.legal_review_status,
+            legal_validation_status=source.legal_validation_status,
             scoring_release_eligible=False,
             file_upload_required=False,
         )
