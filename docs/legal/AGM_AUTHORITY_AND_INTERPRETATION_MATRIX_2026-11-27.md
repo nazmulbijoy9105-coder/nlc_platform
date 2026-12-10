@@ -72,8 +72,9 @@ The following are NLC product-policy choices, not penalties enacted by the Compa
 1. Store the order as evidence, not as an automatic rule override.
 2. Link it to company, case, court, order date, operative text/paragraphs, affected AGM event, statutory power claimed, and source/certification details.
 3. Track verification, reviewer identity/time, appeal, stay, variation, discharge, and superseding order where supported.
-4. Until a qualified reviewer records a reasoned decision, route the affected outcome to `REQUIRES_LAWYER_JUDGMENT`, UNKNOWN/NOT_EVALUATED, zero impact, no score uplift, and no BLACK override.
-5. A lawyer decision must be attributable, versioned, scoped to the specific event and effective period, and auditable. It must not be a generic “mark compliant” switch.
+4. Refresh the verified order-status observation at least every 30 days. An observation older than 30 days is stale; it must not clear or supersede a still-relevant verified hold.
+5. An undecided order, stale status observation, or unverified successor order must withhold the affected published risk band and route the outcome to `REQUIRES_LAWYER_JUDGMENT` / UNKNOWN / NOT_EVALUATED, with zero impact, no score uplift and no BLACK override.
+6. A reasoned decision must be attributable, versioned, scoped to the specific event and effective period, and auditable. It must be recorded before the next affected score publication; if no decision or configured deadline exists, publication remains withheld. It must not be a generic “mark compliant” switch.
 
 ### C — first-AGM evidence and scoring integration
 
@@ -91,7 +92,7 @@ The following are NLC product-policy choices, not penalties enacted by the Compa
 | Primary statutory source | Official Bangladesh Laws consolidated Companies Act 1994 and General Clauses Act 1897 |
 | Qualified legal review and owner disposition | **NOT RECORDED** |
 | Qualified legal reviewer / date | Not assigned / not recorded |
-| AGM-001 implementation | Deterministic calendar-month calculation; A tests pinned separately |
+| AGM-001 implementation | Deterministic calendar-month calculation; tests/unit/test_85_rule_authority_register.py (register invariant) and the AGM deadline test suite (calendar-month arithmetic) |
 | AGM-002 interpretation | Open where first-AGM proviso affects later scheduling |
 | Court-order effect | Open; no automatic clearance |
 | Month-end clamp | Engineering convention; legal confirmation pending |
