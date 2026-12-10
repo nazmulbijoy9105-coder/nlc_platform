@@ -114,7 +114,7 @@ class CompanyFact:
     def finding_disclosure(self) -> str:
         if self.trust_level is FactTrustLevel.USER_ASSERTED:
             if self.source_reference:
-                return "Based on user-reported information and a structured source reference; not independently verified."
+                return "Based on user-asserted, user-reported information and a structured source reference; not independently verified."
             return "Based on user-asserted information; not independently verified."
         if self.trust_level is FactTrustLevel.AUTHORIZED_REFERENCE_BACKED:
             if self.verification_status is FactVerificationStatus.VERIFIED:
