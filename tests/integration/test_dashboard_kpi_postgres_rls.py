@@ -5,8 +5,10 @@ from __future__ import annotations
 import uuid
 
 import pytest
+from sqlalchemy import func, select
 
 import app.rule_engine.engine as engine_module
+from app.models.company import Company
 from app.models.database import set_rls_context
 from app.models.enums import UserRole
 from app.models.user import User
@@ -26,7 +28,8 @@ async def test_super_admin_kpis_include_the_authorized_portfolio(
 
     result = await ComplianceService(db).get_dashboard_kpis()
 
-    assert result["total_companies"] >= 2
+    expected_total = (await db.execute(select(func.count(Company.id)))).scalar_one()
+    assert result["total_companies"] == expected_total
     assert result["dashboard_mode"] == "EVIDENCE_REVIEW"
     assert result["statutory_score_release_status"] == "NOT_RELEASED"
     assert result["statutory_risk_aggregates_available"] is False
@@ -51,7 +54,8 @@ async def test_released_risk_kpis_have_deterministic_empty_buckets(
     assert result["dashboard_mode"] == "STATUTORY_RISK"
     assert result["statutory_score_release_status"] == "RELEASED"
     assert result["statutory_risk_aggregates_available"] is True
-    assert result["total_companies"] >= 2
+    expected_total = (await db.execute(select(func.count(Company.id)))).scalar_one()
+    assert result["total_companies"] == expected_total
     assert result["green_count"] == 0
     assert result["yellow_count"] == 0
     assert result["red_black_count"] == 0
@@ -69,7 +73,8 @@ async def test_admin_staff_kpis_include_the_authorized_portfolio(
 
     result = await ComplianceService(db).get_dashboard_kpis()
 
-    assert result["total_companies"] >= 2
+    expected_total = (await db.execute(select(func.count(Company.id)))).scalar_one()
+    assert result["total_companies"] == expected_total
     assert result["dashboard_mode"] == "EVIDENCE_REVIEW"
     assert result["statutory_score_release_status"] == "NOT_RELEASED"
     assert result["statutory_risk_aggregates_available"] is False
@@ -101,4 +106,6 @@ async def test_legal_staff_kpis_include_only_assigned_companies(
     await set_rls_context(db, str(legal_user.id))
     result = await ComplianceService(db).get_dashboard_kpis(user_id=legal_user.id)
 
-    assert result["total_companies"] == 1
+    visible_company_ids = set((await db.execute(select(Company.id))).scalars().all())
+    assert visible_company_ids == {db_company.id}
+    assert result["total_companies"] == len(visible_company_ids)
