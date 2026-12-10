@@ -11972,8 +11972,17 @@
             "effective_to": "2027-10-28",
             "status": "OFFICIAL_CIRCULAR_LOCATED_RULE_SPECIFIC_FX_RULE_MAPPING_REQUIRED",
             "note": "Repeals GFET-2018 Vol.1 and subsequent instructions except monthly reporting instructions in GFET Vol.2; issued under FERA s.20(3), one-year validity."
+          },
+          {
+            "title": "Bangladesh Bank FEPD-2 Circular No. 09, 29 October 2026 — consolidated foreign-exchange regulations and operations",
+            "url": "https://www.bb.org.bd/mediaroom/circulars/fepd-2/oct292026fepd-209e.pdf",
+            "publication_date": "2026-10-29",
+            "effective_from": "2026-10-29",
+            "effective_to": "2027-10-28",
+            "status": "BANGLADESH_BANK_OFFICIAL_CIRCULAR_LOCATED; ORIGINAL_BYTES_HASH_PENDING"
           }
-        ]
+        ],
+        "scope_mapping_status": "OUT_OF_SCOPE_RJSC; FOREIGN_EXCHANGE_OBLIGATION_DOES_NOT_AFFECT_RJSC_SCORE_RISK_RESCUE_RELEASE_OR_DECISION_HASH"
       },
       "applicability": {
         "company_type_candidates": [],
@@ -12092,6 +12101,14 @@
             "effective_from": null,
             "effective_to": null,
             "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          },
+          {
+            "title": "Bangladesh Bank FEPD-2 Circular No. 09, 29 October 2026 — consolidated foreign-exchange regulations and operations",
+            "url": "https://www.bb.org.bd/mediaroom/circulars/fepd-2/oct292026fepd-209e.pdf",
+            "publication_date": "2026-10-29",
+            "effective_from": "2026-10-29",
+            "effective_to": "2027-10-28",
+            "status": "BANGLADESH_BANK_OFFICIAL_CIRCULAR_LOCATED; ORIGINAL_BYTES_HASH_PENDING"
           }
         ],
         "commencement_or_effective_from": null,
@@ -12104,7 +12121,22 @@
         "reviewer_decision_reference": null,
         "source_capture_sha256": null,
         "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+      },
+      "rjsc_scope": {
+        "scope_version": "RJSC_SCOPE_2026-11-24.1",
+        "scope_class": "OUT_OF_SCOPE",
+        "scope_boundary": "NON_RJSC_EXTERNAL_REGULATORY",
+        "rationale": "Foreign-exchange obligations administered by Bangladesh Bank/Authorised Dealer banks, not RJSC.",
+        "score_eligible": false,
+        "risk_eligible": false,
+        "rescue_eligible": false,
+        "release_eligible": false,
+        "scope_decision_status": "EXPLICIT_VERSIONED_SCOPE_REGISTRY_ENTRY; LEGAL_REVIEW_STATUS_REQUIRES_INDEPENDENT_LEGAL_REVIEW"
+      },
+      "scope_mapping_status": "OUT_OF_SCOPE_RJSC; FOREIGN_EXCHANGE_OBLIGATION_DOES_NOT_AFFECT_RJSC_SCORE_RISK_RESCUE_RELEASE_OR_DECISION_HASH",
+      "unresolved_items": [
+        "RJSC SCOPE: FX-001 is explicitly OUT_OF_SCOPE under scope version RJSC_SCOPE_2026-11-24.1 (NON_RJSC_EXTERNAL_REGULATORY). It must not affect RJSC score, risk band, rescue triggers, release, persistence or decision hashing. The underlying external foreign-exchange duty is not waived; its exact conduct/provision remains unmapped because the seed rule is generic."
+      ]
     },
     {
       "rule_id": "INC-001",
