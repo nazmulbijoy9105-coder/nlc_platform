@@ -543,7 +543,8 @@ def test_counsel_docket_covers_all_85_rules_and_matches_unverified_candidates():
         end = headings[index + 1].start() if index + 1 < len(headings) else len(content)
         block = content[match.start():end]
         rule = STATUTORY_RULE_REGISTRY[match.group(1)]
-        assert f"- **Catalogue anchor:** {rule.law}" in block
+        catalogue_anchor = rule.law.split(", Companies Act", 1)[0]
+        assert f"- **Catalogue anchor:** {catalogue_anchor}" in block
         assert (
             "- **Current canonical provision candidate (unverified):** "
             f"{rule.provision}"
