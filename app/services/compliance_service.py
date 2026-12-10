@@ -751,6 +751,30 @@ class ComplianceService(BaseService[ComplianceFlag]):
         from canonical_architecture.rjsc_scope import filter_rjsc_items
         output.flags = filter_rjsc_items(output.flags)
 
+        # Persist a temporal selection trace for every canonical rule on every
+        # evaluation, including rules that did not emit a finding. Event-date
+        # mappings remain unselected until their rule-specific legal mapping is
+        # adjudicated; no profile date is guessed as the controlling event.
+        from canonical_architecture.legal_proposition import (
+            QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
+            temporal_resolution_for_company_evaluation,
+        )
+        temporal_selection_records = [
+            temporal_resolution_for_company_evaluation(proposition, profile)
+            for _, proposition in sorted(QUALIFIED_LEGAL_PROPOSITION_REGISTRY.items())
+        ]
+        fact_provenance_snapshot.append({
+            "record_type": "LEGAL_TEMPORAL_SELECTION_AUDIT",
+            "schema_version": "1.0",
+            "rule_count": len(temporal_selection_records),
+            "rules": temporal_selection_records,
+            "disclosure": (
+                "This is the event-date and legal-version selection trace for this evaluation. "
+                "Unadjudicated mappings or source chains remain REVIEW_REQUIRED; candidate "
+                "dates and claimed commencement dates are not promoted to legal conclusions."
+            ),
+        })
+
         # Catalogue identity conflicts remain authoritative even when no finding is emitted.
         _reconcile_engine_output_identity_conflicts(
             output, catalogue_identity_conflicts
@@ -1252,6 +1276,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 existing_flag.evaluation_state = str(
                     getattr(flag, "eval_state", "LEGACY_UNCLASSIFIED")
                 )
+                existing_flag.detail = getattr(flag, "detail", None)
                 existing_flag.fact_provenance_snapshot = fact_provenance_snapshot
                 self.db.add(existing_flag)
             else:
