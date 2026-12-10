@@ -257,11 +257,11 @@ def downgrade() -> None:
     )
     op.drop_table("legal_reviewer_qualification_registry")
 
-                   OR temporal_version->>'transitional_status' <> 'RESOLVED'
-                   OR temporal_version->>'legal_effect_status' NOT IN (
+                   OR coalesce(temporal_version->>'transitional_status','') <> 'RESOLVED'
+                   OR coalesce(temporal_version->>'legal_effect_status','') NOT IN (
                        'CONFIRMED_APPLIES','CONFIRMED_NO_EFFECT','CONFIRMED_REPEALED'
                    )
-                   OR temporal_version->>'source_authentication_status' NOT IN (
+                   OR coalesce(temporal_version->>'source_authentication_status','') NOT IN (
                        'VERIFIED_PRIMARY_SOURCE','AUTHENTICATED'
                    )
                    OR coalesce(temporal_version->>'effective_from','') = ''
