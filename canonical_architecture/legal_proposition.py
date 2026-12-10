@@ -480,6 +480,7 @@ def assess_proposition_application(
         or not conditions_ready
         or not exceptions_ready
         or not interval_ready
+        or proposition.temporal.effective_from is None
         or proposition.dependency_mapping_status != "RESOLVED"
         or proposition.uncertainty_assessment_status != "RESOLVED"
         or proposition.contradiction_assessment_status != "ASSESSED"
@@ -643,6 +644,7 @@ def temporal_resolution_for_company_evaluation(
         if value is None:
             continue
         context = context_map.get(key) or {}
+        source_date = context.get("source_date")
         observed.append({
             "fact_key": key,
             "fact_id": context.get("fact_id"),
@@ -651,9 +653,7 @@ def temporal_resolution_for_company_evaluation(
             "source_reference": context.get("source_reference"),
             "source_issuer": context.get("source_issuer"),
             "source_date": (
-                context.get("source_date").isoformat()
-                if hasattr(context.get("source_date"), "isoformat")
-                else context.get("source_date")
+                source_date.isoformat() if isinstance(source_date, date) else source_date
             ),
         })
     selected_key = (
