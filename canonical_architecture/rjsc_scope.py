@@ -72,6 +72,11 @@ RJSC_OUT_OF_SCOPE_RULE_IDS = frozenset(
     if row["scope_class"] == "OUT_OF_SCOPE"
 )
 RJSC_DISABLED_RULE_IDS = RJSC_OUT_OF_SCOPE_RULE_IDS
+RJSC_NO_DEADLINE_RULE_IDS = frozenset({
+    "TR-001", "MEM-001",
+    "REG-001", "REG-002", "REG-003",
+    "BOD-001", "BOD-002", "BOD-003",
+})
 
 
 def is_rjsc_rule_in_scope(rule_id: str) -> bool:
