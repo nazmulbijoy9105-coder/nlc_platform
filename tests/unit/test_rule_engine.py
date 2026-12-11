@@ -47,9 +47,48 @@ pytestmark = [pytest.mark.unit, pytest.mark.rule]
 
 @pytest.fixture(autouse=True)
 def _synthetic_complete_legal_release_for_engine_mechanics(monkeypatch):
-    """Exercise scoring mechanics only under an isolated complete-release fixture."""
+    """Exercise score math under an explicitly synthetic, fully authorized test fixture."""
+    from canonical_architecture import legal_proposition
+
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", engine_module.PRODUCT_SCORING_RULE_IDS)
+    monkeypatch.setattr(
+        legal_proposition,
+        "proposition_authorization_status",
+        lambda _rule_id, **_kwargs: {
+            "status": "AUTHORIZED", "authorized": True, "reason": "SYNTHETIC_TEST_FIXTURE"
+        },
+    )
+    monkeypatch.setattr(
+        legal_proposition,
+        "temporal_resolution_for_company_evaluation",
+        lambda _proposition, _company: {
+            "status": "SELECTED",
+            "event_date_verification_status": "VERIFIED",
+            "unresolved_temporal_issues": [],
+        },
+    )
+
+
+def test_eligible_scoring_flags_reject_missing_proposition_authorization(rule_engine):
+    from types import SimpleNamespace
+
+    rule_id = sorted(engine_module.SCORE_DEDUCTION_RULE_IDS)[0]
+    flag = SimpleNamespace(
+        rule_id=rule_id,
+        resolved=False,
+        conditional_applies=True,
+        state=RuleState.NON_COMPLIANT,
+        eval_state="VIOLATION",
+        detail={},
+        score_impact=5,
+        is_black_override=False,
+        severity=Severity.RED,
+    )
+    assert rule_engine._eligible_scoring_flags([flag]) == []
+
+    flag.detail = {"statutory_finding_authorized": True}
+    assert rule_engine._eligible_scoring_flags([flag]) == [flag]
 
 
 # =============================================================================
