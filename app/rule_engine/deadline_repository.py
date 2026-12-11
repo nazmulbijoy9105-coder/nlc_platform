@@ -1,0 +1,86 @@
+"""Load effective deadline definitions from the canonical PostgreSQL ledger."""
+from __future__ import annotations
+
+from datetime import date
+from sqlalchemy import or_, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models import LegalDeadlineDefinition, LegalRule, LegalRuleSourceMapping, LegalSource
+from app.models.enums import RuleType
+from canonical_architecture.rjsc_scope import RJSC_IN_SCOPE_RULE_IDS
+
+from .deadlines import DeadlineDefinition, validate_deadline_registry
+
+
+async def load_deadline_registry(
+    session: AsyncSession,
+    *,
+    as_of: date,
+) -> tuple[DeadlineDefinition, ...]:
+    """Load the active-period deadline rows and fail if an in-scope deadline is absent.
+
+    The legal deadline table remains authoritative. A missing normalized day
+    value or disabled scope does not prevent startup completeness; it causes
+    evaluation to return INSUFFICIENT_DATA until counsel-approved data exists.
+    """
+    rule_result = await session.execute(
+        select(LegalRule.rule_id).where(
+            LegalRule.rule_type == RuleType.DEADLINE,
+            LegalRule.is_active.is_(True),
+        )
+    )
+    in_scope_deadline_ids = sorted(
+        set(rule_result.scalars().all()) & set(RJSC_IN_SCOPE_RULE_IDS)
+    )
+
+    result = await session.execute(
+        select(LegalDeadlineDefinition, LegalSource, LegalRuleSourceMapping)
+        .join(LegalSource, LegalSource.id == LegalDeadlineDefinition.source_id)
+        .join(
+            LegalRuleSourceMapping,
+            LegalRuleSourceMapping.id == LegalDeadlineDefinition.mapping_id,
+        )
+        .where(
+            LegalDeadlineDefinition.effective_from <= as_of,
+            or_(
+                LegalDeadlineDefinition.effective_to.is_(None),
+                LegalDeadlineDefinition.effective_to > as_of,
+            ),
+        )
+        .order_by(
+            LegalDeadlineDefinition.rule_id,
+            LegalDeadlineDefinition.event_type,
+            LegalDeadlineDefinition.effective_from.desc(),
+        )
+    )
+
+    definitions: list[DeadlineDefinition] = []
+    for definition, source, mapping in result.all():
+        days = definition.deadline_days
+        if days is None and definition.unit in {"DAY", "DAYS"}:
+            days = definition.offset
+        definitions.append(
+            DeadlineDefinition(
+                rule_id=definition.rule_id,
+                form=definition.form or definition.title,
+                anchor_event=definition.anchor_event or definition.trigger_fact_key,
+                deadline_days=days,
+                statutory_section=(
+                    definition.statutory_section or mapping.provision_citation
+                ),
+                source_url=definition.source_url or source.official_url,
+                scope=definition.scope,
+                definition_version=(
+                    f"{definition.effective_from.isoformat()}:"
+                    f"{definition.effective_to.isoformat() if definition.effective_to else 'open'}"
+                ),
+                enabled=definition.enabled,
+                source_sha256=source.artifact_sha256,
+            )
+        )
+
+    validate_deadline_registry(
+        definitions,
+        in_scope_deadline_rule_ids=in_scope_deadline_ids,
+    )
+    return tuple(definitions)
