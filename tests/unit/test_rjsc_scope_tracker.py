@@ -164,3 +164,26 @@ def test_score_stays_on_100_point_base_when_only_partial_or_disabled_rules_exist
     assert score_items == []
     deductions = category_deductions_from_flags(score_items)
     assert score_from_category_deductions(deductions) == 100
+
+
+def test_engine_output_never_emits_partial_or_disabled_rules_as_findings():
+    from datetime import date
+
+    from app.rule_engine.engine import CompanyProfile, NLCRuleEngine
+
+    profile = CompanyProfile(
+        company_id="scope-fixture",
+        company_name="Scope Fixture Ltd",
+        company_type="PRIVATE_LIMITED",
+        has_foreign_shareholder=True,
+        is_fdi_registered=True,
+        tin_obtained=False,
+        vat_registered=False,
+    )
+    result = NLCRuleEngine(today=date(2026, 1, 1)).evaluate(
+        profile, today=date(2026, 1, 1)
+    )
+    emitted_ids = {flag.rule_id for flag in result.flags}
+    assert not (emitted_ids & (RJSC_PARTIAL_RULE_IDS | RJSC_OUT_OF_SCOPE_RULE_IDS))
+    assert all(item["scope"] == "PARTIAL" for item in result.informational_flags)
+    assert not ({item["rule_id"] for item in result.informational_flags} & RJSC_OUT_OF_SCOPE_RULE_IDS)
