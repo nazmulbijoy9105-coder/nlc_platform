@@ -789,6 +789,14 @@ SCORE_DEDUCTION_RULE_IDS: frozenset[str] = frozenset({
 # source verification plus authorised product-owner disposition for every
 # RJSC-scoped product rule.
 LEGAL_SCORE_RELEASED: bool = os.getenv("LEGAL_SCORE_RELEASED", "false").strip().lower() in {"true", "1", "yes", "on"}
+# Independent controlling release gates. All must be explicitly enabled; the
+# legacy switch alone can never authorize legal findings or scoring.
+LEGAL_RELEASE_AUTHORIZED: bool = os.getenv(
+    "LEGAL_RELEASE_AUTHORIZED", "false"
+).strip().lower() in {"true", "1", "yes", "on"}
+SCORING_RELEASE_AUTHORIZED: bool = os.getenv(
+    "SCORING_RELEASE_AUTHORIZED", "false"
+).strip().lower() in {"true", "1", "yes", "on"}
 
 
 def legal_score_is_released() -> bool:
@@ -809,7 +817,9 @@ def legal_score_is_released() -> bool:
         PRODUCT_SCORING_RULE_IDS.intersection(RJSC_IN_SCOPE_RULE_IDS)
     )
     return (
-        LEGAL_SCORE_RELEASED is True
+        LEGAL_RELEASE_AUTHORIZED is True
+        and SCORING_RELEASE_AUTHORIZED is True
+        and LEGAL_SCORE_RELEASED is True
         and bool(required_rule_ids)
         and required_rule_ids.issubset(VERIFIED_RULE_IDS)
     )
