@@ -13,6 +13,7 @@ def test_validated_proposition_constraints_reject_null_proof_and_unmapped_event_
     assert "nlc_jsonb_array_has_status(conditions, 'ADJUDICATED')" in source
     assert "nlc_jsonb_array_has_status(exceptions, 'ADJUDICATED')" in source
     assert "nlc_jsonb_temporal_versions_complete(temporal_versions)" in source
+    assert "nlc_jsonb_evidence_uncontradicted(evidence_links, contradictory_evidence)" in source
     assert "adjudication->>'amendment_chain_status' = 'COMPLETE'" in source
     assert "required_fact_keys ? (event_date_mapping->>'selected_fact_key')" in source
     assert "COALESCE(adjudication->>'status' = 'APPROVED', FALSE)" in source
