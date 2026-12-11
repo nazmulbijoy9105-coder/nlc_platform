@@ -18,6 +18,7 @@ from enum import Enum
 from typing import Any, Dict, List, Optional
 
 from app.compliance.fact_provenance import business_date_today
+from app.rule_engine.deadlines import DeadlineStatus, evaluate as evaluate_deadline
 
 from canonical_architecture.rjsc_scope import (
     RJSC_IN_SCOPE_RULE_IDS,
