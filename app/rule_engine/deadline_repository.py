@@ -9,7 +9,11 @@ from app.models import LegalDeadlineDefinition, LegalRule, LegalRuleSourceMappin
 from app.models.enums import RuleType
 from canonical_architecture.rjsc_scope import RJSC_IN_SCOPE_RULE_IDS
 
-from .deadlines import DeadlineDefinition, validate_deadline_registry
+from .deadlines import (
+    DeadlineDefinition,
+    configure_deadline_registry,
+    validate_deadline_registry,
+)
 
 
 async def load_deadline_registry(
@@ -83,4 +87,5 @@ async def load_deadline_registry(
         definitions,
         in_scope_deadline_rule_ids=in_scope_deadline_ids,
     )
+    configure_deadline_registry(definitions)
     return tuple(definitions)
