@@ -1367,6 +1367,8 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 override_applied=sb.override_applied,
                 score_hash=score_hash,
                 engine_version=engine_version,
+                rule_registry_hash=rule_registry_hash,
+                deadline_table_hash=deadline_registry_hash,
                 trigger_source=trigger_source,
                 evaluation_status=("COMPLETED" if score_for_current is not None else "NOT_RELEASED"),
             )
