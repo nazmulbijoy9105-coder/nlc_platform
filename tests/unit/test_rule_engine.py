@@ -2009,3 +2009,18 @@ def test_s90_director_threshold_is_unknown_when_company_type_is_unverified():
     assert finding.state == engine_module.RuleState.UNKNOWN
     assert finding.severity == engine_module.Severity.NOT_EVALUATED
     assert finding.score_impact == 0
+
+
+def test_legal_authorization_gate_covers_all_in_scope_rjsc_findings_not_only_scored_rules():
+    import inspect
+
+    source = inspect.getsource(engine_module.NLCRuleEngine.evaluate)
+    gate_start = source.index("for flag in self._flags:")
+    gate_end = source.index("flag.detail = detail", gate_start)
+    gate = source[gate_start:gate_end]
+    assert "if not is_rjsc_rule_in_scope(flag.rule_id)" in gate
+    assert "if flag.rule_id not in PRODUCT_SCORING_RULE_IDS" not in gate
+    assert "require_persisted=True" in gate
+    assert "assess_proposition_application(" in gate
+    assert 'application_assessment.get("status") == "READY_FOR_RULE_EVALUATION"' in gate
+    assert '"CONFLICTED" if key in conflicted_fact_keys' in gate
