@@ -2988,7 +2988,14 @@
         ],
         "source_id": "SRC-e047ceec82f33a01",
         "official_primary_record_id": "SRC-e047ceec82f33a01",
-        "note": "Use the official consolidated BDLaws text for byte capture. Do not treat this consolidated copy as the original 1947 Gazette or as proof of later amendments/commencement."
+        "note": "Use the official consolidated BDLaws text for byte capture. Do not treat this consolidated copy as the original 1947 Gazette or as proof of later amendments/commencement.",
+        "artifact_sha256": "9f46f7b4e8786611b3a1fcfeaffd4dbc443e40b64e00b4b993790d139934de54",
+        "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "artifact_bytes": 104856,
+        "artifact_content_type": "text/html;charset=UTF-16",
+        "artifact_retrieved_at_utc": "2026-12-11T12:01:04.638409+00:00",
+        "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-218.html",
+        "artifact_source_id": "SRC-e047ceec82f33a01"
       },
       "amendment_candidates": [
         {
