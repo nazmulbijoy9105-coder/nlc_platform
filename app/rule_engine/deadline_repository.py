@@ -7,7 +7,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import LegalDeadlineDefinition, LegalRule, LegalRuleSourceMapping, LegalSource
 from app.models.enums import RuleType
-from canonical_architecture.rjsc_scope import RJSC_IN_SCOPE_RULE_IDS
+from canonical_architecture.rjsc_scope import (
+    RJSC_IN_SCOPE_RULE_IDS,
+    RJSC_NO_DEADLINE_RULE_IDS,
+)
 
 from .deadlines import (
     DeadlineDefinition,
@@ -33,9 +36,14 @@ async def load_deadline_registry(
             LegalRule.is_active.is_(True),
         )
     )
-    in_scope_deadline_ids = sorted(
-        set(rule_result.scalars().all()) & set(RJSC_IN_SCOPE_RULE_IDS)
-    )
+    selected_deadline_ids = set(rule_result.scalars().all()) & set(RJSC_IN_SCOPE_RULE_IDS)
+    invalid_deadline_ids = selected_deadline_ids & set(RJSC_NO_DEADLINE_RULE_IDS)
+    if invalid_deadline_ids:
+        raise RuntimeError(
+            "no-deadline RJSC rules were incorrectly classified as deadlines: "
+            f"{sorted(invalid_deadline_ids)}"
+        )
+    in_scope_deadline_ids = sorted(selected_deadline_ids)
 
     result = await session.execute(
         select(LegalDeadlineDefinition, LegalSource, LegalRuleSourceMapping)
