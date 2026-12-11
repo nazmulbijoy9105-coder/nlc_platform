@@ -14687,7 +14687,13 @@
           "publication_date": "1947-03-11",
           "effective_from": null,
           "effective_to": null,
-          "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
+          "source_id": "SRC-e047ceec82f33a01",
+          "artifact_sha256": "9f46f7b4e8786611b3a1fcfeaffd4dbc443e40b64e00b4b993790d139934de54",
+          "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+          "artifact_bytes": 104856,
+          "artifact_content_type": "text/html;charset=UTF-16",
+          "artifact_retrieved_at_utc": "2026-12-11T12:01:04.638409+00:00"
         },
         "candidate_provisions": [],
         "amendment_events": [
@@ -14760,7 +14766,15 @@
               "effective_to": "2027-11-11",
               "status": "BANGLADESH_BANK_OFFICIAL_CIRCULAR_LOCATED; ORIGINAL_BYTES_HASH_PENDING"
             }
-          ]
+          ],
+          "source_capture_sha256": "9f46f7b4e8786611b3a1fcfeaffd4dbc443e40b64e00b4b993790d139934de54",
+          "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+          "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-218.html",
+          "source_capture_bytes": 104856,
+          "source_capture_content_type": "text/html;charset=UTF-16",
+          "source_capture_retrieved_at_utc": "2026-12-11T12:01:04.638409+00:00",
+          "source_capture_artifact_path": "artifacts/SRC-e047ceec82f33a01.html",
+          "source_capture_workflow_run_id": 48777592727
         },
         "legacy_59_row": null,
         "scope_mapping_status": "OUT_OF_SCOPE_RJSC; FOREIGN_EXCHANGE_OBLIGATION_DOES_NOT_AFFECT_RJSC_SCORE_RISK_RESCUE_RELEASE_OR_DECISION_HASH"
