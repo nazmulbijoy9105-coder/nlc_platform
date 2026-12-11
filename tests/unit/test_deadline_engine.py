@@ -77,3 +77,38 @@ def test_deadline_hash_is_order_independent_and_content_sensitive():
     )
     assert deadline_table_hash([first, second]) == deadline_table_hash([second, first])
     assert deadline_table_hash([first]) != deadline_table_hash([row(22)])
+
+
+
+def test_randomized_deadline_property_for_event_dates_and_all_supported_periods():
+    import random
+    from datetime import timedelta
+
+    rng = random.Random(20261211)
+    base = date(1995, 1, 1)
+    for days in (14, 15, 21, 28, 30, 60, 90):
+        definition = row(days)
+        for _ in range(100):
+            event = base + timedelta(days=rng.randrange(0, 12000))
+            on_time = event + timedelta(days=days)
+            late = on_time + timedelta(days=1)
+            assert evaluate("CAP-002", event, on_time, definitions=[definition]) == DeadlineStatus.COMPLIANT
+            assert evaluate("CAP-002", event, late, definitions=[definition]) == DeadlineStatus.VIOLATION
+
+
+def test_unresolved_deadline_days_remain_insufficient_data():
+    unresolved = DeadlineDefinition(
+        rule_id="CAP-002",
+        form="FORM_XVIII",
+        anchor_event="charge_creation_date",
+        deadline_days=None,
+        statutory_section="Section 159(1)",
+        source_url="https://bdlaws.minlaw.gov.bd/act-788.html",
+        scope="RJSC_ONLY",
+        definition_version="unresolved",
+        enabled=True,
+    )
+    assert evaluate(
+        "CAP-002", date(2026, 1, 1), date(2026, 1, 2),
+        definitions=[unresolved],
+    ) == DeadlineStatus.INSUFFICIENT_DATA
