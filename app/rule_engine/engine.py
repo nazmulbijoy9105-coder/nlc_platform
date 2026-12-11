@@ -1568,7 +1568,7 @@ class NLCRuleEngine:
                 and c.audit_completion_verified_at is not None
                 and bool(c.audit_completion_verified_by)
             )
-            warning = c.agm_scheduled_date - timedelta(days=AGM_NOTICE_MINIMUM_DAYS)
+            warning = c.agm_scheduled_date
             if self.today >= warning:
                 days_to = (c.agm_scheduled_date - self.today).days
                 if not audit_status_verified:
@@ -2125,7 +2125,8 @@ class NLCRuleEngine:
         )
         if c.agm_scheduled_date and c.notice_sent_date:
             notice_days = (c.agm_scheduled_date - c.notice_sent_date).days
-            if notice_days < AGM_NOTICE_MINIMUM_DAYS:
+            notice_deadline = deadline_due_date_for_rule("AGM-003", c.agm_scheduled_date)
+            if notice_deadline is not None and c.notice_sent_date > notice_deadline:
                 if not consent_verified:
                     self._add_flag(ComplianceFlag(
                         rule_id="AGM-003",
@@ -2152,8 +2153,8 @@ class NLCRuleEngine:
                     ))
 
         if c.agm_scheduled_date and c.notice_sent_date is None:
-            warn = c.agm_scheduled_date - timedelta(days=AGM_NOTICE_MINIMUM_DAYS)
-            if self.today >= warn:
+            warn = deadline_due_date_for_rule("AGM-004", c.agm_scheduled_date)
+            if warn is not None and self.today >= warn:
                 days_rem = (c.agm_scheduled_date - self.today).days
                 if not consent_verified:
                     self._add_flag(ComplianceFlag(
@@ -2271,8 +2272,20 @@ class NLCRuleEngine:
                 and bool(c.annual_return_filing_status_verified_by)
                 and {"last_agm_date", "annual_return_filed"}.issubset(verified)
             )
-            deadline = c.last_agm_date + timedelta(days=ANNUAL_RETURN_DEADLINE_DAYS)
-            if not filing_status_verified:
+            deadline = deadline_due_date_for_rule("AR-001", c.last_agm_date)
+            if deadline is None:
+                self._add_flag(ComplianceFlag(
+                    rule_id="AR-001",
+                    flag_code="ANNUAL_RETURN_DEADLINE_UNRESOLVED",
+                    severity=Severity.NOT_EVALUATED,
+                    score_impact=0,
+                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                    description="The source-linked Schedule X deadline definition is unavailable or not enabled; annual-return timeliness is not evaluated.",
+                    statutory_basis="Section 36 (Schedule X), Companies Act 1994 (Bangladesh)",
+                    state=RuleState.UNKNOWN,
+                    eval_state="UNKNOWN",
+                ))
+            elif not filing_status_verified:
                 self._add_flag(ComplianceFlag(
                     rule_id="AR-001",
                     flag_code="ANNUAL_RETURN_FILING_STATUS_UNVERIFIED",
