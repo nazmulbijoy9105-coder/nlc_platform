@@ -121,11 +121,8 @@ def test_legal_and_scoring_authorization_are_independent_fail_closed_controls(mo
 
 
 def test_no_deadline_tracker_rules_cannot_enter_deadline_registry():
-    from datetime import date
-
     from app.rule_engine.deadlines import (
         DeadlineDefinition,
-        DeadlineStatus,
         evaluate,
         validate_deadline_registry,
     )
@@ -136,7 +133,7 @@ def test_no_deadline_tracker_rules_cannot_enter_deadline_registry():
     }
     for rule_id in RJSC_NO_DEADLINE_RULE_IDS:
         with pytest.raises(ValueError, match="no-deadline rule"):
-            evaluate(rule_id, date(2026, 1, 1), date(2026, 1, 2), definitions=[])
+            evaluate(rule_id, None, None, definitions=[])
 
     row = DeadlineDefinition(
         rule_id="MEM-001", form="INTERNAL", anchor_event="member_count_change",
