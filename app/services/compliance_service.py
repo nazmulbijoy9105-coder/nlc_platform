@@ -761,6 +761,17 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 "verified_at": str(profile.first_agm_date_verified_at),
             }
 
+        # Load the latest persisted legal-proposition revisions and the
+        # independently verified reviewer register for this evaluation. The
+        # module-level registry remains candidate-only and cannot authorize.
+        from app.services.legal_proposition_runtime import (
+            load_runtime_legal_propositions,
+        )
+        (
+            profile.legal_proposition_registry,
+            profile.qualified_legal_reviewer_ids,
+        ) = await load_runtime_legal_propositions(self.db)
+
         # Bind the evaluator to the exact active/inactive catalogue snapshot
         # used for this run. Engine logic remains deployed Python; DB metadata
         # cannot rewrite evaluator code. A missing/inactive row is fail-closed.
@@ -808,12 +819,11 @@ class ComplianceService(BaseService[ComplianceFlag]):
         # mappings remain unselected until their rule-specific legal mapping is
         # adjudicated; no profile date is guessed as the controlling event.
         from canonical_architecture.legal_proposition import (
-            QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
             temporal_resolution_for_company_evaluation,
         )
         temporal_selection_records = [
             temporal_resolution_for_company_evaluation(proposition, profile)
-            for _, proposition in sorted(QUALIFIED_LEGAL_PROPOSITION_REGISTRY.items())
+            for _, proposition in sorted(profile.legal_proposition_registry.items())
         ]
         fact_provenance_snapshot.append({
             "record_type": "LEGAL_TEMPORAL_SELECTION_AUDIT",
