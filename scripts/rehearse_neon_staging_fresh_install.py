@@ -300,6 +300,8 @@ def main() -> None:
         raise RuntimeError("MIGRATION_DATABASE_URL is required; no DATABASE_URL fallback.")
     if BRANCH_ID == DEFAULT_BRANCH_ID:
         raise RuntimeError("Refusing to migrate the Neon default branch.")
+    if not os.environ.get("NLC_EXPECTED_SOURCE_SHA"):
+        raise RuntimeError("NLC_EXPECTED_SOURCE_SHA is required for an auditable staging run.")
     if "-pooler." in migration_url.lower():
         raise RuntimeError("A direct Neon migration connection is required.")
     for key in ("APP_DATABASE_URL", "NLC_AUDIT_DATABASE_URL"):
