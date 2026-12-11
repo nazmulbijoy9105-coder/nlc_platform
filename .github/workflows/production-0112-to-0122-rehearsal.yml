@@ -1,27 +1,6 @@
-name: Production migration and 85-candidate staging rehearsal
+name: Production-derived 0112 restore rehearsal (manual release gate)
 
 on:
-  pull_request:
-    branches: [main]
-    types: [opened, synchronize, reopened]
-    paths:
-      - "alembic/**"
-      - "alembic.ini"
-      - "app/db/**"
-      - "app/models/**"
-      - "app/db_url.py"
-      - "app/rule_engine/**"
-      - "requirements.txt"
-      - "tests/**"
-      - "tools/audit_production_release_parity.py"
-      - "scripts/check_rule_verification.py"
-      - "docs/legal/**"
-      - "docs/product/**"
-      - "canonical_architecture/**"
-      - "scripts/rehearse_production_0112_to_0128.py"
-      - "scripts/build_canonical_revision_candidates.py"
-      - "scripts/load_canonical_revision_candidates.py"
-      - ".github/workflows/production-0112-to-0122-rehearsal.yml"
   workflow_dispatch:
 
 permissions:
