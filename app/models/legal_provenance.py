@@ -84,7 +84,9 @@ class LegalDeadlineDefinition(Base):
             "AND anchor_event <> 'UNRESOLVED' AND offset >= 0 "
             "AND unit IN ('DAY','DAYS','MONTH','MONTHS') "
             "AND statutory_section IS NOT NULL AND btrim(statutory_section) <> '' "
-            "AND source_url IS NOT NULL AND source_url LIKE 'https://%')",
+            "AND source_url IS NOT NULL AND source_url LIKE 'https://%' "
+            "AND adjustment = 'NONE' AND exclude_trigger_day IS TRUE "
+            "AND holidays = '[]'::jsonb)",
             name="ck_legal_deadline_enabled_complete",
         ),
     )
