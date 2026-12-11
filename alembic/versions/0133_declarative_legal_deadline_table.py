@@ -56,6 +56,7 @@ def upgrade() -> None:
         "AND source_url IS NOT NULL AND source_url LIKE 'https://%' "
         "AND adjustment = 'NONE' AND exclude_trigger_day IS TRUE "
         "AND counting_convention IN ('CALENDAR_DAYS','CLEAR_DAYS') "
+        "AND (counting_convention <> 'CLEAR_DAYS' OR deadline_direction = 'BEFORE_EVENT') "
         "AND holidays = '[]'::jsonb)",
         schema="public",
     )
