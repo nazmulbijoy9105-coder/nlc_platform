@@ -415,13 +415,10 @@ async def load_persisted_legal_approval_rule_ids(
         if not _release_event_chain_is_valid(list(events)):
             return frozenset()
         events_by_hash = {str(event["event_hash"]): event for event in events}
-        latest_owner_event_by_rule = {
-            rule_id: event
-            for rule_id, event in (
-                (str(event["rule_id"]), event)
-                for event in events
-                if event["event_type"] in ("PRODUCT_OWNER_APPROVED", "PRODUCT_OWNER_REVOKED")
-            )
+        latest_owner_event_by_rule_and_scope = {
+            (str(event["rule_id"]), str(event["release_scope"])): event
+            for event in events
+            if event["event_type"] in ("PRODUCT_OWNER_APPROVED", "PRODUCT_OWNER_REVOKED")
         }
         approved: set[str] = set()
         candidate_counts: dict[str, int] = {}
@@ -447,7 +444,7 @@ async def load_persisted_legal_approval_rule_ids(
             owner = evidence.get("product_owner_disposition") if isinstance(evidence, dict) else {}
             event_hash = str(owner.get("event_hash") or "") if isinstance(owner, dict) else ""
             event = events_by_hash.get(event_hash)
-            if event is not latest_owner_event_by_rule.get(rule_id):
+            if event is not latest_owner_event_by_rule_and_scope.get((rule_id, "SCORING")):
                 continue
             if not _valid_legal_approval_evidence(
                 evidence, rule_id=rule_id, revision=row, event=event
