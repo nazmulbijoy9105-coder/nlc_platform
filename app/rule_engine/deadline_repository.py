@@ -63,8 +63,9 @@ async def load_deadline_registry(
 
     definitions: list[DeadlineDefinition] = []
     for definition, source, mapping in result.all():
+        unit = (definition.unit or "DAY").upper()
         days = definition.deadline_days
-        if days is None and (definition.unit or "").upper() in {"DAY", "DAYS"}:
+        if days is None and unit in {"DAY", "DAYS"}:
             days = definition.offset
         definitions.append(
             DeadlineDefinition(
@@ -72,8 +73,10 @@ async def load_deadline_registry(
                 form=definition.form or "UNRESOLVED",
                 anchor_event=definition.anchor_event or "UNRESOLVED",
                 deadline_days=days,
-                deadline_unit=(definition.unit or "DAY").upper(),
-                deadline_value=definition.offset,
+                deadline_unit=unit,
+                deadline_value=(
+                    definition.offset if unit in {"MONTH", "MONTHS"} else None
+                ),
                 deadline_direction=definition.deadline_direction,
                 statutory_section=(
                     definition.statutory_section or mapping.provision_citation
