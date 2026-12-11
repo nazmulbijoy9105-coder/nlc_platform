@@ -34,8 +34,11 @@ def upgrade() -> None:
         "ck_legal_deadline_enabled_complete",
         "legal_deadline_definitions",
         "NOT enabled OR (scope = 'RJSC_ONLY' AND form IS NOT NULL "
-        "AND anchor_event IS NOT NULL AND deadline_days IS NOT NULL "
-        "AND statutory_section IS NOT NULL AND source_url IS NOT NULL)",
+        "AND btrim(form) <> '' AND form <> 'UNRESOLVED' "
+        "AND anchor_event IS NOT NULL AND btrim(anchor_event) <> '' "
+        "AND anchor_event <> 'UNRESOLVED' AND deadline_days IS NOT NULL "
+        "AND statutory_section IS NOT NULL AND btrim(statutory_section) <> '' "
+        "AND source_url IS NOT NULL AND source_url LIKE 'https://%')",
         schema="public",
     )
     op.create_index(
