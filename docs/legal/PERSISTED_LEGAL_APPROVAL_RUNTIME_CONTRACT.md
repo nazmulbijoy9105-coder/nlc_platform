@@ -40,7 +40,9 @@ For one engine rule ID, all of the following must hold:
    contract.
 7. The global \`legal_rule_release_events\` hash chain must verify from its first
    event through the latest event. A product-owner approval must match the
-   revision's rule ID, source ID, mapping ID, actor ID and source digest.
+   revision's rule ID, source ID, mapping ID, actor ID and source digest. It must
+   also be the latest product-owner event for that rule; a later revocation or
+   replacement event invalidates the older approval.
 
 ## Required \`approval_evidence\` structure
 
