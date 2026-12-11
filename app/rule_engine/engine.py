@@ -2423,7 +2423,11 @@ class NLCRuleEngine:
                 evaluate_deadline(
                     deadline_rule_id,
                     change.event_date,
-                    change.form_filed_date,
+                    (
+                        change.form_filed_date
+                        if change.form_filed_verified and change.form_filed_evidence_ref
+                        else None
+                    ),
                     evaluation_timestamp=self.today,
                     filing_absence_verified=(
                         change.form_filed is False
@@ -3071,7 +3075,12 @@ class NLCRuleEngine:
                 registration_status = evaluate_deadline(
                     "CAP-002",
                     charge.creation_date,
-                    charge.form_xviii_filed_date,
+                    (
+                        charge.form_xviii_filed_date
+                        if charge.form_xviii_filing_status_verified
+                        and charge.form_xviii_filing_evidence_ref
+                        else None
+                    ),
                     evaluation_timestamp=self.today,
                     filing_absence_verified=(
                         charge.form_xviii_filed is False
@@ -3185,7 +3194,12 @@ class NLCRuleEngine:
                     satisfaction_status = evaluate_deadline(
                         "CHG-001",
                         charge.satisfaction_date,
-                        charge.satisfaction_filed_date,
+                        (
+                            charge.satisfaction_filed_date
+                            if charge.satisfaction_filing_status_verified
+                            and charge.satisfaction_filing_evidence_ref
+                            else None
+                        ),
                     )
                     if (
                         satisfaction_deadline is not None
