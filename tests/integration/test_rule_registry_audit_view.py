@@ -18,9 +18,8 @@ pytestmark = [pytest.mark.integration]
 async def test_ci_audit_role_can_read_full_catalogue_without_legal_verification_claims(audit_db):
     seed_ids = get_seed_rules()
 
-    await db.execute(text("SET LOCAL ROLE nlc_ci_audit_role"))
     rows = (
-        await db.execute(
+        await audit_db.execute(
             text(
                 """
                 SELECT
@@ -34,9 +33,8 @@ async def test_ci_audit_role_can_read_full_catalogue_without_legal_verification_
         )
     ).mappings().all()
     verified_ids = (
-        await db.execute(text("SELECT rule_id FROM audit.active_legal_rule_ids"))
+        await audit_db.execute(text("SELECT rule_id FROM audit.active_legal_rule_ids"))
     ).scalars().all()
-    await db.execute(text("RESET ROLE"))
 
     inventory = {row["rule_id"]: dict(row) for row in rows}
     active_ids = {row["rule_id"] for row in rows if row["is_active"] is True}
@@ -52,7 +50,7 @@ async def test_ci_audit_role_can_read_full_catalogue_without_legal_verification_
     assert verified_ids == []
 
     # The audit role must see the view, not read the underlying legal table.
-    direct_select = await db.execute(
+    direct_select = await audit_db.execute(
         text(
             "SELECT has_table_privilege("
             "'nlc_ci_audit_role', 'public.legal_rules', 'SELECT')"
@@ -61,7 +59,7 @@ async def test_ci_audit_role_can_read_full_catalogue_without_legal_verification_
     assert direct_select.scalar() is False
 
     columns = (
-        await db.execute(
+        await audit_db.execute(
             text(
                 """
                 SELECT column_name
