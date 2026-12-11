@@ -801,3 +801,29 @@ jobs:
             fc-cache -f
             fc-match "Noto Sans"
           '
+
+      - name: Smoke-test sandboxed Chromium PDF rendering as non-root
+        run: |
+          docker run --rm --entrypoint python nlc-api:ci -c '
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          from app.services.pdf_render import asset_uri, render_html_to_pdf
+
+          with TemporaryDirectory() as tmp:
+              secret = Path(tmp) / "secret.txt"
+              secret.write_text("NLC-PDF-LOCAL-FILE-SECRET", encoding="utf-8")
+              html = f"""<!doctype html><html><head><meta charset="utf-8">
+              <style>@page {{ size: A4; margin: 18mm; }}
+              body {{ font-family: "Noto Sans Bengali", sans-serif; }}</style></head>
+              <body><h1>Neum Lex Counsel</h1>
+              <p>বাংলাদেশ কোম্পানি আইন ১৯৯৪</p>
+              <img src="{asset_uri("nlc_logo.svg")}" alt="NLC logo">
+              <img src="{secret.as_uri()}" alt="blocked local file">
+              <img src="http://169.254.169.254/latest/meta-data/" alt="blocked metadata">
+              </body></html>"""
+              pdf = render_html_to_pdf(html)
+              assert pdf.startswith(b"%PDF"), "Chromium did not produce a PDF"
+              assert b"/StructTreeRoot" in pdf, "PDF is missing tagged accessibility structure"
+              assert b"NLC-PDF-LOCAL-FILE-SECRET" not in pdf, "Local file content leaked into PDF"
+              print(f"Chromium PDF smoke passed ({len(pdf)} bytes)")
+          '
