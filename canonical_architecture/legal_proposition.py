@@ -346,6 +346,8 @@ def proposition_authorization_status(
     *,
     qualified_legal_reviewer_ids: frozenset[str] | None = None,
     qualified_counsel_ids: frozenset[str] | None = None,
+    proposition_registry: Mapping[str, QualifiedLegalProposition] | None = None,
+    require_persisted: bool = False,
 ) -> dict[str, Any]:
     """Return the shared legal-authority gate consumed by compliance and rescue.
 
@@ -355,7 +357,8 @@ def proposition_authorization_status(
     """
     if qualified_legal_reviewer_ids is None:
         qualified_legal_reviewer_ids = qualified_counsel_ids
-    proposition = QUALIFIED_LEGAL_PROPOSITION_REGISTRY.get(rule_id)
+    registry = proposition_registry or QUALIFIED_LEGAL_PROPOSITION_REGISTRY
+    proposition = registry.get(rule_id)
     if proposition is None:
         return {
             "status": "MISSING_PROPOSITION",
@@ -407,6 +410,15 @@ def proposition_authorization_status(
         and proposition.uncertainty_assessment_status == "RESOLVED"
         and proposition.contradiction_assessment_status == "ASSESSED"
         and adjudication.get("status") == "APPROVED"
+        and (
+            not require_persisted
+            or (
+                adjudication.get("_runtime_persisted") is True
+                and adjudication.get("_runtime_reviewer_qualification_verified") is True
+                and adjudication.get("_runtime_source_artifacts_verified") is True
+                and adjudication.get("_runtime_latest_revision") is True
+            )
+        )
         and bool(adjudication.get("reviewer_id"))
         and bool(adjudication.get("rationale"))
         and _qualified_legal_reviewer_adjudication(adjudication, qualified_legal_reviewer_ids)
@@ -589,10 +601,14 @@ def resolve_temporal_provision_version(
     if not event_date_source_reference or not event_date_source_issuer or event_date_source_date is None:
         unresolved.append("LEGAL_EVENT_DATE_PROVENANCE_INCOMPLETE")
 
-    interval = interval_rule_for(proposition.rule_id)
-    amendment_complete = interval.get("amendment_completeness") == "COMPLETE"
+    # The persisted, independently adjudicated proposition is the runtime
+    # authority. The in-process source catalogue is a candidate register and
+    # must not veto or silently replace a newer persisted revision.
+    amendment_complete = (
+        proposition.adjudication.get("amendment_chain_status") == "COMPLETE"
+    )
     operative_interval_resolved = (
-        interval.get("operative_interval", {}).get("status") == "RESOLVED"
+        proposition.temporal.interval_status == "RESOLVED"
     )
     if not amendment_complete:
         unresolved.append("AMENDMENT_CHAIN_NOT_PROVEN_COMPLETE")
