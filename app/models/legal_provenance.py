@@ -74,6 +74,10 @@ class LegalDeadlineDefinition(Base):
             name="ck_legal_deadline_direction",
         ),
         CheckConstraint(
+            "counting_convention IN ('CALENDAR_DAYS','CLEAR_DAYS')",
+            name="ck_legal_deadline_counting_convention",
+        ),
+        CheckConstraint(
             "scope IN ('RJSC_PRIVATE_LTD','RJSC_ONLY','PARTIAL','OUT_OF_SCOPE','DISABLED')",
             name="ck_legal_deadline_scope",
         ),
@@ -86,6 +90,7 @@ class LegalDeadlineDefinition(Base):
             "AND statutory_section IS NOT NULL AND btrim(statutory_section) <> '' "
             "AND source_url IS NOT NULL AND source_url LIKE 'https://%' "
             "AND adjustment = 'NONE' AND exclude_trigger_day IS TRUE "
+            "AND counting_convention IN ('CALENDAR_DAYS','CLEAR_DAYS') "
             "AND holidays = '[]'::jsonb)",
             name="ck_legal_deadline_enabled_complete",
         ),
@@ -110,6 +115,7 @@ class LegalDeadlineDefinition(Base):
     anchor_event: Mapped[str | None] = mapped_column(String(100), nullable=True)
     deadline_days: Mapped[int | None] = mapped_column(Integer, nullable=True)
     deadline_direction: Mapped[str] = mapped_column(String(20), nullable=False, server_default="AFTER_EVENT")
+    counting_convention: Mapped[str] = mapped_column(String(20), nullable=False, server_default="CALENDAR_DAYS")
     statutory_section: Mapped[str | None] = mapped_column(String(160), nullable=True)
     source_url: Mapped[str | None] = mapped_column(Text, nullable=True)
     scope: Mapped[str] = mapped_column(String(32), nullable=False, server_default="DISABLED")
