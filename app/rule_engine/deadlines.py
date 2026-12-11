@@ -90,6 +90,11 @@ class DeadlineDefinition:
             raise ValueError("holiday_data_hash must be a lowercase SHA-256 hex digest")
         if self.enabled and self.scope not in {"RJSC_PRIVATE_LTD", "RJSC_ONLY"}:
             raise ValueError("only RJSC private-company deadline definitions may be enabled")
+        if self.enabled and (
+            self.form.strip().upper() == "UNRESOLVED"
+            or self.anchor_event.strip().upper() == "UNRESOLVED"
+        ):
+            raise ValueError("enabled deadline definitions require an explicit form and anchor")
         if self.enabled and self.deadline_value is None and self.deadline_days is None:
             raise ValueError("enabled deadline definitions require a resolved period")
         if self.enabled and not self.source_url.startswith("https://"):
