@@ -22,6 +22,7 @@ from app.rule_engine.deadlines import (
     DeadlineStatus,
     deadline_due_date_for_rule,
     evaluate as evaluate_deadline,
+    get_deadline_definition,
 )
 
 from canonical_architecture.rjsc_scope import (
@@ -1480,7 +1481,16 @@ class NLCRuleEngine:
                 "First-auditor appointment status or incorporation date lacks verified source evidence; no statutory default is inferred.",
             )
         else:
-            deadline = deadline_due_date_for_rule("AUD-001", reg_date)
+            deadline_definition = get_deadline_definition("AUD-001")
+            if deadline_definition is None:
+                deadline_event_date = None
+            elif deadline_definition.anchor_event == "incorporation_date":
+                deadline_event_date = reg_date
+            elif deadline_definition.anchor_event == "appointment_info_received_date":
+                deadline_event_date = getattr(c, "auditor_appointment_info_received_date", None)
+            else:
+                deadline_event_date = None
+            deadline = deadline_due_date_for_rule("AUD-001", deadline_event_date)
             if deadline is None:
                 add_aud001_unknown(
                     "AUDITOR_DEADLINE_UNRESOLVED",
