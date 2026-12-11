@@ -171,12 +171,28 @@ jobs:
 
           asyncio.run(main())
           PY
+          cat > artifacts/neon-fresh-install-role-rehearsal.json <<EOF
+          {
+            "project_id": "${NEON_PROJECT_ID}",
+            "parent_branch_id": "${NEON_PARENT_BRANCH_ID}",
+            "temporary_branch_id": "${BRANCH_ID}",
+            "source_sha": "${GITHUB_SHA}",
+            "alembic_head": "0135_auditor_appointment_info_received_date",
+            "migration_login": "nlc_migration_user",
+            "migration_owner": "nlc_migration_owner",
+            "application_role": "nlc_app_role",
+            "audit_role": "nlc_ci_audit_role",
+            "application_bypasses_rls": false,
+            "audit_bypasses_rls": false,
+            "status": "PASSED"
+          }
+          EOF
           echo "Fresh-install Alembic head 0135 and database-role separation passed on a disposable child of the pinned staging branch."
 
       - name: Upload Neon rehearsal parity report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: neon-alembic-0108-rehearsal
-          path: artifacts/neon-rule-registry-parity.json
+          name: neon-fresh-install-0135-role-rehearsal
+          path: artifacts/neon-fresh-install-role-rehearsal.json
           if-no-files-found: warn
