@@ -160,6 +160,11 @@ def deadline_due_date_for_rule(
     return deadline_due_date(definition, event_date, timezone=timezone)
 
 
+def active_deadline_table_hash() -> str:
+    """Hash the exact immutable deadline snapshot currently used by evaluation."""
+    return deadline_table_hash(_ACTIVE_DEFINITIONS)
+
+
 def deadline_table_hash(definitions: Iterable[DeadlineDefinition]) -> str:
     payload = [
         {
