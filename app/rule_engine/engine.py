@@ -1284,16 +1284,10 @@ class NLCRuleEngine:
         ):
             min_members = 2 if c.company_type == "PRIVATE_LIMITED" else 7
             if member_count < min_members:
-                six_month_threshold_met = False
-                if (
-                    "below_minimum_members_since" in verified
-                    and "company_operating" in verified
-                    and c.below_minimum_members_since is not None
-                    and c.company_operating is True
-                ):
-                    six_month_threshold_met = (
-                        self.today > self._add_months(c.below_minimum_members_since, 6)
-                    )
+                # MEM-001 is explicitly classified as having no deadline in
+                # the controlling tracker. Preserve the Section 222 facts for
+                # counsel, but do not calculate or infer a six-month deadline here.
+                six_month_threshold_met = None
                 self._add_flag(ComplianceFlag(
                     rule_id="MEM-001",
                     flag_code="BELOW_MINIMUM_MEMBERS_REQUIRES_LEGAL_REVIEW",
@@ -1323,7 +1317,7 @@ class NLCRuleEngine:
                             if c.below_minimum_members_since else None
                         ),
                         "company_operating": c.company_operating,
-                        "six_month_threshold_met": six_month_threshold_met,
+                        "six_month_threshold_met": "NOT_EVALUATED_NO_DEADLINE",
                         "member_specific_knowledge_verified": False,
                     },
                 ))
