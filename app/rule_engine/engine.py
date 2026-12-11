@@ -2188,6 +2188,7 @@ class NLCRuleEngine:
                             "required_days": required_days,
                             "counting_convention": notice_definition.counting_convention if notice_definition else None,
                             "deadline": notice_deadline.isoformat(),
+                            "form": notice_definition.form if notice_definition else "UNRESOLVED",
                         },
                     ))
                 elif c.short_notice_consent_obtained is False:
@@ -2209,6 +2210,7 @@ class NLCRuleEngine:
                             "required_days": required_days,
                             "counting_convention": notice_definition.counting_convention if notice_definition else None,
                             "deadline": notice_deadline.isoformat(),
+                            "form": notice_definition.form if notice_definition else "UNRESOLVED",
                             "short_notice_consent": False,
                         },
                     ))
@@ -2400,6 +2402,11 @@ class NLCRuleEngine:
                     statutory_basis="Section 36 (Schedule X), Companies Act 1994 (Bangladesh)",
                     detail={
                         "delay_days": delay,
+                        "statutory_deadline": deadline.isoformat(),
+                        "form": "Schedule X",
+                        "deadline_period_value": period_value,
+                        "deadline_period_unit": period_unit,
+                        "anchor_event": "last_agm_date",
                         "evidence_ref": c.annual_return_filing_status_evidence_ref,
                         "verified_at": str(c.annual_return_filing_status_verified_at),
                         "verified_by": c.annual_return_filing_status_verified_by,
@@ -2645,7 +2652,8 @@ class NLCRuleEngine:
                     description=(
                         f"Verified RJSC filing evidence shows no Form XII filing "
                         f"by the source-linked Section 115(2) deadline for the "
-                        f"{change.event_type} event ({delay} elapsed days). "
+                        f"{change.event_type} event ({days_overdue} days overdue; "
+                        f"source-linked period: {period_value} days). "
                         "This is a filing-default assessment only; it does not "
                         "invalidate the director appointment or determine a penalty."
                     ),
@@ -2744,7 +2752,18 @@ class NLCRuleEngine:
                         "No default is determined without authenticated filing evidence."
                     ),
                     statutory_basis="Section 93(2), Companies Act 1994 (Bangladesh); section 92/Form IX mapping requires review",
-                    detail={"director_id": change.director_id, "delay": consent_delay},
+                    detail={
+                        "director_id": change.director_id,
+                        "delay": consent_delay,
+                        "statutory_deadline": consent_due_date.isoformat() if consent_due_date else None,
+                        "form": "Form IX",
+                        "deadline_period_value": (
+                            get_deadline_definition("DIR-007").deadline_value
+                            if get_deadline_definition("DIR-007") and get_deadline_definition("DIR-007").deadline_value is not None
+                            else get_deadline_definition("DIR-007").deadline_days if get_deadline_definition("DIR-007") else None
+                        ),
+                        "anchor_event": get_deadline_definition("DIR-007").anchor_event if get_deadline_definition("DIR-007") else None,
+                    },
                     state=RuleState.REQUIRES_LAWYER_JUDGMENT,
                     eval_state="UNKNOWN",
                 ))
@@ -2818,6 +2837,14 @@ class NLCRuleEngine:
                     "event_reference": event.event_reference,
                     "event_date": event.event_date.isoformat(),
                     "delay_days": delay,
+                    "statutory_deadline": deadline_due_date_for_rule("SH-001", event.event_date).isoformat() if deadline_due_date_for_rule("SH-001", event.event_date) else None,
+                    "form": "Form XV",
+                    "deadline_period_days": (
+                        get_deadline_definition("SH-001").deadline_value
+                        if get_deadline_definition("SH-001") and get_deadline_definition("SH-001").deadline_value is not None
+                        else get_deadline_definition("SH-001").deadline_days if get_deadline_definition("SH-001") else None
+                    ),
+                    "anchor_event": get_deadline_definition("SH-001").anchor_event if get_deadline_definition("SH-001") else None,
                     "filing_evidence_ref": event.filing_evidence_ref,
                     "overdue_event_count": len(overdue_allotments),
                 },
@@ -2864,6 +2891,14 @@ class NLCRuleEngine:
                     "event_reference": event.event_reference,
                     "event_date": event.event_date.isoformat(),
                     "delay_days": delay,
+                    "statutory_deadline": deadline_due_date_for_rule("SH-003", event.event_date).isoformat() if deadline_due_date_for_rule("SH-003", event.event_date) else None,
+                    "form": "Form IV",
+                    "deadline_period_days": (
+                        get_deadline_definition("SH-003").deadline_value
+                        if get_deadline_definition("SH-003") and get_deadline_definition("SH-003").deadline_value is not None
+                        else get_deadline_definition("SH-003").deadline_days if get_deadline_definition("SH-003") else None
+                    ),
+                    "anchor_event": get_deadline_definition("SH-003").anchor_event if get_deadline_definition("SH-003") else None,
                     "filing_evidence_ref": event.filing_evidence_ref,
                     "overdue_event_count": len(overdue_capital_increases),
                 },
