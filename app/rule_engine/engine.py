@@ -1120,11 +1120,26 @@ class NLCRuleEngine:
             temporal_resolution_for_company_evaluation,
         )
 
+        # The per-evaluation DB snapshot is authoritative. The module registry
+        # is retained only as an unauthorized candidate fallback.
+        proposition_registry = (
+            getattr(company, "legal_proposition_registry", None)
+            or QUALIFIED_LEGAL_PROPOSITION_REGISTRY
+        )
+        qualified_reviewer_ids = getattr(
+            company, "qualified_legal_reviewer_ids", frozenset()
+        )
+
         for flag in self._flags:
             if flag.rule_id not in PRODUCT_SCORING_RULE_IDS:
                 continue
-            proposition_gate = proposition_authorization_status(flag.rule_id)
-            proposition = QUALIFIED_LEGAL_PROPOSITION_REGISTRY.get(flag.rule_id)
+            proposition_gate = proposition_authorization_status(
+                flag.rule_id,
+                qualified_legal_reviewer_ids=qualified_reviewer_ids,
+                proposition_registry=proposition_registry,
+                require_persisted=True,
+            )
+            proposition = proposition_registry.get(flag.rule_id)
             detail = dict(flag.detail or {})
             temporal_resolution = None
             if proposition is not None:
