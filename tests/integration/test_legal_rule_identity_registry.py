@@ -130,6 +130,14 @@ async def test_alias_overlap_guard_rejects_overlapping_resolved_intervals(migrat
                     )
 
             assert getattr(exc_info.value.orig, "sqlstate", None) == "23P01"
+            await owner.execute(
+                text("DELETE FROM public.legal_rule_aliases WHERE historical_rule_id = :id"),
+                {"id": historical_id},
+            )
+            await owner.execute(
+                text("DELETE FROM public.legal_rule_identities WHERE id = CAST(:id AS uuid)"),
+                {"id": canonical_id},
+            )
 
 
 @pytest.mark.asyncio
@@ -161,7 +169,18 @@ async def test_alias_overlap_guard_allows_adjacent_and_unresolved_intervals(migr
                 owner, canonical_id=unresolved_canonical_id, historical_id=historical_id,
                 status="UNRESOLVED", valid_from=date(2020, 6, 1), valid_to=date(2020, 7, 1),
             )
-
+            await owner.execute(
+                text("DELETE FROM public.legal_rule_aliases WHERE historical_rule_id = :id"),
+                {"id": historical_id},
+            )
+            for canonical_id in (
+                first_canonical_id, second_canonical_id,
+                ambiguous_canonical_id, unresolved_canonical_id,
+            ):
+                await owner.execute(
+                    text("DELETE FROM public.legal_rule_identities WHERE id = CAST(:id AS uuid)"),
+                    {"id": canonical_id},
+                )
 
 
 @pytest.mark.asyncio
@@ -239,3 +258,17 @@ async def test_alias_overlap_guard_serializes_concurrent_resolved_inserts(migrat
             await second_tx.rollback()
         await first.close()
         await second.close()
+
+    # The first transaction committed to release the competing advisory lock;
+    # remove its durable fixture rows explicitly after both connections close.
+    async with migration_engine.begin() as cleanup:
+        await cleanup.execute(text("SET LOCAL ROLE nlc_migration_owner"))
+        await cleanup.execute(
+            text("DELETE FROM public.legal_rule_aliases WHERE historical_rule_id = :id"),
+            {"id": historical_id},
+        )
+        for canonical_id in canonical_ids:
+            await cleanup.execute(
+                text("DELETE FROM public.legal_rule_identities WHERE id = CAST(:id AS uuid)"),
+                {"id": canonical_id},
+            )
