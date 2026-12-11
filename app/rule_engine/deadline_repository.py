@@ -45,6 +45,8 @@ async def load_deadline_registry(
             LegalRuleSourceMapping.id == LegalDeadlineDefinition.mapping_id,
         )
         .where(
+            LegalRuleSourceMapping.rule_id == LegalDeadlineDefinition.rule_id,
+            LegalRuleSourceMapping.source_id == LegalDeadlineDefinition.source_id,
             LegalDeadlineDefinition.rule_id.in_(in_scope_deadline_ids),
             LegalDeadlineDefinition.effective_from <= as_of,
             or_(
@@ -67,8 +69,8 @@ async def load_deadline_registry(
         definitions.append(
             DeadlineDefinition(
                 rule_id=definition.rule_id,
-                form=definition.form or definition.title,
-                anchor_event=definition.anchor_event or definition.trigger_fact_key,
+                form=definition.form or "UNRESOLVED",
+                anchor_event=definition.anchor_event or "UNRESOLVED",
                 deadline_days=days,
                 statutory_section=(
                     definition.statutory_section or mapping.provision_citation
