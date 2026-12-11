@@ -129,7 +129,8 @@ async def _application_parity(project_id: str, branch_id: str) -> dict:
                    has_table_privilege(current_user, 'public.legal_rule_revisions', 'UPDATE') AS revision_update,
                    has_table_privilege(current_user, 'public.legal_rule_revisions', 'DELETE') AS revision_delete,
                    has_table_privilege(current_user, 'public.legal_qualified_reviewer_credentials', 'SELECT') AS reviewer_credential_select,
-                   has_table_privilege(current_user, 'public.legal_qualified_reviewer_credentials', 'INSERT') AS reviewer_credential_insert
+                   has_table_privilege(current_user, 'public.legal_qualified_reviewer_credentials', 'INSERT') AS reviewer_credential_insert,
+                   has_function_privilege(current_user, 'public.nlc_get_trusted_legal_reviewer_credential(uuid,uuid,text,text,date,date)', 'EXECUTE') AS reviewer_credential_lookup_execute
               FROM pg_roles r WHERE r.rolname=current_user
             """
         )
@@ -138,8 +139,9 @@ async def _application_parity(project_id: str, branch_id: str) -> dict:
             or row["rolcreaterole"] or row["db_create"] or row["schema_create"]
             or row["owned_relations"] != 0
             or row["revision_select"] is not True
-            or row["reviewer_credential_select"] is not True
+            or row["reviewer_credential_select"] is not False
             or row["reviewer_credential_insert"] is not False
+            or row["reviewer_credential_lookup_execute"] is not True
             or any(row[k] for k in ("revision_insert", "revision_update", "revision_delete"))
         ):
             raise RuntimeError(f"Application least-privilege boundary failed: {dict(row) if row else None!r}")
@@ -173,10 +175,11 @@ async def _audit_parity(project_id: str, branch_id: str) -> dict:
                    has_table_privilege(current_user, 'audit.production_release_parity', 'SELECT') AS can_read,
                    has_table_privilege(current_user, 'audit.production_release_parity', 'INSERT') AS can_insert,
                    has_table_privilege(current_user, 'public.companies', 'SELECT') AS can_read_companies,
-                   has_table_privilege(current_user, 'public.legal_qualified_reviewer_credentials', 'SELECT') AS can_read_reviewer_credentials
+                   has_table_privilege(current_user, 'public.legal_qualified_reviewer_credentials', 'SELECT') AS can_read_reviewer_credentials,
+                   has_function_privilege(current_user, 'public.nlc_get_trusted_legal_reviewer_credential(uuid,uuid,text,text,date,date)', 'EXECUTE') AS can_execute_reviewer_lookup
             """
         )
-        if row["audit_create"] or not row["can_read"] or row["can_insert"] or row["can_read_companies"] or row["can_read_reviewer_credentials"]:
+        if row["audit_create"] or not row["can_read"] or row["can_insert"] or row["can_read_companies"] or row["can_read_reviewer_credentials"] or row["can_execute_reviewer_lookup"]:
             raise RuntimeError(f"Audit least-privilege boundary failed: {dict(row)!r}")
         parity = await audit.fetchrow("SELECT * FROM audit.production_release_parity")
         if parity is None:
