@@ -547,23 +547,9 @@ class EngineOutput:
 # BANGLADESH COMPANIES ACT 1994 CONSTANTS
 # ═══════════════════════════════════════════════════════════════════════
 
-FY_END_AGM_DEADLINE_DAYS = 182
-AGM_NOTICE_MINIMUM_DAYS = 21
 PRIVATE_COMPANY_QUORUM_SMALL = 2   # Section 85(2)(b): private company with ≤6 members
 PRIVATE_COMPANY_QUORUM_LARGE = 3   # Section 85(2)(b): private company with >6 members
 PRIVATE_COMPANY_QUORUM = PRIVATE_COMPANY_QUORUM_SMALL  # backward compat alias
-ANNUAL_RETURN_DEADLINE_DAYS = 21   # Companies Act 1994, Section 36 (Schedule X)
-SHARE_CERTIFICATE_DEADLINE_DAYS = 90
-REGISTERED_OFFICE_DEADLINE_DAYS = 28
-# P0 LEGAL FIX: Section 210(6) says "within one month" — this is a
-# CALENDAR MONTH, not 30 days. A calendar month from Jan 15 = Feb 15;
-# from Jan 31 = Feb 28/29 (last day of month). Using 30 days would be
-# legally incorrect for months with 28/29/31 days. We now compute the
-# deadline by adding one calendar month to the incorporation date.
-FIRST_AUDITOR_DEADLINE_DAYS = 30  # DEPRECATED: kept for backward compat, use _add_one_month()
-ALLOTMENT_FILING_DEADLINE_DAYS = 60  # Section 151: return of allotment
-CAPITAL_INCREASE_NOTICE_DEADLINE_DAYS = 15  # Section 56: notice of increase
-SPECIAL_RESOLUTION_DEADLINE_DAYS = 15  # Companies Act 1994, Section 88 (15 days)
 
 REQUIRED_REGISTERS = [
     "members", "charges", "transfers", "debentures",
@@ -1459,11 +1445,6 @@ class NLCRuleEngine:
         target_month = zero_month + 1
         last_day = _cal.monthrange(target_year, target_month)[1]
         return date(target_year, target_month, min(d.day, last_day))
-
-    @staticmethod
-    def _add_one_month(d: date) -> date:
-        """Section 210(6): one calendar month, not a fixed 30-day period."""
-        return NLCRuleEngine._add_months(d, 1)
 
     def _run_auditor_rules(self, c: CompanyProfile) -> None:
         # P0 LEGAL FIX: Section 210(6) requires first auditor appointment
@@ -5296,28 +5277,16 @@ class NLCRuleEngine:
             return 5
         return 10
 
-    def _get_fy_end_deadline(self, c: CompanyProfile) -> date:
-        # FIX Defect 20: Use company's actual financial_year_end instead of hardcoded 30 June.
-        fy_end = c.financial_year_end
-        if fy_end is None:
-            # Fallback: use 6 months after incorporation, or today if no incorporation date
-            base = c.incorporation_date or self.today
-            fy_end = date(base.year, base.month, base.day)
-        while c.last_agm_date and c.last_agm_date > fy_end:
-            fy_end = date(fy_end.year + 1, fy_end.month, fy_end.day)
-        return fy_end + timedelta(days=FY_END_AGM_DEADLINE_DAYS)
-
     def _calculate_agm_default_years(self, c: CompanyProfile) -> int:
         if not self._agm_history_is_verified(c) or c.agm_count is None:
             return 0
         if c.agm_count == 0:
             if c.incorporation_date is None:
                 return 0
-            deadline: date | None = self._add_months(c.incorporation_date, 18)
+            deadline: date | None = deadline_due_date_for_rule("AGM-001", c.incorporation_date)
         else:
             if c.last_agm_date is None:
                 return 0
-            deadline = self._subsequent_agm_deadline(c)
             deadline = self._subsequent_agm_deadline(c)
         if deadline is None:
             return 0
