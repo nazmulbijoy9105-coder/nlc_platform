@@ -86,9 +86,23 @@ def test_follow_up_preserves_each_definition_and_leaves_identity_unresolved():
 
     for row in snapshot["rules"]:
         rule_id = row["rule_id"]
-        assert _stable(_with_lowercase_trigger_booleans(row["main_definition"])) == _stable(
-            _with_lowercase_trigger_booleans(seed[rule_id])
-        )
+        historical_definition = _with_lowercase_trigger_booleans(row["main_definition"])
+        current_seed_definition = _with_lowercase_trigger_booleans(seed[rule_id])
+        if rule_id == "AGM-006":
+            # The frozen 2026-11-23 evidence snapshot predates the current
+            # catalogue's explicit subsection citation. Preserve that historical
+            # before-image; assert the sole later citation change separately.
+            assert historical_definition["statutory_basis"] == (
+                "Section 89, Companies Act 1994 (Bangladesh)"
+            )
+            assert current_seed_definition["statutory_basis"] == (
+                "Section 89(1), Companies Act 1994 (Bangladesh)"
+            )
+            historical_definition = {
+                **historical_definition,
+                "statutory_basis": current_seed_definition["statutory_basis"],
+            }
+        assert _stable(historical_definition) == _stable(current_seed_definition)
         assert row["production_definition"]["rule_id"] == rule_id
         assert row["identity_resolution"] == "UNRESOLVED_PENDING_INDIVIDUAL_REVIEW"
         assert row["historical_finding_attribution"] == "UNATTRIBUTED_PENDING_RECORD_LEVEL_REVIEW"
