@@ -72,28 +72,19 @@ RJSC_OUT_OF_SCOPE_RULE_IDS = frozenset(
     if row["scope_class"] == "OUT_OF_SCOPE"
 )
 RJSC_DISABLED_RULE_IDS = RJSC_OUT_OF_SCOPE_RULE_IDS
-RJSC_NO_DEADLINE_RULE_IDS = frozenset({
-    "TR-001", "MEM-001",
-    "REG-001", "REG-002", "REG-003",
-    "BOD-001", "BOD-002", "BOD-003",
-})
-RJSC_DEADLINE_RULE_IDS = frozenset({
-    "ACC-001", "ACC-002",
-    "AGM-001", "AGM-002", "AGM-003", "AGM-004",
-    "AR-001", "AR-002", "AR-003", "AR-004",
-    "AUD-001",
-    "CAP-002", "CAP-004",
-    "CHG-001",
-    "DIR-001", "DIR-002", "DIR-003", "DIR-004", "DIR-007",
-    "INC-001", "INC-003",
-    "OFF-001",
-    "SH-001", "SH-003",
-    "STR-001", "STR-002", "STR-003",
-})
+_DEADLINE_POLICY = SCOPE_MANIFEST.get("deadline_policy", {})
+RJSC_NO_DEADLINE_RULE_IDS = frozenset(
+    _DEADLINE_POLICY.get("no_deadline_rule_ids", ())
+)
+RJSC_DEADLINE_RULE_IDS = frozenset(
+    _DEADLINE_POLICY.get("deadline_rule_ids", ())
+)
 if RJSC_DEADLINE_RULE_IDS & RJSC_NO_DEADLINE_RULE_IDS:
     raise RuntimeError("deadline and no-deadline rule sets overlap")
 if not RJSC_DEADLINE_RULE_IDS.issubset(RJSC_IN_SCOPE_RULE_IDS):
     raise RuntimeError("deadline registry contains a non-core RJSC rule")
+if not RJSC_NO_DEADLINE_RULE_IDS.issubset(RJSC_RULE_SCOPE):
+    raise RuntimeError("no-deadline set contains an unknown rule")
 
 
 def is_rjsc_rule_in_scope(rule_id: str) -> bool:
