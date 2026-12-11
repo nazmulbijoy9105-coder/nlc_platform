@@ -96,6 +96,29 @@ async def test_alias_registry_is_forced_rls_and_has_overlap_guard(db):
     )
     assert credential_acl.one() == (False, False, False, False, True)
 
+    # The fresh-install registry has no credential records. The app can call
+    # the validator but cannot manufacture a trusted reviewer from free text.
+    unregistered = await db.scalar(
+        text(
+            """
+            SELECT public.nlc_is_trusted_legal_reviewer_credential(
+                CAST(:record_id AS uuid), CAST(:reviewer_id AS uuid),
+                :enrolment, :digest, CAST(:reviewed_at AS date),
+                CAST(:effective_date AS date)
+            )
+            """
+        ),
+        {
+            "record_id": str(uuid.uuid4()),
+            "reviewer_id": str(uuid.uuid4()),
+            "enrolment": "UNREGISTERED-TEST",
+            "digest": "a" * 64,
+            "reviewed_at": date.today(),
+            "effective_date": date.today(),
+        },
+    )
+    assert unregistered is False
+
     audit_credential_acl = await db.execute(
         text(
             "SELECT "
