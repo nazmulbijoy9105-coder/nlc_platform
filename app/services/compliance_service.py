@@ -1448,7 +1448,6 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 "snapshot_schema_version": 3,
                 "rule_registry_hash": rule_registry_hash,
                 "deadline_table_hash": deadline_registry_hash,
-                "rjsc_scope_version": RJSC_SCOPE_VERSION,
                 # Version identity remains auditable even when all score data
                 # is withheld. Never make a NOT_RELEASED run look unversioned.
                 "engine_version": engine_version,
