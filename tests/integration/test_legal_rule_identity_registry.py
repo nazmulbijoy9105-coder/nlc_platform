@@ -55,7 +55,6 @@ async def test_alias_registry_is_forced_rls_and_has_overlap_guard(db):
         "legal_rule_identities",
         "legal_rule_aliases",
         "legal_rule_revisions",
-        "legal_qualified_reviewer_credentials",
     ):
         for role in ("nlc_app_role", "nlc_ci_audit_role"):
             privileges = await db.execute(
@@ -76,6 +75,38 @@ async def test_alias_registry_is_forced_rls_and_has_overlap_guard(db):
                 assert (can_select, can_insert, can_update, can_delete) == (
                     False, False, False, False
                 ), (table, role)
+
+    # Reviewer credential details are not directly readable by the app role.
+    # It may call only the signed, exact-record security-definer validator.
+    credential_acl = await db.execute(
+        text(
+            "SELECT "
+            "has_table_privilege(:role, "
+            "'public.legal_qualified_reviewer_credentials', 'SELECT'), "
+            "has_table_privilege(:role, "
+            "'public.legal_qualified_reviewer_credentials', 'INSERT'), "
+            "has_table_privilege(:role, "
+            "'public.legal_qualified_reviewer_credentials', 'UPDATE'), "
+            "has_table_privilege(:role, "
+            "'public.legal_qualified_reviewer_credentials', 'DELETE'), "
+            "has_function_privilege(:role, "
+            "'public.nlc_get_trusted_legal_reviewer_credential(uuid,uuid,text,text,date,date)', 'EXECUTE')"
+        ),
+        {"role": "nlc_app_role"},
+    )
+    assert credential_acl.one() == (False, False, False, False, True)
+
+    audit_credential_acl = await db.execute(
+        text(
+            "SELECT "
+            "has_table_privilege(:role, "
+            "'public.legal_qualified_reviewer_credentials', 'SELECT'), "
+            "has_function_privilege(:role, "
+            "'public.nlc_get_trusted_legal_reviewer_credential(uuid,uuid,text,text,date,date)', 'EXECUTE')"
+        ),
+        {"role": "nlc_ci_audit_role"},
+    )
+    assert audit_credential_acl.one() == (False, False)
 
 
 
