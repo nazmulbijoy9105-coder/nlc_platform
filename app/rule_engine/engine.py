@@ -4655,10 +4655,8 @@ class NLCRuleEngine:
             and flag.conditional_applies
             and flag.state in (RuleState.NON_COMPLIANT, RuleState.VERIFIED_ABSENT)
             and flag.eval_state == "VIOLATION"
-            and not (
-                isinstance(flag.detail, dict)
-                and flag.detail.get("statutory_finding_authorized") is False
-            )
+            and isinstance(flag.detail, dict)
+            and flag.detail.get("statutory_finding_authorized") is True
             and legal_score_is_released()
             and flag.rule_id in SCORE_DEDUCTION_RULE_IDS
             and not (
