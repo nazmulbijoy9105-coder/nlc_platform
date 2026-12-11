@@ -1126,16 +1126,32 @@ class NLCRuleEngine:
             proposition_gate = proposition_authorization_status(flag.rule_id)
             proposition = QUALIFIED_LEGAL_PROPOSITION_REGISTRY.get(flag.rule_id)
             detail = dict(flag.detail or {})
+            temporal_resolution = None
             if proposition is not None:
-                detail["legal_temporal_resolution"] = temporal_resolution_for_company_evaluation(
+                temporal_resolution = temporal_resolution_for_company_evaluation(
                     proposition, company
                 )
+                detail["legal_temporal_resolution"] = temporal_resolution
+            temporal_selection_authorized = bool(
+                temporal_resolution is not None
+                and temporal_resolution.get("status") == "SELECTED"
+                and temporal_resolution.get("event_date_verification_status") == "VERIFIED"
+                and not temporal_resolution.get("unresolved_temporal_issues")
+            )
+            statutory_authorized = bool(
+                proposition_gate.get("authorized") is True
+                and temporal_selection_authorized
+            )
             detail["legal_proposition"] = proposition_gate
             detail["legal_proposition_status"] = proposition_gate["status"]
-            detail["statutory_finding_authorized"] = proposition_gate["authorized"]
-            if not proposition_gate["authorized"]:
+            detail["statutory_finding_authorized"] = statutory_authorized
+            if not statutory_authorized:
                 detail.update({
-                    "legal_validation_status": "PENDING_SOURCE_VERIFICATION_AND_OWNER_DISPOSITION",
+                    "legal_validation_status": (
+                        "PENDING_COMPANY_EVENT_DATE_TEMPORAL_SELECTION"
+                        if proposition_gate.get("authorized") is True
+                        else "PENDING_SOURCE_VERIFICATION_AND_OWNER_DISPOSITION"
+                    ),
                     "candidate_severity": str(getattr(flag.severity, "value", flag.severity)),
                     "candidate_state": str(getattr(flag.state, "value", flag.state)),
                     "candidate_eval_state": flag.eval_state,
@@ -4581,6 +4597,8 @@ class NLCRuleEngine:
             and flag.conditional_applies
             and flag.state in (RuleState.NON_COMPLIANT, RuleState.VERIFIED_ABSENT)
             and flag.eval_state == "VIOLATION"
+            and isinstance(flag.detail, dict)
+            and flag.detail.get("statutory_finding_authorized") is True
             and legal_score_is_released()
             and flag.rule_id in SCORE_DEDUCTION_RULE_IDS
             and not (
