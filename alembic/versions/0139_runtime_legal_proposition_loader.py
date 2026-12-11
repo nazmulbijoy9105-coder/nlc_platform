@@ -53,8 +53,11 @@ def upgrade() -> None:
                 ) AS reviewer_qualification_verified,
                 (
                     v.validation_state = 'VALIDATED'
-                    AND jsonb_typeof(v.authority->'source_record_ids') = 'array'
-                    AND jsonb_array_length(v.authority->'source_record_ids') > 0
+                    AND CASE
+                        WHEN jsonb_typeof(v.authority->'source_record_ids') = 'array'
+                        THEN jsonb_array_length(v.authority->'source_record_ids') > 0
+                        ELSE FALSE
+                    END
                     AND (
                         SELECT count(DISTINCT ls.id)
                         FROM jsonb_array_elements_text(
@@ -67,11 +70,22 @@ def upgrade() -> None:
                         JOIN public.legal_sources AS ls
                           ON ls.id::text = source_ref.value
                           OR ls.source_key = source_ref.value
-                    ) = jsonb_array_length(v.authority->'source_record_ids')
+                    ) = jsonb_array_length(
+                        CASE
+                            WHEN jsonb_typeof(v.authority->'source_record_ids') = 'array'
+                            THEN v.authority->'source_record_ids'
+                            ELSE '[]'::jsonb
+                        END
+                    )
                     AND EXISTS (
                         SELECT 1
-                        FROM jsonb_array_elements_text(v.authority->'source_record_ids')
-                             AS source_ref(value)
+                        FROM jsonb_array_elements_text(
+                            CASE
+                                WHEN jsonb_typeof(v.authority->'source_record_ids') = 'array'
+                                THEN v.authority->'source_record_ids'
+                                ELSE '[]'::jsonb
+                            END
+                        ) AS source_ref(value)
                         JOIN public.legal_sources AS ls
                           ON ls.id::text = source_ref.value
                           OR ls.source_key = source_ref.value
