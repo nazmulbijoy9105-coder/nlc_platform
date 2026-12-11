@@ -50,8 +50,8 @@ def upgrade() -> None:
         SET search_path = pg_catalog, public
         AS $function$
             SELECT CASE
-                WHEN jsonb_typeof(items) <> 'array'
-                  OR jsonb_array_length(items) = 0 THEN FALSE
+                WHEN jsonb_typeof(items) <> 'array' THEN FALSE
+                WHEN jsonb_array_length(items) = 0 THEN FALSE
                 ELSE NOT EXISTS (
                     SELECT 1
                     FROM jsonb_array_elements(items) AS version(value)
