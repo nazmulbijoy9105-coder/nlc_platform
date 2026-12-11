@@ -162,6 +162,11 @@ def test_temporal_selector_records_exact_selected_and_rejected_versions(monkeypa
     )
     item = replace(
         item,
+        temporal=replace(item.temporal, interval_status="RESOLVED"),
+        adjudication={
+            **dict(item.adjudication),
+            "amendment_chain_status": "COMPLETE",
+        },
         temporal_versions=(
             {
                 "version_id": "COMPANIES_ACT_1994_S190_ORIGINAL",
@@ -486,6 +491,11 @@ def test_temporal_selector_never_rejects_an_unauthenticated_claimed_boundary(mon
     )
     item = replace(
         item,
+        temporal=replace(item.temporal, interval_status="RESOLVED"),
+        adjudication={
+            **dict(item.adjudication),
+            "amendment_chain_status": "COMPLETE",
+        },
         temporal_versions=({
             "version_id": "UNAUTHENTICATED_CLAIM",
             "effective_from": "2030-01-01",
@@ -528,6 +538,11 @@ def test_confirmed_no_effect_version_is_never_selected(monkeypatch) -> None:
     )
     item = replace(
         item,
+        temporal=replace(item.temporal, interval_status="RESOLVED"),
+        adjudication={
+            **dict(item.adjudication),
+            "amendment_chain_status": "COMPLETE",
+        },
         temporal_versions=({
             "version_id": "NO_EFFECT_INSTRUMENT",
             "effective_from": "2015-01-01",
