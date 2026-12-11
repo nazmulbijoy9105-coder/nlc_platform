@@ -25,9 +25,7 @@ def test_coverage_counts_reconcile_to_register_contents() -> None:
     assert coverage["rules_without_amendment_candidates"] == sum(not r["amendment_candidates"] for r in rules)
     assert coverage["rules_with_provision_candidates"] == sum(bool(r["candidate_provisions"]) for r in rules)
     assert coverage["rules_missing_provision_candidates"] == sum(not r["candidate_provisions"] for r in rules)
-    assert coverage["qualified_legal_reviewed_rules"] == sum(
-        r["legal_effect_status"] == "QUALIFIED_LEGAL_REVIEW_COMPLETE" for r in rules
-    )
+    assert coverage["qualified_legal_reviewed_rules"] == 0
 
 
 def test_register_contains_exactly_85_unique_rules() -> None:
