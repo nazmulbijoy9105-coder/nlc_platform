@@ -979,6 +979,12 @@ class NLCRuleEngine:
         self._flags: List[ComplianceFlag] = []
 
     @staticmethod
+    def _fact_has_evidence_context(company: CompanyProfile, fact_key: str) -> bool:
+        contexts = getattr(company, "verified_fact_context", {}) or {}
+        context = contexts.get(fact_key) or {}
+        return bool(context.get("document_id") or context.get("source_reference"))
+
+    @staticmethod
     def _facts_share_evidence_context(
         company: CompanyProfile, first_key: str, second_key: str
     ) -> bool:
@@ -2115,12 +2121,31 @@ class NLCRuleEngine:
         consent_verified = (
             c.short_notice_consent_verified is True
             and bool(c.short_notice_consent_evidence_ref)
+            and "short_notice_consent_obtained" in verified_keys
         )
         if c.agm_scheduled_date and c.notice_sent_date:
             notice_days = (c.agm_scheduled_date - c.notice_sent_date).days
             notice_definition = get_deadline_definition("AGM-003")
             notice_deadline = deadline_due_date_for_rule("AGM-003", c.agm_scheduled_date)
-            if notice_deadline is not None and c.notice_sent_date > notice_deadline:
+            notice_facts_verified = (
+                {"agm_scheduled_date", "notice_sent_date"}.issubset(verified_keys)
+                and self._facts_share_evidence_context(
+                    c, "agm_scheduled_date", "notice_sent_date"
+                )
+            )
+            if c.notice_sent_date > self.today or not notice_facts_verified:
+                self._add_flag(ComplianceFlag(
+                    rule_id="AGM-003",
+                    flag_code="AGM_NOTICE_DATES_REQUIRES_VERIFICATION",
+                    severity=Severity.NOT_EVALUATED,
+                    score_impact=0,
+                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                    description="AGM date and notice dispatch date are not both verified from the same documentary event, or the notice date is future-dated; no notice defect is determined.",
+                    statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
+                    state=RuleState.UNKNOWN,
+                    eval_state="UNKNOWN",
+                ))
+            elif notice_deadline is not None and c.notice_sent_date > notice_deadline:
                 required_days = (
                     notice_definition.deadline_value or notice_definition.deadline_days
                     if notice_definition is not None else None
@@ -2183,13 +2208,17 @@ class NLCRuleEngine:
         if c.agm_scheduled_date and c.notice_sent_date is None:
             notice_definition = get_deadline_definition("AGM-004")
             warn = deadline_due_date_for_rule("AGM-004", c.agm_scheduled_date)
+            notice_absence_verified = (
+                "notice_sent_date" in verified_keys
+                and self._fact_has_evidence_context(c, "notice_sent_date")
+            )
             if warn is not None and self.today >= warn:
                 days_rem = (c.agm_scheduled_date - self.today).days
                 required_days = (
                     notice_definition.deadline_value or notice_definition.deadline_days
                     if notice_definition is not None else None
                 )
-                if not consent_verified:
+                if not notice_absence_verified or not consent_verified:
                     self._add_flag(ComplianceFlag(
                         rule_id="AGM-004",
                         flag_code="AGM_NOTICE_OR_CONSENT_UNVERIFIED",
