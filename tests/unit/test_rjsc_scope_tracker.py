@@ -5,6 +5,7 @@ from canonical_architecture.rjsc_scope import (
     RJSC_IN_SCOPE_RULE_IDS,
     RJSC_OUT_OF_SCOPE_RULE_IDS,
     RJSC_PARTIAL_RULE_IDS,
+    RJSC_NO_DEADLINE_RULE_IDS,
     RJSC_RULE_SCOPE,
     filter_rjsc_informational_items,
     filter_rjsc_items,
@@ -108,3 +109,37 @@ def test_legal_and_scoring_authorization_are_independent_fail_closed_controls(mo
     monkeypatch.setattr(engine, "SCORING_RELEASE_AUTHORIZED", True)
     # The remaining verified-rule and scope predicates still independently apply.
     assert isinstance(engine.legal_score_is_released(), bool)
+
+
+def test_no_deadline_tracker_rules_cannot_enter_deadline_registry():
+    from datetime import date
+
+    from app.rule_engine.deadlines import (
+        DeadlineDefinition,
+        DeadlineStatus,
+        evaluate,
+        validate_deadline_registry,
+    )
+
+    assert RJSC_NO_DEADLINE_RULE_IDS == {
+        "TR-001", "MEM-001", "REG-001", "REG-002", "REG-003",
+        "BOD-001", "BOD-002", "BOD-003",
+    }
+    for rule_id in RJSC_NO_DEADLINE_RULE_IDS:
+        assert evaluate(rule_id, date(2026, 1, 1), date(2026, 1, 2), definitions=[]) == DeadlineStatus.INSUFFICIENT_DATA
+
+    row = DeadlineDefinition(
+        rule_id="MEM-001", form="INTERNAL", anchor_event="member_count_change",
+        deadline_days=30, statutory_section="Section 222",
+        source_url="https://bdlaws.minlaw.gov.bd/act-788.html",
+        scope="RJSC_PRIVATE_LTD", definition_version="invalid-no-deadline",
+        enabled=False,
+    )
+    with pytest.raises(RuntimeError, match="no deadline"):
+        validate_deadline_registry([row], in_scope_deadline_rule_ids=[])
+
+
+def test_engine_has_no_reachable_blanket_deadline_day_constants():
+    import app.rule_engine.engine as engine
+
+    assert not [name for name in vars(engine) if name.endswith("_DEADLINE_DAYS")]
