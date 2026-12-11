@@ -515,7 +515,7 @@
     },
     {
       "source_id": "SRC-63a9ad112d1edb48",
-      "title": "Stamp Act 1899, Schedule I, Article 61(a), as substituted by Finance Act 2022",
+      "title": "Stamp Act, 1899 (Act No. II of 1899) — official BDLaws consolidated parent Act text",
       "url": "https://bdlaws.minlaw.gov.bd/act-print-77.html",
       "sha256": "27eb505ad892fee51a8240b72649b22f4ac20268833b3f07b933786b00fc8426",
       "bytes": 222423,
@@ -523,7 +523,8 @@
       "retrieved_at_utc": "2026-12-10T20:10:10.043235+00:00",
       "capture_status": "HISTORICAL_BYTES_CAPTURED_NOT_REVALIDATED_IN_LATEST_ARTIFACT",
       "latest_capture_status": "NOT_CAPTURED_IN_RUN_48777592727",
-      "historical_claimed_sha256": "27eb505ad892fee51a8240b72649b22f4ac20268833b3f07b933786b00fc8426"
+      "historical_claimed_sha256": "27eb505ad892fee51a8240b72649b22f4ac20268833b3f07b933786b00fc8426",
+      "source_description": "Parent Act consolidated text. The page's section 29 cross-reference is part of an unresolved discrepancy with the Finance Act 2022 substituted Schedule I; do not describe this hash as the Schedule I Article 61(a) source."
     }
   ],
   "historical_rule_source_mappings": [
