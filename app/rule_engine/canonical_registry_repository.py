@@ -370,10 +370,10 @@ async def load_persisted_legal_approval_rule_ids(
             await session.execute(
                 text(
                     """
-                    SELECT sequence_no, event_type, release_scope, decision,
-                           rule_id, source_id, mapping_id, deadline_definition_id,
-                           actor_id, reason, event_metadata, previous_event_hash,
-                           event_hash, created_at,
+                    SELECT e.sequence_no, e.event_type, e.release_scope, e.decision,
+                           e.rule_id, e.source_id, e.mapping_id, e.deadline_definition_id,
+                           e.actor_id, e.reason, e.event_metadata, e.previous_event_hash,
+                           e.event_hash, e.created_at,
                            s.artifact_sha256, s.artifact_uri,
                            s.effective_from AS source_effective_from,
                            s.effective_to AS source_effective_to,
@@ -383,7 +383,7 @@ async def load_persisted_legal_approval_rule_ids(
                       FROM public.legal_rule_release_events e
                       LEFT JOIN public.legal_sources s ON s.id = e.source_id
                       LEFT JOIN public.legal_rule_source_mappings m ON m.id = e.mapping_id
-                     ORDER BY sequence_no
+                     ORDER BY e.sequence_no
                     """
                 )
             )
