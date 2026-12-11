@@ -285,8 +285,26 @@ async def test_engine(request):
             pytrace=False,
         )
 
+    # Normalize the legacy AGM table owner in this disposable test database.
+    # The early AGM migration predates the dedicated migration-owner role, so
+    # replaying its DDL from migration_owner_db otherwise fails with
+    # "must be owner of table agms". Use only the isolated bootstrap identity
+    # for this one-time test-schema ownership transfer.
+    bootstrap_engine = create_async_engine(
+        TEST_DATABASE_URL,
+        echo=False,
+        poolclass=NullPool,
+    )
+    try:
+        async with bootstrap_engine.begin() as bootstrap_connection:
+            await bootstrap_connection.execute(
+                text("ALTER TABLE public.agms OWNER TO nlc_migration_owner")
+            )
+    finally:
+        await bootstrap_engine.dispose()
+
     # Model the narrowly scoped migration-owner role for owner-level trigger
-    # tests using the dedicated migration login, not the app or bootstrap role.
+    # tests using the dedicated migration login, not the app role.
     migration_engine = create_async_engine(
         TEST_DATABASE_MIGRATION_URL,
         echo=False,
