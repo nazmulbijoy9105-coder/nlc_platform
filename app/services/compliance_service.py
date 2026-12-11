@@ -571,6 +571,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
         company_id: uuid.UUID,
         trigger_source: str = "API_REQUEST",
         rule_engine=None,
+        evaluation_timestamp: datetime | None = None,
     ) -> dict:
         """
         Full compliance evaluation pipeline:
@@ -591,6 +592,18 @@ class ComplianceService(BaseService[ComplianceFlag]):
         )
         from app.services.company_service import CompanyService
 
+        # Capture one timezone-aware instant at the service boundary. Tests
+        # may inject it; all profile construction, fact freshness and rule
+        # evaluation use the same Dhaka business date.
+        if evaluation_timestamp is None:
+            evaluation_timestamp = datetime.now(UTC)
+        elif evaluation_timestamp.tzinfo is None:
+            raise ValueError("evaluation_timestamp must be timezone-aware")
+        evaluation_timestamp = evaluation_timestamp.astimezone(UTC)
+        evaluation_date = evaluation_timestamp.astimezone(
+            ZoneInfo("Asia/Dhaka")
+        ).date()
+
         # ── Step 1: Lock the company, then build the profile ───────
         # Serialize before reading any input: an evaluation or profile change
         # committed while this one waits is then visible to it, so stale output
@@ -600,7 +613,9 @@ class ComplianceService(BaseService[ComplianceFlag]):
             select(Company.id).where(Company.id == company_id).with_for_update()
         )
         company_svc = CompanyService(self.db)
-        profile_data = await company_svc.build_company_profile(company_id, refresh=True)
+        profile_data = await company_svc.build_company_profile(
+            company_id, refresh=True, as_of_date=evaluation_date
+        )
         if not profile_data:
             raise ValueError(f"Company {company_id} not found or inactive.")
 
@@ -639,7 +654,6 @@ class ComplianceService(BaseService[ComplianceFlag]):
                     continue
                 profile_data[fact.fact_key] = coerce_company_profile_fact_value(fact.fact_key, fact.fact_value)
                 used_facts.append(fact)
-        evaluation_date = getattr(rule_engine, "today", business_date_today())
         fact_provenance_snapshot = []
         for fact in used_facts:
             payload = fact.provenance_payload()
@@ -766,13 +780,6 @@ class ComplianceService(BaseService[ComplianceFlag]):
             fact_record = fact.to_fact_record()
             if fact_record.is_verified_document_fact():
                 verified_fact_records[fact.fact_key] = fact_record
-
-        # Capture one evaluation instant and inject its Dhaka business date
-        # into every rule. Rule logic must never call now() independently.
-        evaluation_timestamp = datetime.now(UTC)
-        evaluation_date = evaluation_timestamp.astimezone(
-            ZoneInfo("Asia/Dhaka")
-        ).date()
 
         # ── Step 2: Run rule engine ────────────────────────────────
         # Explicit injection supports deterministic tests and controlled
