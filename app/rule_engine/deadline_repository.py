@@ -64,7 +64,7 @@ async def load_deadline_registry(
     definitions: list[DeadlineDefinition] = []
     for definition, source, mapping in result.all():
         days = definition.deadline_days
-        if days is None and definition.unit in {"DAY", "DAYS"}:
+        if days is None and (definition.unit or "").upper() in {"DAY", "DAYS"}:
             days = definition.offset
         definitions.append(
             DeadlineDefinition(
