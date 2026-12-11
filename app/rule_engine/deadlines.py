@@ -219,17 +219,24 @@ def validate_deadline_registry(
         )
 
 
+def get_deadline_definition(rule_id: str) -> DeadlineDefinition | None:
+    """Return the unique loaded definition for a rule, including disabled candidates."""
+    rows = [row for row in _ACTIVE_DEFINITIONS if row.rule_id == rule_id]
+    return rows[0] if len(rows) == 1 else None
+
+
 def deadline_due_date_for_rule(
     rule_id: str,
-    event_date: date | datetime,
+    event_date: date | datetime | None,
     *,
     timezone: str = DEFAULT_TIMEZONE,
 ) -> date | None:
     """Return the due date from the active table snapshot; unresolved rows fail closed."""
-    rows = [row for row in _ACTIVE_DEFINITIONS if row.rule_id == rule_id]
-    if len(rows) != 1:
+    if event_date is None:
         return None
-    definition = rows[0]
+    definition = get_deadline_definition(rule_id)
+    if definition is None:
+        return None
     if (
         not definition.enabled
         or definition.scope not in {"RJSC_PRIVATE_LTD", "RJSC_ONLY"}
