@@ -134,7 +134,7 @@ class ComplianceFlag:
     description: str
     statutory_basis: str
     rule_version: str = RULE_ENGINE_VERSION
-    triggered_date: date = field(default_factory=date.today)
+    triggered_date: date | None = None
     detail: Dict[str, Any] = field(default_factory=dict)
     resolved: bool = False
     is_black_override: bool = False
@@ -154,7 +154,7 @@ class ComplianceFlag:
 class DirectorChange:
     director_id: str
     event_type: str
-    event_date: date
+    event_date: date | None
     # Form XII status and section 93(2) director-consent status are separate facts.
     # None means not verified; absence of an upload is not proof of non-filing.
     form_filed: bool | None = None
@@ -2573,12 +2573,30 @@ class NLCRuleEngine:
     # ───────────────────────────────────────────────────────────────────
     def _run_director_rules(self, c: CompanyProfile) -> None:
         for change in c.director_changes:
-            delay = (self.today - change.event_date).days
             deadline_rule_id = (
                 "DIR-001" if change.event_type == "appointment"
                 else "DIR-002" if change.event_type in ("resignation", "removal", "death")
                 else None
             )
+            if change.event_date is None:
+                if deadline_rule_id is not None:
+                    self._add_flag(ComplianceFlag(
+                        rule_id=deadline_rule_id,
+                        flag_code="DIRECTOR_EVENT_DATE_INSUFFICIENT_DATA",
+                        severity=Severity.NOT_EVALUATED,
+                        score_impact=0,
+                        revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                        description=(
+                            "The verified appointment/cessation event date is missing; "
+                            "the Section 115 filing period cannot be calculated."
+                        ),
+                        statutory_basis="Section 115(2), Companies Act 1994 (Bangladesh)",
+                        detail={"director_id": change.director_id, "event_type": change.event_type},
+                        state=RuleState.UNKNOWN,
+                        eval_state="UNKNOWN",
+                    ))
+                continue
+            delay = (self.today - change.event_date).days
             director_deadline_status = (
                 evaluate_deadline(
                     deadline_rule_id,
@@ -2605,7 +2623,7 @@ class NLCRuleEngine:
                 or not change.form_filed_evidence_ref
             ):
                 self._add_flag(ComplianceFlag(
-                    rule_id="DIR-001",
+                    rule_id=deadline_rule_id or "DIR-001",
                     flag_code="DIRECTOR_FORM_XII_STATUS_UNKNOWN",
                     severity=Severity.NOT_EVALUATED,
                     score_impact=0,
@@ -5401,6 +5419,10 @@ class NLCRuleEngine:
 
     def _add_flag(self, flag: ComplianceFlag) -> None:
         """Bind findings to the active catalogue and fail closed on identity drift."""
+        # A finding timestamp is part of its immutable evidence snapshot. Bind
+        # it to the injected evaluation date; never call date.today() here.
+        if flag.triggered_date is None:
+            flag.triggered_date = self.today
         if self._catalogue_binding_required:
             version = self._rule_versions.get(flag.rule_id)
             active = self._rule_active.get(flag.rule_id)
