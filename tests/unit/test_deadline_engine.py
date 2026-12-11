@@ -6,6 +6,7 @@ from app.rule_engine.deadlines import (
     DeadlineDefinition,
     DeadlineStatus,
     deadline_table_hash,
+    deadline_due_date,
     evaluate,
     validate_deadline_registry,
 )
@@ -129,3 +130,50 @@ def test_enabled_deadline_requires_primary_source_hash():
             definition_version="candidate-1",
             enabled=True,
         )
+
+
+def test_calendar_month_deadline_handles_month_end_without_day_approximation():
+    definition = DeadlineDefinition(
+        rule_id="AGM-001", form="AGM_RECORD", anchor_event="incorporation_date",
+        deadline_days=None, statutory_section="Section 81(1)",
+        source_url="https://bdlaws.minlaw.gov.bd/act-788.html",
+        scope="RJSC_PRIVATE_LTD", definition_version="candidate-months",
+        enabled=True, source_sha256="b" * 64,
+        deadline_unit="MONTH", deadline_value=18,
+    )
+    assert deadline_due_date(definition, date(2026, 8, 31)) == date(2028, 2, 29)
+
+
+def test_pre_event_deadline_uses_negative_measurement_direction():
+    definition = DeadlineDefinition(
+        rule_id="AGM-003", form="NOTICE", anchor_event="agm_date",
+        deadline_days=21, statutory_section="Section 84",
+        source_url="https://bdlaws.minlaw.gov.bd/act-788.html",
+        scope="RJSC_PRIVATE_LTD", definition_version="candidate-before-event",
+        enabled=True, source_sha256="c" * 64,
+        deadline_direction="BEFORE_EVENT",
+    )
+    agm_date = date(2026, 2, 1)
+    assert deadline_due_date(definition, agm_date) == date(2026, 1, 11)
+    assert evaluate("AGM-003", agm_date, date(2026, 1, 11), definitions=[definition]) == DeadlineStatus.COMPLIANT
+    assert evaluate("AGM-003", agm_date, date(2026, 1, 12), definitions=[definition]) == DeadlineStatus.VIOLATION
+
+
+def test_partial_and_disabled_deadline_scopes_never_evaluate():
+    partial = DeadlineDefinition(
+        rule_id="ACC-003", form="INTERNAL", anchor_event="none",
+        deadline_days=30, statutory_section="Part V",
+        source_url="https://bdlaws.minlaw.gov.bd/act-788.html",
+        scope="PARTIAL", definition_version="partial", enabled=True,
+        source_sha256="d" * 64,
+    )
+    disabled = DeadlineDefinition(
+        rule_id="BSEC-001", form="NONE", anchor_event="none",
+        deadline_days=30, statutory_section="BSEC",
+        source_url="https://sec.gov.bd", scope="DISABLED",
+        definition_version="disabled", enabled=False,
+    )
+    event = date(2026, 1, 1)
+    filed = date(2026, 1, 2)
+    assert evaluate("ACC-003", event, filed, definitions=[partial]) == DeadlineStatus.INSUFFICIENT_DATA
+    assert evaluate("BSEC-001", event, filed, definitions=[disabled]) == DeadlineStatus.INSUFFICIENT_DATA
