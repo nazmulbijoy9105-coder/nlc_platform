@@ -1,5 +1,5 @@
 from dataclasses import replace
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 import pytest
 
@@ -309,9 +309,9 @@ def test_future_scheduled_event_is_valid_for_pre_event_notice_deadline():
 def test_remaining_tracker_rule_day_periods_have_distinct_rule_rows(rule_id, days, form, anchor):
     definition = rule_definition(rule_id, days, form, anchor)
     event = date(2026, 1, 1)
-    due = event + __import__("datetime").timedelta(days=days)
+    due = event + timedelta(days=days)
     assert evaluate(rule_id, event, due, definitions=[definition]) == DeadlineStatus.COMPLIANT
-    assert evaluate(rule_id, event, due + __import__("datetime").timedelta(days=1), definitions=[definition]) == DeadlineStatus.VIOLATION
+    assert evaluate(rule_id, event, due + timedelta(days=1), definitions=[definition]) == DeadlineStatus.VIOLATION
 
 
 def test_agm_notice_tracker_rules_are_21_clear_days_before_agm():
