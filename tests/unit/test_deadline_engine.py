@@ -152,12 +152,12 @@ def test_pre_event_deadline_uses_negative_measurement_direction():
         source_url="https://bdlaws.minlaw.gov.bd/act-788.html",
         scope="RJSC_PRIVATE_LTD", definition_version="candidate-before-event",
         enabled=True, source_sha256="c" * 64,
-        deadline_direction="BEFORE_EVENT",
+        deadline_direction="BEFORE_EVENT", counting_convention="CLEAR_DAYS",
     )
     agm_date = date(2026, 2, 1)
-    assert deadline_due_date(definition, agm_date) == date(2026, 1, 11)
-    assert evaluate("AGM-003", agm_date, date(2026, 1, 11), definitions=[definition]) == DeadlineStatus.COMPLIANT
-    assert evaluate("AGM-003", agm_date, date(2026, 1, 12), definitions=[definition]) == DeadlineStatus.VIOLATION
+    assert deadline_due_date(definition, agm_date) == date(2026, 1, 10)
+    assert evaluate("AGM-003", agm_date, date(2026, 1, 10), definitions=[definition]) == DeadlineStatus.COMPLIANT
+    assert evaluate("AGM-003", agm_date, date(2026, 1, 11), definitions=[definition]) == DeadlineStatus.VIOLATION
 
 
 def test_partial_and_disabled_deadline_scopes_never_evaluate():
