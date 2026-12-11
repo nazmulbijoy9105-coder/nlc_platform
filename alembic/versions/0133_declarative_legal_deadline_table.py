@@ -30,6 +30,14 @@ def upgrade() -> None:
         "scope IN ('RJSC_ONLY','OUT_OF_SCOPE','DISABLED')",
         schema="public",
     )
+    op.create_check_constraint(
+        "ck_legal_deadline_enabled_complete",
+        "legal_deadline_definitions",
+        "NOT enabled OR (scope = 'RJSC_ONLY' AND form IS NOT NULL "
+        "AND anchor_event IS NOT NULL AND deadline_days IS NOT NULL "
+        "AND statutory_section IS NOT NULL AND source_url IS NOT NULL)",
+        schema="public",
+    )
     op.create_index(
         "ix_legal_deadline_rule_scope_effective",
         "legal_deadline_definitions",
