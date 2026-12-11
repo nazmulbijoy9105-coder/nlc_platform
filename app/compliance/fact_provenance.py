@@ -263,6 +263,11 @@ def resolve_current_fact_versions(facts: Any) -> tuple[list[Any], list[Any]]:
                 ancestor_id = getattr(ancestor, "supersedes_fact_id", None)
 
             if verified_ancestor is not None:
+                # The persisted row remains SUPERSEDED for immutable history.
+                # Mark only this in-memory evaluation object as the effective
+                # verified hold so downstream gates do not discard it.
+                setattr(verified_ancestor, "effective_verification_status", "VERIFIED")
+                setattr(verified_ancestor, "preserved_verified_hold", True)
                 current.append(verified_ancestor)
                 pending_successors.append(tip)
                 continue
@@ -295,9 +300,10 @@ def verified_authoritative_fact_keys(facts: Any, *, as_of: date) -> frozenset[st
     keys: set[str] = set()
     for fact in facts:
         trust_level = getattr(fact.trust_level, "value", fact.trust_level)
-        verification_status = getattr(
-            fact.verification_status, "value", fact.verification_status
+        effective_status = getattr(
+            fact, "effective_verification_status", fact.verification_status
         )
+        verification_status = getattr(effective_status, "value", effective_status)
         if (
             not is_internal_profile_fact_key(fact.fact_key)
             and trust_level in {
