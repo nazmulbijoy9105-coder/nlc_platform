@@ -89,12 +89,40 @@ def _sync_playwright():
     return sync_playwright()
 
 
+def _apply_resource_csp(html_content: str) -> str:
+    """Add a restrictive CSP so even non-interceptable file URLs cannot load."""
+    import re
+
+    meta = (
+        '<meta http-equiv="Content-Security-Policy" content="'
+        "default-src 'none'; "
+        "img-src https://nlc-assets.invalid; "
+        "style-src 'unsafe-inline'; "
+        "font-src 'none'; script-src 'none'; object-src 'none'; "
+        "base-uri 'none'; form-action 'none'; frame-src 'none'; "
+        "connect-src 'none'; media-src 'none'; worker-src 'none'"
+        '">'
+    )
+    head = re.search(r"<head\\b[^>]*>", html_content, flags=re.IGNORECASE)
+    if head:
+        return html_content[:head.end()] + meta + html_content[head.end():]
+    html = re.search(r"<html\\b[^>]*>", html_content, flags=re.IGNORECASE)
+    if html:
+        return (
+            html_content[:html.end()]
+            + "<head>" + meta + "</head>"
+            + html_content[html.end():]
+        )
+    return "<!doctype html><html><head>" + meta + "</head><body>" + html_content + "</body></html>"
+
+
 def render_html_to_pdf(html_content: str) -> bytes:
     """Render HTML to a tagged A4 PDF using a request-isolated Chromium page."""
     if not isinstance(html_content, str):
         raise TypeError("PDF HTML content must be a string")
     if not html_content.strip():
         raise ValueError("PDF HTML content cannot be empty")
+    secured_html = _apply_resource_csp(html_content)
 
     with _sync_playwright() as playwright:
         browser = playwright.chromium.launch(
@@ -113,7 +141,7 @@ def render_html_to_pdf(html_content: str) -> bytes:
                 page = context.new_page()
                 page.set_default_timeout(30_000)
                 page.set_default_navigation_timeout(30_000)
-                page.set_content(html_content, wait_until="load", timeout=30_000)
+                page.set_content(secured_html, wait_until="load", timeout=30_000)
                 page.emulate_media(media="print")
                 pdf = page.pdf(
                     format="A4",
