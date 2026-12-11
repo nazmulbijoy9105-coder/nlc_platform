@@ -800,6 +800,7 @@ jobs:
             test -w "$XDG_CACHE_HOME/fontconfig"
             fc-cache -f
             fc-match "Noto Sans"
+            fc-match "Noto Sans Bengali"
           '
 
       - name: Smoke-test sandboxed Chromium PDF rendering as non-root
@@ -809,6 +810,9 @@ jobs:
           from tempfile import TemporaryDirectory
           from app.services.pdf_render import asset_uri, render_html_to_pdf
 
+          logo_uri = asset_uri("nlc_logo.svg")
+          assert logo_uri, "NLC brand logo asset is missing from the runtime image"
+
           with TemporaryDirectory() as tmp:
               secret = Path(tmp) / "secret.txt"
               secret.write_text("NLC-PDF-LOCAL-FILE-SECRET", encoding="utf-8")
@@ -817,7 +821,7 @@ jobs:
               body {{ font-family: "Noto Sans Bengali", sans-serif; }}</style></head>
               <body><h1>Neum Lex Counsel</h1>
               <p>বাংলাদেশ কোম্পানি আইন ১৯৯৪</p>
-              <img src="{asset_uri("nlc_logo.svg")}" alt="NLC logo">
+              <img src="{logo_uri}" alt="NLC logo">
               <img src="{secret.as_uri()}" alt="blocked local file">
               <img src="http://169.254.169.254/latest/meta-data/" alt="blocked metadata">
               </body></html>"""
