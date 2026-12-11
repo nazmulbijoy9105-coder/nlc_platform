@@ -391,8 +391,8 @@ async def load_persisted_legal_approval_rule_ids(
 ) -> frozenset[str]:
     """Return only RJSC rule IDs with complete, current persisted legal approval.
 
-    Reads use the caller's existing signed app session and 0117 SELECT/RLS
-    policy. No static/in-process allowlist is trusted. Every qualifying rule
+    Reads use the caller's existing signed app session, the 0117 canonical
+    registry SELECT/RLS policy, and the 0133 scoped credential validator. No static/in-process allowlist is trusted. Every qualifying rule
     must have one resolved canonical alias, one active dated revision, a
     matching canonical definition digest, a qualified Bangladesh-practitioner
     review, a separately authenticated product-owner approval event, source
