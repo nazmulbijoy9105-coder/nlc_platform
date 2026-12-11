@@ -100,7 +100,7 @@ def upgrade() -> None:
     # security-definer lookup exposes only the exact credential row referenced
     # by a legal review, and only to a valid signed application principal.
     op.execute("""
-        CREATE FUNCTION public.nlc_get_trusted_legal_reviewer_credential(
+        CREATE FUNCTION public.nlc_is_trusted_legal_reviewer_credential(
             p_record_id uuid,
             p_reviewer_id uuid,
             p_enrolment_number text,
@@ -108,67 +108,53 @@ def upgrade() -> None:
             p_reviewed_at date,
             p_effective_date date
         )
-        RETURNS TABLE (
-            id uuid,
-            reviewer_id uuid,
-            jurisdiction text,
-            enrolment_number text,
-            credential_evidence_uri text,
-            credential_sha256 text,
-            verified_by uuid,
-            verified_at timestamptz,
-            valid_from date,
-            valid_to date,
-            credential_version integer,
-            status text
-        )
+        RETURNS boolean
         LANGUAGE sql
         STABLE
         SECURITY DEFINER
         SET search_path = pg_catalog, public
         AS $$
-            SELECT c.id, c.reviewer_id, c.jurisdiction, c.enrolment_number,
-                   c.credential_evidence_uri, c.credential_sha256,
-                   c.verified_by, c.verified_at, c.valid_from, c.valid_to,
-                   c.credential_version, c.status
-              FROM public.legal_qualified_reviewer_credentials c
-              JOIN public.users reviewer ON reviewer.id = c.reviewer_id
-              JOIN public.users verifier ON verifier.id = c.verified_by
-             WHERE public.nlc_current_user_context_valid()
-               AND (
-                   public.nlc_current_user_id() IS NOT NULL
-                   OR public.nlc_current_user_principal() IN ('ADMIN', 'CATALOG')
-               )
-               AND c.id = p_record_id
-               AND c.reviewer_id = p_reviewer_id
-               AND c.jurisdiction = 'BD'
-               AND c.enrolment_number = p_enrolment_number
-               AND c.credential_sha256 = p_credential_sha256
-               AND c.status = 'ACTIVE'
-               AND c.credential_version = (
-                   SELECT max(latest.credential_version)
-                     FROM public.legal_qualified_reviewer_credentials latest
-                    WHERE latest.reviewer_id = c.reviewer_id
-               )
-               AND c.valid_from <= p_reviewed_at
-               AND (c.valid_to IS NULL OR p_reviewed_at < c.valid_to)
-               AND c.valid_from <= p_effective_date
-               AND (c.valid_to IS NULL OR p_effective_date < c.valid_to)
-               AND c.verified_at::date <= p_reviewed_at
-               AND c.verified_by <> c.reviewer_id
-               AND length(btrim(c.credential_evidence_uri)) > 0
-               AND reviewer.is_active IS TRUE
-               AND verifier.is_active IS TRUE
-               AND verifier.role::text = 'SUPER_ADMIN'
+            SELECT EXISTS (
+                SELECT 1
+                  FROM public.legal_qualified_reviewer_credentials c
+                  JOIN public.users reviewer ON reviewer.id = c.reviewer_id
+                  JOIN public.users verifier ON verifier.id = c.verified_by
+                 WHERE public.nlc_current_user_context_valid()
+                   AND (
+                       public.nlc_current_user_id() IS NOT NULL
+                       OR public.nlc_current_user_principal() IN ('ADMIN', 'CATALOG')
+                   )
+                   AND c.id = p_record_id
+                   AND c.reviewer_id = p_reviewer_id
+                   AND c.jurisdiction = 'BD'
+                   AND c.enrolment_number = p_enrolment_number
+                   AND c.credential_sha256 = p_credential_sha256
+                   AND c.status = 'ACTIVE'
+                   AND c.credential_version = (
+                       SELECT max(latest.credential_version)
+                         FROM public.legal_qualified_reviewer_credentials latest
+                        WHERE latest.reviewer_id = c.reviewer_id
+                   )
+                   AND c.valid_from <= p_reviewed_at
+                   AND (c.valid_to IS NULL OR p_reviewed_at < c.valid_to)
+                   AND c.valid_from <= p_effective_date
+                   AND (c.valid_to IS NULL OR p_effective_date < c.valid_to)
+                   AND c.verified_at::date <= p_reviewed_at
+                   AND c.verified_by <> c.reviewer_id
+                   AND length(btrim(c.credential_evidence_uri)) > 0
+                   AND reviewer.is_active IS TRUE
+                   AND verifier.is_active IS TRUE
+                   AND verifier.role::text = 'SUPER_ADMIN'
+            )
         $$
     """)
     op.execute("""
-        REVOKE ALL ON FUNCTION public.nlc_get_trusted_legal_reviewer_credential(
+        REVOKE ALL ON FUNCTION public.nlc_is_trusted_legal_reviewer_credential(
             uuid, uuid, text, text, date, date
         ) FROM PUBLIC, nlc_ci_audit_role
     """)
     op.execute("""
-        GRANT EXECUTE ON FUNCTION public.nlc_get_trusted_legal_reviewer_credential(
+        GRANT EXECUTE ON FUNCTION public.nlc_is_trusted_legal_reviewer_credential(
             uuid, uuid, text, text, date, date
         ) TO nlc_app_role
     """)
