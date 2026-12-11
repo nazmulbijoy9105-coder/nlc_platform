@@ -770,10 +770,10 @@ SCORE_DEDUCTION_RULE_IDS: frozenset[str] = frozenset({
     "VAT-003",
 })
 
-# Product owner-controlled release switch. Default OFF. The switch is necessary
-# but not sufficient: legal_score_is_released() also requires scope parity and
-# source verification plus authorised product-owner disposition for every
-# RJSC-scoped product rule.
+# Three independent fail-closed release switches. Each defaults OFF; no single
+# legacy or product-owner switch can independently publish legal findings or scores.
+# Scope parity, source verification and rule-specific product-owner disposition
+# remain separate evidence predicates.
 LEGAL_SCORE_RELEASED: bool = os.getenv("LEGAL_SCORE_RELEASED", "false").strip().lower() in {"true", "1", "yes", "on"}
 # Independent controlling release gates. All must be explicitly enabled; the
 # legacy switch alone can never authorize legal findings or scoring.
