@@ -57,11 +57,24 @@ def test_only_core_rjsc_rules_can_enter_scoring_filter():
 
 
 def test_partial_rules_are_neutral_information_only_and_disabled_rules_have_no_findings():
+    active_rules = [
+        SimpleNamespace(
+            rule_id=rule_id,
+            rule_version="candidate",
+            statutory_basis="Candidate basis pending review",
+            verification_status="NOT_VERIFIED",
+            verified_by=None,
+            verified_at=None,
+        )
+        for rule_id in sorted(RJSC_IN_SCOPE_RULE_IDS)
+    ]
     snapshot = build_rule_outcomes_snapshot(
-        [],
+        active_rules,
         [],
         informational_flags=[{"rule_id": "ACC-003", "evaluation_state": "REQUIRES_LEGAL_REVIEW"}],
     )
+    assert len(snapshot) == 85
+    assert len({row["rule_id"] for row in snapshot}) == 85
     partial = next(row for row in snapshot if row["rule_id"] == "ACC-003")
     assert partial["scope_class"] == "PARTIAL"
     assert partial["assessment_source"] == "PARTIAL_INFORMATION_ONLY"
