@@ -81,7 +81,8 @@ class LegalDeadlineDefinition(Base):
             "NOT enabled OR (scope IN ('RJSC_PRIVATE_LTD','RJSC_ONLY') AND form IS NOT NULL "
             "AND btrim(form) <> '' AND form <> 'UNRESOLVED' "
             "AND anchor_event IS NOT NULL AND btrim(anchor_event) <> '' "
-            "AND anchor_event <> 'UNRESOLVED' AND deadline_days IS NOT NULL "
+            "AND anchor_event <> 'UNRESOLVED' AND offset > 0 "
+            "AND unit IN ('DAY','DAYS','MONTH','MONTHS') "
             "AND statutory_section IS NOT NULL AND btrim(statutory_section) <> '' "
             "AND source_url IS NOT NULL AND source_url LIKE 'https://%')",
             name="ck_legal_deadline_enabled_complete",
