@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 from datetime import date
+import hashlib
+import json
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -105,6 +107,15 @@ async def load_deadline_registry(
                 holiday_calendar_version=definition.holiday_calendar_version,
                 holiday_source_citation=definition.holiday_source_citation,
                 holiday_dates_present=bool(definition.holidays),
+                holiday_data_hash=hashlib.sha256(
+                    json.dumps(
+                        definition.holidays,
+                        sort_keys=True,
+                        separators=(",", ":"),
+                        ensure_ascii=False,
+                        default=str,
+                    ).encode("utf-8")
+                ).hexdigest(),
                 statutory_section=(
                     definition.statutory_section or mapping.provision_citation
                 ),
