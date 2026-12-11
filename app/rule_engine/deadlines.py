@@ -172,6 +172,13 @@ def validate_deadline_registry(
     in_scope_deadline_rule_ids: Iterable[str],
 ) -> None:
     rows = list(definitions)
+    from canonical_architecture.rjsc_scope import RJSC_NO_DEADLINE_RULE_IDS
+    invalid_no_deadline = sorted({row.rule_id for row in rows} & set(RJSC_NO_DEADLINE_RULE_IDS))
+    if invalid_no_deadline:
+        raise RuntimeError(
+            "deadline definitions exist for rules classified with no deadline: "
+            f"{invalid_no_deadline}"
+        )
     by_id: dict[str, list[DeadlineDefinition]] = {}
     for row in rows:
         by_id.setdefault(row.rule_id, []).append(row)
