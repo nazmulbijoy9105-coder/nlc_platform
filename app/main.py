@@ -88,6 +88,17 @@ async def lifespan(app: FastAPI):
             await conn.execute(__import__("sqlalchemy").text("SELECT 1"))
         from app.models.database import verify_runtime_database_role
         await verify_runtime_database_role()
+        from app.models.database import AsyncSessionLocal
+        from app.rule_engine.deadline_repository import load_deadline_registry
+        from datetime import date as _date
+        async with AsyncSessionLocal() as deadline_session:
+            deadline_definitions = await load_deadline_registry(
+                deadline_session, as_of=_date.today()
+            )
+        logger.info(
+            "deadline_registry_ready",
+            definitions=len(deadline_definitions),
+        )
         logger.info("db_connectivity_ok", runtime_role_verified=True)
     except Exception as e:
         logger.error("db_connectivity_failed", error=str(e))
