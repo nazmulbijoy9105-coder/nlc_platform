@@ -1,5 +1,7 @@
 from types import SimpleNamespace
 
+import pytest
+
 from app.compliance.rule_outcome_ledger import build_rule_outcomes_snapshot
 from canonical_architecture.rjsc_scope import (
     RJSC_IN_SCOPE_RULE_IDS,
