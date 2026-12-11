@@ -62,3 +62,32 @@ def test_incomplete_or_conflicting_legal_facts_cannot_be_definitive(state):
         resolved=False,
     )
     assert derive_compliance_outcome(flag, legal_review_verified=True) == "REVIEW_REQUIRED"
+
+
+@pytest.mark.parametrize(
+    ("state", "evaluation"),
+    [
+        ("FAILED", "FAILED"),
+        ("NOT_PASS", "NOT_PASS"),
+        ("NOT_AUTHORISED", "NOT_AUTHORISED"),
+        ("NOT_APPLICABLE", "NOT_APPLICABLE"),
+    ],
+)
+def test_other_definitive_legal_outcomes_also_require_review(state, evaluation):
+    flag = SimpleNamespace(
+        state=state,
+        eval_state=evaluation,
+        conditional_applies=True,
+        resolved=False,
+    )
+    assert derive_compliance_outcome(flag, legal_review_verified=False) == "REVIEW_REQUIRED"
+
+
+def test_unverified_inapplicability_is_not_a_definitive_outcome():
+    flag = SimpleNamespace(
+        state="UNKNOWN",
+        eval_state="UNKNOWN",
+        conditional_applies=False,
+        resolved=False,
+    )
+    assert derive_compliance_outcome(flag, legal_review_verified=False) == "REVIEW_REQUIRED"
