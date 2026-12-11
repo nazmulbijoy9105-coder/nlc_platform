@@ -22,23 +22,23 @@ def derive_compliance_outcome(flag, *, legal_review_verified: bool) -> str:
 
     applicability = getattr(flag, "conditional_applies", True)
     if applicability is False:
-        return "NOT_APPLICABLE"
+        return "NOT_APPLICABLE" if legal_review_verified else "REVIEW_REQUIRED"
     if applicability is None:
         return "REVIEW_REQUIRED"
 
     tokens = {state, evaluation}
     if tokens & {"NOT_AUTHORISED", "NOT_AUTHORIZED", "UNAUTHORISED", "UNAUTHORIZED"}:
-        return "NOT_AUTHORISED"
+        return "NOT_AUTHORISED" if legal_review_verified else "REVIEW_REQUIRED"
     if tokens & {"FAILED", "FAIL"}:
-        return "FAILED"
+        return "FAILED" if legal_review_verified else "REVIEW_REQUIRED"
     if tokens & {"NOT_PASS", "NOT_PASSED"}:
-        return "NOT_PASS"
+        return "NOT_PASS" if legal_review_verified else "REVIEW_REQUIRED"
     if state == "NON_COMPLIANT" and evaluation in {"VIOLATION", "NON_COMPLIANT", "FAILED", "FAIL"}:
         return "NON_COMPLIANT" if legal_review_verified else "REVIEW_REQUIRED"
     if state == "VERIFIED_ABSENT" and evaluation in {"VIOLATION", "NON_COMPLIANT", "FAILED", "FAIL"}:
         return "NON_COMPLIANT" if legal_review_verified else "REVIEW_REQUIRED"
     if state == "NOT_APPLICABLE":
-        return "NOT_APPLICABLE"
+        return "NOT_APPLICABLE" if legal_review_verified else "REVIEW_REQUIRED"
     if getattr(flag, "resolved", False):
         return "RESOLVED"
     if state == "COMPLIANT" and evaluation in {"COMPLIANT", "PASS", "PASSED"}:
