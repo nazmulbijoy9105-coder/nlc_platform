@@ -70,6 +70,11 @@ class DeadlineDefinition:
             raise ValueError(f"unsupported counting convention: {self.counting_convention}")
         if self.counting_convention == "CLEAR_DAYS" and self.deadline_direction != "BEFORE_EVENT":
             raise ValueError("clear-day counting is valid only for pre-event deadlines")
+        if self.rule_id in {"AGM-003", "AGM-004"} and (
+            self.deadline_direction != "BEFORE_EVENT"
+            or self.counting_convention != "CLEAR_DAYS"
+        ):
+            raise ValueError("AGM notice rules require pre-event clear-day counting")
         if self.deadline_value is not None and self.deadline_value < 0:
             raise ValueError("deadline_value cannot be negative")
         if not self.adjustment.strip():
