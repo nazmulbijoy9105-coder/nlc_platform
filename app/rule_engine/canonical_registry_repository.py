@@ -239,7 +239,8 @@ def _valid_legal_approval_evidence(
         return False
 
     required_legal = (
-        "reviewer_name", "reviewer_qualification", "enrolment_number",
+        "reviewer_id", "reviewer_name", "reviewer_qualification", "enrolment_number",
+        "reviewer_credential_record_id", "reviewer_credential_sha256",
         "reviewed_at", "exact_proposition", "applicability_analysis",
         "exceptions_analysis", "remedy_analysis",
     )
@@ -265,6 +266,25 @@ def _valid_legal_approval_evidence(
     except (TypeError, ValueError):
         return False
     if reviewed_at > date.today():
+        return False
+    credential_verified_at = trusted_reviewer_record.get("verified_at")
+    credential_valid_from = trusted_reviewer_record.get("valid_from")
+    credential_valid_to = trusted_reviewer_record.get("valid_to")
+    credential_hash = str(trusted_reviewer_record.get("credential_sha256") or "")
+    if (
+        not isinstance(credential_verified_at, datetime)
+        or credential_verified_at.tzinfo is None
+        or credential_verified_at.date() > reviewed_at
+        or not isinstance(credential_valid_from, date)
+        or credential_valid_from > reviewed_at
+        or (credential_valid_to is not None and (
+            not isinstance(credential_valid_to, date) or reviewed_at >= credential_valid_to
+        ))
+        or not re.fullmatch(r"[0-9a-f]{64}", credential_hash)
+        or not str(trusted_reviewer_record.get("credential_evidence_uri") or "").strip()
+        or not trusted_reviewer_record.get("verified_by")
+        or str(trusted_reviewer_record.get("verified_by")) == str(trusted_reviewer_record.get("reviewer_id"))
+    ):
         return False
 
     source_hash = str(source_evidence.get("artifact_sha256") or "")
