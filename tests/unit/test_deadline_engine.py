@@ -344,3 +344,138 @@ def test_agm_001_eighteen_calendar_months_is_not_a_day_default():
     assert deadline_due_date(definition, incorporation) == due
     assert evaluate("AGM-001", incorporation, due, definitions=[definition]) == DeadlineStatus.COMPLIANT
     assert evaluate("AGM-001", incorporation, date(2028, 3, 1), definitions=[definition]) == DeadlineStatus.VIOLATION
+
+
+def _scenario_definition(
+    rule_id: str,
+    form: str,
+    anchor_event: str,
+    days: int | None,
+    section: str,
+    *,
+    scope: str = "RJSC_PRIVATE_LTD",
+    enabled: bool = True,
+    unit: str = "DAY",
+    value: int | None = None,
+    direction: str = "AFTER_EVENT",
+    convention: str = "CALENDAR_DAYS",
+):
+    return DeadlineDefinition(
+        rule_id=rule_id,
+        form=form,
+        anchor_event=anchor_event,
+        deadline_days=days,
+        statutory_section=section,
+        source_url="https://bdlaws.minlaw.gov.bd/act-788.html",
+        scope=scope,
+        definition_version="scenario-fixture-not-legal-approval",
+        enabled=enabled,
+        source_sha256=("f" * 64) if enabled else None,
+        deadline_unit=unit,
+        deadline_value=value,
+        deadline_direction=direction,
+        counting_convention=convention,
+    )
+
+
+@pytest.mark.parametrize(
+    ("rule_id", "form", "anchor", "days", "section", "due"),
+    [
+        ("DIR-001", "FORM_XII", "director_appointment_date", 14, "Section 115(2)", date(2026, 1, 15)),
+        ("DIR-002", "FORM_XII", "director_cessation_date", 14, "Section 115(2)", date(2026, 1, 15)),
+        ("STR-001", "FORM_VIII", "resolution_meeting_date", 15, "Section 88(1)", date(2026, 1, 16)),
+        ("AR-001", "SCHEDULE_X", "agm_date", 21, "Section 36", date(2026, 1, 22)),
+        ("CAP-002", "FORM_XVIII", "charge_creation_date", 21, "Section 159(1)", date(2026, 1, 22)),
+        ("CHG-001", "FORM_XXVIII", "charge_satisfaction_date", 21, "Section 172(1)", date(2026, 1, 22)),
+        ("OFF-001", "FORM_VI", "registered_office_change_date", 28, "Section 77", date(2026, 1, 29)),
+        ("SH-001", "FORM_XV", "share_allotment_date", 60, "Section 151", date(2026, 3, 2)),
+    ],
+)
+def test_companies_act_scenario_deadline_boundaries(rule_id, form, anchor, days, section, due):
+    definition = _scenario_definition(rule_id, form, anchor, days, section)
+    event = date(2026, 1, 1)
+    assert evaluate(rule_id, event, due, definitions=[definition]) == DeadlineStatus.COMPLIANT
+    assert evaluate(rule_id, event, due + timedelta(days=1), definitions=[definition]) == DeadlineStatus.VIOLATION
+    assert definition.form == form
+    assert definition.anchor_event == anchor
+    assert definition.statutory_section == section
+
+
+def test_director_fourteen_day_count_excludes_the_event_day():
+    definition = _scenario_definition(
+        "DIR-001", "FORM_XII", "director_appointment_date", 14, "Section 115(2)"
+    )
+    event = date(2026, 1, 1)
+    # Jan 2 is day 1; Jan 15 is day 14. The tracker example that treats
+    # Jan 14 as the last day is one day shorter than its stated convention.
+    assert evaluate("DIR-001", event, date(2026, 1, 14), definitions=[definition]) == DeadlineStatus.COMPLIANT
+    assert evaluate("DIR-001", event, date(2026, 1, 15), definitions=[definition]) == DeadlineStatus.COMPLIANT
+    assert evaluate("DIR-001", event, date(2026, 1, 16), definitions=[definition]) == DeadlineStatus.VIOLATION
+
+
+def test_creation_and_satisfaction_are_distinct_charge_anchors():
+    creation = date(2026, 1, 1)
+    satisfaction = date(2026, 3, 1)
+    cap = _scenario_definition(
+        "CAP-002", "FORM_XVIII", "charge_creation_date", 21, "Section 159(1)"
+    )
+    chg = _scenario_definition(
+        "CHG-001", "FORM_XXVIII", "charge_satisfaction_date", 21, "Section 172(1)"
+    )
+    assert evaluate("CAP-002", creation, date(2026, 1, 22), definitions=[cap]) == DeadlineStatus.COMPLIANT
+    assert evaluate("CHG-001", satisfaction, date(2026, 3, 22), definitions=[chg]) == DeadlineStatus.COMPLIANT
+    assert cap.anchor_event != chg.anchor_event
+
+
+def test_aud001_receipt_anchor_conflict_stays_unresolved_without_counsel_row():
+    candidate = _scenario_definition(
+        "AUD-001", "FORM_23B", "appointment_info_received_date", 30,
+        "Section 210(2)", enabled=False,
+    )
+    assert evaluate(
+        "AUD-001", date(2026, 1, 1), date(2026, 1, 20),
+        definitions=[candidate],
+    ) == DeadlineStatus.INSUFFICIENT_DATA
+
+
+def test_partial_ninety_day_share_certificate_candidate_is_not_scored():
+    candidate = _scenario_definition(
+        "SH-002", "INTERNAL_SHARE_CERTIFICATE_REGISTER", "share_allotment_date",
+        90, "Section 149", scope="PARTIAL", enabled=False,
+    )
+    assert evaluate(
+        "SH-002", date(2026, 1, 1), date(2026, 3, 1),
+        definitions=[candidate],
+    ) == DeadlineStatus.INSUFFICIENT_DATA
+
+
+def test_annual_agm_rule_without_resolved_dual_period_definition_is_not_compliant():
+    # AGM-002 has both a calendar-year duty and the maximum inter-AGM interval.
+    # A missing/ambiguous definition cannot be converted into a positive result.
+    assert evaluate(
+        "AGM-002", date(2025, 6, 1), date(2026, 6, 1), definitions=[]
+    ) == DeadlineStatus.INSUFFICIENT_DATA
+
+
+def test_no_deadline_rule_is_prohibited_from_deadline_evaluation():
+    with pytest.raises(ValueError, match="no-deadline"):
+        evaluate("MEM-001", date(2026, 1, 1), date(2026, 1, 2), definitions=[])
+
+
+@pytest.mark.parametrize(
+    ("event", "filed", "evaluation"),
+    [
+        (None, date(2026, 1, 10), date(2026, 2, 1)),
+        (date(2026, 2, 1), None, date(2026, 1, 15)),
+        (date(2026, 1, 1), date(2026, 1, 20), date(2026, 1, 15)),
+        (date(2026, 1, 1), date(2025, 12, 31), date(2026, 2, 1)),
+    ],
+)
+def test_incomplete_future_or_contradictory_facts_never_become_compliant(event, filed, evaluation):
+    definition = _scenario_definition(
+        "CAP-002", "FORM_XVIII", "charge_creation_date", 21, "Section 159(1)"
+    )
+    assert evaluate(
+        "CAP-002", event, filed, definitions=[definition],
+        evaluation_timestamp=evaluation,
+    ) == DeadlineStatus.INSUFFICIENT_DATA
