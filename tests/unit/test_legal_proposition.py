@@ -619,3 +619,56 @@ def test_runtime_authorization_requires_persisted_latest_revision_and_database_p
     )
     assert authorized["authorized"] is True
     assert authorized["status"] == "AUTHORIZED"
+
+
+def test_confirmed_repeal_uses_adjudicated_exclusive_end_for_historical_event_dates():
+    item = QUALIFIED_LEGAL_PROPOSITION_REGISTRY["ACC-002"]
+    item = replace(
+        item,
+        temporal=replace(item.temporal, interval_status="RESOLVED"),
+        adjudication={
+            **dict(item.adjudication),
+            "amendment_chain_status": "COMPLETE",
+        },
+        temporal_versions=(
+            {
+                "version_id": "ACT_1994_ORIGINAL",
+                "source_record_id": "source-original",
+                "official_uri": "https://example.test/original",
+                "source_sha256": "e" * 64,
+                "effective_from": "1994-12-01",
+                "effective_to_exclusive": "2015-09-09",
+                "transitional_status": "RESOLVED",
+                "legal_effect_status": "CONFIRMED_REPEALED",
+                "source_authentication_status": "VERIFIED_PRIMARY_SOURCE",
+            },
+            {
+                "version_id": "ACT_2015_AMENDMENT",
+                "source_record_id": "source-amendment",
+                "official_uri": "https://example.test/amendment",
+                "source_sha256": "f" * 64,
+                "effective_from": "2015-09-09",
+                "effective_to_exclusive": None,
+                "transitional_status": "RESOLVED",
+                "legal_effect_status": "CONFIRMED_APPLIES",
+                "source_authentication_status": "VERIFIED_PRIMARY_SOURCE",
+            },
+        ),
+    )
+    common = {
+        "event_date_fact_key": "financial_statement_event_date",
+        "event_date_verification_status": "VERIFIED",
+        "event_date_source_reference": "rjsc:filing:1",
+        "event_date_source_issuer": "RJSC",
+        "event_date_source_date": date(2020, 1, 2),
+    }
+    historical = resolve_temporal_provision_version(
+        item, event_date=date(2010, 1, 1), **common
+    )
+    current = resolve_temporal_provision_version(
+        item, event_date=date(2020, 1, 1), **common
+    )
+    assert historical["status"] == "SELECTED"
+    assert historical["selected_versions"][0]["version_id"] == "ACT_1994_ORIGINAL"
+    assert current["status"] == "SELECTED"
+    assert current["selected_versions"][0]["version_id"] == "ACT_2015_AMENDMENT"
