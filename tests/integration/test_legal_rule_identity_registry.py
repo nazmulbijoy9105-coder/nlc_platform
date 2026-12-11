@@ -19,10 +19,12 @@ async def test_alias_registry_is_forced_rls_and_has_overlap_guard(db):
             "SELECT c.relrowsecurity, c.relforcerowsecurity "
             "FROM pg_class c "
             "JOIN pg_namespace n ON n.oid = c.relnamespace "
-            "WHERE n.nspname = 'public' AND c.relname = 'legal_rule_aliases'"
+            "WHERE n.nspname = 'public' AND c.relname IN "
+            "('legal_rule_aliases', 'legal_qualified_reviewer_credentials') "
+            "ORDER BY c.relname"
         )
     )
-    assert relation.one() == (True, True)
+    assert relation.fetchall() == [(True, True), (True, True)]
 
     trigger = await db.execute(
         text(
@@ -53,6 +55,7 @@ async def test_alias_registry_is_forced_rls_and_has_overlap_guard(db):
         "legal_rule_identities",
         "legal_rule_aliases",
         "legal_rule_revisions",
+        "legal_qualified_reviewer_credentials",
     ):
         for role in ("nlc_app_role", "nlc_ci_audit_role"):
             privileges = await db.execute(
