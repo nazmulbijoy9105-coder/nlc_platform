@@ -186,6 +186,6 @@ def test_fact_service_and_compliance_share_verified_hold_chain_resolver():
     from app.services import compliance_service
 
     list_current_source = inspect.getsource(CompanyFactService.list_current)
-    compliance_source = inspect.getsource(compliance_service.ComplianceService._persist_evaluation)
+    compliance_source = inspect.getsource(compliance_service.ComplianceService.evaluate_company)
     assert "resolve_current_fact_versions" in list_current_source
     assert "resolve_current_fact_versions" in compliance_source
