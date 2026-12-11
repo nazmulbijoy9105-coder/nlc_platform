@@ -39,6 +39,9 @@ EXPECTED_PARTIAL = {
 
 def test_tracker_has_exactly_85_rules_in_three_disjoint_scope_classes():
     assert len(RJSC_RULE_SCOPE) == 85
+    assert all(row["scope"] == "RJSC_PRIVATE_LTD" for row in RJSC_RULE_SCOPE.values() if row["scope_class"] == "IN_SCOPE_RJSC")
+    assert all(row["scope"] == "PARTIAL" for row in RJSC_RULE_SCOPE.values() if row["scope_class"] == "PARTIAL")
+    assert all(row["scope"] == "DISABLED" for row in RJSC_RULE_SCOPE.values() if row["scope_class"] == "OUT_OF_SCOPE")
     assert len(RJSC_IN_SCOPE_RULE_IDS) == 28
     assert RJSC_PARTIAL_RULE_IDS == EXPECTED_PARTIAL
     assert RJSC_OUT_OF_SCOPE_RULE_IDS == EXPECTED_DISABLED
