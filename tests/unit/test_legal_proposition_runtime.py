@@ -1,6 +1,3 @@
-from datetime import date
-from types import SimpleNamespace
-
 import pytest
 
 from app.services.legal_proposition_runtime import load_runtime_legal_propositions
