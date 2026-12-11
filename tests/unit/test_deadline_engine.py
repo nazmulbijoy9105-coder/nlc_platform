@@ -22,6 +22,7 @@ def row(days: int = 21, *, enabled: bool = True, scope: str = "RJSC_ONLY"):
         scope=scope,
         definition_version="candidate-1",
         enabled=enabled,
+        source_sha256="a" * 64,
     )
 
 
@@ -112,3 +113,19 @@ def test_unresolved_deadline_days_remain_insufficient_data():
         "CAP-002", date(2026, 1, 1), date(2026, 1, 2),
         definitions=[unresolved],
     ) == DeadlineStatus.INSUFFICIENT_DATA
+
+
+
+def test_enabled_deadline_requires_primary_source_hash():
+    with pytest.raises(ValueError, match="source SHA-256"):
+        DeadlineDefinition(
+            rule_id="CAP-002",
+            form="FORM_XVIII",
+            anchor_event="charge_creation_date",
+            deadline_days=21,
+            statutory_section="Section 159(1)",
+            source_url="https://bdlaws.minlaw.gov.bd/act-788.html",
+            scope="RJSC_ONLY",
+            definition_version="candidate-1",
+            enabled=True,
+        )
