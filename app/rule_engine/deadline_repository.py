@@ -45,6 +45,7 @@ async def load_deadline_registry(
             LegalRuleSourceMapping.id == LegalDeadlineDefinition.mapping_id,
         )
         .where(
+            LegalDeadlineDefinition.rule_id.in_(in_scope_deadline_ids),
             LegalDeadlineDefinition.effective_from <= as_of,
             or_(
                 LegalDeadlineDefinition.effective_to.is_(None),
