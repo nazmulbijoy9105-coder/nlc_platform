@@ -22738,7 +22738,9 @@
         "decided_at": null,
         "decision_basis": null
       },
-      "unresolved_questions": [],
+      "unresolved_questions": [
+        "Unresolved source-text conflict: Stamp Act 1899 section 29 in the BDLaws consolidated text refers to Schedule I No.62(a) for share transfers, while Finance Act 2022 substituted Schedule I Article 61(a) as share transfer and Article 62 as transfer of lease. Qualified Bangladesh counsel must determine the operative cross-reference and date-specific effect; no legal disposition is recorded."
+      ],
       "release": {
         "score_eligible": false,
         "workpack": {
