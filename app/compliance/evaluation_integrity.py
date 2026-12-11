@@ -239,6 +239,21 @@ def evaluation_run_integrity_problems(run: Any) -> list[str]:
     elif not _SHA256_RE.fullmatch(score_hash):
         problems.append("SCORE_HASH_MALFORMED")
 
+    snapshot = getattr(run, "score_breakdown_snapshot", None)
+    if isinstance(snapshot, dict) and snapshot.get("snapshot_schema_version", 0) >= 3:
+        for field_name, problem_code in (
+            ("rule_registry_hash", "RULE_REGISTRY_HASH_MISSING_OR_MISMATCH"),
+            ("deadline_table_hash", "DEADLINE_TABLE_HASH_MISSING_OR_MISMATCH"),
+        ):
+            persisted_hash = getattr(run, field_name, None)
+            snapshot_hash = snapshot.get(field_name)
+            if (
+                not isinstance(persisted_hash, str)
+                or not _SHA256_RE.fullmatch(persisted_hash)
+                or persisted_hash != snapshot_hash
+            ):
+                problems.append(problem_code)
+
     previous_hash = getattr(run, "previous_hash", None)
     if previous_hash is not None and (
         not isinstance(previous_hash, str) or not _SHA256_RE.fullmatch(previous_hash)
