@@ -2,30 +2,10 @@
   "register_type": "NLC_85_RULE_PRIMARY_SOURCE_HASH_REGISTER",
   "as_of_date": "2026-12-11",
   "canonical_rule_count": 85,
-  "hash_coverage": "82/85 latest workflow application report; prior 85/85 register claim not reconciled to the latest capture artifact",
-  "unique_primary_source_count": 11,
+  "hash_coverage": "83/85 reconciled against the 2026-12-11 capture artifact; latest automated apply report was 82/85 before the FX-001 URL mapping correction",
+  "unique_primary_source_count": 9,
   "hash_semantics": "SHA-256 of exact bytes retrieved from the listed official issuer/Gazette URL; byte integrity only, not legal authenticity or legal-effect approval.",
   "sources": [
-    {
-      "source_id": "SRC-618b6f0bce839c6c",
-      "title": "Companies Act, 1994 (Act XVIII of 1994)",
-      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-      "sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
-      "bytes": 2030544,
-      "content_type": "text/html;charset=UTF-8",
-      "retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00",
-      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
-    },
-    {
-      "source_id": "SRC-794eff44a6487e87",
-      "title": "BSEC Conditions on Financial Reporting and Disclosure for Listed Companies, Notification dated 20 June 2018",
-      "url": "https://sec.gov.bd/storage/laws/Gazette_Notification_on_Financial_Reporting_and_Disclosure_08.08.2018.pdf",
-      "sha256": "72ae5382fa965d5515a880727f56c9f06811bce8bebc30669cb8794abdf96ab9",
-      "bytes": 193669,
-      "content_type": "application/pdf",
-      "retrieved_at_utc": "2026-12-10T20:10:22.248348+00:00",
-      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
-    },
     {
       "source_id": "BD_BSEC_CGC_2018",
       "title": "BSEC Corporate Governance Code 2018",
@@ -34,48 +14,6 @@
       "bytes": 287607,
       "content_type": "application/pdf",
       "retrieved_at_utc": "2026-12-10T20:10:51.090332+00:00",
-      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
-    },
-    {
-      "source_id": "SRC-8bfb709675d8b51b",
-      "title": "Guidelines for Foreign Exchange Transactions 2018, Volumes 1 and 2; FE Circular No. 08",
-      "url": "https://www.bb.org.bd/mediaroom/circulars/fepd/mar042018fepd08e.pdf",
-      "sha256": "23dd3f50cfe1ea67747fc933e890f55f0230d8b104dc3e8db63a000ae5eee59f",
-      "bytes": 100472,
-      "content_type": "application/pdf",
-      "retrieved_at_utc": "2026-12-10T20:10:42.883242+00:00",
-      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
-    },
-    {
-      "source_id": "BD_BIDA_PROCEDURE_2023_29_MAY",
-      "title": "BIDA Procedure 2023, Memo No. 03.219.344.00.00.1142.2019-849",
-      "url": "https://www.dpp.gov.bd/upload_file/gazettes/50274_17214.pdf",
-      "sha256": "42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c",
-      "bytes": 457812,
-      "content_type": "application/pdf",
-      "retrieved_at_utc": "2026-12-10T20:10:53.297518+00:00",
-      "capture_status": "HISTORICAL_BYTES_CAPTURED_NOT_REVALIDATED_IN_LATEST_ARTIFACT",
-      "latest_capture_status": "NOT_CAPTURED_IN_RUN_48777592727",
-      "historical_claimed_sha256": "42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c"
-    },
-    {
-      "source_id": "SRC-b93cacbb37271cae",
-      "title": "Bangladesh Labour Act, 2006 (Act No. 42 of 2006)",
-      "url": "https://bdlaws.minlaw.gov.bd/act-print-952.html",
-      "sha256": "f7ac2be5cec95e7648e77d1047cc7b844121691d3e7d3b23dadb4ca936001f4d",
-      "bytes": 2010020,
-      "content_type": "text/html;charset=UTF-8",
-      "retrieved_at_utc": "2026-12-10T20:10:15.467029+00:00",
-      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
-    },
-    {
-      "source_id": "SRC-67c0507d721695c4",
-      "title": "Income Tax Act, 2023 (Act No. XII of 2023)",
-      "url": "https://bdlaws.minlaw.gov.bd/act-print-1429.html",
-      "sha256": "323499e232db743602ec2f0ad904f927e084530a0fdc3b55f15b35055915ad3e",
-      "bytes": 2365142,
-      "content_type": "text/html;charset=UTF-8",
-      "retrieved_at_utc": "2026-12-10T20:09:55.643004+00:00",
       "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
@@ -89,6 +27,46 @@
       "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "title": "Companies Act, 1994 (Act XVIII of 1994)",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "bytes": 2030544,
+      "content_type": "text/html;charset=UTF-8",
+      "retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
+    },
+    {
+      "source_id": "SRC-67c0507d721695c4",
+      "title": "Income Tax Act, 2023 (Act No. XII of 2023)",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-1429.html",
+      "sha256": "323499e232db743602ec2f0ad904f927e084530a0fdc3b55f15b35055915ad3e",
+      "bytes": 2365142,
+      "content_type": "text/html;charset=UTF-8",
+      "retrieved_at_utc": "2026-12-10T20:09:55.643004+00:00",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
+    },
+    {
+      "source_id": "SRC-794eff44a6487e87",
+      "title": "BSEC Conditions on Financial Reporting and Disclosure for Listed Companies, Notification dated 20 June 2018",
+      "url": "https://sec.gov.bd/storage/laws/Gazette_Notification_on_Financial_Reporting_and_Disclosure_08.08.2018.pdf",
+      "sha256": "72ae5382fa965d5515a880727f56c9f06811bce8bebc30669cb8794abdf96ab9",
+      "bytes": 193669,
+      "content_type": "application/pdf",
+      "retrieved_at_utc": "2026-12-10T20:10:22.248348+00:00",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
+    },
+    {
+      "source_id": "SRC-8bfb709675d8b51b",
+      "title": "Guidelines for Foreign Exchange Transactions 2018, Volumes 1 and 2; FE Circular No. 08",
+      "url": "https://www.bb.org.bd/mediaroom/circulars/fepd/mar042018fepd08e.pdf",
+      "sha256": "23dd3f50cfe1ea67747fc933e890f55f0230d8b104dc3e8db63a000ae5eee59f",
+      "bytes": 100472,
+      "content_type": "application/pdf",
+      "retrieved_at_utc": "2026-12-10T20:10:42.883242+00:00",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
+    },
+    {
       "source_id": "SRC-b82b72d0e1d0f1a4",
       "title": "Local authority-specific model tax schedule under the relevant local-government Act",
       "url": "https://bdlaws.minlaw.gov.bd/act-print-1026.html",
@@ -99,16 +77,14 @@
       "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
-      "source_id": "SRC-63a9ad112d1edb48",
-      "title": "Stamp Act 1899, Schedule I, Article 61(a), as substituted by Finance Act 2022",
-      "url": "https://bdlaws.minlaw.gov.bd/act-print-77.html",
-      "sha256": "27eb505ad892fee51a8240b72649b22f4ac20268833b3f07b933786b00fc8426",
-      "bytes": 222423,
+      "source_id": "SRC-b93cacbb37271cae",
+      "title": "Bangladesh Labour Act, 2006 (Act No. 42 of 2006)",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-952.html",
+      "sha256": "f7ac2be5cec95e7648e77d1047cc7b844121691d3e7d3b23dadb4ca936001f4d",
+      "bytes": 2010020,
       "content_type": "text/html;charset=UTF-8",
-      "retrieved_at_utc": "2026-12-10T20:10:10.043235+00:00",
-      "capture_status": "HISTORICAL_BYTES_CAPTURED_NOT_REVALIDATED_IN_LATEST_ARTIFACT",
-      "latest_capture_status": "NOT_CAPTURED_IN_RUN_48777592727",
-      "historical_claimed_sha256": "27eb505ad892fee51a8240b72649b22f4ac20268833b3f07b933786b00fc8426"
+      "retrieved_at_utc": "2026-12-10T20:10:15.467029+00:00",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "source_id": "SRC-e047ceec82f33a01",
@@ -345,10 +321,6 @@
       "SRC-8bfb709675d8b51b"
     ],
     [
-      "INC-006",
-      "BD_BIDA_PROCEDURE_2023_29_MAY"
-    ],
-    [
       "INC-007",
       "SRC-618b6f0bce839c6c"
     ],
@@ -437,10 +409,6 @@
       "SRC-618b6f0bce839c6c"
     ],
     [
-      "TR-002",
-      "SRC-63a9ad112d1edb48"
-    ],
-    [
       "TR-003",
       "SRC-618b6f0bce839c6c"
     ],
@@ -486,13 +454,32 @@
     "unique_recorded_source_urls": 54,
     "captured_source_urls": 48,
     "failed_or_rejected_source_urls": 6,
-    "rules_with_primary_source_hash_count": 82,
-    "rules_missing_primary_source_hash_count": 3,
+    "rules_with_primary_source_hash_count": 83,
+    "rules_missing_primary_source_hash_count": 2,
     "captured_artifact_hashes_recomputed_and_verified": 48,
     "captured_artifact_size_checks_passed": 48,
-    "status": "FAILURE — primary-source application 82/85; raw bytes retained in the workflow artifact"
+    "status": "PARTIAL — 83/85 PRIMARY SOURCE BYTES HASHED; BIDA PROCEDURE 2023 AND STAMP ACT PRIMARY BYTES STILL NOT IN LATEST ARTIFACT",
+    "workflow_report_count": 82,
+    "missing_rule_ids": [
+      "INC-006",
+      "TR-002"
+    ],
+    "post_capture_reconciliation_count": 83,
+    "post_capture_reconciliation_note": "FX-001 was captured as a primary source in the manifest at https://bdlaws.minlaw.gov.bd/act-218.html; the earlier apply report missed it because the workpack still pointed to a different Bangladesh Bank PDF. The interval register and workpack now use the captured BDLaws URL."
   },
   "related_sources": [
+    {
+      "source_id": "BD_BIDA_PROCEDURE_2023_29_MAY",
+      "title": "BIDA Procedure 2023, Memo No. 03.219.344.00.00.1142.2019-849",
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/50274_17214.pdf",
+      "sha256": "42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c",
+      "bytes": 457812,
+      "content_type": "application/pdf",
+      "retrieved_at_utc": "2026-12-10T20:10:53.297518+00:00",
+      "capture_status": "HISTORICAL_BYTES_CAPTURED_NOT_REVALIDATED_IN_LATEST_ARTIFACT",
+      "latest_capture_status": "NOT_CAPTURED_IN_RUN_48777592727",
+      "historical_claimed_sha256": "42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c"
+    },
     {
       "source_id": "BD_FERA_1947_BB_ISSUER_COPY",
       "title": "Foreign Exchange Regulation Act, 1947 (Act VII of 1947)",
@@ -504,6 +491,28 @@
       "capture_status": "HISTORICAL_BYTES_CAPTURED_NOT_REVALIDATED_IN_LATEST_ARTIFACT",
       "latest_capture_status": "NOT_PRESENT_AS_THIS_SOURCE_ID_IN_RUN_48777592727",
       "historical_claimed_sha256": "e087922c9c27df50591428527694e333db9d7fe0f4dae64a8817c4785f189b4a"
+    },
+    {
+      "source_id": "SRC-63a9ad112d1edb48",
+      "title": "Stamp Act 1899, Schedule I, Article 61(a), as substituted by Finance Act 2022",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-77.html",
+      "sha256": "27eb505ad892fee51a8240b72649b22f4ac20268833b3f07b933786b00fc8426",
+      "bytes": 222423,
+      "content_type": "text/html;charset=UTF-8",
+      "retrieved_at_utc": "2026-12-10T20:10:10.043235+00:00",
+      "capture_status": "HISTORICAL_BYTES_CAPTURED_NOT_REVALIDATED_IN_LATEST_ARTIFACT",
+      "latest_capture_status": "NOT_CAPTURED_IN_RUN_48777592727",
+      "historical_claimed_sha256": "27eb505ad892fee51a8240b72649b22f4ac20268833b3f07b933786b00fc8426"
     }
+  ],
+  "historical_rule_source_mappings": [
+    [
+      "INC-006",
+      "BD_BIDA_PROCEDURE_2023_29_MAY"
+    ],
+    [
+      "TR-002",
+      "SRC-63a9ad112d1edb48"
+    ]
   ]
 }
