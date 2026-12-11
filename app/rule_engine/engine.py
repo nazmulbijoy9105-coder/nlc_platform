@@ -2602,13 +2602,28 @@ class NLCRuleEngine:
 
             # Section 93(2) consent is a distinct filing from Form XII. Do not
             # infer it from form_filed; require its own verified status.
+            consent_deadline_status = evaluate_deadline(
+                "DIR-007",
+                change.event_date,
+                change.consent_filed_date,
+                evaluation_timestamp=self.today,
+                filing_absence_verified=(
+                    change.consent_filed is False
+                    and change.consent_verified
+                    and bool(change.consent_evidence_ref)
+                ),
+            )
             if (
                 change.event_type == "appointment"
-                and change.consent_filed is False
                 and change.consent_verified
                 and bool(change.consent_evidence_ref)
-                and delay > 30
+                and consent_deadline_status == DeadlineStatus.VIOLATION
             ):
+                consent_due_date = deadline_due_date_for_rule("DIR-007", change.event_date)
+                consent_delay = (
+                    max(0, ((change.consent_filed_date or self.today) - consent_due_date).days)
+                    if consent_due_date is not None else 0
+                )
                 self._add_flag(ComplianceFlag(
                     rule_id="DIR-007",
                     flag_code="DIRECTOR_CONSENT_FILING_REQUIRES_REVIEW",
@@ -2616,14 +2631,14 @@ class NLCRuleEngine:
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description=(
-                        f"Written director consent is reported unfiled {delay} days "
-                        "after appointment. Section 93(2) provides a 30-day filing "
+                        f"Written director consent is reported outside the source-linked Form IX "
+                        f"deadline ({consent_delay} days overdue). Section 93(2) provides a 30-day filing "
                         "period; reconcile the pre-appointment consent/form requirements "
                         "under section 92 and current RJSC Form IX instructions. "
                         "No default is determined without authenticated filing evidence."
                     ),
                     statutory_basis="Section 93(2), Companies Act 1994 (Bangladesh); section 92/Form IX mapping requires review",
-                    detail={"director_id": change.director_id, "delay": delay},
+                    detail={"director_id": change.director_id, "delay": consent_delay},
                     state=RuleState.REQUIRES_LAWYER_JUDGMENT,
                     eval_state="UNKNOWN",
                 ))
@@ -3383,44 +3398,61 @@ class NLCRuleEngine:
                     c, "special_resolution_date", "special_resolution_filed"
                 )
             )
-            delay = (self.today - c.special_resolution_date).days
-            if delay > 15 and resolution_facts_verified:
+            deadline = deadline_due_date_for_rule(
+                "CAP-004", c.special_resolution_date
+            )
+            if deadline is None:
                 self._add_flag(ComplianceFlag(
                     rule_id="CAP-004",
-                    flag_code="SPECIAL_RESOLUTION_VERIFIED_NOT_FILED",
-                    severity=Severity.YELLOW if delay < 90 else Severity.RED,
-                    score_impact=8,
-                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description=(
-                        "A document-backed special-resolution date and RJSC filing "
-                        "status verify that the resolution copy was not filed within "
-                        "15 days under Section 88(1)."
-                    ),
-                    statutory_basis="Section 88(1), Companies Act 1994 (Bangladesh) — 15 days",
-                    state=RuleState.VERIFIED_ABSENT,
-                    eval_state="VIOLATION",
-                    detail={
-                        "delay": delay,
-                        "verified_fact_keys": ["special_resolution_date", "special_resolution_filed"],
-                    },
-                ))
-            elif delay > 15:
-                self._add_flag(ComplianceFlag(
-                    rule_id="CAP-004",
-                    flag_code="SPECIAL_RESOLUTION_FILING_REQUIRES_VERIFICATION",
+                    flag_code="SPECIAL_RESOLUTION_DEADLINE_UNRESOLVED",
                     severity=Severity.NOT_EVALUATED,
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description=(
-                        "The profile reports a special-resolution filing delay, but "
-                        "the resolution date and/or RJSC filing status is not verified and linked to the same resolution. "
-                        "Do not treat this as a breach."
-                    ),
-                    statutory_basis="Section 88(1), Companies Act 1994 (Bangladesh) — 15 days",
+                    description="The source-linked special-resolution filing deadline is unavailable or not enabled; no late-filing conclusion is determined.",
+                    statutory_basis="Section 88(1), Companies Act 1994 (Bangladesh)",
                     state=RuleState.UNKNOWN,
                     eval_state="UNKNOWN",
-                    detail={"delay_days_reported": delay},
                 ))
+            elif self.today > deadline:
+                delay = (self.today - deadline).days
+                if resolution_facts_verified:
+                    self._add_flag(ComplianceFlag(
+                        rule_id="CAP-004",
+                        flag_code="SPECIAL_RESOLUTION_VERIFIED_NOT_FILED",
+                        severity=Severity.YELLOW if delay < 90 else Severity.RED,
+                        score_impact=8,
+                        revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                        description=(
+                            "A document-backed special-resolution date and RJSC filing "
+                            "status verify that the resolution copy was not filed by "
+                            "the source-linked Section 88(1) deadline."
+                        ),
+                        statutory_basis="Section 88(1), Companies Act 1994 (Bangladesh)",
+                        state=RuleState.VERIFIED_ABSENT,
+                        eval_state="VIOLATION",
+                        detail={
+                            "delay_days": delay,
+                            "deadline": deadline.isoformat(),
+                            "verified_fact_keys": ["special_resolution_date", "special_resolution_filed"],
+                        },
+                    ))
+                else:
+                    self._add_flag(ComplianceFlag(
+                        rule_id="CAP-004",
+                        flag_code="SPECIAL_RESOLUTION_FILING_REQUIRES_VERIFICATION",
+                        severity=Severity.NOT_EVALUATED,
+                        score_impact=0,
+                        revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                        description=(
+                            "The profile reports a special-resolution filing delay, but "
+                            "the resolution date and/or RJSC filing status is not verified "
+                            "and linked to the same resolution. Do not treat this as a breach."
+                        ),
+                        statutory_basis="Section 88(1), Companies Act 1994 (Bangladesh)",
+                        state=RuleState.UNKNOWN,
+                        eval_state="UNKNOWN",
+                        detail={"delay_days_reported": delay, "deadline": deadline.isoformat()},
+                    ))
 
     # ───────────────────────────────────────────────────────────────────
     # MODULE 10: TAX COMPLIANCE
