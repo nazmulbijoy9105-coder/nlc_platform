@@ -1,0 +1,160 @@
+"""Deterministic, table-driven statutory deadline evaluation.
+
+A missing filing date is never itself proof of a violation. A violation for a
+missing filing date requires both an injected evaluation date beyond the due
+date and independently verified evidence that the filing was not made.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import dataclass
+from datetime import date, datetime, timedelta
+from enum import StrEnum
+from typing import Iterable
+from zoneinfo import ZoneInfo
+
+
+DEFAULT_TIMEZONE = "Asia/Dhaka"
+
+
+class DeadlineStatus(StrEnum):
+    COMPLIANT = "COMPLIANT"
+    VIOLATION = "VIOLATION"
+    INSUFFICIENT_DATA = "INSUFFICIENT_DATA"
+
+
+@dataclass(frozen=True, slots=True)
+class DeadlineDefinition:
+    rule_id: str
+    form: str
+    anchor_event: str
+    deadline_days: int
+    statutory_section: str
+    source_url: str
+    scope: str
+    definition_version: str
+    enabled: bool = False
+    source_sha256: str | None = None
+
+    def __post_init__(self) -> None:
+        if not self.rule_id.strip():
+            raise ValueError("rule_id is required")
+        if self.deadline_days < 0:
+            raise ValueError("deadline_days cannot be negative")
+        if self.scope not in {"RJSC_ONLY", "OUT_OF_SCOPE", "DISABLED"}:
+            raise ValueError(f"unsupported deadline scope: {self.scope}")
+        if not self.form.strip() or not self.anchor_event.strip():
+            raise ValueError("form and anchor_event are required")
+        if not self.statutory_section.strip() or not self.source_url.strip():
+            raise ValueError("statutory_section and source_url are required")
+        if self.source_sha256 is not None and (
+            len(self.source_sha256) != 64
+            or any(ch not in "0123456789abcdef" for ch in self.source_sha256)
+        ):
+            raise ValueError("source_sha256 must be a lowercase SHA-256 hex digest")
+
+
+def _local_date(value: date | datetime, timezone: str) -> date:
+    if isinstance(value, datetime):
+        zone = ZoneInfo(timezone)
+        if value.tzinfo is None:
+            value = value.replace(tzinfo=zone)
+        return value.astimezone(zone).date()
+    return value
+
+
+def deadline_due_date(
+    definition: DeadlineDefinition,
+    event_date: date | datetime,
+    *,
+    timezone: str = DEFAULT_TIMEZONE,
+) -> date:
+    return _local_date(event_date, timezone) + timedelta(days=definition.deadline_days)
+
+
+def evaluate(
+    rule_id: str,
+    event_date: date | datetime | None,
+    filed_date: date | datetime | None,
+    timezone: str = DEFAULT_TIMEZONE,
+    *,
+    definitions: Iterable[DeadlineDefinition],
+    evaluation_timestamp: date | datetime | None = None,
+    filing_absence_verified: bool = False,
+) -> DeadlineStatus:
+    """Evaluate one rule using its persisted definition and an injected clock.
+
+    A filed date on or before the due date is COMPLIANT; a later filing is a
+    VIOLATION of the deadline. If no filing date exists, the result remains
+    INSUFFICIENT_DATA unless the caller supplies an evaluation timestamp after
+    the due date and independently verified non-filing evidence.
+    """
+    rows = [row for row in definitions if row.rule_id == rule_id]
+    if len(rows) != 1:
+        return DeadlineStatus.INSUFFICIENT_DATA
+    definition = rows[0]
+    if not definition.enabled or definition.scope != "RJSC_ONLY":
+        return DeadlineStatus.INSUFFICIENT_DATA
+    if event_date is None:
+        return DeadlineStatus.INSUFFICIENT_DATA
+
+    due = deadline_due_date(definition, event_date, timezone=timezone)
+    if filed_date is not None:
+        filed = _local_date(filed_date, timezone)
+        return (
+            DeadlineStatus.COMPLIANT
+            if filed <= due
+            else DeadlineStatus.VIOLATION
+        )
+
+    if evaluation_timestamp is None or not filing_absence_verified:
+        return DeadlineStatus.INSUFFICIENT_DATA
+    evaluated_on = _local_date(evaluation_timestamp, timezone)
+    if evaluated_on > due:
+        return DeadlineStatus.VIOLATION
+    return DeadlineStatus.INSUFFICIENT_DATA
+
+
+def validate_deadline_registry(
+    definitions: Iterable[DeadlineDefinition],
+    *,
+    in_scope_deadline_rule_ids: Iterable[str],
+) -> None:
+    rows = list(definitions)
+    by_id: dict[str, list[DeadlineDefinition]] = {}
+    for row in rows:
+        by_id.setdefault(row.rule_id, []).append(row)
+    duplicates = sorted(rule_id for rule_id, matches in by_id.items() if len(matches) != 1)
+    missing = sorted(set(in_scope_deadline_rule_ids) - set(by_id))
+    disabled = sorted(
+        rule_id for rule_id in set(in_scope_deadline_rule_ids)
+        if rule_id in by_id and not any(
+            row.enabled and row.scope == "RJSC_ONLY" for row in by_id[rule_id]
+        )
+    )
+    if duplicates or missing or disabled:
+        raise RuntimeError(
+            "deadline registry incomplete: "
+            f"duplicates={duplicates}, missing={missing}, disabled_or_out_of_scope={disabled}"
+        )
+
+
+def deadline_table_hash(definitions: Iterable[DeadlineDefinition]) -> str:
+    payload = [
+        {
+            "rule_id": row.rule_id,
+            "form": row.form,
+            "anchor_event": row.anchor_event,
+            "deadline_days": row.deadline_days,
+            "statutory_section": row.statutory_section,
+            "source_url": row.source_url,
+            "scope": row.scope,
+            "definition_version": row.definition_version,
+            "enabled": row.enabled,
+            "source_sha256": row.source_sha256,
+        }
+        for row in sorted(definitions, key=lambda item: item.rule_id)
+    ]
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
