@@ -52,11 +52,11 @@ jobs:
           parent_name=$(jq -r '.branch.name // empty' <<<"$parent_json")
           parent_default=$(jq -r 'if .branch.default == null then "unknown" else (.branch.default | tostring) end' <<<"$parent_json")
           if [[ "$parent_name" != "nlc-clean-bootstrap-staging-20261211" || "$parent_default" != "false" ]]; then
-            echo "::error::Refusing migration rehearsal: fixed parent is not the expected non-default rehearsal-drift branch."
+            echo "::error::Refusing migration rehearsal: fixed parent is not the expected non-default NLC staging branch."
             exit 1
           fi
 
-          branch_name="nlc-0108-rehearsal-$GITHUB_RUN_ID"
+          branch_name="nlc-0135-fresh-install-rehearsal-$GITHUB_RUN_ID"
           payload=$(jq -n --arg name "$branch_name" --arg parent "$NEON_PARENT_BRANCH_ID" \
             '{branch:{name:$name,parent_id:$parent},endpoints:[{type:"read_write"}]}')
           created=$(curl --silent --show-error --fail --request POST \
@@ -68,7 +68,7 @@ jobs:
             echo "::error::Neon did not return the temporary branch and read-write endpoint IDs."
             exit 1
           fi
-          echo "Created disposable Neon branch $BRANCH_ID from rehearsal-drift."
+          echo "Created disposable Neon branch $BRANCH_ID from the pinned NLC staging branch."
 
           get_uri() {
             local role="$1"
@@ -156,6 +156,7 @@ jobs:
                         (SELECT relrowsecurity FROM pg_class WHERE oid=to_regclass('public.alembic_version')) AS version_rls,
                         (SELECT relforcerowsecurity FROM pg_class WHERE oid=to_regclass('public.alembic_version')) AS version_force_rls,
                         (SELECT relowner=(SELECT oid FROM pg_roles WHERE rolname='nlc_migration_owner') FROM pg_class WHERE oid=to_regclass('public.alembic_version')) AS version_owner_ok,
+                        (SELECT rolbypassrls FROM pg_roles WHERE rolname='nlc_app_role') AS app_bypasses_rls,
                         has_schema_privilege('nlc_app_role','public','CREATE') AS app_can_create
                   """)
                   assert result["session_user"] == "nlc_migration_user", result
@@ -164,6 +165,7 @@ jobs:
                   assert result["owner_bypasses_rls"] is True, result
                   assert result["version_rls"] is True and result["version_force_rls"] is True, result
                   assert result["version_owner_ok"] is True, result
+                  assert result["app_bypasses_rls"] is False, result
                   assert result["app_can_create"] is False, result
                   print(json.dumps(dict(result), default=str, sort_keys=True))
               finally:
