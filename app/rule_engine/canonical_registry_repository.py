@@ -224,9 +224,8 @@ def _valid_legal_approval_evidence(
     if not isinstance(evidence, dict):
         return False
     # Reviewer name, qualification and enrolment text are claims, not trust
-    # anchors. Until the independently verified credential registry is
-    # loaded from the database and passed here, no persisted approval can
-    # authorize a rule.
+    # anchors. The database validator must independently confirm the exact
+    # reviewer credential record before this function can authorize a rule.
     if trusted_reviewer_record_verified is not True:
         return False
     if evidence.get("approval_policy") != (
@@ -459,10 +458,9 @@ async def load_persisted_legal_approval_rule_ids(
                 evidence.get("qualified_legal_review")
                 if isinstance(evidence, dict) else {}
             )
-            credential_record_id = (
-                str(legal_review.get("reviewer_credential_record_id") or "")
-                if isinstance(legal_review, dict) else ""
-            )
+            if not isinstance(legal_review, dict):
+                continue
+            credential_record_id = str(legal_review.get("reviewer_credential_record_id") or "")
             try:
                 reviewer_id = str(legal_review.get("reviewer_id") or "")
                 enrolment_number = str(legal_review.get("enrolment_number") or "")
