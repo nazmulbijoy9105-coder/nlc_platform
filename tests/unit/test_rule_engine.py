@@ -65,8 +65,14 @@ def _synthetic_complete_legal_release_for_engine_mechanics(monkeypatch):
         lambda _proposition, _company: {
             "status": "SELECTED",
             "event_date_verification_status": "VERIFIED",
+            "event_date": "2026-01-01",
             "unresolved_temporal_issues": [],
         },
+    )
+    monkeypatch.setattr(
+        legal_proposition,
+        "assess_proposition_application",
+        lambda *_args, **_kwargs: {"status": "READY_FOR_RULE_EVALUATION"},
     )
 
 
