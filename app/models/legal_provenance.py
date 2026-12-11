@@ -86,6 +86,7 @@ class LegalDeadlineDefinition(Base):
     statutory_section: Mapped[str | None] = mapped_column(String(160), nullable=True)
     source_url: Mapped[str | None] = mapped_column(Text, nullable=True)
     scope: Mapped[str] = mapped_column(String(32), nullable=False, server_default="DISABLED")
+    enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
     title: Mapped[str] = mapped_column(String(300), nullable=False)
     trigger_fact_key: Mapped[str] = mapped_column(String(120), nullable=False)
     period_label: Mapped[str] = mapped_column(String(100), nullable=False)
