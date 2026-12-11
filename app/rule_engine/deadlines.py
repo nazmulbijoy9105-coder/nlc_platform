@@ -6,6 +6,7 @@ date and independently verified evidence that the filing was not made.
 """
 from __future__ import annotations
 
+import calendar
 import hashlib
 import json
 from dataclasses import dataclass
@@ -43,14 +44,23 @@ class DeadlineDefinition:
     definition_version: str
     enabled: bool = False
     source_sha256: str | None = None
+    deadline_unit: str = "DAY"
+    deadline_value: int | None = None
+    deadline_direction: str = "AFTER_EVENT"
 
     def __post_init__(self) -> None:
         if not self.rule_id.strip():
             raise ValueError("rule_id is required")
         if self.deadline_days is not None and self.deadline_days < 0:
             raise ValueError("deadline_days cannot be negative")
-        if self.scope not in {"RJSC_ONLY", "OUT_OF_SCOPE", "DISABLED"}:
+        if self.scope not in {"RJSC_PRIVATE_LTD", "RJSC_ONLY", "PARTIAL", "OUT_OF_SCOPE", "DISABLED"}:
             raise ValueError(f"unsupported deadline scope: {self.scope}")
+        if self.deadline_unit.upper() not in {"DAY", "DAYS", "MONTH", "MONTHS"}:
+            raise ValueError(f"unsupported deadline unit: {self.deadline_unit}")
+        if self.deadline_direction not in {"AFTER_EVENT", "BEFORE_EVENT"}:
+            raise ValueError(f"unsupported deadline direction: {self.deadline_direction}")
+        if self.deadline_value is not None and self.deadline_value < 0:
+            raise ValueError("deadline_value cannot be negative")
         if not self.form.strip() or not self.anchor_event.strip():
             raise ValueError("form and anchor_event are required")
         if not self.statutory_section.strip() or not self.source_url.strip():
@@ -73,15 +83,33 @@ def _local_date(value: date | datetime, timezone: str) -> date:
     return value
 
 
+def _add_calendar_months(value: date, months: int) -> date:
+    month_index = value.year * 12 + value.month - 1 + months
+    year, month_zero = divmod(month_index, 12)
+    month = month_zero + 1
+    day = min(value.day, calendar.monthrange(year, month)[1])
+    return date(year, month, day)
+
+
 def deadline_due_date(
     definition: DeadlineDefinition,
     event_date: date | datetime,
     *,
     timezone: str = DEFAULT_TIMEZONE,
 ) -> date:
-    if definition.deadline_days is None:
-        raise ValueError("deadline_days is unresolved for this definition")
-    return _local_date(event_date, timezone) + timedelta(days=definition.deadline_days)
+    value = definition.deadline_value
+    if value is None:
+        value = definition.deadline_days
+    if value is None:
+        raise ValueError("deadline period is unresolved for this definition")
+    local_event = _local_date(event_date, timezone)
+    signed_value = value if definition.deadline_direction == "AFTER_EVENT" else -value
+    unit = definition.deadline_unit.upper()
+    if unit in {"DAY", "DAYS"}:
+        return local_event + timedelta(days=signed_value)
+    if unit in {"MONTH", "MONTHS"}:
+        return _add_calendar_months(local_event, signed_value)
+    raise ValueError(f"unsupported deadline unit: {definition.deadline_unit}")
 
 
 def evaluate(
@@ -106,7 +134,11 @@ def evaluate(
     if len(rows) != 1:
         return DeadlineStatus.INSUFFICIENT_DATA
     definition = rows[0]
-    if not definition.enabled or definition.scope != "RJSC_ONLY" or definition.deadline_days is None:
+    if (
+        not definition.enabled
+        or definition.scope not in {"RJSC_PRIVATE_LTD", "RJSC_ONLY"}
+        or (definition.deadline_value is None and definition.deadline_days is None)
+    ):
         return DeadlineStatus.INSUFFICIENT_DATA
     if event_date is None:
         return DeadlineStatus.INSUFFICIENT_DATA
@@ -157,7 +189,11 @@ def deadline_due_date_for_rule(
     if len(rows) != 1:
         return None
     definition = rows[0]
-    if not definition.enabled or definition.scope != "RJSC_ONLY" or definition.deadline_days is None:
+    if (
+        not definition.enabled
+        or definition.scope not in {"RJSC_PRIVATE_LTD", "RJSC_ONLY"}
+        or (definition.deadline_value is None and definition.deadline_days is None)
+    ):
         return None
     return deadline_due_date(definition, event_date, timezone=timezone)
 
@@ -180,6 +216,9 @@ def deadline_table_hash(definitions: Iterable[DeadlineDefinition]) -> str:
             "definition_version": row.definition_version,
             "enabled": row.enabled,
             "source_sha256": row.source_sha256,
+            "deadline_unit": row.deadline_unit,
+            "deadline_value": row.deadline_value,
+            "deadline_direction": row.deadline_direction,
         }
         for row in sorted(definitions, key=lambda item: item.rule_id)
     ]
