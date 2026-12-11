@@ -22,6 +22,7 @@ from __future__ import annotations
 import hashlib
 import logging
 import uuid
+from pathlib import Path
 from fastapi.encoders import jsonable_encoder
 from dataclasses import fields as dataclass_fields
 from datetime import UTC, datetime
@@ -40,6 +41,8 @@ from app.compliance.fact_provenance import (
     verified_document_fact_keys,
 )
 from app.models.rules import LegalRule
+from app.rule_engine.deadlines import active_deadline_table_hash
+from canonical_architecture.rjsc_scope import RJSC_SCOPE_VERSION
 from app.compliance.fact_provenance import coerce_company_profile_fact_value
 from app.compliance.outcome_status import derive_compliance_outcome
 from app.compliance.evaluation_integrity import (
@@ -1422,9 +1425,22 @@ class ComplianceService(BaseService[ComplianceFlag]):
 
         flags_snapshot = jsonable_encoder(flags_snapshot)
         sb = output.score_breakdown
+        project_root = Path(__file__).resolve().parents[2]
+        registry_material = b"\0".join(
+            path.read_bytes()
+            for path in (
+                project_root / "canonical_architecture" / "statutory_rules.py",
+                project_root / "canonical_architecture" / "rjsc_scope_registry_v1.json",
+            )
+        )
+        rule_registry_hash = hashlib.sha256(registry_material).hexdigest()
+        deadline_registry_hash = active_deadline_table_hash()
         score_breakdown_snapshot = (
             {
-                "snapshot_schema_version": 2,
+                "snapshot_schema_version": 3,
+                "rule_registry_hash": rule_registry_hash,
+                "deadline_table_hash": deadline_registry_hash,
+                "rjsc_scope_version": RJSC_SCOPE_VERSION,
                 # Version identity remains auditable even when all score data
                 # is withheld. Never make a NOT_RELEASED run look unversioned.
                 "engine_version": engine_version,
@@ -1443,7 +1459,10 @@ class ComplianceService(BaseService[ComplianceFlag]):
             }
             if score_for_current is None
             else {
+            "snapshot_schema_version": 3,
             "engine_version": engine_version,
+            "rule_registry_hash": rule_registry_hash,
+            "deadline_table_hash": deadline_registry_hash,
             "rjsc_scope_version": RJSC_SCOPE_VERSION,
             "scoring_spec_version": SCORING_SPEC_VERSION,
             "ilrmf_version": str(getattr(output, "ilrmf_version", "") or ""),
@@ -1582,6 +1601,8 @@ class ComplianceService(BaseService[ComplianceFlag]):
             risk_band=risk_band,
             calculated_at=now,
             engine_version=engine_version,
+            rule_registry_hash=rule_registry_hash,
+            deadline_table_hash=deadline_registry_hash,
             score_hash=evaluation_hash,
             previous_hash=previous_hash,
             evaluation_status=("COMPLETED" if score_for_current is not None else "NOT_RELEASED"),
