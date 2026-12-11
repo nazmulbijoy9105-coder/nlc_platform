@@ -27,6 +27,7 @@ BRANCH_ID = os.environ["NLC_EXPECTED_NEON_BRANCH_ID"]
 DEFAULT_BRANCH_ID = os.environ["NLC_DEFAULT_NEON_BRANCH_ID"]
 DATABASE = "neondb"
 EXPECTED_HEAD = "0136_director_event_date_provenance"
+EXPECTED_RULE_COUNT = 85
 
 
 def _connection_details(raw_url: str) -> tuple[str, dict[str, Any]]:
@@ -229,8 +230,10 @@ async def _verify_database() -> dict[str, Any]:
               (SELECT count(*) FROM public.compliance_score_history) AS score_history
             """
         )
-        if counts["legal_rules"] != 85:
-            raise RuntimeError(f"Expected 85 seeded legal rules, found {counts['legal_rules']}")
+        if counts["legal_rules"] != EXPECTED_RULE_COUNT:
+            raise RuntimeError(
+                f"Expected {EXPECTED_RULE_COUNT} seeded legal rules, found {counts['legal_rules']}"
+            )
 
         # The application must not be considered ready while source-linked
         # deadline rows are absent. Verify the actual startup repository path
