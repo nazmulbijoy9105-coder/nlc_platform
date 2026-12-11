@@ -1028,10 +1028,11 @@ class NLCRuleEngine:
         # RJSC-scoped product rule is source-verified. Preserve a neutral legal-review
         # annotation for candidates without promoting their evaluator state.
         for flag in self._flags:
-            if (
-                flag.rule_id in PRODUCT_SCORING_RULE_IDS
-                and flag.rule_id not in VERIFIED_RULE_IDS
-            ):
+            # Out-of-scope modules remain visible to their own workflows, but
+            # must not enter the RJSC legal-authorization decision path.
+            if not is_rjsc_rule_in_scope(flag.rule_id):
+                continue
+            if flag.rule_id not in VERIFIED_RULE_IDS:
                 detail = dict(flag.detail or {})
                 detail.update({
                     "legal_validation_status": "PENDING_SOURCE_VERIFICATION_AND_OWNER_DISPOSITION",
