@@ -599,7 +599,10 @@ def validate_production_migration_role(connection: Connection) -> None:
                        WHEN audit_table.oid IS NULL THEN NULL
                        ELSE audit_table.relowner = r.oid
                    END AS owns_rescue_audit_log,
-                   version_table.relowner = r.oid AS owns_alembic_version,
+                   CASE
+                       WHEN version_table.oid IS NULL THEN NULL
+                       ELSE version_table.relowner = r.oid
+                   END AS owns_alembic_version,
                    has_database_privilege(r.oid, current_database(), 'CREATE')
                        AS can_create_in_database,
                    has_schema_privilege(r.oid, 'public', 'CREATE')
@@ -607,7 +610,7 @@ def validate_production_migration_role(connection: Connection) -> None:
               FROM pg_roles AS r
               LEFT JOIN pg_class AS audit_table
                 ON audit_table.oid = to_regclass('public.rescue_audit_log')
-              JOIN pg_class AS version_table
+              LEFT JOIN pg_class AS version_table
                 ON version_table.oid = to_regclass('public.alembic_version')
              WHERE r.rolname = current_user
             """
@@ -645,16 +648,76 @@ def validate_production_migration_role(connection: Connection) -> None:
             "nlc_migration_owner must be non-superuser and BYPASSRLS; "
             "the LOGIN principal itself must remain NOBYPASSRLS."
         )
-    if owns_rescue_audit_log is False:
-        raise RuntimeError(
-            "nlc_migration_owner does not own public.rescue_audit_log. "
-            "Reconcile object ownership before running migrations."
-        )
-    if not owns_alembic_version:
-        raise RuntimeError(
-            "nlc_migration_owner must own public.alembic_version before "
-            "Alembic can safely maintain its revision table."
-        )
+    # A genuinely fresh database has no Alembic version table yet. Allow
+    # that one state only when the migration-managed schemas contain no
+    # pre-existing application objects; otherwise a missing version table
+    # could conceal an orphaned or partially restored database.
+    if owns_alembic_version is None:
+        existing_relations = connection.execute(
+            text(
+                """
+                SELECT count(*)
+                  FROM pg_class AS c
+                  JOIN pg_namespace AS n ON n.oid = c.relnamespace
+                 WHERE n.nspname IN ('public', 'nlc_private', 'audit')
+                   AND c.relkind IN ('r', 'p', 'v', 'm', 'S', 'f')
+                """
+            )
+        ).scalar_one()
+        existing_functions = connection.execute(
+            text(
+                """
+                SELECT count(*)
+                  FROM pg_proc AS p
+                  JOIN pg_namespace AS n ON n.oid = p.pronamespace
+                 WHERE n.nspname IN ('public', 'nlc_private', 'audit')
+                   AND NOT EXISTS (
+                       SELECT 1 FROM pg_depend AS d
+                        WHERE d.classid = 'pg_proc'::regclass
+                          AND d.objid = p.oid
+                          AND d.refclassid = 'pg_extension'::regclass
+                          AND d.deptype = 'e'
+                   )
+                """
+            )
+        ).scalar_one()
+        existing_types = connection.execute(
+            text(
+                """
+                SELECT count(*)
+                  FROM pg_type AS t
+                  JOIN pg_namespace AS n ON n.oid = t.typnamespace
+                 WHERE n.nspname IN ('public', 'nlc_private', 'audit')
+                   AND t.typtype IN ('e', 'd', 'c', 'r', 'm')
+                   AND NOT EXISTS (
+                       SELECT 1 FROM pg_depend AS d
+                        WHERE d.classid = 'pg_type'::regclass
+                          AND d.objid = t.oid
+                          AND d.refclassid = 'pg_extension'::regclass
+                          AND d.deptype = 'e'
+                   )
+                """
+            )
+        ).scalar_one()
+        if existing_relations or existing_functions or existing_types:
+            raise RuntimeError(
+                "No public.alembic_version exists, but the migration-managed "
+                "schemas are not empty. Refusing to treat a partial/orphaned "
+                "database as a fresh install: "
+                f"relations={existing_relations}, functions={existing_functions}, "
+                f"types={existing_types}."
+            )
+    else:
+        if owns_alembic_version is not True:
+            raise RuntimeError(
+                "nlc_migration_owner must own public.alembic_version before "
+                "Alembic can safely maintain its revision table."
+            )
+        if owns_rescue_audit_log is not True:
+            raise RuntimeError(
+                "nlc_migration_owner must own public.rescue_audit_log on an "
+                "already-migrated database. Reconcile object ownership first."
+            )
     if not can_create_in_database or not can_create_in_public:
         raise RuntimeError(
             "nlc_migration_owner lacks the reviewed CREATE privileges "
