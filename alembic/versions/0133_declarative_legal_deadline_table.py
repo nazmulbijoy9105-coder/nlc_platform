@@ -14,6 +14,7 @@ def upgrade() -> None:
     op.add_column("legal_deadline_definitions", sa.Column("form", sa.String(40), nullable=True), schema="public")
     op.add_column("legal_deadline_definitions", sa.Column("anchor_event", sa.String(100), nullable=True), schema="public")
     op.add_column("legal_deadline_definitions", sa.Column("deadline_days", sa.Integer(), nullable=True), schema="public")
+    op.add_column("legal_deadline_definitions", sa.Column("deadline_direction", sa.String(20), nullable=False, server_default="AFTER_EVENT"), schema="public")
     op.add_column("legal_deadline_definitions", sa.Column("statutory_section", sa.String(160), nullable=True), schema="public")
     op.add_column("legal_deadline_definitions", sa.Column("source_url", sa.Text(), nullable=True), schema="public")
     op.add_column("legal_deadline_definitions", sa.Column("scope", sa.String(32), nullable=False, server_default="DISABLED"), schema="public")
@@ -27,13 +28,19 @@ def upgrade() -> None:
     op.create_check_constraint(
         "ck_legal_deadline_scope",
         "legal_deadline_definitions",
-        "scope IN ('RJSC_ONLY','OUT_OF_SCOPE','DISABLED')",
+        "scope IN ('RJSC_PRIVATE_LTD','RJSC_ONLY','PARTIAL','OUT_OF_SCOPE','DISABLED')",
+        schema="public",
+    )
+    op.create_check_constraint(
+        "ck_legal_deadline_direction",
+        "legal_deadline_definitions",
+        "deadline_direction IN ('AFTER_EVENT','BEFORE_EVENT')",
         schema="public",
     )
     op.create_check_constraint(
         "ck_legal_deadline_enabled_complete",
         "legal_deadline_definitions",
-        "NOT enabled OR (scope = 'RJSC_ONLY' AND form IS NOT NULL "
+        "NOT enabled OR (scope IN ('RJSC_PRIVATE_LTD','RJSC_ONLY') AND form IS NOT NULL "
         "AND btrim(form) <> '' AND form <> 'UNRESOLVED' "
         "AND anchor_event IS NOT NULL AND btrim(anchor_event) <> '' "
         "AND anchor_event <> 'UNRESOLVED' AND deadline_days IS NOT NULL "
