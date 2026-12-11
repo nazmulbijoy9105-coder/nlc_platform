@@ -812,8 +812,8 @@
     "independently_authenticated_issuers": 0,
     "source_artifact_sha256_captured": 0,
     "qualified_legal_reviewed_rules": 0,
-    "note": "Twenty-six Government Press/official-issuer primary-record anchors are located across Companies Act/Financial Reporting Act, BSEC, Bangladesh Bank, BIDA, local-government licensing schedules, current VAT instruments and Stamp Act share-transfer instruments. This is not qualified legal review or complete legal-text authentication.",
-    "located_primary_record_anchors": 26,
+    "note": "Thirty Government Press/official-issuer primary-record anchors are located across Companies Act/Financial Reporting Act, BSEC, Bangladesh Bank, BIDA, local-government licensing schedules, current VAT instruments, FERA issuer copy and Stamp Act share-transfer instruments. This is not qualified legal review or complete legal-text authentication.",
+    "located_primary_record_anchors": 30,
     "amendment_candidate_entries": 75,
     "rules_with_amendment_candidates": 29,
     "rules_without_amendment_candidates": 56
