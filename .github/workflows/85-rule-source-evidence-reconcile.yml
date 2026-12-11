@@ -44,6 +44,8 @@ jobs:
             --out artifacts/85-rule-source-hash-register-updates
       - name: Commit source evidence, including partial results
         if: always() && steps.apply.outcome == 'success'
+        env:
+          TARGET_BRANCH: ${{ inputs.target_branch }}
         run: |
           cp artifacts/85-rule-source-hash-register-updates/85_rule_operating_interval_register_v1.json docs/legal/
           cp artifacts/85-rule-source-hash-register-updates/85_rule_source_and_evidence_workpack_v1.json docs/legal/
@@ -57,7 +59,10 @@ jobs:
             exit 0
           fi
           git commit -m "Reconcile 85-rule source capture and hash evidence"
-          TARGET_BRANCH="${{ inputs.target_branch }}"
+          if ! [[ "$TARGET_BRANCH" =~ ^[A-Za-z0-9._/-]+$ ]]; then
+            echo "Invalid target branch name."
+            exit 1
+          fi
           if [ "$TARGET_BRANCH" = "main" ] || [ "$TARGET_BRANCH" = "master" ]; then
             echo "Refusing to commit legal-source metadata directly to the production branch."
             exit 1
