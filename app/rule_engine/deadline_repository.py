@@ -102,6 +102,7 @@ async def load_deadline_registry(
                     definition.offset if unit in {"MONTH", "MONTHS"} else None
                 ),
                 deadline_direction=definition.deadline_direction,
+                counting_convention=definition.counting_convention,
                 adjustment=definition.adjustment,
                 exclude_trigger_day=definition.exclude_trigger_day,
                 holiday_calendar_version=definition.holiday_calendar_version,
