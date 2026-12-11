@@ -13,7 +13,6 @@ import json
 import os
 import subprocess
 from datetime import date
-from pathlib import Path
 from typing import Any
 
 import asyncpg
@@ -118,10 +117,10 @@ async def _verify_database() -> dict[str, Any]:
         )
         role_map = {row["rolname"]: dict(row) for row in roles}
         expected_roles = {
-            "nlc_app_role": (True, False, False, False, False, False, False),
-            "nlc_migration_user": (True, False, False, False, False, False, False),
-            "nlc_migration_owner": (False, False, False, False, False, False, True),
-            "nlc_ci_audit_role": (True, False, False, False, False, False, False),
+            "nlc_app_role": (True, False, False, False, False, False),
+            "nlc_migration_user": (True, False, False, False, False, False),
+            "nlc_migration_owner": (False, False, False, False, False, True),
+            "nlc_ci_audit_role": (True, False, False, False, False, False),
         }
         for role, expected in expected_roles.items():
             actual = role_map.get(role)
@@ -223,7 +222,6 @@ async def _verify_database() -> dict[str, Any]:
         # The application must not be considered ready while source-linked
         # deadline rows are absent. Verify the actual startup repository path
         # rejects this empty dependency chain instead of applying defaults.
-        from sqlalchemy.ext.asyncio import AsyncSession
         from app.rule_engine.deadline_repository import load_deadline_registry
         from app.db_url import prepare_asyncpg_connection
         app_async_url, app_connect_args = prepare_asyncpg_connection(app_url, require_tls=True)
