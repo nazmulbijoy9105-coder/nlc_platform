@@ -2379,13 +2379,24 @@ class NLCRuleEngine:
             elif c.annual_return_filed is False and self.today > deadline:
                 delay = (self.today - deadline).days
                 severity = Severity.RED if delay > 90 else Severity.YELLOW
+                deadline_definition = get_deadline_definition("AR-001")
+                period_value = (
+                    deadline_definition.deadline_value
+                    if deadline_definition and deadline_definition.deadline_value is not None
+                    else deadline_definition.deadline_days if deadline_definition else None
+                )
+                period_unit = (
+                    "calendar months"
+                    if deadline_definition and deadline_definition.deadline_unit in {"MONTH", "MONTHS"}
+                    else "calendar days"
+                )
                 self._add_flag(ComplianceFlag(
                     rule_id="AR-001",
                     flag_code="ANNUAL_RETURN_DEFAULT",
                     severity=severity,
                     score_impact=self._graduated_ar_deduction(delay),
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description=f"Authenticated RJSC evidence confirms Schedule X (Annual Return) was not filed within 21 days of AGM. Overdue by {delay} days.",
+                    description=f"Authenticated RJSC evidence confirms Schedule X (Annual Return) was not filed within the source-linked {period_value} {period_unit} after the AGM. Overdue by {delay} days.",
                     statutory_basis="Section 36 (Schedule X), Companies Act 1994 (Bangladesh)",
                     detail={
                         "delay_days": delay,
@@ -2407,7 +2418,7 @@ class NLCRuleEngine:
                     severity=severity,
                     score_impact=self._graduated_ar_deduction(delay),
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description=f"Authenticated RJSC evidence confirms Schedule X (Annual Return) was filed {delay} days after the 21-day AGM deadline.",
+                    description=f"Authenticated RJSC evidence confirms Schedule X (Annual Return) was filed {delay} days after the source-linked {period_value} {period_unit} AGM deadline.",
                     statutory_basis="Section 36 (Schedule X), Companies Act 1994 (Bangladesh)",
                     detail={
                         "delay_days": delay,
@@ -2621,10 +2632,10 @@ class NLCRuleEngine:
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description=(
                         f"Verified RJSC filing evidence shows no Form XII filing "
-                        f"{delay} days after the {change.event_type} event. "
-                        "Section 115(2) provides a 14-day filing period. This is "
-                        "a filing-default assessment only; it does not invalidate "
-                        "the director appointment or determine a penalty."
+                        f"by the source-linked Section 115(2) deadline for the "
+                        f"{change.event_type} event ({delay} elapsed days). "
+                        "This is a filing-default assessment only; it does not "
+                        "invalidate the director appointment or determine a penalty."
                     ),
                     statutory_basis="Section 115(2), Companies Act 1994 (Bangladesh)",
                     detail={
@@ -2710,8 +2721,9 @@ class NLCRuleEngine:
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description=(
                         f"Written director consent is reported outside the source-linked Form IX "
-                        f"deadline ({consent_delay} days overdue). Section 93(2) provides a 30-day filing "
-                        "period; reconcile the pre-appointment consent/form requirements "
+                        f"deadline ({consent_delay} days overdue). The source-linked "
+                        "period and trigger must be reconciled with section 92/93 "
+                        "and current RJSC Form IX instructions. "
                         "under section 92 and current RJSC Form IX instructions. "
                         "No default is determined without authenticated filing evidence."
                     ),
@@ -2783,7 +2795,7 @@ class NLCRuleEngine:
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                 description=(
                     f"Verified allotment event {event.event_reference} has no verified "
-                    f"Form XV filing after the 60-day section 151 period; {delay} days elapsed."
+                    f"Form XV filing after the source-linked section 151 period; {delay} days overdue."
                 ),
                 statutory_basis="Section 151, Companies Act 1994 (Bangladesh)",
                 detail={
@@ -3270,7 +3282,11 @@ class NLCRuleEngine:
                             severity=Severity.YELLOW if days_overdue < 90 else Severity.RED,
                             score_impact=5,
                             revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                            description=f"{charge.charge_type} charge (Tk {charge.amount_bdt:,.2f}) was not registered within 21 days of creation under Section 159(1). Overdue by {days_overdue} days.",
+                            description=(
+                                f"{charge.charge_type} charge (Tk {charge.amount_bdt:,.2f}) "
+                                f"was not registered by the source-linked Section 159(1) "
+                                f"deadline after creation. Overdue by {days_overdue} days."
+                            ),
                             statutory_basis="Section 159(1), Companies Act 1994 (Bangladesh)",
                             detail={
                                 "charge_id": charge.charge_id,
@@ -3297,7 +3313,7 @@ class NLCRuleEngine:
                         severity=Severity.NOT_EVALUATED,
                         score_impact=0,
                         revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                        description="Form XVIII filing is evidenced after the Section 159(1) 21-day period. Review any Registrar extension and the legal effect of late registration; do not infer cure or voidness automatically.",
+                        description="Form XVIII filing is evidenced after the source-linked Section 159(1) period. Review any Registrar extension and the legal effect of late registration; do not infer cure or voidness automatically.",
                         statutory_basis="Section 159(1), Companies Act 1994 (Bangladesh)",
                         detail={
                             "charge_id": charge.charge_id,
@@ -3385,7 +3401,7 @@ class NLCRuleEngine:
                             severity=Severity.NOT_EVALUATED,
                             score_impact=0,
                             revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                            description="Form XXVIII filing is evidenced after the Section 172(1) 21-day period. Review any Registrar extension and the legal effect of late filing; do not infer cure or voidness automatically.",
+                            description="Form XXVIII filing is evidenced after the source-linked Section 172(1) period. Review any Registrar extension and the legal effect of late filing; do not infer cure or voidness automatically.",
                             statutory_basis="Section 172(1), read with Section 159, Companies Act 1994 (Bangladesh)",
                             detail={
                                 "charge_id": charge.charge_id,
@@ -3431,7 +3447,7 @@ class NLCRuleEngine:
                             severity=Severity.YELLOW,
                             score_impact=3,
                             revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                            description=f"Verified s.159-registrable charge satisfaction was not notified to RJSC within 21 days under Section 172(1). Form XXVIII is the satisfaction filing. Overdue by {days_overdue} days.",
+                            description=f"Verified s.159-registrable charge satisfaction was not notified to RJSC by the source-linked Section 172(1) deadline. Form XXVIII is the satisfaction filing. Overdue by {days_overdue} days.",
                             statutory_basis="Section 172(1), read with Section 159, Companies Act 1994 (Bangladesh)",
                             detail={
                                 "charge_id": charge.charge_id,
