@@ -1,0 +1,81 @@
+from types import SimpleNamespace
+
+from app.compliance.rule_outcome_ledger import build_rule_outcomes_snapshot
+from canonical_architecture.rjsc_scope import (
+    RJSC_IN_SCOPE_RULE_IDS,
+    RJSC_OUT_OF_SCOPE_RULE_IDS,
+    RJSC_PARTIAL_RULE_IDS,
+    RJSC_RULE_SCOPE,
+    filter_rjsc_informational_items,
+    filter_rjsc_items,
+)
+
+
+EXPECTED_DISABLED = {
+    "BSEC-001", "BSEC-002", "BSEC-003", "BSEC-004",
+    "FX-001", "LBR-001", "LBR-002", "LBR-003",
+    "TAX-001", "TAX-002", "TAX-003", "TAX-004",
+    "TL-001", "TL-002", "VAT-002", "VAT-003",
+}
+
+EXPECTED_PARTIAL = {
+    "ACC-003", "AGM-005", "AGM-006", "AGM-007",
+    "AUD-002", "AUD-003", "AUD-004", "AUD-005",
+    "BNK-001", "BNK-002", "BNK-003",
+    "BOD-001", "BOD-002", "BOD-003",
+    "CAP-001", "CAP-003", "DEF-001", "DEF-002",
+    "DIR-005", "DIR-006", "DIR-008", "DIR-010",
+    "ESC-001", "ESC-002", "ESC-003", "ESC-004", "ESC-005",
+    "INC-004", "INC-005", "INC-006", "INC-007",
+    "REG-001", "REG-002", "REG-003",
+    "TR-001", "TR-002", "TR-003", "TR-004", "TR-005", "TR-006",
+    "SH-002",
+}
+
+
+def test_tracker_has_exactly_85_rules_in_three_disjoint_scope_classes():
+    assert len(RJSC_RULE_SCOPE) == 85
+    assert len(RJSC_IN_SCOPE_RULE_IDS) == 28
+    assert RJSC_PARTIAL_RULE_IDS == EXPECTED_PARTIAL
+    assert RJSC_OUT_OF_SCOPE_RULE_IDS == EXPECTED_DISABLED
+    assert len(RJSC_PARTIAL_RULE_IDS) == 41
+    assert len(RJSC_OUT_OF_SCOPE_RULE_IDS) == 16
+    assert not (RJSC_IN_SCOPE_RULE_IDS & RJSC_PARTIAL_RULE_IDS)
+    assert not (RJSC_IN_SCOPE_RULE_IDS & RJSC_OUT_OF_SCOPE_RULE_IDS)
+    assert not (RJSC_PARTIAL_RULE_IDS & RJSC_OUT_OF_SCOPE_RULE_IDS)
+
+
+def test_only_core_rjsc_rules_can_enter_scoring_filter():
+    items = [
+        SimpleNamespace(rule_id="AGM-001"),
+        SimpleNamespace(rule_id="ACC-003"),
+        SimpleNamespace(rule_id="BSEC-001"),
+        SimpleNamespace(rule_id="UNKNOWN-999"),
+    ]
+    assert [item.rule_id for item in filter_rjsc_items(items)] == ["AGM-001"]
+    assert [item.rule_id for item in filter_rjsc_informational_items(items)] == ["ACC-003"]
+
+
+def test_partial_rules_are_neutral_information_only_and_disabled_rules_have_no_findings():
+    snapshot = build_rule_outcomes_snapshot(
+        [],
+        [],
+        informational_flags=[{"rule_id": "ACC-003", "evaluation_state": "REQUIRES_LEGAL_REVIEW"}],
+    )
+    partial = next(row for row in snapshot if row["rule_id"] == "ACC-003")
+    assert partial["scope_class"] == "PARTIAL"
+    assert partial["assessment_source"] == "PARTIAL_INFORMATION_ONLY"
+    assert partial["outcome_state"] == "REQUIRES_LEGAL_REVIEW"
+    assert partial["findings"] == [{
+        "scope": "PARTIAL",
+        "evaluation_state": "REQUIRES_LEGAL_REVIEW",
+        "reason": "PARTIAL_SCOPE_NON_SCORING",
+        "description": (
+            "Partial-scope rule retained for information only; no breach "
+            "or compliance conclusion is determined."
+        ),
+    }]
+    assert "VIOLATION" not in repr(partial)
+    disabled = [row for row in snapshot if row["scope_class"] == "OUT_OF_SCOPE"]
+    assert len(disabled) == 16
+    assert all(row["assessment_source"] == "OUT_OF_SCOPE" and row["findings"] == [] for row in disabled)
