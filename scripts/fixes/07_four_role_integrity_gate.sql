@@ -18,6 +18,20 @@ BEGIN
     IF current_setting('server_version_num')::int < 160000 THEN
         RAISE EXCEPTION 'NLC role membership gate requires PostgreSQL 16+';
     END IF;
+    IF EXISTS (
+        SELECT required.role_name
+          FROM unnest(ARRAY[
+              'nlc_migration_user',
+              'nlc_migration_owner',
+              'nlc_app_role',
+              'nlc_ci_audit_role'
+          ]) AS required(role_name)
+         WHERE NOT EXISTS (
+             SELECT 1 FROM pg_roles r WHERE r.rolname = required.role_name
+         )
+    ) THEN
+        RAISE EXCEPTION 'One or more of the four required NLC roles are missing';
+    END IF;
     IF to_regclass('audit.legal_rule_registry_inventory') IS NULL THEN
         RAISE EXCEPTION 'Required read-only audit view is missing';
     END IF;
