@@ -23,6 +23,7 @@ from app.db_url import prepare_asyncpg_connection
 
 PROJECT_ID = os.environ["NLC_EXPECTED_NEON_PROJECT_ID"]
 BRANCH_ID = os.environ["NLC_EXPECTED_NEON_BRANCH_ID"]
+DEFAULT_BRANCH_ID = os.environ["NLC_DEFAULT_NEON_BRANCH_ID"]
 DATABASE = "neondb"
 EXPECTED_HEAD = "0136_director_event_date_provenance"
 
@@ -84,6 +85,17 @@ async def _verify_database() -> dict[str, Any]:
     audit_url = os.environ["NLC_AUDIT_DATABASE_URL"]
 
     migration = await _assert_role_identity(migration_url, "nlc_migration_user")
+    version_table = await migration.fetchval("SELECT to_regclass('public.alembic_version')")
+    preexisting_tables = await migration.fetchval(
+        "SELECT count(*) FROM information_schema.tables "
+        "WHERE table_schema='public' AND table_type='BASE TABLE'"
+    )
+    if version_table is not None or preexisting_tables != 0:
+        await migration.close()
+        raise RuntimeError(
+            "The selected Neon staging branch is not an empty fresh-install target: "
+            f"alembic_version={version_table!r}, public_base_tables={preexisting_tables}."
+        )
     app = await _assert_role_identity(app_url, "nlc_app_role")
     audit = await _assert_role_identity(audit_url, "nlc_ci_audit_role")
     try:
@@ -285,14 +297,28 @@ def main() -> None:
     migration_url = os.environ.get("MIGRATION_DATABASE_URL", "").strip()
     if not migration_url:
         raise RuntimeError("MIGRATION_DATABASE_URL is required; no DATABASE_URL fallback.")
+    if BRANCH_ID == DEFAULT_BRANCH_ID:
+        raise RuntimeError("Refusing to migrate the Neon default branch.")
     if "-pooler." in migration_url.lower():
         raise RuntimeError("A direct Neon migration connection is required.")
     print(json.dumps({
         "phase": "preflight",
         "expected_project_id": PROJECT_ID,
         "expected_branch_id": BRANCH_ID,
+        "default_branch_id": DEFAULT_BRANCH_ID,
         "expected_source_sha": os.environ.get("NLC_EXPECTED_SOURCE_SHA"),
     }, sort_keys=True))
+    print(_run([
+        "python", "-m", "pytest", "-q",
+        "tests/unit/test_deadline_engine.py",
+        "tests/unit/test_outcome_status.py",
+        "tests/unit/test_engine_determinism_and_incomplete_facts.py",
+        "tests/unit/test_director_event_date_provenance.py",
+        "tests/unit/test_legal_score_release_gate.py",
+        "tests/unit/test_evaluation_integrity.py",
+        "tests/unit/test_alembic_production_migration_role.py",
+        "tests/unit/test_migration_0130_inc001_quarantine_parity_view.py",
+    ]))
     print(_run(["alembic", "upgrade", "head"]))
     report = asyncio.run(_verify_database())
     report["source_sha"] = os.environ.get("NLC_EXPECTED_SOURCE_SHA")
