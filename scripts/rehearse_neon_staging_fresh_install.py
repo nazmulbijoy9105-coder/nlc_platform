@@ -324,6 +324,7 @@ def main() -> None:
         "tests/unit/test_migration_0130_inc001_quarantine_parity_view.py",
     ]))
     print(_run(["alembic", "upgrade", "head"]))
+    print(_run(["alembic", "check"]))
     report = asyncio.run(_verify_database())
     report["source_sha"] = os.environ.get("NLC_EXPECTED_SOURCE_SHA")
     report_json = json.dumps(report, sort_keys=True, default=str)
