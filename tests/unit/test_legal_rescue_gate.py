@@ -70,7 +70,7 @@ def test_rescue_service_requires_released_rule_findings_and_rule_linked_steps(mo
         eval_state="VIOLATION",
         severity="RED",
         score_impact=5,
-    detail=_authorized_proposition_detail(),
+        detail=_authorized_proposition_detail(),
     )
     output = SimpleNamespace(
         company_id="company-1",
@@ -153,7 +153,7 @@ def test_rescue_service_rejects_unlinked_steps_and_non_red_black_risk(monkeypatc
         state="NON_COMPLIANT",
         eval_state="VIOLATION",
         score_impact=5,
-    detail=_authorized_proposition_detail(),
+        detail=_authorized_proposition_detail(),
     )
     with pytest.raises(ValueError, match="RED or BLACK"):
         validate_rescue_engine_output(SimpleNamespace(
@@ -187,7 +187,7 @@ def test_rescue_service_rejects_missing_score_when_release_is_open(monkeypatch):
         eval_state="VIOLATION",
         severity="RED",
         score_impact=5,
-    detail=_authorized_proposition_detail(),
+        detail=_authorized_proposition_detail(),
     )
     for score in (
         SimpleNamespace(risk_band="NOT_EVALUATED", final_score=None),
@@ -221,7 +221,7 @@ def test_rescue_service_accepts_withheld_score_even_when_global_release_is_open(
         eval_state="VIOLATION",
         severity="RED",
         score_impact=5,
-    detail=_authorized_proposition_detail(),
+        detail=_authorized_proposition_detail(),
     )
     output = SimpleNamespace(
         company_id="company-1",
@@ -255,7 +255,7 @@ def test_withheld_flag_never_widens_a_closed_release(monkeypatch):
             eval_state="VIOLATION",
             severity="RED",
             score_impact=5,
-        detail=_authorized_proposition_detail(),
+            detail=_authorized_proposition_detail(),
         )],
         rescue_sequence=[{"title": "Remediate AGM", "related_rules": ["AGM-001"]}],
     )
@@ -346,7 +346,7 @@ def test_rescue_service_allows_absent_engine_company_id_when_no_mismatch_can_be_
         eval_state="VIOLATION",
         severity="RED",
         score_impact=5,
-    detail=_authorized_proposition_detail(),
+        detail=_authorized_proposition_detail(),
     )
     output = SimpleNamespace(
         score_breakdown=SimpleNamespace(risk_band="RED", final_score=40),
@@ -374,7 +374,7 @@ def test_rescue_service_rejects_ambiguous_duplicate_findings(monkeypatch):
         eval_state="VIOLATION",
         severity="RED",
         score_impact=5,
-    detail=_authorized_proposition_detail(),
+        detail=_authorized_proposition_detail(),
     )
     output = SimpleNamespace(
         company_id="company-1",
@@ -402,7 +402,7 @@ def test_rescue_service_rejects_finding_from_unreleased_rule_id(monkeypatch):
         eval_state="VIOLATION",
         severity="RED",
         score_impact=5,
-    detail=_authorized_proposition_detail(),
+        detail=_authorized_proposition_detail(),
     )
     output = SimpleNamespace(
         company_id="company-1",
@@ -461,7 +461,7 @@ def test_rescue_service_accepts_unverified_rule_when_score_is_unreleased(monkeyp
         eval_state="VIOLATION",
         severity="RED",
         score_impact=5,
-    detail=_authorized_proposition_detail(),
+        detail=_authorized_proposition_detail(),
     )
     output = SimpleNamespace(
         company_id="company-1",
