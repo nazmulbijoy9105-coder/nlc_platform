@@ -31,6 +31,24 @@ def attach(obj, urls, key_names):
             return True
     return False
 
+def reset_capture_markers(value):
+    """Move prior-run hashes to history before applying the current manifest."""
+    if isinstance(value, dict):
+        if value.get("artifact_sha256"):
+            value["historical_artifact_sha256"] = value["artifact_sha256"]
+            value["artifact_sha256"] = None
+            value["artifact_capture_status"] = "NOT_CAPTURED_IN_LATEST_RUN"
+        if value.get("source_capture_sha256"):
+            value["historical_source_capture_sha256"] = value["source_capture_sha256"]
+            value["source_capture_sha256"] = None
+            value["source_capture_status"] = "NOT_CAPTURED_IN_LATEST_RUN"
+        for item in value.values():
+            reset_capture_markers(item)
+    elif isinstance(value, list):
+        for item in value:
+            reset_capture_markers(item)
+
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--manifest", required=True, type=Path)
@@ -44,6 +62,11 @@ def main():
     manifest=load(a.manifest); urls=records_by_url(manifest)
     interval=load(a.interval_register); workpack=load(a.workpack); authority=load(a.authority_register)
     hash_register=load(a.hash_register)
+    # Prevent hashes from a prior run being mistaken for hashes captured in
+    # this run. Previous values remain in explicit historical_* fields.
+    reset_capture_markers(interval)
+    reset_capture_markers(workpack)
+    reset_capture_markers(authority)
     report={"captured_unique_source_urls":len(urls),"canonical_rule_count":85,"rules_with_primary_source_hash":[],"rules_missing_primary_source_hash":[],"anchor_hashes_recorded":0}
     for anchor in interval.get("located_primary_record_anchors",[]):
         if attach(anchor,urls,("gazette_pdf_url","official_document_url","official_text_url","url")):
