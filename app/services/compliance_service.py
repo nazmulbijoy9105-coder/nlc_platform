@@ -631,6 +631,9 @@ class ComplianceService(BaseService[ComplianceFlag]):
         for fact in current_facts:
             if fact.fact_key in profile_field_names:
                 if fact.fact_key in {"first_agm_date", "last_agm_date", "agm_count"}:
+                    # Preserve special AGM-history fact provenance even though
+                    # CompanyService owns the profile-field projection.
+                    used_facts.append(fact)
                     continue
                 profile_data[fact.fact_key] = coerce_company_profile_fact_value(fact.fact_key, fact.fact_value)
                 used_facts.append(fact)
@@ -718,17 +721,13 @@ class ComplianceService(BaseService[ComplianceFlag]):
         profile.verified_fact_keys = verified_authoritative_fact_keys(
             used_facts, as_of=evaluation_date
         )
-        if (
-            profile.first_agm_date is not None
-            and profile.first_agm_date_verified is True
-            and profile.first_agm_date_evidence_ref
-            and profile.first_agm_date_verified_at is not None
-            and profile.first_agm_date_verified_by
-            and profile.agm_history_verified is True
-        ):
-            profile.verified_fact_keys = frozenset(
-                set(profile.verified_fact_keys) | {"first_agm_date"}
-            )
+        fact_rows_by_key = {fact.fact_key for fact in fact_rows}
+        legacy_agm_history_keys = (
+            verified_history_fields & {"first_agm_date", "last_agm_date", "agm_count"}
+        ) - fact_rows_by_key
+        profile.verified_fact_keys = frozenset(
+            set(profile.verified_fact_keys) | legacy_agm_history_keys
+        )
         profile.verified_fact_context = {
             fact.fact_key: {
                 "fact_id": str(fact.id),
@@ -753,13 +752,21 @@ class ComplianceService(BaseService[ComplianceFlag]):
             }
             for fact in used_facts
         }
-        if "first_agm_date" in profile.verified_fact_keys:
-            profile.verified_fact_context["first_agm_date"] = {
-                "source": "VERIFIED_AGM_HISTORY",
-                "source_reference": profile.first_agm_date_evidence_ref,
-                "verified_by": profile.first_agm_date_verified_by,
-                "verified_at": str(profile.first_agm_date_verified_at),
-            }
+        if (
+            profile.agm_history_verified is True
+            and profile.agm_history_evidence_ref
+            and profile.agm_history_verified_at
+            and profile.agm_history_verified_by
+        ):
+            for history_key in ("first_agm_date", "last_agm_date", "agm_count"):
+                if history_key in legacy_agm_history_keys:
+                    profile.verified_fact_context.setdefault(history_key, {
+                        "source": "VERIFIED_AGM_HISTORY",
+                        "source_reference": profile.agm_history_evidence_ref,
+                        "verification_status": "VERIFIED",
+                        "verified_by": str(profile.agm_history_verified_by),
+                        "verified_at": str(profile.agm_history_verified_at),
+                    })
 
         # Load the latest persisted legal-proposition revisions and the
         # independently verified reviewer register for this evaluation. The
