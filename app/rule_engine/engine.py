@@ -1542,6 +1542,15 @@ class NLCRuleEngine:
                         "delay_days": delay,
                         "source_url": deadline_definition.source_url,
                         "source_sha256": deadline_definition.source_sha256,
+                        "appointment_evidence_ref": c.first_auditor_appointment_evidence_ref,
+                        "anchor_fact_evidence_ref": (
+                            (getattr(c, "verified_fact_context", {}) or {})
+                            .get("auditor_appointment_info_received_date", {})
+                            .get("source_reference")
+                            or (getattr(c, "verified_fact_context", {}) or {})
+                            .get("auditor_appointment_info_received_date", {})
+                            .get("document_id")
+                        ),
                     },
                 ))
             elif status == DeadlineStatus.COMPLIANT:
@@ -2696,6 +2705,8 @@ class NLCRuleEngine:
                         "form": "Form XII",
                         "deadline_period_days": period_value,
                         "anchor_event": director_definition.anchor_event if director_definition else None,
+                        "event_date_verified": True,
+                        "event_date_evidence_ref": change.event_date_evidence_ref,
                         "filing_status_verified": True,
                         "filing_evidence_ref": change.form_filed_evidence_ref,
                     },
@@ -3385,6 +3396,9 @@ class NLCRuleEngine:
                                 "days_overdue": days_overdue,
                                 "form": "Form XVIII",
                                 "amount": charge.amount_bdt,
+                                "creation_date_evidence_ref": charge.creation_date_evidence_ref,
+                                "registrability_evidence_ref": charge.registrability_evidence_ref,
+                                "form_xviii_filing_evidence_ref": charge.form_xviii_filing_evidence_ref,
                             },
                             state=RuleState.NON_COMPLIANT,
                             eval_state="VIOLATION",
@@ -3550,6 +3564,9 @@ class NLCRuleEngine:
                                 "days_overdue": days_overdue,
                                 "form": "Form XXVIII",
                                 "statutory_basis": "Section 172(1), read with Section 159",
+                                "satisfaction_evidence_ref": charge.satisfaction_evidence_ref,
+                                "satisfaction_filing_evidence_ref": charge.satisfaction_filing_evidence_ref,
+                                "registrability_evidence_ref": charge.registrability_evidence_ref,
                             },
                             state=RuleState.NON_COMPLIANT,
                             eval_state="VIOLATION",
