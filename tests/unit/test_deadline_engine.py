@@ -272,3 +272,18 @@ def test_aud001_anchor_is_selected_from_persisted_definition_not_assumed():
         assert deadline_due_date_for_rule("AUD-001", date(2026, 1, 31)) == date(2026, 2, 28)
     finally:
         configure_deadline_registry([])
+
+
+def test_future_scheduled_event_is_valid_for_pre_event_notice_deadline():
+    definition = DeadlineDefinition(
+        rule_id="AGM-003", form="Notice", anchor_event="agm_scheduled_date",
+        deadline_days=21, statutory_section="Section 84",
+        source_url="https://bdlaws.minlaw.gov.bd/act-788.html",
+        scope="RJSC_PRIVATE_LTD", definition_version="scheduled-event",
+        enabled=True, source_sha256="8" * 64,
+        deadline_direction="BEFORE_EVENT", counting_convention="CLEAR_DAYS",
+    )
+    assert evaluate(
+        "AGM-003", date(2026, 2, 1), date(2026, 1, 10),
+        definitions=[definition], evaluation_timestamp=date(2026, 1, 9),
+    ) == DeadlineStatus.COMPLIANT
