@@ -645,9 +645,30 @@ class ComplianceService(BaseService[ComplianceFlag]):
             )
             fact_provenance_snapshot.append(payload)
         normalized_profile_data = _company_profile_kwargs(profile_data, CompanyProfile)
+        verified_history_fields: set[str] = set()
+        if (
+            normalized_profile_data.get("agm_history_verified") is True
+            and normalized_profile_data.get("agm_history_evidence_ref")
+            and normalized_profile_data.get("agm_history_verified_at")
+            and normalized_profile_data.get("agm_history_verified_by")
+        ):
+            verified_history_fields = {
+                "first_agm_date", "last_agm_date", "agm_count",
+                "agm_history_verified", "agm_history_evidence_ref",
+                "agm_history_verified_at", "agm_history_verified_by",
+            }
+            fact_provenance_snapshot.append({
+                "record_type": "VERIFIED_AGM_HISTORY",
+                "fields": sorted(verified_history_fields),
+                "source_reference": normalized_profile_data["agm_history_evidence_ref"],
+                "verified_by": str(normalized_profile_data["agm_history_verified_by"]),
+                "verified_at": str(normalized_profile_data["agm_history_verified_at"]),
+                "verification_status": "VERIFIED",
+            })
         untracked_profile_fields = sorted(
             set(normalized_profile_data)
             - {fact.fact_key for fact in used_facts}
+            - verified_history_fields
             - {"company_id", "company_name"}
         )
         if untracked_profile_fields:
@@ -1242,7 +1263,9 @@ class ComplianceService(BaseService[ComplianceFlag]):
                     flag.description if approved
                     else "Internal review signal only. No legal conclusion, breach, liability, penalty or compliance status is determined."
                 )
-                existing_flag.rule_version = str(engine_version)
+                # ComplianceFlag.rule_version is the catalogue revision; engine_version
+                # is stored on the evaluation run separately.
+                existing_flag.rule_version = flag.rule_version
                 existing_flag.exposure_band = (
                     getattr(flag, "exposure_band", None) if approved else None
                 )
@@ -1257,7 +1280,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
                     id=uuid.uuid4(),
                     company_id=company_id,
                     rule_id=flag.rule_id,
-                    rule_version=str(engine_version),
+                    rule_version=flag.rule_version,
                     flag_code=flag.rule_id,
                     statutory_basis=(
                         flag.statutory_basis
@@ -1401,7 +1424,13 @@ class ComplianceService(BaseService[ComplianceFlag]):
         sb = output.score_breakdown
         score_breakdown_snapshot = (
             {
-                "snapshot_schema_version": 1,
+                "snapshot_schema_version": 2,
+                # Version identity remains auditable even when all score data
+                # is withheld. Never make a NOT_RELEASED run look unversioned.
+                "engine_version": engine_version,
+                "rjsc_scope_version": RJSC_SCOPE_VERSION,
+                "scoring_spec_version": SCORING_SPEC_VERSION,
+                "ilrmf_version": str(getattr(output, "ilrmf_version", "") or ""),
                 "status": "NOT_RELEASED",
                 "reason": (
                     UNRELEASED_REASON_GATE_CLOSED

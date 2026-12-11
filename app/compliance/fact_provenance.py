@@ -114,6 +114,7 @@ FACT_MAX_AGE_DAYS: dict[str, int] = {
     "trade_license_expiry": 365,
     "annual_return_filed": 365,
     "annual_return_content_complete": 365,
+    # Court orders remain operative until changed; refresh their status check every 30 days.
     "agm_court_order_evidence": 30,
 }
 
@@ -236,18 +237,18 @@ def coerce_company_profile_fact_value(fact_key: str, value: Any) -> Any:
     if annotation is None:
         raise ValueError(f"Unsupported CompanyProfile fact key: {fact_key}")
     candidates = get_args(annotation) or (annotation,)
-    is_dict_annotation = (
-        get_origin(annotation) is dict
-        or any(candidate is dict or get_origin(candidate) is dict for candidate in candidates)
+    is_dict_value = get_origin(annotation) is dict or any(
+        get_origin(candidate) is dict for candidate in candidates
     )
-    if is_dict_annotation:
+    if is_dict_value:
         if not isinstance(value, dict):
             raise ValueError(f"Company fact {fact_key} must be an object.")
-        from app.compliance.agm_court_order import AgmCourtOrderEvidence, AgmLawyerDecision
         try:
             if fact_key == "agm_court_order_evidence":
+                from app.compliance.agm_court_order import AgmCourtOrderEvidence
                 AgmCourtOrderEvidence.from_mapping(value)
             elif fact_key == "agm_court_order_lawyer_decision":
+                from app.compliance.agm_court_order import AgmLawyerDecision
                 AgmLawyerDecision.from_mapping(value)
             else:
                 raise ValueError(f"Structured fact {fact_key} has no typed validator.")

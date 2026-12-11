@@ -248,8 +248,9 @@ class TestComplianceService:
     @pytest.mark.asyncio
     async def test_evaluate_company_full_pipeline(self, db, db_company, monkeypatch):
         """Integration: build profile → run engine → persist → verify."""
+        from app.services.compliance_service import ComplianceService, SCORING_SPEC_VERSION
+        from canonical_architecture.rjsc_scope import RJSC_SCOPE_VERSION
         import app.rule_engine.engine as engine_module
-        from app.services.compliance_service import ComplianceService
         from sqlalchemy import select
         from app.models.rules import LegalRule
         from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
@@ -259,6 +260,7 @@ class TestComplianceService:
         # This fixture explicitly exercises the paused-product-release contract.
         # Do not depend on the production default, which is now owner-enabled.
         monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
+        monkeypatch.setattr(engine_module, "ILRMF_VERSION", "test-ilrmf-v1")
 
         # Use the production result contract so added scoring fields fail
         # immediately at fixture construction instead of deep in persistence.
@@ -379,17 +381,22 @@ class TestComplianceService:
         )
         persisted_run = persisted_result.scalar_one()
         assert persisted_run.score_breakdown_snapshot == {
-            "snapshot_schema_version": 1,
+            "snapshot_schema_version": 2,
             "status": "NOT_RELEASED",
             "reason": "LEGAL_SCORE_RELEASE_GATE_CLOSED",
             "score": None,
             "risk_band": "NOT_EVALUATED",
             "scoring_data": "WITHHELD",
+            "engine_version": "test-engine-v1",
+            "rjsc_scope_version": RJSC_SCOPE_VERSION,
+            "scoring_spec_version": SCORING_SPEC_VERSION,
+            "ilrmf_version": "test-ilrmf-v1",
         }
         assert len(persisted_run.flags_snapshot) == 1
         assert persisted_run.flags_snapshot[0]["scoring_status"] == "LEGAL_SCORE_NOT_RELEASED"
         assert persisted_run.flags_snapshot[0]["score_impact_applied"] == 0
-        assert persisted_run.flags_snapshot[0]["rule_version"]
+        assert persisted_run.flags_snapshot[0]["rule_version"] == "test-engine-v1"
+        assert persisted_run.flags_snapshot[0]["catalogue_rule_version"] == "2.8"
         assert persisted_run.flags_snapshot[0]["legal_source_revision_id"] is None
         assert persisted_run.flags_snapshot[0]["legal_revision_binding_status"] == (
             "NOT_BOUND_TO_EFFECTIVE_DATED_LEGAL_REVISION"
