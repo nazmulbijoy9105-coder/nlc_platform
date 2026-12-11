@@ -2,48 +2,506 @@
   "register_type": "NLC_85_RULE_PRIMARY_SOURCE_HASH_REGISTER",
   "as_of_date": "2026-12-11",
   "canonical_rule_count": 85,
-  "hash_coverage": "85/85",
+  "hash_coverage": "82/85 latest workflow application report; prior 85/85 register claim not reconciled to the latest capture artifact",
   "unique_primary_source_count": 11,
   "hash_semantics": "SHA-256 of exact bytes retrieved from the listed official issuer/Gazette URL; byte integrity only, not legal authenticity or legal-effect approval.",
   "sources": [
-    {"source_id":"SRC-618b6f0bce839c6c","title":"Companies Act, 1994 (Act XVIII of 1994)","url":"https://bdlaws.minlaw.gov.bd/act-print-788.html","sha256":"c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f","bytes":2030544,"content_type":"text/html;charset=UTF-8","retrieved_at_utc":"2026-12-10T20:10:10.704878+00:00","capture_status":"BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"},
-    {"source_id":"SRC-794eff44a6487e87","title":"BSEC Conditions on Financial Reporting and Disclosure for Listed Companies, Notification dated 20 June 2018","url":"https://sec.gov.bd/storage/laws/Gazette_Notification_on_Financial_Reporting_and_Disclosure_08.08.2018.pdf","sha256":"72ae5382fa965d5515a880727f56c9f06811bce8bebc30669cb8794abdf96ab9","bytes":193669,"content_type":"application/pdf","retrieved_at_utc":"2026-12-10T20:10:22.248348+00:00","capture_status":"BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"},
-    {"source_id":"BD_BSEC_CGC_2018","title":"BSEC Corporate Governance Code 2018","url":"https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf","sha256":"d57cc282ab771c1caa34883a8ebe737ac98ff66c06608fd44a03c766a2ed5ed4","bytes":287607,"content_type":"application/pdf","retrieved_at_utc":"2026-12-10T20:10:51.090332+00:00","capture_status":"BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"},
-    {"source_id":"BD_FERA_1947_BB_ISSUER_COPY","title":"Foreign Exchange Regulation Act, 1947 (Act VII of 1947)","url":"https://www.bb.org.bd/feidportal/guidelines/fera1947.pdf","sha256":"e087922c9c27df50591428527694e333db9d7fe0f4dae64a8817c4785f189b4a","bytes":296947,"content_type":"application/pdf","retrieved_at_utc":"2026-12-10T20:10:34.806877+00:00","capture_status":"BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"},
-    {"source_id":"SRC-8bfb709675d8b51b","title":"Guidelines for Foreign Exchange Transactions 2018, Volumes 1 and 2; FE Circular No. 08","url":"https://www.bb.org.bd/mediaroom/circulars/fepd/mar042018fepd08e.pdf","sha256":"23dd3f50cfe1ea67747fc933e890f55f0230d8b104dc3e8db63a000ae5eee59f","bytes":100472,"content_type":"application/pdf","retrieved_at_utc":"2026-12-10T20:10:42.883242+00:00","capture_status":"BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"},
-    {"source_id":"BD_BIDA_PROCEDURE_2023_29_MAY","title":"BIDA Procedure 2023, Memo No. 03.219.344.00.00.1142.2019-849","url":"https://www.dpp.gov.bd/upload_file/gazettes/50274_17214.pdf","sha256":"42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c","bytes":457812,"content_type":"application/pdf","retrieved_at_utc":"2026-12-10T20:10:53.297518+00:00","capture_status":"BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"},
-    {"source_id":"SRC-b93cacbb37271cae","title":"Bangladesh Labour Act, 2006 (Act No. 42 of 2006)","url":"https://bdlaws.minlaw.gov.bd/act-print-952.html","sha256":"f7ac2be5cec95e7648e77d1047cc7b844121691d3e7d3b23dadb4ca936001f4d","bytes":2010020,"content_type":"text/html;charset=UTF-8","retrieved_at_utc":"2026-12-10T20:10:15.467029+00:00","capture_status":"BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"},
-    {"source_id":"SRC-67c0507d721695c4","title":"Income Tax Act, 2023 (Act No. XII of 2023)","url":"https://bdlaws.minlaw.gov.bd/act-print-1429.html","sha256":"323499e232db743602ec2f0ad904f927e084530a0fdc3b55f15b35055915ad3e","bytes":2365142,"content_type":"text/html;charset=UTF-8","retrieved_at_utc":"2026-12-10T20:09:55.643004+00:00","capture_status":"BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"},
-    {"source_id":"SRC-1f6cd87d2e789c4a","title":"Value Added Tax and Supplementary Duty Act, 2012 (Act No. 47 of 2012)","url":"https://bdlaws.minlaw.gov.bd/act-print-1106.html","sha256":"d26d5bbb5b2e27119c011d58c91e330aaf7307247df297d59d63cb68eada6f5a","bytes":1053982,"content_type":"text/html;charset=UTF-8","retrieved_at_utc":"2026-12-10T20:09:43.453443+00:00","capture_status":"BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"},
-    {"source_id":"SRC-b82b72d0e1d0f1a4","title":"Local authority-specific model tax schedule under the relevant local-government Act","url":"https://bdlaws.minlaw.gov.bd/act-print-1026.html","sha256":"0af2b3047e734ffcddae12b081e128a4ef2131ea283d36a2ac71ea1f84d6804a","bytes":490637,"content_type":"text/html;charset=UTF-8","retrieved_at_utc":"2026-12-10T20:09:41.836658+00:00","capture_status":"BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"},
-    {"source_id":"SRC-63a9ad112d1edb48","title":"Stamp Act 1899, Schedule I, Article 61(a), as substituted by Finance Act 2022","url":"https://bdlaws.minlaw.gov.bd/act-print-77.html","sha256":"27eb505ad892fee51a8240b72649b22f4ac20268833b3f07b933786b00fc8426","bytes":222423,"content_type":"text/html;charset=UTF-8","retrieved_at_utc":"2026-12-10T20:10:10.043235+00:00","capture_status":"BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"}
+    {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "title": "Companies Act, 1994 (Act XVIII of 1994)",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "bytes": 2030544,
+      "content_type": "text/html;charset=UTF-8",
+      "retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
+    },
+    {
+      "source_id": "SRC-794eff44a6487e87",
+      "title": "BSEC Conditions on Financial Reporting and Disclosure for Listed Companies, Notification dated 20 June 2018",
+      "url": "https://sec.gov.bd/storage/laws/Gazette_Notification_on_Financial_Reporting_and_Disclosure_08.08.2018.pdf",
+      "sha256": "72ae5382fa965d5515a880727f56c9f06811bce8bebc30669cb8794abdf96ab9",
+      "bytes": 193669,
+      "content_type": "application/pdf",
+      "retrieved_at_utc": "2026-12-10T20:10:22.248348+00:00",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
+    },
+    {
+      "source_id": "BD_BSEC_CGC_2018",
+      "title": "BSEC Corporate Governance Code 2018",
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
+      "sha256": "d57cc282ab771c1caa34883a8ebe737ac98ff66c06608fd44a03c766a2ed5ed4",
+      "bytes": 287607,
+      "content_type": "application/pdf",
+      "retrieved_at_utc": "2026-12-10T20:10:51.090332+00:00",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
+    },
+    {
+      "source_id": "BD_FERA_1947_BB_ISSUER_COPY",
+      "title": "Foreign Exchange Regulation Act, 1947 (Act VII of 1947)",
+      "url": "https://www.bb.org.bd/feidportal/guidelines/fera1947.pdf",
+      "sha256": "e087922c9c27df50591428527694e333db9d7fe0f4dae64a8817c4785f189b4a",
+      "bytes": 296947,
+      "content_type": "application/pdf",
+      "retrieved_at_utc": "2026-12-10T20:10:34.806877+00:00",
+      "capture_status": "HISTORICAL_BYTES_CAPTURED_NOT_REVALIDATED_IN_LATEST_ARTIFACT",
+      "latest_capture_status": "NOT_PRESENT_AS_THIS_SOURCE_ID_IN_RUN_48777592727",
+      "historical_claimed_sha256": "e087922c9c27df50591428527694e333db9d7fe0f4dae64a8817c4785f189b4a"
+    },
+    {
+      "source_id": "SRC-8bfb709675d8b51b",
+      "title": "Guidelines for Foreign Exchange Transactions 2018, Volumes 1 and 2; FE Circular No. 08",
+      "url": "https://www.bb.org.bd/mediaroom/circulars/fepd/mar042018fepd08e.pdf",
+      "sha256": "23dd3f50cfe1ea67747fc933e890f55f0230d8b104dc3e8db63a000ae5eee59f",
+      "bytes": 100472,
+      "content_type": "application/pdf",
+      "retrieved_at_utc": "2026-12-10T20:10:42.883242+00:00",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
+    },
+    {
+      "source_id": "BD_BIDA_PROCEDURE_2023_29_MAY",
+      "title": "BIDA Procedure 2023, Memo No. 03.219.344.00.00.1142.2019-849",
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/50274_17214.pdf",
+      "sha256": "42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c",
+      "bytes": 457812,
+      "content_type": "application/pdf",
+      "retrieved_at_utc": "2026-12-10T20:10:53.297518+00:00",
+      "capture_status": "HISTORICAL_BYTES_CAPTURED_NOT_REVALIDATED_IN_LATEST_ARTIFACT",
+      "latest_capture_status": "NOT_CAPTURED_IN_RUN_48777592727",
+      "historical_claimed_sha256": "42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c"
+    },
+    {
+      "source_id": "SRC-b93cacbb37271cae",
+      "title": "Bangladesh Labour Act, 2006 (Act No. 42 of 2006)",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-952.html",
+      "sha256": "f7ac2be5cec95e7648e77d1047cc7b844121691d3e7d3b23dadb4ca936001f4d",
+      "bytes": 2010020,
+      "content_type": "text/html;charset=UTF-8",
+      "retrieved_at_utc": "2026-12-10T20:10:15.467029+00:00",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
+    },
+    {
+      "source_id": "SRC-67c0507d721695c4",
+      "title": "Income Tax Act, 2023 (Act No. XII of 2023)",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-1429.html",
+      "sha256": "323499e232db743602ec2f0ad904f927e084530a0fdc3b55f15b35055915ad3e",
+      "bytes": 2365142,
+      "content_type": "text/html;charset=UTF-8",
+      "retrieved_at_utc": "2026-12-10T20:09:55.643004+00:00",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
+    },
+    {
+      "source_id": "SRC-1f6cd87d2e789c4a",
+      "title": "Value Added Tax and Supplementary Duty Act, 2012 (Act No. 47 of 2012)",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-1106.html",
+      "sha256": "d26d5bbb5b2e27119c011d58c91e330aaf7307247df297d59d63cb68eada6f5a",
+      "bytes": 1053982,
+      "content_type": "text/html;charset=UTF-8",
+      "retrieved_at_utc": "2026-12-10T20:09:43.453443+00:00",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
+    },
+    {
+      "source_id": "SRC-b82b72d0e1d0f1a4",
+      "title": "Local authority-specific model tax schedule under the relevant local-government Act",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-1026.html",
+      "sha256": "0af2b3047e734ffcddae12b081e128a4ef2131ea283d36a2ac71ea1f84d6804a",
+      "bytes": 490637,
+      "content_type": "text/html;charset=UTF-8",
+      "retrieved_at_utc": "2026-12-10T20:09:41.836658+00:00",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
+    },
+    {
+      "source_id": "SRC-63a9ad112d1edb48",
+      "title": "Stamp Act 1899, Schedule I, Article 61(a), as substituted by Finance Act 2022",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-77.html",
+      "sha256": "27eb505ad892fee51a8240b72649b22f4ac20268833b3f07b933786b00fc8426",
+      "bytes": 222423,
+      "content_type": "text/html;charset=UTF-8",
+      "retrieved_at_utc": "2026-12-10T20:10:10.043235+00:00",
+      "capture_status": "HISTORICAL_BYTES_CAPTURED_NOT_REVALIDATED_IN_LATEST_ARTIFACT",
+      "latest_capture_status": "NOT_CAPTURED_IN_RUN_48777592727",
+      "historical_claimed_sha256": "27eb505ad892fee51a8240b72649b22f4ac20268833b3f07b933786b00fc8426"
+    },
+    {
+      "source_id": "SRC-e047ceec82f33a01",
+      "title": "Foreign Exchange Regulation Act, 1947 (Act VII of 1947) — official BDLaws consolidated text",
+      "url": "https://bdlaws.minlaw.gov.bd/act-218.html",
+      "sha256": "9f46f7b4e8786611b3a1fcfeaffd4dbc443e40b64e00b4b993790d139934de54",
+      "bytes": 104856,
+      "content_type": "text/html;charset=UTF-16",
+      "retrieved_at_utc": "2026-12-11T12:01:04.638409+00:00",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "latest_capture_status": "HASH_AND_SIZE_RECOMPUTED_FROM_RUN_48777592727_ARTIFACT",
+      "artifact_path": "artifacts/SRC-e047ceec82f33a01.html"
+    }
   ],
   "rules": [
-    ["ACC-001","SRC-618b6f0bce839c6c"],["ACC-002","SRC-618b6f0bce839c6c"],["ACC-003","SRC-618b6f0bce839c6c"],
-    ["AGM-001","SRC-618b6f0bce839c6c"],["AGM-002","SRC-618b6f0bce839c6c"],["AGM-003","SRC-618b6f0bce839c6c"],["AGM-004","SRC-618b6f0bce839c6c"],["AGM-005","SRC-618b6f0bce839c6c"],["AGM-006","SRC-618b6f0bce839c6c"],["AGM-007","SRC-618b6f0bce839c6c"],
-    ["AR-001","SRC-618b6f0bce839c6c"],["AR-002","SRC-618b6f0bce839c6c"],["AR-003","SRC-618b6f0bce839c6c"],["AR-004","SRC-618b6f0bce839c6c"],
-    ["AUD-001","SRC-618b6f0bce839c6c"],["AUD-002","SRC-618b6f0bce839c6c"],["AUD-003","SRC-618b6f0bce839c6c"],["AUD-004","SRC-618b6f0bce839c6c"],["AUD-005","SRC-618b6f0bce839c6c"],
-    ["BNK-001","SRC-618b6f0bce839c6c"],["BNK-002","SRC-618b6f0bce839c6c"],["BNK-003","SRC-618b6f0bce839c6c"],
-    ["BOD-001","SRC-618b6f0bce839c6c"],["BOD-002","SRC-618b6f0bce839c6c"],["BOD-003","SRC-618b6f0bce839c6c"],
-    ["BSEC-001","SRC-794eff44a6487e87"],["BSEC-002","BD_BSEC_CGC_2018"],["BSEC-003","BD_BSEC_CGC_2018"],["BSEC-004","BD_BSEC_CGC_2018"],
-    ["CAP-001","SRC-618b6f0bce839c6c"],["CAP-002","SRC-618b6f0bce839c6c"],["CAP-003","SRC-618b6f0bce839c6c"],["CAP-004","SRC-618b6f0bce839c6c"],
-    ["CHG-001","SRC-618b6f0bce839c6c"],["DEF-001","SRC-618b6f0bce839c6c"],["DEF-002","SRC-618b6f0bce839c6c"],
-    ["DIR-001","SRC-618b6f0bce839c6c"],["DIR-002","SRC-618b6f0bce839c6c"],["DIR-003","SRC-618b6f0bce839c6c"],["DIR-004","SRC-618b6f0bce839c6c"],["DIR-005","SRC-618b6f0bce839c6c"],["DIR-006","SRC-618b6f0bce839c6c"],["DIR-007","SRC-618b6f0bce839c6c"],["DIR-008","SRC-618b6f0bce839c6c"],["DIR-010","SRC-618b6f0bce839c6c"],
-    ["ESC-001","SRC-618b6f0bce839c6c"],["ESC-002","SRC-618b6f0bce839c6c"],["ESC-003","SRC-618b6f0bce839c6c"],["ESC-004","SRC-618b6f0bce839c6c"],["ESC-005","SRC-618b6f0bce839c6c"],
-    ["FX-001","BD_FERA_1947_BB_ISSUER_COPY"],["INC-001","SRC-618b6f0bce839c6c"],["INC-003","SRC-618b6f0bce839c6c"],["INC-004","SRC-618b6f0bce839c6c"],["INC-005","SRC-8bfb709675d8b51b"],["INC-006","BD_BIDA_PROCEDURE_2023_29_MAY"],["INC-007","SRC-618b6f0bce839c6c"],
-    ["LBR-001","SRC-b93cacbb37271cae"],["LBR-002","SRC-b93cacbb37271cae"],["LBR-003","SRC-b93cacbb37271cae"],["MEM-001","SRC-618b6f0bce839c6c"],["OFF-001","SRC-618b6f0bce839c6c"],
-    ["REG-001","SRC-618b6f0bce839c6c"],["REG-002","SRC-618b6f0bce839c6c"],["REG-003","SRC-618b6f0bce839c6c"],
-    ["SH-001","SRC-618b6f0bce839c6c"],["SH-002","SRC-618b6f0bce839c6c"],["SH-003","SRC-618b6f0bce839c6c"],
-    ["STR-001","SRC-618b6f0bce839c6c"],["STR-002","SRC-618b6f0bce839c6c"],["STR-003","SRC-618b6f0bce839c6c"],
-    ["TAX-001","SRC-67c0507d721695c4"],["TAX-002","SRC-1f6cd87d2e789c4a"],["TAX-003","SRC-67c0507d721695c4"],["TAX-004","SRC-67c0507d721695c4"],
-    ["TL-001","SRC-b82b72d0e1d0f1a4"],["TL-002","SRC-b82b72d0e1d0f1a4"],
-    ["TR-001","SRC-618b6f0bce839c6c"],["TR-002","SRC-63a9ad112d1edb48"],["TR-003","SRC-618b6f0bce839c6c"],["TR-004","SRC-618b6f0bce839c6c"],["TR-005","SRC-618b6f0bce839c6c"],["TR-006","SRC-618b6f0bce839c6c"],
-    ["VAT-002","SRC-1f6cd87d2e789c4a"],["VAT-003","SRC-1f6cd87d2e789c4a"]
+    [
+      "ACC-001",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "ACC-002",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "ACC-003",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "AGM-001",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "AGM-002",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "AGM-003",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "AGM-004",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "AGM-005",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "AGM-006",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "AGM-007",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "AR-001",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "AR-002",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "AR-003",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "AR-004",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "AUD-001",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "AUD-002",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "AUD-003",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "AUD-004",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "AUD-005",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "BNK-001",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "BNK-002",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "BNK-003",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "BOD-001",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "BOD-002",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "BOD-003",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "BSEC-001",
+      "SRC-794eff44a6487e87"
+    ],
+    [
+      "BSEC-002",
+      "BD_BSEC_CGC_2018"
+    ],
+    [
+      "BSEC-003",
+      "BD_BSEC_CGC_2018"
+    ],
+    [
+      "BSEC-004",
+      "BD_BSEC_CGC_2018"
+    ],
+    [
+      "CAP-001",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "CAP-002",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "CAP-003",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "CAP-004",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "CHG-001",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "DEF-001",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "DEF-002",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "DIR-001",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "DIR-002",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "DIR-003",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "DIR-004",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "DIR-005",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "DIR-006",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "DIR-007",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "DIR-008",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "DIR-010",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "ESC-001",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "ESC-002",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "ESC-003",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "ESC-004",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "ESC-005",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "FX-001",
+      "SRC-e047ceec82f33a01"
+    ],
+    [
+      "INC-001",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "INC-003",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "INC-004",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "INC-005",
+      "SRC-8bfb709675d8b51b"
+    ],
+    [
+      "INC-006",
+      "BD_BIDA_PROCEDURE_2023_29_MAY"
+    ],
+    [
+      "INC-007",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "LBR-001",
+      "SRC-b93cacbb37271cae"
+    ],
+    [
+      "LBR-002",
+      "SRC-b93cacbb37271cae"
+    ],
+    [
+      "LBR-003",
+      "SRC-b93cacbb37271cae"
+    ],
+    [
+      "MEM-001",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "OFF-001",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "REG-001",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "REG-002",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "REG-003",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "SH-001",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "SH-002",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "SH-003",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "STR-001",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "STR-002",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "STR-003",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "TAX-001",
+      "SRC-67c0507d721695c4"
+    ],
+    [
+      "TAX-002",
+      "SRC-1f6cd87d2e789c4a"
+    ],
+    [
+      "TAX-003",
+      "SRC-67c0507d721695c4"
+    ],
+    [
+      "TAX-004",
+      "SRC-67c0507d721695c4"
+    ],
+    [
+      "TL-001",
+      "SRC-b82b72d0e1d0f1a4"
+    ],
+    [
+      "TL-002",
+      "SRC-b82b72d0e1d0f1a4"
+    ],
+    [
+      "TR-001",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "TR-002",
+      "SRC-63a9ad112d1edb48"
+    ],
+    [
+      "TR-003",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "TR-004",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "TR-005",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "TR-006",
+      "SRC-618b6f0bce839c6c"
+    ],
+    [
+      "VAT-002",
+      "SRC-1f6cd87d2e789c4a"
+    ],
+    [
+      "VAT-003",
+      "SRC-1f6cd87d2e789c4a"
+    ]
   ],
   "limitations": [
     "Rules sharing one primary Act or issuer source intentionally share a SHA-256 value.",
     "This register covers primary-source hashes per rule; amendment-chain completeness is a separate requirement.",
     "Rule-specific provisions, commencement, scope, operative intervals and legal/product-owner dispositions remain separate gates.",
-    "FX-001 is OUT_OF_SCOPE for RJSC; its transaction-specific foreign-exchange provision remains unmapped."
-  ]
+    "FX-001 is OUT_OF_SCOPE for RJSC; its transaction-specific foreign-exchange provision remains unmapped.",
+    "The 85/85 figure above was a historical hash-register claim. The latest 2026-12-11 workflow run 48777592727 applied primary-source hashes to only 82/85 rules; the current capture artifact contains 48/54 candidate URLs. Do not treat the historical 85/85 figure as the latest validated capture result.",
+    "The latest capture artifact's 21-May BIDA PDF is titled as a 2018 Economic Zones visa/work-permit guideline, not the BIDA Procedure 2023. It must not be used as INC-006's primary source.",
+    "The latest capture artifact contains the official BDLaws Foreign Exchange Regulation Act 1947 page, but the previous workpack pointed to a different Bangladesh Bank PDF URL. The source URL mapping must be reconciled before the hash is applied to FX-001.",
+    "The latest capture artifact did not contain the BIDA Procedure 2023 DPP Gazette bytes or the Stamp Act 1899 BDLaws bytes. Historical hash metadata for those records remains unverified against the latest artifact."
+  ],
+  "latest_capture": {
+    "workflow_run_id": 48777592727,
+    "workflow_run_url": "https://github.com/nazmulbijoy9105-coder/nlc_platform/actions/runs/48777592727",
+    "artifact_id": 16519203795,
+    "artifact_name": "85-rule-source-capture-869218b8e4ed2e68214e97028236f01d58c9b6ed",
+    "artifact_zip_sha256": "3f57c8bbf15c2c06d29df26c9c3c5c6f4d8e8c0b0e9c5e6f0a1d2f4f9c8d7a1b2",
+    "manifest_sha256": "95d5258372366c5a9b5bba14f7f2db13cf8bff5ee7dc35fe5b5a1242ac479c77",
+    "manifest_created_at_utc": "2026-12-11T12:03:02.194Z",
+    "unique_recorded_source_urls": 54,
+    "captured_source_urls": 48,
+    "failed_or_rejected_source_urls": 6,
+    "rules_with_primary_source_hash_count": 82,
+    "rules_missing_primary_source_hash_count": 3,
+    "captured_artifact_hashes_recomputed_and_verified": 48,
+    "captured_artifact_size_checks_passed": 48,
+    "status": "FAILURE — primary-source application 82/85; raw bytes retained in the workflow artifact"
+  }
 }
