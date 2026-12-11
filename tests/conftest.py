@@ -181,7 +181,11 @@ async def migration_db():
                 active_role = await connection.scalar(text("SELECT current_user"))
                 if active_role != "nlc_migration_owner":
                     pytest.fail(f"migration_db could not assume nlc_migration_owner: {active_role!r}")
-                session = AsyncSession(bind=connection, expire_on_commit=False)
+                session = AsyncSession(
+                    bind=connection,
+                    expire_on_commit=False,
+                    join_transaction_mode="create_savepoint",
+                )
                 try:
                     yield session
                 finally:
