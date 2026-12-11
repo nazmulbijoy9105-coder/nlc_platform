@@ -3019,52 +3019,72 @@ class NLCRuleEngine:
     # MODULE 8: REGISTERED OFFICE
     # ───────────────────────────────────────────────────────────────────
     def _run_office_rules(self, c: CompanyProfile) -> None:
-        if c.registered_office_change_date and c.form_vi_filed is False:
-            delay = (self.today - c.registered_office_change_date).days
-            if delay > REGISTERED_OFFICE_DEADLINE_DAYS:
-                verified = set(getattr(c, "verified_fact_keys", ()) or ())
-                office_facts_verified = (
-                    {
-                        "registered_office_change_date",
-                        "form_vi_filed",
-                    }.issubset(verified)
-                    and self._facts_share_evidence_context(
-                        c, "registered_office_change_date", "form_vi_filed"
-                    )
-                )
-                if office_facts_verified:
-                    self._add_flag(ComplianceFlag(
-                        rule_id="OFF-001",
-                        flag_code="REGISTERED_OFFICE_CHANGE_VERIFIED_NOT_FILED",
-                        severity=Severity.YELLOW if delay < 90 else Severity.RED,
-                        score_impact=3,
-                        revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                        description=(
-                            f"Verified registered-office change has no verified Form VI "
-                            f"filing receipt within 28 days under Section 77; {delay} days elapsed."
-                        ),
-                        statutory_basis="Section 77, Companies Act 1994 (Bangladesh)",
-                        state=RuleState.VERIFIED_ABSENT,
-                        eval_state="VIOLATION",
-                        detail={"delay": delay, "form": "Form VI", "verified_fact_keys": ["registered_office_change_date", "form_vi_filed"]},
-                    ))
-                else:
-                    self._add_flag(ComplianceFlag(
-                        rule_id="OFF-001",
-                        flag_code="REGISTERED_OFFICE_CHANGE_REQUIRES_VERIFICATION",
-                        severity=Severity.NOT_EVALUATED,
-                        score_impact=0,
-                        revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                        description=(
-                            "A registered-office change and missing Form VI are reported, "
-                            "but the change date and RJSC filing status are not both verified and linked to the same event. "
-                            "This is a review prompt, not a confirmed breach."
-                        ),
-                        statutory_basis="Section 77, Companies Act 1994 (Bangladesh)",
-                        state=RuleState.UNKNOWN,
-                        eval_state="UNKNOWN",
-                        detail={"delay_days_reported": delay},
-                    ))
+        if not c.registered_office_change_date or c.form_vi_filed is not False:
+            return
+        deadline = deadline_due_date_for_rule(
+            "OFF-001", c.registered_office_change_date
+        )
+        if deadline is None:
+            self._add_flag(ComplianceFlag(
+                rule_id="OFF-001",
+                flag_code="REGISTERED_OFFICE_DEADLINE_UNRESOLVED",
+                severity=Severity.NOT_EVALUATED,
+                score_impact=0,
+                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                description="The source-linked Form VI deadline definition is unavailable or not enabled; no late-filing conclusion is determined.",
+                statutory_basis="Section 77, Companies Act 1994 (Bangladesh)",
+                state=RuleState.UNKNOWN,
+                eval_state="UNKNOWN",
+            ))
+            return
+        if self.today <= deadline:
+            return
+        delay = (self.today - deadline).days
+        verified = set(getattr(c, "verified_fact_keys", ()) or ())
+        office_facts_verified = (
+            {"registered_office_change_date", "form_vi_filed"}.issubset(verified)
+            and self._facts_share_evidence_context(
+                c, "registered_office_change_date", "form_vi_filed"
+            )
+        )
+        if office_facts_verified:
+            self._add_flag(ComplianceFlag(
+                rule_id="OFF-001",
+                flag_code="REGISTERED_OFFICE_CHANGE_VERIFIED_NOT_FILED",
+                severity=Severity.YELLOW if delay < 90 else Severity.RED,
+                score_impact=3,
+                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                description=(
+                    f"Verified registered-office change has no verified Form VI filing "
+                    f"receipt by the source-linked Section 77 deadline; {delay} days overdue."
+                ),
+                statutory_basis="Section 77, Companies Act 1994 (Bangladesh)",
+                state=RuleState.VERIFIED_ABSENT,
+                eval_state="VIOLATION",
+                detail={
+                    "delay_days": delay,
+                    "deadline": deadline.isoformat(),
+                    "form": "Form VI",
+                    "verified_fact_keys": ["registered_office_change_date", "form_vi_filed"],
+                },
+            ))
+        else:
+            self._add_flag(ComplianceFlag(
+                rule_id="OFF-001",
+                flag_code="REGISTERED_OFFICE_CHANGE_REQUIRES_VERIFICATION",
+                severity=Severity.NOT_EVALUATED,
+                score_impact=0,
+                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                description=(
+                    "A registered-office change and missing Form VI are reported, but "
+                    "the change date and RJSC filing status are not both verified and "
+                    "linked to the same event. This is not a confirmed breach."
+                ),
+                statutory_basis="Section 77, Companies Act 1994 (Bangladesh)",
+                state=RuleState.UNKNOWN,
+                eval_state="UNKNOWN",
+                detail={"delay_days_reported": delay, "deadline": deadline.isoformat()},
+            ))
 
     # ───────────────────────────────────────────────────────────────────
     # MODULE 9: CAPITAL & CHARGES
