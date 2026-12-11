@@ -2951,11 +2951,14 @@
         "publication_date": "1947-03-11",
         "effective_from": null,
         "effective_to": null,
-        "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
+        "status": "OFFICIAL_CONSOLIDATED_LAW_PORTAL_COPY_CAPTURED; ORIGINAL_1947_GAZETTE_BYTES_NOT_LOCATED; LEGAL_EFFECT_AND_SCOPE_REVIEW_REQUIRED",
         "alternate_official_source_urls": [
           "https://www.bb.org.bd/feidportal/guidelines/fera1947.pdf",
           "https://www.bb.org.bd/aboutus/regulationguideline/act/sep062015feract1947.pdf"
-        ]
+        ],
+        "source_id": "SRC-e047ceec82f33a01",
+        "official_primary_record_id": "SRC-e047ceec82f33a01",
+        "note": "Use the official consolidated BDLaws text for byte capture. Do not treat this consolidated copy as the original 1947 Gazette or as proof of later amendments/commencement."
       },
       "amendment_candidates": [
         {
@@ -3315,27 +3318,18 @@
         "BIDA Procedure 2023, paragraph 2 (effective from date of issue), subject to later 29-May-2023 updated version"
       ],
       "primary_instrument": {
-        "title": "BIDA Procedure 2023 for foreign commercial offices, visa recommendations and work permits",
-        "official_primary_record_id": "BD_BIDA_GUIDELINE_2023_21_MAY_COPY",
+        "title": "Bangladesh Investment Development Authority (BIDA) Procedure 2023 — Gazette copy dated 29 May 2023",
+        "official_primary_record_id": "BD_BIDA_PROCEDURE_2023_29_MAY",
         "relevant_provision": "Paragraph 6.5.2.3 and Appendix 9",
-        "scope_note": "Conditional administrative requirement; distinguish foreign commercial office permission from work-permit application for foreign/joint-investment companies. Not a universal company capitalization minimum."
+        "scope_note": "Conditional administrative requirement; distinguish foreign commercial office permission from work-permit application for foreign/joint-investment companies. Not a universal company capitalization minimum.",
+        "url": "https://www.dpp.gov.bd/upload_file/gazettes/50274_17214.pdf",
+        "source_id": "BD_BIDA_PROCEDURE_2023_29_MAY",
+        "date": "2023-05-29",
+        "publication_date": "2023-05-29",
+        "status": "OFFICIAL_DPP_GAZETTE_LOCATED; ORIGINAL_BYTES_RECAPTURE_REQUIRED; LEGAL_EFFECT_AND_SCOPE_REVIEW_REQUIRED",
+        "note": "Use the DPP Gazette copy as the primary source candidate. The previously mapped 21 May PDF is actually a 2018 Economic Zones visa/work-permit guideline and is not the BIDA Procedure 2023."
       },
       "amendment_candidates": [
-        {
-          "instrument_title": "BIDA Procedure 2023 (21-May-2023 signed copy; Memo No. 03.129.034.00.00.1442.2019-689)",
-          "instrument_type": "ADMINISTRATIVE_GUIDELINE",
-          "publication_date": "2023-05-21",
-          "claimed_effective_from": "2023-05-21",
-          "claimed_effective_to": null,
-          "commencement_or_effect_note": "Paragraph 2 says effective from date of issue. Paragraph 6.5.2.3 requires approved foreign commercial offices to bring USD50,000 (or equivalent) through banking channels within two months of permission, with 6% monthly additional amount for delay. Appendix 9 separately requires encashment certificate/proof for specified foreign/joint-investment work-permit applications.",
-          "amended_provisions": [
-            "BIDA Procedure 2023 paragraph 2, paragraph 6.5.2.3, Appendix 9"
-          ],
-          "official_text_url": "https://scs.ssd.gov.bd/uploads/serviceForms/Security_Clearance_Guideline.pdf",
-          "primary_record_id": "BD_BIDA_GUIDELINE_2023_21_MAY_COPY",
-          "source_claim_status": "SIGNED_BIDA_COPY_LOCATED_ON_GOVERNMENT_HOST",
-          "rule_effect_status": "CONDITIONAL_ADMINISTRATIVE_APPLICATION_REQUIREMENT; FINAL_VERSION_AND_APPLICABILITY_REVIEW_REQUIRED"
-        },
         {
           "instrument_title": "BIDA updated Procedure 2023 (29-May-2023, Memo No. 03.219.344.00.00.1142.2019-849)",
           "instrument_type": "ADMINISTRATIVE_GUIDELINE_UPDATE",
@@ -3382,7 +3376,16 @@
           "Final BIDA 29-May-2023 Guideline2023.pdf and any later amendment/clarification",
           "Any exemption, waiver or inter-ministerial committee decision"
         ]
-      }
+      },
+      "unresolved_instrument_candidates": [
+        {
+          "title": "Bangladesh Economic Zones (Visa and Work Permit) Guidelines, 2018 — previously misidentified as BIDA Procedure 2023",
+          "url": "https://scs.ssd.gov.bd/uploads/publications/Guideline2023.pdf",
+          "source_id": "BD_BIDA_EZ_VISA_WORK_PERMIT_GUIDELINES_2018",
+          "status": "CAPTURED_BUT_NOT_RELEVANT_TO_INC_006; DO_NOT_USE_AS_BIDA_PROCEDURE_2023",
+          "note": "The downloaded PDF title page identifies a 2018 Economic Zones visa/work-permit guideline. It is not the 29 May 2023 BIDA Procedure."
+        }
+      ]
     },
     {
       "rule_id": "INC-007",
@@ -4608,9 +4611,13 @@
       ],
       "primary_instrument": {
         "title": "Stamp Act 1899, Schedule I, Article 61(a), as substituted by Finance Act 2022",
-        "official_primary_record_id": "BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE",
+        "official_primary_record_id": "SRC-63a9ad112d1edb48",
         "relevant_provision": "Article 61(a) transfer of shares; Article 5(b)(ii) separate agreement relating to sale of shares",
-        "scope_note": "Instrument classification, execution date, consideration and listed-public-company exemption determine duty. Private-company share transfers do not fall within the listed-public-company exemption in Article 61(2)."
+        "scope_note": "Instrument classification, execution date, consideration and listed-public-company exemption determine duty. Private-company share transfers do not fall within the listed-public-company exemption in Article 61(2).",
+        "url": "https://bdlaws.minlaw.gov.bd/act-print-77.html",
+        "source_id": "SRC-63a9ad112d1edb48",
+        "status": "OFFICIAL_CONSOLIDATED_LAW_PORTAL_TEXT_LOCATED; ORIGINAL_1899_GAZETTE_BYTES_NOT_REVALIDATED; LEGAL_EFFECT_REVIEW_REQUIRED",
+        "note": "This is the official consolidated BDLaws text. It is not being represented as the original 1899 Gazette. The Finance Act 2022 Gazette remains a separate amendment instrument."
       },
       "amendment_candidates": [
         {
