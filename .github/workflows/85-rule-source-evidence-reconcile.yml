@@ -1,0 +1,88 @@
+name: 85-rule source evidence reconcile
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  reconcile-source-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Acquire source bytes and compute SHA-256
+        id: acquire
+        continue-on-error: true
+        run: |
+          python tools/acquire_85_rule_source_artifacts.py \
+            --register docs/legal/85_rule_operating_interval_register_v1.json \
+            --out artifacts/85-rule-source-capture
+      - name: Reconcile all legal registers and hash coverage
+        id: apply
+        if: always()
+        run: |
+          python tools/apply_85_rule_source_hashes.py \
+            --manifest artifacts/85-rule-source-capture/acquisition_manifest.json \
+            --interval-register docs/legal/85_rule_operating_interval_register_v1.json \
+            --workpack docs/legal/85_rule_source_and_evidence_workpack_v1.json \
+            --authority-register docs/legal/85_rule_consolidated_authority_register_v1.json \
+            --hash-register docs/legal/85_rule_source_hash_register_v1.json \
+            --workflow-run-id "$GITHUB_RUN_ID" \
+            --out artifacts/85-rule-source-hash-register-updates
+      - name: Commit source evidence, including partial results
+        if: always() && steps.apply.outcome == 'success'
+        run: |
+          cp artifacts/85-rule-source-hash-register-updates/85_rule_operating_interval_register_v1.json docs/legal/
+          cp artifacts/85-rule-source-hash-register-updates/85_rule_source_and_evidence_workpack_v1.json docs/legal/
+          cp artifacts/85-rule-source-hash-register-updates/85_rule_consolidated_authority_register_v1.json docs/legal/
+          cp artifacts/85-rule-source-hash-register-updates/85_rule_source_hash_register_v1.json docs/legal/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/legal/85_rule_operating_interval_register_v1.json docs/legal/85_rule_source_and_evidence_workpack_v1.json docs/legal/85_rule_consolidated_authority_register_v1.json docs/legal/85_rule_source_hash_register_v1.json
+          if git diff --cached --quiet; then
+            echo "No source evidence changes."
+            exit 0
+          fi
+          git commit -m "Reconcile 85-rule source capture and hash evidence"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+      - name: Require complete primary-source and recorded-source capture
+        if: always()
+        env:
+          ACQUISITION_OUTCOME: ${{ steps.acquire.outcome }}
+        run: |
+          python - <<'PY'
+          import json, os, sys
+          from pathlib import Path
+          manifest = json.loads(Path("artifacts/85-rule-source-capture/acquisition_manifest.json").read_text())
+          report = json.loads(Path("artifacts/85-rule-source-hash-register-updates/hash_application_report.json").read_text())
+          problems = []
+          if os.environ["ACQUISITION_OUTCOME"] != "success":
+              problems.append("one or more recorded source URLs failed acquisition")
+          if manifest.get("failed_or_rejected_source_urls") != 0:
+              problems.append(f"failed/rejected URLs={manifest.get('failed_or_rejected_source_urls')}")
+          if manifest.get("rules_with_missing_source_urls") != 0:
+              problems.append(f"rules with source URL gaps={manifest.get('rules_with_missing_source_urls')}")
+          if report.get("rules_with_primary_source_hash_count") != 85:
+              problems.append(f"primary source hashes={report.get('rules_with_primary_source_hash_count')}/85")
+          if problems:
+              print("SOURCE HASH COMPLETENESS BLOCKED: " + "; ".join(problems))
+              sys.exit(1)
+          print("All 85 rule rows have captured primary-source SHA-256 values; legal authenticity and interval gates remain separate.")
+          PY
+      - name: Retain source bytes and evidence manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 85-rule-source-reconcile-${{ github.sha }}
+          path: |
+            artifacts/85-rule-source-capture/
+            artifacts/85-rule-source-hash-register-updates/
+          if-no-files-found: warn
+          retention-days: 90
