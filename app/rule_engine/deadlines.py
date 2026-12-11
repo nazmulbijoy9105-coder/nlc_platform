@@ -234,6 +234,9 @@ def deadline_due_date_for_rule(
         not definition.enabled
         or definition.scope not in {"RJSC_PRIVATE_LTD", "RJSC_ONLY"}
         or (definition.deadline_value is None and definition.deadline_days is None)
+        or definition.adjustment != "NONE"
+        or definition.exclude_trigger_day is not True
+        or definition.holiday_dates_present
     ):
         return None
     return deadline_due_date(definition, event_date, timezone=timezone)
