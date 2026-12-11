@@ -272,6 +272,7 @@ def _fully_adjudicated_proposition(**overrides):
         "contradiction_assessment_status": "ASSESSED",
         "adjudication": {
             "status": "APPROVED",
+            "amendment_chain_status": "COMPLETE",
             "reviewer_id": "counsel-1",
             "rationale": "Synthetic test-only independent review.",
             "reviewer_qualification_verified": True,
