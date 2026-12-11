@@ -29,6 +29,8 @@ def test_qualified_legal_review_is_required_for_definitive_non_compliance():
         eval_state="VIOLATION",
         conditional_applies=True,
         resolved=False,
+        statutory_basis="Section 115(2)",
+        detail={"event_evidence_ref": "authenticated-appointment-record"},
     )
     assert derive_compliance_outcome(flag, legal_review_verified=True) == "NON_COMPLIANT"
 
@@ -49,6 +51,8 @@ def test_engine_compliant_state_with_legal_review_can_be_compliant():
         eval_state="COMPLIANT",
         conditional_applies=True,
         resolved=False,
+        statutory_basis="Section 115(2)",
+        detail={"event_evidence_ref": "authenticated-appointment-record"},
     )
     assert derive_compliance_outcome(flag, legal_review_verified=True) == "COMPLIANT"
 
@@ -89,5 +93,29 @@ def test_unverified_inapplicability_is_not_a_definitive_outcome():
         eval_state="UNKNOWN",
         conditional_applies=False,
         resolved=False,
+    )
+    assert derive_compliance_outcome(flag, legal_review_verified=False) == "REVIEW_REQUIRED"
+
+
+def test_legal_review_without_fact_evidence_cannot_produce_definitive_result():
+    flag = SimpleNamespace(
+        state="NON_COMPLIANT",
+        eval_state="VIOLATION",
+        conditional_applies=True,
+        resolved=False,
+        statutory_basis="Section 115(2)",
+        detail={"deadline_date": "2026-01-15"},
+    )
+    assert derive_compliance_outcome(flag, legal_review_verified=True) == "REVIEW_REQUIRED"
+
+
+def test_evidence_reference_without_legal_review_cannot_produce_definitive_result():
+    flag = SimpleNamespace(
+        state="NON_COMPLIANT",
+        eval_state="VIOLATION",
+        conditional_applies=True,
+        resolved=False,
+        statutory_basis="Section 115(2)",
+        detail={"event_evidence_ref": "authenticated-appointment-record"},
     )
     assert derive_compliance_outcome(flag, legal_review_verified=False) == "REVIEW_REQUIRED"
