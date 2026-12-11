@@ -1499,62 +1499,68 @@ class NLCRuleEngine:
                 "First-auditor appointment status or incorporation date lacks verified source evidence; no statutory default is inferred.",
             )
         else:
-            deadline = self._add_one_month(reg_date)
+            deadline = deadline_due_date_for_rule("AUD-001", reg_date)
+            if deadline is None:
+                add_aud001_unknown(
+                    "AUDITOR_DEADLINE_UNRESOLVED",
+                    "The source-linked Form 23B deadline definition is unavailable or not enabled; timeliness is not evaluated.",
+                )
+            else:
 
-            def add_aud001_flag(flag_code: str, delay: int, appointment_date: date | None = None) -> None:
-                self._add_flag(ComplianceFlag(
-                    rule_id="AUD-001",
-                    flag_code=flag_code,
-                    severity=Severity.YELLOW,
-                    score_impact=10,
-                    revenue_tier=(
-                        RevenueTier.COMPLIANCE_PACKAGE
-                        if delay <= 365
-                        else RevenueTier.STRUCTURED_REGULARIZATION
-                    ),
-                    description=(
-                        f"First auditor was not appointed within one calendar month "
-                        f"of registration (Section 210(6)). Deadline: {deadline.isoformat()}. "
-                        f"Overdue by {delay} days."
-                    ),
-                    statutory_basis="Section 210(6), Companies Act 1994 (Bangladesh)",
-                    detail={
-                        "delay_days": delay,
-                        "registration_date": str(reg_date),
-                        "deadline": str(deadline),
-                        "appointment_date": str(appointment_date) if appointment_date else None,
-                        "calculation_method": "calendar_month",
-                    },
-                ))
-
-            if c.first_auditor_appointed is None:
-                add_aud001_unknown("FIRST_AUDITOR_STATUS_UNKNOWN", "First auditor appointment status is missing.")
-            elif c.first_auditor_appointment_date is not None:
-                if c.first_auditor_appointed is False:
+                def add_aud001_flag(flag_code: str, delay: int, appointment_date: date | None = None) -> None:
                     self._add_flag(ComplianceFlag(
                         rule_id="AUD-001",
-                        flag_code="FIRST_AUDITOR_EVIDENCE_CONTRADICTORY",
-                        severity=Severity.NOT_EVALUATED,
-                        score_impact=0,
-                        revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                        description="A first-auditor appointment date is recorded but appointment status is marked false. Reconcile the source evidence.",
+                        flag_code=flag_code,
+                        severity=Severity.YELLOW,
+                        score_impact=10,
+                        revenue_tier=(
+                            RevenueTier.COMPLIANCE_PACKAGE
+                            if delay <= 365
+                            else RevenueTier.STRUCTURED_REGULARIZATION
+                        ),
+                        description=(
+                            f"First auditor was not appointed within one calendar month "
+                            f"of registration (Section 210(6)). Deadline: {deadline.isoformat()}. "
+                            f"Overdue by {delay} days."
+                        ),
                         statutory_basis="Section 210(6), Companies Act 1994 (Bangladesh)",
-                        state=RuleState.CONTRADICTORY,
-                        eval_state="UNKNOWN",
-                        detail={"appointment_date": str(c.first_auditor_appointment_date), "registration_date": str(reg_date)},
+                        detail={
+                            "delay_days": delay,
+                            "registration_date": str(reg_date),
+                            "deadline": str(deadline),
+                            "appointment_date": str(appointment_date) if appointment_date else None,
+                            "calculation_method": "calendar_month",
+                        },
                     ))
-                elif c.first_auditor_appointment_date > deadline:
-                    delay = (c.first_auditor_appointment_date - deadline).days
-                    add_aud001_flag("FIRST_AUDITOR_APPOINTED_LATE", delay, c.first_auditor_appointment_date)
-            elif c.first_auditor_appointed is False and self.today > deadline:
-                delay = (self.today - deadline).days
-                add_aud001_flag("FIRST_AUDITOR_NOT_APPOINTED", delay)
-            elif c.first_auditor_appointed is True:
-                add_aud001_unknown(
-                    "FIRST_AUDITOR_APPOINTMENT_DATE_UNKNOWN",
-                    "First auditor is recorded as appointed, but the appointment date is missing; timeliness cannot be verified.",
-                )
-
+    
+                if c.first_auditor_appointed is None:
+                    add_aud001_unknown("FIRST_AUDITOR_STATUS_UNKNOWN", "First auditor appointment status is missing.")
+                elif c.first_auditor_appointment_date is not None:
+                    if c.first_auditor_appointed is False:
+                        self._add_flag(ComplianceFlag(
+                            rule_id="AUD-001",
+                            flag_code="FIRST_AUDITOR_EVIDENCE_CONTRADICTORY",
+                            severity=Severity.NOT_EVALUATED,
+                            score_impact=0,
+                            revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                            description="A first-auditor appointment date is recorded but appointment status is marked false. Reconcile the source evidence.",
+                            statutory_basis="Section 210(6), Companies Act 1994 (Bangladesh)",
+                            state=RuleState.CONTRADICTORY,
+                            eval_state="UNKNOWN",
+                            detail={"appointment_date": str(c.first_auditor_appointment_date), "registration_date": str(reg_date)},
+                        ))
+                    elif c.first_auditor_appointment_date > deadline:
+                        delay = (c.first_auditor_appointment_date - deadline).days
+                        add_aud001_flag("FIRST_AUDITOR_APPOINTED_LATE", delay, c.first_auditor_appointment_date)
+                elif c.first_auditor_appointed is False and self.today > deadline:
+                    delay = (self.today - deadline).days
+                    add_aud001_flag("FIRST_AUDITOR_NOT_APPOINTED", delay)
+                elif c.first_auditor_appointed is True:
+                    add_aud001_unknown(
+                        "FIRST_AUDITOR_APPOINTMENT_DATE_UNKNOWN",
+                        "First auditor is recorded as appointed, but the appointment date is missing; timeliness cannot be verified.",
+                    )
+    
         if c.agm_scheduled_date and c.audit_complete is False:
             audit_status_verified = (
                 c.audit_completion_verified is True
@@ -1711,12 +1717,15 @@ class NLCRuleEngine:
             # never a safe substitute for the latest event.
             return None
 
-        interval_deadline = self._add_months(preceding_agm_date, 15)
+        interval_deadline = deadline_due_date_for_rule("AGM-002", preceding_agm_date)
+        if interval_deadline is None:
+            return None
         first_agm_in_incorporation_year = (
             c.agm_count == 1
             and c.incorporation_date is not None
             and preceding_agm_date.year == c.incorporation_date.year
-            and preceding_agm_date <= self._add_months(c.incorporation_date, 18)
+            and deadline_due_date_for_rule("AGM-001", c.incorporation_date) is not None
+            and preceding_agm_date <= deadline_due_date_for_rule("AGM-001", c.incorporation_date)
         )
         if first_agm_in_incorporation_year and c.incorporation_date is not None:
             calendar_year_deadline = date(c.incorporation_date.year + 2, 12, 31)
@@ -1952,8 +1961,17 @@ class NLCRuleEngine:
                         state=RuleState.UNKNOWN, eval_state="UNKNOWN",
                     ))
                 else:
-                    deadline = self._add_months(c.incorporation_date, 18)
-                    if self.today > deadline:
+                    deadline = deadline_due_date_for_rule("AGM-001", c.incorporation_date)
+                    if deadline is None:
+                        self._add_flag(ComplianceFlag(
+                            rule_id="AGM-001", flag_code="FIRST_AGM_DEADLINE_UNRESOLVED",
+                            severity=Severity.NOT_EVALUATED, score_impact=0,
+                            revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                            description="The source-linked 18-calendar-month deadline definition is unavailable or not enabled; no first-AGM default is determined.",
+                            statutory_basis="Section 81(1), Companies Act 1994 (Bangladesh)",
+                            state=RuleState.UNKNOWN, eval_state="UNKNOWN",
+                        ))
+                    elif self.today > deadline:
                         delay = (self.today - deadline).days
                         severity = Severity.BLACK if delay > 365 else Severity.RED
                         self._add_flag(ComplianceFlag(
