@@ -4,6 +4,7 @@ import pytest
 
 from app.compliance.rule_outcome_ledger import build_rule_outcomes_snapshot
 from canonical_architecture.rjsc_scope import (
+    RJSC_DEADLINE_RULE_IDS,
     RJSC_IN_SCOPE_RULE_IDS,
     RJSC_OUT_OF_SCOPE_RULE_IDS,
     RJSC_PARTIAL_RULE_IDS,
@@ -43,6 +44,9 @@ def test_tracker_has_exactly_85_rules_in_three_disjoint_scope_classes():
     assert RJSC_OUT_OF_SCOPE_RULE_IDS == EXPECTED_DISABLED
     assert len(RJSC_PARTIAL_RULE_IDS) == 41
     assert len(RJSC_OUT_OF_SCOPE_RULE_IDS) == 16
+    assert len(RJSC_DEADLINE_RULE_IDS) == 27
+    assert RJSC_DEADLINE_RULE_IDS.issubset(RJSC_IN_SCOPE_RULE_IDS)
+    assert not (RJSC_DEADLINE_RULE_IDS & RJSC_NO_DEADLINE_RULE_IDS)
     assert not (RJSC_IN_SCOPE_RULE_IDS & RJSC_PARTIAL_RULE_IDS)
     assert not (RJSC_IN_SCOPE_RULE_IDS & RJSC_OUT_OF_SCOPE_RULE_IDS)
     assert not (RJSC_PARTIAL_RULE_IDS & RJSC_OUT_OF_SCOPE_RULE_IDS)
