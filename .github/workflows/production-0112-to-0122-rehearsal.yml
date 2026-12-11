@@ -255,7 +255,7 @@ jobs:
           path: artifacts/
 
       - name: Upload isolated migration rehearsal report
-        if: always() && hashFiles('artifacts/neon-production-0112-to-0132.json') != ''
+        if: always() && hashFiles('artifacts/neon-production-0112-to-0136.json') != ''
         uses: actions/upload-artifact@v4
         with:
           name: nlc-production-0112-to-0132-rehearsal
