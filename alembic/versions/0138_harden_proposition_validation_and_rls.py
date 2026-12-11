@@ -92,6 +92,46 @@ def upgrade() -> None:
             public.nlc_jsonb_temporal_versions_complete(jsonb) FROM PUBLIC
     """)
     op.execute("""
+        CREATE FUNCTION public.nlc_jsonb_evidence_uncontradicted(
+            evidence_links jsonb,
+            contradictory_evidence jsonb
+        )
+        RETURNS boolean
+        LANGUAGE sql
+        IMMUTABLE
+        STRICT
+        PARALLEL SAFE
+        SET search_path = pg_catalog, public
+        AS $function$
+            SELECT CASE
+                WHEN jsonb_typeof(evidence_links) <> 'array'
+                  OR jsonb_typeof(contradictory_evidence) <> 'array'
+                THEN FALSE
+                ELSE NOT EXISTS (
+                    SELECT 1
+                    FROM (
+                        SELECT value
+                        FROM jsonb_array_elements(evidence_links) AS item(value)
+                        UNION ALL
+                        SELECT value
+                        FROM jsonb_array_elements(contradictory_evidence) AS item(value)
+                    ) AS evidence(value)
+                    WHERE jsonb_typeof(evidence.value) <> 'object'
+                       OR evidence.value->>'polarity' = 'CONTRADICTS'
+                       OR evidence.value->>'verification_status' IS DISTINCT FROM 'VERIFIED'
+                )
+            END
+        $function$
+    """)
+    op.execute("""
+        REVOKE ALL ON FUNCTION
+            public.nlc_jsonb_evidence_uncontradicted(jsonb, jsonb) FROM PUBLIC
+    """)
+    op.execute("""
+        GRANT EXECUTE ON FUNCTION
+            public.nlc_jsonb_evidence_uncontradicted(jsonb, jsonb) TO nlc_app_role
+    """)
+    op.execute("""
         GRANT EXECUTE ON FUNCTION
             public.nlc_jsonb_temporal_versions_complete(jsonb) TO nlc_app_role
     """)
@@ -111,6 +151,7 @@ def upgrade() -> None:
         "AND COALESCE(dependency_mapping_status = 'RESOLVED', FALSE) "
         "AND COALESCE(uncertainty_assessment_status = 'RESOLVED', FALSE) "
         "AND COALESCE(contradiction_assessment_status = 'ASSESSED', FALSE) "
+        "AND COALESCE(public.nlc_jsonb_evidence_uncontradicted(evidence_links, contradictory_evidence), FALSE) "
         "AND COALESCE(temporal->>'interval_status' = 'RESOLVED', FALSE) "
         "AND COALESCE(temporal->>'effective_from' ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$', FALSE) "
         "AND COALESCE(temporal->>'effective_to_exclusive' IS NULL OR temporal->>'effective_to_exclusive' > temporal->>'effective_from', FALSE) "
@@ -166,6 +207,10 @@ def downgrade() -> None:
         "legal_proposition_versions",
         type_="check",
     )
+    op.execute("""
+        DROP FUNCTION IF EXISTS
+            public.nlc_jsonb_evidence_uncontradicted(jsonb, jsonb)
+    """)
     op.execute("""
         DROP FUNCTION IF EXISTS
             public.nlc_jsonb_temporal_versions_complete(jsonb)
