@@ -283,6 +283,7 @@ class CompanyProfile:
     agm_minutes_prepared: bool | None = None
     first_auditor_appointed: bool | None = None
     first_auditor_appointment_date: Optional[date] = None
+    auditor_appointment_info_received_date: Optional[date] = None
     first_auditor_appointment_verified: bool = False
     first_auditor_appointment_evidence_ref: str | None = None
     first_auditor_appointment_verified_at: date | None = None
@@ -1427,21 +1428,10 @@ class NLCRuleEngine:
     # ───────────────────────────────────────────────────────────────────
     # MODULE 1: AUDITOR
     # ───────────────────────────────────────────────────────────────────
-    @staticmethod
-    def _add_months(d: date, months: int) -> date:
-        """Add calendar months, clamping to the last valid day of the target month."""
-        import calendar as _cal
-        month_index = d.year * 12 + d.month - 1 + months
-        target_year, zero_month = divmod(month_index, 12)
-        target_month = zero_month + 1
-        last_day = _cal.monthrange(target_year, target_month)[1]
-        return date(target_year, target_month, min(d.day, last_day))
-
     def _run_auditor_rules(self, c: CompanyProfile) -> None:
-        # P0 LEGAL FIX: Section 210(6) requires first auditor appointment
-        # "within one month" of registration. "One month" = CALENDAR MONTH,
-        # not 30 days. Using 30 days is legally incorrect for months with
-        # 28/29/31 days.
+        # AUD-001 has conflicting candidate triggers in the tracker and audit
+        # checklist. The persisted definition selects the anchor; no fallback
+        # between incorporation and information-received dates is permitted.
         reg_date = c.incorporation_date
         verified = set(getattr(c, "verified_fact_keys", ()) or ())
         appointment_verified = (
@@ -1465,7 +1455,7 @@ class NLCRuleEngine:
                 eval_state="UNKNOWN",
             ))
 
-        if not appointment_verified or reg_date is None:
+        if not appointment_verified:
             add_aud001_unknown(
                 "FIRST_AUDITOR_EVIDENCE_UNVERIFIED",
                 "First-auditor appointment status or incorporation date lacks verified source evidence; no statutory default is inferred.",
@@ -1475,9 +1465,13 @@ class NLCRuleEngine:
             if deadline_definition is None:
                 deadline_event_date = None
             elif deadline_definition.anchor_event == "incorporation_date":
-                deadline_event_date = reg_date
+                deadline_event_date = (
+                    reg_date if "incorporation_date" in verified else None
+                )
             elif deadline_definition.anchor_event == "appointment_info_received_date":
                 deadline_event_date = getattr(c, "auditor_appointment_info_received_date", None)
+                if "auditor_appointment_info_received_date" not in verified:
+                    deadline_event_date = None
             else:
                 deadline_event_date = None
             deadline = deadline_due_date_for_rule("AUD-001", deadline_event_date)
