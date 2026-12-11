@@ -70,6 +70,12 @@ class DeadlineDefinition:
             or any(ch not in "0123456789abcdef" for ch in self.source_sha256)
         ):
             raise ValueError("source_sha256 must be a lowercase SHA-256 hex digest")
+        if self.enabled and self.scope not in {"RJSC_PRIVATE_LTD", "RJSC_ONLY"}:
+            raise ValueError("only RJSC private-company deadline definitions may be enabled")
+        if self.enabled and self.deadline_value is None and self.deadline_days is None:
+            raise ValueError("enabled deadline definitions require a resolved period")
+        if self.enabled and not self.source_url.startswith("https://"):
+            raise ValueError("enabled deadline definitions require an HTTPS source URL")
         if self.enabled and self.source_sha256 is None:
             raise ValueError("enabled deadline definitions require a source SHA-256")
 
