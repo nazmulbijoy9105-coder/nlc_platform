@@ -155,6 +155,8 @@ class DirectorChange:
     director_id: str
     event_type: str
     event_date: date | None
+    event_date_verified: bool = False
+    event_date_evidence_ref: str | None = None
     # Form XII status and section 93(2) director-consent status are separate facts.
     # None means not verified; absence of an upload is not proof of non-filing.
     form_filed: bool | None = None
@@ -2578,7 +2580,11 @@ class NLCRuleEngine:
                 else "DIR-002" if change.event_type in ("resignation", "removal", "death")
                 else None
             )
-            if change.event_date is None:
+            if (
+                change.event_date is None
+                or not change.event_date_verified
+                or not change.event_date_evidence_ref
+            ):
                 if deadline_rule_id is not None:
                     self._add_flag(ComplianceFlag(
                         rule_id=deadline_rule_id,
@@ -2587,8 +2593,8 @@ class NLCRuleEngine:
                         score_impact=0,
                         revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                         description=(
-                            "The verified appointment/cessation event date is missing; "
-                            "the Section 115 filing period cannot be calculated."
+                            "The appointment/cessation event date is missing or lacks "
+                            "independent provenance; the Section 115 filing period cannot be calculated."
                         ),
                         statutory_basis="Section 115(2), Companies Act 1994 (Bangladesh)",
                         detail={"director_id": change.director_id, "event_type": change.event_type},
