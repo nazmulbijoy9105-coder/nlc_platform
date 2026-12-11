@@ -16,6 +16,7 @@ on:
       - "scripts/check_rule_verification.py"
       - "scripts/rehearse_fresh_install_0001_to_head.py"
       - ".github/workflows/neon-fresh-install-staging.yml"
+      - ".github/workflows/production-0112-to-0122-rehearsal.yml"
   workflow_dispatch:
 
 permissions:
