@@ -308,6 +308,7 @@ def _valid_legal_approval_evidence(
         or not str(source["provision_citation"] or "").strip()
         or source["provision_citation"] != legal.get("exact_provision")
         or not str(source["mapping_rationale"] or "").strip()
+        or source["mapping_rule_id"] != rule_id
         or source["source_effective_from"] != revision["effective_from"]
         or source["source_effective_to"] != revision["effective_to"]
     ):
@@ -372,8 +373,16 @@ async def load_persisted_legal_approval_rule_ids(
                     SELECT sequence_no, event_type, release_scope, decision,
                            rule_id, source_id, mapping_id, deadline_definition_id,
                            actor_id, reason, event_metadata, previous_event_hash,
-                           event_hash, created_at
-                      FROM public.legal_rule_release_events
+                           event_hash, created_at,
+                           s.artifact_sha256, s.artifact_uri,
+                           s.effective_from AS source_effective_from,
+                           s.effective_to AS source_effective_to,
+                           m.mapping_kind, m.provision_citation,
+                           m.rationale AS mapping_rationale,
+                           m.rule_id AS mapping_rule_id
+                      FROM public.legal_rule_release_events e
+                      LEFT JOIN public.legal_sources s ON s.id = e.source_id
+                      LEFT JOIN public.legal_rule_source_mappings m ON m.id = e.mapping_id
                      ORDER BY sequence_no
                     """
                 )
