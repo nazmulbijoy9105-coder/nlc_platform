@@ -107,7 +107,7 @@ def test_unresolved_deadline_days_remain_insufficient_data():
         source_url="https://bdlaws.minlaw.gov.bd/act-788.html",
         scope="RJSC_ONLY",
         definition_version="unresolved",
-        enabled=True,
+        enabled=False,
     )
     assert evaluate(
         "CAP-002", date(2026, 1, 1), date(2026, 1, 2),
