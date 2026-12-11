@@ -1,9 +1,4 @@
-"""Create the declarative, versioned legal deadline table.
-
-Deadline rows are data, not Python constants. No candidate deadline is seeded
-without the checklist's source-backed rule/event mapping. The release gate
-remains closed until the controlled registry loader has complete in-scope rows.
-"""
+"""Extend the existing source-linked legal deadline registry for rule evaluation."""
 from alembic import op
 import sqlalchemy as sa
 
@@ -14,38 +9,36 @@ depends_on = None
 
 
 def upgrade() -> None:
-    op.create_table(
+    # legal_deadline_definitions already exists as the source-linked, effective-
+    # dated ledger. Extend that authoritative table; do not create a parallel one.
+    op.add_column("legal_deadline_definitions", sa.Column("form", sa.String(40), nullable=True), schema="public")
+    op.add_column("legal_deadline_definitions", sa.Column("anchor_event", sa.String(100), nullable=True), schema="public")
+    op.add_column("legal_deadline_definitions", sa.Column("deadline_days", sa.Integer(), nullable=True), schema="public")
+    op.add_column("legal_deadline_definitions", sa.Column("statutory_section", sa.String(160), nullable=True), schema="public")
+    op.add_column("legal_deadline_definitions", sa.Column("source_url", sa.Text(), nullable=True), schema="public")
+    op.add_column("legal_deadline_definitions", sa.Column("scope", sa.String(32), nullable=False, server_default="DISABLED"), schema="public")
+    op.create_check_constraint(
+        "ck_legal_deadline_days_nonnegative",
         "legal_deadline_definitions",
-        sa.Column("rule_id", sa.String(length=20), primary_key=True),
-        sa.Column("form", sa.String(length=40), nullable=False),
-        sa.Column("anchor_event", sa.String(length=100), nullable=False),
-        sa.Column("deadline_days", sa.Integer(), nullable=False),
-        sa.Column("statutory_section", sa.String(length=160), nullable=False),
-        sa.Column("source_url", sa.Text(), nullable=False),
-        sa.Column("scope", sa.String(length=32), nullable=False, server_default="DISABLED"),
-        sa.Column("definition_version", sa.String(length=40), nullable=False),
-        sa.Column("source_sha256", sa.String(length=64), nullable=True),
-        sa.Column("enabled", sa.Boolean(), nullable=False, server_default=sa.false()),
-        sa.Column("created_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()),
-        sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()),
-        sa.CheckConstraint("deadline_days >= 0", name="ck_legal_deadline_days_nonnegative"),
-        sa.CheckConstraint("scope IN ('RJSC_ONLY','OUT_OF_SCOPE','DISABLED')", name="ck_legal_deadline_scope"),
-        sa.CheckConstraint(
-            "source_sha256 IS NULL OR source_sha256 ~ '^[0-9a-f]{64}$'",
-            name="ck_legal_deadline_source_sha256",
-        ),
+        "deadline_days IS NULL OR deadline_days >= 0",
+        schema="public",
+    )
+    op.create_check_constraint(
+        "ck_legal_deadline_scope",
+        "legal_deadline_definitions",
+        "scope IN ('RJSC_ONLY','OUT_OF_SCOPE','DISABLED')",
         schema="public",
     )
     op.create_index(
-        "ix_legal_deadline_enabled_scope",
+        "ix_legal_deadline_rule_scope_effective",
         "legal_deadline_definitions",
-        ["enabled", "scope"],
+        ["rule_id", "scope", "effective_from", "effective_to"],
         schema="public",
     )
 
 
 def downgrade() -> None:
     raise RuntimeError(
-        "0133 is forward-only: deadline definitions are versioned legal data; "
-        "retire or supersede rows instead of dropping the table."
+        "0133 is forward-only: deadline registry structure is append-only; "
+        "retire or supersede definitions rather than removing deadline metadata."
     )
