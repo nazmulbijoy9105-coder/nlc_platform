@@ -2846,9 +2846,9 @@ class NLCRuleEngine:
                 self._add_flag(flag)
                 transfer_review_flags.append(flag)
 
-            # Section 38(4): where registration is refused, the company
-            # must notify both transferor and transferee within 30 days of
-            # lodgement. Do not infer refusal or non-notice from missing data.
+            # TR-004 is PARTIAL in the current tracker. Keep a neutral
+            # counsel-review prompt; do not run a deadline comparison or emit
+            # an adverse conclusion until its scope and legal disposition change.
             if (
                 transfer.registration_refused is True
                 and transfer.refusal_notice_sent is False
@@ -2856,27 +2856,24 @@ class NLCRuleEngine:
                 and bool(transfer.refusal_decision_evidence_ref)
             ):
                 refusal_delay = (self.today - transfer.instrument_lodged_date).days
-                if refusal_delay > 30:
-                    flag = ComplianceFlag(
-                        rule_id="TR-004",
-                        flag_code="TRANSFER_REFUSAL_NOTICE_REQUIRES_REVIEW",
-                        severity=Severity.NOT_EVALUATED,
-                        score_impact=0,
-                        revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                        description=(
-                            f"A refusal to register is reported but notice to both "
-                            f"parties is not verified {refusal_delay} days after the "
-                            "instrument was lodged. Section 38(4) requires notice "
-                            "within 30 days; verify lodgement, refusal, dispatch and "
-                            "receipt evidence before any default conclusion."
-                        ),
-                        statutory_basis="Section 38(4), Companies Act 1994 (Bangladesh)",
-                        state=RuleState.REQUIRES_LAWYER_JUDGMENT,
-                        eval_state="UNKNOWN",
-                        detail={"transfer_id": transfer.transfer_id, "delay": refusal_delay},
-                    )
-                    self._add_flag(flag)
-                    transfer_review_flags.append(flag)
+                flag = ComplianceFlag(
+                    rule_id="TR-004",
+                    flag_code="TRANSFER_REFUSAL_NOTICE_REQUIRES_REVIEW",
+                    severity=Severity.NOT_EVALUATED,
+                    score_impact=0,
+                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                    description=(
+                        "A refusal to register is reported but notice to both parties "
+                        "is not verified. Review the lodgement, refusal, dispatch and "
+                        "receipt evidence under section 38(4); no deadline breach is determined."
+                    ),
+                    statutory_basis="Section 38(4), Companies Act 1994 (Bangladesh)",
+                    state=RuleState.REQUIRES_LAWYER_JUDGMENT,
+                    eval_state="UNKNOWN",
+                    detail={"transfer_id": transfer.transfer_id, "elapsed_days": refusal_delay},
+                )
+                self._add_flag(flag)
+                transfer_review_flags.append(flag)
 
             # Section 38(7) preserves the company's power under its Articles
             # to refuse registration; it does not make every restricted transfer
