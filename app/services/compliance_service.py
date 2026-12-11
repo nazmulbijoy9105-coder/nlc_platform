@@ -1586,6 +1586,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 output.flags,
                 applicability_results=applicability_results,
                 catalogue_identity_conflicts=catalogue_identity_conflicts or {},
+                informational_flags=getattr(output, "informational_flags", []),
             )
         )
         rule_outcomes_hash = hash_rule_outcomes_snapshot(rule_outcomes_snapshot)
