@@ -50,7 +50,7 @@ def test_rehearsal_head_tracks_the_single_repository_alembic_head():
 
     heads = revisions - referenced
     assert heads == {EXPECTED_HEAD_REVISION}
-    assert EXPECTED_HEAD_REVISION == "0132_merge_legal_traceability_and_candidate_ledger"
+    assert EXPECTED_HEAD_REVISION == "0134_evaluation_registry_deadline_hashes"
     assert EXPECTED_START_REVISION == "0042_dedup_key"
 
 
@@ -235,7 +235,7 @@ def test_production_rehearsal_active_catalogue_guard_names_0125():
 
 def test_production_parity_audit_is_pinned_to_the_repository_head():
     assert PRODUCTION_AUDIT_EXPECTED_REVISION == EXPECTED_HEAD_REVISION
-    assert PRODUCTION_AUDIT_EXPECTED_REVISION == "0132_merge_legal_traceability_and_candidate_ledger"
+    assert PRODUCTION_AUDIT_EXPECTED_REVISION == "0134_evaluation_registry_deadline_hashes"
 
 
 def test_production_rehearsal_requires_exact_0112_baseline_and_rejects_resume():
@@ -243,8 +243,8 @@ def test_production_rehearsal_requires_exact_0112_baseline_and_rejects_resume():
         encoding="utf-8"
     )
     assert 'START_REVISION = "0112_runtime_acl_and_alembic_rls"' in source
-    assert 'HEAD_REVISION = "0132_merge_legal_traceability_and_candidate_ledger"' in source
-    assert 'HEAD_REVISION = "0132_merge_legal_traceability_and_candidate_ledger"' in source
+    assert 'HEAD_REVISION = "0134_evaluation_registry_deadline_hashes"' in source
+    assert 'HEAD_REVISION = "0134_evaluation_registry_deadline_hashes"' in source
     assert "Fresh disposable rehearsal must start at exactly" in source
     assert "if revisions != [START_REVISION]:" in source
     assert "verified_existing_rehearsal" not in source
