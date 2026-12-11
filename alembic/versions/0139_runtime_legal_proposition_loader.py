@@ -79,6 +79,27 @@ def upgrade() -> None:
                               lower(coalesce(v.authority->>'source_sha256', ''))
                           AND ls.official_url = v.authority->>'official_uri'
                     )
+                    AND jsonb_typeof(v.temporal_versions) = 'array'
+                    AND jsonb_array_length(v.temporal_versions) > 0
+                    AND NOT EXISTS (
+                        SELECT 1
+                        FROM jsonb_array_elements(v.temporal_versions) AS version(value)
+                        WHERE coalesce(version.value->>'source_record_id', '') = ''
+                           OR NOT EXISTS (
+                               SELECT 1
+                               FROM public.legal_sources AS temporal_source
+                               WHERE (
+                                   temporal_source.id::text =
+                                       version.value->>'source_record_id'
+                                   OR temporal_source.source_key =
+                                       version.value->>'source_record_id'
+                               )
+                                 AND lower(coalesce(temporal_source.artifact_sha256, '')) =
+                                     lower(coalesce(version.value->>'source_sha256', ''))
+                                 AND temporal_source.official_url =
+                                     version.value->>'official_uri'
+                           )
+                    )
                 ) AS source_artifacts_verified
             FROM latest AS v
             ORDER BY v.rule_id
