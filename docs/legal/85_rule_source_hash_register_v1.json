@@ -2,8 +2,8 @@
   "register_type": "NLC_85_RULE_PRIMARY_SOURCE_HASH_REGISTER",
   "as_of_date": "2026-12-11",
   "canonical_rule_count": 85,
-  "hash_coverage": "83/85 reconciled against the 2026-12-11 capture artifact; latest automated apply report was 82/85 before the FX-001 URL mapping correction",
-  "unique_primary_source_count": 9,
+  "hash_coverage": "84/85 reconciled against the 2026-12-11 capture artifact; only INC-006 remains without current primary-source bytes",
+  "unique_primary_source_count": 10,
   "hash_semantics": "SHA-256 of exact bytes retrieved from the listed official issuer/Gazette URL; byte integrity only, not legal authenticity or legal-effect approval.",
   "sources": [
     {
@@ -15,6 +15,21 @@
       "content_type": "application/pdf",
       "retrieved_at_utc": "2026-12-10T20:10:51.090332+00:00",
       "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
+    },
+    {
+      "source_id": "BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE",
+      "title": "Finance Act 2022 (Act XIII of 2022) — DPP Gazette PDF, Schedule I replacement",
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf",
+      "sha256": "76fb0baa2122930c66d054da5a9d18c4e1b0a5cf47ff8f281c2618959b1a21eb",
+      "bytes": 915019,
+      "content_type": "application/pdf",
+      "retrieved_at_utc": "2026-12-11T12:02:54.695992+00:00",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "final_url": "https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf",
+      "artifact_path": "artifacts/BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE.pdf",
+      "source_roles": [
+        "RULE_AMENDMENT_CANDIDATE"
+      ]
     },
     {
       "source_id": "SRC-1f6cd87d2e789c4a",
@@ -409,6 +424,10 @@
       "SRC-618b6f0bce839c6c"
     ],
     [
+      "TR-002",
+      "BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE"
+    ],
+    [
       "TR-003",
       "SRC-618b6f0bce839c6c"
     ],
@@ -454,18 +473,17 @@
     "unique_recorded_source_urls": 54,
     "captured_source_urls": 48,
     "failed_or_rejected_source_urls": 6,
-    "rules_with_primary_source_hash_count": 83,
-    "rules_missing_primary_source_hash_count": 2,
+    "rules_with_primary_source_hash_count": 84,
+    "rules_missing_primary_source_hash_count": 1,
     "captured_artifact_hashes_recomputed_and_verified": 48,
     "captured_artifact_size_checks_passed": 48,
-    "status": "PARTIAL — 83/85 PRIMARY SOURCE BYTES HASHED; BIDA PROCEDURE 2023 AND STAMP ACT PRIMARY BYTES STILL NOT IN LATEST ARTIFACT",
+    "status": "PARTIAL — 84/85 PRIMARY SOURCE BYTES HASHED; INC-006 BIDA PROCEDURE 2023 BYTES STILL NOT IN LATEST ARTIFACT",
     "workflow_report_count": 82,
     "missing_rule_ids": [
-      "INC-006",
-      "TR-002"
+      "INC-006"
     ],
-    "post_capture_reconciliation_count": 83,
-    "post_capture_reconciliation_note": "FX-001 was captured as a primary source in the manifest at https://bdlaws.minlaw.gov.bd/act-218.html; the earlier apply report missed it because the workpack still pointed to a different Bangladesh Bank PDF. The interval register and workpack now use the captured BDLaws URL."
+    "post_capture_reconciliation_count": 84,
+    "post_capture_reconciliation_note": "The automated apply report was 82/85 because FX-001 and TR-002 primary URLs in the workpack did not match captured official records. The BDLaws FERA text and Finance Act 2022 DPP Gazette bytes were independently matched to their current primary-source URLs and SHA-256/size verified; both are now mapped to their respective rules."
   },
   "related_sources": [
     {
