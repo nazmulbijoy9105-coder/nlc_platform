@@ -168,11 +168,10 @@ async def resolve_from_registry(
 def _release_event_chain_is_valid(events: list[Any]) -> bool:
     """Verify the complete append-only owner-decision event hash chain."""
     previous_hash = None
-    previous_sequence = None
     for event in events:
-        sequence = int(event["sequence_no"])
-        if previous_sequence is not None and sequence != previous_sequence + 1:
-            return False
+        # PostgreSQL identity sequences may legitimately have gaps after
+        # rolled-back inserts; hash continuity, not sequence contiguity, is
+        # the integrity condition.
         if event["previous_event_hash"] != previous_hash:
             return False
         created_at = event["created_at"]
@@ -203,7 +202,6 @@ def _release_event_chain_is_valid(events: list[Any]) -> bool:
         if digest != event["event_hash"]:
             return False
         previous_hash = digest
-        previous_sequence = sequence
     return True
 
 
