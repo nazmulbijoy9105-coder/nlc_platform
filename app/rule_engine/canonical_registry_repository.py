@@ -311,6 +311,7 @@ def _valid_legal_approval_evidence(
         event is None
         or str(event["event_hash"]) != owner["event_hash"]
         or str(event["actor_id"]) != str(owner["actor_id"])
+        or str(event["actor_id"]) == str(legal.get("reviewer_id"))
         or event["event_type"] != "PRODUCT_OWNER_APPROVED"
         or event["release_scope"] != "SCORING"
         or event["decision"] != "APPROVED"
