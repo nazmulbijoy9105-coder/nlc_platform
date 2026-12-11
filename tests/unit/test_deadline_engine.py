@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import date, datetime, timezone
 
 import pytest
@@ -176,3 +177,18 @@ def test_partial_and_disabled_deadline_scopes_never_evaluate():
     filed = date(2026, 1, 2)
     assert evaluate("ACC-003", event, filed, definitions=[partial]) == DeadlineStatus.INSUFFICIENT_DATA
     assert evaluate("BSEC-001", event, filed, definitions=[disabled]) == DeadlineStatus.INSUFFICIENT_DATA
+
+
+def test_deadline_table_hash_binds_direction_and_holiday_payload():
+    base = row()
+    before = replace(base, deadline_direction="BEFORE_EVENT")
+    holiday = replace(base, holiday_data_hash="e" * 64)
+    assert deadline_table_hash([base]) != deadline_table_hash([before])
+    assert deadline_table_hash([base]) != deadline_table_hash([holiday])
+
+
+def test_enabled_deadline_requires_explicit_trigger_day_and_holiday_policy():
+    with pytest.raises(ValueError, match="calendar/holiday"):
+        replace(row(), adjustment="NEXT_BUSINESS_DAY")
+    with pytest.raises(ValueError, match="calendar/holiday"):
+        replace(row(), exclude_trigger_day=False)
