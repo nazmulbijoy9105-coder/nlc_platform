@@ -1900,6 +1900,8 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 "black_flags": row.black_flags_count if released else 0,
                 "override": row.override_applied if released else False,
                 "calculated_at": row.calculated_at.isoformat(),
+                "rule_registry_hash": row.rule_registry_hash,
+                "deadline_table_hash": row.deadline_table_hash,
             })
         return history
 
