@@ -8,10 +8,13 @@ principals under RLS; all writes remain denied.
 """
 from __future__ import annotations
 
+import hashlib
+import json
+import re
 from datetime import date, datetime
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -160,3 +163,257 @@ async def resolve_from_registry(
             effective_date=effective_date,
             detail="Canonical registry could not be read with the supplied database session.",
         )
+
+
+def _release_event_chain_is_valid(events: list[Any]) -> bool:
+    """Verify the complete append-only owner-decision event hash chain."""
+    previous_hash = None
+    previous_sequence = None
+    for event in events:
+        sequence = int(event["sequence_no"])
+        if previous_sequence is not None and sequence != previous_sequence + 1:
+            return False
+        if event["previous_event_hash"] != previous_hash:
+            return False
+        created_at = event["created_at"]
+        if not isinstance(created_at, datetime) or created_at.tzinfo is None:
+            return False
+        payload = {
+            "event_type": event["event_type"],
+            "release_scope": event["release_scope"],
+            "decision": event["decision"],
+            "rule_id": event["rule_id"],
+            "source_id": str(event["source_id"]) if event["source_id"] else None,
+            "mapping_id": str(event["mapping_id"]) if event["mapping_id"] else None,
+            "deadline_definition_id": (
+                str(event["deadline_definition_id"])
+                if event["deadline_definition_id"] else None
+            ),
+            "actor_id": str(event["actor_id"]),
+            "reason": event["reason"],
+            "metadata": event["event_metadata"] or {},
+            "previous_event_hash": previous_hash,
+            "created_at": created_at.isoformat(),
+        }
+        digest = hashlib.sha256(
+            json.dumps(
+                payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+            ).encode("utf-8")
+        ).hexdigest()
+        if digest != event["event_hash"]:
+            return False
+        previous_hash = digest
+        previous_sequence = sequence
+    return True
+
+
+def _valid_legal_approval_evidence(
+    evidence: Any,
+    *,
+    rule_id: str,
+    revision: Any,
+    event: Any,
+) -> bool:
+    """Validate the persisted practitioner review plus separate owner event.
+
+    This schema is intentionally strict. A product-owner event alone is not
+    legal verification; a registry revision or identity match alone is not
+    approval. Missing or malformed evidence never authorizes a finding.
+    """
+    if not isinstance(evidence, dict):
+        return False
+    if evidence.get("approval_policy") != (
+        "qualified_bd_legal_practitioner_plus_product_owner_disposition"
+    ):
+        return False
+    legal = evidence.get("qualified_legal_review")
+    source_evidence = evidence.get("source_evidence")
+    owner = evidence.get("product_owner_disposition")
+    if not all(isinstance(value, dict) for value in (legal, source_evidence, owner)):
+        return False
+
+    required_legal = (
+        "reviewer_name", "reviewer_qualification", "enrolment_number",
+        "reviewed_at", "exact_proposition", "applicability_analysis",
+        "exceptions_analysis", "remedy_analysis",
+    )
+    if (
+        legal.get("decision") != "VALIDATED"
+        or legal.get("jurisdiction") != "BD"
+        or legal.get("rule_id") != rule_id
+        or any(not str(legal.get(key) or "").strip() for key in required_legal)
+        or legal.get("source_artifact_bytes_independently_checked") is not True
+    ):
+        return False
+    try:
+        reviewed_at = date.fromisoformat(str(legal["reviewed_at"])[:10])
+    except (TypeError, ValueError):
+        return False
+    if reviewed_at > date.today():
+        return False
+
+    source_hash = str(source_evidence.get("artifact_sha256") or "")
+    if (
+        not re.fullmatch(r"[0-9a-f]{64}", source_hash)
+        or not source_evidence.get("source_id")
+        or not source_evidence.get("mapping_id")
+        or source_evidence.get("artifact_bytes_independently_checked") is not True
+    ):
+        return False
+    if (
+        owner.get("decision") != "APPROVED"
+        or not owner.get("actor_id")
+        or not re.fullmatch(r"[0-9a-f]{64}", str(owner.get("event_hash") or ""))
+    ):
+        return False
+    definition = revision["definition_json"]
+    if not isinstance(definition, dict):
+        return False
+    from app.rule_engine.canonical_identity import canonical_definition_hash
+    try:
+        if canonical_definition_hash(definition) != revision["definition_hash"]:
+            return False
+    except (TypeError, ValueError):
+        return False
+    if not re.fullmatch(r"[0-9a-f]{64}", str(revision["evaluator_artifact_hash"] or "")):
+        return False
+
+    if (
+        event is None
+        or str(event["event_hash"]) != owner["event_hash"]
+        or str(event["actor_id"]) != str(owner["actor_id"])
+        or event["event_type"] != "PRODUCT_OWNER_APPROVED"
+        or event["release_scope"] != "SCORING"
+        or event["decision"] != "APPROVED"
+        or event["rule_id"] != rule_id
+        or str(event["source_id"]) != str(source_evidence["source_id"])
+        or str(event["mapping_id"]) != str(source_evidence["mapping_id"])
+    ):
+        return False
+    metadata = event["event_metadata"] or {}
+    if (
+        metadata.get("decision_basis") != "AUTHENTICATED_SUPER_ADMIN_PRODUCT_OWNER"
+        or metadata.get("accepted_rule_id") != rule_id
+        or metadata.get("source_artifact_sha256") != source_hash
+        or metadata.get("source_artifact_bytes_independently_checked") is not False
+        or metadata.get("legal_verification_status_unchanged") is not True
+    ):
+        return False
+
+    source = event
+    if (
+        source["artifact_sha256"] != source_hash
+        or not str(source["artifact_uri"] or "").strip()
+        or source["mapping_kind"] != "RULE_BASIS"
+        or not str(source["provision_citation"] or "").strip()
+        or source["provision_citation"] != legal.get("exact_provision")
+        or not str(source["mapping_rationale"] or "").strip()
+        or source["source_effective_from"] != revision["effective_from"]
+        or source["source_effective_to"] != revision["effective_to"]
+    ):
+        return False
+    return True
+
+
+async def load_persisted_legal_approval_rule_ids(
+    session: AsyncSession,
+    *,
+    effective_date: date,
+) -> frozenset[str]:
+    """Return only RJSC rule IDs with complete, current persisted legal approval.
+
+    Reads use the caller's existing signed app session and 0117 SELECT/RLS
+    policy. No static/in-process allowlist is trusted. Every qualifying rule
+    must have one resolved canonical alias, one active dated revision, a
+    matching canonical definition digest, a qualified Bangladesh-practitioner
+    review, a separately authenticated product-owner approval event, source
+    and mapping parity, and an intact global event hash chain.
+    """
+    if not isinstance(effective_date, date) or isinstance(effective_date, datetime):
+        return frozenset()
+    try:
+        rows = (
+            await session.execute(
+                text(
+                    """
+                    SELECT i.obligation_key, i.identity_status, i.jurisdiction,
+                           a.historical_rule_id, a.source_namespace,
+                           a.resolution_status, a.valid_from AS alias_valid_from,
+                           a.valid_to AS alias_valid_to,
+                           r.id AS revision_id, r.effective_from, r.effective_to,
+                           r.definition_json, r.definition_hash, r.approval_state,
+                           r.approval_evidence, r.evaluator_artifact_hash
+                      FROM public.legal_rule_identities i
+                      JOIN public.legal_rule_aliases a
+                        ON a.canonical_rule_id = i.id
+                      JOIN public.legal_rule_revisions r
+                        ON r.canonical_rule_id = i.id
+                     WHERE i.jurisdiction = 'BD'
+                       AND i.identity_status = 'ACTIVE'
+                       AND a.source_namespace = 'NLC_ENGINE_REGISTRY_V2'
+                       AND a.resolution_status = 'RESOLVED'
+                       AND a.valid_from <= :effective_date
+                       AND (a.valid_to IS NULL OR :effective_date < a.valid_to)
+                       AND r.approval_state = 'APPROVED'
+                       AND r.effective_from <= :effective_date
+                       AND (r.effective_to IS NULL OR :effective_date < r.effective_to)
+                    """
+                ),
+                {"effective_date": effective_date},
+            )
+        ).mappings().all()
+        if not rows:
+            return frozenset()
+
+        events = (
+            await session.execute(
+                text(
+                    """
+                    SELECT sequence_no, event_type, release_scope, decision,
+                           rule_id, source_id, mapping_id, deadline_definition_id,
+                           actor_id, reason, event_metadata, previous_event_hash,
+                           event_hash, created_at
+                      FROM public.legal_rule_release_events
+                     ORDER BY sequence_no
+                    """
+                )
+            )
+        ).mappings().all()
+        if not _release_event_chain_is_valid(list(events)):
+            return frozenset()
+        events_by_hash = {str(event["event_hash"]): event for event in events}
+        approved: set[str] = set()
+        candidate_counts: dict[str, int] = {}
+        for row in rows:
+            rule_id = str(row["historical_rule_id"] or "")
+            candidate_counts[rule_id] = candidate_counts.get(rule_id, 0) + 1
+        for row in rows:
+            rule_id = str(row["historical_rule_id"] or "")
+            if (
+                candidate_counts.get(rule_id) != 1
+                or not rule_id
+                or row["source_namespace"] != "NLC_ENGINE_REGISTRY_V2"
+                or row["obligation_key"] != f"BD:NLC_ENGINE_REGISTRY_V2:{rule_id}"
+                or row["identity_status"] != "ACTIVE"
+                or row["jurisdiction"] != "BD"
+                or row["resolution_status"] != "RESOLVED"
+                or row["approval_state"] != "APPROVED"
+            ):
+                continue
+            if row["effective_to"] is not None and row["effective_to"] <= row["effective_from"]:
+                continue
+            evidence = row["approval_evidence"]
+            owner = evidence.get("product_owner_disposition") if isinstance(evidence, dict) else {}
+            event_hash = str(owner.get("event_hash") or "") if isinstance(owner, dict) else ""
+            event = events_by_hash.get(event_hash)
+            if not _valid_legal_approval_evidence(
+                evidence, rule_id=rule_id, revision=row, event=event
+            ):
+                continue
+            approved.add(rule_id)
+        from canonical_architecture.rjsc_scope import is_rjsc_rule_in_scope
+        return frozenset(rule_id for rule_id in approved if is_rjsc_rule_in_scope(rule_id))
+    except DBAPIError:
+        # Permission, RLS, schema or connectivity failures are authorization
+        # failures. The engine receives an empty set and remains fail-closed.
+        return frozenset()
