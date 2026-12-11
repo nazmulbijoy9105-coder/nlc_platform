@@ -395,6 +395,7 @@ def proposition_authorization_status(
         and conditions_resolved
         and exceptions_resolved
         and proposition.temporal.interval_status == "RESOLVED"
+        and adjudication.get("amendment_chain_status") == "COMPLETE"
         and _temporal_versions_are_resolved(proposition.temporal_versions)
         and required_roles_resolved
         and no_stored_contradictions
@@ -523,6 +524,7 @@ def assess_proposition_application(
         or not conditions_ready
         or not exceptions_ready
         or not interval_ready
+        or proposition.adjudication.get("amendment_chain_status") != "COMPLETE"
         or proposition.temporal.effective_from is None
         or proposition.dependency_mapping_status != "RESOLVED"
         or proposition.uncertainty_assessment_status != "RESOLVED"
