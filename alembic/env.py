@@ -198,6 +198,7 @@ MIGRATION_ONLY_TABLES = frozenset({
     "legal_rule_identity_archive",
     "legal_rule_reconciliation_audit",
     "legal_rule_revision_candidates",
+    "legal_qualified_reviewer_credentials",
     "rls_signing_key",
     "section150_legacy_status_snapshot",
     "share_transfer_legacy_status_snapshot",
