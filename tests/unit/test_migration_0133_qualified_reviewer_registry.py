@@ -31,8 +31,11 @@ def test_reviewer_credentials_are_empty_append_only_and_not_app_writable():
     assert "nlc_current_user_principal() IN ('ADMIN', 'CATALOG')" in source
     assert "REVOKE ALL PRIVILEGES" in source
     assert "FROM PUBLIC, nlc_app_role, nlc_ci_audit_role" in source
-    assert "GRANT SELECT" in source
+    assert "SECURITY DEFINER" in source
+    assert "nlc_get_trusted_legal_reviewer_credential" in source
+    assert "GRANT EXECUTE" in source
     assert "TO nlc_app_role" in source
+    assert "GRANT SELECT" not in source
     assert "BEFORE UPDATE OR DELETE" in source
     assert "nlc_reject_legal_traceability_mutation()" in source
     assert "INSERT INTO" not in source
