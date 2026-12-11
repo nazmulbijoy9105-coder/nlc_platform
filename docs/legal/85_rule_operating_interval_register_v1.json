@@ -1840,9 +1840,11 @@
       ],
       "primary_instrument": {
         "title": "BSEC Conditions on Financial Reporting and Disclosure for Listed Companies, Notification dated 20 June 2018",
-        "official_primary_record_id": "BD_BSEC_FINANCIAL_REPORTING_NOTIFICATION_2018",
+        "official_primary_record_id": "SRC-794eff44a6487e87",
         "relevant_provision": "Condition 4(1)–(3)",
-        "scope_note": "Companies listed with any stock exchange in Bangladesh; Q1 45 days (life insurers 90 days), Q2 and Q3 one month; verify issuer/listing status, financial year and any valid extension."
+        "scope_note": "Companies listed with any stock exchange in Bangladesh; Q1 45 days (life insurers 90 days), Q2 and Q3 one month; verify issuer/listing status, financial year and any valid extension.",
+        "url": "https://sec.gov.bd/storage/laws/Gazette_Notification_on_Financial_Reporting_and_Disclosure_08.08.2018.pdf",
+        "source_id": "SRC-794eff44a6487e87"
       },
       "amendment_candidates": [
         {
@@ -1909,8 +1911,8 @@
       ],
       "primary_instrument": {
         "title": "BSEC Corporate Governance Code 2018",
-        "url": "https://sec.gov.bd/slaws/Corporate_Governance_Code_10.06.2018.pdf",
-        "gazette": "https://sec.gov.bd/slaws/Corporate_Governance_Code_10.06.2018.pdf",
+        "url": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
+        "gazette": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
         "date": "2018-06-10",
         "publication_date": "2018-06-10",
         "effective_from": null,
@@ -1918,7 +1920,8 @@
         "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
         "official_primary_record_id": "BD_BSEC_CGC_2018",
         "relevant_provision": "Condition 9(1)–(3)",
-        "scope_note": "Companies listed with any stock exchange in Bangladesh; not ordinary private companies solely by reason of incorporation."
+        "scope_note": "Companies listed with any stock exchange in Bangladesh; not ordinary private companies solely by reason of incorporation.",
+        "source_id": "BD_BSEC_CGC_2018"
       },
       "amendment_candidates": [
         {
@@ -1929,12 +1932,14 @@
           "claimed_effective_to": null,
           "commencement_or_effect_note": null,
           "amended_provisions": [],
-          "official_text_url": "https://sec.gov.bd/slaws/Notification_28.11.2023.pdf",
+          "official_text_url": "https://www.dpp.gov.bd/upload_file/gazettes/51180_72018.pdf",
           "gazette_index_url": null,
-          "gazette_artifact_url": "https://www.dpp.gov.bd/bgpress/bangla/index.php/home/download_file/gazettes/51180_72018.pdf",
+          "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/51180_72018.pdf",
           "primary_record_id": null,
           "source_claim_status": "GAZETTE_LOCATED_EFFECTIVE_CLAUSE_REVIEW_REQUIRED",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
+          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW",
+          "url": "https://www.dpp.gov.bd/upload_file/gazettes/51180_72018.pdf",
+          "source_id": "BD_BSEC_CGC_AMENDMENT_2023"
         },
         {
           "instrument_title": "BSEC Corporate Governance Code amendment notification 4 April 2024",
@@ -1944,12 +1949,14 @@
           "claimed_effective_to": null,
           "commencement_or_effect_note": null,
           "amended_provisions": [],
-          "official_text_url": "https://sec.gov.bd/slaws/Notification_26.05.2024.pdf",
+          "official_text_url": "https://www.dpp.gov.bd/upload_file/gazettes/53776_78027.pdf",
           "gazette_index_url": null,
-          "gazette_artifact_url": "https://sec.gov.bd/slaws/Notification_26.05.2024.pdf",
+          "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/53776_78027.pdf",
           "primary_record_id": null,
           "source_claim_status": "OFFICIAL_GAZETTE_TEXT_LOCATED_EFFECTIVE_CLAUSE_REVIEW_REQUIRED",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
+          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW",
+          "url": "https://www.dpp.gov.bd/upload_file/gazettes/53776_78027.pdf",
+          "source_id": "BD_BSEC_CGC_AMENDMENT_2024"
         },
         {
           "instrument_title": "BSEC female independent director appointment extension, 29 July 2025",
@@ -1959,12 +1966,14 @@
           "claimed_effective_to": "2025-12-31",
           "commencement_or_effect_note": null,
           "amended_provisions": [],
-          "official_text_url": "https://sec.gov.bd/slaws/Notification_29.07.2025.pdf",
+          "official_text_url": "https://sec.gov.bd/storage/laws/Notification_29.07.2025.pdf",
           "gazette_index_url": null,
           "gazette_artifact_url": "https://sec.gov.bd/slaws/Notification_29.07.2025.pdf",
           "primary_record_id": null,
           "source_claim_status": "OFFICIAL_EXTENSION_NOTICE_LOCATED",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
+          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW",
+          "url": "https://sec.gov.bd/storage/laws/Notification_29.07.2025.pdf",
+          "source_id": "BD_BSEC_FEMALE_ID_EXTENSION_2025"
         },
         {
           "instrument_title": "BSEC female independent director appointment extension, 26 July 2026",
@@ -1979,7 +1988,9 @@
           "gazette_artifact_url": "https://sec.gov.bd/storage/laws/Notification__26.07.2026.pdf",
           "primary_record_id": null,
           "source_claim_status": "OFFICIAL_NOTICE_LOCATED_DEADLINE_TEXT_AND_SCOPE_REVIEW_REQUIRED",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
+          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW",
+          "url": "https://sec.gov.bd/storage/laws/Notification__26.07.2026.pdf",
+          "source_id": "BD_BSEC_FEMALE_ID_EXTENSION_2026"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -2010,13 +2021,15 @@
       ],
       "primary_instrument": {
         "title": "BSEC Corporate Governance Code 2018",
-        "url": "https://sec.gov.bd/slaws/Corporate_Governance_Code_10.06.2018.pdf",
-        "gazette": "https://sec.gov.bd/slaws/Corporate_Governance_Code_10.06.2018.pdf",
+        "url": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
+        "gazette": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
         "date": "2018-06-10",
         "publication_date": "2018-06-10",
         "effective_from": null,
         "effective_to": null,
-        "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+        "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
+        "source_id": "BD_BSEC_CGC_2018",
+        "official_primary_record_id": "BD_BSEC_CGC_2018"
       },
       "amendment_candidates": [
         {
@@ -2052,7 +2065,9 @@
           "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/51180_72018.pdf",
           "primary_record_id": "BD_BSEC_CGC_AMENDMENT_2023",
           "source_claim_status": "DPP_INDEX_AND_GAZETTE_HEADER_MATCH",
-          "rule_effect_status": "AMENDMENT_TEXT_LOCATED; EFFECTIVE_DATE_SCOPE_REQUIRES_COUNSEL"
+          "rule_effect_status": "AMENDMENT_TEXT_LOCATED; EFFECTIVE_DATE_SCOPE_REQUIRES_COUNSEL",
+          "url": "https://www.dpp.gov.bd/upload_file/gazettes/51180_72018.pdf",
+          "source_id": "BD_BSEC_CGC_AMENDMENT_2023"
         },
         {
           "instrument_title": "BSEC Corporate Governance Code amendment notification dated 4 April 2024",
@@ -2071,7 +2086,9 @@
           "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/53776_78027.pdf",
           "primary_record_id": "BD_BSEC_CGC_AMENDMENT_2024",
           "source_claim_status": "DPP_INDEX_AND_GAZETTE_HEADER_MATCH",
-          "rule_effect_status": "ISSUANCE_DATE_AND_INITIAL_COMPLIANCE_DEADLINE_EXPLICIT; LATER_EXTENSION_REVIEWED"
+          "rule_effect_status": "ISSUANCE_DATE_AND_INITIAL_COMPLIANCE_DEADLINE_EXPLICIT; LATER_EXTENSION_REVIEWED",
+          "url": "https://www.dpp.gov.bd/upload_file/gazettes/53776_78027.pdf",
+          "source_id": "BD_BSEC_CGC_AMENDMENT_2024"
         },
         {
           "instrument_title": "BSEC extension letter dated 29 July 2025 (referenced by 2026 letter)",
@@ -2085,9 +2102,11 @@
             "Corporate Governance Code Condition 1(2)(a) compliance deadline"
           ],
           "primary_record_id": null,
-          "official_text_url": "https://sec.gov.bd/slaws/Notification_29.07.2025.pdf",
+          "official_text_url": "https://sec.gov.bd/storage/laws/Notification_29.07.2025.pdf",
           "source_claim_status": "REFERENCED_BY_2026_OFFICIAL_BSEC_LETTER; ORIGINAL_ARTIFACT_NOT_RETRIEVED",
-          "rule_effect_status": "HISTORICAL_DEADLINE_CONFIRMED_BY_LATER_ISSUER_LETTER"
+          "rule_effect_status": "HISTORICAL_DEADLINE_CONFIRMED_BY_LATER_ISSUER_LETTER",
+          "url": "https://sec.gov.bd/storage/laws/Notification_29.07.2025.pdf",
+          "source_id": "BD_BSEC_FEMALE_ID_EXTENSION_2025"
         },
         {
           "instrument_title": "BSEC extension letter dated 26 July 2026",
@@ -2103,7 +2122,9 @@
           "official_text_url": "https://sec.gov.bd/storage/laws/Notification__26.07.2026.pdf",
           "primary_record_id": "BD_BSEC_FEMALE_ID_EXTENSION_2026",
           "source_claim_status": "OFFICIAL_BSEC_ISSUER_DOCUMENT_LOCATED; REFERENCE_AND_SIGNATURE_VISIBLE",
-          "rule_effect_status": "CURRENT_DEADLINE_LOCATED; DELEGATION_AND_SUPERSESSION_REVIEW_REQUIRED"
+          "rule_effect_status": "CURRENT_DEADLINE_LOCATED; DELEGATION_AND_SUPERSESSION_REVIEW_REQUIRED",
+          "url": "https://sec.gov.bd/storage/laws/Notification__26.07.2026.pdf",
+          "source_id": "BD_BSEC_FEMALE_ID_EXTENSION_2026"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -2134,8 +2155,8 @@
       ],
       "primary_instrument": {
         "title": "BSEC Corporate Governance Code 2018",
-        "url": "https://sec.gov.bd/slaws/Corporate_Governance_Code_10.06.2018.pdf",
-        "gazette": "https://sec.gov.bd/slaws/Corporate_Governance_Code_10.06.2018.pdf",
+        "url": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
+        "gazette": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
         "date": "2018-06-10",
         "publication_date": "2018-06-10",
         "effective_from": null,
@@ -2143,7 +2164,8 @@
         "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
         "official_primary_record_id": "BD_BSEC_CGC_2018",
         "relevant_provision": "Condition 5(1)(a)",
-        "scope_note": "Listed-company Code candidate conflicts with recorded FERA 1947 basis; preserve conflict pending source identity decision."
+        "scope_note": "Listed-company Code candidate conflicts with recorded FERA 1947 basis; preserve conflict pending source identity decision.",
+        "source_id": "BD_BSEC_CGC_2018"
       },
       "amendment_candidates": [
         {
@@ -2154,12 +2176,14 @@
           "claimed_effective_to": null,
           "commencement_or_effect_note": null,
           "amended_provisions": [],
-          "official_text_url": "https://sec.gov.bd/slaws/Notification_28.11.2023.pdf",
+          "official_text_url": "https://www.dpp.gov.bd/upload_file/gazettes/51180_72018.pdf",
           "gazette_index_url": null,
-          "gazette_artifact_url": "https://www.dpp.gov.bd/bgpress/bangla/index.php/home/download_file/gazettes/51180_72018.pdf",
+          "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/51180_72018.pdf",
           "primary_record_id": null,
           "source_claim_status": "GAZETTE_LOCATED_EFFECTIVE_CLAUSE_REVIEW_REQUIRED",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
+          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW",
+          "url": "https://www.dpp.gov.bd/upload_file/gazettes/51180_72018.pdf",
+          "source_id": "BD_BSEC_CGC_AMENDMENT_2023"
         },
         {
           "instrument_title": "BSEC Corporate Governance Code amendment notification 4 April 2024",
@@ -2169,12 +2193,14 @@
           "claimed_effective_to": null,
           "commencement_or_effect_note": null,
           "amended_provisions": [],
-          "official_text_url": "https://sec.gov.bd/slaws/Notification_26.05.2024.pdf",
+          "official_text_url": "https://www.dpp.gov.bd/upload_file/gazettes/53776_78027.pdf",
           "gazette_index_url": null,
-          "gazette_artifact_url": "https://sec.gov.bd/slaws/Notification_26.05.2024.pdf",
+          "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/53776_78027.pdf",
           "primary_record_id": null,
           "source_claim_status": "OFFICIAL_GAZETTE_TEXT_LOCATED_EFFECTIVE_CLAUSE_REVIEW_REQUIRED",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
+          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW",
+          "url": "https://www.dpp.gov.bd/upload_file/gazettes/53776_78027.pdf",
+          "source_id": "BD_BSEC_CGC_AMENDMENT_2024"
         },
         {
           "instrument_title": "BSEC female independent director appointment extension, 29 July 2025",
@@ -2184,12 +2210,14 @@
           "claimed_effective_to": "2025-12-31",
           "commencement_or_effect_note": null,
           "amended_provisions": [],
-          "official_text_url": "https://sec.gov.bd/slaws/Notification_29.07.2025.pdf",
+          "official_text_url": "https://sec.gov.bd/storage/laws/Notification_29.07.2025.pdf",
           "gazette_index_url": null,
           "gazette_artifact_url": "https://sec.gov.bd/slaws/Notification_29.07.2025.pdf",
           "primary_record_id": null,
           "source_claim_status": "OFFICIAL_EXTENSION_NOTICE_LOCATED",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
+          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW",
+          "url": "https://sec.gov.bd/storage/laws/Notification_29.07.2025.pdf",
+          "source_id": "BD_BSEC_FEMALE_ID_EXTENSION_2025"
         },
         {
           "instrument_title": "BSEC female independent director appointment extension, 26 July 2026",
@@ -2204,7 +2232,9 @@
           "gazette_artifact_url": "https://sec.gov.bd/storage/laws/Notification__26.07.2026.pdf",
           "primary_record_id": null,
           "source_claim_status": "OFFICIAL_NOTICE_LOCATED_DEADLINE_TEXT_AND_SCOPE_REVIEW_REQUIRED",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
+          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW",
+          "url": "https://sec.gov.bd/storage/laws/Notification__26.07.2026.pdf",
+          "source_id": "BD_BSEC_FEMALE_ID_EXTENSION_2026"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
