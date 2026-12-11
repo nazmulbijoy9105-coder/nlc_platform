@@ -192,3 +192,46 @@ def test_enabled_deadline_requires_explicit_trigger_day_and_holiday_policy():
         replace(row(), adjustment="NEXT_BUSINESS_DAY")
     with pytest.raises(ValueError, match="calendar/holiday"):
         replace(row(), exclude_trigger_day=False)
+
+
+def rule_definition(rule_id: str, days: int, form: str, anchor: str, direction: str = "AFTER_EVENT"):
+    return DeadlineDefinition(
+        rule_id=rule_id,
+        form=form,
+        anchor_event=anchor,
+        deadline_days=days,
+        statutory_section="Candidate statutory provision pending counsel confirmation",
+        source_url="https://bdlaws.minlaw.gov.bd/act-788.html",
+        scope="RJSC_PRIVATE_LTD",
+        definition_version="tracker-vector-candidate",
+        enabled=True,
+        source_sha256="f" * 64,
+        deadline_direction=direction,
+    )
+
+
+@pytest.mark.parametrize(
+    "rule_id,days,form,anchor,filed_on_time,filed_late",
+    [
+        ("DIR-001", 14, "Form XII", "appointment_date", date(2026, 1, 14), date(2026, 1, 15)),
+        ("STR-001", 15, "Form VIII", "meeting_date", date(2026, 1, 15), date(2026, 1, 16)),
+        ("AR-001", 21, "Schedule X", "agm_date", date(2026, 1, 22), date(2026, 1, 23)),
+        ("OFF-001", 28, "Form VI", "change_date", date(2026, 1, 29), date(2026, 1, 30)),
+        ("DIR-007", 30, "Form IX", "appointment_date", date(2026, 1, 31), date(2026, 2, 1)),
+        ("SH-001", 60, "Form XV", "allotment_date", date(2026, 3, 2), date(2026, 3, 3)),
+        ("SH-003", 15, "Form IV", "capital_increase_date", date(2026, 1, 16), date(2026, 1, 17)),
+        ("CAP-002", 21, "Form XVIII", "charge_creation_date", date(2026, 1, 22), date(2026, 1, 23)),
+        ("CHG-001", 21, "Form XXVIII", "satisfaction_date", date(2026, 1, 22), date(2026, 1, 23)),
+    ],
+)
+def test_rule_specific_tracker_boundary_vectors(rule_id, days, form, anchor, filed_on_time, filed_late):
+    definition = rule_definition(rule_id, days, form, anchor)
+    event = date(2026, 1, 1)
+    assert evaluate(rule_id, event, filed_on_time, definitions=[definition]) == DeadlineStatus.COMPLIANT
+    assert evaluate(rule_id, event, filed_late, definitions=[definition]) == DeadlineStatus.VIOLATION
+
+
+def test_calendar_day_count_does_not_silently_shift_weekends():
+    definition = rule_definition("DIR-001", 14, "Form XII", "appointment_date")
+    event = date(2026, 1, 2)  # Friday
+    assert deadline_due_date(definition, event) == date(2026, 1, 16)
