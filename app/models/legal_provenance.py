@@ -70,11 +70,15 @@ class LegalDeadlineDefinition(Base):
             name="ck_legal_deadline_days_nonnegative",
         ),
         CheckConstraint(
-            "scope IN ('RJSC_ONLY','OUT_OF_SCOPE','DISABLED')",
+            "deadline_direction IN ('AFTER_EVENT','BEFORE_EVENT')",
+            name="ck_legal_deadline_direction",
+        ),
+        CheckConstraint(
+            "scope IN ('RJSC_PRIVATE_LTD','RJSC_ONLY','PARTIAL','OUT_OF_SCOPE','DISABLED')",
             name="ck_legal_deadline_scope",
         ),
         CheckConstraint(
-            "NOT enabled OR (scope = 'RJSC_ONLY' AND form IS NOT NULL "
+            "NOT enabled OR (scope IN ('RJSC_PRIVATE_LTD','RJSC_ONLY') AND form IS NOT NULL "
             "AND btrim(form) <> '' AND form <> 'UNRESOLVED' "
             "AND anchor_event IS NOT NULL AND btrim(anchor_event) <> '' "
             "AND anchor_event <> 'UNRESOLVED' AND deadline_days IS NOT NULL "
@@ -102,6 +106,7 @@ class LegalDeadlineDefinition(Base):
     form: Mapped[str | None] = mapped_column(String(40), nullable=True)
     anchor_event: Mapped[str | None] = mapped_column(String(100), nullable=True)
     deadline_days: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    deadline_direction: Mapped[str] = mapped_column(String(20), nullable=False, server_default="AFTER_EVENT")
     statutory_section: Mapped[str | None] = mapped_column(String(160), nullable=True)
     source_url: Mapped[str | None] = mapped_column(Text, nullable=True)
     scope: Mapped[str] = mapped_column(String(32), nullable=False, server_default="DISABLED")
