@@ -316,17 +316,22 @@ def evaluation_run_integrity_problems(run: Any) -> list[str]:
             schema_version = score_breakdown_snapshot.get("snapshot_schema_version")
             snapshot_keys = set(score_breakdown_snapshot)
 
-            # Strict shape: only exact allowed key sets, and schema must be int 1.
-            # Any extra key (raw_total, category_deductions, ...), wrong type for
-            # schema_version, or schema_version != 1 is invalid for NOT_RELEASED.
+            # Schema 1 preserves historical withheld snapshots. Schema 3 adds
+            # the exact rule-registry and deadline-table hashes; no score data
+            # or unapproved legal finding is permitted in either shape.
+            schema3_fields = versioned_fields | {
+                "rule_registry_hash", "deadline_table_hash",
+            }
             valid_shape = (
                 type(schema_version) is int
-                and schema_version == 1
-                and snapshot_keys in (legacy_v1_fields, versioned_fields)
+                and (
+                    (schema_version == 1 and snapshot_keys in (legacy_v1_fields, versioned_fields))
+                    or (schema_version == 3 and snapshot_keys == schema3_fields)
+                )
             )
 
             version_fields_ok = True
-            if snapshot_keys == versioned_fields:
+            if snapshot_keys in (versioned_fields, schema3_fields):
                 version_fields_ok = (
                     score_breakdown_snapshot.get("engine_version") == engine_version
                     and score_breakdown_snapshot.get("rjsc_scope_version") == RJSC_SCOPE_VERSION
@@ -334,6 +339,13 @@ def evaluation_run_integrity_problems(run: Any) -> list[str]:
                     and isinstance(score_breakdown_snapshot.get("ilrmf_version"), str)
                     and bool(score_breakdown_snapshot.get("ilrmf_version"))
                     and score_breakdown_snapshot.get("ilrmf_version") == _current_ilrmf_version()
+                )
+            if schema_version == 3:
+                version_fields_ok = version_fields_ok and all(
+                    isinstance(score_breakdown_snapshot.get(field_name), str)
+                    and _SHA256_RE.fullmatch(score_breakdown_snapshot[field_name])
+                    and score_breakdown_snapshot[field_name] == getattr(run, field_name, None)
+                    for field_name in ("rule_registry_hash", "deadline_table_hash")
                 )
 
             if (
