@@ -13,7 +13,7 @@ from typing import Any
 _SCOPE_PATH = Path(__file__).with_name("rjsc_scope_registry_v1.json")
 _EXPECTED_SCHEMA = "nlc.rule-assessment-scope"
 _EXPECTED_ASSESSMENT_SCOPE = "RJSC_ONLY"
-_ALLOWED_SCOPE_CLASSES = frozenset({"IN_SCOPE_RJSC", "OUT_OF_SCOPE"})
+_ALLOWED_SCOPE_CLASSES = frozenset({"IN_SCOPE_RJSC", "PARTIAL", "OUT_OF_SCOPE"})
 
 
 def _load_scope_registry() -> tuple[str, dict[str, dict[str, Any]]]:
@@ -56,7 +56,15 @@ RJSC_IN_SCOPE_RULE_IDS = frozenset(
     rule_id for rule_id, row in RJSC_RULE_SCOPE.items()
     if row["scope_class"] == "IN_SCOPE_RJSC"
 )
-RJSC_OUT_OF_SCOPE_RULE_IDS = frozenset(RJSC_RULE_SCOPE) - RJSC_IN_SCOPE_RULE_IDS
+RJSC_PARTIAL_RULE_IDS = frozenset(
+    rule_id for rule_id, row in RJSC_RULE_SCOPE.items()
+    if row["scope_class"] == "PARTIAL"
+)
+RJSC_OUT_OF_SCOPE_RULE_IDS = frozenset(
+    rule_id for rule_id, row in RJSC_RULE_SCOPE.items()
+    if row["scope_class"] == "OUT_OF_SCOPE"
+)
+RJSC_DISABLED_RULE_IDS = RJSC_OUT_OF_SCOPE_RULE_IDS
 
 
 def is_rjsc_rule_in_scope(rule_id: str) -> bool:
@@ -78,6 +86,15 @@ def assert_rjsc_scope_parity(canonical_rule_ids) -> None:
 
 
 
+def filter_rjsc_informational_items(items, *, rule_id_getter=lambda item: getattr(item, "rule_id", None)):
+    """Return partial-scope signals for information only; never score or rescue them."""
+    return [
+        item for item in items
+        if isinstance(rule_id_getter(item), str)
+        and rule_id_getter(item) in RJSC_PARTIAL_RULE_IDS
+    ]
+
+
 def filter_rjsc_items(items, *, rule_id_getter=lambda item: getattr(item, "rule_id", None)):
     """Return only items explicitly admitted by this immutable scope version.
 
@@ -96,5 +113,6 @@ def rjsc_scope_identity() -> dict[str, Any]:
         "assessment_scope": "RJSC_ONLY",
         "scope_version": RJSC_SCOPE_VERSION,
         "in_scope_rule_ids": sorted(RJSC_IN_SCOPE_RULE_IDS),
+        "partial_rule_ids": sorted(RJSC_PARTIAL_RULE_IDS),
         "out_of_scope_rule_ids": sorted(RJSC_OUT_OF_SCOPE_RULE_IDS),
     }
