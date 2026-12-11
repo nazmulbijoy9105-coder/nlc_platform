@@ -330,6 +330,7 @@ def _valid_legal_approval_evidence(
         or source["mapping_kind"] != "RULE_BASIS"
         or not str(source["provision_citation"] or "").strip()
         or source["provision_citation"] != legal.get("exact_provision")
+        or revision["provision_reference"] != legal.get("exact_provision")
         or not str(source["mapping_rationale"] or "").strip()
         or source["mapping_rule_id"] != rule_id
         or source["source_effective_from"] != revision["effective_from"]
@@ -365,7 +366,7 @@ async def load_persisted_legal_approval_rule_ids(
                            a.resolution_status, a.valid_from AS alias_valid_from,
                            a.valid_to AS alias_valid_to,
                            r.id AS revision_id, r.effective_from, r.effective_to,
-                           r.definition_json, r.definition_hash, r.approval_state,
+                           r.provision_reference, r.definition_json, r.definition_hash, r.approval_state,
                            r.approval_evidence, r.evaluator_artifact_hash
                       FROM public.legal_rule_identities i
                       JOIN public.legal_rule_aliases a
