@@ -245,6 +245,8 @@ class ComplianceEvaluationRun(UUIDPrimaryKeyMixin, Base):
         DateTime(timezone=True), nullable=False
     )
     engine_version: Mapped[str] = mapped_column(String(50), nullable=False)
+    rule_registry_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    deadline_table_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
     score_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     previous_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
     evaluation_status: Mapped[str] = mapped_column(
