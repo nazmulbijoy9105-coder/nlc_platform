@@ -3,6 +3,7 @@ from datetime import date, datetime, timezone
 import pytest
 
 from app.compliance.agm_court_order import agm_court_order_scoring_guard
+from app.services.company_fact_service import CompanyFactService
 
 
 def _evidence(**overrides):
@@ -41,13 +42,15 @@ def _decision(**overrides):
         "reviewer_qualification_evidence_ref": "counsel-register:verified-001",
         "reviewer_qualification_verified_by": "independent-credential-reviewer",
         "reviewer_qualification_verified_at": "2026-10-02T09:00:00+06:00",
+        "reviewed_order_status": "IN_FORCE",
+        "reviewed_appeal_or_stay_reference": None,
     }
     value.update(overrides)
     return value
 
 
 def test_absent_order_evidence_does_not_change_score():
-    result = agm_court_order_scoring_guard(None, as_of=date(2026, 11, 27))
+    result = agm_court_order_scoring_guard(None, as_of=date(2026, 11, 28))
     assert result["state"] == "NO_ORDER_EVIDENCE"
     assert result["score_impact"] == 0
     assert result["score_uplift"] == 0
@@ -66,7 +69,7 @@ def test_absent_order_evidence_does_not_change_score():
     ],
 )
 def test_incomplete_or_unverified_order_routes_to_lawyer_without_score_change(override):
-    result = agm_court_order_scoring_guard(_evidence(**override), as_of=date(2026, 11, 27))
+    result = agm_court_order_scoring_guard(_evidence(**override), as_of=date(2026, 11, 28))
     assert result["requires_lawyer_judgment"] is True
     assert result["state"] == "REQUIRES_LAWYER_JUDGMENT"
     assert result["eval_state"] == "UNKNOWN"
@@ -78,7 +81,7 @@ def test_incomplete_or_unverified_order_routes_to_lawyer_without_score_change(ov
 
 
 def test_verified_order_without_lawyer_decision_never_clears_default():
-    result = agm_court_order_scoring_guard(_evidence(), as_of=date(2026, 11, 27))
+    result = agm_court_order_scoring_guard(_evidence(), as_of=date(2026, 11, 28))
     assert result["evidence_verified"] is True
     assert result["requires_lawyer_judgment"] is True
     assert result["state"] == "REQUIRES_LAWYER_JUDGMENT"
@@ -90,7 +93,8 @@ def test_verified_order_without_lawyer_decision_never_clears_default():
 def test_lawyer_decision_must_match_affected_agm_event():
     result = agm_court_order_scoring_guard(
         _evidence(), _decision(affected_event="ANOTHER_AGM"),
-        as_of=date(2026, 11, 27),
+        as_of=date(2026, 11, 28),
+        qualified_counsel_ids=frozenset({"counsel-uuid"}),
     )
     assert result["requires_lawyer_judgment"] is True
     assert result["state"] == "REQUIRES_LAWYER_JUDGMENT"
@@ -99,15 +103,27 @@ def test_lawyer_decision_must_match_affected_agm_event():
     assert result["automatic_clearance"] is False
 
 
-def test_self_asserted_counsel_qualification_without_trusted_registry_never_closes_review():
+def test_scoped_lawyer_decision_is_recorded_but_not_automatically_scored():
     result = agm_court_order_scoring_guard(
-        _evidence(), _decision(), as_of=date(2026, 11, 27),
-        qualified_counsel_ids=None,
+        _evidence(), _decision(), as_of=date(2026, 11, 28),
+        qualified_counsel_ids=frozenset({"counsel-uuid"}),
+    )
+    assert result["requires_lawyer_judgment"] is False
+    assert result["state"] == "LAWYER_DECISION_RECORDED"
+    assert result["lawyer_decision"]["outcome"] == "DEADLINE_MODIFIED"
+    assert result["score_impact"] == 0
+    assert result["score_uplift"] == 0
+    assert result["is_black_override"] is False
+    assert result["automatic_clearance"] is False
+
+
+def test_asserted_qualification_without_trusted_registry_keeps_review_open():
+    result = agm_court_order_scoring_guard(
+        _evidence(), _decision(), as_of=date(2026, 11, 28),
     )
     assert result["requires_lawyer_judgment"] is True
     assert result["state"] == "REQUIRES_LAWYER_JUDGMENT"
     assert result["score_impact"] == 0
-    assert result["score_uplift"] == 0
     assert result["automatic_clearance"] is False
 
 
@@ -130,29 +146,92 @@ def test_order_status_with_pending_or_superseding_process_requires_reference(sta
         AgmCourtOrderEvidence.from_mapping(_evidence(order_status=status))
 
 
-def test_counsel_decision_must_match_the_specific_order_and_trusted_reviewer():
+def test_decision_without_independent_qualification_evidence_does_not_close_review():
     result = agm_court_order_scoring_guard(
         _evidence(),
-        _decision(case_number="Different Company Matter"),
-        as_of=date(2026, 11, 27),
+        _decision(reviewer_qualification_verified=False),
+        as_of=date(2026, 11, 28),
         qualified_counsel_ids=frozenset({"counsel-uuid"}),
     )
     assert result["requires_lawyer_judgment"] is True
     assert result["state"] == "REQUIRES_LAWYER_JUDGMENT"
-    assert result["automatic_clearance"] is False
 
 
-def test_future_dated_counsel_decision_does_not_close_review():
+def test_reviewer_not_in_independent_registry_keeps_review_open():
+    result = agm_court_order_scoring_guard(
+        _evidence(), _decision(), as_of=date(2026, 11, 28),
+        qualified_counsel_ids=frozenset({"different-counsel-uuid"}),
+    )
+    assert result["state"] == "REQUIRES_LAWYER_JUDGMENT"
+
+
+def test_reviewer_cannot_verify_own_qualification():
     result = agm_court_order_scoring_guard(
         _evidence(),
-        _decision(decided_at="2026-11-28T12:00:00+06:00"),
-        as_of=date(2026, 11, 27),
+        _decision(reviewer_qualification_verified_by="counsel-uuid"),
+        as_of=date(2026, 11, 28),
+        qualified_counsel_ids=frozenset({"counsel-uuid"}),
+    )
+    assert result["state"] == "REQUIRES_LAWYER_JUDGMENT"
+
+
+def test_decision_for_another_order_cannot_close_this_order_review():
+    result = agm_court_order_scoring_guard(
+        _evidence(),
+        _decision(case_number="Different Company Matter"),
+        as_of=date(2026, 11, 28),
+        qualified_counsel_ids=frozenset({"counsel-uuid"}),
+    )
+    assert result["requires_lawyer_judgment"] is True
+    assert result["state"] == "REQUIRES_LAWYER_JUDGMENT"
+
+
+def test_expired_lawyer_decision_does_not_close_review():
+    result = agm_court_order_scoring_guard(
+        _evidence(),
+        _decision(effective_until="2026-10-31"),
+        as_of=date(2026, 11, 1),
         qualified_counsel_ids=frozenset({"counsel-uuid"}),
     )
     assert result["requires_lawyer_judgment"] is True
     assert result["state"] == "REQUIRES_LAWYER_JUDGMENT"
     assert result["score_impact"] == 0
     assert result["automatic_clearance"] is False
+
+
+def test_not_yet_effective_lawyer_decision_does_not_close_review():
+    result = agm_court_order_scoring_guard(
+        _evidence(),
+        _decision(effective_from="2026-11-02"),
+        as_of=date(2026, 11, 1),
+        qualified_counsel_ids=frozenset({"counsel-uuid"}),
+    )
+    assert result["requires_lawyer_judgment"] is True
+    assert result["state"] == "REQUIRES_LAWYER_JUDGMENT"
+    assert result["score_impact"] == 0
+    assert result["automatic_clearance"] is False
+
+
+def test_future_dated_counsel_decision_does_not_close_review():
+    result = agm_court_order_scoring_guard(
+        _evidence(),
+        _decision(decided_at="2026-11-29T12:00:00+06:00"),
+        as_of=date(2026, 11, 28),
+        qualified_counsel_ids=frozenset({"counsel-uuid"}),
+    )
+    assert result["requires_lawyer_judgment"] is True
+    assert result["state"] == "REQUIRES_LAWYER_JUDGMENT"
+    assert result["score_impact"] == 0
+    assert result["automatic_clearance"] is False
+
+
+def test_document_upload_timestamp_comparison_normalizes_naive_utc():
+    naive = datetime(2026, 11, 28, 12, 30, 0)
+    aware = datetime(2026, 11, 28, 12, 30, 0, tzinfo=timezone.utc)
+    assert CompanyFactService._timestamps_equal(naive, aware)
+    assert not CompanyFactService._timestamps_equal(
+        naive, datetime(2026, 11, 28, 12, 30, 1, tzinfo=timezone.utc)
+    )
 
 
 def test_lawyer_decision_rejects_timezone_naive_timestamps():

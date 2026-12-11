@@ -9,6 +9,7 @@ import json
 from typing import Any, Iterable, Mapping
 
 from canonical_architecture.rjsc_scope import (
+    RJSC_PARTIAL_RULE_IDS,
     RJSC_SCOPE_VERSION,
     is_rjsc_rule_in_scope,
 )
@@ -86,6 +87,7 @@ def build_rule_outcomes_snapshot(
     flags: Iterable[Any],
     applicability_results: Mapping[str, Mapping[str, Any]] | None = None,
     catalogue_identity_conflicts: Mapping[str, Mapping[str, Any]] | None = None,
+    informational_flags: Iterable[Mapping[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
     """Build one immutable RJSC-only outcome row per classified catalogue rule.
 
@@ -100,6 +102,12 @@ def build_rule_outcomes_snapshot(
 
     rules = list(active_legal_rules)
     applicability_results = applicability_results or {}
+    informational_by_rule = {
+        str(item.get("rule_id")): dict(item)
+        for item in (informational_flags or [])
+        if isinstance(item, Mapping)
+        and str(item.get("rule_id") or "") in RJSC_PARTIAL_RULE_IDS
+    }
     conflict_input = {
         str(rule_id): dict(conflict)
         for rule_id, conflict in (catalogue_identity_conflicts or {}).items()
@@ -286,7 +294,45 @@ def build_rule_outcomes_snapshot(
             "findings": [],
             "identity_conflicts": identity_conflicts,
         })
-    # The 26 exclusions are immutable registry tombstones, not mutable
+    # Partial rules are preserved as non-scoring informational rows. Candidate
+    # findings are deliberately sanitized: no violation state, severity,
+    # statutory conclusion or score impact crosses this boundary.
+    for rule_id in sorted(RJSC_PARTIAL_RULE_IDS):
+        info = informational_by_rule.get(rule_id)
+        findings = []
+        if info:
+            findings.append({
+                "scope": "PARTIAL",
+                "evaluation_state": "REQUIRES_LEGAL_REVIEW",
+                "reason": "PARTIAL_SCOPE_NON_SCORING",
+                "description": (
+                    "Partial-scope rule retained for information only; no breach "
+                    "or compliance conclusion is determined."
+                ),
+            })
+        snapshot.append({
+            "rule_id": rule_id,
+            "scope_version": RJSC_SCOPE_VERSION,
+            "scope_class": "PARTIAL",
+            "rule_version": None,
+            "statutory_basis": None,
+            "verification_status": "REQUIRES_COUNSEL_DISPOSITION",
+            "verified_by": None,
+            "verified_at": None,
+            "applicability_state": "UNKNOWN",
+            "applicability_source": "RJSC_SCOPE_REGISTRY",
+            "finding_applicability_reason": "PARTIAL_SCOPE_NON_SCORING",
+            "applicability_conflict": False,
+            "outcome_state": "REQUIRES_LEGAL_REVIEW" if info else "NOT_EVALUATED",
+            "applicability_status": "UNKNOWN",
+            "applicability_reason": "PARTIAL_SCOPE_NON_SCORING",
+            "applicability_policy_version": None,
+            "applicability_fact_evidence": [],
+            "assessment_source": "PARTIAL_INFORMATION_ONLY",
+            "findings": findings,
+            "identity_conflicts": [],
+        })
+    # The 16 disabled rules are immutable registry tombstones, not mutable
     # database rows. Their presence and contents cannot depend on external
     # catalogue activation, version, statutory basis, flags, or evidence.
     for rule_id in sorted(RJSC_OUT_OF_SCOPE_RULE_IDS):

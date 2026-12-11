@@ -327,6 +327,7 @@ class Company(FullMixin, Base):
     # ── Audit Details ──────────────────────────────────────────────────
     audit_in_progress: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     first_auditor_appointment_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    auditor_appointment_info_received_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     auditor_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
     auditor_firm_reg_no: Mapped[str | None] = mapped_column(String(100), nullable=True)
 

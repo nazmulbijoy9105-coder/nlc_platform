@@ -18,10 +18,17 @@ from enum import Enum
 from typing import Any, Dict, List, Optional
 
 from app.compliance.fact_provenance import business_date_today
+from app.rule_engine.deadlines import (
+    DeadlineStatus,
+    deadline_due_date_for_rule,
+    evaluate as evaluate_deadline,
+    get_deadline_definition,
+)
 
 from canonical_architecture.rjsc_scope import (
     RJSC_IN_SCOPE_RULE_IDS,
     assert_rjsc_scope_parity,
+    filter_rjsc_informational_items,
     filter_rjsc_items,
     is_rjsc_rule_in_scope,
     rjsc_scope_identity,
@@ -48,7 +55,7 @@ logger = logging.getLogger("nlc.rule_engine")
 # ───────────────────────────────────────────────────────────────────────
 # RULE ENGINE VERSION — Immutable in production
 # ───────────────────────────────────────────────────────────────────────
-RULE_ENGINE_VERSION = "2.6"
+RULE_ENGINE_VERSION = "2.8"
 ILRMF_VERSION = "2.3"
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -127,7 +134,7 @@ class ComplianceFlag:
     description: str
     statutory_basis: str
     rule_version: str = RULE_ENGINE_VERSION
-    triggered_date: date = field(default_factory=date.today)
+    triggered_date: date | None = None
     detail: Dict[str, Any] = field(default_factory=dict)
     resolved: bool = False
     is_black_override: bool = False
@@ -147,7 +154,9 @@ class ComplianceFlag:
 class DirectorChange:
     director_id: str
     event_type: str
-    event_date: date
+    event_date: date | None
+    event_date_verified: bool = False
+    event_date_evidence_ref: str | None = None
     # Form XII status and section 93(2) director-consent status are separate facts.
     # None means not verified; absence of an upload is not proof of non-filing.
     form_filed: bool | None = None
@@ -276,6 +285,7 @@ class CompanyProfile:
     agm_minutes_prepared: bool | None = None
     first_auditor_appointed: bool | None = None
     first_auditor_appointment_date: Optional[date] = None
+    auditor_appointment_info_received_date: Optional[date] = None
     first_auditor_appointment_verified: bool = False
     first_auditor_appointment_evidence_ref: str | None = None
     first_auditor_appointment_verified_at: date | None = None
@@ -535,30 +545,15 @@ class EngineOutput:
     # One auditable disposition for every engine finding, including no-action
     # reasons and evidence/release-gate blocks.
     rescue_dispositions: List[Dict[str, Any]] = field(default_factory=list)
+    informational_flags: List[Dict[str, Any]] = field(default_factory=list)
 
 # ═══════════════════════════════════════════════════════════════════════
 # BANGLADESH COMPANIES ACT 1994 CONSTANTS
 # ═══════════════════════════════════════════════════════════════════════
 
-FY_END_AGM_DEADLINE_DAYS = 182
-AGM_NOTICE_MINIMUM_DAYS = 21
 PRIVATE_COMPANY_QUORUM_SMALL = 2   # Section 85(2)(b): private company with ≤6 members
 PRIVATE_COMPANY_QUORUM_LARGE = 3   # Section 85(2)(b): private company with >6 members
 PRIVATE_COMPANY_QUORUM = PRIVATE_COMPANY_QUORUM_SMALL  # backward compat alias
-ANNUAL_RETURN_DEADLINE_DAYS = 21   # Companies Act 1994, Section 36 (Schedule X)
-DIRECTOR_FILING_DEADLINE_DAYS = 14
-SHARE_CERTIFICATE_DEADLINE_DAYS = 90
-REGISTERED_OFFICE_DEADLINE_DAYS = 28
-# P0 LEGAL FIX: Section 210(6) says "within one month" — this is a
-# CALENDAR MONTH, not 30 days. A calendar month from Jan 15 = Feb 15;
-# from Jan 31 = Feb 28/29 (last day of month). Using 30 days would be
-# legally incorrect for months with 28/29/31 days. We now compute the
-# deadline by adding one calendar month to the incorporation date.
-FIRST_AUDITOR_DEADLINE_DAYS = 30  # DEPRECATED: kept for backward compat, use _add_one_month()
-CHARGE_REGISTRATION_DEADLINE_DAYS = 21  # Section 159(1): charge registration within 21 days of creation
-ALLOTMENT_FILING_DEADLINE_DAYS = 60  # Section 151: return of allotment
-CAPITAL_INCREASE_NOTICE_DEADLINE_DAYS = 15  # Section 56: notice of increase
-SPECIAL_RESOLUTION_DEADLINE_DAYS = 15  # Companies Act 1994, Section 88 (15 days)
 
 REQUIRED_REGISTERS = [
     "members", "charges", "transfers", "debentures",
@@ -779,11 +774,19 @@ SCORE_DEDUCTION_RULE_IDS: frozenset[str] = frozenset({
     "VAT-003",
 })
 
-# Product owner-controlled release switch. Default OFF. The switch is necessary
-# but not sufficient: legal_score_is_released() also requires scope parity and
-# source verification plus authorised product-owner disposition for every
-# RJSC-scoped product rule.
+# Three independent fail-closed release switches. Each defaults OFF; no single
+# legacy or product-owner switch can independently publish legal findings or scores.
+# Scope parity, source verification and rule-specific product-owner disposition
+# remain separate evidence predicates.
 LEGAL_SCORE_RELEASED: bool = os.getenv("LEGAL_SCORE_RELEASED", "false").strip().lower() in {"true", "1", "yes", "on"}
+# Independent controlling release gates. All must be explicitly enabled; the
+# legacy switch alone can never authorize legal findings or scoring.
+LEGAL_RELEASE_AUTHORIZED: bool = os.getenv(
+    "LEGAL_RELEASE_AUTHORIZED", "false"
+).strip().lower() in {"true", "1", "yes", "on"}
+SCORING_RELEASE_AUTHORIZED: bool = os.getenv(
+    "SCORING_RELEASE_AUTHORIZED", "false"
+).strip().lower() in {"true", "1", "yes", "on"}
 
 
 def legal_score_is_released() -> bool:
@@ -804,7 +807,9 @@ def legal_score_is_released() -> bool:
         PRODUCT_SCORING_RULE_IDS.intersection(RJSC_IN_SCOPE_RULE_IDS)
     )
     return (
-        LEGAL_SCORE_RELEASED is True
+        LEGAL_RELEASE_AUTHORIZED is True
+        and SCORING_RELEASE_AUTHORIZED is True
+        and LEGAL_SCORE_RELEASED is True
         and bool(required_rule_ids)
         and required_rule_ids.issubset(VERIFIED_RULE_IDS)
     )
@@ -930,6 +935,8 @@ def _rjsc_score_profile_inputs(company: CompanyProfile) -> dict[str, Any]:
         "company_type": company.company_type,
         "incorporation_date": company.incorporation_date,
         "financial_year_end": company.financial_year_end,
+        # AGM first-event date changes statutory deadline calculations and must
+        # participate in evaluation identity even when the resulting score is unchanged.
         "coverage_inputs": {
             field_name: getattr(company, field_name, None)
             for field_name in _COVERAGE_FIELDS
@@ -972,6 +979,12 @@ class NLCRuleEngine:
         self._default_today = today
         self.today = today or business_date_today()
         self._flags: List[ComplianceFlag] = []
+
+    @staticmethod
+    def _fact_has_evidence_context(company: CompanyProfile, fact_key: str) -> bool:
+        contexts = getattr(company, "verified_fact_context", {}) or {}
+        context = contexts.get(fact_key) or {}
+        return bool(context.get("document_id") or context.get("source_reference"))
 
     @staticmethod
     def _facts_share_evidence_context(
@@ -1019,9 +1032,23 @@ class NLCRuleEngine:
         self._run_structural_change_rules(company)
         self._run_escalation_rules(company)
 
-        # Keep the full evaluator result available for audit and other regulatory
-        # workflows. The RJSC scope registry controls only RJSC decision paths.
+        # Only core RJSC findings leave the engine. Partial rules are serialized
+        # separately as neutral information-only prompts; disabled rules are dropped.
         rjsc_flags = filter_rjsc_items(self._flags)
+        partial_signals = filter_rjsc_informational_items(self._flags)
+        informational_flags = [
+            {
+                "rule_id": rule_id,
+                "scope": "PARTIAL",
+                "evaluation_state": "REQUIRES_LEGAL_REVIEW",
+                "reason": "PARTIAL_SCOPE_NON_SCORING",
+                "description": (
+                    "This partial-scope rule is retained as an information-only "
+                    "review prompt. No breach, compliance status or score conclusion is determined."
+                ),
+            }
+            for rule_id in sorted({flag.rule_id for flag in partial_signals})
+        ]
 
         # Product-owner approval does not replace rule-specific source verification.
         # The release predicate withholds customer-facing scores until every
@@ -1060,28 +1087,25 @@ class NLCRuleEngine:
             evaluation_date=self.today,
             engine_version=RULE_ENGINE_VERSION,
             ilrmf_version=ILRMF_VERSION,
-            flags=list(self._flags),
+            flags=list(rjsc_flags),
             score_breakdown=score,
             lifecycle_stage=stage,
             rescue_sequence=rescue,
             fdi_module_active=fdi_active,
             tax_module_active=tax_active,
             rescue_dispositions=rescue_dispositions,
+            informational_flags=informational_flags,
         )
 
     # ───────────────────────────────────────────────────────────────────
     # MODULE 0: INCORPORATION
     # ───────────────────────────────────────────────────────────────────
     def _is_old_enough_to_assess(self, c: CompanyProfile) -> bool:
-        """Issue 2 fix: returns True if company is >30 days old (enough to assess MoA filing).
-        Returns False for fresh companies where False may just mean 'not yet assessed'."""
-        if c.incorporation_date is None:
-            return True  # If no incorporation date, allow the rule to fire
-        days_old = (self.today - c.incorporation_date).days
-        return days_old > 30
+        """Require a known, non-future incorporation date before checking status."""
+        return c.incorporation_date is not None and c.incorporation_date <= self.today
 
     def _run_incorporation_rules(self, c: CompanyProfile) -> None:
-        # Issue 2 fix: only fire INC-001 if company is >30 days old.
+        # Check registration-document status only when the incorporation date is known.
         # P0 EVIDENCE SEMANTICS: MoA/AoA absence in NLC records is a DATA GAP,
         # not a confirmed legal breach. RJSC cannot register a company without
         # MoA/AoA (Section 23), so absence in NLC's database means the
@@ -1269,16 +1293,10 @@ class NLCRuleEngine:
         ):
             min_members = 2 if c.company_type == "PRIVATE_LIMITED" else 7
             if member_count < min_members:
-                six_month_threshold_met = False
-                if (
-                    "below_minimum_members_since" in verified
-                    and "company_operating" in verified
-                    and c.below_minimum_members_since is not None
-                    and c.company_operating is True
-                ):
-                    six_month_threshold_met = (
-                        self.today > self._add_months(c.below_minimum_members_since, 6)
-                    )
+                # MEM-001 is explicitly classified as having no deadline in
+                # the controlling tracker. Preserve the Section 222 facts for
+                # counsel, but do not calculate or infer a six-month deadline here.
+                six_month_threshold_met = None
                 self._add_flag(ComplianceFlag(
                     rule_id="MEM-001",
                     flag_code="BELOW_MINIMUM_MEMBERS_REQUIRES_LEGAL_REVIEW",
@@ -1308,7 +1326,7 @@ class NLCRuleEngine:
                             if c.below_minimum_members_since else None
                         ),
                         "company_operating": c.company_operating,
-                        "six_month_threshold_met": six_month_threshold_met,
+                        "six_month_threshold_met": "NOT_EVALUATED_NO_DEADLINE",
                         "member_specific_knowledge_verified": False,
                     },
                 ))
@@ -1418,35 +1436,12 @@ class NLCRuleEngine:
     # ───────────────────────────────────────────────────────────────────
     # MODULE 1: AUDITOR
     # ───────────────────────────────────────────────────────────────────
-    @staticmethod
-    def _add_months(d: date, months: int) -> date:
-        """Add calendar months, clamping to the last valid day of the target month."""
-        import calendar as _cal
-        month_index = d.year * 12 + d.month - 1 + months
-        target_year, zero_month = divmod(month_index, 12)
-        target_month = zero_month + 1
-        last_day = _cal.monthrange(target_year, target_month)[1]
-        return date(target_year, target_month, min(d.day, last_day))
-
-    @staticmethod
-    def _add_one_month(d: date) -> date:
-        """Section 210(6): one calendar month, not a fixed 30-day period."""
-        return NLCRuleEngine._add_months(d, 1)
-
     def _run_auditor_rules(self, c: CompanyProfile) -> None:
-        # P0 LEGAL FIX: Section 210(6) requires first auditor appointment
-        # "within one month" of registration. "One month" = CALENDAR MONTH,
-        # not 30 days. Using 30 days is legally incorrect for months with
-        # 28/29/31 days.
+        # AUD-001 has conflicting candidate triggers in the tracker and audit
+        # checklist. The persisted definition selects the anchor; no fallback
+        # between incorporation and information-received dates is permitted.
         reg_date = c.incorporation_date
         verified = set(getattr(c, "verified_fact_keys", ()) or ())
-        appointment_verified = (
-            c.first_auditor_appointment_verified is True
-            and bool(c.first_auditor_appointment_evidence_ref)
-            and c.first_auditor_appointment_verified_at is not None
-            and bool(c.first_auditor_appointment_verified_by)
-            and {"incorporation_date", "first_auditor_appointed"}.issubset(verified)
-        )
 
         def add_aud001_unknown(code: str, description: str) -> None:
             self._add_flag(ComplianceFlag(
@@ -1456,71 +1451,114 @@ class NLCRuleEngine:
                 score_impact=0,
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                 description=description,
-                statutory_basis="Section 210(6), Companies Act 1994 (Bangladesh)",
+                statutory_basis="Section 210, Companies Act 1994 (Bangladesh)",
                 state=RuleState.UNKNOWN,
                 eval_state="UNKNOWN",
             ))
 
-        if not appointment_verified or reg_date is None:
+        deadline_definition = get_deadline_definition("AUD-001")
+        if deadline_definition is None:
             add_aud001_unknown(
-                "FIRST_AUDITOR_EVIDENCE_UNVERIFIED",
-                "First-auditor appointment status or incorporation date lacks verified source evidence; no statutory default is inferred.",
+                "AUDITOR_DEADLINE_UNRESOLVED",
+                "No unique source-linked AUD-001 deadline definition is loaded; no default period or anchor is inferred.",
             )
         else:
-            deadline = self._add_one_month(reg_date)
+            if deadline_definition.anchor_event == "incorporation_date":
+                deadline_event_date = (
+                    reg_date if "incorporation_date" in verified else None
+                )
+            elif deadline_definition.anchor_event == "appointment_info_received_date":
+                deadline_event_date = (
+                    c.auditor_appointment_info_received_date
+                    if "auditor_appointment_info_received_date" in verified
+                    else None
+                )
+            else:
+                deadline_event_date = None
 
-            def add_aud001_flag(flag_code: str, delay: int, appointment_date: date | None = None) -> None:
+            appointment_evidence_verified = (
+                c.first_auditor_appointment_verified is True
+                and bool(c.first_auditor_appointment_evidence_ref)
+                and c.first_auditor_appointment_verified_at is not None
+                and bool(c.first_auditor_appointment_verified_by)
+                and "first_auditor_appointed" in verified
+            )
+            appointment_date_verified = (
+                c.first_auditor_appointment_date is not None
+                and "first_auditor_appointment_date" in verified
+            )
+            if appointment_date_verified and c.first_auditor_appointed is False:
+                add_aud001_unknown(
+                    "FIRST_AUDITOR_EVIDENCE_CONTRADICTORY",
+                    "A verified appointment date conflicts with the recorded non-appointment status; reconcile the evidence before deadline evaluation.",
+                )
+                appointment_date_verified = False
+            absence_verified = (
+                appointment_evidence_verified
+                and c.first_auditor_appointed is False
+                and not appointment_date_verified
+            )
+            status = evaluate_deadline(
+                "AUD-001",
+                deadline_event_date,
+                c.first_auditor_appointment_date if appointment_date_verified else None,
+                evaluation_timestamp=self.today,
+                filing_absence_verified=absence_verified,
+            )
+            if status == DeadlineStatus.VIOLATION:
+                due = deadline_due_date_for_rule("AUD-001", deadline_event_date)
+                delay = (self.today - due).days if not appointment_date_verified and due else (
+                    (c.first_auditor_appointment_date - due).days
+                    if due and c.first_auditor_appointment_date else 0
+                )
                 self._add_flag(ComplianceFlag(
                     rule_id="AUD-001",
-                    flag_code=flag_code,
+                    flag_code=(
+                        "FIRST_AUDITOR_NOT_APPOINTED"
+                        if absence_verified else "FIRST_AUDITOR_APPOINTED_LATE"
+                    ),
                     severity=Severity.YELLOW,
                     score_impact=10,
-                    revenue_tier=(
-                        RevenueTier.COMPLIANCE_PACKAGE
-                        if delay <= 365
-                        else RevenueTier.STRUCTURED_REGULARIZATION
-                    ),
+                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description=(
-                        f"First auditor was not appointed within one calendar month "
-                        f"of registration (Section 210(6)). Deadline: {deadline.isoformat()}. "
-                        f"Overdue by {delay} days."
+                        "The verified first-auditor appointment event is later than "
+                        "the source-linked deadline. Confirm the governing instrument "
+                        "and any applicable extension before taking action."
                     ),
-                    statutory_basis="Section 210(6), Companies Act 1994 (Bangladesh)",
+                    statutory_basis=deadline_definition.statutory_section,
+                    state=RuleState.VIOLATION,
+                    eval_state="VIOLATION",
                     detail={
+                        "form": deadline_definition.form,
+                        "anchor_event": deadline_definition.anchor_event,
+                        "event_date": str(deadline_event_date),
+                        "deadline_date": str(due) if due else None,
+                        "deadline_unit": deadline_definition.deadline_unit,
+                        "deadline_value": (
+                            deadline_definition.deadline_value
+                            if deadline_definition.deadline_value is not None
+                            else deadline_definition.deadline_days
+                        ),
                         "delay_days": delay,
-                        "registration_date": str(reg_date),
-                        "deadline": str(deadline),
-                        "appointment_date": str(appointment_date) if appointment_date else None,
-                        "calculation_method": "calendar_month",
+                        "source_url": deadline_definition.source_url,
+                        "source_sha256": deadline_definition.source_sha256,
+                        "appointment_evidence_ref": c.first_auditor_appointment_evidence_ref,
+                        "anchor_fact_evidence_ref": (
+                            (getattr(c, "verified_fact_context", {}) or {})
+                            .get("auditor_appointment_info_received_date", {})
+                            .get("source_reference")
+                            or (getattr(c, "verified_fact_context", {}) or {})
+                            .get("auditor_appointment_info_received_date", {})
+                            .get("document_id")
+                        ),
                     },
                 ))
-
-            if c.first_auditor_appointed is None:
-                add_aud001_unknown("FIRST_AUDITOR_STATUS_UNKNOWN", "First auditor appointment status is missing.")
-            elif c.first_auditor_appointment_date is not None:
-                if c.first_auditor_appointed is False:
-                    self._add_flag(ComplianceFlag(
-                        rule_id="AUD-001",
-                        flag_code="FIRST_AUDITOR_EVIDENCE_CONTRADICTORY",
-                        severity=Severity.NOT_EVALUATED,
-                        score_impact=0,
-                        revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                        description="A first-auditor appointment date is recorded but appointment status is marked false. Reconcile the source evidence.",
-                        statutory_basis="Section 210(6), Companies Act 1994 (Bangladesh)",
-                        state=RuleState.CONTRADICTORY,
-                        eval_state="UNKNOWN",
-                        detail={"appointment_date": str(c.first_auditor_appointment_date), "registration_date": str(reg_date)},
-                    ))
-                elif c.first_auditor_appointment_date > deadline:
-                    delay = (c.first_auditor_appointment_date - deadline).days
-                    add_aud001_flag("FIRST_AUDITOR_APPOINTED_LATE", delay, c.first_auditor_appointment_date)
-            elif c.first_auditor_appointed is False and self.today > deadline:
-                delay = (self.today - deadline).days
-                add_aud001_flag("FIRST_AUDITOR_NOT_APPOINTED", delay)
-            elif c.first_auditor_appointed is True:
+            elif status == DeadlineStatus.COMPLIANT:
+                pass
+            else:
                 add_aud001_unknown(
-                    "FIRST_AUDITOR_APPOINTMENT_DATE_UNKNOWN",
-                    "First auditor is recorded as appointed, but the appointment date is missing; timeliness cannot be verified.",
+                    "AUDITOR_DEADLINE_INSUFFICIENT_DATA",
+                    "AUD-001 requires a verified anchor date, appointment date or verified non-appointment evidence, and one enabled source-linked definition.",
                 )
 
         if c.agm_scheduled_date and c.audit_complete is False:
@@ -1530,7 +1568,7 @@ class NLCRuleEngine:
                 and c.audit_completion_verified_at is not None
                 and bool(c.audit_completion_verified_by)
             )
-            warning = c.agm_scheduled_date - timedelta(days=AGM_NOTICE_MINIMUM_DAYS)
+            warning = c.agm_scheduled_date
             if self.today >= warning:
                 days_to = (c.agm_scheduled_date - self.today).days
                 if not audit_status_verified:
@@ -1646,48 +1684,50 @@ class NLCRuleEngine:
         )
 
     def _first_agm_date_is_verified(self, c: CompanyProfile) -> bool:
-        explicit_event_provenance = (
+        return (
             c.first_agm_date is not None
-            and (c.agm_count != 1 or c.first_agm_date == c.last_agm_date)
             and c.first_agm_date_verified is True
             and bool(c.first_agm_date_evidence_ref)
             and c.first_agm_date_verified_at is not None
             and bool(c.first_agm_date_verified_by)
             and "first_agm_date" in set(getattr(c, "verified_fact_keys", ()) or ())
-            and (c.agm_count != 1 or c.first_agm_date == c.last_agm_date)
+            and (c.agm_count != 1 or c.last_agm_date is None or c.first_agm_date == c.last_agm_date)
         )
-        # With exactly one AGM, the verified complete AGM-history record is
-        # itself the first-AGM event. This preserves older profiles whose
-        # verified history predates the dedicated first_agm_date fields,
-        # without accepting an unverified date or inferring from agm_count.
-        history_proves_single_first_event = (
-            c.agm_count == 1
-            and c.last_agm_date is not None
-            and self._agm_history_is_verified(c)
-            and (c.first_agm_date is None or c.first_agm_date == c.last_agm_date)
-        )
-        return explicit_event_provenance or history_proves_single_first_event
 
     def _subsequent_agm_deadline_components(
         self, c: CompanyProfile
     ) -> tuple[date, date, date, str] | None:
-        if not self._agm_history_is_verified(c):
-            return None
-        if c.agm_count == 1:
-            if not self._first_agm_date_is_verified(c):
-                return None
-            preceding_agm_date = c.first_agm_date or c.last_agm_date
-        else:
+        verified_keys = set(getattr(c, "verified_fact_keys", ()) or ())
+        # A complete, independently verified AGM-history record makes its
+        # last_agm_date the controlling (latest known) statutory event.
+        # Otherwise, a separately provenance-verified first AGM may be used
+        # as the latest known verified event. A bare/unverified date is never
+        # promoted to an AGM event.
+        if self._agm_history_is_verified(c) and c.last_agm_date is not None:
             preceding_agm_date = c.last_agm_date
-        if preceding_agm_date is None:
+        elif (
+            c.agm_count == 1
+            and self._first_agm_date_is_verified(c)
+            and c.first_agm_date is not None
+        ):
+            # A first-event date can represent the latest known event only
+            # when the verified history establishes exactly one AGM.
+            preceding_agm_date = c.first_agm_date
+        else:
+            # If multiple meetings may have occurred, the first meeting is
+            # never a safe substitute for the latest event.
             return None
 
-        interval_deadline = self._add_months(preceding_agm_date, 15)
+        interval_deadline = deadline_due_date_for_rule("AGM-002", preceding_agm_date)
+        if interval_deadline is None:
+            return None
         first_agm_in_incorporation_year = (
             c.agm_count == 1
             and c.incorporation_date is not None
+            and "incorporation_date" in verified_keys
             and preceding_agm_date.year == c.incorporation_date.year
-            and preceding_agm_date <= self._add_months(c.incorporation_date, 18)
+            and deadline_due_date_for_rule("AGM-001", c.incorporation_date) is not None
+            and preceding_agm_date <= deadline_due_date_for_rule("AGM-001", c.incorporation_date)
         )
         if first_agm_in_incorporation_year and c.incorporation_date is not None:
             calendar_year_deadline = date(c.incorporation_date.year + 2, 12, 31)
@@ -1732,11 +1772,9 @@ class NLCRuleEngine:
         )
         if not extension_verified or c.agm_extension_application_date is None:
             return None
-        application_days_after_deadline = (
-            c.agm_extension_application_date - base_deadline
-        ).days
-        if application_days_after_deadline < 0 or application_days_after_deadline > 30:
-            return None
+        # The application timing rule is not encoded as a fixed 30-day default.
+        # Until counsel-approved timing is stored, the authenticated grant and
+        # application evidence are retained for review without a guessed window.
         statutory_limit = min(
             base_deadline + timedelta(days=90),
             calendar_year_deadline,
@@ -1783,28 +1821,19 @@ class NLCRuleEngine:
                     if order_status_stale:
                         order_evidence["order_status"] = "UNKNOWN"
             lawyer_decision = c.agm_court_order_lawyer_decision
-            decision_context = (
-                getattr(c, "verified_fact_context", {}) or {}
-            ).get("agm_court_order_lawyer_decision", {})
+            # No independent qualified-counsel registry is currently wired to
+            # the engine. A decision's own reviewer_id or qualification claims
+            # must never be used to construct its trust allowlist. Keep the
+            # court-order path fail-closed until an independently administered
+            # registry is available to this evaluation.
             qualified_counsel_ids: frozenset[str] | None = None
-            if (
-                "agm_court_order_lawyer_decision" in verified_keys
-                and isinstance(lawyer_decision, dict)
-                and lawyer_decision.get("reviewer_id")
-                and lawyer_decision.get("reviewer_qualification_verified") is True
-                and lawyer_decision.get("reviewer_qualification_evidence_ref")
-                and lawyer_decision.get("reviewer_qualification_verified_by")
-                and decision_context.get("verification_status") == "VERIFIED"
-                and decision_context.get("verified_by") == lawyer_decision.get("reviewer_qualification_verified_by")
-                and decision_context.get("verified_at")
-            ):
-                qualified_counsel_ids = frozenset({str(lawyer_decision["reviewer_id"])})
-            else:
-                lawyer_decision = None
+            lawyer_decision = None
             review = agm_court_order_scoring_guard(
                 order_evidence, lawyer_decision, as_of=self.today,
                 qualified_counsel_ids=qualified_counsel_ids,
             )
+            # Malformed evidence cannot create a publication hold merely
+            # because a corrupted profile carries a stale/verified key.
             order_publication_hold = bool(review.get("evidence_verified")) or order_status_stale
             affected_event = str(
                 order_details.get("affected_event") or ""
@@ -1862,6 +1891,8 @@ class NLCRuleEngine:
                         score_impact=0,
                         revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                         description=review_description,
+                        # Preserve the canonical catalogue basis exactly;
+                        # review routing belongs in the description/detail.
                         statutory_basis="Section 81(1), Companies Act 1994 (Bangladesh)",
                         detail=review_detail,
                         state=review_state,
@@ -1875,6 +1906,8 @@ class NLCRuleEngine:
                         score_impact=0,
                         revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                         description=review_description,
+                        # Preserve the canonical catalogue basis exactly;
+                        # review routing belongs in the description/detail.
                         statutory_basis="Section 81(1), Companies Act 1994 (Bangladesh)",
                         detail=review_detail,
                         state=review_state,
@@ -1883,9 +1916,9 @@ class NLCRuleEngine:
                 # An unverified or malformed order assertion is retained as
                 # an UNKNOWN audit annotation but cannot suppress an otherwise
                 # evidenced default. A verified order blocks publication below
-                # until qualified legal review is translated into rule-specific logic.
-                # Hold only the affected Section 81 deadline track. Independent
-                # notice, consent, quorum and minutes checks still execute.
+                # until counsel review is translated into rule-specific logic.
+                # Defer only the affected statutory deadline track. Independent
+                # AGM notice, consent, quorum and minutes checks still run.
                 court_order_held_rules = (
                     set(target_rules) if order_publication_hold else set()
                 )
@@ -1928,22 +1961,55 @@ class NLCRuleEngine:
                         state=RuleState.UNKNOWN, eval_state="UNKNOWN",
                     ))
                 else:
-                    deadline = self._add_months(c.incorporation_date, 18)
-                    if self.today > deadline:
+                    deadline_definition = get_deadline_definition("AGM-001")
+                    deadline_event_date = (
+                        c.incorporation_date
+                        if deadline_definition is not None
+                        and deadline_definition.anchor_event == "incorporation_date"
+                        and "incorporation_date" in verified_keys
+                        else None
+                    )
+                    deadline = deadline_due_date_for_rule("AGM-001", deadline_event_date)
+                    if deadline is None:
+                        self._add_flag(ComplianceFlag(
+                            rule_id="AGM-001", flag_code="FIRST_AGM_DEADLINE_UNRESOLVED",
+                            severity=Severity.NOT_EVALUATED, score_impact=0,
+                            revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                            description="The source-linked 18-calendar-month deadline definition is unavailable or not enabled; no first-AGM default is determined.",
+                            statutory_basis="Section 81(1), Companies Act 1994 (Bangladesh)",
+                            state=RuleState.UNKNOWN, eval_state="UNKNOWN",
+                        ))
+                    elif self.today > deadline:
                         delay = (self.today - deadline).days
                         severity = Severity.BLACK if delay > 365 else Severity.RED
+                        period_value = (
+                            deadline_definition.deadline_value
+                            if deadline_definition.deadline_value is not None
+                            else deadline_definition.deadline_days
+                        )
+                        period_unit = (
+                            "calendar months"
+                            if deadline_definition.deadline_unit in {"MONTH", "MONTHS"}
+                            else "calendar days"
+                        )
                         self._add_flag(ComplianceFlag(
                             rule_id="AGM-001", flag_code="FIRST_AGM_DEFAULT",
                             severity=severity,
                             score_impact=self._graduated_agm_deduction(delay),
                             revenue_tier=RevenueTier.STRUCTURED_REGULARIZATION,
-                            description=f"First AGM not held within 18 calendar months. Section 81(1): overdue by {delay} days.",
+                            description=(
+                                f"First AGM was not held by the source-linked Section 81(1) "
+                                f"deadline ({period_value} {period_unit} from incorporation); "
+                                f"overdue by {delay} days."
+                            ),
                             statutory_basis="Section 81(1), Companies Act 1994 (Bangladesh)",
                             detail={
                                 "delay_days": delay,
                                 "deadline": deadline.isoformat(),
-                                "deadline_basis": "18_CALENDAR_MONTHS_FROM_INCORPORATION",
-                                "statutory_period_months": 18,
+                                "deadline_anchor_event": deadline_definition.anchor_event,
+                                "deadline_period_value": deadline_definition.deadline_value or deadline_definition.deadline_days,
+                                "deadline_period_unit": deadline_definition.deadline_unit,
+
                                 "incorporation_date": c.incorporation_date.isoformat(),
                             },
                         ))
@@ -2080,10 +2146,44 @@ class NLCRuleEngine:
         consent_verified = (
             c.short_notice_consent_verified is True
             and bool(c.short_notice_consent_evidence_ref)
+            and "short_notice_consent_obtained" in verified_keys
         )
         if c.agm_scheduled_date and c.notice_sent_date:
             notice_days = (c.agm_scheduled_date - c.notice_sent_date).days
-            if notice_days < AGM_NOTICE_MINIMUM_DAYS:
+            notice_definition = get_deadline_definition("AGM-003")
+            notice_deadline = deadline_due_date_for_rule("AGM-003", c.agm_scheduled_date)
+            notice_facts_verified = (
+                {"agm_scheduled_date", "notice_sent_date"}.issubset(verified_keys)
+                and self._facts_share_evidence_context(
+                    c, "agm_scheduled_date", "notice_sent_date"
+                )
+            )
+            if c.notice_sent_date > self.today or not notice_facts_verified:
+                self._add_flag(ComplianceFlag(
+                    rule_id="AGM-003",
+                    flag_code="AGM_NOTICE_DATES_REQUIRES_VERIFICATION",
+                    severity=Severity.NOT_EVALUATED,
+                    score_impact=0,
+                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                    description="AGM date and notice dispatch date are not both verified from the same documentary event, or the notice date is future-dated; no notice defect is determined.",
+                    statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
+                    state=RuleState.UNKNOWN,
+                    eval_state="UNKNOWN",
+                ))
+            elif notice_deadline is not None and c.notice_sent_date > notice_deadline:
+                required_days = (
+                    notice_definition.deadline_value or notice_definition.deadline_days
+                    if notice_definition is not None else None
+                )
+                clear_days = (
+                    max(0, notice_days - 1)
+                    if notice_definition is not None and notice_definition.counting_convention == "CLEAR_DAYS"
+                    else notice_days
+                )
+                period_label = (
+                    "clear days" if notice_definition is not None and notice_definition.counting_convention == "CLEAR_DAYS"
+                    else "calendar days"
+                )
                 if not consent_verified:
                     self._add_flag(ComplianceFlag(
                         rule_id="AGM-003",
@@ -2091,11 +2191,22 @@ class NLCRuleEngine:
                         severity=Severity.NOT_EVALUATED,
                         score_impact=0,
                         revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                        description="AGM notice was shorter than 21 days, but written consent from all members entitled to attend and vote has not been verified.",
-                        statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh)",
+                        description=(
+                            f"AGM notice provided {clear_days} {period_label}; the source-linked "
+                            f"notice period is {required_days} {period_label}, but written "
+                            "consent from all members entitled to attend and vote has not been verified."
+                        ),
+                        statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
                         state=RuleState.UNKNOWN,
                         eval_state="UNKNOWN",
-                        detail={"notice_days": notice_days},
+                        detail={
+                            "notice_days_elapsed": notice_days,
+                            "counted_days": clear_days,
+                            "required_days": required_days,
+                            "counting_convention": notice_definition.counting_convention if notice_definition else None,
+                            "deadline": notice_deadline.isoformat(),
+                            "form": notice_definition.form if notice_definition else "UNRESOLVED",
+                        },
                     ))
                 elif c.short_notice_consent_obtained is False:
                     self._add_flag(ComplianceFlag(
@@ -2104,27 +2215,52 @@ class NLCRuleEngine:
                         severity=Severity.YELLOW,
                         score_impact=5,
                         revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                        description=f"AGM notice issued with {notice_days} days and verified absence of written short-notice consent.",
-                        statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh)",
-                        detail={"notice_days": notice_days, "short_notice_consent": False},
+                        description=(
+                            f"AGM notice provided {clear_days} {period_label} against the "
+                            f"source-linked {required_days}-day notice requirement; "
+                            "written short-notice consent is verified absent."
+                        ),
+                        statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
+                        detail={
+                            "notice_days_elapsed": notice_days,
+                            "counted_days": clear_days,
+                            "required_days": required_days,
+                            "counting_convention": notice_definition.counting_convention if notice_definition else None,
+                            "deadline": notice_deadline.isoformat(),
+                            "form": notice_definition.form if notice_definition else "UNRESOLVED",
+                            "short_notice_consent": False,
+                        },
                     ))
 
         if c.agm_scheduled_date and c.notice_sent_date is None:
-            warn = c.agm_scheduled_date - timedelta(days=AGM_NOTICE_MINIMUM_DAYS)
-            if self.today >= warn:
+            notice_definition = get_deadline_definition("AGM-004")
+            warn = deadline_due_date_for_rule("AGM-004", c.agm_scheduled_date)
+            notice_absence_verified = (
+                "notice_sent_date" in verified_keys
+                and self._fact_has_evidence_context(c, "notice_sent_date")
+            )
+            if warn is not None and self.today >= warn:
                 days_rem = (c.agm_scheduled_date - self.today).days
-                if not consent_verified:
+                required_days = (
+                    notice_definition.deadline_value or notice_definition.deadline_days
+                    if notice_definition is not None else None
+                )
+                if not notice_absence_verified or not consent_verified:
                     self._add_flag(ComplianceFlag(
                         rule_id="AGM-004",
                         flag_code="AGM_NOTICE_OR_CONSENT_UNVERIFIED",
                         severity=Severity.NOT_EVALUATED,
                         score_impact=0,
                         revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                        description="No notice date is recorded and any written short-notice consent has not been verified.",
-                        statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh)",
+                        description=(
+                            f"No notice date is recorded by the source-linked "
+                            f"{required_days}-day pre-AGM deadline; any written "
+                            "short-notice consent has not been verified."
+                        ),
+                        statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
                         state=RuleState.UNKNOWN,
                         eval_state="UNKNOWN",
-                        detail={"days_to_agm": days_rem},
+                        detail={"days_to_agm": days_rem, "required_days": required_days, "deadline": warn.isoformat()},
                     ))
                 elif c.short_notice_consent_obtained is False:
                     self._add_flag(ComplianceFlag(
@@ -2133,9 +2269,13 @@ class NLCRuleEngine:
                         severity=Severity.RED,
                         score_impact=15,
                         revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                        description=f"AGM notice not issued and written short-notice consent is verified absent. {days_rem} days to AGM.",
-                        statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh)",
-                        detail={"days_to_agm": days_rem, "short_notice_consent": False},
+                        description=(
+                            f"AGM notice was not issued by the source-linked "
+                            f"{required_days}-day pre-AGM deadline; written short-notice "
+                            "consent is verified absent."
+                        ),
+                        statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
+                        detail={"days_to_agm": days_rem, "required_days": required_days, "deadline": warn.isoformat(), "short_notice_consent": False},
                     ))
 
         verified = set(getattr(c, "verified_fact_keys", ()) or ())
@@ -2229,8 +2369,31 @@ class NLCRuleEngine:
                 and bool(c.annual_return_filing_status_verified_by)
                 and {"last_agm_date", "annual_return_filed"}.issubset(verified)
             )
-            deadline = c.last_agm_date + timedelta(days=ANNUAL_RETURN_DEADLINE_DAYS)
-            if not filing_status_verified:
+            deadline = deadline_due_date_for_rule("AR-001", c.last_agm_date)
+            deadline_definition = get_deadline_definition("AR-001")
+            period_value = (
+                deadline_definition.deadline_value
+                if deadline_definition and deadline_definition.deadline_value is not None
+                else deadline_definition.deadline_days if deadline_definition else None
+            )
+            period_unit = (
+                "calendar months"
+                if deadline_definition and deadline_definition.deadline_unit in {"MONTH", "MONTHS"}
+                else "calendar days"
+            )
+            if deadline is None:
+                self._add_flag(ComplianceFlag(
+                    rule_id="AR-001",
+                    flag_code="ANNUAL_RETURN_DEADLINE_UNRESOLVED",
+                    severity=Severity.NOT_EVALUATED,
+                    score_impact=0,
+                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                    description="The source-linked Schedule X deadline definition is unavailable or not enabled; annual-return timeliness is not evaluated.",
+                    statutory_basis="Section 36 (Schedule X), Companies Act 1994 (Bangladesh)",
+                    state=RuleState.UNKNOWN,
+                    eval_state="UNKNOWN",
+                ))
+            elif not filing_status_verified:
                 self._add_flag(ComplianceFlag(
                     rule_id="AR-001",
                     flag_code="ANNUAL_RETURN_FILING_STATUS_UNVERIFIED",
@@ -2252,10 +2415,15 @@ class NLCRuleEngine:
                     severity=severity,
                     score_impact=self._graduated_ar_deduction(delay),
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description=f"Authenticated RJSC evidence confirms Schedule X (Annual Return) was not filed within 21 days of AGM. Overdue by {delay} days.",
+                    description=f"Authenticated RJSC evidence confirms Schedule X (Annual Return) was not filed within the source-linked {period_value} {period_unit} after the AGM. Overdue by {delay} days.",
                     statutory_basis="Section 36 (Schedule X), Companies Act 1994 (Bangladesh)",
                     detail={
                         "delay_days": delay,
+                        "statutory_deadline": deadline.isoformat(),
+                        "form": "Schedule X",
+                        "deadline_period_value": period_value,
+                        "deadline_period_unit": period_unit,
+                        "anchor_event": "last_agm_date",
                         "evidence_ref": c.annual_return_filing_status_evidence_ref,
                         "verified_at": str(c.annual_return_filing_status_verified_at),
                         "verified_by": c.annual_return_filing_status_verified_by,
@@ -2274,7 +2442,7 @@ class NLCRuleEngine:
                     severity=severity,
                     score_impact=self._graduated_ar_deduction(delay),
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description=f"Authenticated RJSC evidence confirms Schedule X (Annual Return) was filed {delay} days after the 21-day AGM deadline.",
+                    description=f"Authenticated RJSC evidence confirms Schedule X (Annual Return) was filed {delay} days after the source-linked {period_value} {period_unit} AGM deadline.",
                     statutory_basis="Section 36 (Schedule X), Companies Act 1994 (Bangladesh)",
                     detail={
                         "delay_days": delay,
@@ -2416,7 +2584,53 @@ class NLCRuleEngine:
     # ───────────────────────────────────────────────────────────────────
     def _run_director_rules(self, c: CompanyProfile) -> None:
         for change in c.director_changes:
+            deadline_rule_id = (
+                "DIR-001" if change.event_type == "appointment"
+                else "DIR-002" if change.event_type in ("resignation", "removal", "death")
+                else None
+            )
+            if (
+                change.event_date is None
+                or not change.event_date_verified
+                or not change.event_date_evidence_ref
+            ):
+                if deadline_rule_id is not None:
+                    self._add_flag(ComplianceFlag(
+                        rule_id=deadline_rule_id,
+                        flag_code="DIRECTOR_EVENT_DATE_INSUFFICIENT_DATA",
+                        severity=Severity.NOT_EVALUATED,
+                        score_impact=0,
+                        revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                        description=(
+                            "The appointment/cessation event date is missing or lacks "
+                            "independent provenance; the Section 115 filing period cannot be calculated."
+                        ),
+                        statutory_basis="Section 115(2), Companies Act 1994 (Bangladesh)",
+                        detail={"director_id": change.director_id, "event_type": change.event_type},
+                        state=RuleState.UNKNOWN,
+                        eval_state="UNKNOWN",
+                    ))
+                continue
             delay = (self.today - change.event_date).days
+            director_deadline_status = (
+                evaluate_deadline(
+                    deadline_rule_id,
+                    change.event_date,
+                    (
+                        change.form_filed_date
+                        if change.form_filed_verified and change.form_filed_evidence_ref
+                        else None
+                    ),
+                    evaluation_timestamp=self.today,
+                    filing_absence_verified=(
+                        change.form_filed is False
+                        and change.form_filed_verified
+                        and bool(change.form_filed_evidence_ref)
+                    ),
+                )
+                if deadline_rule_id is not None
+                else DeadlineStatus.INSUFFICIENT_DATA
+            )
 
             if (
                 change.form_filed is None
@@ -2424,7 +2638,7 @@ class NLCRuleEngine:
                 or not change.form_filed_evidence_ref
             ):
                 self._add_flag(ComplianceFlag(
-                    rule_id="DIR-001",
+                    rule_id=deadline_rule_id or "DIR-001",
                     flag_code="DIRECTOR_FORM_XII_STATUS_UNKNOWN",
                     severity=Severity.NOT_EVALUATED,
                     score_impact=0,
@@ -2444,7 +2658,7 @@ class NLCRuleEngine:
                 change.form_filed is False
                 and change.form_filed_verified
                 and bool(change.form_filed_evidence_ref)
-                and delay > DIRECTOR_FILING_DEADLINE_DAYS
+                and director_deadline_status == DeadlineStatus.VIOLATION
             ):
                 if change.event_type == "appointment":
                     rule_id = "DIR-001"
@@ -2456,6 +2670,18 @@ class NLCRuleEngine:
                     rule_id = "DIR-001"
                     flag_code = "FORM_XII_CHANGE_REQUIRES_REVIEW"
 
+                director_deadline = deadline_due_date_for_rule(rule_id, change.event_date)
+                filing_or_assessment_date = getattr(change, "form_filed_date", None) or self.today
+                days_overdue = (
+                    max(0, (filing_or_assessment_date - director_deadline).days)
+                    if director_deadline is not None else 0
+                )
+                director_definition = get_deadline_definition(rule_id)
+                period_value = (
+                    director_definition.deadline_value
+                    if director_definition and director_definition.deadline_value is not None
+                    else director_definition.deadline_days if director_definition else None
+                )
                 self._add_flag(ComplianceFlag(
                     rule_id=rule_id,
                     flag_code=flag_code,
@@ -2464,16 +2690,23 @@ class NLCRuleEngine:
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description=(
                         f"Verified RJSC filing evidence shows no Form XII filing "
-                        f"{delay} days after the {change.event_type} event. "
-                        "Section 115(2) provides a 14-day filing period. This is "
-                        "a filing-default assessment only; it does not invalidate "
-                        "the director appointment or determine a penalty."
+                        f"by the source-linked Section 115(2) deadline for the "
+                        f"{change.event_type} event ({days_overdue} days overdue; "
+                        f"source-linked period: {period_value} days). "
+                        "This is a filing-default assessment only; it does not "
+                        "invalidate the director appointment or determine a penalty."
                     ),
                     statutory_basis="Section 115(2), Companies Act 1994 (Bangladesh)",
                     detail={
                         "director_id": change.director_id,
-                        "delay": delay,
+                        "delay": days_overdue,
                         "type": change.event_type,
+                        "deadline": director_deadline.isoformat() if director_deadline else None,
+                        "form": "Form XII",
+                        "deadline_period_days": period_value,
+                        "anchor_event": director_definition.anchor_event if director_definition else None,
+                        "event_date_verified": True,
+                        "event_date_evidence_ref": change.event_date_evidence_ref,
                         "filing_status_verified": True,
                         "filing_evidence_ref": change.form_filed_evidence_ref,
                     },
@@ -2523,13 +2756,34 @@ class NLCRuleEngine:
 
             # Section 93(2) consent is a distinct filing from Form XII. Do not
             # infer it from form_filed; require its own verified status.
+            consent_deadline_status = evaluate_deadline(
+                "DIR-007",
+                change.event_date,
+                change.consent_filed_date,
+                evaluation_timestamp=self.today,
+                filing_absence_verified=(
+                    change.consent_filed is False
+                    and change.consent_verified
+                    and bool(change.consent_evidence_ref)
+                ),
+            )
             if (
                 change.event_type == "appointment"
-                and change.consent_filed is False
                 and change.consent_verified
                 and bool(change.consent_evidence_ref)
-                and delay > 30
+                and consent_deadline_status == DeadlineStatus.VIOLATION
             ):
+                consent_due_date = deadline_due_date_for_rule("DIR-007", change.event_date)
+                consent_definition = get_deadline_definition("DIR-007")
+                consent_period_value = (
+                    consent_definition.deadline_value
+                    if consent_definition and consent_definition.deadline_value is not None
+                    else consent_definition.deadline_days if consent_definition else None
+                )
+                consent_delay = (
+                    max(0, ((change.consent_filed_date or self.today) - consent_due_date).days)
+                    if consent_due_date is not None else 0
+                )
                 self._add_flag(ComplianceFlag(
                     rule_id="DIR-007",
                     flag_code="DIRECTOR_CONSENT_FILING_REQUIRES_REVIEW",
@@ -2537,14 +2791,22 @@ class NLCRuleEngine:
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description=(
-                        f"Written director consent is reported unfiled {delay} days "
-                        "after appointment. Section 93(2) provides a 30-day filing "
-                        "period; reconcile the pre-appointment consent/form requirements "
+                        f"Written director consent is reported outside the source-linked Form IX "
+                        f"deadline ({consent_delay} days overdue). The source-linked "
+                        "period and trigger must be reconciled with section 92/93 "
+                        "and current RJSC Form IX instructions. "
                         "under section 92 and current RJSC Form IX instructions. "
                         "No default is determined without authenticated filing evidence."
                     ),
                     statutory_basis="Section 93(2), Companies Act 1994 (Bangladesh); section 92/Form IX mapping requires review",
-                    detail={"director_id": change.director_id, "delay": delay},
+                    detail={
+                        "director_id": change.director_id,
+                        "delay": consent_delay,
+                        "statutory_deadline": consent_due_date.isoformat() if consent_due_date else None,
+                        "form": "Form IX",
+                        "deadline_period_value": consent_period_value,
+                        "anchor_event": consent_definition.anchor_event if consent_definition else None,
+                    },
                     state=RuleState.REQUIRES_LAWYER_JUDGMENT,
                     eval_state="UNKNOWN",
                 ))
@@ -2575,15 +2837,19 @@ class NLCRuleEngine:
                 and event.filing_form == "FORM_XV"
                 and event.filing_status_verified
                 and event.filing_status is False
-                and delay > ALLOTMENT_FILING_DEADLINE_DAYS
             ):
-                overdue_allotments.append((event, delay))
+                due_date = deadline_due_date_for_rule("SH-001", event.event_date)
+                if due_date is not None and self.today > due_date:
+                    overdue_allotments.append((event, (self.today - due_date).days))
 
+            # SH-002 is PARTIAL in the current tracker. Preserve a neutral
+            # review prompt for verified missing certificates, without running
+            # a statutory deadline or issuing an adverse finding.
             if (
                 event.event_type in {"ALLOTMENT", "TRANSFER_REGISTERED"}
                 and event.certificate_status_verified
                 and event.certificate_issued is False
-                and delay > SHARE_CERTIFICATE_DEADLINE_DAYS
+                and event.event_date <= self.today
             ):
                 overdue_certificates.append((event, delay))
 
@@ -2592,12 +2858,20 @@ class NLCRuleEngine:
                 and event.filing_form == "FORM_IV"
                 and event.filing_status_verified
                 and event.filing_status is False
-                and delay > CAPITAL_INCREASE_NOTICE_DEADLINE_DAYS
             ):
-                overdue_capital_increases.append((event, delay))
+                due_date = deadline_due_date_for_rule("SH-003", event.event_date)
+                if due_date is not None and self.today > due_date:
+                    overdue_capital_increases.append((event, (self.today - due_date).days))
 
         if overdue_allotments:
             event, delay = max(overdue_allotments, key=lambda item: item[1])
+            allotment_deadline = deadline_due_date_for_rule("SH-001", event.event_date)
+            allotment_definition = get_deadline_definition("SH-001")
+            allotment_period = (
+                allotment_definition.deadline_value
+                if allotment_definition and allotment_definition.deadline_value is not None
+                else allotment_definition.deadline_days if allotment_definition else None
+            )
             self._add_flag(ComplianceFlag(
                 rule_id="SH-001",
                 flag_code="FORM_XV_ALLOTMENT_NOT_FILED",
@@ -2606,13 +2880,17 @@ class NLCRuleEngine:
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                 description=(
                     f"Verified allotment event {event.event_reference} has no verified "
-                    f"Form XV filing after the 60-day section 151 period; {delay} days elapsed."
+                    f"Form XV filing after the source-linked section 151 period; {delay} days overdue."
                 ),
                 statutory_basis="Section 151, Companies Act 1994 (Bangladesh)",
                 detail={
                     "event_reference": event.event_reference,
                     "event_date": event.event_date.isoformat(),
                     "delay_days": delay,
+                    "statutory_deadline": allotment_deadline.isoformat() if allotment_deadline else None,
+                    "form": "Form XV",
+                    "deadline_period_days": allotment_period,
+                    "anchor_event": allotment_definition.anchor_event if allotment_definition else None,
                     "filing_evidence_ref": event.filing_evidence_ref,
                     "overdue_event_count": len(overdue_allotments),
                 },
@@ -2628,8 +2906,8 @@ class NLCRuleEngine:
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                 description=(
                     f"Verified {event.event_type.lower()} event {event.event_reference} "
-                    f"has no verified share-certificate issue within 90 days under section 158; "
-                    f"{delay - SHARE_CERTIFICATE_DEADLINE_DAYS} days overdue."
+                    "has a verified missing share-certificate status requiring counsel review. "
+                    "This partial rule is informational only; no deadline breach is determined."
                 ),
                 statutory_basis="Section 158, Companies Act 1994 (Bangladesh)",
                 detail={
@@ -2644,6 +2922,13 @@ class NLCRuleEngine:
 
         if overdue_capital_increases:
             event, delay = max(overdue_capital_increases, key=lambda item: item[1])
+            capital_increase_deadline = deadline_due_date_for_rule("SH-003", event.event_date)
+            capital_increase_definition = get_deadline_definition("SH-003")
+            capital_increase_period = (
+                capital_increase_definition.deadline_value
+                if capital_increase_definition and capital_increase_definition.deadline_value is not None
+                else capital_increase_definition.deadline_days if capital_increase_definition else None
+            )
             self._add_flag(ComplianceFlag(
                 rule_id="SH-003",
                 flag_code="FORM_IV_CAPITAL_INCREASE_NOT_FILED",
@@ -2652,13 +2937,17 @@ class NLCRuleEngine:
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                 description=(
                     f"Verified capital-increase resolution {event.event_reference} has no "
-                    f"verified Form IV filing within 15 days under section 56; {delay - CAPITAL_INCREASE_NOTICE_DEADLINE_DAYS} days overdue."
+                    f"verified Form IV filing after the source-linked section 56 deadline; {delay} days overdue."
                 ),
                 statutory_basis="Section 56, Companies Act 1994 (Bangladesh)",
                 detail={
                     "event_reference": event.event_reference,
                     "event_date": event.event_date.isoformat(),
                     "delay_days": delay,
+                    "statutory_deadline": capital_increase_deadline.isoformat() if capital_increase_deadline else None,
+                    "form": "Form IV",
+                    "deadline_period_days": capital_increase_period,
+                    "anchor_event": capital_increase_definition.anchor_event if capital_increase_definition else None,
                     "filing_evidence_ref": event.filing_evidence_ref,
                     "overdue_event_count": len(overdue_capital_increases),
                 },
@@ -2747,9 +3036,9 @@ class NLCRuleEngine:
                 self._add_flag(flag)
                 transfer_review_flags.append(flag)
 
-            # Section 38(4): where registration is refused, the company
-            # must notify both transferor and transferee within 30 days of
-            # lodgement. Do not infer refusal or non-notice from missing data.
+            # TR-004 is PARTIAL in the current tracker. Keep a neutral
+            # counsel-review prompt; do not run a deadline comparison or emit
+            # an adverse conclusion until its scope and legal disposition change.
             if (
                 transfer.registration_refused is True
                 and transfer.refusal_notice_sent is False
@@ -2757,27 +3046,24 @@ class NLCRuleEngine:
                 and bool(transfer.refusal_decision_evidence_ref)
             ):
                 refusal_delay = (self.today - transfer.instrument_lodged_date).days
-                if refusal_delay > 30:
-                    flag = ComplianceFlag(
-                        rule_id="TR-004",
-                        flag_code="TRANSFER_REFUSAL_NOTICE_REQUIRES_REVIEW",
-                        severity=Severity.NOT_EVALUATED,
-                        score_impact=0,
-                        revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                        description=(
-                            f"A refusal to register is reported but notice to both "
-                            f"parties is not verified {refusal_delay} days after the "
-                            "instrument was lodged. Section 38(4) requires notice "
-                            "within 30 days; verify lodgement, refusal, dispatch and "
-                            "receipt evidence before any default conclusion."
-                        ),
-                        statutory_basis="Section 38(4), Companies Act 1994 (Bangladesh)",
-                        state=RuleState.REQUIRES_LAWYER_JUDGMENT,
-                        eval_state="UNKNOWN",
-                        detail={"transfer_id": transfer.transfer_id, "delay": refusal_delay},
-                    )
-                    self._add_flag(flag)
-                    transfer_review_flags.append(flag)
+                flag = ComplianceFlag(
+                    rule_id="TR-004",
+                    flag_code="TRANSFER_REFUSAL_NOTICE_REQUIRES_REVIEW",
+                    severity=Severity.NOT_EVALUATED,
+                    score_impact=0,
+                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                    description=(
+                        "A refusal to register is reported but notice to both parties "
+                        "is not verified. Review the lodgement, refusal, dispatch and "
+                        "receipt evidence under section 38(4); no deadline breach is determined."
+                    ),
+                    statutory_basis="Section 38(4), Companies Act 1994 (Bangladesh)",
+                    state=RuleState.REQUIRES_LAWYER_JUDGMENT,
+                    eval_state="UNKNOWN",
+                    detail={"transfer_id": transfer.transfer_id, "elapsed_days": refusal_delay},
+                )
+                self._add_flag(flag)
+                transfer_review_flags.append(flag)
 
             # Section 38(7) preserves the company's power under its Articles
             # to refuse registration; it does not make every restricted transfer
@@ -2935,52 +3221,72 @@ class NLCRuleEngine:
     # MODULE 8: REGISTERED OFFICE
     # ───────────────────────────────────────────────────────────────────
     def _run_office_rules(self, c: CompanyProfile) -> None:
-        if c.registered_office_change_date and c.form_vi_filed is False:
-            delay = (self.today - c.registered_office_change_date).days
-            if delay > REGISTERED_OFFICE_DEADLINE_DAYS:
-                verified = set(getattr(c, "verified_fact_keys", ()) or ())
-                office_facts_verified = (
-                    {
-                        "registered_office_change_date",
-                        "form_vi_filed",
-                    }.issubset(verified)
-                    and self._facts_share_evidence_context(
-                        c, "registered_office_change_date", "form_vi_filed"
-                    )
-                )
-                if office_facts_verified:
-                    self._add_flag(ComplianceFlag(
-                        rule_id="OFF-001",
-                        flag_code="REGISTERED_OFFICE_CHANGE_VERIFIED_NOT_FILED",
-                        severity=Severity.YELLOW if delay < 90 else Severity.RED,
-                        score_impact=3,
-                        revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                        description=(
-                            f"Verified registered-office change has no verified Form VI "
-                            f"filing receipt within 28 days under Section 77; {delay} days elapsed."
-                        ),
-                        statutory_basis="Section 77, Companies Act 1994 (Bangladesh)",
-                        state=RuleState.VERIFIED_ABSENT,
-                        eval_state="VIOLATION",
-                        detail={"delay": delay, "form": "Form VI", "verified_fact_keys": ["registered_office_change_date", "form_vi_filed"]},
-                    ))
-                else:
-                    self._add_flag(ComplianceFlag(
-                        rule_id="OFF-001",
-                        flag_code="REGISTERED_OFFICE_CHANGE_REQUIRES_VERIFICATION",
-                        severity=Severity.NOT_EVALUATED,
-                        score_impact=0,
-                        revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                        description=(
-                            "A registered-office change and missing Form VI are reported, "
-                            "but the change date and RJSC filing status are not both verified and linked to the same event. "
-                            "This is a review prompt, not a confirmed breach."
-                        ),
-                        statutory_basis="Section 77, Companies Act 1994 (Bangladesh)",
-                        state=RuleState.UNKNOWN,
-                        eval_state="UNKNOWN",
-                        detail={"delay_days_reported": delay},
-                    ))
+        if not c.registered_office_change_date or c.form_vi_filed is not False:
+            return
+        deadline = deadline_due_date_for_rule(
+            "OFF-001", c.registered_office_change_date
+        )
+        if deadline is None:
+            self._add_flag(ComplianceFlag(
+                rule_id="OFF-001",
+                flag_code="REGISTERED_OFFICE_DEADLINE_UNRESOLVED",
+                severity=Severity.NOT_EVALUATED,
+                score_impact=0,
+                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                description="The source-linked Form VI deadline definition is unavailable or not enabled; no late-filing conclusion is determined.",
+                statutory_basis="Section 77, Companies Act 1994 (Bangladesh)",
+                state=RuleState.UNKNOWN,
+                eval_state="UNKNOWN",
+            ))
+            return
+        if self.today <= deadline:
+            return
+        delay = (self.today - deadline).days
+        verified = set(getattr(c, "verified_fact_keys", ()) or ())
+        office_facts_verified = (
+            {"registered_office_change_date", "form_vi_filed"}.issubset(verified)
+            and self._facts_share_evidence_context(
+                c, "registered_office_change_date", "form_vi_filed"
+            )
+        )
+        if office_facts_verified:
+            self._add_flag(ComplianceFlag(
+                rule_id="OFF-001",
+                flag_code="REGISTERED_OFFICE_CHANGE_VERIFIED_NOT_FILED",
+                severity=Severity.YELLOW if delay < 90 else Severity.RED,
+                score_impact=3,
+                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                description=(
+                    f"Verified registered-office change has no verified Form VI filing "
+                    f"receipt by the source-linked Section 77 deadline; {delay} days overdue."
+                ),
+                statutory_basis="Section 77, Companies Act 1994 (Bangladesh)",
+                state=RuleState.VERIFIED_ABSENT,
+                eval_state="VIOLATION",
+                detail={
+                    "delay_days": delay,
+                    "deadline": deadline.isoformat(),
+                    "form": "Form VI",
+                    "verified_fact_keys": ["registered_office_change_date", "form_vi_filed"],
+                },
+            ))
+        else:
+            self._add_flag(ComplianceFlag(
+                rule_id="OFF-001",
+                flag_code="REGISTERED_OFFICE_CHANGE_REQUIRES_VERIFICATION",
+                severity=Severity.NOT_EVALUATED,
+                score_impact=0,
+                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                description=(
+                    "A registered-office change and missing Form VI are reported, but "
+                    "the change date and RJSC filing status are not both verified and "
+                    "linked to the same event. This is not a confirmed breach."
+                ),
+                statutory_basis="Section 77, Companies Act 1994 (Bangladesh)",
+                state=RuleState.UNKNOWN,
+                eval_state="UNKNOWN",
+                detail={"delay_days_reported": delay, "deadline": deadline.isoformat(), "form": "Form VIII", "anchor_event": resolution_definition.anchor_event if resolution_definition else None},
+            ))
 
     # ───────────────────────────────────────────────────────────────────
     # MODULE 9: CAPITAL & CHARGES
@@ -3048,28 +3354,51 @@ class NLCRuleEngine:
                     eval_state="UNKNOWN",
                 ))
             elif charge.registrable_under_s159 is True:
-                registration_deadline = (
-                    charge.creation_date + timedelta(days=CHARGE_REGISTRATION_DEADLINE_DAYS)
+                registration_deadline = deadline_due_date_for_rule(
+                    "CAP-002", charge.creation_date
                 )
-                if charge.form_xviii_filed is False:
+                registration_status = evaluate_deadline(
+                    "CAP-002",
+                    charge.creation_date,
+                    (
+                        charge.form_xviii_filed_date
+                        if charge.form_xviii_filing_status_verified
+                        and charge.form_xviii_filing_evidence_ref
+                        else None
+                    ),
+                    evaluation_timestamp=self.today,
+                    filing_absence_verified=(
+                        charge.form_xviii_filed is False
+                        and charge.form_xviii_filing_status_verified
+                        and bool(charge.form_xviii_filing_evidence_ref)
+                    ),
+                )
+                if charge.form_xviii_filed is False and registration_deadline is not None:
                     days_overdue = (self.today - registration_deadline).days
-                    if self.today > registration_deadline:
+                    if registration_status == DeadlineStatus.VIOLATION:
                         self._add_flag(ComplianceFlag(
                             rule_id="CAP-002",
                             flag_code="CHARGE_NOT_REGISTERED",
                             severity=Severity.YELLOW if days_overdue < 90 else Severity.RED,
                             score_impact=5,
                             revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                            description=f"{charge.charge_type} charge (Tk {charge.amount_bdt:,.2f}) was not registered within 21 days of creation under Section 159(1). Overdue by {days_overdue} days.",
+                            description=(
+                                f"{charge.charge_type} charge (Tk {charge.amount_bdt:,.2f}) "
+                                f"was not registered by the source-linked Section 159(1) "
+                                f"deadline after creation. Overdue by {days_overdue} days."
+                            ),
                             statutory_basis="Section 159(1), Companies Act 1994 (Bangladesh)",
                             detail={
                                 "charge_id": charge.charge_id,
                                 "creation_date": charge.creation_date.isoformat(),
                                 "statutory_deadline": registration_deadline.isoformat(),
-                                "statutory_period_days": CHARGE_REGISTRATION_DEADLINE_DAYS,
+                                "statutory_period_days": (registration_deadline - charge.creation_date).days,
                                 "days_overdue": days_overdue,
                                 "form": "Form XVIII",
                                 "amount": charge.amount_bdt,
+                                "creation_date_evidence_ref": charge.creation_date_evidence_ref,
+                                "registrability_evidence_ref": charge.registrability_evidence_ref,
+                                "form_xviii_filing_evidence_ref": charge.form_xviii_filing_evidence_ref,
                             },
                             state=RuleState.NON_COMPLIANT,
                             eval_state="VIOLATION",
@@ -3077,7 +3406,8 @@ class NLCRuleEngine:
                 elif (
                     charge.form_xviii_filed is True
                     and charge.form_xviii_filed_date is not None
-                    and charge.form_xviii_filed_date > registration_deadline
+                    and registration_deadline is not None
+                    and registration_status == DeadlineStatus.VIOLATION
                 ):
                     days_late = (charge.form_xviii_filed_date - registration_deadline).days
                     self._add_flag(ComplianceFlag(
@@ -3086,7 +3416,7 @@ class NLCRuleEngine:
                         severity=Severity.NOT_EVALUATED,
                         score_impact=0,
                         revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                        description="Form XVIII filing is evidenced after the Section 159(1) 21-day period. Review any Registrar extension and the legal effect of late registration; do not infer cure or voidness automatically.",
+                        description="Form XVIII filing is evidenced after the source-linked Section 159(1) period. Review any Registrar extension and the legal effect of late registration; do not infer cure or voidness automatically.",
                         statutory_basis="Section 159(1), Companies Act 1994 (Bangladesh)",
                         detail={
                             "charge_id": charge.charge_id,
@@ -3150,8 +3480,24 @@ class NLCRuleEngine:
                     and charge.satisfaction_date is not None
                     and charge.satisfaction_filed_date is not None
                 ):
-                    satisfaction_deadline = charge.satisfaction_date + timedelta(days=21)
-                    if charge.satisfaction_filed_date > satisfaction_deadline:
+                    satisfaction_deadline = deadline_due_date_for_rule(
+                        "CHG-001", charge.satisfaction_date
+                    )
+                    satisfaction_status = evaluate_deadline(
+                        "CHG-001",
+                        charge.satisfaction_date,
+                        (
+                            charge.satisfaction_filed_date
+                            if charge.satisfaction_filing_status_verified
+                            and charge.satisfaction_filing_evidence_ref
+                            else None
+                        ),
+                        evaluation_timestamp=self.today,
+                    )
+                    if (
+                        satisfaction_deadline is not None
+                        and satisfaction_status == DeadlineStatus.VIOLATION
+                    ):
                         days_late = (charge.satisfaction_filed_date - satisfaction_deadline).days
                         self._add_flag(ComplianceFlag(
                             rule_id="CHG-001",
@@ -3159,7 +3505,7 @@ class NLCRuleEngine:
                             severity=Severity.NOT_EVALUATED,
                             score_impact=0,
                             revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                            description="Form XXVIII filing is evidenced after the Section 172(1) 21-day period. Review any Registrar extension and the legal effect of late filing; do not infer cure or voidness automatically.",
+                            description="Form XXVIII filing is evidenced after the source-linked Section 172(1) period. Review any Registrar extension and the legal effect of late filing; do not infer cure or voidness automatically.",
                             statutory_basis="Section 172(1), read with Section 159, Companies Act 1994 (Bangladesh)",
                             detail={
                                 "charge_id": charge.charge_id,
@@ -3177,29 +3523,50 @@ class NLCRuleEngine:
                     charge.satisfaction_filed is False
                     and charge.satisfaction_date is not None
                 ):
-                    satisfaction_deadline = charge.satisfaction_date + timedelta(days=21)
+                    satisfaction_deadline = deadline_due_date_for_rule(
+                        "CHG-001", charge.satisfaction_date
+                    )
                     satisfaction_delay = (self.today - charge.satisfaction_date).days
-                    days_overdue = (self.today - satisfaction_deadline).days
-                    if self.today > satisfaction_deadline:
+                    days_overdue = (
+                        (self.today - satisfaction_deadline).days
+                        if satisfaction_deadline is not None else 0
+                    )
+                    satisfaction_status = evaluate_deadline(
+                        "CHG-001",
+                        charge.satisfaction_date,
+                        None,
+                        evaluation_timestamp=self.today,
+                        filing_absence_verified=(
+                            charge.satisfaction_filing_status_verified
+                            and bool(charge.satisfaction_filing_evidence_ref)
+                        ),
+                    )
+                    if (
+                        satisfaction_deadline is not None
+                        and satisfaction_status == DeadlineStatus.VIOLATION
+                    ):
                         self._add_flag(ComplianceFlag(
                             rule_id="CHG-001",
                             flag_code="CHARGE_SATISFACTION_NOT_FILED",
                             severity=Severity.YELLOW,
                             score_impact=3,
                             revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                            description=f"Verified s.159-registrable charge satisfaction was not notified to RJSC within 21 days under Section 172(1). Form XXVIII is the satisfaction filing. Overdue by {days_overdue} days.",
+                            description=f"Verified s.159-registrable charge satisfaction was not notified to RJSC by the source-linked Section 172(1) deadline. Form XXVIII is the satisfaction filing. Overdue by {days_overdue} days.",
                             statutory_basis="Section 172(1), read with Section 159, Companies Act 1994 (Bangladesh)",
                             detail={
                                 "charge_id": charge.charge_id,
                                 "charge_type": charge.charge_type,
                                 "satisfaction_date": charge.satisfaction_date.isoformat(),
                                 "statutory_deadline": satisfaction_deadline.isoformat(),
-                                "statutory_period_days": 21,
+                                "statutory_period_days": (satisfaction_deadline - charge.satisfaction_date).days,
                                 "elapsed_days": satisfaction_delay,
                                 "delay_days": satisfaction_delay,
                                 "days_overdue": days_overdue,
                                 "form": "Form XXVIII",
                                 "statutory_basis": "Section 172(1), read with Section 159",
+                                "satisfaction_evidence_ref": charge.satisfaction_evidence_ref,
+                                "satisfaction_filing_evidence_ref": charge.satisfaction_filing_evidence_ref,
+                                "registrability_evidence_ref": charge.registrability_evidence_ref,
                             },
                             state=RuleState.NON_COMPLIANT,
                             eval_state="VIOLATION",
@@ -3229,44 +3596,69 @@ class NLCRuleEngine:
                     c, "special_resolution_date", "special_resolution_filed"
                 )
             )
-            delay = (self.today - c.special_resolution_date).days
-            if delay > 15 and resolution_facts_verified:
+            deadline = deadline_due_date_for_rule(
+                "CAP-004", c.special_resolution_date
+            )
+            resolution_definition = get_deadline_definition("CAP-004")
+            if deadline is None:
                 self._add_flag(ComplianceFlag(
                     rule_id="CAP-004",
-                    flag_code="SPECIAL_RESOLUTION_VERIFIED_NOT_FILED",
-                    severity=Severity.YELLOW if delay < 90 else Severity.RED,
-                    score_impact=8,
-                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description=(
-                        "A document-backed special-resolution date and RJSC filing "
-                        "status verify that the resolution copy was not filed within "
-                        "15 days under Section 88(1)."
-                    ),
-                    statutory_basis="Section 88(1), Companies Act 1994 (Bangladesh) — 15 days",
-                    state=RuleState.VERIFIED_ABSENT,
-                    eval_state="VIOLATION",
-                    detail={
-                        "delay": delay,
-                        "verified_fact_keys": ["special_resolution_date", "special_resolution_filed"],
-                    },
-                ))
-            elif delay > 15:
-                self._add_flag(ComplianceFlag(
-                    rule_id="CAP-004",
-                    flag_code="SPECIAL_RESOLUTION_FILING_REQUIRES_VERIFICATION",
+                    flag_code="SPECIAL_RESOLUTION_DEADLINE_UNRESOLVED",
                     severity=Severity.NOT_EVALUATED,
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description=(
-                        "The profile reports a special-resolution filing delay, but "
-                        "the resolution date and/or RJSC filing status is not verified and linked to the same resolution. "
-                        "Do not treat this as a breach."
-                    ),
-                    statutory_basis="Section 88(1), Companies Act 1994 (Bangladesh) — 15 days",
+                    description="The source-linked special-resolution filing deadline is unavailable or not enabled; no late-filing conclusion is determined.",
+                    statutory_basis="Section 88(1), Companies Act 1994 (Bangladesh)",
                     state=RuleState.UNKNOWN,
                     eval_state="UNKNOWN",
-                    detail={"delay_days_reported": delay},
                 ))
+            elif self.today > deadline:
+                delay = (self.today - deadline).days
+                if resolution_facts_verified:
+                    self._add_flag(ComplianceFlag(
+                        rule_id="CAP-004",
+                        flag_code="SPECIAL_RESOLUTION_VERIFIED_NOT_FILED",
+                        severity=Severity.YELLOW if delay < 90 else Severity.RED,
+                        score_impact=8,
+                        revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                        description=(
+                            "A document-backed special-resolution date and RJSC filing "
+                            "status verify that the resolution copy was not filed by "
+                            "the source-linked Section 88(1) deadline."
+                        ),
+                        statutory_basis="Section 88(1), Companies Act 1994 (Bangladesh)",
+                        state=RuleState.VERIFIED_ABSENT,
+                        eval_state="VIOLATION",
+                        detail={
+                            "delay_days": delay,
+                            "deadline": deadline.isoformat(),
+                            "form": "Form VIII",
+                            "deadline_period_value": (
+                                resolution_definition.deadline_value
+                                if resolution_definition and resolution_definition.deadline_value is not None
+                                else resolution_definition.deadline_days if resolution_definition else None
+                            ),
+                            "anchor_event": resolution_definition.anchor_event if resolution_definition else None,
+                            "verified_fact_keys": ["special_resolution_date", "special_resolution_filed"],
+                        },
+                    ))
+                else:
+                    self._add_flag(ComplianceFlag(
+                        rule_id="CAP-004",
+                        flag_code="SPECIAL_RESOLUTION_FILING_REQUIRES_VERIFICATION",
+                        severity=Severity.NOT_EVALUATED,
+                        score_impact=0,
+                        revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                        description=(
+                            "The profile reports a special-resolution filing delay, but "
+                            "the resolution date and/or RJSC filing status is not verified "
+                            "and linked to the same resolution. Do not treat this as a breach."
+                        ),
+                        statutory_basis="Section 88(1), Companies Act 1994 (Bangladesh)",
+                        state=RuleState.UNKNOWN,
+                        eval_state="UNKNOWN",
+                        detail={"delay_days_reported": delay, "deadline": deadline.isoformat()},
+                    ))
 
     # ───────────────────────────────────────────────────────────────────
     # MODULE 10: TAX COMPLIANCE
@@ -4168,8 +4560,8 @@ class NLCRuleEngine:
                 },
             ))
 
-        # Section 190's 30-day period is only calculated from a legally
-        # established trigger. The current profile's filing boolean has no
+        # The tracker records a candidate Section 190 period, but the current
+        # profile's filing boolean has no
         # independent RJSC search/receipt provenance, so it cannot establish
         # non-filing even when AGM history itself is verified.
         if c.financial_statements_filed is False:
@@ -4620,7 +5012,10 @@ class NLCRuleEngine:
             final = None
             band = Severity.NOT_EVALUATED
 
-        if band == Severity.NOT_EVALUATED or band in (Severity.GREEN, Severity.YELLOW):
+        if court_order_review_pending:
+            # A publication hold must never be presented as LOW exposure.
+            exposure = ExposureBand.SEVERE
+        elif band == Severity.NOT_EVALUATED or band in (Severity.GREEN, Severity.YELLOW):
             exposure = ExposureBand.LOW
         elif band == Severity.RED:
             exposure = ExposureBand.HIGH
@@ -4633,6 +5028,21 @@ class NLCRuleEngine:
         )
         hash_payload = {
             "company_profile": _rjsc_score_profile_inputs(company),
+            # Bind the exact verified AGM event dates used by deadline logic;
+            # equal flag outcomes must not conceal different statutory anchors.
+            "verified_agm_event_inputs": {
+                "agm_count": company.agm_count if self._agm_history_is_verified(company) else None,
+                "first_agm_date": (
+                    company.first_agm_date.isoformat()
+                    if self._first_agm_date_is_verified(company) and company.first_agm_date is not None
+                    else None
+                ),
+                "last_agm_date": (
+                    company.last_agm_date.isoformat()
+                    if self._agm_history_is_verified(company) and company.last_agm_date
+                    else None
+                ),
+            },
             "evaluation_date": self.today.isoformat(),
             "engine_version": RULE_ENGINE_VERSION,
             "ilrmf_version": ILRMF_VERSION,
@@ -5032,6 +5442,10 @@ class NLCRuleEngine:
 
     def _add_flag(self, flag: ComplianceFlag) -> None:
         """Bind findings to the active catalogue and fail closed on identity drift."""
+        # A finding timestamp is part of its immutable evidence snapshot. Bind
+        # it to the injected evaluation date; never call date.today() here.
+        if flag.triggered_date is None:
+            flag.triggered_date = self.today
         if self._catalogue_binding_required:
             version = self._rule_versions.get(flag.rule_id)
             active = self._rule_active.get(flag.rule_id)
@@ -5095,28 +5509,16 @@ class NLCRuleEngine:
             return 5
         return 10
 
-    def _get_fy_end_deadline(self, c: CompanyProfile) -> date:
-        # FIX Defect 20: Use company's actual financial_year_end instead of hardcoded 30 June.
-        fy_end = c.financial_year_end
-        if fy_end is None:
-            # Fallback: use 6 months after incorporation, or today if no incorporation date
-            base = c.incorporation_date or self.today
-            fy_end = date(base.year, base.month, base.day)
-        while c.last_agm_date and c.last_agm_date > fy_end:
-            fy_end = date(fy_end.year + 1, fy_end.month, fy_end.day)
-        return fy_end + timedelta(days=FY_END_AGM_DEADLINE_DAYS)
-
     def _calculate_agm_default_years(self, c: CompanyProfile) -> int:
         if not self._agm_history_is_verified(c) or c.agm_count is None:
             return 0
         if c.agm_count == 0:
             if c.incorporation_date is None:
                 return 0
-            deadline: date | None = self._add_months(c.incorporation_date, 18)
+            deadline: date | None = deadline_due_date_for_rule("AGM-001", c.incorporation_date)
         else:
             if c.last_agm_date is None:
                 return 0
-            deadline = self._subsequent_agm_deadline(c)
             deadline = self._subsequent_agm_deadline(c)
         if deadline is None:
             return 0

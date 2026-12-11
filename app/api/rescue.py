@@ -40,6 +40,14 @@ from app.core.dependencies import (
 )
 from app.models.user import User
 from app.models.company import Company
+from app.models.company_fact import CompanyFact
+from app.compliance.fact_provenance import (
+    business_date_today,
+    coerce_company_profile_fact_value,
+    is_internal_profile_fact_key,
+    verified_document_fact_keys,
+    fact_freshness_status,
+)
 from app.services.company_service import CompanyService
 from app.services.notification_service import ActivityService
 from app.services.rescue_service import ActiveRescuePlanExistsError, RescueService
@@ -238,17 +246,98 @@ async def create_rescue_plan(
         _reconcile_engine_output_identity_conflicts,
     )
 
-    profile_data = await company_svc.build_company_profile(body.company_id)
+    # The Company row lock acquired above is held for this transaction and
+    # serializes the fact overlay with CompanyFact writers.
+    profile_data = await company_svc.build_company_profile(body.company_id, refresh=True)
     if not profile_data:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Company profile data not found")
+
+    # Match the ordinary compliance-evaluation fact overlay exactly: latest
+    # non-rejected version per key wins, and only fresh, independently
+    # verified document-backed facts authorize rule-engine evidence gates.
+    profile_field_names = {
+        name for name in CompanyProfile.__dataclass_fields__
+        if not is_internal_profile_fact_key(name)
+    } - {"company_id", "company_name"}
+    fact_result = await db.execute(
+        select(CompanyFact).where(CompanyFact.company_id == body.company_id)
+    )
+    grouped_facts: dict[str, list[CompanyFact]] = {}
+    for fact in fact_result.scalars().all():
+        grouped_facts.setdefault(fact.fact_key, []).append(fact)
+    current_facts: list[CompanyFact] = []
+    for fact_key, versions in grouped_facts.items():
+        superseded_ids = {
+            item.supersedes_fact_id
+            for item in versions if item.supersedes_fact_id is not None
+        }
+        tips = [item for item in versions if item.id not in superseded_ids]
+        if len(tips) != 1:
+            # Ignore ambiguity in keys that do not feed the profile.
+            if fact_key not in profile_field_names:
+                continue
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=(
+                    f"Company fact version chain for {fact_key} is ambiguous; "
+                    "rescue evaluation is withheld pending reconciliation."
+                ),
+            )
+        latest = tips[0]
+        if latest.verification_status not in {"REJECTED", "SUPERSEDED"}:
+            current_facts.append(latest)
+    used_facts = []
+    for fact in current_facts:
+        if fact.fact_key in profile_field_names:
+            # AGM history anchors come only from the verified AGM ledger;
+            # arbitrary CompanyFact assertions must not replace them.
+            if fact.fact_key in {"first_agm_date", "last_agm_date", "agm_count"}:
+                continue
+            profile_data[fact.fact_key] = coerce_company_profile_fact_value(
+                fact.fact_key, fact.fact_value
+            )
+            used_facts.append(fact)
+
     profile = CompanyProfile(**_company_profile_kwargs(profile_data, CompanyProfile))
+    profile.verified_fact_keys = verified_document_fact_keys(
+        used_facts, as_of=business_date_today()
+    )
+    if (
+        profile.first_agm_date is not None
+        and profile.first_agm_date_verified is True
+        and profile.first_agm_date_evidence_ref
+        and profile.first_agm_date_verified_at is not None
+        and profile.first_agm_date_verified_by
+        and profile.agm_history_verified is True
+        and profile.agm_history_evidence_ref
+        and profile.agm_history_verified_at is not None
+        and profile.agm_history_verified_by
+    ):
+        profile.verified_fact_keys = frozenset(
+            set(profile.verified_fact_keys) | {"first_agm_date"}
+        )
+    profile.verified_fact_context = {
+        fact.fact_key: {
+            "document_id": str(fact.document_id) if fact.document_id else None,
+            "source_reference": fact.source_reference,
+            "verification_status": getattr(fact.verification_status, "value", fact.verification_status),
+            "freshness_status": fact_freshness_status(fact.fact_key, fact.observed_on, business_date_today()),
+            "observed_on": fact.observed_on.isoformat(),
+            "verified_by": str(fact.verified_by) if fact.verified_by else None,
+            "verified_at": fact.verified_at.isoformat() if fact.verified_at else None,
+        }
+        for fact in used_facts
+    }
+    if "first_agm_date" in profile.verified_fact_keys:
+        profile.verified_fact_context["first_agm_date"] = {
+            "source": "VERIFIED_AGM_HISTORY",
+            "source_reference": profile.first_agm_date_evidence_ref,
+            "verified_by": profile.first_agm_date_verified_by,
+            "verified_at": str(profile.first_agm_date_verified_at),
+            "verification_status": "VERIFIED",
+        }
 
     from dataclasses import fields as dataclass_fields
-    from app.models.company_fact import CompanyFact
-    from app.compliance.fact_provenance import (
-        business_date_today, coerce_company_profile_fact_value,
-        fact_freshness_status, verified_document_fact_keys,
-    )
     fact_rows = list((await db.execute(
         select(CompanyFact).where(CompanyFact.company_id == body.company_id)
     )).scalars().all())

@@ -10,6 +10,8 @@ from app.compliance.evaluation_integrity import (
     evaluation_run_integrity_problems,
 )
 from app.compliance.rule_outcome_ledger import hash_rule_outcomes_snapshot
+from canonical_architecture.rjsc_scope import RJSC_SCOPE_VERSION
+from canonical_architecture.scoring_spec import SCORING_SPEC_VERSION
 
 
 class _Result:
@@ -106,6 +108,10 @@ def _valid_not_released_run():
     outcomes_hash = hash_rule_outcomes_snapshot(outcomes)
     snapshot = {
         "snapshot_schema_version": 1,
+        "engine_version": "2.6",
+        "rjsc_scope_version": RJSC_SCOPE_VERSION,
+        "scoring_spec_version": SCORING_SPEC_VERSION,
+        "ilrmf_version": "2.3",
         "status": "NOT_RELEASED",
         "reason": "INSUFFICIENT_EVIDENCE_FOR_SCORE",
         "score": None,
@@ -118,7 +124,7 @@ def _valid_not_released_run():
         previous_hash=None,
         score=None,
         risk_band="NOT_EVALUATED",
-        engine_version="2.3",
+        engine_version="2.6",
         trigger_source="MANUAL",
         evaluation_status="NOT_RELEASED",
         flags_snapshot=[],
@@ -135,7 +141,7 @@ def _valid_not_released_run():
         score=None,
         risk_band="NOT_EVALUATED",
         calculated_at=calculated_at,
-        engine_version="2.3",
+        engine_version="2.6",
         trigger_source="MANUAL",
         flags_snapshot=[],
         fact_provenance_snapshot=[],
@@ -185,6 +191,7 @@ def test_not_released_snapshot_rejects_invented_or_invalid_score_data(mutation):
         score_breakdown_snapshot=run.score_breakdown_snapshot,
         rule_outcomes_hash=run.rule_outcomes_hash,
         rule_outcomes_snapshot=run.rule_outcomes_snapshot,
+        evaluation_status=run.evaluation_status,
     )
     assert "UNRELEASED_SCORE_BREAKDOWN_INVALID" in evaluation_run_integrity_problems(run)
 @pytest.mark.parametrize(
@@ -376,3 +383,62 @@ def test_legacy_not_released_null_snapshot_is_accepted_during_rollout():
     )
 
     assert evaluation_run_integrity_problems(run) == []
+
+
+
+def test_schema_three_not_released_snapshot_binds_registry_and_deadline_hashes():
+    run = _valid_not_released_run()
+    registry_hash = "a" * 64
+    deadline_hash = "b" * 64
+    run.score_breakdown_snapshot = {
+        "snapshot_schema_version": 3,
+        "engine_version": run.engine_version,
+        "rjsc_scope_version": RJSC_SCOPE_VERSION,
+        "scoring_spec_version": SCORING_SPEC_VERSION,
+        "ilrmf_version": "2.3",
+        "status": "NOT_RELEASED",
+        "reason": "INSUFFICIENT_EVIDENCE_FOR_SCORE",
+        "score": None,
+        "risk_band": "NOT_EVALUATED",
+        "scoring_data": "WITHHELD",
+        "rule_registry_hash": registry_hash,
+        "deadline_table_hash": deadline_hash,
+    }
+    run.rule_registry_hash = registry_hash
+    run.deadline_table_hash = deadline_hash
+    _rehash_versioned_run(run)
+
+    assert evaluation_run_integrity_problems(run) == []
+
+
+@pytest.mark.parametrize(
+    ("field_name", "snapshot_key", "problem"),
+    [
+        ("rule_registry_hash", "rule_registry_hash", "RULE_REGISTRY_HASH_MISSING_OR_MISMATCH"),
+        ("deadline_table_hash", "deadline_table_hash", "DEADLINE_TABLE_HASH_MISSING_OR_MISMATCH"),
+    ],
+)
+def test_schema_three_rejects_registry_hash_mismatch(field_name, snapshot_key, problem):
+    run = _valid_not_released_run()
+    registry_hash = "a" * 64
+    deadline_hash = "b" * 64
+    run.score_breakdown_snapshot = {
+        "snapshot_schema_version": 3,
+        "engine_version": run.engine_version,
+        "rjsc_scope_version": RJSC_SCOPE_VERSION,
+        "scoring_spec_version": SCORING_SPEC_VERSION,
+        "ilrmf_version": "2.3",
+        "status": "NOT_RELEASED",
+        "reason": "INSUFFICIENT_EVIDENCE_FOR_SCORE",
+        "score": None,
+        "risk_band": "NOT_EVALUATED",
+        "scoring_data": "WITHHELD",
+        "rule_registry_hash": registry_hash,
+        "deadline_table_hash": deadline_hash,
+    }
+    run.rule_registry_hash = registry_hash
+    run.deadline_table_hash = deadline_hash
+    setattr(run, field_name, "c" * 64)
+    _rehash_versioned_run(run)
+
+    assert problem in evaluation_run_integrity_problems(run)

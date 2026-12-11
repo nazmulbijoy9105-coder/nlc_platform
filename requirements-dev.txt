@@ -1,8 +1,7 @@
 # Development/CI tools — not needed at runtime
 # Install with: pip install -r requirements-dev.txt
+# Inherit the exact canonical versions of pytest, pytest-asyncio, Ruff and mypy
+# from requirements.txt; do not override them with a second, conflicting pin set.
 -r requirements.txt
-ruff==0.15.12
-mypy==1.20.2
-pytest==8.3.5
-pytest-asyncio==0.25.2
-pytest-cov==6.0.0
+# Match the coverage plugin version used by the CI unit and integration jobs.
+pytest-cov==7.1.0

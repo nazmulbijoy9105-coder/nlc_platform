@@ -209,18 +209,25 @@ def _agm_profile_evidence(latest_agm, company_type=None) -> dict:
 
 def _agm_history_summary(active_agms, history_marker_verified: bool) -> dict:
     """Summarize verified annual AGM history; extraordinary meetings are excluded."""
-    active_rows = list(active_agms)
-    known_types = {"ANNUAL", "FIRST", "EXTRAORDINARY"}
-    unknown_type_present = any(getattr(row, "agm_type", None) not in known_types for row in active_rows)
+    recognized_types = {"ANNUAL", "FIRST", "EXTRAORDINARY"}
+    all_types_recognized = all(
+        getattr(row, "agm_type", "ANNUAL") in recognized_types
+        for row in active_agms
+    )
     annual_agms = [
-        row for row in active_rows
+        row for row in active_agms
         if getattr(row, "agm_type", "ANNUAL") in {"ANNUAL", "FIRST"}
     ]
-    financial_years = [getattr(row, "financial_year", None) for row in annual_agms]
-    duplicate_financial_year = (
-        len([year for year in financial_years if year is not None])
-        != len(set(year for year in financial_years if year is not None))
-    )
+    # Legacy/in-memory callers may not expose the persisted financial_year
+    # attribute. Compare every available cycle key without raising; ORM rows
+    # always carry the non-null database field, while duplicate persisted
+    # years still invalidate the history.
+    financial_years = [
+        getattr(row, "financial_year", None)
+        for row in annual_agms
+        if getattr(row, "financial_year", None) is not None
+    ]
+    has_duplicate_annual_cycles = len(financial_years) != len(set(financial_years))
     all_cycle_statuses_verified = all(
         getattr(row, "agm_held_verified", False) is True
         and bool(getattr(row, "agm_held_evidence_ref", None))
@@ -232,9 +239,14 @@ def _agm_history_summary(active_agms, history_marker_verified: bool) -> dict:
         )
         for row in annual_agms
     )
+    # Unknown types and duplicate annual financial-year rows make the
+    # history ambiguous. Do not silently discard them or count duplicates as
+    # separate meetings.
     history_verified = (
-        history_marker_verified and all_cycle_statuses_verified
-        and not unknown_type_present and not duplicate_financial_year
+        history_marker_verified
+        and all_cycle_statuses_verified
+        and all_types_recognized
+        and not has_duplicate_annual_cycles
     )
     verified_held_agms = [
         row for row in annual_agms
@@ -801,7 +813,11 @@ class CompanyService(BaseService[Company]):
     # ── RULE ENGINE PROFILE BUILDER ───────────────────────────────
 
     async def build_company_profile(
-        self, company_id: uuid.UUID, *, refresh: bool = False
+        self,
+        company_id: uuid.UUID,
+        *,
+        refresh: bool = False,
+        as_of_date: date | None = None,
     ) -> dict | None:
         """
         Assemble a CompanyProfile dict for the rule engine from verified DB data.
@@ -815,6 +831,7 @@ class CompanyService(BaseService[Company]):
         company = await self.get_with_relations(company_id, refresh=refresh)
         if not company:
             return None
+        assessment_date = as_of_date or date.today()
 
         # ── AGM State ─────────────────────────────────────────────
         active_agms = [row for row in company.agms if row.is_active]
@@ -843,7 +860,7 @@ class CompanyService(BaseService[Company]):
         latest_agm = latest_year_rows[0] if len(latest_year_rows) == 1 else None
         current_year_rows = [
             row for row in annual_agms
-            if row.financial_year == date.today().year and row.agm_type == "ANNUAL"
+            if row.financial_year == assessment_date.year and row.agm_type == "ANNUAL"
         ]
         current_cycle_agm = current_year_rows[0] if len(current_year_rows) == 1 else None
         current_cycle_verified = bool(
@@ -885,10 +902,40 @@ class CompanyService(BaseService[Company]):
                 and d.consent_verified_at
                 and d.consent_verified_by
             )
+            director_status = getattr(d.director_status, "value", d.director_status)
+            director_event = {
+                "ACTIVE": ("appointment", d.appointment_date),
+                "RESIGNED": ("resignation", d.departure_date),
+                "REMOVED": ("removal", d.departure_date),
+                "DECEASED": ("death", d.departure_date),
+            }.get(str(director_status).upper())
+            if director_event is None:
+                continue
+            event_type, event_date = director_event
+            event_date_verified = (
+                d.appointment_date_verified is True
+                and bool(d.appointment_date_evidence_ref)
+                and d.appointment_date_verified_at is not None
+                and d.appointment_date_verified_by is not None
+                if event_type == "appointment"
+                else d.departure_date_verified is True
+                and bool(d.departure_date_evidence_ref)
+                and d.departure_date_verified_at is not None
+                and d.departure_date_verified_by is not None
+            )
+            event_date_evidence_ref = (
+                d.appointment_date_evidence_ref
+                if event_type == "appointment" and event_date_verified
+                else d.departure_date_evidence_ref
+                if event_type != "appointment" and event_date_verified
+                else None
+            )
             director_changes.append(DirectorChange(
                 director_id=str(d.id),
-                event_type="appointment" if d.director_status.value == "ACTIVE" else "resignation",
-                event_date=d.appointment_date or d.departure_date or date.today(),
+                event_type=event_type,
+                event_date=event_date,
+                event_date_verified=event_date_verified,
+                event_date_evidence_ref=event_date_evidence_ref,
                 form_filed=d.form_xii_filed if form_xii_verified else None,
                 form_filed_date=d.form_xii_filed_date if form_xii_verified else None,
                 form_type="XII",
@@ -1279,6 +1326,7 @@ class CompanyService(BaseService[Company]):
             # Audit Details
             "audit_in_progress":             getattr(company, "audit_in_progress", False),
             "first_auditor_appointment_date": getattr(company, "first_auditor_appointment_date", None),
+            "auditor_appointment_info_received_date": getattr(company, "auditor_appointment_info_received_date", None),
             "auditor_name":                  getattr(company, "auditor_name", None),
             "auditor_firm_reg_no":           getattr(company, "auditor_firm_reg_no", None),
 
