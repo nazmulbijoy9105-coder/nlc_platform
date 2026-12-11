@@ -66,6 +66,14 @@ class LegalDeadlineDefinition(Base):
     __tablename__ = "legal_deadline_definitions"
     __table_args__ = (
         CheckConstraint(
+            "deadline_days IS NULL OR deadline_days >= 0",
+            name="ck_legal_deadline_days_nonnegative",
+        ),
+        CheckConstraint(
+            "scope IN ('RJSC_ONLY','OUT_OF_SCOPE','DISABLED')",
+            name="ck_legal_deadline_scope",
+        ),
+        CheckConstraint(
             "NOT enabled OR (scope = 'RJSC_ONLY' AND form IS NOT NULL "
             "AND anchor_event IS NOT NULL AND deadline_days IS NOT NULL "
             "AND statutory_section IS NOT NULL AND source_url IS NOT NULL)",
