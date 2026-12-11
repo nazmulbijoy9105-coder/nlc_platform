@@ -1097,7 +1097,7 @@ class NLCRuleEngine:
         return c.incorporation_date is not None and c.incorporation_date <= self.today
 
     def _run_incorporation_rules(self, c: CompanyProfile) -> None:
-        # Issue 2 fix: only fire INC-001 if company is >30 days old.
+        # Check registration-document status only when the incorporation date is known.
         # P0 EVIDENCE SEMANTICS: MoA/AoA absence in NLC records is a DATA GAP,
         # not a confirmed legal breach. RJSC cannot register a company without
         # MoA/AoA (Section 23), so absence in NLC's database means the
@@ -1458,7 +1458,7 @@ class NLCRuleEngine:
         if not appointment_verified:
             add_aud001_unknown(
                 "FIRST_AUDITOR_EVIDENCE_UNVERIFIED",
-                "First-auditor appointment status or incorporation date lacks verified source evidence; no statutory default is inferred.",
+                "First-auditor appointment status or the counsel-selected AUD-001 anchor date lacks verified source evidence; no statutory default is inferred.",
             )
         else:
             deadline_definition = get_deadline_definition("AUD-001")
@@ -1750,8 +1750,9 @@ class NLCRuleEngine:
         application_days_after_deadline = (
             c.agm_extension_application_date - base_deadline
         ).days
-        if application_days_after_deadline < 0 or application_days_after_deadline > 30:
-            return None
+        # The application timing rule is not encoded as a fixed 30-day default.
+        # Until counsel-approved timing is stored, the authenticated grant and
+        # application evidence are retained for review without a guessed window.
         statutory_limit = min(
             base_deadline + timedelta(days=90),
             calendar_year_deadline,
@@ -1938,7 +1939,15 @@ class NLCRuleEngine:
                         state=RuleState.UNKNOWN, eval_state="UNKNOWN",
                     ))
                 else:
-                    deadline = deadline_due_date_for_rule("AGM-001", c.incorporation_date)
+                    deadline_definition = get_deadline_definition("AGM-001")
+                    deadline_event_date = (
+                        c.incorporation_date
+                        if deadline_definition is not None
+                        and deadline_definition.anchor_event == "incorporation_date"
+                        and "incorporation_date" in verified_keys
+                        else None
+                    )
+                    deadline = deadline_due_date_for_rule("AGM-001", deadline_event_date)
                     if deadline is None:
                         self._add_flag(ComplianceFlag(
                             rule_id="AGM-001", flag_code="FIRST_AGM_DEADLINE_UNRESOLVED",
@@ -1956,13 +1965,20 @@ class NLCRuleEngine:
                             severity=severity,
                             score_impact=self._graduated_agm_deduction(delay),
                             revenue_tier=RevenueTier.STRUCTURED_REGULARIZATION,
-                            description=f"First AGM not held within 18 calendar months. Section 81(1): overdue by {delay} days.",
+                            description=(
+                                f"First AGM was not held by the source-linked Section 81(1) "
+                                f"deadline ({deadline_definition.deadline_value or deadline_definition.deadline_days} "
+                                f"{deadline_definition.deadline_unit.lower()} from incorporation); "
+                                f"overdue by {delay} days."
+                            ),
                             statutory_basis="Section 81(1), Companies Act 1994 (Bangladesh)",
                             detail={
                                 "delay_days": delay,
                                 "deadline": deadline.isoformat(),
-                                "deadline_basis": "18_CALENDAR_MONTHS_FROM_INCORPORATION",
-                                "statutory_period_months": 18,
+                                "deadline_anchor_event": deadline_definition.anchor_event,
+                                "deadline_period_value": deadline_definition.deadline_value or deadline_definition.deadline_days,
+                                "deadline_period_unit": deadline_definition.deadline_unit,
+
                                 "incorporation_date": c.incorporation_date.isoformat(),
                             },
                         ))
@@ -2102,8 +2118,22 @@ class NLCRuleEngine:
         )
         if c.agm_scheduled_date and c.notice_sent_date:
             notice_days = (c.agm_scheduled_date - c.notice_sent_date).days
+            notice_definition = get_deadline_definition("AGM-003")
             notice_deadline = deadline_due_date_for_rule("AGM-003", c.agm_scheduled_date)
             if notice_deadline is not None and c.notice_sent_date > notice_deadline:
+                required_days = (
+                    notice_definition.deadline_value or notice_definition.deadline_days
+                    if notice_definition is not None else None
+                )
+                clear_days = (
+                    max(0, notice_days - 1)
+                    if notice_definition is not None and notice_definition.counting_convention == "CLEAR_DAYS"
+                    else notice_days
+                )
+                period_label = (
+                    "clear days" if notice_definition is not None and notice_definition.counting_convention == "CLEAR_DAYS"
+                    else "calendar days"
+                )
                 if not consent_verified:
                     self._add_flag(ComplianceFlag(
                         rule_id="AGM-003",
@@ -2111,11 +2141,21 @@ class NLCRuleEngine:
                         severity=Severity.NOT_EVALUATED,
                         score_impact=0,
                         revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                        description="AGM notice was shorter than 21 days, but written consent from all members entitled to attend and vote has not been verified.",
-                        statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh)",
+                        description=(
+                            f"AGM notice provided {clear_days} {period_label}; the source-linked "
+                            f"notice period is {required_days} {period_label}, but written "
+                            "consent from all members entitled to attend and vote has not been verified."
+                        ),
+                        statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
                         state=RuleState.UNKNOWN,
                         eval_state="UNKNOWN",
-                        detail={"notice_days": notice_days},
+                        detail={
+                            "notice_days_elapsed": notice_days,
+                            "counted_days": clear_days,
+                            "required_days": required_days,
+                            "counting_convention": notice_definition.counting_convention if notice_definition else None,
+                            "deadline": notice_deadline.isoformat(),
+                        },
                     ))
                 elif c.short_notice_consent_obtained is False:
                     self._add_flag(ComplianceFlag(
@@ -2124,15 +2164,31 @@ class NLCRuleEngine:
                         severity=Severity.YELLOW,
                         score_impact=5,
                         revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                        description=f"AGM notice issued with {notice_days} days and verified absence of written short-notice consent.",
-                        statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh)",
-                        detail={"notice_days": notice_days, "short_notice_consent": False},
+                        description=(
+                            f"AGM notice provided {clear_days} {period_label} against the "
+                            f"source-linked {required_days}-day notice requirement; "
+                            "written short-notice consent is verified absent."
+                        ),
+                        statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
+                        detail={
+                            "notice_days_elapsed": notice_days,
+                            "counted_days": clear_days,
+                            "required_days": required_days,
+                            "counting_convention": notice_definition.counting_convention if notice_definition else None,
+                            "deadline": notice_deadline.isoformat(),
+                            "short_notice_consent": False,
+                        },
                     ))
 
         if c.agm_scheduled_date and c.notice_sent_date is None:
+            notice_definition = get_deadline_definition("AGM-004")
             warn = deadline_due_date_for_rule("AGM-004", c.agm_scheduled_date)
             if warn is not None and self.today >= warn:
                 days_rem = (c.agm_scheduled_date - self.today).days
+                required_days = (
+                    notice_definition.deadline_value or notice_definition.deadline_days
+                    if notice_definition is not None else None
+                )
                 if not consent_verified:
                     self._add_flag(ComplianceFlag(
                         rule_id="AGM-004",
@@ -2140,11 +2196,15 @@ class NLCRuleEngine:
                         severity=Severity.NOT_EVALUATED,
                         score_impact=0,
                         revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                        description="No notice date is recorded and any written short-notice consent has not been verified.",
-                        statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh)",
+                        description=(
+                            f"No notice date is recorded by the source-linked "
+                            f"{required_days}-day pre-AGM deadline; any written "
+                            "short-notice consent has not been verified."
+                        ),
+                        statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
                         state=RuleState.UNKNOWN,
                         eval_state="UNKNOWN",
-                        detail={"days_to_agm": days_rem},
+                        detail={"days_to_agm": days_rem, "required_days": required_days, "deadline": warn.isoformat()},
                     ))
                 elif c.short_notice_consent_obtained is False:
                     self._add_flag(ComplianceFlag(
@@ -2153,9 +2213,13 @@ class NLCRuleEngine:
                         severity=Severity.RED,
                         score_impact=15,
                         revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                        description=f"AGM notice not issued and written short-notice consent is verified absent. {days_rem} days to AGM.",
-                        statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh)",
-                        detail={"days_to_agm": days_rem, "short_notice_consent": False},
+                        description=(
+                            f"AGM notice was not issued by the source-linked "
+                            f"{required_days}-day pre-AGM deadline; written short-notice "
+                            "consent is verified absent."
+                        ),
+                        statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
+                        detail={"days_to_agm": days_rem, "required_days": required_days, "deadline": warn.isoformat(), "short_notice_consent": False},
                     ))
 
         verified = set(getattr(c, "verified_fact_keys", ()) or ())
