@@ -42,7 +42,7 @@ from app.rule_engine.engine import (
 from app.services.company_service import CompanyService
 from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
 from canonical_architecture.rjsc_scope import (
-    RJSC_OUT_OF_SCOPE_RULE_IDS,
+    RJSC_PARTIAL_RULE_IDS,
     is_rjsc_rule_in_scope,
 )
 from app.services.domain_events import DomainEventType, publish_domain_event
@@ -938,14 +938,17 @@ async def get_compliance(company_id: uuid.UUID, db: AsyncSession = Depends(get_d
     informational_flags = [
         {
             "rule_id": str(item.get("rule_id")),
-            "scope": "OUT_OF_SCOPE",
-            "evaluation_state": str(item.get("outcome_state") or "UNKNOWN"),
-            "reason": item.get("reason_code") or item.get("reason"),
-            "description": item.get("description"),
+            "scope": "PARTIAL",
+            "evaluation_state": str(item.get("outcome_state") or "NOT_EVALUATED"),
+            "reason": item.get("applicability_reason") or "PARTIAL_SCOPE_NON_SCORING",
+            "description": (
+                "Partial-scope rule retained for information only; legal disposition is pending."
+            ),
         }
         for item in outcomes
         if isinstance(item, dict)
-        and str(item.get("rule_id") or "") in RJSC_OUT_OF_SCOPE_RULE_IDS
+        and str(item.get("rule_id") or "") in RJSC_PARTIAL_RULE_IDS
+        and item.get("scope_class") == "PARTIAL"
     ]
     return ComplianceSummaryResponse(
         company_id=str(company_id),
