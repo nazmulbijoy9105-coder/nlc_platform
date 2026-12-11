@@ -103,10 +103,10 @@ def _apply_resource_csp(html_content: str) -> str:
         "connect-src 'none'; media-src 'none'; worker-src 'none'"
         '">'
     )
-    head = re.search(r"<head\\b[^>]*>", html_content, flags=re.IGNORECASE)
+    head = re.search(r"<head\b[^>]*>", html_content, flags=re.IGNORECASE)
     if head:
         return html_content[:head.end()] + meta + html_content[head.end():]
-    html = re.search(r"<html\\b[^>]*>", html_content, flags=re.IGNORECASE)
+    html = re.search(r"<html\b[^>]*>", html_content, flags=re.IGNORECASE)
     if html:
         return (
             html_content[:html.end()]
