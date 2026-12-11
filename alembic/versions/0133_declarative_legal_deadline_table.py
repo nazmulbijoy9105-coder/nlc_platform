@@ -15,6 +15,7 @@ def upgrade() -> None:
     op.add_column("legal_deadline_definitions", sa.Column("anchor_event", sa.String(100), nullable=True), schema="public")
     op.add_column("legal_deadline_definitions", sa.Column("deadline_days", sa.Integer(), nullable=True), schema="public")
     op.add_column("legal_deadline_definitions", sa.Column("deadline_direction", sa.String(20), nullable=False, server_default="AFTER_EVENT"), schema="public")
+    op.add_column("legal_deadline_definitions", sa.Column("counting_convention", sa.String(20), nullable=False, server_default="CALENDAR_DAYS"), schema="public")
     op.add_column("legal_deadline_definitions", sa.Column("statutory_section", sa.String(160), nullable=True), schema="public")
     op.add_column("legal_deadline_definitions", sa.Column("source_url", sa.Text(), nullable=True), schema="public")
     op.add_column("legal_deadline_definitions", sa.Column("scope", sa.String(32), nullable=False, server_default="DISABLED"), schema="public")
@@ -29,6 +30,12 @@ def upgrade() -> None:
         "ck_legal_deadline_scope",
         "legal_deadline_definitions",
         "scope IN ('RJSC_PRIVATE_LTD','RJSC_ONLY','PARTIAL','OUT_OF_SCOPE','DISABLED')",
+        schema="public",
+    )
+    op.create_check_constraint(
+        "ck_legal_deadline_counting_convention",
+        "legal_deadline_definitions",
+        "counting_convention IN ('CALENDAR_DAYS','CLEAR_DAYS')",
         schema="public",
     )
     op.create_check_constraint(
@@ -48,6 +55,7 @@ def upgrade() -> None:
         "AND statutory_section IS NOT NULL AND btrim(statutory_section) <> '' "
         "AND source_url IS NOT NULL AND source_url LIKE 'https://%' "
         "AND adjustment = 'NONE' AND exclude_trigger_day IS TRUE "
+        "AND counting_convention IN ('CALENDAR_DAYS','CLEAR_DAYS') "
         "AND holidays = '[]'::jsonb)",
         schema="public",
     )
