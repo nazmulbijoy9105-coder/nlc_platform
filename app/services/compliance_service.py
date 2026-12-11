@@ -767,10 +767,25 @@ class ComplianceService(BaseService[ComplianceFlag]):
         from app.services.legal_proposition_runtime import (
             load_runtime_legal_propositions,
         )
-        (
-            profile.legal_proposition_registry,
-            profile.qualified_legal_reviewer_ids,
-        ) = await load_runtime_legal_propositions(self.db)
+        try:
+            (
+                profile.legal_proposition_registry,
+                profile.qualified_legal_reviewer_ids,
+            ) = await load_runtime_legal_propositions(self.db)
+        except Exception:
+            # A missing migration, permission failure or malformed database
+            # response must never fall back to an older approved revision.
+            logger.exception(
+                "Persisted legal proposition loader unavailable; "
+                "all statutory findings remain unauthorized for this evaluation"
+            )
+            from canonical_architecture.legal_proposition import (
+                QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
+            )
+            profile.legal_proposition_registry = (
+                QUALIFIED_LEGAL_PROPOSITION_REGISTRY
+            )
+            profile.qualified_legal_reviewer_ids = frozenset()
 
         # Bind the evaluator to the exact active/inactive catalogue snapshot
         # used for this run. Engine logic remains deployed Python; DB metadata
