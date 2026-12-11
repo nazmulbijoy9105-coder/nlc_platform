@@ -1023,8 +1023,8 @@ class NLCRuleEngine:
         self._run_structural_change_rules(company)
         self._run_escalation_rules(company)
 
-        # Keep the full evaluator result available for audit and other regulatory
-        # workflows. The RJSC scope registry controls only RJSC decision paths.
+        # Only core RJSC findings leave the engine. Partial rules are serialized
+        # separately as neutral information-only prompts; disabled rules are dropped.
         rjsc_flags = filter_rjsc_items(self._flags)
         partial_signals = filter_rjsc_informational_items(self._flags)
         informational_flags = [
@@ -1078,7 +1078,7 @@ class NLCRuleEngine:
             evaluation_date=self.today,
             engine_version=RULE_ENGINE_VERSION,
             ilrmf_version=ILRMF_VERSION,
-            flags=list(self._flags),
+            flags=list(rjsc_flags),
             score_breakdown=score,
             lifecycle_stage=stage,
             rescue_sequence=rescue,
