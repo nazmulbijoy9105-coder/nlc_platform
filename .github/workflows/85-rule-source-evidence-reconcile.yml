@@ -2,6 +2,12 @@ name: 85-rule source evidence reconcile
 
 on:
   workflow_dispatch:
+    inputs:
+      target_branch:
+        description: "PR branch to receive source-capture metadata (never main)"
+        required: true
+        default: "fix/0136-migration-ci-repair-20261211"
+        type: string
 
 permissions:
   contents: write
@@ -13,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ inputs.target_branch }}
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
@@ -51,7 +57,12 @@ jobs:
             exit 0
           fi
           git commit -m "Reconcile 85-rule source capture and hash evidence"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+          TARGET_BRANCH="${{ inputs.target_branch }}"
+          if [ "$TARGET_BRANCH" = "main" ] || [ "$TARGET_BRANCH" = "master" ]; then
+            echo "Refusing to commit legal-source metadata directly to the production branch."
+            exit 1
+          fi
+          git push origin "HEAD:$TARGET_BRANCH"
       - name: Require complete primary-source and recorded-source capture
         if: always()
         env:
