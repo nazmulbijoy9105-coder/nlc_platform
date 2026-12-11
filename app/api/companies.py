@@ -40,7 +40,10 @@ from app.rule_engine.engine import (
 )
 from app.services.company_service import CompanyService
 from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
-from canonical_architecture.rjsc_scope import is_rjsc_rule_in_scope
+from canonical_architecture.rjsc_scope import (
+    RJSC_OUT_OF_SCOPE_RULE_IDS,
+    is_rjsc_rule_in_scope,
+)
 from app.services.domain_events import DomainEventType, publish_domain_event
 from app.services.compliance_service import ComplianceService
 from app.services.notification_service import ActivityService
@@ -294,6 +297,7 @@ class ComplianceSummaryResponse(BaseModel):
     engine_version: str | None = None
     ilrmf_version: str | None = None
     scoring_spec_version: str | None = None
+    informational_flags: list[dict[str, Any]] = Field(default_factory=list)
     score_label: str = "Screening score"
     screening_only: bool = True
     legal_advice: bool = False
@@ -921,6 +925,23 @@ async def get_compliance(company_id: uuid.UUID, db: AsyncSession = Depends(get_d
         if score_is_current else "NOT_EVALUATED"
     )
     current_score = company.current_compliance_score if score_is_current else None
+    outcomes = (
+        evaluation_run.rule_outcomes_snapshot
+        if evaluation_run and isinstance(evaluation_run.rule_outcomes_snapshot, list)
+        else []
+    )
+    informational_flags = [
+        {
+            "rule_id": str(item.get("rule_id")),
+            "scope": "OUT_OF_SCOPE",
+            "evaluation_state": str(item.get("outcome_state") or "UNKNOWN"),
+            "reason": item.get("reason_code") or item.get("reason"),
+            "description": item.get("description"),
+        }
+        for item in outcomes
+        if isinstance(item, dict)
+        and str(item.get("rule_id") or "") in RJSC_OUT_OF_SCOPE_RULE_IDS
+    ]
     return ComplianceSummaryResponse(
         company_id=str(company_id),
         company_name=company.company_name,
@@ -941,6 +962,7 @@ async def get_compliance(company_id: uuid.UUID, db: AsyncSession = Depends(get_d
         engine_version=evaluation_run.engine_version if evaluation_run else None,
         ilrmf_version=score_snapshot.get("ilrmf_version"),
         scoring_spec_version=score_snapshot.get("scoring_spec_version"),
+        informational_flags=informational_flags,
         disclaimer="Product risk indicator only — not legal advice and not a certification.",
     )
 
