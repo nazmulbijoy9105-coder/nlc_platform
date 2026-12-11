@@ -168,6 +168,22 @@ def evaluation_run_integrity_problems(run: Any) -> list[str]:
                             problems.append("RJSC_OUT_OF_SCOPE_OUTCOME_MALFORMED")
                             break
                         continue
+                    if source == "PARTIAL_INFORMATION_ONLY":
+                        if (
+                            item.get("scope_class") != "PARTIAL"
+                            or item.get("outcome_state") not in {"NOT_EVALUATED", "REQUIRES_LEGAL_REVIEW"}
+                            or item.get("applicability_status") != "UNKNOWN"
+                            or item.get("identity_conflicts")
+                            or any(
+                                finding.get("scope") != "PARTIAL"
+                                or finding.get("evaluation_state") != "REQUIRES_LEGAL_REVIEW"
+                                or finding.get("reason") != "PARTIAL_SCOPE_NON_SCORING"
+                                for finding in findings
+                            )
+                        ):
+                            problems.append("RJSC_PARTIAL_INFORMATION_OUTCOME_MALFORMED")
+                            break
+                        continue
                     if source == "NO_FINDING_EMITTED_NOT_PROOF_OF_COMPLIANCE" and findings:
                         problems.append("RULE_OUTCOME_SOURCE_FINDINGS_CONTRADICTION")
                         break
