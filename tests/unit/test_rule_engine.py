@@ -1965,6 +1965,7 @@ def test_black_override_requires_separate_authorization(
         is_black_override=True,
         state=RuleState.NON_COMPLIANT,
         eval_state="VIOLATION",
+        detail={"statutory_finding_authorized": True},
     )
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"INC-003"}))
