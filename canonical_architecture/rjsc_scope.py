@@ -135,4 +135,6 @@ def rjsc_scope_identity() -> dict[str, Any]:
         "in_scope_rule_ids": sorted(RJSC_IN_SCOPE_RULE_IDS),
         "partial_rule_ids": sorted(RJSC_PARTIAL_RULE_IDS),
         "out_of_scope_rule_ids": sorted(RJSC_OUT_OF_SCOPE_RULE_IDS),
+        "deadline_rule_ids": sorted(RJSC_DEADLINE_RULE_IDS),
+        "no_deadline_rule_ids": sorted(RJSC_NO_DEADLINE_RULE_IDS),
     }
