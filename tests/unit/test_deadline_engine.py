@@ -235,3 +235,16 @@ def test_calendar_day_count_does_not_silently_shift_weekends():
     definition = rule_definition("DIR-001", 14, "Form XII", "appointment_date")
     event = date(2026, 1, 2)  # Friday
     assert deadline_due_date(definition, event) == date(2026, 1, 16)
+
+
+def test_future_event_or_filing_date_is_insufficient_data():
+    definition = row(14)
+    evaluated_on = date(2026, 1, 10)
+    assert evaluate(
+        "CAP-002", date(2026, 1, 11), date(2026, 1, 12),
+        definitions=[definition], evaluation_timestamp=evaluated_on,
+    ) == DeadlineStatus.INSUFFICIENT_DATA
+    assert evaluate(
+        "CAP-002", date(2026, 1, 1), date(2026, 1, 11),
+        definitions=[definition], evaluation_timestamp=evaluated_on,
+    ) == DeadlineStatus.INSUFFICIENT_DATA
