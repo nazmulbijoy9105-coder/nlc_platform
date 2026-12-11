@@ -1149,6 +1149,15 @@ def test_rescue_output_validation_is_score_independent_and_requires_unique_evide
         rule_id="AGM-001", state=RuleState.NON_COMPLIANT,
         eval_state="VIOLATION", severity=Severity.RED, score_impact=10,
         resolved=False, conditional_applies=True,
+        detail={
+            "legal_proposition_status": "AUTHORIZED",
+            "statutory_finding_authorized": True,
+            "legal_temporal_resolution": {
+                "status": "SELECTED",
+                "event_date_verification_status": "VERIFIED",
+                "unresolved_temporal_issues": [],
+            },
+        },
     )
     output = SimpleNamespace(
         company_id="tenant-001",
