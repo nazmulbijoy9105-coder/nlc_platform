@@ -28,7 +28,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 TZ=UTC \
     PYTHONPATH="/app" \
     HOME="/tmp" \
     XDG_CACHE_HOME="/tmp/nlc_cache" \
-    FONTCONFIG_PATH="/etc/fonts"
+    FONTCONFIG_PATH="/etc/fonts" \
+    PLAYWRIGHT_BROWSERS_PATH="/ms-playwright"
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libpq5 libmagic1 libpango-1.0-0 libpangoft2-1.0-0 \
@@ -38,6 +39,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && apt-get clean && rm -rf /var/lib/apt/lists/* && fc-cache -fv
 
 COPY --from=builder /opt/venv /opt/venv
+
+# Install the exact Chromium build pinned by Playwright 1.65.0 and its
+# documented Debian runtime libraries. The browser is readable by the
+# unprivileged nlc user; no browser or PDF renderer is downloaded at runtime.
+RUN python -m playwright install --with-deps chromium && \
+    chmod -R a+rX /ms-playwright
 
 # Fail the production image build unless the exact Pillow payload contains the
 # fixed bundled Brotli decoder and common library. Load common globally first
