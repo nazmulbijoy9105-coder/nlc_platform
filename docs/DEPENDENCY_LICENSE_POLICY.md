@@ -157,7 +157,10 @@ not a new license-family approval or a package-specific exception.
   downloads are disabled. The PDF is emitted with Chromium's tagged-PDF option.
 - **Deployment:** the Docker image installs the Chromium build associated with
   Playwright 1.65.0 during image construction. No browser download is performed
-  at application runtime.
+  at application runtime. Chromium's browser distribution and Debian runtime
+  packages are separate from the Python package inventory; their upstream
+  license notices and an image-level SBOM must be retained before the complete
+  container license gate can be called green.
 - **Regression gate:** Docker runtime smoke must render Bengali text and the
   NLC logo as the non-root runtime user, verify tagged PDF structure, and
   prove local-file content is not embedded. Unit tests additionally verify
