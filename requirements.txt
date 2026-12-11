@@ -151,7 +151,7 @@ ruamel.yaml==0.19.1
 ruff==0.15.14
 s3transfer==0.19.2
 sendgrid==6.11.0
-sentry-sdk==2.71.0
+sentry-sdk==3.0.1
 shellingham==1.5.4
 six==1.17.0
 slowapi==0.1.10
