@@ -29,7 +29,7 @@ class DeadlineDefinition:
     rule_id: str
     form: str
     anchor_event: str
-    deadline_days: int
+    deadline_days: int | None
     statutory_section: str
     source_url: str
     scope: str
@@ -40,7 +40,7 @@ class DeadlineDefinition:
     def __post_init__(self) -> None:
         if not self.rule_id.strip():
             raise ValueError("rule_id is required")
-        if self.deadline_days < 0:
+        if self.deadline_days is not None and self.deadline_days < 0:
             raise ValueError("deadline_days cannot be negative")
         if self.scope not in {"RJSC_ONLY", "OUT_OF_SCOPE", "DISABLED"}:
             raise ValueError(f"unsupported deadline scope: {self.scope}")
@@ -70,6 +70,8 @@ def deadline_due_date(
     *,
     timezone: str = DEFAULT_TIMEZONE,
 ) -> date:
+    if definition.deadline_days is None:
+        raise ValueError("deadline_days is unresolved for this definition")
     return _local_date(event_date, timezone) + timedelta(days=definition.deadline_days)
 
 
@@ -94,7 +96,7 @@ def evaluate(
     if len(rows) != 1:
         return DeadlineStatus.INSUFFICIENT_DATA
     definition = rows[0]
-    if not definition.enabled or definition.scope != "RJSC_ONLY":
+    if not definition.enabled or definition.scope != "RJSC_ONLY" or definition.deadline_days is None:
         return DeadlineStatus.INSUFFICIENT_DATA
     if event_date is None:
         return DeadlineStatus.INSUFFICIENT_DATA
@@ -127,16 +129,10 @@ def validate_deadline_registry(
         by_id.setdefault(row.rule_id, []).append(row)
     duplicates = sorted(rule_id for rule_id, matches in by_id.items() if len(matches) != 1)
     missing = sorted(set(in_scope_deadline_rule_ids) - set(by_id))
-    disabled = sorted(
-        rule_id for rule_id in set(in_scope_deadline_rule_ids)
-        if rule_id in by_id and not any(
-            row.enabled and row.scope == "RJSC_ONLY" for row in by_id[rule_id]
-        )
-    )
-    if duplicates or missing or disabled:
+    if duplicates or missing:
         raise RuntimeError(
             "deadline registry incomplete: "
-            f"duplicates={duplicates}, missing={missing}, disabled_or_out_of_scope={disabled}"
+            f"duplicates={duplicates}, missing={missing}"
         )
 
 
