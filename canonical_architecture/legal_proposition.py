@@ -611,9 +611,16 @@ def resolve_temporal_provision_version(
         record = _plain_json_value(version)
         legal_status = str(version.get("legal_effect_status") or "")
         auth_status = str(version.get("source_authentication_status") or "")
-        source_authenticated = (
-            auth_status in {"VERIFIED_PRIMARY_SOURCE", "AUTHENTICATED"}
-            or auth_status.startswith("AUTHENTICATED")
+        source_uri = urlparse(str(version.get("official_uri") or ""))
+        source_digest = str(version.get("source_sha256") or "")
+        source_authenticated = bool(
+            (
+                auth_status in {"VERIFIED_PRIMARY_SOURCE", "AUTHENTICATED"}
+                or auth_status.startswith("AUTHENTICATED")
+            )
+            and source_uri.scheme in {"http", "https"}
+            and source_uri.netloc
+            and re.fullmatch(r"[0-9a-fA-F]{64}", source_digest)
         )
         record["event_date_test"] = "NOT_RUN"
         record["selection_status"] = "UNRESOLVED"
