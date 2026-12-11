@@ -10,6 +10,9 @@ import json
 import os
 
 import asyncpg
+import pytest
+
+pytestmark = pytest.mark.integration
 
 
 LEGACY_BASIS = "Section 81, Companies Act 1994 (Bangladesh)"
