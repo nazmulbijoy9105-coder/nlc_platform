@@ -383,3 +383,62 @@ def test_legacy_not_released_null_snapshot_is_accepted_during_rollout():
     )
 
     assert evaluation_run_integrity_problems(run) == []
+
+
+
+def test_schema_three_not_released_snapshot_binds_registry_and_deadline_hashes():
+    run = _valid_not_released_run()
+    registry_hash = "a" * 64
+    deadline_hash = "b" * 64
+    run.score_breakdown_snapshot = {
+        "snapshot_schema_version": 3,
+        "engine_version": run.engine_version,
+        "rjsc_scope_version": RJSC_SCOPE_VERSION,
+        "scoring_spec_version": SCORING_SPEC_VERSION,
+        "ilrmf_version": "2.3",
+        "status": "NOT_RELEASED",
+        "reason": "INSUFFICIENT_EVIDENCE_FOR_SCORE",
+        "score": None,
+        "risk_band": "NOT_EVALUATED",
+        "scoring_data": "WITHHELD",
+        "rule_registry_hash": registry_hash,
+        "deadline_table_hash": deadline_hash,
+    }
+    run.rule_registry_hash = registry_hash
+    run.deadline_table_hash = deadline_hash
+    _rehash_versioned_run(run)
+
+    assert evaluation_run_integrity_problems(run) == []
+
+
+@pytest.mark.parametrize(
+    ("field_name", "snapshot_key", "problem"),
+    [
+        ("rule_registry_hash", "rule_registry_hash", "RULE_REGISTRY_HASH_MISSING_OR_MISMATCH"),
+        ("deadline_table_hash", "deadline_table_hash", "DEADLINE_TABLE_HASH_MISSING_OR_MISMATCH"),
+    ],
+)
+def test_schema_three_rejects_registry_hash_mismatch(field_name, snapshot_key, problem):
+    run = _valid_not_released_run()
+    registry_hash = "a" * 64
+    deadline_hash = "b" * 64
+    run.score_breakdown_snapshot = {
+        "snapshot_schema_version": 3,
+        "engine_version": run.engine_version,
+        "rjsc_scope_version": RJSC_SCOPE_VERSION,
+        "scoring_spec_version": SCORING_SPEC_VERSION,
+        "ilrmf_version": "2.3",
+        "status": "NOT_RELEASED",
+        "reason": "INSUFFICIENT_EVIDENCE_FOR_SCORE",
+        "score": None,
+        "risk_band": "NOT_EVALUATED",
+        "scoring_data": "WITHHELD",
+        "rule_registry_hash": registry_hash,
+        "deadline_table_hash": deadline_hash,
+    }
+    run.rule_registry_hash = registry_hash
+    run.deadline_table_hash = deadline_hash
+    setattr(run, field_name, "c" * 64)
+    _rehash_versioned_run(run)
+
+    assert problem in evaluation_run_integrity_problems(run)
