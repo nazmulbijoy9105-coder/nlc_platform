@@ -212,6 +212,13 @@
       "BOD-001",
       "BOD-002",
       "BOD-003"
+    ],
+    "count_basis": "Counts are computed from the explicit per-rule status symbols: 28 core, 41 partial and 16 disabled. The approximate summary row (~40 core/~29 partial) does not reconcile with the individual rule markings; the row-level classifications control until corrected.",
+    "tracker_discrepancies": [
+      "AUD-001 anchor conflict: one calendar month from incorporation versus 30 days from receipt of appointment information; no anchor is inferred.",
+      "AGM-003/004 require 21 clear days before the AGM; this is not a post-event 21-day filing period.",
+      "AGM-002 combines an annual calendar-year obligation with a separate maximum interval between AGMs; the two conditions must not be collapsed.",
+      "ACC-001 is described as presentation at the AGM but the tracker also assigns a 30-day post-AGM period; counsel must confirm whether this is a deadline or a meeting-condition rule."
     ]
   }
 }
