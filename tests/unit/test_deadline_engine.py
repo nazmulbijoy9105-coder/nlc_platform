@@ -248,3 +248,27 @@ def test_future_event_or_filing_date_is_insufficient_data():
         "CAP-002", date(2026, 1, 1), date(2026, 1, 11),
         definitions=[definition], evaluation_timestamp=evaluated_on,
     ) == DeadlineStatus.INSUFFICIENT_DATA
+
+
+def test_aud001_anchor_is_selected_from_persisted_definition_not_assumed():
+    from app.rule_engine.deadlines import (
+        configure_deadline_registry,
+        get_deadline_definition,
+        deadline_due_date_for_rule,
+    )
+
+    definition = DeadlineDefinition(
+        rule_id="AUD-001", form="Form 23B",
+        anchor_event="appointment_info_received_date",
+        deadline_days=None, statutory_section="Section 210",
+        source_url="https://bdlaws.minlaw.gov.bd/act-788.html",
+        scope="RJSC_PRIVATE_LTD", definition_version="aud001-anchor-candidate",
+        enabled=True, source_sha256="9" * 64,
+        deadline_unit="MONTH", deadline_value=1,
+    )
+    configure_deadline_registry([definition])
+    try:
+        assert get_deadline_definition("AUD-001").anchor_event == "appointment_info_received_date"
+        assert deadline_due_date_for_rule("AUD-001", date(2026, 1, 31)) == date(2026, 2, 28)
+    finally:
+        configure_deadline_registry([])
