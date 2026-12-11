@@ -73,7 +73,8 @@ def _synthetic_complete_legal_release_for_engine_mechanics(monkeypatch):
 def test_eligible_scoring_flags_reject_missing_proposition_authorization(rule_engine):
     from types import SimpleNamespace
 
-    rule_id = sorted(engine_module.SCORE_DEDUCTION_RULE_IDS)[0]
+    rule_id = "AGM-001"
+    assert rule_id in engine_module.SCORE_DEDUCTION_RULE_IDS
     flag = SimpleNamespace(
         rule_id=rule_id,
         resolved=False,
