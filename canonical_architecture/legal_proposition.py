@@ -658,16 +658,18 @@ def resolve_temporal_provision_version(
             candidate_records.append(record)
             continue
 
-        if legal_status == "CONFIRMED_REPEALED":
+        if legal_status not in {"CONFIRMED_APPLIES", "CONFIRMED_REPEALED"}:
             unresolved.append(
-                f"REPEAL_EFFECT_REQUIRES_CHAIN_RESOLUTION:{version.get('version_id')}"
+                f"AMENDMENT_OR_REPEAL_EFFECT_UNRESOLVED:{version.get('version_id')}"
             )
             candidate_records.append(record)
             continue
-
-        if legal_status != "CONFIRMED_APPLIES":
+        if (
+            legal_status == "CONFIRMED_REPEALED"
+            and not version.get("effective_to_exclusive")
+        ):
             unresolved.append(
-                f"AMENDMENT_OR_REPEAL_EFFECT_UNRESOLVED:{version.get('version_id')}"
+                f"REPEAL_EFFECT_BOUNDARY_UNRESOLVED:{version.get('version_id')}"
             )
             candidate_records.append(record)
             continue
