@@ -47,6 +47,7 @@ class DeadlineDefinition:
     deadline_unit: str = "DAY"
     deadline_value: int | None = None
     deadline_direction: str = "AFTER_EVENT"
+    counting_convention: str = "CALENDAR_DAYS"
     adjustment: str = "NONE"
     exclude_trigger_day: bool = True
     holiday_calendar_version: str | None = None
@@ -65,6 +66,10 @@ class DeadlineDefinition:
             raise ValueError(f"unsupported deadline unit: {self.deadline_unit}")
         if self.deadline_direction not in {"AFTER_EVENT", "BEFORE_EVENT"}:
             raise ValueError(f"unsupported deadline direction: {self.deadline_direction}")
+        if self.counting_convention not in {"CALENDAR_DAYS", "CLEAR_DAYS"}:
+            raise ValueError(f"unsupported counting convention: {self.counting_convention}")
+        if self.counting_convention == "CLEAR_DAYS" and self.deadline_direction != "BEFORE_EVENT":
+            raise ValueError("clear-day counting is valid only for pre-event deadlines")
         if self.deadline_value is not None and self.deadline_value < 0:
             raise ValueError("deadline_value cannot be negative")
         if not self.adjustment.strip():
@@ -134,7 +139,11 @@ def deadline_due_date(
     if value is None:
         raise ValueError("deadline period is unresolved for this definition")
     local_event = _local_date(event_date, timezone)
-    signed_value = value if definition.deadline_direction == "AFTER_EVENT" else -value
+    if definition.deadline_direction == "AFTER_EVENT":
+        signed_value = value
+    else:
+        # Clear days exclude both the notice/filing day and the event day.
+        signed_value = -(value + (1 if definition.counting_convention == "CLEAR_DAYS" else 0))
     unit = definition.deadline_unit.upper()
     if unit in {"DAY", "DAYS"}:
         return local_event + timedelta(days=signed_value)
@@ -270,6 +279,7 @@ def deadline_table_hash(definitions: Iterable[DeadlineDefinition]) -> str:
             "deadline_unit": row.deadline_unit,
             "deadline_value": row.deadline_value,
             "deadline_direction": row.deadline_direction,
+            "counting_convention": row.counting_convention,
             "adjustment": row.adjustment,
             "exclude_trigger_day": row.exclude_trigger_day,
             "holiday_calendar_version": row.holiday_calendar_version,
