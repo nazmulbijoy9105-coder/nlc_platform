@@ -17,15 +17,7 @@ from tools.audit_rule_parity import get_seed_rules
 pytestmark = [pytest.mark.integration]
 
 @pytest.mark.asyncio
-async def test_ci_audit_role_can_read_full_catalogue_without_legal_verification_claims(db):
-    role_exists = await db.execute(
-        text("SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'nlc_ci_audit_role')")
-    )
-    if not role_exists.scalar():
-        if os.getenv("CI", "").lower() == "true":
-            pytest.fail("CI must provision nlc_ci_audit_role before migration/integration tests")
-        pytest.skip("nlc_ci_audit_role is provisioned by the CI integration database setup")
-
+async def test_ci_audit_role_can_read_full_catalogue_without_legal_verification_claims(audit_db):
     seed_ids = get_seed_rules()
 
     await db.execute(text("SET LOCAL ROLE nlc_ci_audit_role"))
