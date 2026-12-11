@@ -1,0 +1,10 @@
+name: Branch runner probe
+on:
+  push:
+    branches: ["feat/declarative-deadline-engine-20261211"]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm runner
+        run: echo "branch runner available"
