@@ -114,9 +114,12 @@ credential SHA-256 and record ID. The record must have an evidence URI, a
 verifier distinct from the reviewer, an active verifier account with
 SUPER_ADMIN role, a verification timestamp preceding the review, and a
 credential validity interval covering both the legal review date and the
-evaluation date. The app role has SELECT only under signed ADMIN/CATALOG or
-SUPER_ADMIN context; it has no INSERT/UPDATE/DELETE. The audit role has no
-access. The migration owner is the only writer.
+evaluation date. The app role has no direct table access; it can execute only the signed,
+exact-record security-definer credential validator. The validator returns a
+record only when the caller context is valid and all identity, status,
+independent-verifier, digest and validity-window checks pass. The audit role
+has neither table access nor function execution. The migration owner is the
+only writer.
 
 No reviewer credential records are seeded or created by this migration.
 Therefore the registry currently authorizes no legal reviewer and the runtime
