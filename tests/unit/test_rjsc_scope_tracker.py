@@ -47,6 +47,14 @@ def test_tracker_has_exactly_85_rules_in_three_disjoint_scope_classes():
     assert RJSC_OUT_OF_SCOPE_RULE_IDS == EXPECTED_DISABLED
     assert len(RJSC_PARTIAL_RULE_IDS) == 41
     assert len(RJSC_OUT_OF_SCOPE_RULE_IDS) == 16
+    assert RJSC_DEADLINE_RULE_IDS == {
+        "ACC-001", "ACC-002", "AGM-001", "AGM-002", "AGM-003", "AGM-004",
+        "AR-001", "AR-002", "AR-003", "AR-004", "AUD-001",
+        "CAP-002", "CAP-004", "CHG-001",
+        "DIR-001", "DIR-002", "DIR-003", "DIR-004", "DIR-007",
+        "INC-001", "INC-003", "OFF-001", "SH-001", "SH-003",
+        "STR-001", "STR-002", "STR-003",
+    }
     assert len(RJSC_DEADLINE_RULE_IDS) == 27
     assert RJSC_DEADLINE_RULE_IDS.issubset(RJSC_IN_SCOPE_RULE_IDS)
     assert not (RJSC_DEADLINE_RULE_IDS & RJSC_NO_DEADLINE_RULE_IDS)
