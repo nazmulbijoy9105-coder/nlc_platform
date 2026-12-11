@@ -56,7 +56,7 @@ def test_rehearsal_requires_both_inc_collision_quarantine_invariants():
     source = REHEARSAL.read_text(encoding="utf-8")
     assert 'HEAD_REVISION = "0136_director_event_date_provenance"' in source
     assert '"inc001_quarantined", "inc002_quarantined"' in source
-    assert 'REPORT = Path("artifacts/neon-production-0112-to-0132.json")' in source
+    assert 'REPORT = Path("artifacts/neon-production-0112-to-0136.json")' in source
 
 
 def test_candidate_loader_pins_to_corrected_audit_head():
