@@ -232,11 +232,52 @@ def proposition_from_metadata(rule: RuleLegalMetadata) -> QualifiedLegalProposit
     )
     conditions = _qualification_items(rule.applicability_conditions, "CONDITION")
     exceptions = _qualification_items(rule.exception_conditions, "EXCEPTION")
-    uncertainty = ({
+    uncertainty_items = [{
         "issue": "RULE_LEVEL_INTERPRETATION_NOT_ADJUDICATED",
         "status": "OPEN",
         "rationale": "No approved rule-specific interpretive determination is recorded.",
-    },)
+    }]
+    contradictory_evidence: tuple[EvidenceLink, ...] = ()
+    if rule.rule_id == "TR-002":
+        uncertainty_items.append({
+            "issue": "STAMP_ACT_SECTION_29_SCHEDULE_I_CROSS_REFERENCE_CONFLICT",
+            "status": "OPEN",
+            "rationale": (
+                "The BDLaws consolidated Stamp Act section 29 refers to Schedule I No.62(a) "
+                "for share transfers, while Finance Act 2022 substituted Schedule I identifies "
+                "Article 61(a) as transfer of shares and Article 62 as transfer of lease. "
+                "Qualified Bangladesh counsel has not reconciled this source-text discrepancy."
+            ),
+        })
+        contradictory_evidence = (
+            EvidenceLink(
+                evidence_id="TR-002-BDLAWS-SECTION-29-CROSS-REFERENCE",
+                evidence_kind="STATUTORY_CROSS_REFERENCE_CONFLICT",
+                source_reference="https://bdlaws.minlaw.gov.bd/act-print-77.html",
+                source_date=date(2026, 12, 11),
+                issuer="Ministry of Law and Parliamentary Affairs / BDLaws",
+                verification_status="VERIFIED",
+                polarity="CONTRADICTS",
+                notes=(
+                    "The consolidated Stamp Act section 29 lists Schedule I No.62(a) "
+                    "as transfer of shares."
+                ),
+            ),
+            EvidenceLink(
+                evidence_id="TR-002-FINANCE-ACT-2022-SCHEDULE-I",
+                evidence_kind="STATUTORY_CROSS_REFERENCE_CONFLICT",
+                source_reference="https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf",
+                source_date=date(2022, 6, 30),
+                issuer="Government of Bangladesh / DPP Gazette",
+                verification_status="VERIFIED",
+                polarity="CONTRADICTS",
+                notes=(
+                    "Finance Act 2022 section 3 substitutes Schedule I; Article 61(a) "
+                    "is transfer of shares and Article 62 is transfer of lease."
+                ),
+            ),
+        )
+    uncertainty = tuple(uncertainty_items)
     interval = interval_rule_for(rule.rule_id)
     primary = interval.get("primary_instrument") or {}
     temporal_versions: list[dict[str, Any]] = [{
@@ -300,7 +341,7 @@ def proposition_from_metadata(rule: RuleLegalMetadata) -> QualifiedLegalProposit
         interpretive_uncertainty=uncertainty,
         uncertainty_assessment_status="OPEN",
         evidence_links=(),
-        contradictory_evidence=(),
+        contradictory_evidence=contradictory_evidence,
         contradiction_assessment_status="NOT_ASSESSED",
         adjudication={
             "status": "PENDING",
