@@ -1177,6 +1177,8 @@ async def list_company_evaluation_runs(
                 "; ".join(score_withheld_reasons) if score_withheld_reasons else None
             ),
             "engine_version": run.engine_version,
+            "rule_registry_hash": run.rule_registry_hash,
+            "deadline_table_hash": run.deadline_table_hash,
             "rule_catalogue_count": run.rule_catalogue_count,
             "catalogue_count_matches_canonical": catalogue_count_matches_canonical,
             "rule_outcomes_count": len(outcomes) if isinstance(outcomes, list) else None,
