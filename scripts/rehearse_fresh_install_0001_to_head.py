@@ -92,7 +92,13 @@ async def _role_parity(project_id: str, branch_id: str) -> dict:
                    pg_has_role(session_user, 'nlc_migration_owner', 'SET') AS owner_set,
                    (SELECT c.relowner = 'nlc_migration_owner'::regrole
                       FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
-                     WHERE n.nspname='public' AND c.relname='agms') AS agms_owner
+                     WHERE n.nspname='public' AND c.relname='agms') AS agms_owner,
+                   (SELECT c.relowner = 'nlc_migration_owner'::regrole
+                      FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+                     WHERE n.nspname='public' AND c.relname='legal_qualified_reviewer_credentials') AS reviewer_credential_owner,
+                   (SELECT pg_get_userbyid(p.proowner) = 'nlc_migration_owner'
+                      FROM pg_proc p
+                     WHERE p.oid = 'public.nlc_get_trusted_legal_reviewer_credential(uuid,uuid,text,text,date,date)'::regprocedure) AS reviewer_lookup_owner
             """
         )
         if (
@@ -102,6 +108,8 @@ async def _role_parity(project_id: str, branch_id: str) -> dict:
             or role["schema_create"] is not True
             or role["owner_set"] is not True
             or role["agms_owner"] is not True
+            or role["reviewer_credential_owner"] is not True
+            or role["reviewer_lookup_owner"] is not True
         ):
             raise RuntimeError(f"Migration-owner boundary failed: {dict(role)!r}")
         return dict(role)
