@@ -145,13 +145,18 @@ async def _application_parity(project_id: str, branch_id: str) -> dict:
             raise RuntimeError(f"Application least-privilege boundary failed: {dict(row) if row else None!r}")
         rls = await app.fetchrow(
             """
-            SELECT relrowsecurity, relforcerowsecurity
-              FROM pg_class WHERE oid='public.legal_rule_revisions'::regclass
+            SELECT
+              (SELECT relrowsecurity AND relforcerowsecurity
+                 FROM pg_class WHERE oid='public.legal_rule_revisions'::regclass) AS revision_rls_forced,
+              (SELECT relrowsecurity AND relforcerowsecurity
+                 FROM pg_class WHERE oid='public.legal_qualified_reviewer_credentials'::regclass) AS reviewer_credential_rls_forced
             """
         )
-        if not rls["relrowsecurity"] or not rls["relforcerowsecurity"]:
+        if not rls["revision_rls_forced"]:
             raise RuntimeError("Canonical legal revision registry must have ENABLE and FORCE RLS.")
-        return {**dict(row), "legal_revision_rls": dict(rls)}
+        if not rls["reviewer_credential_rls_forced"]:
+            raise RuntimeError("Trusted reviewer credential registry must have ENABLE and FORCE RLS.")
+        return {**dict(row), "legal_registry_rls": dict(rls)}
     finally:
         await app.close()
 
