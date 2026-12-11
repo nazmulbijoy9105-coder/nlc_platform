@@ -17,7 +17,7 @@ pytestmark = [pytest.mark.integration]
 
 @pytest.mark.asyncio
 async def test_rule_parity_role_is_login_and_can_read_only_the_audit_view():
-    database_url = os.environ["DATABASE_URL"].replace("+asyncpg", "", 1)
+    database_url = os.environ["DATABASE_URL_TEST"].replace("+asyncpg", "", 1)
     connection = await asyncpg.connect(database_url)
     try:
         role = await connection.fetchrow(
