@@ -1331,10 +1331,24 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 self.db.add(new_flag)
                 collected_new_flags.append(new_flag)
 
+        project_root = Path(__file__).resolve().parents[2]
+        registry_material = b"\0".join(
+            path.read_bytes()
+            for path in (
+                project_root / "canonical_architecture" / "statutory_rules.py",
+                project_root / "canonical_architecture" / "rjsc_scope_registry_v1.json",
+            )
+        )
+        rule_registry_hash = hashlib.sha256(registry_material).hexdigest()
+        deadline_registry_hash = active_deadline_table_hash()
+
         # ── Score snapshot (monthly, append-only, tamper-evident) ──
         snapshot_month = today.replace(day=1)
         score_hash = hashlib.sha256(
-            f"{company_id}{score_for_current}{risk_band}{snapshot_month}{engine_version}".encode()
+            (
+                f"{company_id}{score_for_current}{risk_band}{snapshot_month}"
+                f"{engine_version}{rule_registry_hash}{deadline_registry_hash}"
+            ).encode()
         ).hexdigest()
 
         # Only one snapshot per company per month
@@ -1439,16 +1453,6 @@ class ComplianceService(BaseService[ComplianceFlag]):
 
         flags_snapshot = jsonable_encoder(flags_snapshot)
         sb = output.score_breakdown
-        project_root = Path(__file__).resolve().parents[2]
-        registry_material = b"\0".join(
-            path.read_bytes()
-            for path in (
-                project_root / "canonical_architecture" / "statutory_rules.py",
-                project_root / "canonical_architecture" / "rjsc_scope_registry_v1.json",
-            )
-        )
-        rule_registry_hash = hashlib.sha256(registry_material).hexdigest()
-        deadline_registry_hash = active_deadline_table_hash()
         score_breakdown_snapshot = (
             {
                 "snapshot_schema_version": 3,
