@@ -4047,6 +4047,7 @@ class NLCRuleEngine:
                 eval_state="UNKNOWN",
                 detail={
                     "reported_foreign_exchange_issue": True,
+                    "candidate_state": RuleState.REQUIRES_LAWYER_JUDGMENT.value,
                     "verification_status": "UNVERIFIED_PROFILE_ASSERTION",
                     "required_evidence": [
                         "UNDERLYING_TRANSACTION_DOCUMENTS",
