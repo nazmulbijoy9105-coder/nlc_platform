@@ -221,7 +221,7 @@ def test_provision_gap_records_explain_missing_legal_mapping() -> None:
     payload = load_register()
     by_id = {rule["rule_id"]: rule for rule in payload["rules"]}
     expected = {
-        "FX-001": "exact enabling section",
+        "FX-001": "Exact statutory provision",
     }
     for rule_id, required_detail in expected.items():
         rule = by_id[rule_id]
