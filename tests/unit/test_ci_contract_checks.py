@@ -183,18 +183,24 @@ def test_runtime_image_and_license_audit_remove_bootstrap_setuptools():
 
 
 
-def test_weasyprint_hard_pyphen_dependency_is_pinned_in_runtime_manifest():
+def test_chromium_pdf_renderer_replaces_weasyprint_and_pyphen():
     from pathlib import Path
 
     runtime_requirements = Path("requirements-runtime.txt").read_text(encoding="utf-8")
     full_requirements = Path("requirements.txt").read_text(encoding="utf-8")
+    renderer = Path("app/services/pdf_render.py").read_text(encoding="utf-8")
+    dockerfile = Path("Dockerfile").read_text(encoding="utf-8")
 
-    assert "pyphen==0.19.0" in runtime_requirements
-    assert "pyphen==0.19.0" in full_requirements
-    assert "certifi==2026.11.20" in runtime_requirements
-    assert "certifi==2026.11.20" in full_requirements
-    assert "release licence blocker" in runtime_requirements
-    assert "release licence blocker" in full_requirements
+    assert "playwright==1.65.0" in runtime_requirements
+    assert "playwright==1.65.0" in full_requirements
+    assert "weasyprint==" not in runtime_requirements.lower()
+    assert "weasyprint==" not in full_requirements.lower()
+    assert "pyphen==" not in runtime_requirements.lower()
+    assert "pyphen==" not in full_requirements.lower()
+    assert "context.route(\"**/*\", make_safe_route_handler())" in renderer
+    assert "java_script_enabled=False" in renderer
+    assert "tagged=True" in renderer
+    assert "playwright install --with-deps chromium" in dockerfile
 
 
 
