@@ -150,6 +150,11 @@ def test_legacy_bsd_metadata_requires_exact_package_version_and_label():
         "License": "Apache Software License; BSD License; Dual License",
     })
     assert is_row_approved({
+        "Name": "playwright",
+        "Version": "1.65.0",
+        "License": "Apache Software License",
+    })
+    assert not is_row_approved({
         "Name": "weasyprint",
         "Version": "70.0",
         "License": "BSD License",
