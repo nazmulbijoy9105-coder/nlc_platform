@@ -4655,7 +4655,7 @@
         "url": "https://bdlaws.minlaw.gov.bd/act-print-77.html",
         "source_id": "SRC-63a9ad112d1edb48",
         "status": "OFFICIAL_CONSOLIDATED_LAW_PORTAL_TEXT_LOCATED; ORIGINAL_1899_GAZETTE_BYTES_NOT_REVALIDATED; LEGAL_EFFECT_REVIEW_REQUIRED",
-        "note": "This is the official consolidated BDLaws text. It is not being represented as the original 1899 Gazette. The Finance Act 2022 Gazette remains a separate amendment instrument."
+        "note": "This is the official consolidated BDLaws text. It is not being represented as the original 1899 Gazette. The Finance Act 2022 Gazette remains a separate amendment instrument. Parent Act text contains a section 29 cross-reference to Schedule I No.62(a), while Finance Act 2022 replacement Schedule I identifies share transfer as Article 61(a); record as unresolved conflict."
       },
       "amendment_candidates": [
         {
@@ -4684,12 +4684,15 @@
             "Stamp Act 1899 Schedule I Articles 5(b)(ii), 61(a), 61(2)"
           ],
           "amendment_clause_reference": "Finance Act 2022 ss.1(2), 3",
-          "official_text_url": "https://bdlaws.minlaw.gov.bd/act-1409/section-51184.html",
+          "official_text_url": "https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf",
           "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/get_extraordinary/45026",
           "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf",
           "primary_record_id": "BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE",
           "source_claim_status": "DPP_INDEX_AND_GAZETTE_HEADER_MATCH",
-          "rule_effect_status": "CURRENT_SCHEDULE_AND_INSTRUMENT_TYPE_RATE_DISTINCTION_LOCATED"
+          "rule_effect_status": "CURRENT_SCHEDULE_AND_INSTRUMENT_TYPE_RATE_DISTINCTION_LOCATED",
+          "source_id": "BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE",
+          "artifact_sha256": "76fb0baa2122930c66d054da5a9d18c4e1b0a5cf47ff8f281c2618959b1a21eb",
+          "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -4722,7 +4725,28 @@
           "Stamp/adhesive/e-challan evidence and Collector assessment or impounding record",
           "Any statutory exemption or adjudication under Stamp Act s.31"
         ]
-      }
+      },
+      "legal_effect_conflicts": [
+        {
+          "conflict_id": "TR-002-STAMP-ACT-SECTION-29-SCHEDULE-I-RENUMBERING-2022",
+          "status": "UNRESOLVED_REQUIRES_QUALIFIED_BANGLADESH_LAWYER_DISPOSITION",
+          "issue": "The official BDLaws consolidated Stamp Act text lists Schedule I No. 62(a) as transfer of shares in section 29, while the Finance Act 2022 Gazette replaces Schedule I and identifies Article 61(a) as transfer of shares and Article 62 as transfer of lease. This is an apparent cross-reference/consolidation inconsistency; no legal reconciliation is assumed.",
+          "source_observations": [
+            {
+              "source_id": "SRC-63a9ad112d1edb48",
+              "url": "https://bdlaws.minlaw.gov.bd/act-print-77.html",
+              "proposition_observed": "Stamp Act 1899 section 29 lists No. 62(a) as transfer of shares."
+            },
+            {
+              "source_id": "BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE",
+              "url": "https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf",
+              "proposition_observed": "Finance Act 2022 section 3 substitutes Schedule I; Article 61(a) is transfer of shares and Article 62 is transfer of lease."
+            }
+          ],
+          "required_disposition": "Qualified Bangladesh counsel must determine the correct cross-reference and operative schedule item for the relevant execution date, including the effect of the 2022 substitution, any later amendments, and the listed-company exemption.",
+          "disposition": null
+        }
+      ]
     },
     {
       "rule_id": "TR-003",
