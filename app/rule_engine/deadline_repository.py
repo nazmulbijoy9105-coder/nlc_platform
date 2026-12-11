@@ -27,9 +27,9 @@ async def load_deadline_registry(
 ) -> tuple[DeadlineDefinition, ...]:
     """Load the active-period deadline rows and fail if an in-scope deadline is absent.
 
-    The legal deadline table remains authoritative. A missing normalized day
-    value or disabled scope does not prevent startup completeness; it causes
-    evaluation to return INSUFFICIENT_DATA until counsel-approved data exists.
+    The legal deadline table remains authoritative. A missing normalized period,
+    disabled scope, unresolved counting convention or unverified holiday policy
+    causes evaluation to return INSUFFICIENT_DATA; missing rows fail startup.
     """
     active_result = await session.execute(
         select(LegalRule.rule_id).where(LegalRule.is_active.is_(True))
@@ -100,6 +100,11 @@ async def load_deadline_registry(
                     definition.offset if unit in {"MONTH", "MONTHS"} else None
                 ),
                 deadline_direction=definition.deadline_direction,
+                adjustment=definition.adjustment,
+                exclude_trigger_day=definition.exclude_trigger_day,
+                holiday_calendar_version=definition.holiday_calendar_version,
+                holiday_source_citation=definition.holiday_source_citation,
+                holiday_dates_present=bool(definition.holidays),
                 statutory_section=(
                     definition.statutory_section or mapping.provision_citation
                 ),
