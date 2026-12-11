@@ -11901,12 +11901,12 @@
       "statutory_chain": {
         "primary_instrument": {
           "title": "Foreign Exchange Regulation Act, 1947 (Act VII of 1947)",
-          "url": "https://www.bb.org.bd/feidportal/guidelines/fera1947.pdf",
+          "url": "https://bdlaws.minlaw.gov.bd/act-218.html",
           "date": "1947-03-11",
           "publication_date": "1947-03-11",
           "effective_from": null,
           "effective_to": null,
-          "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          "status": "OFFICIAL_CONSOLIDATED_LAW_PORTAL_COPY; ORIGINAL_1947_GAZETTE_BYTES_NOT_LOCATED; LEGAL_EFFECT_AND_SCOPE_REVIEW_REQUIRED"
         },
         "provision_candidates": [],
         "amendment_events": [
@@ -12074,7 +12074,7 @@
         "jurisdiction": "BD",
         "candidate_exact_provisions": [],
         "confirmed_exact_provisions": [],
-        "primary_source_url": "https://www.bb.org.bd/feidportal/guidelines/fera1947.pdf",
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-218.html",
         "related_official_instruments": [
           {
             "title": "Guidelines for Foreign Exchange Transactions 2018, Volumes 1 and 2; FE Circular No. 08",
@@ -12126,6 +12126,12 @@
             "effective_from": "2026-11-12",
             "effective_to": "2027-11-11",
             "status": "BANGLADESH_BANK_OFFICIAL_CIRCULAR_LOCATED; ORIGINAL_BYTES_HASH_PENDING"
+          },
+          {
+            "title": "Foreign Exchange Regulation Act 1947 — Bangladesh Bank issuer copy",
+            "url": "https://www.bb.org.bd/feidportal/guidelines/fera1947.pdf",
+            "source_id": "BD_FERA_1947_BB_ISSUER_COPY",
+            "status": "RELATED_ISSUER_COPY; NOT_USED_AS_PRIMARY_HASH_IN_CURRENT_CAPTURE"
           }
         ],
         "commencement_or_effective_from": null,
@@ -12153,7 +12159,8 @@
       "scope_mapping_status": "OUT_OF_SCOPE_RJSC; FOREIGN_EXCHANGE_OBLIGATION_DOES_NOT_AFFECT_RJSC_SCORE_RISK_RESCUE_RELEASE_OR_DECISION_HASH",
       "unresolved_items": [
         "RJSC SCOPE: FX-001 is explicitly OUT_OF_SCOPE under scope version RJSC_SCOPE_2026-11-24.1 (NON_RJSC_EXTERNAL_REGULATORY). It must not affect RJSC score, risk band, rescue triggers, release, persistence or decision hashing. The underlying external foreign-exchange duty is not waived; its exact conduct/provision remains unmapped because the seed rule is generic."
-      ]
+      ],
+      "additional_scope_note": " FX-001 is outside the RJSC product scope and must remain excluded from RJSC scoring, risk, rescue and release. The current primary byte capture is the official BDLaws consolidated text; the original 1947 Gazette has not been located."
     },
     {
       "rule_id": "INC-001",
@@ -13082,14 +13089,14 @@
       "recorded_statutory_basis": "BIDA Guidelines for permission to establish foreign commercial offices and issue work permits in Bangladesh (2023); exact operative clause/version and current amendments require verification",
       "statutory_chain": {
         "primary_instrument": {
-          "title": "BIDA Guidelines for foreign commercial offices and work permits (2023)",
+          "title": "Bangladesh Investment Development Authority (BIDA) Procedure 2023 — Gazette copy dated 29 May 2023",
           "url": "https://www.dpp.gov.bd/upload_file/gazettes/50274_17214.pdf",
-          "date": "2023",
-          "note": "Official resource index identifies the guideline; exact downloadable instrument/version and Gazette locator still need pinning.",
-          "publication_date": "2023",
+          "date": "2023-05-29",
+          "note": "The DPP Gazette URL is identified. The latest acquisition artifact did not capture these bytes; source hash remains pending.",
+          "publication_date": "2023-05-29",
           "effective_from": null,
           "effective_to": null,
-          "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          "status": "OFFICIAL_DPP_GAZETTE_LOCATED; ORIGINAL_BYTES_RECAPTURE_REQUIRED; LEGAL_EFFECT_AND_SCOPE_REVIEW_REQUIRED"
         },
         "provision_candidates": [],
         "amendment_events": [],
@@ -13217,8 +13224,10 @@
         "reviewed_at": null,
         "reviewer_decision_reference": null,
         "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "NOT_CAPTURED_IN_LATEST_2026-12-11_ARTIFACT"
+      },
+      "additional_scope_note": " The file previously labelled as the 21 May 2023 BIDA Procedure is actually the 2018 Economic Zones visa/work-permit guideline and must not be relied upon for INC-006. The 29 May 2023 DPP Gazette copy is the corrected primary source candidate."
     },
     {
       "rule_id": "INC-007",
@@ -18213,7 +18222,8 @@
           "publication_date": "1899-01-27",
           "effective_from": null,
           "effective_to": null,
-          "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          "status": "OFFICIAL_CONSOLIDATED_LAW_PORTAL_TEXT; ORIGINAL_1899_GAZETTE_BYTES_NOT_REVALIDATED; LEGAL_EFFECT_REVIEW_REQUIRED",
+          "source_id": "SRC-63a9ad112d1edb48"
         },
         "provision_candidates": [],
         "amendment_events": [
@@ -18426,8 +18436,10 @@
         "reviewed_at": null,
         "reviewer_decision_reference": null,
         "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "NOT_CAPTURED_IN_LATEST_2026-12-11_ARTIFACT"
+      },
+      "additional_scope_note": " The BDLaws page is an official consolidated text, not the original 1899 Gazette. The Finance Act 2022 Gazette is a separate amendment source and does not substitute for the parent Act's original instrument history."
     },
     {
       "rule_id": "TR-003",
