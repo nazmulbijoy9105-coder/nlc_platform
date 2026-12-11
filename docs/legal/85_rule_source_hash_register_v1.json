@@ -37,18 +37,6 @@
       "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
-      "source_id": "BD_FERA_1947_BB_ISSUER_COPY",
-      "title": "Foreign Exchange Regulation Act, 1947 (Act VII of 1947)",
-      "url": "https://www.bb.org.bd/feidportal/guidelines/fera1947.pdf",
-      "sha256": "e087922c9c27df50591428527694e333db9d7fe0f4dae64a8817c4785f189b4a",
-      "bytes": 296947,
-      "content_type": "application/pdf",
-      "retrieved_at_utc": "2026-12-10T20:10:34.806877+00:00",
-      "capture_status": "HISTORICAL_BYTES_CAPTURED_NOT_REVALIDATED_IN_LATEST_ARTIFACT",
-      "latest_capture_status": "NOT_PRESENT_AS_THIS_SOURCE_ID_IN_RUN_48777592727",
-      "historical_claimed_sha256": "e087922c9c27df50591428527694e333db9d7fe0f4dae64a8817c4785f189b4a"
-    },
-    {
       "source_id": "SRC-8bfb709675d8b51b",
       "title": "Guidelines for Foreign Exchange Transactions 2018, Volumes 1 and 2; FE Circular No. 08",
       "url": "https://www.bb.org.bd/mediaroom/circulars/fepd/mar042018fepd08e.pdf",
@@ -503,5 +491,19 @@
     "captured_artifact_hashes_recomputed_and_verified": 48,
     "captured_artifact_size_checks_passed": 48,
     "status": "FAILURE — primary-source application 82/85; raw bytes retained in the workflow artifact"
-  }
+  },
+  "related_sources": [
+    {
+      "source_id": "BD_FERA_1947_BB_ISSUER_COPY",
+      "title": "Foreign Exchange Regulation Act, 1947 (Act VII of 1947)",
+      "url": "https://www.bb.org.bd/feidportal/guidelines/fera1947.pdf",
+      "sha256": "e087922c9c27df50591428527694e333db9d7fe0f4dae64a8817c4785f189b4a",
+      "bytes": 296947,
+      "content_type": "application/pdf",
+      "retrieved_at_utc": "2026-12-10T20:10:34.806877+00:00",
+      "capture_status": "HISTORICAL_BYTES_CAPTURED_NOT_REVALIDATED_IN_LATEST_ARTIFACT",
+      "latest_capture_status": "NOT_PRESENT_AS_THIS_SOURCE_ID_IN_RUN_48777592727",
+      "historical_claimed_sha256": "e087922c9c27df50591428527694e333db9d7fe0f4dae64a8817c4785f189b4a"
+    }
+  ]
 }
