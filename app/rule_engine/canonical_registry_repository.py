@@ -255,6 +255,7 @@ def _valid_legal_approval_evidence(
     source_hash = str(source_evidence.get("artifact_sha256") or "")
     if (
         not re.fullmatch(r"[0-9a-f]{64}", source_hash)
+        or legal.get("source_artifact_sha256") != source_hash
         or not source_evidence.get("source_id")
         or not source_evidence.get("mapping_id")
         or source_evidence.get("artifact_bytes_independently_checked") is not True
@@ -294,7 +295,9 @@ def _valid_legal_approval_evidence(
     if (
         metadata.get("decision_basis") != "AUTHENTICATED_SUPER_ADMIN_PRODUCT_OWNER"
         or metadata.get("accepted_rule_id") != rule_id
+        or metadata.get("reviewer_id") != str(event["actor_id"])
         or metadata.get("source_artifact_sha256") != source_hash
+        or metadata.get("source_artifact_uri") != event["artifact_uri"]
         or metadata.get("source_artifact_bytes_independently_checked") is not False
         or metadata.get("legal_verification_status_unchanged") is not True
     ):
