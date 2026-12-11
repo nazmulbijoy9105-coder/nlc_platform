@@ -115,9 +115,9 @@ verifier distinct from the reviewer, an active verifier account with
 SUPER_ADMIN role, a verification timestamp preceding the review, and a
 credential validity interval covering both the legal review date and the
 evaluation date. The app role has no direct table access; it can execute only the signed,
-exact-record security-definer credential validator. The validator returns a
-record only when the caller context is valid and all identity, status,
-independent-verifier, digest and validity-window checks pass. The audit role
+exact-record security-definer credential validator. The validator returns only a boolean and returns true only when the caller
+context is valid and all identity, status, independent-verifier, digest and
+validity-window checks pass. It does not expose credential or enrolment data. The audit role
 has neither table access nor function execution. The migration owner is the
 only writer.
 
