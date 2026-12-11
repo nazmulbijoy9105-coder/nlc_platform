@@ -813,7 +813,11 @@ class CompanyService(BaseService[Company]):
     # ── RULE ENGINE PROFILE BUILDER ───────────────────────────────
 
     async def build_company_profile(
-        self, company_id: uuid.UUID, *, refresh: bool = False
+        self,
+        company_id: uuid.UUID,
+        *,
+        refresh: bool = False,
+        as_of_date: date | None = None,
     ) -> dict | None:
         """
         Assemble a CompanyProfile dict for the rule engine from verified DB data.
@@ -827,6 +831,7 @@ class CompanyService(BaseService[Company]):
         company = await self.get_with_relations(company_id, refresh=refresh)
         if not company:
             return None
+        assessment_date = as_of_date or date.today()
 
         # ── AGM State ─────────────────────────────────────────────
         active_agms = [row for row in company.agms if row.is_active]
@@ -855,7 +860,7 @@ class CompanyService(BaseService[Company]):
         latest_agm = latest_year_rows[0] if len(latest_year_rows) == 1 else None
         current_year_rows = [
             row for row in annual_agms
-            if row.financial_year == date.today().year and row.agm_type == "ANNUAL"
+            if row.financial_year == assessment_date.year and row.agm_type == "ANNUAL"
         ]
         current_cycle_agm = current_year_rows[0] if len(current_year_rows) == 1 else None
         current_cycle_verified = bool(
@@ -897,10 +902,40 @@ class CompanyService(BaseService[Company]):
                 and d.consent_verified_at
                 and d.consent_verified_by
             )
+            director_status = getattr(d.director_status, "value", d.director_status)
+            director_event = {
+                "ACTIVE": ("appointment", d.appointment_date),
+                "RESIGNED": ("resignation", d.departure_date),
+                "REMOVED": ("removal", d.departure_date),
+                "DECEASED": ("death", d.departure_date),
+            }.get(str(director_status).upper())
+            if director_event is None:
+                continue
+            event_type, event_date = director_event
+            event_date_verified = (
+                d.appointment_date_verified is True
+                and bool(d.appointment_date_evidence_ref)
+                and d.appointment_date_verified_at is not None
+                and d.appointment_date_verified_by is not None
+                if event_type == "appointment"
+                else d.departure_date_verified is True
+                and bool(d.departure_date_evidence_ref)
+                and d.departure_date_verified_at is not None
+                and d.departure_date_verified_by is not None
+            )
+            event_date_evidence_ref = (
+                d.appointment_date_evidence_ref
+                if event_type == "appointment" and event_date_verified
+                else d.departure_date_evidence_ref
+                if event_type != "appointment" and event_date_verified
+                else None
+            )
             director_changes.append(DirectorChange(
                 director_id=str(d.id),
-                event_type="appointment" if d.director_status.value == "ACTIVE" else "resignation",
-                event_date=d.appointment_date or d.departure_date or date.today(),
+                event_type=event_type,
+                event_date=event_date,
+                event_date_verified=event_date_verified,
+                event_date_evidence_ref=event_date_evidence_ref,
                 form_filed=d.form_xii_filed if form_xii_verified else None,
                 form_filed_date=d.form_xii_filed_date if form_xii_verified else None,
                 form_type="XII",
