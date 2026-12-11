@@ -92,6 +92,9 @@ def upgrade() -> None:
                         WHERE lower(coalesce(ls.artifact_sha256, '')) =
                               lower(coalesce(v.authority->>'source_sha256', ''))
                           AND ls.official_url = v.authority->>'official_uri'
+                          AND ls.jurisdiction = 'BD'
+                          AND length(btrim(ls.issuing_authority)) > 0
+                          AND nullif(btrim(ls.artifact_uri), '') IS NOT NULL
                     )
                     AND jsonb_typeof(v.temporal_versions) = 'array'
                     AND jsonb_array_length(v.temporal_versions) > 0
@@ -112,6 +115,9 @@ def upgrade() -> None:
                                      lower(coalesce(version.value->>'source_sha256', ''))
                                  AND temporal_source.official_url =
                                      version.value->>'official_uri'
+                                 AND temporal_source.jurisdiction = 'BD'
+                                 AND length(btrim(temporal_source.issuing_authority)) > 0
+                                 AND nullif(btrim(temporal_source.artifact_uri), '') IS NOT NULL
                            )
                     )
                 ) AS source_artifacts_verified
