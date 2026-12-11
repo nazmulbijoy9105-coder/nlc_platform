@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NLC Bangladesh 85-rule consolidated legal authority register",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "register_id",
+    "jurisdiction",
+    "as_of_date",
+    "canonical_rule_count",
+    "status_policy",
+    "legal_verification_status",
+    "legal_release_authorized",
+    "scoring_release_authorized",
+    "source_revisions",
+    "source_reconciliation",
+    "rules"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "register_id": {
+      "const": "NLC_BD_85_RULE_CONSOLIDATED_LEGAL_AUTHORITY_REGISTER"
+    },
+    "jurisdiction": {
+      "const": "BD"
+    },
+    "as_of_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "canonical_rule_count": {
+      "const": 85
+    },
+    "status_policy": {
+      "const": "FAIL_CLOSED_NO_INFERRED_LEGAL_VERIFICATION"
+    },
+    "legal_verification_status": {
+      "enum": [
+        "NOT_ESTABLISHED",
+        "IN_PROGRESS",
+        "COMPLETE"
+      ]
+    },
+    "legal_release_authorized": {
+      "type": "boolean"
+    },
+    "scoring_release_authorized": {
+      "type": "boolean"
+    },
+    "source_revisions": {
+      "type": "object",
+      "required": [
+        "base_commit",
+        "provenance_manifest",
+        "source_workpack",
+        "operative_interval_register",
+        "legacy_authority_evidence_register",
+        "legal_release_blockers"
+      ]
+    },
+    "source_reconciliation": {
+      "type": "object",
+      "required": [
+        "manifest_rule_count",
+        "workpack_rule_count",
+        "interval_register_rule_count",
+        "legacy_authority_evidence_rows",
+        "workpack_candidate_exact_provision_rule_count",
+        "workpack_rules_without_candidate_exact_provisions",
+        "blocker_register_provision_mapping_claim",
+        "discrepancy",
+        "discrepancy_status",
+        "discrepancy_resolved"
+      ],
+      "properties": {
+        "discrepancy_status": {
+          "enum": [
+            "UNRESOLVED",
+            "RECONCILED"
+          ]
+        },
+        "discrepancy_resolved": {
+          "type": "boolean"
+        }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 85,
+      "maxItems": 85,
+      "items": {
+        "type": "object",
+        "required": [
+          "rule_id",
+          "rule_name",
+          "recorded_statutory_basis",
+          "record_status",
+          "canonical_identity",
+          "authority",
+          "applicability",
+          "fact_schema",
+          "evidence_contract",
+          "temporal",
+          "runtime_mapping",
+          "legal_review",
+          "product_decision",
+          "release"
+        ],
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "record_status": {
+            "enum": [
+              "UNRESOLVED",
+              "IN_REVIEW",
+              "VERIFIED",
+              "DEPRECATED"
+            ]
+          },
+          "authority": {
+            "type": "object",
+            "required": [
+              "primary_instrument",
+              "candidate_provisions",
+              "amendment_events",
+              "amendment_completeness",
+              "current_source_claim",
+              "source_validation"
+            ]
+          },
+          "applicability": {
+            "type": "object",
+            "required": [
+              "manifest_scope",
+              "model"
+            ]
+          },
+          "fact_schema": {
+            "type": "object",
+            "required": [
+              "required_facts",
+              "seed_fact_inputs"
+            ]
+          },
+          "temporal": {
+            "type": "object",
+            "required": [
+              "manifest_interval",
+              "rule_interval",
+              "amendment_register"
+            ]
+          },
+          "release": {
+            "type": "object",
+            "required": [
+              "score_eligible",
+              "workpack"
+            ],
+            "properties": {
+              "score_eligible": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": true
+}

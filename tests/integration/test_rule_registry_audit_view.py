@@ -6,8 +6,6 @@ tools/audit_rule_parity.py and its dedicated unit tests; it is intentionally
 not a prerequisite for proving that this read-only view exposes the catalogue.
 """
 
-import os
-
 import pytest
 from sqlalchemy import text
 
@@ -17,20 +15,11 @@ from tools.audit_rule_parity import get_seed_rules
 pytestmark = [pytest.mark.integration]
 
 @pytest.mark.asyncio
-async def test_ci_audit_role_can_read_full_catalogue_without_legal_verification_claims(db):
-    role_exists = await db.execute(
-        text("SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'nlc_ci_audit_role')")
-    )
-    if not role_exists.scalar():
-        if os.getenv("CI", "").lower() == "true":
-            pytest.fail("CI must provision nlc_ci_audit_role before migration/integration tests")
-        pytest.skip("nlc_ci_audit_role is provisioned by the CI integration database setup")
-
+async def test_ci_audit_role_can_read_full_catalogue_without_legal_verification_claims(audit_db):
     seed_ids = get_seed_rules()
 
-    await db.execute(text("SET LOCAL ROLE nlc_ci_audit_role"))
     rows = (
-        await db.execute(
+        await audit_db.execute(
             text(
                 """
                 SELECT
@@ -44,9 +33,8 @@ async def test_ci_audit_role_can_read_full_catalogue_without_legal_verification_
         )
     ).mappings().all()
     verified_ids = (
-        await db.execute(text("SELECT rule_id FROM audit.active_legal_rule_ids"))
+        await audit_db.execute(text("SELECT rule_id FROM audit.active_legal_rule_ids"))
     ).scalars().all()
-    await db.execute(text("RESET ROLE"))
 
     inventory = {row["rule_id"]: dict(row) for row in rows}
     active_ids = {row["rule_id"] for row in rows if row["is_active"] is True}
@@ -62,7 +50,7 @@ async def test_ci_audit_role_can_read_full_catalogue_without_legal_verification_
     assert verified_ids == []
 
     # The audit role must see the view, not read the underlying legal table.
-    direct_select = await db.execute(
+    direct_select = await audit_db.execute(
         text(
             "SELECT has_table_privilege("
             "'nlc_ci_audit_role', 'public.legal_rules', 'SELECT')"
@@ -71,7 +59,7 @@ async def test_ci_audit_role_can_read_full_catalogue_without_legal_verification_
     assert direct_select.scalar() is False
 
     columns = (
-        await db.execute(
+        await audit_db.execute(
             text(
                 """
                 SELECT column_name
