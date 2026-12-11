@@ -615,11 +615,12 @@ class ComplianceService(BaseService[ComplianceFlag]):
         fact_result = await self.db.execute(
             select(CompanyFact).where(CompanyFact.company_id == company_id)
         )
+        fact_rows = fact_result.scalars().all()
         grouped_facts: dict[str, list[CompanyFact]] = {}
-        for fact in fact_result.scalars().all():
+        for fact in fact_rows:
             grouped_facts.setdefault(fact.fact_key, []).append(fact)
         current_facts, pending_fact_successors = resolve_current_fact_versions(
-            fact_result.scalars().all()
+            fact_rows
         )
         used_facts = []
         profile_field_names = {
@@ -649,6 +650,15 @@ class ComplianceService(BaseService[ComplianceFlag]):
             })
         for fact in used_facts:
             payload = fact.provenance_payload()
+            effective_verification_status = getattr(
+                fact, "effective_verification_status", fact.verification_status
+            )
+            payload["effective_verification_status"] = getattr(
+                effective_verification_status, "value", effective_verification_status
+            )
+            payload["preserved_verified_hold"] = bool(
+                getattr(fact, "preserved_verified_hold", False)
+            )
             payload["freshness_status"] = fact_freshness_status(
                 fact.fact_key, fact.observed_on, evaluation_date
             )
@@ -728,6 +738,14 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 "source_date": fact.source_date.isoformat() if fact.source_date else None,
                 "source_issuer": fact.source_issuer,
                 "verification_status": getattr(fact.verification_status, "value", fact.verification_status),
+                "effective_verification_status": getattr(
+                    getattr(fact, "effective_verification_status", fact.verification_status),
+                    "value",
+                    getattr(fact, "effective_verification_status", fact.verification_status),
+                ),
+                "preserved_verified_hold": bool(
+                    getattr(fact, "preserved_verified_hold", False)
+                ),
                 "freshness_status": fact_freshness_status(fact.fact_key, fact.observed_on, evaluation_date),
                 "observed_on": fact.observed_on.isoformat(),
                 "verified_by": str(fact.verified_by) if fact.verified_by else None,
