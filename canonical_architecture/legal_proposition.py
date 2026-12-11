@@ -678,6 +678,12 @@ def resolve_temporal_provision_version(
             )
             candidate_records.append(record)
             continue
+        if end is not None and end <= start:
+            unresolved.append(
+                f"INVALID_ADJUDICATED_INTERVAL_ORDER:{version.get('version_id')}"
+            )
+            candidate_records.append(record)
+            continue
 
         # Even authenticated boundaries are not applied to an unverified
         # company event date.
