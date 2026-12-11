@@ -201,7 +201,7 @@ _EXPLICIT_TYPES: dict[str, str] = {
     "managing_director_appointed": "BOOLEAN", "name_change": "BOOLEAN",
     "name_change_pending": "BOOLEAN", "object_clause_change": "BOOLEAN",
     "object_clause_change_pending": "BOOLEAN", "on_rjsc_strike_off_list": "BOOLEAN",
-    "register_of_contracts": "JSON", "register_of_directors_interests": "BOOLEAN",
+    "register_of_contracts": "BOOLEAN", "register_of_directors_interests": "BOOLEAN",
     "registration_refused": "BOOLEAN", "shares_allotted": "BOOLEAN",
     "voluntary_winding_up": "BOOLEAN",
     "agm_date": "DATE", "agm_held": "BOOLEAN", "agm_quorum_required": "INTEGER",
