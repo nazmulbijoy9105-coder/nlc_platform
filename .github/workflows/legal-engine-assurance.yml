@@ -46,6 +46,12 @@ jobs:
           python tools/build_rule_fact_evidence_contracts.py \
             --input artifacts/85-rule-source-reconciliation.json \
             --output artifacts/85-rule-fact-evidence-contract-drafts.json
+      - name: Validate consolidated 85-rule legal authority register
+        run: |
+          python scripts/validate_85_rule_authority_register.py \
+            --report artifacts/85-rule-authority-register-check.json
+      - name: Test consolidated authority register controls
+        run: python -m pytest tests/unit/test_85_rule_authority_register.py -q --tb=short
       - name: Assert 85-rule catalogue cardinality
         run: |
           python - <<'PY'
@@ -62,6 +68,7 @@ jobs:
             artifacts/rule-coverage-report.json
             artifacts/85-rule-source-reconciliation.json
             artifacts/85-rule-fact-evidence-contract-drafts.json
+            artifacts/85-rule-authority-register-check.json
           if-no-files-found: warn
 
   rjsc-scope-isolation:

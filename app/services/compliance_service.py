@@ -22,10 +22,11 @@ from __future__ import annotations
 import hashlib
 import logging
 import uuid
+from collections.abc import Mapping
 from fastapi.encoders import jsonable_encoder
 from dataclasses import fields as dataclass_fields
 from datetime import UTC, datetime
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
 from sqlalchemy import and_, false, func, select, text, true, update
 
@@ -61,6 +62,15 @@ from app.services.notification_service import NotificationService
 from canonical_architecture.scoring_spec import allocate_flag_deductions, category_for_rule, duplicate_event_indices, SCORING_SPEC_VERSION
 
 logger = logging.getLogger("nlc.compliance")
+
+
+def _plain_json_mappings(value: Any) -> Any:
+    """Convert immutable Mapping wrappers into ordinary JSON-compatible containers."""
+    if isinstance(value, Mapping):
+        return {str(key): _plain_json_mappings(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_plain_json_mappings(item) for item in value]
+    return value
 
 
 class RescueWorkflowOutcome(NamedTuple):
@@ -605,11 +615,12 @@ class ComplianceService(BaseService[ComplianceFlag]):
         fact_result = await self.db.execute(
             select(CompanyFact).where(CompanyFact.company_id == company_id)
         )
+        fact_rows = fact_result.scalars().all()
         grouped_facts: dict[str, list[CompanyFact]] = {}
-        for fact in fact_result.scalars().all():
+        for fact in fact_rows:
             grouped_facts.setdefault(fact.fact_key, []).append(fact)
         current_facts, pending_fact_successors = resolve_current_fact_versions(
-            fact_result.scalars().all()
+            fact_rows
         )
         used_facts = []
         profile_field_names = {
@@ -620,11 +631,14 @@ class ComplianceService(BaseService[ComplianceFlag]):
         for fact in current_facts:
             if fact.fact_key in profile_field_names:
                 if fact.fact_key in {"first_agm_date", "last_agm_date", "agm_count"}:
+                    # Preserve special AGM-history fact provenance even though
+                    # CompanyService owns the profile-field projection.
+                    used_facts.append(fact)
                     continue
                 profile_data[fact.fact_key] = coerce_company_profile_fact_value(fact.fact_key, fact.fact_value)
                 used_facts.append(fact)
         evaluation_date = getattr(rule_engine, "today", business_date_today())
-        fact_provenance_snapshot = []
+        fact_provenance_snapshot: list[dict[str, Any]] = []
         if pending_fact_successors:
             fact_provenance_snapshot.append({
                 "record_type": "UNVERIFIED_SUCCESSOR_RETAINED_HOLD",
@@ -639,6 +653,15 @@ class ComplianceService(BaseService[ComplianceFlag]):
             })
         for fact in used_facts:
             payload = fact.provenance_payload()
+            effective_verification_status = getattr(
+                fact, "effective_verification_status", fact.verification_status
+            )
+            payload["effective_verification_status"] = getattr(
+                effective_verification_status, "value", effective_verification_status
+            )
+            payload["preserved_verified_hold"] = bool(
+                getattr(fact, "preserved_verified_hold", False)
+            )
             payload["freshness_status"] = fact_freshness_status(
                 fact.fact_key, fact.observed_on, evaluation_date
             )
@@ -647,9 +670,30 @@ class ComplianceService(BaseService[ComplianceFlag]):
             )
             fact_provenance_snapshot.append(payload)
         normalized_profile_data = _company_profile_kwargs(profile_data, CompanyProfile)
+        verified_history_fields: set[str] = set()
+        if (
+            normalized_profile_data.get("agm_history_verified") is True
+            and normalized_profile_data.get("agm_history_evidence_ref")
+            and normalized_profile_data.get("agm_history_verified_at")
+            and normalized_profile_data.get("agm_history_verified_by")
+        ):
+            verified_history_fields = {
+                "first_agm_date", "last_agm_date", "agm_count",
+                "agm_history_verified", "agm_history_evidence_ref",
+                "agm_history_verified_at", "agm_history_verified_by",
+            }
+            fact_provenance_snapshot.append({
+                "record_type": "VERIFIED_AGM_HISTORY",
+                "fields": sorted(verified_history_fields),
+                "source_reference": normalized_profile_data["agm_history_evidence_ref"],
+                "verified_by": str(normalized_profile_data["agm_history_verified_by"]),
+                "verified_at": str(normalized_profile_data["agm_history_verified_at"]),
+                "verification_status": "VERIFIED",
+            })
         untracked_profile_fields = sorted(
             set(normalized_profile_data)
             - {fact.fact_key for fact in used_facts}
+            - verified_history_fields
             - {"company_id", "company_name"}
         )
         if untracked_profile_fields:
@@ -677,17 +721,13 @@ class ComplianceService(BaseService[ComplianceFlag]):
         profile.verified_fact_keys = verified_authoritative_fact_keys(
             used_facts, as_of=evaluation_date
         )
-        if (
-            profile.first_agm_date is not None
-            and profile.first_agm_date_verified is True
-            and profile.first_agm_date_evidence_ref
-            and profile.first_agm_date_verified_at is not None
-            and profile.first_agm_date_verified_by
-            and profile.agm_history_verified is True
-        ):
-            profile.verified_fact_keys = frozenset(
-                set(profile.verified_fact_keys) | {"first_agm_date"}
-            )
+        fact_rows_by_key = {fact.fact_key for fact in fact_rows}
+        legacy_agm_history_keys = (
+            verified_history_fields & {"first_agm_date", "last_agm_date", "agm_count"}
+        ) - fact_rows_by_key
+        profile.verified_fact_keys = frozenset(
+            set(profile.verified_fact_keys) | legacy_agm_history_keys
+        )
         profile.verified_fact_context = {
             fact.fact_key: {
                 "fact_id": str(fact.id),
@@ -697,6 +737,14 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 "source_date": fact.source_date.isoformat() if fact.source_date else None,
                 "source_issuer": fact.source_issuer,
                 "verification_status": getattr(fact.verification_status, "value", fact.verification_status),
+                "effective_verification_status": getattr(
+                    getattr(fact, "effective_verification_status", fact.verification_status),
+                    "value",
+                    getattr(fact, "effective_verification_status", fact.verification_status),
+                ),
+                "preserved_verified_hold": bool(
+                    getattr(fact, "preserved_verified_hold", False)
+                ),
                 "freshness_status": fact_freshness_status(fact.fact_key, fact.observed_on, evaluation_date),
                 "observed_on": fact.observed_on.isoformat(),
                 "verified_by": str(fact.verified_by) if fact.verified_by else None,
@@ -704,13 +752,47 @@ class ComplianceService(BaseService[ComplianceFlag]):
             }
             for fact in used_facts
         }
-        if "first_agm_date" in profile.verified_fact_keys:
-            profile.verified_fact_context["first_agm_date"] = {
-                "source": "VERIFIED_AGM_HISTORY",
-                "source_reference": profile.first_agm_date_evidence_ref,
-                "verified_by": profile.first_agm_date_verified_by,
-                "verified_at": str(profile.first_agm_date_verified_at),
-            }
+        if (
+            profile.agm_history_verified is True
+            and profile.agm_history_evidence_ref
+            and profile.agm_history_verified_at
+            and profile.agm_history_verified_by
+        ):
+            for history_key in ("first_agm_date", "last_agm_date", "agm_count"):
+                if history_key in legacy_agm_history_keys:
+                    profile.verified_fact_context.setdefault(history_key, {
+                        "source": "VERIFIED_AGM_HISTORY",
+                        "source_reference": profile.agm_history_evidence_ref,
+                        "verification_status": "VERIFIED",
+                        "verified_by": str(profile.agm_history_verified_by),
+                        "verified_at": str(profile.agm_history_verified_at),
+                    })
+
+        # Load the latest persisted legal-proposition revisions and the
+        # independently verified reviewer register for this evaluation. The
+        # module-level registry remains candidate-only and cannot authorize.
+        from app.services.legal_proposition_runtime import (
+            load_runtime_legal_propositions,
+        )
+        try:
+            (
+                profile.legal_proposition_registry,
+                profile.qualified_legal_reviewer_ids,
+            ) = await load_runtime_legal_propositions(self.db)
+        except Exception:
+            # A missing migration, permission failure or malformed database
+            # response must never fall back to an older approved revision.
+            logger.exception(
+                "Persisted legal proposition loader unavailable; "
+                "all statutory findings remain unauthorized for this evaluation"
+            )
+            from canonical_architecture.legal_proposition import (
+                QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
+            )
+            profile.legal_proposition_registry = (
+                QUALIFIED_LEGAL_PROPOSITION_REGISTRY
+            )
+            profile.qualified_legal_reviewer_ids = frozenset()
 
         # Bind the evaluator to the exact active/inactive catalogue snapshot
         # used for this run. Engine logic remains deployed Python; DB metadata
@@ -759,12 +841,11 @@ class ComplianceService(BaseService[ComplianceFlag]):
         # mappings remain unselected until their rule-specific legal mapping is
         # adjudicated; no profile date is guessed as the controlling event.
         from canonical_architecture.legal_proposition import (
-            QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
             temporal_resolution_for_company_evaluation,
         )
         temporal_selection_records = [
             temporal_resolution_for_company_evaluation(proposition, profile)
-            for _, proposition in sorted(QUALIFIED_LEGAL_PROPOSITION_REGISTRY.items())
+            for _, proposition in sorted(profile.legal_proposition_registry.items())
         ]
         fact_provenance_snapshot.append({
             "record_type": "LEGAL_TEMPORAL_SELECTION_AUDIT",
@@ -804,6 +885,87 @@ class ComplianceService(BaseService[ComplianceFlag]):
         applicability_results = build_rule_applicability_results(
             active_rule_ids, verified_fact_records
         )
+
+        # Applicability is a decision gate, not a dashboard-only annotation.
+        # A verified NOT_APPLICABLE rule is excluded from findings; UNKNOWN
+        # remains NOT_EVALUATED and blocks publication. No candidate finding
+        # may become a breach merely because the rule engine's raw trigger ran.
+        not_applicable_rule_ids = {
+            rule_id for rule_id, result in applicability_results.items()
+            if result.get("status") == "NOT_APPLICABLE"
+        }
+        applicability_unresolved_rule_ids = {
+            rule_id for rule_id in active_rule_ids
+            if rule_id not in applicability_results
+            or applicability_results[rule_id].get("status") == "UNKNOWN"
+        }
+        if not_applicable_rule_ids:
+            output.flags = [
+                flag for flag in output.flags
+                if flag.rule_id not in not_applicable_rule_ids
+            ]
+        for flag in output.flags:
+            applicability = applicability_results.get(flag.rule_id)
+            if applicability is None or applicability.get("status") == "UNKNOWN":
+                detail = _plain_json_mappings(getattr(flag, "detail", None) or {})
+                if not isinstance(detail, dict):
+                    detail = {}
+                detail["entity_applicability"] = applicability or {
+                    "status": "UNKNOWN",
+                    "reason": "NO_APPLICABILITY_RESULT",
+                }
+                detail["legal_determination_status"] = "NOT_EVALUATED"
+                detail["legal_conclusion"] = None
+                flag.detail = detail
+                flag.eval_state = "UNKNOWN"
+                flag.score_impact = 0
+                severity_type = type(flag.severity)
+                flag.severity = (
+                    severity_type.NOT_EVALUATED
+                    if hasattr(severity_type, "NOT_EVALUATED")
+                    else "NOT_EVALUATED"
+                )
+            else:
+                detail = _plain_json_mappings(getattr(flag, "detail", None) or {})
+                if not isinstance(detail, dict):
+                    detail = {}
+                detail["entity_applicability"] = applicability
+                detail["legal_determination_status"] = "CANDIDATE_REQUIRES_LEGAL_AUTHORITY_GATE"
+                detail["legal_conclusion"] = None
+                flag.detail = detail
+
+        # Recompute from the applicability-filtered findings so a verified
+        # out-of-scope obligation cannot contribute a deduction or rescue step.
+        if not_applicable_rule_ids or applicability_unresolved_rule_ids:
+            scoped_applicability_flags = filter_rjsc_items(output.flags)
+            output.score_breakdown = engine._calculate_score(
+                scoped_applicability_flags, profile
+            )
+            output.rescue_sequence = engine._generate_rescue_sequence(
+                profile, scoped_applicability_flags, output.score_breakdown
+            )
+            output.rescue_dispositions = engine._build_rescue_dispositions(
+                scoped_applicability_flags,
+                output.score_breakdown,
+                output.rescue_sequence,
+            )
+
+        fact_provenance_snapshot.append({
+            "record_type": "RULE_APPLICABILITY_AUDIT",
+            "schema_version": "1.0",
+            "policy_version": "NLC-APPLICABILITY-2026-11-20.1",
+            "rule_count": len(applicability_results),
+            "results": [
+                {"rule_id": rule_id, **result}
+                for rule_id, result in sorted(applicability_results.items())
+            ],
+            "disclosure": (
+                "Entity applicability is evaluated only from verified facts. "
+                "NOT_APPLICABLE findings are excluded; UNKNOWN applicability "
+                "withholds legal conclusions and score publication."
+            ),
+        })
+
         applicability_fact_ids = {
             evidence.get("fact_id")
             for result in applicability_results.values()
@@ -829,6 +991,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
             legal_score_is_released()
             and risk_band_value != "NOT_EVALUATED"
             and not score_blocking_identity_conflicts
+            and not applicability_unresolved_rule_ids
         )
         public_risk_band = risk_band_value if score_is_released else "NOT_EVALUATED"
         api_score = output.score_breakdown.final_score if score_is_released else None
@@ -1148,7 +1311,16 @@ class ComplianceService(BaseService[ComplianceFlag]):
             legal_score_is_released,
         )
 
-        fact_provenance_snapshot = fact_provenance_snapshot or []
+        fact_provenance_snapshot = jsonable_encoder(
+            _plain_json_mappings(fact_provenance_snapshot or [])
+        )
+        # Re-check the persisted fact-version chain at the evaluation boundary.
+        # Ambiguous successors fail closed; an unverified court-order successor
+        # cannot silently displace a previously verified hold.
+        fact_rows_result = await self.db.execute(
+            select(CompanyFact).where(CompanyFact.company_id == company_id)
+        )
+        resolve_current_fact_versions(fact_rows_result.scalars().all())
         # Defence in depth: persistence accepts only findings explicitly admitted
         # by the same versioned scope registry used by the evaluator.
         output.flags = filter_rjsc_items(output.flags)
@@ -1272,14 +1444,16 @@ class ComplianceService(BaseService[ComplianceFlag]):
                     flag.description if approved
                     else "Internal review signal only. No legal conclusion, breach, liability, penalty or compliance status is determined."
                 )
-                existing_flag.rule_version = str(engine_version)
+                # ComplianceFlag.rule_version is the catalogue revision; engine_version
+                # is stored on the evaluation run separately.
+                existing_flag.rule_version = flag.rule_version
                 existing_flag.exposure_band = (
                     getattr(flag, "exposure_band", None) if approved else None
                 )
                 existing_flag.evaluation_state = str(
                     getattr(flag, "eval_state", "LEGACY_UNCLASSIFIED")
                 )
-                existing_flag.detail = getattr(flag, "detail", None)
+                existing_flag.detail = _plain_json_mappings(getattr(flag, "detail", None))
                 existing_flag.fact_provenance_snapshot = fact_provenance_snapshot
                 self.db.add(existing_flag)
             else:
@@ -1288,7 +1462,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
                     id=uuid.uuid4(),
                     company_id=company_id,
                     rule_id=flag.rule_id,
-                    rule_version=str(engine_version),
+                    rule_version=flag.rule_version,
                     flag_code=flag.rule_id,
                     statutory_basis=(
                         flag.statutory_basis
@@ -1317,7 +1491,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
                         if legal_score_is_released() and flag.rule_id in PRODUCT_SCORING_RULE_IDS
                         else "Internal review signal only. No legal conclusion, breach, liability, penalty or compliance status is determined."
                     ),
-                    detail=getattr(flag, "detail", None),
+                    detail=_plain_json_mappings(getattr(flag, "detail", None)),
                     fact_provenance_snapshot=fact_provenance_snapshot,
                     notification_sent=False,
                 )
@@ -1420,7 +1594,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 "score_impact_applied": int(applied["applied"]),
                 "scoring_status": applied["status"],
                 "description": getattr(flag, "description", None),
-                "detail": getattr(flag, "detail", None),
+                "detail": _plain_json_mappings(getattr(flag, "detail", None)),
                 "statutory_basis": getattr(flag, "statutory_basis", None),
                 "eval_state": getattr(getattr(flag, "eval_state", None), "value", getattr(flag, "eval_state", None)),
                 "state": getattr(getattr(flag, "state", None), "value", getattr(flag, "state", None)),
@@ -1432,7 +1606,13 @@ class ComplianceService(BaseService[ComplianceFlag]):
         sb = output.score_breakdown
         score_breakdown_snapshot = (
             {
-                "snapshot_schema_version": 1,
+                "snapshot_schema_version": 2,
+                # Version identity remains auditable even when all score data
+                # is withheld. Never make a NOT_RELEASED run look unversioned.
+                "engine_version": engine_version,
+                "rjsc_scope_version": RJSC_SCOPE_VERSION,
+                "scoring_spec_version": SCORING_SPEC_VERSION,
+                "ilrmf_version": str(getattr(output, "ilrmf_version", "") or ""),
                 "status": "NOT_RELEASED",
                 "reason": (
                     UNRELEASED_REASON_GATE_CLOSED

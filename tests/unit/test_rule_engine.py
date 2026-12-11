@@ -47,9 +47,55 @@ pytestmark = [pytest.mark.unit, pytest.mark.rule]
 
 @pytest.fixture(autouse=True)
 def _synthetic_complete_legal_release_for_engine_mechanics(monkeypatch):
-    """Exercise scoring mechanics only under an isolated complete-release fixture."""
+    """Exercise score math under an explicitly synthetic, fully authorized test fixture."""
+    from canonical_architecture import legal_proposition
+
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", engine_module.PRODUCT_SCORING_RULE_IDS)
+    monkeypatch.setattr(
+        legal_proposition,
+        "proposition_authorization_status",
+        lambda _rule_id, **_kwargs: {
+            "status": "AUTHORIZED", "authorized": True, "reason": "SYNTHETIC_TEST_FIXTURE"
+        },
+    )
+    monkeypatch.setattr(
+        legal_proposition,
+        "temporal_resolution_for_company_evaluation",
+        lambda _proposition, _company: {
+            "status": "SELECTED",
+            "event_date_verification_status": "VERIFIED",
+            "event_date": "2026-01-01",
+            "unresolved_temporal_issues": [],
+        },
+    )
+    monkeypatch.setattr(
+        legal_proposition,
+        "assess_proposition_application",
+        lambda *_args, **_kwargs: {"status": "READY_FOR_RULE_EVALUATION"},
+    )
+
+
+def test_eligible_scoring_flags_reject_missing_proposition_authorization(rule_engine):
+    from types import SimpleNamespace
+
+    rule_id = "AGM-001"
+    assert rule_id in engine_module.SCORE_DEDUCTION_RULE_IDS
+    flag = SimpleNamespace(
+        rule_id=rule_id,
+        resolved=False,
+        conditional_applies=True,
+        state=RuleState.NON_COMPLIANT,
+        eval_state="VIOLATION",
+        detail={"statutory_finding_authorized": False},
+        score_impact=5,
+        is_black_override=False,
+        severity=Severity.RED,
+    )
+    assert rule_engine._eligible_scoring_flags([flag]) == []
+
+    flag.detail = {"statutory_finding_authorized": True}
+    assert rule_engine._eligible_scoring_flags([flag]) == [flag]
 
 
 # =============================================================================
@@ -1428,6 +1474,46 @@ class TestEngineIntegrity:
         assert output.score_breakdown is not None
         assert output.score_breakdown.risk_band in ("BLACK", "RED", "YELLOW", "GREEN", "NOT_EVALUATED")
 
+    def test_rjsc_score_profile_inputs_include_verified_first_agm_date(self, build_profile):
+        from app.rule_engine.engine import _rjsc_score_profile_inputs
+
+        profile = build_profile(
+            company_id="first-agm-hash",
+            first_agm_date=date(2024, 10, 1),
+            first_agm_date_verified=True,
+            first_agm_date_evidence_ref="agm-minutes:verified",
+            first_agm_date_verified_at=date(2026, 11, 27),
+            first_agm_date_verified_by="independent-reviewer",
+            verified_fact_keys=frozenset({"first_agm_date"}),
+        )
+        changed = build_profile(
+            company_id="first-agm-hash",
+            first_agm_date=date(2024, 11, 1),
+            first_agm_date_verified=True,
+            first_agm_date_evidence_ref="agm-minutes:verified-2",
+            first_agm_date_verified_at=date(2026, 11, 27),
+            first_agm_date_verified_by="independent-reviewer",
+            verified_fact_keys=frozenset({"first_agm_date"}),
+        )
+        assert _rjsc_score_profile_inputs(profile)["first_agm_date"] == date(2024, 10, 1)
+        assert _rjsc_score_profile_inputs(changed)["first_agm_date"] == date(2024, 11, 1)
+
+    def test_unverified_first_agm_date_is_excluded_from_rjsc_score_profile_inputs(self, build_profile):
+        from app.rule_engine.engine import _rjsc_score_profile_inputs
+
+        first = build_profile(
+            company_id="unverified-first-agm-hash",
+            first_agm_date=date(2024, 10, 1),
+            first_agm_date_verified=False,
+        )
+        changed = build_profile(
+            company_id="unverified-first-agm-hash",
+            first_agm_date=date(2024, 11, 1),
+            first_agm_date_verified=False,
+        )
+        assert _rjsc_score_profile_inputs(first)["first_agm_date"] is None
+        assert _rjsc_score_profile_inputs(changed)["first_agm_date"] is None
+
     def test_score_hash_deterministic_across_runs(self, rule_engine, build_profile):
         """Same profile evaluated twice produces identical score and band."""
         profile = build_profile(company_id="deterministic-test-id")
@@ -1879,6 +1965,7 @@ def test_black_override_requires_separate_authorization(
         is_black_override=True,
         state=RuleState.NON_COMPLIANT,
         eval_state="VIOLATION",
+        detail={"statutory_finding_authorized": True},
     )
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"INC-003"}))
@@ -1923,3 +2010,18 @@ def test_s90_director_threshold_is_unknown_when_company_type_is_unverified():
     assert finding.state == engine_module.RuleState.UNKNOWN
     assert finding.severity == engine_module.Severity.NOT_EVALUATED
     assert finding.score_impact == 0
+
+
+def test_legal_authorization_gate_covers_all_in_scope_rjsc_findings_not_only_scored_rules():
+    import inspect
+
+    source = inspect.getsource(engine_module.NLCRuleEngine.evaluate)
+    gate_start = source.index("for flag in self._flags:")
+    gate_end = source.index("flag.detail = detail", gate_start)
+    gate = source[gate_start:gate_end]
+    assert "if not is_rjsc_rule_in_scope(flag.rule_id)" in gate
+    assert "if flag.rule_id not in PRODUCT_SCORING_RULE_IDS" not in gate
+    assert "require_persisted=True" in gate
+    assert "assess_proposition_application(" in gate
+    assert 'application_assessment.get("status") == "READY_FOR_RULE_EVALUATION"' in gate
+    assert '"CONFLICTED" if key in conflicted_fact_keys' in gate

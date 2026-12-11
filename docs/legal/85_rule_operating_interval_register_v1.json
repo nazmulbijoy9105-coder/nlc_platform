@@ -45,23 +45,27 @@
       "instrument": "SRO No. 321-Law/1994",
       "instrument_type": "COMMENCEMENT_SRO",
       "issuer": "Government of Bangladesh; Ministry of Commerce (as listed in Government Press index)",
-      "publication_date": "1994-11-10",
+      "publication_date": "1994-11-14",
       "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
       "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
       "record_evidence": [
         "DPP November 1994 extraordinary-gazette index lists SRO 321-Law/94, date 10-Nov-1994, Ministry of Commerce, page 5033",
         "DPP-hosted Gazette PDF exists at the indexed artifact URL",
-        "Companies Act 1994 section 1 official text footnote identifies SRO 321-Law/1994 and commencement 1-Dec-1994"
+        "Companies Act 1994 section 1 official text footnote identifies SRO 321-Law/1994 and commencement 1-Dec-1994",
+        "Visual review of the original one-page DPP Gazette PDF shows the Gazette issue date as 14-Nov-1994 and the operative text appoints 1-Dec-1994 as the Companies Act 1994 commencement date under section 1(2).",
+        "The DPP monthly index entry currently records 10-Nov-1994, which conflicts with the date printed on the original Gazette page; retain this discrepancy for source-register reconciliation."
       ],
-      "commencement_clause": "Companies Act 1994 section 1(2), as footnoted in official consolidated text",
+      "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
       "effective_from": "1994-12-01",
       "effective_to": null,
-      "document_authentication_status": "OFFICIAL_INDEX_AND_ARTIFACT_LOCATED; TEXTUAL_AUTHENTICATION_PARTIAL",
+      "document_authentication_status": "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN",
       "limitations": [
         "The one-page scanned PDF text extraction is garbled; compare the visual original and a certified copy before treating every character as authenticated.",
-        "The BDLaws consolidated text is an official legal-information source but is not a substitute for the original Gazette artifact."
+        "The BDLaws consolidated text is an official legal-information source but is not a substitute for the original Gazette artifact.",
+        "Original Gazette page date (14-Nov-1994) conflicts with DPP index date (10-Nov-1994); original page image controls the printed date but index discrepancy must remain recorded."
       ],
-      "artifact_sha256": null
+      "artifact_sha256": null,
+      "indexed_publication_date": "1994-11-10"
     },
     {
       "source_id": "BD_ACT_7_2020",
@@ -1836,9 +1840,11 @@
       ],
       "primary_instrument": {
         "title": "BSEC Conditions on Financial Reporting and Disclosure for Listed Companies, Notification dated 20 June 2018",
-        "official_primary_record_id": "BD_BSEC_FINANCIAL_REPORTING_NOTIFICATION_2018",
+        "official_primary_record_id": "SRC-794eff44a6487e87",
         "relevant_provision": "Condition 4(1)–(3)",
-        "scope_note": "Companies listed with any stock exchange in Bangladesh; Q1 45 days (life insurers 90 days), Q2 and Q3 one month; verify issuer/listing status, financial year and any valid extension."
+        "scope_note": "Companies listed with any stock exchange in Bangladesh; Q1 45 days (life insurers 90 days), Q2 and Q3 one month; verify issuer/listing status, financial year and any valid extension.",
+        "url": "https://sec.gov.bd/storage/laws/Gazette_Notification_on_Financial_Reporting_and_Disclosure_08.08.2018.pdf",
+        "source_id": "SRC-794eff44a6487e87"
       },
       "amendment_candidates": [
         {
@@ -1905,8 +1911,8 @@
       ],
       "primary_instrument": {
         "title": "BSEC Corporate Governance Code 2018",
-        "url": "https://sec.gov.bd/slaws/Corporate_Governance_Code_10.06.2018.pdf",
-        "gazette": "https://sec.gov.bd/slaws/Corporate_Governance_Code_10.06.2018.pdf",
+        "url": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
+        "gazette": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
         "date": "2018-06-10",
         "publication_date": "2018-06-10",
         "effective_from": null,
@@ -1914,7 +1920,8 @@
         "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
         "official_primary_record_id": "BD_BSEC_CGC_2018",
         "relevant_provision": "Condition 9(1)–(3)",
-        "scope_note": "Companies listed with any stock exchange in Bangladesh; not ordinary private companies solely by reason of incorporation."
+        "scope_note": "Companies listed with any stock exchange in Bangladesh; not ordinary private companies solely by reason of incorporation.",
+        "source_id": "BD_BSEC_CGC_2018"
       },
       "amendment_candidates": [
         {
@@ -1925,12 +1932,14 @@
           "claimed_effective_to": null,
           "commencement_or_effect_note": null,
           "amended_provisions": [],
-          "official_text_url": "https://sec.gov.bd/slaws/Notification_28.11.2023.pdf",
+          "official_text_url": "https://www.dpp.gov.bd/upload_file/gazettes/51180_72018.pdf",
           "gazette_index_url": null,
-          "gazette_artifact_url": "https://www.dpp.gov.bd/bgpress/bangla/index.php/home/download_file/gazettes/51180_72018.pdf",
+          "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/51180_72018.pdf",
           "primary_record_id": null,
           "source_claim_status": "GAZETTE_LOCATED_EFFECTIVE_CLAUSE_REVIEW_REQUIRED",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
+          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW",
+          "url": "https://www.dpp.gov.bd/upload_file/gazettes/51180_72018.pdf",
+          "source_id": "BD_BSEC_CGC_AMENDMENT_2023"
         },
         {
           "instrument_title": "BSEC Corporate Governance Code amendment notification 4 April 2024",
@@ -1940,12 +1949,14 @@
           "claimed_effective_to": null,
           "commencement_or_effect_note": null,
           "amended_provisions": [],
-          "official_text_url": "https://sec.gov.bd/slaws/Notification_26.05.2024.pdf",
+          "official_text_url": "https://www.dpp.gov.bd/upload_file/gazettes/53776_78027.pdf",
           "gazette_index_url": null,
-          "gazette_artifact_url": "https://sec.gov.bd/slaws/Notification_26.05.2024.pdf",
+          "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/53776_78027.pdf",
           "primary_record_id": null,
           "source_claim_status": "OFFICIAL_GAZETTE_TEXT_LOCATED_EFFECTIVE_CLAUSE_REVIEW_REQUIRED",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
+          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW",
+          "url": "https://www.dpp.gov.bd/upload_file/gazettes/53776_78027.pdf",
+          "source_id": "BD_BSEC_CGC_AMENDMENT_2024"
         },
         {
           "instrument_title": "BSEC female independent director appointment extension, 29 July 2025",
@@ -1955,12 +1966,14 @@
           "claimed_effective_to": "2025-12-31",
           "commencement_or_effect_note": null,
           "amended_provisions": [],
-          "official_text_url": "https://sec.gov.bd/slaws/Notification_29.07.2025.pdf",
+          "official_text_url": "https://sec.gov.bd/storage/laws/Notification_29.07.2025.pdf",
           "gazette_index_url": null,
           "gazette_artifact_url": "https://sec.gov.bd/slaws/Notification_29.07.2025.pdf",
           "primary_record_id": null,
           "source_claim_status": "OFFICIAL_EXTENSION_NOTICE_LOCATED",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
+          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW",
+          "url": "https://sec.gov.bd/storage/laws/Notification_29.07.2025.pdf",
+          "source_id": "BD_BSEC_FEMALE_ID_EXTENSION_2025"
         },
         {
           "instrument_title": "BSEC female independent director appointment extension, 26 July 2026",
@@ -1975,7 +1988,9 @@
           "gazette_artifact_url": "https://sec.gov.bd/storage/laws/Notification__26.07.2026.pdf",
           "primary_record_id": null,
           "source_claim_status": "OFFICIAL_NOTICE_LOCATED_DEADLINE_TEXT_AND_SCOPE_REVIEW_REQUIRED",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
+          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW",
+          "url": "https://sec.gov.bd/storage/laws/Notification__26.07.2026.pdf",
+          "source_id": "BD_BSEC_FEMALE_ID_EXTENSION_2026"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -2006,13 +2021,15 @@
       ],
       "primary_instrument": {
         "title": "BSEC Corporate Governance Code 2018",
-        "url": "https://sec.gov.bd/slaws/Corporate_Governance_Code_10.06.2018.pdf",
-        "gazette": "https://sec.gov.bd/slaws/Corporate_Governance_Code_10.06.2018.pdf",
+        "url": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
+        "gazette": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
         "date": "2018-06-10",
         "publication_date": "2018-06-10",
         "effective_from": null,
         "effective_to": null,
-        "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+        "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
+        "source_id": "BD_BSEC_CGC_2018",
+        "official_primary_record_id": "BD_BSEC_CGC_2018"
       },
       "amendment_candidates": [
         {
@@ -2048,7 +2065,9 @@
           "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/51180_72018.pdf",
           "primary_record_id": "BD_BSEC_CGC_AMENDMENT_2023",
           "source_claim_status": "DPP_INDEX_AND_GAZETTE_HEADER_MATCH",
-          "rule_effect_status": "AMENDMENT_TEXT_LOCATED; EFFECTIVE_DATE_SCOPE_REQUIRES_COUNSEL"
+          "rule_effect_status": "AMENDMENT_TEXT_LOCATED; EFFECTIVE_DATE_SCOPE_REQUIRES_COUNSEL",
+          "url": "https://www.dpp.gov.bd/upload_file/gazettes/51180_72018.pdf",
+          "source_id": "BD_BSEC_CGC_AMENDMENT_2023"
         },
         {
           "instrument_title": "BSEC Corporate Governance Code amendment notification dated 4 April 2024",
@@ -2067,7 +2086,9 @@
           "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/53776_78027.pdf",
           "primary_record_id": "BD_BSEC_CGC_AMENDMENT_2024",
           "source_claim_status": "DPP_INDEX_AND_GAZETTE_HEADER_MATCH",
-          "rule_effect_status": "ISSUANCE_DATE_AND_INITIAL_COMPLIANCE_DEADLINE_EXPLICIT; LATER_EXTENSION_REVIEWED"
+          "rule_effect_status": "ISSUANCE_DATE_AND_INITIAL_COMPLIANCE_DEADLINE_EXPLICIT; LATER_EXTENSION_REVIEWED",
+          "url": "https://www.dpp.gov.bd/upload_file/gazettes/53776_78027.pdf",
+          "source_id": "BD_BSEC_CGC_AMENDMENT_2024"
         },
         {
           "instrument_title": "BSEC extension letter dated 29 July 2025 (referenced by 2026 letter)",
@@ -2081,9 +2102,11 @@
             "Corporate Governance Code Condition 1(2)(a) compliance deadline"
           ],
           "primary_record_id": null,
-          "official_text_url": "https://sec.gov.bd/slaws/Notification_29.07.2025.pdf",
+          "official_text_url": "https://sec.gov.bd/storage/laws/Notification_29.07.2025.pdf",
           "source_claim_status": "REFERENCED_BY_2026_OFFICIAL_BSEC_LETTER; ORIGINAL_ARTIFACT_NOT_RETRIEVED",
-          "rule_effect_status": "HISTORICAL_DEADLINE_CONFIRMED_BY_LATER_ISSUER_LETTER"
+          "rule_effect_status": "HISTORICAL_DEADLINE_CONFIRMED_BY_LATER_ISSUER_LETTER",
+          "url": "https://sec.gov.bd/storage/laws/Notification_29.07.2025.pdf",
+          "source_id": "BD_BSEC_FEMALE_ID_EXTENSION_2025"
         },
         {
           "instrument_title": "BSEC extension letter dated 26 July 2026",
@@ -2099,7 +2122,9 @@
           "official_text_url": "https://sec.gov.bd/storage/laws/Notification__26.07.2026.pdf",
           "primary_record_id": "BD_BSEC_FEMALE_ID_EXTENSION_2026",
           "source_claim_status": "OFFICIAL_BSEC_ISSUER_DOCUMENT_LOCATED; REFERENCE_AND_SIGNATURE_VISIBLE",
-          "rule_effect_status": "CURRENT_DEADLINE_LOCATED; DELEGATION_AND_SUPERSESSION_REVIEW_REQUIRED"
+          "rule_effect_status": "CURRENT_DEADLINE_LOCATED; DELEGATION_AND_SUPERSESSION_REVIEW_REQUIRED",
+          "url": "https://sec.gov.bd/storage/laws/Notification__26.07.2026.pdf",
+          "source_id": "BD_BSEC_FEMALE_ID_EXTENSION_2026"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -2130,8 +2155,8 @@
       ],
       "primary_instrument": {
         "title": "BSEC Corporate Governance Code 2018",
-        "url": "https://sec.gov.bd/slaws/Corporate_Governance_Code_10.06.2018.pdf",
-        "gazette": "https://sec.gov.bd/slaws/Corporate_Governance_Code_10.06.2018.pdf",
+        "url": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
+        "gazette": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
         "date": "2018-06-10",
         "publication_date": "2018-06-10",
         "effective_from": null,
@@ -2139,7 +2164,8 @@
         "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
         "official_primary_record_id": "BD_BSEC_CGC_2018",
         "relevant_provision": "Condition 5(1)(a)",
-        "scope_note": "Listed-company Code candidate conflicts with recorded FERA 1947 basis; preserve conflict pending source identity decision."
+        "scope_note": "Listed-company Code candidate conflicts with recorded FERA 1947 basis; preserve conflict pending source identity decision.",
+        "source_id": "BD_BSEC_CGC_2018"
       },
       "amendment_candidates": [
         {
@@ -2150,12 +2176,14 @@
           "claimed_effective_to": null,
           "commencement_or_effect_note": null,
           "amended_provisions": [],
-          "official_text_url": "https://sec.gov.bd/slaws/Notification_28.11.2023.pdf",
+          "official_text_url": "https://www.dpp.gov.bd/upload_file/gazettes/51180_72018.pdf",
           "gazette_index_url": null,
-          "gazette_artifact_url": "https://www.dpp.gov.bd/bgpress/bangla/index.php/home/download_file/gazettes/51180_72018.pdf",
+          "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/51180_72018.pdf",
           "primary_record_id": null,
           "source_claim_status": "GAZETTE_LOCATED_EFFECTIVE_CLAUSE_REVIEW_REQUIRED",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
+          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW",
+          "url": "https://www.dpp.gov.bd/upload_file/gazettes/51180_72018.pdf",
+          "source_id": "BD_BSEC_CGC_AMENDMENT_2023"
         },
         {
           "instrument_title": "BSEC Corporate Governance Code amendment notification 4 April 2024",
@@ -2165,12 +2193,14 @@
           "claimed_effective_to": null,
           "commencement_or_effect_note": null,
           "amended_provisions": [],
-          "official_text_url": "https://sec.gov.bd/slaws/Notification_26.05.2024.pdf",
+          "official_text_url": "https://www.dpp.gov.bd/upload_file/gazettes/53776_78027.pdf",
           "gazette_index_url": null,
-          "gazette_artifact_url": "https://sec.gov.bd/slaws/Notification_26.05.2024.pdf",
+          "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/53776_78027.pdf",
           "primary_record_id": null,
           "source_claim_status": "OFFICIAL_GAZETTE_TEXT_LOCATED_EFFECTIVE_CLAUSE_REVIEW_REQUIRED",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
+          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW",
+          "url": "https://www.dpp.gov.bd/upload_file/gazettes/53776_78027.pdf",
+          "source_id": "BD_BSEC_CGC_AMENDMENT_2024"
         },
         {
           "instrument_title": "BSEC female independent director appointment extension, 29 July 2025",
@@ -2180,12 +2210,14 @@
           "claimed_effective_to": "2025-12-31",
           "commencement_or_effect_note": null,
           "amended_provisions": [],
-          "official_text_url": "https://sec.gov.bd/slaws/Notification_29.07.2025.pdf",
+          "official_text_url": "https://sec.gov.bd/storage/laws/Notification_29.07.2025.pdf",
           "gazette_index_url": null,
           "gazette_artifact_url": "https://sec.gov.bd/slaws/Notification_29.07.2025.pdf",
           "primary_record_id": null,
           "source_claim_status": "OFFICIAL_EXTENSION_NOTICE_LOCATED",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
+          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW",
+          "url": "https://sec.gov.bd/storage/laws/Notification_29.07.2025.pdf",
+          "source_id": "BD_BSEC_FEMALE_ID_EXTENSION_2025"
         },
         {
           "instrument_title": "BSEC female independent director appointment extension, 26 July 2026",
@@ -2200,7 +2232,9 @@
           "gazette_artifact_url": "https://sec.gov.bd/storage/laws/Notification__26.07.2026.pdf",
           "primary_record_id": null,
           "source_claim_status": "OFFICIAL_NOTICE_LOCATED_DEADLINE_TEXT_AND_SCOPE_REVIEW_REQUIRED",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
+          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW",
+          "url": "https://sec.gov.bd/storage/laws/Notification__26.07.2026.pdf",
+          "source_id": "BD_BSEC_FEMALE_ID_EXTENSION_2026"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -2947,11 +2981,21 @@
         "publication_date": "1947-03-11",
         "effective_from": null,
         "effective_to": null,
-        "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
+        "status": "OFFICIAL_CONSOLIDATED_LAW_PORTAL_COPY_CAPTURED; ORIGINAL_1947_GAZETTE_BYTES_NOT_LOCATED; LEGAL_EFFECT_AND_SCOPE_REVIEW_REQUIRED",
         "alternate_official_source_urls": [
           "https://www.bb.org.bd/feidportal/guidelines/fera1947.pdf",
           "https://www.bb.org.bd/aboutus/regulationguideline/act/sep062015feract1947.pdf"
-        ]
+        ],
+        "source_id": "SRC-e047ceec82f33a01",
+        "official_primary_record_id": "SRC-e047ceec82f33a01",
+        "note": "Use the official consolidated BDLaws text for byte capture. Do not treat this consolidated copy as the original 1947 Gazette or as proof of later amendments/commencement.",
+        "artifact_sha256": "9f46f7b4e8786611b3a1fcfeaffd4dbc443e40b64e00b4b993790d139934de54",
+        "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "artifact_bytes": 104856,
+        "artifact_content_type": "text/html;charset=UTF-16",
+        "artifact_retrieved_at_utc": "2026-12-11T12:01:04.638409+00:00",
+        "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-218.html",
+        "artifact_source_id": "SRC-e047ceec82f33a01"
       },
       "amendment_candidates": [
         {
@@ -3027,7 +3071,7 @@
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
       "missing_provision_candidate": true,
       "unresolved_items": [
-        "PROVISION GAP: FX-001 is currently a generic 'foreign exchange violation' label, not a sufficiently particularised legal obligation. Sections 4(1)-(3) and 5(1)-(4) are parent-Act leads only; do not treat them as a complete or exclusive mapping.",
+        "PROVISION GAP: exact enabling section is not yet mapped. FX-001 is currently a generic 'foreign exchange violation' label, not a sufficiently particularised legal obligation. Sections 4(1)-(3) and 5(1)-(4) are parent-Act leads only; do not treat them as a complete or exclusive mapping.",
         "Identify the actual transaction class (foreign-exchange dealing, payment to non-resident, export proceeds, import payment, securities, capital-account transaction, or other regulated event) and the applicable authorisation/exemption.",
         "Map the selected transaction to the exact FERA section and current Bangladesh Bank GFET chapter/paragraph/circular clause; verify the full amendment, repeal and transition chain.",
         "Exact statutory provision / delegated instrument and current rule-specific operative interval remain unresolved.",
@@ -3311,27 +3355,19 @@
         "BIDA Procedure 2023, paragraph 2 (effective from date of issue), subject to later 29-May-2023 updated version"
       ],
       "primary_instrument": {
-        "title": "BIDA Procedure 2023 for foreign commercial offices, visa recommendations and work permits",
-        "official_primary_record_id": "BD_BIDA_GUIDELINE_2023_21_MAY_COPY",
+        "title": "Bangladesh Investment Development Authority (BIDA) Procedure 2023 — Gazette copy dated 29 May 2023",
+        "official_primary_record_id": "BD_BIDA_PROCEDURE_2023_29_MAY",
         "relevant_provision": "Paragraph 6.5.2.3 and Appendix 9",
-        "scope_note": "Conditional administrative requirement; distinguish foreign commercial office permission from work-permit application for foreign/joint-investment companies. Not a universal company capitalization minimum."
+        "scope_note": "Conditional administrative requirement; distinguish foreign commercial office permission from work-permit application for foreign/joint-investment companies. Not a universal company capitalization minimum.",
+        "url": "https://www.dpp.gov.bd/upload_file/gazettes/50274_17214.pdf",
+        "source_id": "BD_BIDA_PROCEDURE_2023_29_MAY",
+        "date": "2023-05-29",
+        "publication_date": "2023-09-07",
+        "status": "OFFICIAL_DPP_GAZETTE_LOCATED; ORIGINAL_BYTES_RECAPTURE_REQUIRED; LEGAL_EFFECT_AND_SCOPE_REVIEW_REQUIRED",
+        "note": "Use the DPP Gazette copy as the primary source candidate. The previously mapped 21 May PDF is actually a 2018 Economic Zones visa/work-permit guideline and is not the BIDA Procedure 2023.",
+        "gazette_date": "2023-09-07"
       },
       "amendment_candidates": [
-        {
-          "instrument_title": "BIDA Procedure 2023 (21-May-2023 signed copy; Memo No. 03.129.034.00.00.1442.2019-689)",
-          "instrument_type": "ADMINISTRATIVE_GUIDELINE",
-          "publication_date": "2023-05-21",
-          "claimed_effective_from": "2023-05-21",
-          "claimed_effective_to": null,
-          "commencement_or_effect_note": "Paragraph 2 says effective from date of issue. Paragraph 6.5.2.3 requires approved foreign commercial offices to bring USD50,000 (or equivalent) through banking channels within two months of permission, with 6% monthly additional amount for delay. Appendix 9 separately requires encashment certificate/proof for specified foreign/joint-investment work-permit applications.",
-          "amended_provisions": [
-            "BIDA Procedure 2023 paragraph 2, paragraph 6.5.2.3, Appendix 9"
-          ],
-          "official_text_url": "https://scs.ssd.gov.bd/uploads/serviceForms/Security_Clearance_Guideline.pdf",
-          "primary_record_id": "BD_BIDA_GUIDELINE_2023_21_MAY_COPY",
-          "source_claim_status": "SIGNED_BIDA_COPY_LOCATED_ON_GOVERNMENT_HOST",
-          "rule_effect_status": "CONDITIONAL_ADMINISTRATIVE_APPLICATION_REQUIREMENT; FINAL_VERSION_AND_APPLICABILITY_REVIEW_REQUIRED"
-        },
         {
           "instrument_title": "BIDA updated Procedure 2023 (29-May-2023, Memo No. 03.219.344.00.00.1142.2019-849)",
           "instrument_type": "ADMINISTRATIVE_GUIDELINE_UPDATE",
@@ -3378,7 +3414,16 @@
           "Final BIDA 29-May-2023 Guideline2023.pdf and any later amendment/clarification",
           "Any exemption, waiver or inter-ministerial committee decision"
         ]
-      }
+      },
+      "unresolved_instrument_candidates": [
+        {
+          "title": "Bangladesh Economic Zones (Visa and Work Permit) Guidelines, 2018 — previously misidentified as BIDA Procedure 2023",
+          "url": "https://scs.ssd.gov.bd/uploads/publications/Guideline2023.pdf",
+          "source_id": "BD_BIDA_EZ_VISA_WORK_PERMIT_GUIDELINES_2018",
+          "status": "CAPTURED_BUT_NOT_RELEVANT_TO_INC_006; DO_NOT_USE_AS_BIDA_PROCEDURE_2023",
+          "note": "The downloaded PDF title page identifies a 2018 Economic Zones visa/work-permit guideline. It is not the 29 May 2023 BIDA Procedure."
+        }
+      ]
     },
     {
       "rule_id": "INC-007",
@@ -4604,9 +4649,13 @@
       ],
       "primary_instrument": {
         "title": "Stamp Act 1899, Schedule I, Article 61(a), as substituted by Finance Act 2022",
-        "official_primary_record_id": "BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE",
+        "official_primary_record_id": "SRC-63a9ad112d1edb48",
         "relevant_provision": "Article 61(a) transfer of shares; Article 5(b)(ii) separate agreement relating to sale of shares",
-        "scope_note": "Instrument classification, execution date, consideration and listed-public-company exemption determine duty. Private-company share transfers do not fall within the listed-public-company exemption in Article 61(2)."
+        "scope_note": "Instrument classification, execution date, consideration and listed-public-company exemption determine duty. Private-company share transfers do not fall within the listed-public-company exemption in Article 61(2).",
+        "url": "https://bdlaws.minlaw.gov.bd/act-print-77.html",
+        "source_id": "SRC-63a9ad112d1edb48",
+        "status": "OFFICIAL_CONSOLIDATED_LAW_PORTAL_TEXT_LOCATED; ORIGINAL_1899_GAZETTE_BYTES_NOT_REVALIDATED; LEGAL_EFFECT_REVIEW_REQUIRED",
+        "note": "This is the official consolidated BDLaws text. It is not being represented as the original 1899 Gazette. The Finance Act 2022 Gazette remains a separate amendment instrument. Parent Act text contains a section 29 cross-reference to Schedule I No.62(a), while Finance Act 2022 replacement Schedule I identifies share transfer as Article 61(a); record as unresolved conflict."
       },
       "amendment_candidates": [
         {
@@ -4635,12 +4684,15 @@
             "Stamp Act 1899 Schedule I Articles 5(b)(ii), 61(a), 61(2)"
           ],
           "amendment_clause_reference": "Finance Act 2022 ss.1(2), 3",
-          "official_text_url": "https://bdlaws.minlaw.gov.bd/act-1409/section-51184.html",
+          "official_text_url": "https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf",
           "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/get_extraordinary/45026",
           "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf",
           "primary_record_id": "BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE",
           "source_claim_status": "DPP_INDEX_AND_GAZETTE_HEADER_MATCH",
-          "rule_effect_status": "CURRENT_SCHEDULE_AND_INSTRUMENT_TYPE_RATE_DISTINCTION_LOCATED"
+          "rule_effect_status": "CURRENT_SCHEDULE_AND_INSTRUMENT_TYPE_RATE_DISTINCTION_LOCATED",
+          "source_id": "BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE",
+          "artifact_sha256": "76fb0baa2122930c66d054da5a9d18c4e1b0a5cf47ff8f281c2618959b1a21eb",
+          "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -4673,7 +4725,28 @@
           "Stamp/adhesive/e-challan evidence and Collector assessment or impounding record",
           "Any statutory exemption or adjudication under Stamp Act s.31"
         ]
-      }
+      },
+      "legal_effect_conflicts": [
+        {
+          "conflict_id": "TR-002-STAMP-ACT-SECTION-29-SCHEDULE-I-RENUMBERING-2022",
+          "status": "UNRESOLVED_REQUIRES_QUALIFIED_BANGLADESH_LAWYER_DISPOSITION",
+          "issue": "The official BDLaws consolidated Stamp Act text lists Schedule I No. 62(a) as transfer of shares in section 29, while the Finance Act 2022 Gazette replaces Schedule I and identifies Article 61(a) as transfer of shares and Article 62 as transfer of lease. This is an apparent cross-reference/consolidation inconsistency; no legal reconciliation is assumed.",
+          "source_observations": [
+            {
+              "source_id": "SRC-63a9ad112d1edb48",
+              "url": "https://bdlaws.minlaw.gov.bd/act-print-77.html",
+              "proposition_observed": "Stamp Act 1899 section 29 lists No. 62(a) as transfer of shares."
+            },
+            {
+              "source_id": "BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE",
+              "url": "https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf",
+              "proposition_observed": "Finance Act 2022 section 3 substitutes Schedule I; Article 61(a) is transfer of shares and Article 62 is transfer of lease."
+            }
+          ],
+          "required_disposition": "Qualified Bangladesh counsel must determine the correct cross-reference and operative schedule item for the relevant execution date, including the effect of the 2022 substitution, any later amendments, and the listed-company exemption.",
+          "disposition": null
+        }
+      ]
     },
     {
       "rule_id": "TR-003",
@@ -5082,7 +5155,7 @@
           "publication_date": "2026-11-22",
           "claimed_effective_from": "2026-10-01",
           "claimed_effective_to": null,
-          "commencement_or_effect_note": "Section 1(2) deems Act 113 effective from 1-Oct-2026. Section 2 replaces VAT Act 2012 s.64. The Act repeals Ordinance 38/2026; use Act 113 as the current source for the interval beginning 1-Oct-2026. Section 64 remains a tax-period return rule, not a universal annual return.",
+          "commencement_or_effect_note": "Section 1(2) deems Act 113 effective from 1-Oct-2026. Section 2 replaces VAT Act 2012 s.64. Section 64 requires filing within 15 days after each tax period, subject to the specified 20-day class exceptions and next-working-day rule. The Act repeals Ordinance 38/2026. This is the current located source for the interval beginning 1-Oct-2026; it does not create a universal annual return.",
           "amended_provisions": [
             64
           ],
@@ -5146,5 +5219,19 @@
         "Check whether the amendment affects any of the 85 rule applicability/scope propositions; do not infer an operative interval from the consolidated footnote."
       ]
     }
-  ]
+  ],
+  "reconciliation": {
+    "status": "UNRESOLVED_BRANCH_DIFFERENCES_PRESERVED_FOR_RULE_SPECIFIC_REVIEW",
+    "prior_snapshot_path": "docs/legal/archive/85_rule_operating_interval_register_pr494_snapshot_2026-12-11.json",
+    "prior_snapshot_as_of_date": "2026-11-18",
+    "prior_snapshot_sha256": null,
+    "notes": [
+      "The archived PR494 register is retained byte-for-byte. It must be consulted when resolving any differing candidate provisions, amendment mappings, source claims or commencement records.",
+      "The Companies Act commencement SRO index date (10-Nov-1994) conflicts with the date printed on the visually reviewed original Gazette page (14-Nov-1994). The operative commencement date is recorded as 1-Dec-1994; publication-date discrepancy and original-byte SHA-256 remain open.",
+      "AGM-003/004/005/007 candidate provision and amendment mappings differ between snapshots; no conflicting candidate is promoted to an adjudicated proposition.",
+      "TR-001/TR-006 treatment of Companies Act section 38(3A) differs between snapshots; retain the provision-level amendment question for legal review.",
+      "FX-001 remains outside RJSC scoring scope; related Bangladesh Bank circulars are contextual evidence only and do not enter the product scoring population.",
+      "VAT-003 working version reflects Act 113/2026 as the current located section 64 source from 1-Oct-2026 and retains Ordinance 38/2026 as repealed historical context."
+    ]
+  }
 }

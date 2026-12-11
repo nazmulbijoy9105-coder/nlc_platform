@@ -1,0 +1,153 @@
+"""Load legally approved propositions from PostgreSQL for each evaluation.
+
+The in-process registry is a candidate catalogue only. This loader overlays
+only the latest persisted revision per rule and annotates the independent
+reviewer/source checks returned by the restricted database function.
+"""
+from __future__ import annotations
+
+from datetime import date
+from typing import Any
+
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from canonical_architecture.legal_proposition import (
+    AuthorityReference,
+    EvidenceLink,
+    QualifiedLegalProposition,
+    TemporalQualification,
+    QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
+)
+
+
+def _as_date(value: Any) -> date | None:
+    if value is None or value == "":
+        return None
+    if isinstance(value, date):
+        return value
+    return date.fromisoformat(str(value)[:10])
+
+
+def _evidence_link(value: dict[str, Any]) -> EvidenceLink:
+    return EvidenceLink(
+        evidence_id=str(value.get("evidence_id") or value.get("id") or ""),
+        evidence_kind=str(value.get("evidence_kind") or value.get("kind") or ""),
+        source_reference=value.get("source_reference"),
+        source_date=_as_date(value.get("source_date")),
+        issuer=value.get("issuer"),
+        verification_status=str(value.get("verification_status") or "UNVERIFIED"),
+        polarity=value.get("polarity") if value.get("polarity") in {
+            "SUPPORTS", "CONTRADICTS", "CONTEXT"
+        } else "CONTEXT",
+        notes=str(value.get("notes") or ""),
+    )
+
+
+def _build_proposition(
+    row: dict[str, Any],
+    *,
+    reviewer_verified: bool,
+    source_verified: bool,
+) -> QualifiedLegalProposition:
+    authority_data = row.get("authority") or {}
+    temporal_data = row.get("temporal") or {}
+    adjudication = dict(row.get("adjudication") or {})
+    adjudication.update({
+        "_runtime_persisted": True,
+        "_runtime_latest_revision": True,
+        "_runtime_reviewer_qualification_verified": reviewer_verified,
+        "_runtime_source_artifacts_verified": source_verified,
+    })
+    authority = AuthorityReference(
+        jurisdiction=str(authority_data.get("jurisdiction") or "BD"),
+        instrument_title=str(authority_data.get("instrument_title") or ""),
+        citation=str(authority_data.get("citation") or ""),
+        official_uri=authority_data.get("official_uri"),
+        source_record_ids=tuple(str(x) for x in authority_data.get("source_record_ids", [])),
+        source_sha256=authority_data.get("source_sha256"),
+        authentication_status=(
+            "VERIFIED_PRIMARY_SOURCE" if source_verified
+            else str(authority_data.get("authentication_status") or "UNVERIFIED")
+        ),
+    )
+    temporal = TemporalQualification(
+        publication_date=_as_date(temporal_data.get("publication_date")),
+        commencement_date=_as_date(temporal_data.get("commencement_date")),
+        effective_from=_as_date(temporal_data.get("effective_from")),
+        effective_to_exclusive=_as_date(temporal_data.get("effective_to_exclusive")),
+        interval_status=str(temporal_data.get("interval_status") or "UNRESOLVED"),
+        rationale=str(temporal_data.get("rationale") or ""),
+    )
+    return QualifiedLegalProposition(
+        rule_id=str(row["rule_id"]),
+        revision=int(row["revision"]),
+        schema_version=str(row.get("schema_version") or "1.0"),
+        proposition_text=row.get("proposition_text"),
+        validation_state=row.get("validation_state", "REVIEW_REQUIRED"),
+        authority=authority,
+        applicability=row.get("applicability") or {},
+        conditions=tuple(row.get("conditions") or []),
+        dependencies=tuple(row.get("dependencies") or []),
+        dependency_mapping_status=str(row.get("dependency_mapping_status") or "NOT_ADJUDICATED"),
+        temporal=temporal,
+        exceptions=tuple(row.get("exceptions") or []),
+        interpretive_uncertainty=tuple(row.get("interpretive_uncertainty") or []),
+        uncertainty_assessment_status=str(row.get("uncertainty_assessment_status") or "OPEN"),
+        evidence_links=tuple(
+            _evidence_link(item) for item in row.get("evidence_links", [])
+        ),
+        contradictory_evidence=tuple(
+            _evidence_link(item) for item in row.get("contradictory_evidence", [])
+        ),
+        contradiction_assessment_status=str(row.get("contradiction_assessment_status") or "NOT_ASSESSED"),
+        adjudication=adjudication,
+        scoring_release_eligible=False,
+        temporal_versions=tuple(row.get("temporal_versions") or []),
+        event_date_mapping=row.get("event_date_mapping") or {},
+        required_fact_keys=tuple(str(x) for x in row.get("required_fact_keys", [])),
+        required_evidence_roles=tuple(str(x) for x in row.get("required_evidence_roles", [])),
+    )
+
+
+async def load_runtime_legal_propositions(
+    session: AsyncSession,
+) -> tuple[dict[str, QualifiedLegalProposition], frozenset[str]]:
+    """Return latest DB revisions over candidate defaults and verified reviewers.
+
+    The database function deliberately returns the latest revision even when
+    it is a candidate/review-required revision. Thus a later unapproved revision
+    blocks an older approved revision instead of silently falling back to it.
+    """
+    registry = dict(QUALIFIED_LEGAL_PROPOSITION_REGISTRY)
+    reviewer_ids: set[str] = set()
+    result = await session.execute(
+        text(
+            "SELECT proposition, reviewer_qualification_verified, "
+            "source_artifacts_verified "
+            "FROM public.nlc_get_runtime_legal_propositions()"
+        )
+    )
+    for row in result.mappings().all():
+        payload = row["proposition"]
+        if not isinstance(payload, dict):
+            continue
+        rule_id = str(payload.get("rule_id") or "")
+        if rule_id not in registry:
+            continue
+        reviewer_verified = row["reviewer_qualification_verified"] is True
+        source_verified = row["source_artifacts_verified"] is True
+        try:
+            proposition = _build_proposition(
+                payload,
+                reviewer_verified=reviewer_verified,
+                source_verified=source_verified,
+            )
+        except (KeyError, TypeError, ValueError):
+            # A malformed latest revision is not allowed to fall back to an
+            # older approved record. The candidate default remains unauthorized.
+            continue
+        registry[rule_id] = proposition
+        if reviewer_verified and proposition.adjudication.get("reviewer_id"):
+            reviewer_ids.add(str(proposition.adjudication["reviewer_id"]))
+    return registry, frozenset(reviewer_ids)

@@ -48,7 +48,7 @@ logger = logging.getLogger("nlc.rule_engine")
 # ───────────────────────────────────────────────────────────────────────
 # RULE ENGINE VERSION — Immutable in production
 # ───────────────────────────────────────────────────────────────────────
-RULE_ENGINE_VERSION = "2.6"
+RULE_ENGINE_VERSION = "2.8"
 ILRMF_VERSION = "2.3"
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -1015,6 +1015,8 @@ def _rjsc_score_profile_inputs(company: CompanyProfile) -> dict[str, Any]:
         "company_type": company.company_type,
         "incorporation_date": company.incorporation_date,
         "financial_year_end": company.financial_year_end,
+        # AGM first-event date changes statutory deadline calculations and must
+        # participate in evaluation identity even when the resulting score is unchanged.
         "coverage_inputs": {
             field_name: getattr(company, field_name, None)
             for field_name in _COVERAGE_FIELDS
@@ -1114,26 +1116,100 @@ class NLCRuleEngine:
         # authority, resolved qualifications and a recorded adjudication.
         from canonical_architecture.legal_proposition import (
             QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
+            assess_proposition_application,
             proposition_authorization_status,
             temporal_resolution_for_company_evaluation,
         )
 
+        # The per-evaluation DB snapshot is authoritative. The module registry
+        # is retained only as an unauthorized candidate fallback.
+        proposition_registry = (
+            getattr(company, "legal_proposition_registry", None)
+            or QUALIFIED_LEGAL_PROPOSITION_REGISTRY
+        )
+        qualified_reviewer_ids = getattr(
+            company, "qualified_legal_reviewer_ids", frozenset()
+        )
+
         for flag in self._flags:
-            if flag.rule_id not in PRODUCT_SCORING_RULE_IDS:
+            # Legal authorization also governs non-scoring RJSC findings that
+            # may enter rescue or counsel-review workflows. Scoring eligibility
+            # remains independently restricted in _eligible_scoring_flags().
+            if not is_rjsc_rule_in_scope(flag.rule_id):
                 continue
-            proposition_gate = proposition_authorization_status(flag.rule_id)
-            proposition = QUALIFIED_LEGAL_PROPOSITION_REGISTRY.get(flag.rule_id)
+            proposition_gate = proposition_authorization_status(
+                flag.rule_id,
+                qualified_legal_reviewer_ids=qualified_reviewer_ids,
+                proposition_registry=proposition_registry,
+                require_persisted=True,
+            )
+            proposition = proposition_registry.get(flag.rule_id)
             detail = dict(flag.detail or {})
+            temporal_resolution = None
             if proposition is not None:
-                detail["legal_temporal_resolution"] = temporal_resolution_for_company_evaluation(
+                temporal_resolution = temporal_resolution_for_company_evaluation(
                     proposition, company
                 )
+                detail["legal_temporal_resolution"] = temporal_resolution
+            application_assessment = None
+            if proposition is not None and temporal_resolution is not None:
+                verified_fact_keys = set(
+                    getattr(company, "verified_fact_keys", frozenset()) or ()
+                )
+                conflicted_fact_keys = set(
+                    getattr(company, "conflicted_fact_keys", frozenset()) or ()
+                )
+                required_fact_states = {
+                    key: (
+                        "CONFLICTED" if key in conflicted_fact_keys
+                        else "VERIFIED" if key in verified_fact_keys
+                        else "UNKNOWN"
+                    )
+                    for key in proposition.required_fact_keys
+                }
+                event_date_value = temporal_resolution.get("event_date")
+                try:
+                    event_date_value = (
+                        date.fromisoformat(event_date_value)
+                        if isinstance(event_date_value, str) else event_date_value
+                    )
+                except ValueError:
+                    event_date_value = None
+                application_assessment = assess_proposition_application(
+                    proposition,
+                    event_date=event_date_value if isinstance(event_date_value, date) else None,
+                    required_fact_states=required_fact_states,
+                    qualified_legal_reviewer_ids=qualified_reviewer_ids,
+                )
+                detail["legal_application_assessment"] = application_assessment
+            temporal_selection_authorized = bool(
+                temporal_resolution is not None
+                and temporal_resolution.get("status") == "SELECTED"
+                and temporal_resolution.get("event_date_verification_status") == "VERIFIED"
+                and not temporal_resolution.get("unresolved_temporal_issues")
+            )
+            application_ready = bool(
+                application_assessment is not None
+                and application_assessment.get("status") == "READY_FOR_RULE_EVALUATION"
+            )
+            statutory_authorized = bool(
+                proposition_gate.get("authorized") is True
+                and temporal_selection_authorized
+                and application_ready
+            )
             detail["legal_proposition"] = proposition_gate
             detail["legal_proposition_status"] = proposition_gate["status"]
-            detail["statutory_finding_authorized"] = proposition_gate["authorized"]
-            if not proposition_gate["authorized"]:
+            detail["statutory_finding_authorized"] = statutory_authorized
+            if not statutory_authorized:
                 detail.update({
-                    "legal_validation_status": "PENDING_SOURCE_VERIFICATION_AND_OWNER_DISPOSITION",
+                    "legal_validation_status": (
+                        "PENDING_REQUIRED_FACT_OR_EVIDENCE_VERIFICATION"
+                        if proposition_gate.get("authorized") is True
+                        and temporal_selection_authorized
+                        else "PENDING_COMPANY_EVENT_DATE_TEMPORAL_SELECTION"
+                        if proposition_gate.get("authorized") is True
+                        else "PENDING_SOURCE_VERIFICATION_AND_OWNER_DISPOSITION"
+                    ),
                     "candidate_severity": str(getattr(flag.severity, "value", flag.severity)),
                     "candidate_state": str(getattr(flag.state, "value", flag.state)),
                     "candidate_eval_state": flag.eval_state,
@@ -1744,40 +1820,37 @@ class NLCRuleEngine:
         )
 
     def _first_agm_date_is_verified(self, c: CompanyProfile) -> bool:
-        explicit_event_provenance = (
+        return (
             c.first_agm_date is not None
-            and (c.agm_count != 1 or c.first_agm_date == c.last_agm_date)
             and c.first_agm_date_verified is True
             and bool(c.first_agm_date_evidence_ref)
             and c.first_agm_date_verified_at is not None
             and bool(c.first_agm_date_verified_by)
             and "first_agm_date" in set(getattr(c, "verified_fact_keys", ()) or ())
-            and (c.agm_count != 1 or c.first_agm_date == c.last_agm_date)
+            and (c.agm_count != 1 or c.last_agm_date is None or c.first_agm_date == c.last_agm_date)
         )
-        # With exactly one AGM, the verified complete AGM-history record is
-        # itself the first-AGM event. This preserves older profiles whose
-        # verified history predates the dedicated first_agm_date fields,
-        # without accepting an unverified date or inferring from agm_count.
-        history_proves_single_first_event = (
-            c.agm_count == 1
-            and c.last_agm_date is not None
-            and self._agm_history_is_verified(c)
-            and (c.first_agm_date is None or c.first_agm_date == c.last_agm_date)
-        )
-        return explicit_event_provenance or history_proves_single_first_event
 
     def _subsequent_agm_deadline_components(
         self, c: CompanyProfile
     ) -> tuple[date, date, date, str] | None:
-        if not self._agm_history_is_verified(c):
-            return None
-        if c.agm_count == 1:
-            if not self._first_agm_date_is_verified(c):
-                return None
-            preceding_agm_date = c.first_agm_date or c.last_agm_date
-        else:
+        # A complete, independently verified AGM-history record makes its
+        # last_agm_date the controlling (latest known) statutory event.
+        # Otherwise, a separately provenance-verified first AGM may be used
+        # as the latest known verified event. A bare/unverified date is never
+        # promoted to an AGM event.
+        if self._agm_history_is_verified(c) and c.last_agm_date is not None:
             preceding_agm_date = c.last_agm_date
-        if preceding_agm_date is None:
+        elif (
+            c.agm_count == 1
+            and self._first_agm_date_is_verified(c)
+            and c.first_agm_date is not None
+        ):
+            # A first-event date can represent the latest known event only
+            # when the verified history establishes exactly one AGM.
+            preceding_agm_date = c.first_agm_date
+        else:
+            # If multiple meetings may have occurred, the first meeting is
+            # never a safe substitute for the latest event.
             return None
 
         interval_deadline = self._add_months(preceding_agm_date, 15)
@@ -1881,28 +1954,19 @@ class NLCRuleEngine:
                     if order_status_stale:
                         order_evidence["order_status"] = "UNKNOWN"
             lawyer_decision = c.agm_court_order_lawyer_decision
-            decision_context = (
-                getattr(c, "verified_fact_context", {}) or {}
-            ).get("agm_court_order_lawyer_decision", {})
+            # No independent qualified-counsel registry is currently wired to
+            # the engine. A decision's own reviewer_id or qualification claims
+            # must never be used to construct its trust allowlist. Keep the
+            # court-order path fail-closed until an independently administered
+            # registry is available to this evaluation.
             qualified_counsel_ids: frozenset[str] | None = None
-            if (
-                "agm_court_order_lawyer_decision" in verified_keys
-                and isinstance(lawyer_decision, dict)
-                and lawyer_decision.get("reviewer_id")
-                and lawyer_decision.get("reviewer_qualification_verified") is True
-                and lawyer_decision.get("reviewer_qualification_evidence_ref")
-                and lawyer_decision.get("reviewer_qualification_verified_by")
-                and decision_context.get("verification_status") == "VERIFIED"
-                and decision_context.get("verified_by") == lawyer_decision.get("reviewer_qualification_verified_by")
-                and decision_context.get("verified_at")
-            ):
-                qualified_counsel_ids = frozenset({str(lawyer_decision["reviewer_id"])})
-            else:
-                lawyer_decision = None
+            lawyer_decision = None
             review = agm_court_order_scoring_guard(
                 order_evidence, lawyer_decision, as_of=self.today,
                 qualified_counsel_ids=qualified_counsel_ids,
             )
+            # Malformed evidence cannot create a publication hold merely
+            # because a corrupted profile carries a stale/verified key.
             order_publication_hold = bool(review.get("evidence_verified")) or order_status_stale
             affected_event = str(
                 order_details.get("affected_event") or ""
@@ -1960,6 +2024,8 @@ class NLCRuleEngine:
                         score_impact=0,
                         revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                         description=review_description,
+                        # Preserve the canonical catalogue basis exactly;
+                        # review routing belongs in the description/detail.
                         statutory_basis="Section 81(1), Companies Act 1994 (Bangladesh)",
                         detail=review_detail,
                         state=review_state,
@@ -1973,6 +2039,8 @@ class NLCRuleEngine:
                         score_impact=0,
                         revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                         description=review_description,
+                        # Preserve the canonical catalogue basis exactly;
+                        # review routing belongs in the description/detail.
                         statutory_basis="Section 81(1), Companies Act 1994 (Bangladesh)",
                         detail=review_detail,
                         state=review_state,
@@ -1981,9 +2049,9 @@ class NLCRuleEngine:
                 # An unverified or malformed order assertion is retained as
                 # an UNKNOWN audit annotation but cannot suppress an otherwise
                 # evidenced default. A verified order blocks publication below
-                # until qualified legal review is translated into rule-specific logic.
-                # Hold only the affected Section 81 deadline track. Independent
-                # notice, consent, quorum and minutes checks still execute.
+                # until counsel review is translated into rule-specific logic.
+                # Defer only the affected statutory deadline track. Independent
+                # AGM notice, consent, quorum and minutes checks still run.
                 court_order_held_rules = (
                     set(target_rules) if order_publication_hold else set()
                 )
@@ -4587,6 +4655,8 @@ class NLCRuleEngine:
             and flag.conditional_applies
             and flag.state in (RuleState.NON_COMPLIANT, RuleState.VERIFIED_ABSENT)
             and flag.eval_state == "VIOLATION"
+            and isinstance(flag.detail, dict)
+            and flag.detail.get("statutory_finding_authorized") is True
             and legal_score_is_released()
             and flag.rule_id in SCORE_DEDUCTION_RULE_IDS
             and not (
@@ -4718,7 +4788,10 @@ class NLCRuleEngine:
             final = None
             band = Severity.NOT_EVALUATED
 
-        if band == Severity.NOT_EVALUATED or band in (Severity.GREEN, Severity.YELLOW):
+        if court_order_review_pending:
+            # A publication hold must never be presented as LOW exposure.
+            exposure = ExposureBand.SEVERE
+        elif band == Severity.NOT_EVALUATED or band in (Severity.GREEN, Severity.YELLOW):
             exposure = ExposureBand.LOW
         elif band == Severity.RED:
             exposure = ExposureBand.HIGH
@@ -4731,6 +4804,21 @@ class NLCRuleEngine:
         )
         hash_payload = {
             "company_profile": _rjsc_score_profile_inputs(company),
+            # Bind the exact verified AGM event dates used by deadline logic;
+            # equal flag outcomes must not conceal different statutory anchors.
+            "verified_agm_event_inputs": {
+                "agm_count": company.agm_count if self._agm_history_is_verified(company) else None,
+                "first_agm_date": (
+                    company.first_agm_date.isoformat()
+                    if self._first_agm_date_is_verified(company) and company.first_agm_date is not None
+                    else None
+                ),
+                "last_agm_date": (
+                    company.last_agm_date.isoformat()
+                    if self._agm_history_is_verified(company) and company.last_agm_date
+                    else None
+                ),
+            },
             "evaluation_date": self.today.isoformat(),
             "engine_version": RULE_ENGINE_VERSION,
             "ilrmf_version": ILRMF_VERSION,

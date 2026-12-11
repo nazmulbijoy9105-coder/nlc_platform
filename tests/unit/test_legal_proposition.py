@@ -1,3 +1,4 @@
+import json
 from dataclasses import replace
 from datetime import date
 
@@ -161,6 +162,11 @@ def test_temporal_selector_records_exact_selected_and_rejected_versions(monkeypa
     )
     item = replace(
         item,
+        temporal=replace(item.temporal, interval_status="RESOLVED"),
+        adjudication={
+            **dict(item.adjudication),
+            "amendment_chain_status": "COMPLETE",
+        },
         temporal_versions=(
             {
                 "version_id": "COMPANIES_ACT_1994_S190_ORIGINAL",
@@ -169,6 +175,8 @@ def test_temporal_selector_records_exact_selected_and_rejected_versions(monkeypa
                 "transitional_status": "RESOLVED",
                 "legal_effect_status": "CONFIRMED_APPLIES",
                 "source_authentication_status": "AUTHENTICATED",
+                "official_uri": "https://example.test/companies-act-1994",
+                "source_sha256": "a" * 64,
             },
             {
                 "version_id": "FINANCIAL_REPORTING_ACT_2015_S62B",
@@ -177,6 +185,8 @@ def test_temporal_selector_records_exact_selected_and_rejected_versions(monkeypa
                 "transitional_status": "RESOLVED",
                 "legal_effect_status": "CONFIRMED_APPLIES",
                 "source_authentication_status": "AUTHENTICATED",
+                "official_uri": "https://example.test/financial-reporting-act-2015",
+                "source_sha256": "b" * 64,
             },
         ),
     )
@@ -258,11 +268,11 @@ def _fully_adjudicated_proposition(**overrides):
             "selected_fact_key": "agm_event_date",
             "adjudication_reference": "test-event-date-map",
         },
-        "dependency_mapping_status": "RESOLVED",
         "uncertainty_assessment_status": "RESOLVED",
         "contradiction_assessment_status": "ASSESSED",
         "adjudication": {
             "status": "APPROVED",
+            "amendment_chain_status": "COMPLETE",
             "reviewer_id": "counsel-1",
             "rationale": "Synthetic test-only independent review.",
             "reviewer_qualification_verified": True,
@@ -445,3 +455,235 @@ def test_proposition_registry_and_nested_metadata_are_immutable():
         QUALIFIED_LEGAL_PROPOSITION_REGISTRY["NEW-RULE"] = item
     with pytest.raises(TypeError):
         item.applicability["mapping_status"] = "RESOLVED"
+
+
+def test_qualified_internal_legal_reviewer_does_not_require_external_counsel_signoff() -> None:
+    from canonical_architecture.legal_proposition import (
+        _qualified_legal_reviewer_adjudication,
+    )
+
+    reviewer_id = "internal-bangladesh-legal-practitioner"
+    adjudication = {
+        "status": "APPROVED",
+        "reviewer_id": reviewer_id,
+        "rationale": "Internal qualified legal reviewer disposition for this test.",
+        "reviewer_qualification_verified": True,
+        "reviewer_qualification_evidence_ref": "credential-record:test-only",
+        "reviewer_qualification_verified_by": "authorised-product-owner",
+        "reviewer_qualification_verified_at": "2026-12-11T00:00:00Z",
+        "reviewer_qualification_source_sha256": "a" * 64,
+    }
+    assert _qualified_legal_reviewer_adjudication(
+        adjudication, frozenset({reviewer_id})
+    )
+
+
+def test_temporal_selector_never_rejects_an_unauthenticated_claimed_boundary(monkeypatch) -> None:
+    import canonical_architecture.legal_proposition as proposition_module
+
+    item = QUALIFIED_LEGAL_PROPOSITION_REGISTRY["ACC-002"]
+    monkeypatch.setattr(
+        proposition_module,
+        "interval_rule_for",
+        lambda _rule_id: {
+            "amendment_completeness": "COMPLETE",
+            "operative_interval": {"status": "RESOLVED"},
+        },
+    )
+    item = replace(
+        item,
+        temporal=replace(item.temporal, interval_status="RESOLVED"),
+        adjudication={
+            **dict(item.adjudication),
+            "amendment_chain_status": "COMPLETE",
+        },
+        temporal_versions=({
+            "version_id": "UNAUTHENTICATED_CLAIM",
+            "effective_from": "2030-01-01",
+            "effective_to_exclusive": None,
+            "transitional_status": "RESOLVED",
+            "legal_effect_status": "CONFIRMED_APPLIES",
+            "source_authentication_status": "UNVERIFIED",
+            "official_uri": "https://example.test/unverified",
+            "source_sha256": "c" * 64,
+        },),
+    )
+    result = resolve_temporal_provision_version(
+        item,
+        event_date=date(2020, 1, 1),
+        event_date_fact_key="financial_statement_event_date",
+        event_date_verification_status="VERIFIED",
+        event_date_source_reference="rjsc:filing-record:123",
+        event_date_source_issuer="RJSC",
+        event_date_source_date=date(2020, 1, 2),
+    )
+    assert result["rejected_versions"] == []
+    assert result["selected_versions"] == []
+    assert any(
+        issue.startswith("ORIGINAL_AUTHORITY_NOT_AUTHENTICATED")
+        for issue in result["unresolved_temporal_issues"]
+    )
+
+
+def test_confirmed_no_effect_version_is_never_selected(monkeypatch) -> None:
+    import canonical_architecture.legal_proposition as proposition_module
+
+    item = QUALIFIED_LEGAL_PROPOSITION_REGISTRY["ACC-002"]
+    monkeypatch.setattr(
+        proposition_module,
+        "interval_rule_for",
+        lambda _rule_id: {
+            "amendment_completeness": "COMPLETE",
+            "operative_interval": {"status": "RESOLVED"},
+        },
+    )
+    item = replace(
+        item,
+        temporal=replace(item.temporal, interval_status="RESOLVED"),
+        adjudication={
+            **dict(item.adjudication),
+            "amendment_chain_status": "COMPLETE",
+        },
+        temporal_versions=({
+            "version_id": "NO_EFFECT_INSTRUMENT",
+            "effective_from": "2015-01-01",
+            "effective_to_exclusive": None,
+            "transitional_status": "RESOLVED",
+            "legal_effect_status": "CONFIRMED_NO_EFFECT",
+            "source_authentication_status": "VERIFIED_PRIMARY_SOURCE",
+            "official_uri": "https://example.test/no-effect",
+            "source_sha256": "d" * 64,
+        },),
+    )
+    result = resolve_temporal_provision_version(
+        item,
+        event_date=date(2020, 1, 1),
+        event_date_fact_key="financial_statement_event_date",
+        event_date_verification_status="VERIFIED",
+        event_date_source_reference="rjsc:filing-record:123",
+        event_date_source_issuer="RJSC",
+        event_date_source_date=date(2020, 1, 2),
+    )
+    assert result["selected_versions"] == []
+    assert result["rejected_versions"][0]["rejection_reason"] == (
+        "AUTHENTICATED_INSTRUMENT_CONFIRMED_NO_EFFECT"
+    )
+
+
+def test_temporal_selection_trace_is_json_serializable() -> None:
+    item = QUALIFIED_LEGAL_PROPOSITION_REGISTRY["ACC-002"]
+    result = resolve_temporal_provision_version(
+        item,
+        event_date=date(2020, 1, 1),
+        event_date_fact_key="financial_statement_event_date",
+        event_date_verification_status="VERIFIED",
+        event_date_source_reference="rjsc:filing-record:123",
+        event_date_source_issuer="RJSC",
+        event_date_source_date=date(2020, 1, 2),
+    )
+    json.dumps(result)
+
+
+def test_runtime_authorization_requires_persisted_latest_revision_and_database_proofs():
+    from canonical_architecture.legal_proposition import proposition_authorization_status
+
+    item = _fully_adjudicated_proposition(
+        adjudication={
+            **dict(_fully_adjudicated_proposition().adjudication),
+            "amendment_chain_status": "COMPLETE",
+        }
+    )
+    denied = proposition_authorization_status(
+        item.rule_id,
+        qualified_legal_reviewer_ids=frozenset({"counsel-1"}),
+        proposition_registry={item.rule_id: item},
+        require_persisted=True,
+    )
+    assert denied["authorized"] is False
+
+    persisted = replace(
+        item,
+        adjudication={
+            **dict(item.adjudication),
+            "_runtime_persisted": True,
+            "_runtime_latest_revision": True,
+            "_runtime_reviewer_qualification_verified": True,
+            "_runtime_source_artifacts_verified": True,
+        },
+    )
+    authorized = proposition_authorization_status(
+        persisted.rule_id,
+        qualified_legal_reviewer_ids=frozenset({"counsel-1"}),
+        proposition_registry={persisted.rule_id: persisted},
+        require_persisted=True,
+    )
+    assert authorized["authorized"] is True
+    assert authorized["status"] == "AUTHORIZED"
+
+
+def test_confirmed_repeal_uses_adjudicated_exclusive_end_for_historical_event_dates():
+    item = QUALIFIED_LEGAL_PROPOSITION_REGISTRY["ACC-002"]
+    item = replace(
+        item,
+        temporal=replace(item.temporal, interval_status="RESOLVED"),
+        adjudication={
+            **dict(item.adjudication),
+            "amendment_chain_status": "COMPLETE",
+        },
+        temporal_versions=(
+            {
+                "version_id": "ACT_1994_ORIGINAL",
+                "source_record_id": "source-original",
+                "official_uri": "https://example.test/original",
+                "source_sha256": "e" * 64,
+                "effective_from": "1994-12-01",
+                "effective_to_exclusive": "2015-09-09",
+                "transitional_status": "RESOLVED",
+                "legal_effect_status": "CONFIRMED_REPEALED",
+                "source_authentication_status": "VERIFIED_PRIMARY_SOURCE",
+            },
+            {
+                "version_id": "ACT_2015_AMENDMENT",
+                "source_record_id": "source-amendment",
+                "official_uri": "https://example.test/amendment",
+                "source_sha256": "f" * 64,
+                "effective_from": "2015-09-09",
+                "effective_to_exclusive": None,
+                "transitional_status": "RESOLVED",
+                "legal_effect_status": "CONFIRMED_APPLIES",
+                "source_authentication_status": "VERIFIED_PRIMARY_SOURCE",
+            },
+        ),
+    )
+    common = {
+        "event_date_fact_key": "financial_statement_event_date",
+        "event_date_verification_status": "VERIFIED",
+        "event_date_source_reference": "rjsc:filing:1",
+        "event_date_source_issuer": "RJSC",
+        "event_date_source_date": date(2020, 1, 2),
+    }
+    historical = resolve_temporal_provision_version(
+        item, event_date=date(2010, 1, 1), **common
+    )
+    current = resolve_temporal_provision_version(
+        item, event_date=date(2020, 1, 1), **common
+    )
+    assert historical["status"] == "SELECTED"
+    assert historical["selected_versions"][0]["version_id"] == "ACT_1994_ORIGINAL"
+    assert current["status"] == "SELECTED"
+    assert current["selected_versions"][0]["version_id"] == "ACT_2015_AMENDMENT"
+
+
+def test_tr002_candidate_preserves_unresolved_stamp_act_cross_reference_conflict():
+    proposition = QUALIFIED_LEGAL_PROPOSITION_REGISTRY["TR-002"]
+    assert proposition.validation_state == "CANDIDATE"
+    assert proposition.scoring_release_eligible is False
+    assert proposition.contradiction_assessment_status == "NOT_ASSESSED"
+    assert {item.source_reference for item in proposition.contradictory_evidence} == {
+        "https://bdlaws.minlaw.gov.bd/act-print-77.html",
+        "https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf",
+    }
+    assert all(item.polarity == "CONTRADICTS" for item in proposition.contradictory_evidence)
+    gate = proposition_authorization_status("TR-002")
+    assert gate["authorized"] is False
+    assert gate["status"] == "CANDIDATE"
