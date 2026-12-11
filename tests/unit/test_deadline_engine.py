@@ -285,5 +285,5 @@ def test_future_scheduled_event_is_valid_for_pre_event_notice_deadline():
     )
     assert evaluate(
         "AGM-003", date(2026, 2, 1), date(2026, 1, 10),
-        definitions=[definition], evaluation_timestamp=date(2026, 1, 9),
+        definitions=[definition], evaluation_timestamp=date(2026, 1, 10),
     ) == DeadlineStatus.COMPLIANT
