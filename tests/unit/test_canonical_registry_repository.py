@@ -212,5 +212,5 @@ def test_self_asserted_reviewer_qualification_never_authorizes_without_trusted_r
         rule_id="AGM-001",
         revision={},
         event=None,
-        trusted_reviewer_record=None,
+        trusted_reviewer_record_verified=False,
     )
