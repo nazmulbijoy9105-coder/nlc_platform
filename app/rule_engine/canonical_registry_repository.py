@@ -459,33 +459,6 @@ async def load_persisted_legal_approval_rule_ids(
         if not _release_event_chain_is_valid(list(events)):
             return frozenset()
         events_by_hash = {str(event["event_hash"]): event for event in events}
-        credential_rows = (
-            await session.execute(
-                text(
-                    """
-                    SELECT c.id, c.reviewer_id, c.jurisdiction, c.enrolment_number,
-                           c.credential_evidence_uri, c.credential_sha256,
-                           c.verified_by, c.verified_at, c.valid_from, c.valid_to,
-                           c.credential_version, c.status
-                      FROM public.legal_qualified_reviewer_credentials c
-                      JOIN public.users reviewer ON reviewer.id = c.reviewer_id
-                      JOIN public.users verifier ON verifier.id = c.verified_by
-                     WHERE c.status = 'ACTIVE'
-                       AND c.credential_version = (
-                           SELECT max(latest.credential_version)
-                             FROM public.legal_qualified_reviewer_credentials latest
-                            WHERE latest.reviewer_id = c.reviewer_id
-                       )
-                       AND reviewer.is_active IS TRUE
-                       AND verifier.is_active IS TRUE
-                       AND verifier.role::text = 'SUPER_ADMIN'
-                    """
-                )
-            )
-        ).mappings().all()
-        trusted_reviewer_records = {
-            str(record["id"]): record for record in credential_rows
-        }
         latest_owner_event_by_rule_and_scope = {
             (str(event["rule_id"]), str(event["release_scope"])): event
             for event in events
@@ -525,7 +498,38 @@ async def load_persisted_legal_approval_rule_ids(
                 str(legal_review.get("reviewer_credential_record_id") or "")
                 if isinstance(legal_review, dict) else ""
             )
-            trusted_reviewer_record = trusted_reviewer_records.get(credential_record_id)
+            try:
+                reviewer_id = str(legal_review.get("reviewer_id") or "")
+                enrolment_number = str(legal_review.get("enrolment_number") or "")
+                credential_sha256 = str(legal_review.get("reviewer_credential_sha256") or "")
+                reviewed_at = date.fromisoformat(str(legal_review.get("reviewed_at") or "")[:10])
+                trusted_reviewer_record = (
+                    await session.execute(
+                        text(
+                            """
+                            SELECT *
+                              FROM public.nlc_get_trusted_legal_reviewer_credential(
+                                  CAST(:record_id AS uuid),
+                                  CAST(:reviewer_id AS uuid),
+                                  :enrolment_number,
+                                  :credential_sha256,
+                                  CAST(:reviewed_at AS date),
+                                  CAST(:effective_date AS date)
+                              )
+                            """
+                        ),
+                        {
+                            "record_id": credential_record_id,
+                            "reviewer_id": reviewer_id,
+                            "enrolment_number": enrolment_number,
+                            "credential_sha256": credential_sha256,
+                            "reviewed_at": reviewed_at,
+                            "effective_date": effective_date,
+                        },
+                    )
+                ).mappings().one_or_none()
+            except (TypeError, ValueError):
+                trusted_reviewer_record = None
             if not _valid_legal_approval_evidence(
                 evidence,
                 rule_id=rule_id,
