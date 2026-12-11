@@ -47,6 +47,11 @@ class DeadlineDefinition:
     deadline_unit: str = "DAY"
     deadline_value: int | None = None
     deadline_direction: str = "AFTER_EVENT"
+    adjustment: str = "NONE"
+    exclude_trigger_day: bool = True
+    holiday_calendar_version: str | None = None
+    holiday_source_citation: str | None = None
+    holiday_dates_present: bool = False
 
     def __post_init__(self) -> None:
         if not self.rule_id.strip():
@@ -61,6 +66,8 @@ class DeadlineDefinition:
             raise ValueError(f"unsupported deadline direction: {self.deadline_direction}")
         if self.deadline_value is not None and self.deadline_value < 0:
             raise ValueError("deadline_value cannot be negative")
+        if not self.adjustment.strip():
+            raise ValueError("deadline adjustment policy must be explicit")
         if not self.form.strip() or not self.anchor_event.strip():
             raise ValueError("form and anchor_event are required")
         if not self.statutory_section.strip() or not self.source_url.strip():
@@ -78,6 +85,12 @@ class DeadlineDefinition:
             raise ValueError("enabled deadline definitions require an HTTPS source URL")
         if self.enabled and self.source_sha256 is None:
             raise ValueError("enabled deadline definitions require a source SHA-256")
+        if self.enabled and (
+            self.adjustment != "NONE"
+            or self.exclude_trigger_day is not True
+            or self.holiday_dates_present
+        ):
+            raise ValueError("enabled deadlines require counsel-resolved calendar counting and holiday policy")
 
 
 def _local_date(value: date | datetime, timezone: str) -> date:
@@ -103,6 +116,12 @@ def deadline_due_date(
     *,
     timezone: str = DEFAULT_TIMEZONE,
 ) -> date:
+    if (
+        definition.adjustment != "NONE"
+        or definition.exclude_trigger_day is not True
+        or definition.holiday_dates_present
+    ):
+        raise ValueError("deadline calendar/holiday adjustment is unresolved")
     value = definition.deadline_value
     if value is None:
         value = definition.deadline_days
@@ -144,6 +163,9 @@ def evaluate(
         not definition.enabled
         or definition.scope not in {"RJSC_PRIVATE_LTD", "RJSC_ONLY"}
         or (definition.deadline_value is None and definition.deadline_days is None)
+        or definition.adjustment != "NONE"
+        or definition.exclude_trigger_day is not True
+        or definition.holiday_dates_present
     ):
         return DeadlineStatus.INSUFFICIENT_DATA
     if event_date is None:
@@ -232,6 +254,11 @@ def deadline_table_hash(definitions: Iterable[DeadlineDefinition]) -> str:
             "deadline_unit": row.deadline_unit,
             "deadline_value": row.deadline_value,
             "deadline_direction": row.deadline_direction,
+            "adjustment": row.adjustment,
+            "exclude_trigger_day": row.exclude_trigger_day,
+            "holiday_calendar_version": row.holiday_calendar_version,
+            "holiday_source_citation": row.holiday_source_citation,
+            "holiday_dates_present": row.holiday_dates_present,
         }
         for row in sorted(definitions, key=lambda item: item.rule_id)
     ]
