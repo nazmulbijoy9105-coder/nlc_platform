@@ -27,6 +27,7 @@ from app.rule_engine.deadlines import (
 from canonical_architecture.rjsc_scope import (
     RJSC_IN_SCOPE_RULE_IDS,
     assert_rjsc_scope_parity,
+    filter_rjsc_informational_items,
     filter_rjsc_items,
     is_rjsc_rule_in_scope,
     rjsc_scope_identity,
@@ -540,6 +541,7 @@ class EngineOutput:
     # One auditable disposition for every engine finding, including no-action
     # reasons and evidence/release-gate blocks.
     rescue_dispositions: List[Dict[str, Any]] = field(default_factory=list)
+    informational_flags: List[Dict[str, Any]] = field(default_factory=list)
 
 # ═══════════════════════════════════════════════════════════════════════
 # BANGLADESH COMPANIES ACT 1994 CONSTANTS
@@ -1027,6 +1029,20 @@ class NLCRuleEngine:
         # Keep the full evaluator result available for audit and other regulatory
         # workflows. The RJSC scope registry controls only RJSC decision paths.
         rjsc_flags = filter_rjsc_items(self._flags)
+        partial_signals = filter_rjsc_informational_items(self._flags)
+        informational_flags = [
+            {
+                "rule_id": rule_id,
+                "scope": "PARTIAL",
+                "evaluation_state": "REQUIRES_LEGAL_REVIEW",
+                "reason": "PARTIAL_SCOPE_NON_SCORING",
+                "description": (
+                    "This partial-scope rule is retained as an information-only "
+                    "review prompt. No breach, compliance status or score conclusion is determined."
+                ),
+            }
+            for rule_id in sorted({flag.rule_id for flag in partial_signals})
+        ]
 
         # Product-owner approval does not replace rule-specific source verification.
         # The release predicate withholds customer-facing scores until every
@@ -1072,6 +1088,7 @@ class NLCRuleEngine:
             fdi_module_active=fdi_active,
             tax_module_active=tax_active,
             rescue_dispositions=rescue_dispositions,
+            informational_flags=informational_flags,
         )
 
     # ───────────────────────────────────────────────────────────────────
