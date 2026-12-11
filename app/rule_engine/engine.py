@@ -1131,7 +1131,10 @@ class NLCRuleEngine:
         )
 
         for flag in self._flags:
-            if flag.rule_id not in PRODUCT_SCORING_RULE_IDS:
+            # Legal authorization also governs non-scoring RJSC findings that
+            # may enter rescue or counsel-review workflows. Scoring eligibility
+            # remains independently restricted in _eligible_scoring_flags().
+            if not is_rjsc_rule_in_scope(flag.rule_id):
                 continue
             proposition_gate = proposition_authorization_status(
                 flag.rule_id,
