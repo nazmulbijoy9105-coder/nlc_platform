@@ -49,11 +49,17 @@ FLAGS = [
 WHEN = datetime(2026, 10, 20, 1, 0)
 
 
-def _require_weasyprint():
+def _require_playwright_chromium():
     try:
-        import weasyprint
-    except Exception as exc:  # OSError when Pango/Cairo are missing
-        pytest.skip(f"WeasyPrint not usable here: {exc}")
+        from playwright.sync_api import sync_playwright
+    except Exception as exc:
+        pytest.skip(f"Playwright is not installed here: {exc}")
+    try:
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(headless=True)
+            browser.close()
+    except Exception as exc:
+        pytest.skip(f"Playwright Chromium browser is not installed here: {exc}")
 
 
 def _require_logo():
@@ -318,7 +324,20 @@ def test_asset_uri_rejects_missing_and_traversal():
     assert pdf_render.asset_uri("../services/pdf_render.py") is None
 
 
-# --------------------------------------------------------------------------- fetcher
+# --------------------------------------------------------------------------- Chromium request sandbox
+
+
+class _FakeRoute:
+    def __init__(self, url):
+        self.request = SimpleNamespace(url=url)
+        self.aborted = False
+        self.fulfilled = None
+
+    def abort(self):
+        self.aborted = True
+
+    def fulfill(self, **kwargs):
+        self.fulfilled = kwargs
 
 
 @pytest.mark.parametrize(
@@ -326,60 +345,112 @@ def test_asset_uri_rejects_missing_and_traversal():
     [
         "file:///etc/passwd",
         "file:///proc/self/environ",
-        f"{pdf_render.ASSET_DIR.as_uri()}/../../../etc/passwd",
-        f"{pdf_render.ASSET_DIR.as_uri()}/sub/x.png",
-        "file://evil-host/share/logo.png",
         "http://169.254.169.254/latest/meta-data/",
         "https://example.com/logo.png",
-        "data:text/plain,hi",
+        "data:text/plain,secret",
+        "https://nlc-assets.invalid/%2e%2e/etc/passwd",
+        "https://nlc-assets.invalid/sub/logo.svg",
+        "https://nlc-assets.invalid/nlc_logo.svg?download=1",
     ],
 )
-def test_safe_fetcher_refuses_everything_outside_brand_dir(url):
-    _require_weasyprint()
-    fetcher = pdf_render.make_safe_fetcher()
-    with pytest.raises(ValueError):
-        fetcher(url)
+def test_safe_route_handler_aborts_everything_outside_the_brand_asset_allowlist(url):
+    route = _FakeRoute(url)
+    pdf_render.make_safe_route_handler()(route)
+    assert route.aborted is True
+    assert route.fulfilled is None
 
 
-def test_safe_fetcher_serves_the_logo():
-    _require_weasyprint()
+def test_safe_route_handler_serves_only_the_bundled_logo():
     _require_logo()
-    fetcher = pdf_render.make_safe_fetcher()
-    response = fetcher(pdf_render.asset_uri(LOGO_FILE))
-    try:
-        payload = response.read()
-        assert payload.lstrip().startswith(b"<svg")
-        assert b"Neum Lex Counsel" in payload
-    finally:
-        response.close()
+    route = _FakeRoute(pdf_render.asset_uri(LOGO_FILE))
+    pdf_render.make_safe_route_handler()(route)
+    assert route.aborted is False
+    assert route.fulfilled["status"] == 200
+    assert route.fulfilled["content_type"] == "image/svg+xml"
+    assert route.fulfilled["body"].lstrip().startswith(b"<svg")
+    assert b"Neum Lex Counsel" in route.fulfilled["body"]
 
 
-def test_renderer_uses_the_safe_fetcher(monkeypatch):
-    _require_weasyprint()
-    import weasyprint
-
+def test_renderer_uses_a_javascript_disabled_context_and_safe_route_handler(monkeypatch):
     seen = {}
 
-    class FakeHTML:
-        def __init__(self, **kwargs):
-            seen.update(kwargs)
+    class FakePage:
+        def set_default_timeout(self, timeout):
+            seen["timeout"] = timeout
 
-        def write_pdf(self):
+        def set_default_navigation_timeout(self, timeout):
+            seen["navigation_timeout"] = timeout
+
+        def set_content(self, content, **kwargs):
+            seen["html"] = content
+            seen["set_content"] = kwargs
+
+        def emulate_media(self, **kwargs):
+            seen["media"] = kwargs
+
+        def pdf(self, **kwargs):
+            seen["pdf_options"] = kwargs
             return b"%PDF-fake"
 
-    monkeypatch.setattr(weasyprint, "HTML", FakeHTML)
+    class FakeContext:
+        def __init__(self, **kwargs):
+            seen["context_options"] = kwargs
+
+        def route(self, pattern, handler):
+            seen["route_pattern"] = pattern
+            seen["route_handler"] = handler
+
+        def new_page(self):
+            return FakePage()
+
+        def close(self):
+            seen["context_closed"] = True
+
+    class FakeBrowser:
+        def new_context(self, **kwargs):
+            return FakeContext(**kwargs)
+
+        def close(self):
+            seen["browser_closed"] = True
+
+    class FakeChromium:
+        def launch(self, **kwargs):
+            seen["launch_options"] = kwargs
+            return FakeBrowser()
+
+    class FakePlaywright:
+        chromium = FakeChromium()
+
+    class FakeManager:
+        def __enter__(self):
+            return FakePlaywright()
+
+        def __exit__(self, *_args):
+            return False
+
+    monkeypatch.setattr(pdf_render, "_sync_playwright", lambda: FakeManager())
 
     assert pdf_render.render_html_to_pdf("<p>x</p>") == b"%PDF-fake"
-    assert seen["string"] == "<p>x</p>"
-    with pytest.raises(ValueError):
-        seen["url_fetcher"]("file:///etc/passwd")
+    assert seen["html"] == "<p>x</p>"
+    assert seen["context_options"]["java_script_enabled"] is False
+    assert seen["context_options"]["service_workers"] == "block"
+    assert seen["context_options"]["accept_downloads"] is False
+    assert seen["route_pattern"] == "**/*"
+    assert seen["media"] == {"media": "print"}
+    assert seen["pdf_options"]["tagged"] is True
+    assert seen["pdf_options"]["prefer_css_page_size"] is True
+    assert seen["context_closed"] is True
+    assert seen["browser_closed"] is True
+    denied = _FakeRoute("file:///etc/passwd")
+    seen["route_handler"](denied)
+    assert denied.aborted is True
 
 
 # --------------------------------------------------------------------------- real renders
 
 
 def test_real_render_does_not_embed_local_files(tmp_path):
-    _require_weasyprint()
+    _require_playwright_chromium()
     secret = tmp_path / "secret.txt"
     secret.write_text("TOP-SECRET-MARKER-12345")
     uri = secret.as_uri()
@@ -397,7 +468,7 @@ def test_real_render_does_not_embed_local_files(tmp_path):
 
 
 def test_real_render_of_branded_report_includes_the_logo():
-    _require_weasyprint()
+    _require_playwright_chromium()
     _require_logo()
     logo_uri = pdf_render.asset_uri(LOGO_FILE)
     branded_page = build_compliance_report_html(
@@ -423,7 +494,7 @@ def test_real_render_of_branded_report_includes_the_logo():
 
 
 def test_real_render_with_logo_still_blocks_injected_markup(tmp_path):
-    _require_weasyprint()
+    _require_playwright_chromium()
     _require_logo()
     secret = tmp_path / "secret.txt"
     secret.write_text("TOP-SECRET-MARKER-12345")
@@ -442,7 +513,7 @@ def test_real_render_with_logo_still_blocks_injected_markup(tmp_path):
 
 
 def test_real_render_of_report_with_bengali_text():
-    _require_weasyprint()
+    _require_playwright_chromium()
     company = SimpleNamespace(
         company_name="নিউম লেক্স কাউন্সেল লিমিটেড",
         registration_number="C-123456/2020",
