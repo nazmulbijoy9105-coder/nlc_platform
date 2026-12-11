@@ -61,11 +61,10 @@ def test_missing_definition_and_disabled_definition_fail_closed():
     assert evaluate("CAP-002", date(2026, 1, 1), date(2026, 1, 2), definitions=[row(enabled=False)]) == DeadlineStatus.INSUFFICIENT_DATA
 
 
-def test_registry_completeness_rejects_missing_and_disabled_in_scope_rows():
+def test_registry_completeness_requires_a_row_but_allows_disabled_until_counsel_release():
     with pytest.raises(RuntimeError, match="missing"):
         validate_deadline_registry([], in_scope_deadline_rule_ids=["CAP-002"])
-    with pytest.raises(RuntimeError, match="disabled_or_out_of_scope"):
-        validate_deadline_registry([row(enabled=False)], in_scope_deadline_rule_ids=["CAP-002"])
+    validate_deadline_registry([row(enabled=False)], in_scope_deadline_rule_ids=["CAP-002"])
 
 
 def test_deadline_hash_is_order_independent_and_content_sensitive():
