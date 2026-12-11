@@ -581,3 +581,40 @@ def test_temporal_selection_trace_is_json_serializable() -> None:
         event_date_source_date=date(2020, 1, 2),
     )
     json.dumps(result)
+
+
+def test_runtime_authorization_requires_persisted_latest_revision_and_database_proofs():
+    from canonical_architecture.legal_proposition import proposition_authorization_status
+
+    item = _fully_adjudicated_proposition(
+        adjudication={
+            **dict(_fully_adjudicated_proposition().adjudication),
+            "amendment_chain_status": "COMPLETE",
+        }
+    )
+    denied = proposition_authorization_status(
+        item.rule_id,
+        qualified_legal_reviewer_ids=frozenset({"counsel-1"}),
+        proposition_registry={item.rule_id: item},
+        require_persisted=True,
+    )
+    assert denied["authorized"] is False
+
+    persisted = replace(
+        item,
+        adjudication={
+            **dict(item.adjudication),
+            "_runtime_persisted": True,
+            "_runtime_latest_revision": True,
+            "_runtime_reviewer_qualification_verified": True,
+            "_runtime_source_artifacts_verified": True,
+        },
+    )
+    authorized = proposition_authorization_status(
+        persisted.rule_id,
+        qualified_legal_reviewer_ids=frozenset({"counsel-1"}),
+        proposition_registry={persisted.rule_id: persisted},
+        require_persisted=True,
+    )
+    assert authorized["authorized"] is True
+    assert authorized["status"] == "AUTHORIZED"
