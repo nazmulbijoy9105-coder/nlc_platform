@@ -79,6 +79,13 @@ class LegalDeadlineDefinition(Base):
         nullable=False,
     )
     event_type: Mapped[str] = mapped_column(String(50), nullable=False)
+    # Normalized deadline fields consumed by the single deterministic evaluator.
+    form: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    anchor_event: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    deadline_days: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    statutory_section: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    source_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    scope: Mapped[str] = mapped_column(String(32), nullable=False, server_default="DISABLED")
     title: Mapped[str] = mapped_column(String(300), nullable=False)
     trigger_fact_key: Mapped[str] = mapped_column(String(120), nullable=False)
     period_label: Mapped[str] = mapped_column(String(100), nullable=False)
