@@ -27,6 +27,7 @@ from fastapi.encoders import jsonable_encoder
 from dataclasses import fields as dataclass_fields
 from datetime import UTC, datetime
 from typing import NamedTuple
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import and_, false, func, select, text, true, update
 
@@ -764,11 +765,18 @@ class ComplianceService(BaseService[ComplianceFlag]):
             if fact_record.is_verified_document_fact():
                 verified_fact_records[fact.fact_key] = fact_record
 
+        # Capture one evaluation instant and inject its Dhaka business date
+        # into every rule. Rule logic must never call now() independently.
+        evaluation_timestamp = datetime.now(UTC)
+        evaluation_date = evaluation_timestamp.astimezone(
+            ZoneInfo("Asia/Dhaka")
+        ).date()
+
         # ── Step 2: Run rule engine ────────────────────────────────
         # Explicit injection supports deterministic tests and controlled
         # evaluation runs. Production callers retain the canonical engine.
         engine = rule_engine if rule_engine is not None else get_rule_engine()
-        output = engine.evaluate(profile)
+        output = engine.evaluate(profile, today=evaluation_date)
         from canonical_architecture.rjsc_scope import filter_rjsc_items
         output.flags = filter_rjsc_items(output.flags)
 
@@ -1174,8 +1182,8 @@ class ComplianceService(BaseService[ComplianceFlag]):
         await self.db.execute(
             select(Company.id).where(Company.id == company_id).with_for_update()
         )
-        now = datetime.now(UTC)
-        today = business_date_today()
+        now = evaluation_timestamp
+        today = evaluation_date
         score = output.score_breakdown.final_score
         risk_band_value = getattr(output.score_breakdown.risk_band, 'value', output.score_breakdown.risk_band)
         risk_band = RiskBand(risk_band_value)
