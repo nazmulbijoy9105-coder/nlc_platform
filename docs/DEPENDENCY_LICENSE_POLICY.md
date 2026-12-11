@@ -123,13 +123,10 @@ Additional exact-release mappings added after the runtime inventory was inspecte
 | MarkupSafe 2.1.5 | `BSD License; BSD-3-Clause` | BSD-3-Clause | [LICENSE.rst](https://github.com/pallets/markupsafe/blob/2.1.5/LICENSE.rst) |
 | colorama 0.4.6 | `BSD License` | BSD-3-Clause | [LICENSE.txt](https://github.com/tartley/colorama/blob/0.4.6/LICENSE.txt) |
 | commonmark 0.9.2 | `BSD License; BSD-3-Clause` | BSD-3-Clause | [Debian source package 0.9.2-1 LICENSE](https://sources.debian.org/src/commonmark/0.9.2-1/LICENSE) and [setup.py](https://sources.debian.org/src/commonmark/0.9.2-1/setup.py) (distribution source evidence, not an upstream release tag). |
-| cssselect2 0.9.0 | `BSD License` | BSD-3-Clause | [LICENSE](https://github.com/Kozea/cssselect2/blob/0.9.0/LICENSE) |
 | httpx 0.28.1 | `BSD License; BSD-3-Clause` | BSD-3-Clause | [release-tagged pyproject metadata](https://github.com/encode/httpx/blob/0.28.1/pyproject.toml) (package metadata, not a standalone LICENSE file). |
 | itsdangerous 2.2.0 | `BSD License` | BSD-3-Clause | [LICENSE.txt](https://github.com/pallets/itsdangerous/blob/2.2.0/LICENSE.txt) |
 | prompt-toolkit 3.0.52 | `BSD License` | BSD-3-Clause | [LICENSE](https://github.com/prompt-toolkit/python-prompt-toolkit/blob/3.0.52/LICENSE) |
-| pydyf 0.12.1 | `BSD License` | BSD-3-Clause | [LICENSE](https://github.com/CourtBouillon/pydyf/blob/v0.12.1/LICENSE) |
-| tinycss2 1.5.1 | `BSD License` | BSD-3-Clause | [LICENSE](https://github.com/Kozea/tinycss2/blob/v1.5.1/LICENSE) |
-| WeasyPrint 70.0 | `BSD License` | BSD-3-Clause | [LICENSE](https://github.com/Kozea/WeasyPrint/blob/v70.0/LICENSE) |
+| Playwright 1.65.0 | `Apache Software License` | Apache-2.0 | [PyPI release metadata](https://pypi.org/project/playwright/1.65.0/) (verified 2026-12-10) and [release-tagged pyproject metadata](https://github.com/microsoft/playwright-python/blob/v1.65.0/pyproject.toml). |
 | smmap 5.0.3 | `BSD License; BSD-3-Clause` | BSD-3-Clause | [LICENSE](https://github.com/gitpython-developers/smmap/blob/v5.0.3/LICENSE) |
 | python-dateutil 2.9.0 | `Apache Software License; BSD License; Dual License` | Apache-2.0 AND BSD-3-Clause | [LICENSE](https://github.com/dateutil/dateutil/blob/2.9.0/LICENSE) states Apache-2.0 applies to later contributions and BSD-3-Clause applies to all code. |
 
@@ -138,57 +135,49 @@ also normalized as Apache-2.0. They do not authorize any other Apache-family
 or custom terms.
 
 
-### Mandatory PDF dependency still awaiting licence disposition
+### 5.2 PDF renderer migration (2026-12-12)
 
-WeasyPrint 70.0 imports `pyphen` at module import time in its release source
-([line_break.py](https://github.com/Kozea/WeasyPrint/blob/v70.0/weasyprint/text/line_break.py)),
-and NLC's PDF rendering service imports WeasyPrint
-(`app/services/pdf_render.py`). It is therefore not safe to remove Pyphen
-from the production dependency graph without replacing or substantially
-modifying the PDF renderer. The runtime requirements now pin the actually
-pinned `pyphen==0.19.0` consistently in the runtime and development manifests so the Docker image and SBOM do not omit a required
-runtime module. This is a technical dependency correction, **not** a licence
-approval. Its GPL/LGPL/MPL alternative expression remains a release blocker.
+The production PDF path has been changed from WeasyPrint 70.0 to Playwright
+1.65.0 with its pinned Chromium build. Playwright's exact PyPI release metadata
+declares Apache-2.0; Apache-2.0 is already an approved license family under
+Section 2. The Playwright Python package depends on greenlet, which is already
+pinned and approved in the runtime inventory. This is a technical replacement,
+not a new license-family approval or a package-specific exception.
 
-Certifi remains a required dependency of the current Requests-based HTTP
-stack. No tested drop-in replacement has been established in this change.
-Its MPL-2.0 terms therefore remain blocked; do not remove it or substitute a
-system CA path without integration tests covering every Requests and SDK TLS
-call path. A separate HTTP transport migration or a documented owner
-disposition is required before release.
+- **Removed:** WeasyPrint 70.0 and Pyphen 0.19.0 from both runtime and full
+  requirements. The WeasyPrint-only CSS/PDF stack entries
+  (cssselect2, fonttools, pydyf, tinycss2, tinyhtml5 and zopfli) were removed
+  from the pinned manifests after the renderer migration. webencodings remains
+  because html5lib still requires it.
+- **Renderer boundary:** all browser requests are intercepted. Only a bundled
+  file directly inside app/static/brand is served through the synthetic
+  nlc-assets.invalid origin. file://, data:, HTTP(S), metadata endpoints and
+  every other resource origin are aborted. JavaScript, service workers and
+  downloads are disabled. The PDF is emitted with Chromium's tagged-PDF option.
+- **Deployment:** the Docker image installs the Chromium build associated with
+  Playwright 1.65.0 during image construction. No browser download is performed
+  at application runtime.
+- **Regression gate:** Docker runtime smoke must render Bengali text and the
+  NLC logo as the non-root runtime user, verify tagged PDF structure, and
+  prove local-file content is not embedded. Unit tests additionally verify
+  that all non-allowlisted origins are aborted. The replacement is not accepted
+  for production until those exact-SHA tests pass and representative report
+  fidelity, pagination, Bengali font rendering and performance are reviewed.
+- **Certifi 2026.11.20:** remains in the runtime graph for Requests and the
+  current HTTP/TLS client dependency graph. Its MPL-2.0 license remains blocked.
+  No license exception, scanner suppression, module shadowing or TLS weakening
+  is introduced by the PDF renderer change. A separately tested system trust
+  store/HTTP transport migration is still required before the dependency gate
+  can pass.
+- **Release behavior:** dependency-license CI remains fail-closed while
+  Certifi or any other unapproved package remains installed. The Chromium
+  replacement does not authorize legal/scoring release, production migration,
+  or deployment.
 
-### 5.2 Safe-mode disposition for required PDF and TLS dependencies (2026-12-09)
-
-No licence exception or new licence-family approval is made by this disposition.
-
-- **Pyphen 0.19.0:** retain the exact runtime pin because WeasyPrint 70.0 imports
-  Pyphen at module import time and the production PDF renderer uses WeasyPrint.
-  Do not remove Pyphen, replace its dictionaries, or disable the import through
-  monkey-patching until a replacement renderer has passed document-fidelity,
-  Unicode/Bangla-font, pagination, accessibility, performance, and security
-  regression tests on representative production reports. The installed
-  Pyphen distribution remains a GPL/LGPL/MPL review blocker; version pinning
-  is inventory accuracy only.
-- **Certifi 2026.11.20:** retain the exact runtime pin while Requests and the
-  current Botocore/S3 SDK dependency graph require it. Do not uninstall it,
-  shadow its Python module, or globally inject a system trust store. Do not
-  switch TLS verification off. An OS trust-store migration may be evaluated
-  only as a separate transport change with explicit system-CA configuration
-  and integration tests for Requests, Botocore/S3, HTTPX, outbound API calls,
-  proxy configuration, certificate rotation, and invalid/expired certificate
-  rejection. The currently installed Certifi distribution remains an
-  MPL-2.0 review blocker.
-- **Release behavior:** dependency-license CI remains fail-closed while either
-  package is installed and lacks an authorised, dated disposition. These
-  packages are retained for runtime correctness, not allowlisted. Production
-  image promotion, deployment, and release acceptance remain blocked. No
-  blanket exception, scanner suppression, or weakened checker is permitted.
-
-The alternative-renderer and system-trust-store work must be implemented and
-validated in a separate, reviewable change before either dependency can be
-removed from the resolved runtime inventory. Re-run the complete installed
-runtime inventory and preserve exact-SHA test evidence before changing either
-disposition.
+The current package license evidence is the Playwright 1.65.0 PyPI record
+verified on 2026-12-10 and its release-tagged project metadata. Re-run the
+complete installed runtime inventory and preserve exact-SHA Docker/PDF evidence
+before changing this disposition.
 
 ## 6. Change control
 
