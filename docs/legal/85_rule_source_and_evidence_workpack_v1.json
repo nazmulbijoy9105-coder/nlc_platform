@@ -11906,7 +11906,9 @@
           "publication_date": "1947-03-11",
           "effective_from": null,
           "effective_to": null,
-          "status": "OFFICIAL_CONSOLIDATED_LAW_PORTAL_COPY; ORIGINAL_1947_GAZETTE_BYTES_NOT_LOCATED; LEGAL_EFFECT_AND_SCOPE_REVIEW_REQUIRED"
+          "status": "OFFICIAL_CONSOLIDATED_LAW_PORTAL_COPY; ORIGINAL_1947_GAZETTE_BYTES_NOT_LOCATED; LEGAL_EFFECT_AND_SCOPE_REVIEW_REQUIRED",
+          "source_id": "SRC-e047ceec82f33a01",
+          "official_primary_record_id": "SRC-e047ceec82f33a01"
         },
         "provision_candidates": [],
         "amendment_events": [
@@ -13096,7 +13098,9 @@
           "publication_date": "2023-05-29",
           "effective_from": null,
           "effective_to": null,
-          "status": "OFFICIAL_DPP_GAZETTE_LOCATED; ORIGINAL_BYTES_RECAPTURE_REQUIRED; LEGAL_EFFECT_AND_SCOPE_REVIEW_REQUIRED"
+          "status": "OFFICIAL_DPP_GAZETTE_LOCATED; ORIGINAL_BYTES_RECAPTURE_REQUIRED; LEGAL_EFFECT_AND_SCOPE_REVIEW_REQUIRED",
+          "source_id": "BD_BIDA_PROCEDURE_2023_29_MAY",
+          "official_primary_record_id": "BD_BIDA_PROCEDURE_2023_29_MAY"
         },
         "provision_candidates": [],
         "amendment_events": [],
@@ -18223,7 +18227,8 @@
           "effective_from": null,
           "effective_to": null,
           "status": "OFFICIAL_CONSOLIDATED_LAW_PORTAL_TEXT; ORIGINAL_1899_GAZETTE_BYTES_NOT_REVALIDATED; LEGAL_EFFECT_REVIEW_REQUIRED",
-          "source_id": "SRC-63a9ad112d1edb48"
+          "source_id": "SRC-63a9ad112d1edb48",
+          "official_primary_record_id": "SRC-63a9ad112d1edb48"
         },
         "provision_candidates": [],
         "amendment_events": [
