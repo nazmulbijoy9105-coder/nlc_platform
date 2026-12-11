@@ -57,9 +57,12 @@ actual NLC approvals or reviewer identities.
     "decision": "VALIDATED",
     "jurisdiction": "BD",
     "rule_id": "AGM-001",
+    "reviewer_id": "UUID of the actual reviewer account",
     "reviewer_name": "REQUIRED — actual reviewer name",
     "reviewer_qualification": "REQUIRED — verified Bangladesh legal qualification",
     "enrolment_number": "REQUIRED — independently checked enrolment",
+    "reviewer_credential_record_id": "UUID from the trusted credential registry",
+    "reviewer_credential_sha256": "64 lowercase hexadecimal characters",
     "reviewed_at": "YYYY-MM-DD",
     "exact_proposition": "REQUIRED — reviewed legal proposition",
     "exact_provision": "REQUIRED — exact source provision",
@@ -97,6 +100,24 @@ correctness. Its event metadata must explicitly preserve
 `legal_verification_status_unchanged=true` and
 `source_artifact_bytes_independently_checked=false`; the qualified legal review
 must independently attest to the checked source bytes.
+
+## Outstanding credential trust-root blocker
+
+The current schema does not yet contain the independently maintained
+qualified-reviewer credential registry. A name, qualification string,
+enrolment number, or boolean supplied in `approval_evidence` is not proof of
+professional status. The runtime now requires a separately loaded trusted
+reviewer record, including an independently verified credential digest,
+evidence URI, verifier distinct from the reviewer, and a credential validity
+interval covering the legal review date. The current loader does not yet load
+that registry, so it passes no trusted reviewer record and authorizes no rule.
+This is intentional fail-closed behavior.
+
+A follow-on migration must create the protected reviewer credential registry,
+its independent verification/revocation history, signed read policy and
+least-privilege grants. The runtime may only pass a database-verified record
+to the approval validator after those controls and integration tests exist.
+Do not populate approval rows or mark any rule legally released before then.
 
 ## Current one-source limitation
 
