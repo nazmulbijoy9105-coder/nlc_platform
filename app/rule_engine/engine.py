@@ -1116,6 +1116,7 @@ class NLCRuleEngine:
         # authority, resolved qualifications and a recorded adjudication.
         from canonical_architecture.legal_proposition import (
             QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
+            assess_proposition_application,
             proposition_authorization_status,
             temporal_resolution_for_company_evaluation,
         )
@@ -1150,15 +1151,51 @@ class NLCRuleEngine:
                     proposition, company
                 )
                 detail["legal_temporal_resolution"] = temporal_resolution
+            application_assessment = None
+            if proposition is not None and temporal_resolution is not None:
+                verified_fact_keys = set(
+                    getattr(company, "verified_fact_keys", frozenset()) or ()
+                )
+                conflicted_fact_keys = set(
+                    getattr(company, "conflicted_fact_keys", frozenset()) or ()
+                )
+                required_fact_states = {
+                    key: (
+                        "CONFLICTED" if key in conflicted_fact_keys
+                        else "VERIFIED" if key in verified_fact_keys
+                        else "UNKNOWN"
+                    )
+                    for key in proposition.required_fact_keys
+                }
+                event_date_value = temporal_resolution.get("event_date")
+                try:
+                    event_date_value = (
+                        date.fromisoformat(event_date_value)
+                        if isinstance(event_date_value, str) else event_date_value
+                    )
+                except ValueError:
+                    event_date_value = None
+                application_assessment = assess_proposition_application(
+                    proposition,
+                    event_date=event_date_value if isinstance(event_date_value, date) else None,
+                    required_fact_states=required_fact_states,
+                    qualified_legal_reviewer_ids=qualified_reviewer_ids,
+                )
+                detail["legal_application_assessment"] = application_assessment
             temporal_selection_authorized = bool(
                 temporal_resolution is not None
                 and temporal_resolution.get("status") == "SELECTED"
                 and temporal_resolution.get("event_date_verification_status") == "VERIFIED"
                 and not temporal_resolution.get("unresolved_temporal_issues")
             )
+            application_ready = bool(
+                application_assessment is not None
+                and application_assessment.get("status") == "READY_FOR_RULE_EVALUATION"
+            )
             statutory_authorized = bool(
                 proposition_gate.get("authorized") is True
                 and temporal_selection_authorized
+                and application_ready
             )
             detail["legal_proposition"] = proposition_gate
             detail["legal_proposition_status"] = proposition_gate["status"]
@@ -1166,7 +1203,10 @@ class NLCRuleEngine:
             if not statutory_authorized:
                 detail.update({
                     "legal_validation_status": (
-                        "PENDING_COMPANY_EVENT_DATE_TEMPORAL_SELECTION"
+                        "PENDING_REQUIRED_FACT_OR_EVIDENCE_VERIFICATION"
+                        if proposition_gate.get("authorized") is True
+                        and temporal_selection_authorized
+                        else "PENDING_COMPANY_EVENT_DATE_TEMPORAL_SELECTION"
                         if proposition_gate.get("authorized") is True
                         else "PENDING_SOURCE_VERIFICATION_AND_OWNER_DISPOSITION"
                     ),
