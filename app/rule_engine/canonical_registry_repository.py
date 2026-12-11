@@ -453,7 +453,8 @@ async def load_persisted_legal_approval_rule_ids(
             approved.add(rule_id)
         from canonical_architecture.rjsc_scope import is_rjsc_rule_in_scope
         return frozenset(rule_id for rule_id in approved if is_rjsc_rule_in_scope(rule_id))
-    except DBAPIError:
-        # Permission, RLS, schema or connectivity failures are authorization
-        # failures. The engine receives an empty set and remains fail-closed.
+    except Exception:
+        # Permission, RLS, schema, malformed-row or connectivity failures are
+        # authorization failures. The engine receives an empty set and remains
+        # fail-closed; no exception path can fall back to process-local approval.
         return frozenset()
