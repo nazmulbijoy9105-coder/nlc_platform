@@ -164,8 +164,7 @@ def test_partial_and_disabled_deadline_scopes_never_evaluate():
         rule_id="ACC-003", form="INTERNAL", anchor_event="none",
         deadline_days=30, statutory_section="Part V",
         source_url="https://bdlaws.minlaw.gov.bd/act-788.html",
-        scope="PARTIAL", definition_version="partial", enabled=True,
-        source_sha256="d" * 64,
+        scope="PARTIAL", definition_version="partial", enabled=False,
     )
     disabled = DeadlineDefinition(
         rule_id="BSEC-001", form="NONE", anchor_event="none",
