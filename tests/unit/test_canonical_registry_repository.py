@@ -5,7 +5,10 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from sqlalchemy.exc import DBAPIError
 
-from app.rule_engine.canonical_registry_repository import resolve_from_registry
+from app.rule_engine.canonical_registry_repository import (
+    load_persisted_legal_approval_rule_ids,
+    resolve_from_registry,
+)
 from app.rule_engine.canonical_identity import canonical_definition_hash
 
 
@@ -138,3 +141,33 @@ async def test_repository_rejects_missing_jurisdiction_before_database_access():
 
     assert result.status == "INVALID_LOOKUP_KEY"
     assert not session.execute.called
+
+
+@pytest.mark.asyncio
+async def test_persisted_legal_approval_loader_returns_no_authorizations_for_empty_registry():
+    result = MagicMock()
+    result.mappings.return_value.all.return_value = []
+    session = MagicMock()
+    session.execute = AsyncMock(return_value=result)
+
+    approved = await load_persisted_legal_approval_rule_ids(
+        session, effective_date=date(2026, 12, 12)
+    )
+
+    assert approved == frozenset()
+    assert session.execute.await_count == 1
+
+
+@pytest.mark.asyncio
+async def test_persisted_legal_approval_loader_rejects_database_permission_failure():
+    session = MagicMock()
+    session.execute = AsyncMock(
+        side_effect=DBAPIError("SELECT", {}, Exception("RLS denied"))
+    )
+
+    approved = await load_persisted_legal_approval_rule_ids(
+        session, effective_date=date(2026, 12, 12)
+    )
+
+    assert approved == frozenset()
+    assert session.execute.await_count == 1
