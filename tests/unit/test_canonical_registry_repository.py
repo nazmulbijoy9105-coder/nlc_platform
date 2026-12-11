@@ -6,6 +6,8 @@ import pytest
 from sqlalchemy.exc import DBAPIError
 
 from app.rule_engine.canonical_registry_repository import (
+    _release_event_chain_is_valid,
+    _valid_legal_approval_evidence,
     load_persisted_legal_approval_rule_ids,
     resolve_from_registry,
 )
@@ -171,3 +173,24 @@ async def test_persisted_legal_approval_loader_rejects_database_permission_failu
 
     assert approved == frozenset()
     assert session.execute.await_count == 1
+
+
+def test_legal_approval_evidence_rejects_product_owner_event_without_counsel_review():
+    evidence = {
+        "approval_policy": "qualified_bd_legal_practitioner_plus_product_owner_disposition",
+        "qualified_legal_review": {},
+        "source_evidence": {},
+        "product_owner_disposition": {"decision": "APPROVED"},
+    }
+    assert not _valid_legal_approval_evidence(
+        evidence, rule_id="AGM-001", revision={}, event=None
+    )
+
+
+def test_release_event_chain_rejects_broken_predecessor_link():
+    event = {
+        "sequence_no": 4,
+        "previous_event_hash": "not-the-previous-hash",
+        "event_hash": "a" * 64,
+    }
+    assert _release_event_chain_is_valid([event]) is False
