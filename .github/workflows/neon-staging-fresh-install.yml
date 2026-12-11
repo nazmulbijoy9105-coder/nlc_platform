@@ -4,7 +4,7 @@ on:
   push:
     branches: ["feat/declarative-deadline-engine-20261211"]
   pull_request:
-    branches: ["feat/85-rule-authority-register-20261211"]
+    branches: ["main", "feat/85-rule-authority-register-20261211"]
     types: [opened, synchronize, reopened]
     paths:
       - "alembic/**"
