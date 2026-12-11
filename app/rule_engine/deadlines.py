@@ -194,7 +194,10 @@ def evaluate(
     due = deadline_due_date(definition, event_date, timezone=timezone)
     if evaluation_timestamp is not None:
         evaluated_on = _local_date(evaluation_timestamp, timezone)
-        if _local_date(event_date, timezone) > evaluated_on:
+        if (
+            definition.deadline_direction == "AFTER_EVENT"
+            and _local_date(event_date, timezone) > evaluated_on
+        ):
             return DeadlineStatus.INSUFFICIENT_DATA
         if filed_date is not None and _local_date(filed_date, timezone) > evaluated_on:
             return DeadlineStatus.INSUFFICIENT_DATA
