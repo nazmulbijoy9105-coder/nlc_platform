@@ -333,6 +333,8 @@ class ScoreHistoryEntry(BaseModel):
     yellow_flags: int
     snapshot_date: str
     evaluation_status: str = "NOT_EVALUATED"
+    rule_registry_hash: str | None = None
+    deadline_table_hash: str | None = None
     score_label: str = "Historical screening score"
     screening_only: bool = True
     legal_advice: bool = False
@@ -436,6 +438,8 @@ def _score_history_to_response(item: dict) -> ScoreHistoryEntry:
         yellow_flags=item.get("yellow_flags", 0) if released else 0,
         snapshot_date=item["calculated_at"],
         evaluation_status=response_status,
+        rule_registry_hash=item.get("rule_registry_hash"),
+        deadline_table_hash=item.get("deadline_table_hash"),
     )
 
 
