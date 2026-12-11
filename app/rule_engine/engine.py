@@ -2733,6 +2733,12 @@ class NLCRuleEngine:
                 and consent_deadline_status == DeadlineStatus.VIOLATION
             ):
                 consent_due_date = deadline_due_date_for_rule("DIR-007", change.event_date)
+                consent_definition = get_deadline_definition("DIR-007")
+                consent_period_value = (
+                    consent_definition.deadline_value
+                    if consent_definition and consent_definition.deadline_value is not None
+                    else consent_definition.deadline_days if consent_definition else None
+                )
                 consent_delay = (
                     max(0, ((change.consent_filed_date or self.today) - consent_due_date).days)
                     if consent_due_date is not None else 0
@@ -2757,12 +2763,8 @@ class NLCRuleEngine:
                         "delay": consent_delay,
                         "statutory_deadline": consent_due_date.isoformat() if consent_due_date else None,
                         "form": "Form IX",
-                        "deadline_period_value": (
-                            get_deadline_definition("DIR-007").deadline_value
-                            if get_deadline_definition("DIR-007") and get_deadline_definition("DIR-007").deadline_value is not None
-                            else get_deadline_definition("DIR-007").deadline_days if get_deadline_definition("DIR-007") else None
-                        ),
-                        "anchor_event": get_deadline_definition("DIR-007").anchor_event if get_deadline_definition("DIR-007") else None,
+                        "deadline_period_value": consent_period_value,
+                        "anchor_event": consent_definition.anchor_event if consent_definition else None,
                     },
                     state=RuleState.REQUIRES_LAWYER_JUDGMENT,
                     eval_state="UNKNOWN",
@@ -2822,6 +2824,13 @@ class NLCRuleEngine:
 
         if overdue_allotments:
             event, delay = max(overdue_allotments, key=lambda item: item[1])
+            allotment_deadline = deadline_due_date_for_rule("SH-001", event.event_date)
+            allotment_definition = get_deadline_definition("SH-001")
+            allotment_period = (
+                allotment_definition.deadline_value
+                if allotment_definition and allotment_definition.deadline_value is not None
+                else allotment_definition.deadline_days if allotment_definition else None
+            )
             self._add_flag(ComplianceFlag(
                 rule_id="SH-001",
                 flag_code="FORM_XV_ALLOTMENT_NOT_FILED",
@@ -2837,14 +2846,10 @@ class NLCRuleEngine:
                     "event_reference": event.event_reference,
                     "event_date": event.event_date.isoformat(),
                     "delay_days": delay,
-                    "statutory_deadline": deadline_due_date_for_rule("SH-001", event.event_date).isoformat() if deadline_due_date_for_rule("SH-001", event.event_date) else None,
+                    "statutory_deadline": allotment_deadline.isoformat() if allotment_deadline else None,
                     "form": "Form XV",
-                    "deadline_period_days": (
-                        get_deadline_definition("SH-001").deadline_value
-                        if get_deadline_definition("SH-001") and get_deadline_definition("SH-001").deadline_value is not None
-                        else get_deadline_definition("SH-001").deadline_days if get_deadline_definition("SH-001") else None
-                    ),
-                    "anchor_event": get_deadline_definition("SH-001").anchor_event if get_deadline_definition("SH-001") else None,
+                    "deadline_period_days": allotment_period,
+                    "anchor_event": allotment_definition.anchor_event if allotment_definition else None,
                     "filing_evidence_ref": event.filing_evidence_ref,
                     "overdue_event_count": len(overdue_allotments),
                 },
@@ -2876,6 +2881,13 @@ class NLCRuleEngine:
 
         if overdue_capital_increases:
             event, delay = max(overdue_capital_increases, key=lambda item: item[1])
+            capital_increase_deadline = deadline_due_date_for_rule("SH-003", event.event_date)
+            capital_increase_definition = get_deadline_definition("SH-003")
+            capital_increase_period = (
+                capital_increase_definition.deadline_value
+                if capital_increase_definition and capital_increase_definition.deadline_value is not None
+                else capital_increase_definition.deadline_days if capital_increase_definition else None
+            )
             self._add_flag(ComplianceFlag(
                 rule_id="SH-003",
                 flag_code="FORM_IV_CAPITAL_INCREASE_NOT_FILED",
@@ -2884,21 +2896,17 @@ class NLCRuleEngine:
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                 description=(
                     f"Verified capital-increase resolution {event.event_reference} has no "
-                    f"verified Form IV filing within the source-linked section 56 period; {delay} days after the event."
+                    f"verified Form IV filing after the source-linked section 56 deadline; {delay} days overdue."
                 ),
                 statutory_basis="Section 56, Companies Act 1994 (Bangladesh)",
                 detail={
                     "event_reference": event.event_reference,
                     "event_date": event.event_date.isoformat(),
                     "delay_days": delay,
-                    "statutory_deadline": deadline_due_date_for_rule("SH-003", event.event_date).isoformat() if deadline_due_date_for_rule("SH-003", event.event_date) else None,
+                    "statutory_deadline": capital_increase_deadline.isoformat() if capital_increase_deadline else None,
                     "form": "Form IV",
-                    "deadline_period_days": (
-                        get_deadline_definition("SH-003").deadline_value
-                        if get_deadline_definition("SH-003") and get_deadline_definition("SH-003").deadline_value is not None
-                        else get_deadline_definition("SH-003").deadline_days if get_deadline_definition("SH-003") else None
-                    ),
-                    "anchor_event": get_deadline_definition("SH-003").anchor_event if get_deadline_definition("SH-003") else None,
+                    "deadline_period_days": capital_increase_period,
+                    "anchor_event": capital_increase_definition.anchor_event if capital_increase_definition else None,
                     "filing_evidence_ref": event.filing_evidence_ref,
                     "overdue_event_count": len(overdue_capital_increases),
                 },
