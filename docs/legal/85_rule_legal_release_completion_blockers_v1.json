@@ -172,7 +172,7 @@
     "partial_rules": "Non-scoring, non-risk, non-rescue and non-release eligible; neutral informational record only.",
     "disabled_rules": "No violation emission, no scoring, no risk, no rescue and no customer-facing active-flag output.",
     "core_rules": "RJSC private limited company scope only; score eligibility remains subject to independent legal verification, applicability, evidence and owner disposition.",
-    "scope_version": "RJSC_SCOPE_2026-12-11.2",
+    "scope_version": "RJSC_SCOPE_2026-12-11.3",
     "deadline_candidate_rule_count": 27,
     "deadline_candidate_rule_ids": [
       "ACC-001",
