@@ -1,56 +1,56 @@
 # Persisted legal-approval runtime contract
 
 **Status:** implementation contract; no rule is approved by this document.
-**Current release state:** legal release \`false\`; scoring release \`false\`;
+**Current release state:** legal release `false`; scoring release `false`;
 customer-facing score publication remains disabled.
 
 ## Purpose
 
 The runtime must not treat a process-local allowlist, a product-owner decision,
-a canonical identity match, or an \`approval_state\` label by itself as legal
-verification. \`ComplianceService\` loads the persisted registry through the
+a canonical identity match, or an `approval_state` label by itself as legal
+verification. `ComplianceService` loads the persisted registry through the
 signed application session and passes only fully validated rule IDs to the
 deterministic engine.
 
 If a table is hidden by RLS, a query fails, an event hash is invalid, an
 effective interval is absent, or any evidence field is incomplete, the loader
 returns no authorization for that rule. It never grants write access to
-\`nlc_app_role\`.
+`nlc_app_role`.
 
 ## Required database state
 
 For one engine rule ID, all of the following must hold:
 
-1. \`legal_rule_identities\`: jurisdiction \`BD\`, identity status \`ACTIVE\`, and
-   exact obligation key \`BD:NLC_ENGINE_REGISTRY_V2:<RULE_ID>\`.
-2. \`legal_rule_aliases\`: namespace \`NLC_ENGINE_REGISTRY_V2\`, historical rule
-   ID exactly \`<RULE_ID>\`, resolution status \`RESOLVED\`, and a half-open
+1. `legal_rule_identities`: jurisdiction `BD`, identity status `ACTIVE`, and
+   exact obligation key `BD:NLC_ENGINE_REGISTRY_V2:<RULE_ID>`.
+2. `legal_rule_aliases`: namespace `NLC_ENGINE_REGISTRY_V2`, historical rule
+   ID exactly `<RULE_ID>`, resolution status `RESOLVED`, and a half-open
    effective interval containing the evaluation date.
-3. \`legal_rule_revisions\`: exactly one candidate for that rule, approval state
-   \`APPROVED\`, effective interval containing the evaluation date, and a valid
+3. `legal_rule_revisions`: exactly one candidate for that rule, approval state
+   `APPROVED`, effective interval containing the evaluation date, and a valid
    canonical-JSON SHA-256 definition hash.
-4. The revision's \`provision_reference\` must equal the provision independently
+4. The revision's `provision_reference` must equal the provision independently
    reviewed by Bangladesh counsel and the exact provision on the source mapping.
-5. \`evaluator_artifact_hash\` must equal the SHA-256 of the deployed
-   \`app/rule_engine/engine.py\`. A changed evaluator therefore invalidates the
+5. `evaluator_artifact_hash` must equal the SHA-256 of the deployed
+   `app/rule_engine/engine.py`. A changed evaluator therefore invalidates the
    old approval until reviewed against the new artifact.
 6. The legal source must have an artifact SHA-256, artifact URI, exact rule
-   mapping, \`RULE_BASIS\` mapping kind, provision citation and rationale.
+   mapping, `RULE_BASIS` mapping kind, provision citation and rationale.
    The source and revision effective intervals must match for this single-source
    contract.
-7. The global \`legal_rule_release_events\` hash chain must verify from its first
+7. The global `legal_rule_release_events` hash chain must verify from its first
    event through the latest event. A product-owner approval must match the
    revision's rule ID, source ID, mapping ID, actor ID and source digest. It must
    also be the latest product-owner event for that rule; a later revocation or
    replacement event invalidates the older approval.
 
-## Required \`approval_evidence\` structure
+## Required `approval_evidence` structure
 
-\`legal_rule_revisions.approval_evidence\` must be a JSON object with the
+`legal_rule_revisions.approval_evidence` must be a JSON object with the
 following contract. Values shown as examples are schema examples only, not
 actual NLC approvals or reviewer identities.
 
-\`\`\`json
+```json
 {
   "approval_policy": "qualified_bd_legal_practitioner_plus_product_owner_disposition",
   "qualified_legal_review": {
@@ -90,12 +90,12 @@ actual NLC approvals or reviewer identities.
     "event_hash": "64 lowercase hexadecimal characters"
   }
 }
-\`\`\`
+```
 
 The product-owner event is a separate decision and does not certify legal
 correctness. Its event metadata must explicitly preserve
-\`legal_verification_status_unchanged=true\` and
-\`source_artifact_bytes_independently_checked=false\`; the qualified legal review
+`legal_verification_status_unchanged=true` and
+`source_artifact_bytes_independently_checked=false`; the qualified legal review
 must independently attest to the checked source bytes.
 
 ## Current one-source limitation
@@ -113,11 +113,11 @@ putting additional citations in free text.
 Per-rule statutory-finding authorization is not scoring release. Even if a
 rule later satisfies this persisted contract:
 
-- \`legal_release_authorized\` remains false until the full product/legal release
+- `legal_release_authorized` remains false until the full product/legal release
   gate is independently satisfied.
-- \`scoring_release_authorized\` remains false until the separate scoring gate
+- `scoring_release_authorized` remains false until the separate scoring gate
   is satisfied.
-- \`LEGAL_SCORE_RELEASED\` remains false until its release controls are
+- `LEGAL_SCORE_RELEASED` remains false until its release controls are
   independently approved.
 - UNKNOWN, DISPUTED and REQUIRES_LAWYER_JUDGMENT findings remain excluded from
   adverse scoring.
