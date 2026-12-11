@@ -1753,9 +1753,6 @@ class NLCRuleEngine:
         )
         if not extension_verified or c.agm_extension_application_date is None:
             return None
-        application_days_after_deadline = (
-            c.agm_extension_application_date - base_deadline
-        ).days
         # The application timing rule is not encoded as a fixed 30-day default.
         # Until counsel-approved timing is stored, the authenticated grant and
         # application evidence are retained for review without a guessed window.
@@ -1966,6 +1963,16 @@ class NLCRuleEngine:
                     elif self.today > deadline:
                         delay = (self.today - deadline).days
                         severity = Severity.BLACK if delay > 365 else Severity.RED
+                        period_value = (
+                            deadline_definition.deadline_value
+                            if deadline_definition.deadline_value is not None
+                            else deadline_definition.deadline_days
+                        )
+                        period_unit = (
+                            "calendar months"
+                            if deadline_definition.deadline_unit in {"MONTH", "MONTHS"}
+                            else "calendar days"
+                        )
                         self._add_flag(ComplianceFlag(
                             rule_id="AGM-001", flag_code="FIRST_AGM_DEFAULT",
                             severity=severity,
@@ -1973,8 +1980,7 @@ class NLCRuleEngine:
                             revenue_tier=RevenueTier.STRUCTURED_REGULARIZATION,
                             description=(
                                 f"First AGM was not held by the source-linked Section 81(1) "
-                                f"deadline ({deadline_definition.deadline_value or deadline_definition.deadline_days} "
-                                f"{deadline_definition.deadline_unit.lower()} from incorporation); "
+                                f"deadline ({period_value} {period_unit} from incorporation); "
                                 f"overdue by {delay} days."
                             ),
                             statutory_basis="Section 81(1), Companies Act 1994 (Bangladesh)",
