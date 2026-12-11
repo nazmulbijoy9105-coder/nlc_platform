@@ -1,7 +1,7 @@
 {
   "schema": "nlc.rule-assessment-scope",
   "schema_version": "1.0.0",
-  "scope_version": "RJSC_SCOPE_2026-12-11.2",
+  "scope_version": "RJSC_SCOPE_2026-12-11.3",
   "effective_date": "2026-12-11",
   "assessment_scope": "RJSC_ONLY",
   "jurisdiction": "Bangladesh",
@@ -1035,5 +1035,46 @@
       "release_eligible": false,
       "scope": "DISABLED"
     }
-  ]
+  ],
+  "deadline_policy": {
+    "deadline_rule_ids": [
+      "ACC-001",
+      "ACC-002",
+      "AGM-001",
+      "AGM-002",
+      "AGM-003",
+      "AGM-004",
+      "AR-001",
+      "AR-002",
+      "AR-003",
+      "AR-004",
+      "AUD-001",
+      "CAP-002",
+      "CAP-004",
+      "CHG-001",
+      "DIR-001",
+      "DIR-002",
+      "DIR-003",
+      "DIR-004",
+      "DIR-007",
+      "INC-001",
+      "INC-003",
+      "OFF-001",
+      "SH-001",
+      "SH-003",
+      "STR-001",
+      "STR-002",
+      "STR-003"
+    ],
+    "no_deadline_rule_ids": [
+      "TR-001",
+      "MEM-001",
+      "REG-001",
+      "REG-002",
+      "REG-003",
+      "BOD-001",
+      "BOD-002",
+      "BOD-003"
+    ]
+  }
 }
