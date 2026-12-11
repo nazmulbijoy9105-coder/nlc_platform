@@ -44,3 +44,7 @@ These differences are not resolved by choosing the newer file, the larger candid
 ## Release consequence
 
 The 85-rule catalogue remains candidate data. The source hash register's 85/85 row coverage is not equivalent to 85 authenticated instruments, 85 complete amendment chains or 85 resolved operative intervals. The known completion blockers remain open. `LEGAL_SCORE_RELEASED` and score-release authorization remain false; no rule is promoted to legally verified or score-eligible by this reconciliation.
+
+## Proposition migration repair
+
+The 0136 temporal-mapping migration was syntactically malformed in the proposition-stack parent (duplicated downgrade body and a broken quoted constraint expression). The working branch repairs that new, unapplied migration revision while retaining its revision ID and parent. The repair adds the temporal version/event-date columns and fail-closed validation constraint. No migration has been stamped, skipped, reordered or applied to production; the new Neon staging database is still empty.
