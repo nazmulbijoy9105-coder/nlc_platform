@@ -1,19 +1,18 @@
 """Integration proof for the one-time AGM legacy-default quarantine migration."""
-from datetime import datetime, timezone
 import importlib.util
+from datetime import date, datetime, timezone
 from pathlib import Path
 import uuid
-from datetime import date
 
 import pytest
 from alembic.migration import MigrationContext
 from alembic.operations import Operations
 from sqlalchemy import text
 
-from app.models.filings import AGM
 from app.models.company import Company
-from app.models.user import User
 from app.models.enums import CompanyStatus, RiskBand, UserRole
+from app.models.filings import AGM
+from app.models.user import User
 
 
 @pytest.mark.asyncio
@@ -59,7 +58,7 @@ async def test_0055_preserves_legacy_defaults_and_quarantines_unverified_values(
     )
     verified = AGM(
         id=verified_id,
-        company_id=db_company.id,
+        company_id=company.id,
         financial_year=2026,
         members_present=1,
         members_present_verified=True,
