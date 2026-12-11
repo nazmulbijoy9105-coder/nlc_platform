@@ -3362,9 +3362,10 @@
         "url": "https://www.dpp.gov.bd/upload_file/gazettes/50274_17214.pdf",
         "source_id": "BD_BIDA_PROCEDURE_2023_29_MAY",
         "date": "2023-05-29",
-        "publication_date": "2023-05-29",
+        "publication_date": "2023-09-07",
         "status": "OFFICIAL_DPP_GAZETTE_LOCATED; ORIGINAL_BYTES_RECAPTURE_REQUIRED; LEGAL_EFFECT_AND_SCOPE_REVIEW_REQUIRED",
-        "note": "Use the DPP Gazette copy as the primary source candidate. The previously mapped 21 May PDF is actually a 2018 Economic Zones visa/work-permit guideline and is not the BIDA Procedure 2023."
+        "note": "Use the DPP Gazette copy as the primary source candidate. The previously mapped 21 May PDF is actually a 2018 Economic Zones visa/work-permit guideline and is not the BIDA Procedure 2023.",
+        "gazette_date": "2023-09-07"
       },
       "amendment_candidates": [
         {
