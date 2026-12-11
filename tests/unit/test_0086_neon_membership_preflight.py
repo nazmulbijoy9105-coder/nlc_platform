@@ -19,7 +19,7 @@ def test_0086_requires_postgresql_16_before_membership_option_columns():
 
 
 def test_0086_allows_only_the_exact_neon_control_plane_membership():
-    assert "member_role.rolname = 'neondb_owner'" in SOURCE
+    assert "member_role.rolname IN ('neondb_owner', 'nlc_migrator')" in SOURCE
     assert "granted_role.rolname IN ('nlc_app_role', 'nlc_ci_audit_role')" in SOURCE
     assert "grantor_role.rolname = 'cloud_admin'" in SOURCE
     assert "membership.admin_option IS TRUE" in SOURCE
