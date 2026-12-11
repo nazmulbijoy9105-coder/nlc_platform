@@ -24,7 +24,7 @@ from app.db_url import prepare_asyncpg_connection
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "artifacts" / "fresh-install-neon-rehearsal.json"
-EXPECTED_HEAD = "0132_merge_legal_traceability_and_candidate_ledger"
+EXPECTED_HEAD = "0133_qualified_legal_reviewer_registry"
 EXPECTED_RULES = 85
 
 
@@ -127,7 +127,9 @@ async def _application_parity(project_id: str, branch_id: str) -> dict:
                    has_table_privilege(current_user, 'public.legal_rule_revisions', 'SELECT') AS revision_select,
                    has_table_privilege(current_user, 'public.legal_rule_revisions', 'INSERT') AS revision_insert,
                    has_table_privilege(current_user, 'public.legal_rule_revisions', 'UPDATE') AS revision_update,
-                   has_table_privilege(current_user, 'public.legal_rule_revisions', 'DELETE') AS revision_delete
+                   has_table_privilege(current_user, 'public.legal_rule_revisions', 'DELETE') AS revision_delete,
+                   has_table_privilege(current_user, 'public.legal_qualified_reviewer_credentials', 'SELECT') AS reviewer_credential_select,
+                   has_table_privilege(current_user, 'public.legal_qualified_reviewer_credentials', 'INSERT') AS reviewer_credential_insert
               FROM pg_roles r WHERE r.rolname=current_user
             """
         )
@@ -136,6 +138,8 @@ async def _application_parity(project_id: str, branch_id: str) -> dict:
             or row["rolcreaterole"] or row["db_create"] or row["schema_create"]
             or row["owned_relations"] != 0
             or row["revision_select"] is not True
+            or row["reviewer_credential_select"] is not True
+            or row["reviewer_credential_insert"] is not False
             or any(row[k] for k in ("revision_insert", "revision_update", "revision_delete"))
         ):
             raise RuntimeError(f"Application least-privilege boundary failed: {dict(row) if row else None!r}")
@@ -163,10 +167,11 @@ async def _audit_parity(project_id: str, branch_id: str) -> dict:
             SELECT has_schema_privilege(current_user, 'audit', 'CREATE') AS audit_create,
                    has_table_privilege(current_user, 'audit.production_release_parity', 'SELECT') AS can_read,
                    has_table_privilege(current_user, 'audit.production_release_parity', 'INSERT') AS can_insert,
-                   has_table_privilege(current_user, 'public.companies', 'SELECT') AS can_read_companies
+                   has_table_privilege(current_user, 'public.companies', 'SELECT') AS can_read_companies,
+                   has_table_privilege(current_user, 'public.legal_qualified_reviewer_credentials', 'SELECT') AS can_read_reviewer_credentials
             """
         )
-        if row["audit_create"] or not row["can_read"] or row["can_insert"] or row["can_read_companies"]:
+        if row["audit_create"] or not row["can_read"] or row["can_insert"] or row["can_read_companies"] or row["can_read_reviewer_credentials"]:
             raise RuntimeError(f"Audit least-privilege boundary failed: {dict(row)!r}")
         parity = await audit.fetchrow("SELECT * FROM audit.production_release_parity")
         if parity is None:
@@ -246,12 +251,17 @@ async def main() -> None:
                 WHERE source_namespace='NLC_ENGINE_REGISTRY_V2') AS engine_aliases,
               (SELECT count(*) FROM public.legal_rule_revisions) AS legal_revisions,
               (SELECT count(*) FROM public.legal_rule_release_events
-                WHERE release_scope='SCORING' AND decision='APPROVED') AS scoring_approvals
+                WHERE release_scope='SCORING' AND decision='APPROVED') AS scoring_approvals,
+              (SELECT count(*) FROM public.legal_qualified_reviewer_credentials) AS trusted_reviewer_credentials
             """
         )
         if counts["legal_rules"] != EXPECTED_RULES or counts["engine_identities"] != EXPECTED_RULES or counts["engine_aliases"] != EXPECTED_RULES:
             raise RuntimeError(f"Fresh-install 85-rule parity failed: {dict(counts)!r}")
-        if counts["legal_revisions"] != 0 or counts["scoring_approvals"] != 0:
+        if (
+            counts["legal_revisions"] != 0
+            or counts["scoring_approvals"] != 0
+            or counts["trusted_reviewer_credentials"] != 0
+        ):
             raise RuntimeError(f"Fresh install unexpectedly contains legal approvals/revisions: {dict(counts)!r}")
         migration_role = await _role_parity(project_id, branch_id)
         app_role = await _application_parity(project_id, branch_id)
