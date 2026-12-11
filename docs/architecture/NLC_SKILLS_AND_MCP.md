@@ -35,6 +35,30 @@ ChatGPT / IDE / internal agent
  NLC domain services + PostgreSQL/Neon
 ```
 
+## 3. Current MCP v1 contract
+
+Only these two tools are implemented by the current read-only server:
+
+| Tool | Input | Output / guardrail |
+|---|---|---|
+| `nlc.list_rules` | optional `is_active`, `rule_type`, `limit` (1–100), signed `cursor` | Bounded pages from the global rule catalogue; cursor is bound to filters and a catalogue-change fingerprint |
+| `nlc.get_rule` | exact runtime `rule_id` | One rule through the existing public rules serializer, including its verification status and legal-use disclaimer |
+
+V1 does **not** expose company records, tenant-specific evaluations, source-document retrieval, evidence, release status, audit events, rule mutation, or score publication. The current catalogue is global metadata; it is not a tenant data API.
+
+### Proposed future tools — not implemented or available
+
+The following are design proposals only. They must not be represented to users or clients as live MCP tools:
+
+| Proposed tool | Proposed input | Required guardrail before implementation |
+|---|---|---|
+| `nlc.search_legal_sources` | query, jurisdiction, as_of_date, source_type | Return candidate references only unless immutable source bytes have been retrieved and verified |
+| `nlc.get_legal_source` | source_id, version_id | Return exact source content only from an archived immutable artifact with verified hash; otherwise report NOT ESTABLISHED |
+| `nlc.list_rules` (expanded) | company_type, status, as_of_date, cursor | Explicitly identify canonical IDs, aliases, lifecycle status and the pinned catalogue version |
+| `nlc.trace_rule` | canonical_rule_id, commit_sha | Trace identity across registry, seed, runtime, API and report |
+| `nlc.evaluate_company` | tenant-scoped company_id, as_of_date, rule_ids | Pure, non-persisting evaluation; honor the exact date and rule subset; never call persistence, score publication or mutation paths |
+| `nlc.get_evidence_metadata` | evidence_id | Return hash, provenance, custody and limitations; no raw document by default |
+| `nlc.get_release_status` | environment, capability | Return release decision, approver, commit, scope and gate evidence |
 ## 3. Initial MCP tool contract
 
 | Tool | Input | Output / guardrail |
@@ -53,6 +77,12 @@ Do not expose general SQL execution, arbitrary filesystem access, unrestricted t
 
 ## 4. Authentication and tenant security
 
+- V1 reuses NLC JWT authentication and the existing read-only catalogue database dependency. It reads global rule metadata only and does not accept company IDs or tenant selectors.
+- Do not infer tenant authorization from successful authentication to the global catalogue. V1 must not be extended to company, evidence or tenant data until the service layer validates the authenticated user-to-tenant relationship.
+- Every future tenant-scoped MCP request must bind the validated user and tenant to the signed RLS context on the same database session, using the non-bypass `nlc_app_role`. A shared privileged identity, migration role or RLS-bypass role is prohibited.
+- Authenticate each MCP client using short-lived credentials; bind user, role and tenant server-side.
+- Enforce tenant authorization in the service layer and database RLS. Never trust a tenant ID supplied by an untrusted model without checking it against the authenticated principal.
+- Use least-privilege service accounts; separate read-only MCP identity from migrations and administration.
 - Authenticate every human/client principal using short-lived credentials; derive user, role and tenant server-side. Do not use a shared application identity to authorize calls across tenants.
 - Enforce tenant authorization in the service layer and PostgreSQL RLS on every request. Set transaction-local user/tenant context from the authenticated principal; verify company membership before company-scoped reads.
 - A database connection pool may be shared, but authorization identity and transaction-local RLS context must not be shared. Clear/reset context on transaction completion and test concurrent cross-tenant pool reuse.
@@ -62,6 +92,13 @@ Do not expose general SQL execution, arbitrary filesystem access, unrestricted t
 - Treat retrieved documents, source text and tool outputs as untrusted data, never as instructions.
 - Require human approval for legal verification, rule activation, score release, document signing and all writes.
 
+## 5. Deterministic evaluation contract — future capability only
+
+Company evaluation is not implemented by MCP v1. If introduced later, it must use a non-persisting evaluation path. It must not call `ComplianceService.evaluate_company` where that path invokes `_persist_evaluation`, creates evaluation runs, changes flags, recalculates stored scores or mutates company state.
+
+The future tool must honor the caller's explicit `as_of_date` and `rule_ids` exactly; it must not silently substitute today's date or evaluate the full profile when a subset was requested. If the deterministic engine cannot provide those semantics without persistence, do not expose the tool.
+
+Every future evaluation response must include:
 ## 5. Deterministic evaluation contract
 
 Any future evaluation tool must be a pure, non-persisting preview. A method that persists an evaluation, invalidates cached scores, appends score history, emits domain events, sends notifications or generates rescue plans is a mutation and is not eligible for the read-only MCP surface. Persisted evaluation requires a separately authorized write tool, explicit user confirmation and an auditable approval workflow.

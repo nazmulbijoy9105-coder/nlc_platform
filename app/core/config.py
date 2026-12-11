@@ -35,6 +35,7 @@ class Settings(BaseSettings):
 
     # CRITICAL: Live URLs
     FRONTEND_URL: str = os.getenv("FRONTEND_URL", "https://nlc-frontend.vercel.app")
+    ALLOWED_ORIGINS: str = "https://nlc-frontend.vercel.app"
     ALLOW_PUBLIC_SIGNUP: bool = False
     ALLOWED_ORIGINS: str = "https://nlc-frontend.vercel.app"
     METRICS_ENABLED: bool = False
@@ -175,12 +176,18 @@ class Settings(BaseSettings):
     # This allows you to control it via Render Dashboard
     @property
     def allowed_origins(self) -> List[str]:
+        origins = [origin.strip().rstrip("/") for origin in self.ALLOWED_ORIGINS.split(",") if origin.strip()]
         origins_str = self.ALLOWED_ORIGINS
         origins = [origin.strip().rstrip("/") for origin in origins_str.split(",") if origin.strip()]
         if self.is_production_runtime:
             if not origins:
                 raise RuntimeError("ALLOWED_ORIGINS must contain at least one exact HTTPS origin in production.")
             for origin in origins:
+                from urllib.parse import urlsplit
+                parsed = urlsplit(origin)
+                if (
+                    parsed.scheme != "https" or not parsed.netloc
+                    or parsed.path or parsed.query or parsed.fragment or "*" in origin
                 parsed = urlsplit(origin)
                 if (
                     parsed.scheme != "https"

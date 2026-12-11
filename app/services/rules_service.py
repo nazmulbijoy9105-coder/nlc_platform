@@ -49,6 +49,66 @@ class RulesService(BaseService[LegalRule]):
             q = q.where(*filters)
         return list((await self.db.execute(q)).scalars().all())
 
+    async def get_page(
+        self,
+        *,
+        is_active: bool | None = None,
+        rule_type: str | None = None,
+        limit: int = 100,
+        after_rule_id: str | None = None,
+        expected_snapshot: str | None = None,
+    ) -> tuple[list[LegalRule], int, bool, str]:
+        """Return a bounded, keyset-paginated catalogue page.
+
+        A cursor carries the maximum rule updated_at observed on its first page.
+        If any rule changes between pages, reject the cursor instead of mixing
+        two catalogue states in one audit.
+        """
+        from sqlalchemy import func
+
+        async def snapshot_token() -> str:
+            # Count detects catalogue insertions/deletions; max(updated_at)
+            # detects normal versioned updates and soft-deletes. LegalRule's
+            # timestamp mixin maintains updated_at on writes.
+            result = await self.db.execute(
+                select(func.count(LegalRule.id), func.max(LegalRule.updated_at))
+            )
+            row_count, latest_update = result.one()
+            timestamp = latest_update.isoformat() if latest_update is not None else "__EMPTY__"
+            return f"{int(row_count)}:{timestamp}"
+
+        snapshot = await snapshot_token()
+        if expected_snapshot is not None and expected_snapshot != snapshot:
+            raise ValueError("Rule catalogue changed during pagination.")
+
+        filters = []
+        if is_active is not None:
+            filters.append(LegalRule.is_active == is_active)
+        if rule_type is not None:
+            filters.append(LegalRule.rule_type == rule_type)
+
+        count_query = select(func.count()).select_from(LegalRule)
+        if filters:
+            count_query = count_query.where(*filters)
+        count_result = await self.db.execute(count_query)
+        total = int(count_result.scalar_one())
+
+        page_query = select(LegalRule)
+        page_filters = list(filters)
+        if after_rule_id is not None:
+            page_filters.append(LegalRule.rule_id > after_rule_id)
+        if page_filters:
+            page_query = page_query.where(*page_filters)
+        page_query = page_query.order_by(LegalRule.rule_id).limit(limit + 1)
+        page_result = await self.db.execute(page_query)
+        rows = list(page_result.scalars().all())
+        has_more = len(rows) > limit
+        rows = rows[:limit]
+
+        if await snapshot_token() != snapshot:
+            raise ValueError("Rule catalogue changed during pagination.")
+        return rows, total, has_more, snapshot
+
     async def get_by_rule_id(self, rule_id: str) -> LegalRule | None:
         """
         Fetch a rule by its ILRMF rule_id (e.g. "AGM-001").
