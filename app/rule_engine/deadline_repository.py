@@ -1,9 +1,9 @@
 """Load effective deadline definitions from the canonical PostgreSQL ledger."""
 from __future__ import annotations
 
-from datetime import date
 import hashlib
 import json
+from datetime import date
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
