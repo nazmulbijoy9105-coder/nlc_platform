@@ -29,6 +29,9 @@
       "artifact_path": "artifacts/BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE.pdf",
       "source_roles": [
         "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "TR-002"
       ]
     },
     {
@@ -483,7 +486,7 @@
       "INC-006"
     ],
     "post_capture_reconciliation_count": 84,
-    "post_capture_reconciliation_note": "The automated apply report was 82/85 because FX-001 and TR-002 primary URLs in the workpack did not match captured official records. The BDLaws FERA text and Finance Act 2022 DPP Gazette bytes were independently matched to their current primary-source URLs and SHA-256/size verified; both are now mapped to their respective rules."
+    "post_capture_reconciliation_note": "The automated apply report was 82/85 because FX-001 and TR-002 primary-source URLs in the workpack did not match captured official records. The BDLaws Foreign Exchange Regulation Act text and Finance Act 2022 DPP Gazette bytes were independently matched to their current rule source URLs and SHA-256/size verified; both are now mapped to their respective rules."
   },
   "related_sources": [
     {
