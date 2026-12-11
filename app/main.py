@@ -54,7 +54,6 @@ from app.api import (
     webhooks,
 )
 from app.core.config import get_settings
-from app.core.sentry import sentry_before_send
 from app.tasks.scheduler import start_scheduler, stop_scheduler
 
 if TYPE_CHECKING:
@@ -346,7 +345,8 @@ async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONR
     """Catch-all for unexpected 500s. Never leaks stack traces to client."""
     request_id = getattr(request.state, "request_id", None)
     # Do not emit exception locals: request scope locals can contain
-    # Authorization/Cookie headers. Sentry retains a separately scrubbed trace.
+    # Authorization/Cookie headers. Sentry receives only exception class and
+    # safe request-correlation metadata through the bounded system-CA transport.
     logger.error(
         "unhandled_exception",
         path=request.url.path,
@@ -354,6 +354,15 @@ async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONR
         request_id=request_id,
         error_type=type(exc).__name__,
     )
+    if _os.environ.get("SENTRY_DSN", "").strip():
+        from app.core.sentry_transport import capture_exception
+
+        await capture_exception(
+            exc,
+            request_id=request_id,
+            method=request.method,
+            path=request.url.path,
+        )
     return JSONResponse(
         status_code=500,
         content={
@@ -370,21 +379,17 @@ async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONR
 # ---------------------------------------------------------------------------
 
 
-# ── Sentry Error Monitoring ──────────────────────────────────────
-_sentry_dsn = _os.environ.get("SENTRY_DSN", "")
+# ── Privacy-safe Sentry error monitoring ─────────────────────────
+_sentry_dsn = _os.environ.get("SENTRY_DSN", "").strip()
 if _sentry_dsn:
     try:
-        import sentry_sdk
-        sentry_sdk.init(
-            dsn=_sentry_dsn,
-            environment=_os.environ.get("ENVIRONMENT", "development"),
-            traces_sample_rate=0.1,
-            send_default_pii=False,
-            before_send=sentry_before_send,
-        )
-        print("Sentry initialized")
-    except Exception as _sentry_err:
-        print(f"Sentry disabled: {_sentry_err}")
+        from app.core.sentry_transport import parse_sentry_dsn
+
+        parse_sentry_dsn(_sentry_dsn)
+    except ValueError:
+        logger.error("sentry_configuration_invalid")
+    else:
+        logger.info("sentry_transport_enabled", transport="aiohttp_system_ca")
 
 def create_app() -> FastAPI:
     app = FastAPI(

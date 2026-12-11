@@ -99,6 +99,13 @@ TEST_DATABASE_MIGRATION_URL = os.environ.get(
     "DATABASE_URL_TEST_MIGRATION", ""
 ).strip()
 
+# Read-only catalogue audit probes authenticate as the audit principal itself;
+# application sessions must not be granted membership merely to SET ROLE.
+TEST_DATABASE_AUDIT_URL = os.environ.get(
+    "AUDIT_DATABASE_URL",
+    "postgresql+asyncpg://nlc_ci_audit_role@localhost:5432/nlc_test",
+).strip()
+
 
 def _require_test_migration_url() -> str:
     """Validate the migration identity; DB fixtures call this lazily."""
@@ -301,6 +308,55 @@ async def test_engine(request):
     finally:
         await migration_engine.dispose()
 
+    yield engine
+    await engine.dispose()
+
+
+# Privileged setup connections are confined to integration tests that need
+# to create immutable legal-registry fixtures. Ordinary application tests keep
+# using nlc_app_role and its forced RLS policies.
+@pytest_asyncio.fixture(scope="session")
+async def test_migration_engine(test_engine):
+    engine = create_async_engine(
+        _require_test_migration_url(),
+        echo=False,
+        poolclass=NullPool,
+    )
+    yield engine
+    await engine.dispose()
+
+
+@pytest_asyncio.fixture
+async def migration_db(test_engine, test_migration_engine) -> AsyncGenerator[AsyncSession, None]:
+    async with test_migration_engine.connect() as conn:
+        transaction = await conn.begin()
+        await conn.execute(text("SET LOCAL ROLE nlc_migration_owner"))
+        session = AsyncSession(bind=conn, expire_on_commit=False)
+        try:
+            yield session
+        finally:
+            await session.close()
+            if transaction.is_active:
+                await transaction.rollback()
+
+
+@pytest_asyncio.fixture(scope="session")
+async def test_admin_engine(test_engine):
+    # Bootstrap identity is used only for read-only PostgreSQL lock observation;
+    # application and migration writes remain on their dedicated principals.
+    engine = create_async_engine(TEST_DATABASE_URL, echo=False, poolclass=NullPool)
+    yield engine
+    await engine.dispose()
+
+
+@pytest_asyncio.fixture(scope="session")
+async def audit_engine(test_engine):
+    audit_url = _make_url(TEST_DATABASE_AUDIT_URL)
+    app_url = _make_url(TEST_DATABASE_APP_URL)
+    assert audit_url.host in ("localhost", "127.0.0.1"), "audit connection must be local"
+    assert audit_url.database == app_url.database, "audit and app connections must target the same test DB"
+    assert audit_url.username == "nlc_ci_audit_role", "audit probe must authenticate as nlc_ci_audit_role"
+    engine = create_async_engine(TEST_DATABASE_AUDIT_URL, echo=False, poolclass=NullPool)
     yield engine
     await engine.dispose()
 

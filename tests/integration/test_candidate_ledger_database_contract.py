@@ -1,5 +1,7 @@
 """PostgreSQL checks for the canonical candidate-ledger serialization contract."""
 
+import re
+
 import pytest
 from sqlalchemy import text
 
@@ -54,8 +56,14 @@ async def test_postgres_keeps_invalid_evaluator_bindings_without_resolved_revisi
     )
 
     definition = result.scalar_one()
-    assert "resolution_status = 'RESOLVED'" in definition
-    assert "resolution_status <> 'RESOLVED'" in definition
-    assert "revision_id IS NULL" in definition
-    assert "revision_number IS NULL" in definition
-    assert "definition_hash IS NULL" in definition
+    # PostgreSQL renders CHECK expressions with implementation-specific
+    # parentheses and explicit casts (for example, (column)::text =
+    # 'RESOLVED'::text). Assert the semantic tokens, not one server's pretty
+    # printer output.
+    normalized = re.sub(r"[()]", "", definition).lower()
+    normalized = normalized.replace("::text", "")
+    assert "resolution_status = 'resolved'" in normalized
+    assert "resolution_status <> 'resolved'" in normalized
+    assert "revision_id is null" in normalized
+    assert "revision_number is null" in normalized
+    assert "definition_hash is null" in normalized

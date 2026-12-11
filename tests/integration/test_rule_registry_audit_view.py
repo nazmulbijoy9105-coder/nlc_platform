@@ -17,7 +17,7 @@ from tools.audit_rule_parity import get_seed_rules
 pytestmark = [pytest.mark.integration]
 
 @pytest.mark.asyncio
-async def test_ci_audit_role_can_read_full_catalogue_without_legal_verification_claims(db):
+async def test_ci_audit_role_can_read_full_catalogue_without_legal_verification_claims(db, audit_engine):
     role_exists = await db.execute(
         text("SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'nlc_ci_audit_role')")
     )
@@ -28,25 +28,30 @@ async def test_ci_audit_role_can_read_full_catalogue_without_legal_verification_
 
     seed_ids = get_seed_rules()
 
-    await db.execute(text("SET LOCAL ROLE nlc_ci_audit_role"))
-    rows = (
-        await db.execute(
-            text(
-                """
-                SELECT
-                    rule_id, rule_name, rule_type, statutory_basis, description,
-                    rule_condition, default_severity, score_impact, revenue_tier,
-                    is_black_override, rule_version, is_active, verification_status
-                FROM audit.legal_rule_registry_inventory
-                ORDER BY rule_id
-                """
+    async with audit_engine.connect() as audit_connection:
+        identity = (
+            await audit_connection.execute(text("SELECT session_user, current_user"))
+        ).one()
+        assert identity == ("nlc_ci_audit_role", "nlc_ci_audit_role")
+        rows = (
+            await audit_connection.execute(
+                text(
+                    """
+                    SELECT
+                        rule_id, rule_name, rule_type, statutory_basis, description,
+                        rule_condition, default_severity, score_impact, revenue_tier,
+                        is_black_override, rule_version, is_active, verification_status
+                    FROM audit.legal_rule_registry_inventory
+                    ORDER BY rule_id
+                    """
+                )
             )
-        )
-    ).mappings().all()
-    verified_ids = (
-        await db.execute(text("SELECT rule_id FROM audit.active_legal_rule_ids"))
-    ).scalars().all()
-    await db.execute(text("RESET ROLE"))
+        ).mappings().all()
+        verified_ids = (
+            await audit_connection.execute(
+                text("SELECT rule_id FROM audit.active_legal_rule_ids")
+            )
+        ).scalars().all()
 
     inventory = {row["rule_id"]: dict(row) for row in rows}
     active_ids = {row["rule_id"] for row in rows if row["is_active"] is True}

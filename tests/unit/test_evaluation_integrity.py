@@ -376,3 +376,29 @@ def test_legacy_not_released_null_snapshot_is_accepted_during_rollout():
     )
 
     assert evaluation_run_integrity_problems(run) == []
+
+
+def test_unversioned_legacy_withheld_snapshot_remains_readable():
+    run = _valid_not_released_run()
+    run.score_breakdown_snapshot = {
+        key: value for key, value in run.score_breakdown_snapshot.items()
+        if key != "snapshot_schema_version"
+    }
+    run.score_hash = calculate_evaluation_score_hash(
+        previous_hash=run.previous_hash,
+        company_id=run.company_id,
+        score=run.score,
+        risk_band=run.risk_band,
+        calculated_at=run.calculated_at,
+        engine_version=run.engine_version,
+        trigger_source=run.trigger_source,
+        flags_snapshot=run.flags_snapshot,
+        fact_provenance_snapshot=run.fact_provenance_snapshot,
+        score_breakdown_snapshot=run.score_breakdown_snapshot,
+        rule_outcomes_hash=run.rule_outcomes_hash,
+        rule_outcomes_snapshot=run.rule_outcomes_snapshot,
+        evaluation_status=run.evaluation_status,
+    )
+    problems = evaluation_run_integrity_problems(run)
+    assert "UNRELEASED_SCORE_BREAKDOWN_INVALID" not in problems
+    assert "SCORE_HASH_MISMATCH" not in problems

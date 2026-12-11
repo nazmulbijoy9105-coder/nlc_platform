@@ -172,9 +172,33 @@ class CompanyFactService:
             except ValueError as exc:
                 raise HTTPException(status_code=422, detail=str(exc)) from exc
         fact_value = jsonable_encoder(fact_value)
+        # Lock order is Company -> Document -> CompanyFact. The first read is
+        # only an ownership lookup; eligibility must be rechecked under lock.
         await self.db.execute(
             select(Company.id).where(Company.id == document.company_id).with_for_update()
         )
+        locked_document_result = await self.db.execute(
+            select(Document)
+            .where(
+                Document.id == document_id,
+                Document.company_id == document.company_id,
+            )
+            .with_for_update()
+        )
+        locked_document = locked_document_result.scalar_one_or_none()
+        if locked_document is None or not locked_document.is_active:
+            raise HTTPException(status_code=404, detail="Active source document not found.")
+        if locked_document.ai_generated:
+            raise HTTPException(
+                status_code=422,
+                detail="AI-generated drafts cannot be used as source evidence for company facts.",
+            )
+        if locked_document.created_by is None or locked_document.created_at is None:
+            raise HTTPException(
+                status_code=422,
+                detail="The source document has no recorded uploader/timestamp and cannot establish document provenance.",
+            )
+        document = locked_document
         existing_result = await self.db.execute(
             select(CompanyFact)
             .where(
@@ -186,15 +210,42 @@ class CompanyFactService:
             .limit(1)
         )
         existing = existing_result.scalar_one_or_none()
+
+        def source_payload(value: Any) -> Any:
+            # Verification metadata is assigned by this service, not by the uploader.
+            if isinstance(value, dict):
+                return {
+                    key: item for key, item in value.items()
+                    if key not in {"authenticated", "verified_by", "verified_at"}
+                }
+            return value
+
         if (
             existing is not None
             and existing.verification_status not in {"REJECTED", "SUPERSEDED"}
-            and existing.fact_value == fact_value
+            and source_payload(existing.fact_value) == source_payload(fact_value)
             and existing.observed_on == observed_on
             and existing.authorized_uploader_id == document.created_by
             and self._timestamps_equal(existing.uploaded_at, document.created_at)
         ):
             return existing
+
+        # A delayed retry of a superseded payload must not overwrite a newer
+        # correction from the same document. Intentional reversion needs a new source.
+        history_result = await self.db.execute(
+            select(CompanyFact).where(
+                CompanyFact.company_id == document.company_id,
+                CompanyFact.fact_key == normalized_key,
+                CompanyFact.document_id == document.id,
+            ).order_by(CompanyFact.created_at.asc(), CompanyFact.id.asc())
+        )
+        history = list(history_result.scalars().all())
+        if existing is not None and source_payload(existing.fact_value) != source_payload(fact_value):
+            if any(source_payload(item.fact_value) == source_payload(fact_value) for item in history):
+                raise HTTPException(
+                    status_code=409,
+                    detail="This document payload was already superseded; a delayed retry cannot replace the newer correction.",
+                )
         previous_id = await self._latest_fact_id(document.company_id, normalized_key)
         fact = CompanyFact(
             company_id=document.company_id,
@@ -242,6 +293,41 @@ class CompanyFactService:
         await self.db.execute(
             select(Company.id).where(Company.id == fact.company_id).with_for_update()
         )
+        # Keep the same lock order as fact ingestion: Company -> Document -> Fact.
+        # This closes the race where a source is deactivated while verification waits.
+        source_document = None
+        if decision == "VERIFIED":
+            doc_result = await self.db.execute(
+                select(Document)
+                .where(
+                    Document.id == fact.document_id,
+                    Document.company_id == fact.company_id,
+                )
+                .with_for_update()
+            )
+            source_document = doc_result.scalar_one_or_none()
+            if (
+                source_document is None
+                or not source_document.is_active
+                or source_document.ai_generated
+            ):
+                raise HTTPException(
+                    status_code=409,
+                    detail="Source document is no longer an active eligible vault document.",
+                )
+            if source_document.created_by is None or source_document.created_at is None:
+                raise HTTPException(
+                    status_code=409,
+                    detail="Source document uploader/timestamp provenance is missing.",
+                )
+            if (
+                source_document.created_by != fact.authorized_uploader_id
+                or not self._timestamps_equal(source_document.created_at, fact.uploaded_at)
+            ):
+                raise HTTPException(
+                    status_code=409,
+                    detail="Source document uploader or upload timestamp no longer matches the recorded fact provenance.",
+                )
         locked_result = await self.db.execute(
             select(CompanyFact).where(CompanyFact.id == fact_id).with_for_update()
         )
@@ -258,24 +344,10 @@ class CompanyFactService:
         if successor.scalar_one_or_none() is not None:
             raise HTTPException(status_code=409, detail="A newer fact version already supersedes this record.")
         if decision == "VERIFIED":
-            doc_result = await self.db.execute(
-                select(Document).where(
-                    Document.id == fact.document_id,
-                    Document.company_id == fact.company_id,
-                    Document.is_active.is_(True),
-                    Document.ai_generated.is_(False),
-                )
-            )
-            source_document = doc_result.scalar_one_or_none()
-            if source_document is None:
-                raise HTTPException(status_code=409, detail="Source document is no longer an active eligible vault document.")
-            if (
-                source_document.created_by != fact.authorized_uploader_id
-                or not self._timestamps_equal(source_document.created_at, fact.uploaded_at)
-            ):
+            if source_document is None or source_document.id != fact.document_id:
                 raise HTTPException(
                     status_code=409,
-                    detail="Source document uploader or upload timestamp no longer matches the recorded fact provenance.",
+                    detail="The verified fact no longer references its locked source document.",
                 )
             verified_at = datetime.now(timezone.utc)
             if fact.fact_key == "agm_court_order_evidence":
@@ -304,17 +376,13 @@ class CompanyFactService:
                 })
                 fact.fact_value = jsonable_encoder(order_payload)
             elif fact.fact_key == "agm_court_order_lawyer_decision":
-                from app.compliance.agm_court_order import AgmLawyerDecision
-                lawyer_decision = AgmLawyerDecision.from_mapping(dict(fact.fact_value or {}))
-                if (
-                    str(reviewer_id) == lawyer_decision.reviewer_id
-                    or str(reviewer_id) != lawyer_decision.reviewer_qualification_verified_by
-                    or lawyer_decision.reviewer_qualification_verified_at > verified_at
-                ):
-                    raise HTTPException(
-                        status_code=403,
-                        detail="The decision's counsel qualification must be verified by a separate reviewer recorded as its qualification verifier.",
-                    )
+                raise HTTPException(
+                    status_code=403,
+                    detail=(
+                        "No independently administered counsel credential registry is configured; "
+                        "a lawyer-decision fact cannot be marked verified from self-asserted metadata."
+                    ),
+                )
             fact.verified_by = reviewer_id
             fact.verified_at = verified_at
         else:

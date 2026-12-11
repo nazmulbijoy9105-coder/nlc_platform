@@ -304,6 +304,8 @@ class TestComplianceService:
         review_finding = ComplianceFlag(
             rule_id="AGM-001",
             flag_code="AGM_TEST",
+            rule_version=None,
+            detail={"fixture": "persisted-flag-metadata"},
             severity=Severity.RED,
             score_impact=10,
             revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
@@ -389,7 +391,9 @@ class TestComplianceService:
         assert len(persisted_run.flags_snapshot) == 1
         assert persisted_run.flags_snapshot[0]["scoring_status"] == "LEGAL_SCORE_NOT_RELEASED"
         assert persisted_run.flags_snapshot[0]["score_impact_applied"] == 0
-        assert persisted_run.flags_snapshot[0]["rule_version"]
+        assert persisted_run.engine_version == "test-engine-v1"
+        assert persisted_run.flags_snapshot[0]["rule_version"] == "test-engine-v1"
+        assert persisted_run.flags_snapshot[0]["catalogue_rule_version"] == ""
         assert persisted_run.flags_snapshot[0]["legal_source_revision_id"] is None
         assert persisted_run.flags_snapshot[0]["legal_revision_binding_status"] == (
             "NOT_BOUND_TO_EFFECTIVE_DATED_LEGAL_REVISION"
@@ -411,6 +415,9 @@ class TestComplianceService:
             )
         )
         persisted_flag = persisted_flag_result.scalar_one()
+        assert persisted_flag.flag_code == "AGM_TEST"
+        assert persisted_flag.rule_version == "UNBOUND"
+        assert persisted_flag.detail == {"fixture": "persisted-flag-metadata"}
         assert str(persisted_flag.severity.value if hasattr(persisted_flag.severity, "value") else persisted_flag.severity) == "NOT_EVALUATED"
         assert persisted_flag.score_impact == 0
         assert "verification pending" in persisted_flag.statutory_basis.lower()
@@ -611,6 +618,31 @@ class TestFilingService:
                 financial_year=2022,
                 agm_due_date=date(2023, 7, 31),
             )
+
+    @pytest.mark.asyncio
+    async def test_extraordinary_agms_can_repeat_in_same_financial_year(self, db, db_company):
+        from app.services.filing_service import AGMService
+
+        svc = AGMService(db)
+        annual = await svc.create_agm(
+            company_id=db_company.id,
+            financial_year=2024,
+            agm_type="ANNUAL",
+            agm_due_date=date(2025, 6, 30),
+        )
+        first_extraordinary = await svc.create_agm(
+            company_id=db_company.id,
+            financial_year=2024,
+            agm_type="EXTRAORDINARY",
+        )
+        second_extraordinary = await svc.create_agm(
+            company_id=db_company.id,
+            financial_year=2024,
+            agm_type="EXTRAORDINARY",
+        )
+        assert annual.agm_type == "ANNUAL"
+        assert first_extraordinary.agm_type == "EXTRAORDINARY"
+        assert second_extraordinary.agm_type == "EXTRAORDINARY"
 
     @pytest.mark.asyncio
     async def test_get_for_company_returns_list(self, db, db_company):

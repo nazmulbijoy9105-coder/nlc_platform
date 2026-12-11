@@ -15,7 +15,7 @@ from sqlalchemy.engine import make_url
 from app.db_url import prepare_asyncpg_connection
 from scripts.seed_rules import ILRMF_RULES
 
-EXPECTED_REVISION = "0132_merge_legal_traceability_and_candidate_ledger"
+EXPECTED_REVISION = "0133_agm_multi_extraordinary"
 REQUIRED_TRUE = (
     "identity_archive_present",
     "identities_present",

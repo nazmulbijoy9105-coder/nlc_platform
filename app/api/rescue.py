@@ -248,29 +248,21 @@ async def create_rescue_plan(
     from app.compliance.fact_provenance import (
         business_date_today, coerce_company_profile_fact_value,
         fact_freshness_status, verified_document_fact_keys,
+        is_internal_profile_fact_key, resolve_company_fact_tips,
     )
     fact_rows = list((await db.execute(
         select(CompanyFact).where(CompanyFact.company_id == body.company_id)
     )).scalars().all())
-    grouped_facts: dict[str, list[CompanyFact]] = {}
-    for fact in fact_rows:
-        grouped_facts.setdefault(fact.fact_key, []).append(fact)
-    current_facts: list[CompanyFact] = []
-    for fact_key, versions in grouped_facts.items():
-        superseded_ids = {
-            item.supersedes_fact_id
-            for item in versions if item.supersedes_fact_id is not None
-        }
-        tips = [item for item in versions if item.id not in superseded_ids]
-        if len(tips) != 1:
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail=f"Company fact version chain for {fact_key} is ambiguous; rescue evaluation is withheld.",
-            )
-        latest = tips[0]
-        if latest.verification_status not in {"REJECTED", "SUPERSEDED"}:
-            current_facts.append(latest)
-    profile_fields = {item.name for item in dataclass_fields(CompanyProfile)}
+    profile_fields = {
+        item.name for item in dataclass_fields(CompanyProfile)
+        if not is_internal_profile_fact_key(item.name)
+    } - {"company_id", "company_name"}
+    try:
+        current_facts = list(
+            resolve_company_fact_tips(fact_rows, profile_field_names=profile_fields).values()
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     used_facts = []
     for fact in current_facts:
         if fact.fact_key in profile_fields and fact.fact_key not in {

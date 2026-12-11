@@ -69,8 +69,16 @@ async def _committed_finance_fixture(test_engine, *, with_submission: bool):
         # cannot legitimately INSERT it through companies_tenant_insert.
         # Switch to the actor's signed UUID only after trusted fixture setup;
         # all finance operations below then run under the normal RLS identity.
+        access = CompanyUserAccess(
+            company_id=company_id,
+            user_id=user_id,
+            can_edit=True,
+            can_view_financials=True,
+            is_active=True,
+            granted_by=user_id,
+        )
         await set_admin_context(session)
-        session.add_all([user, company])
+        session.add_all([user, company, access])
         await session.flush()
         await set_rls_context(session, str(user_id))
 
@@ -143,6 +151,7 @@ async def test_concurrent_pending_submissions_cannot_overbook_invoice(test_engin
     assert sorted(result for result, _ in outcomes) == ["accepted", "rejected"]
 
     async with sessions() as verify:
+        await set_rls_context(verify, str(user_id))
         accepted = await verify.execute(
             select(func.count(PaymentSubmission.id)).where(
                 PaymentSubmission.invoice_id == invoice_id,
@@ -186,6 +195,7 @@ async def test_concurrent_approval_posts_one_payment_and_one_allocation(test_eng
     assert payment_ids[0] == payment_ids[1]
 
     async with sessions() as verify:
+        await set_rls_context(verify, str(user_id))
         payments = await verify.execute(
             select(func.count(Payment.id)).where(
                 Payment.source_submission_id == submission_id
@@ -361,7 +371,7 @@ async def _committed_active_subscription(
 @pytest.mark.asyncio
 async def test_postgres_period_end_cancellation_is_processed_once(test_engine):
     """A paid recurring term scheduled for cancellation ends as CANCELLED in PostgreSQL."""
-    sessions, company_id, _, finance_user_id, subscription_id = await _committed_active_subscription(
+    sessions, company_id, client_user_id, finance_user_id, subscription_id = await _committed_active_subscription(
         test_engine, cancel_at_period_end=True
     )
 
@@ -379,6 +389,7 @@ async def test_postgres_period_end_cancellation_is_processed_once(test_engine):
         await set_rls_context(session, str(finance_user_id))
         counts = await SubscriptionService(session).process_due_subscriptions(actor_id=finance_user_id)
         await session.commit()
+        await set_rls_context(session, str(client_user_id))
         subscription = await session.get(ClientSubscription, subscription_id)
         assert counts == {"past_due": 0, "expired": 0, "cancelled": 1}
         assert subscription is not None
@@ -394,7 +405,7 @@ async def test_postgres_period_end_cancellation_is_processed_once(test_engine):
 @pytest.mark.asyncio
 async def test_postgres_subscription_grace_period_then_expiry(test_engine):
     """A paid term enters PAST_DUE during grace, then EXPIRED after grace ends."""
-    sessions, _, _, finance_user_id, subscription_id = await _committed_active_subscription(
+    sessions, _, client_user_id, finance_user_id, subscription_id = await _committed_active_subscription(
         test_engine, grace_days=5
     )
 
@@ -412,6 +423,7 @@ async def test_postgres_subscription_grace_period_then_expiry(test_engine):
         await set_rls_context(session, str(finance_user_id))
         counts = await SubscriptionService(session).process_due_subscriptions(actor_id=finance_user_id)
         await session.commit()
+        await set_rls_context(session, str(client_user_id))
         subscription = await session.get(ClientSubscription, subscription_id)
         assert counts == {"past_due": 1, "expired": 0, "cancelled": 0}
         assert subscription is not None and subscription.status == "PAST_DUE"
@@ -429,6 +441,7 @@ async def test_postgres_subscription_grace_period_then_expiry(test_engine):
         await set_rls_context(session, str(finance_user_id))
         counts = await SubscriptionService(session).process_due_subscriptions(actor_id=finance_user_id)
         await session.commit()
+        await set_rls_context(session, str(client_user_id))
         subscription = await session.get(ClientSubscription, subscription_id)
         assert counts == {"past_due": 0, "expired": 1, "cancelled": 0}
         assert subscription is not None and subscription.status == "EXPIRED"

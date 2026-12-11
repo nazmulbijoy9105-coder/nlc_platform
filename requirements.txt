@@ -1,10 +1,11 @@
 aiofiles==23.2.1
-aistudio-sdk==0.3.8
+aiohappyeyeballs==2.7.1
+aiohttp==3.14.5
+aiosignal==1.4.0
 alembic==1.20.0
 amqp==5.3.1
 annotated-doc==0.0.4
 annotated-types==0.7.0
-anthropic==1.11.0
 anyio==4.15.1
 argcomplete==2.1.2
 ast_serialize==0.11.2
@@ -23,8 +24,6 @@ brotli==1.2.1
 build==1.6.1
 CacheControl==0.14.4
 celery==5.6.3
-# Retained for Requests/Botocore TLS compatibility; MPL-2.0 remains a release licence blocker.
-certifi==2026.11.20
 ujson==6.1.0
 cffi==2.0.0
 charset-normalizer==3.5.2
@@ -52,21 +51,19 @@ filelock==4.2.12
 Flask==3.1.3
 flower==2.2.0
 fonttools==4.62.1
+frozenlist==1.8.0
+multidict==7.2.1
+propcache==0.5.4
+yarl==1.25.1
 future==1.0.0
 git-filter-repo==2.47.0
 gitdb==4.0.12
 GitPython==3.2.1
-google-auth==2.49.1
-google-genai==1.70.0
 greenlet==3.3.1
 h11==0.16.0
 html5lib==1.1
-httpcore==1.0.9
-httpcore2==2.13.1
 httptools==0.8.0
 httpx==0.28.1
-httpx2==2.13.1
-huggingface_hub==1.16.4
 humanize==4.15.0
 idna==3.20
 imagesize==1.4.1
@@ -90,7 +87,6 @@ msgpack==1.2.3
 mypy==2.3.1
 mypy_extensions==1.1.0
 nox==2022.11.21
-openai==3.22.1
 opentelemetry-api==1.45.2
 orjson==3.12.0
 packageurl-python==0.17.6
@@ -106,6 +102,7 @@ pip-requirements-parser==32.0.1
 pip_audit==2.7.1
 pipdeptree==4.2.5
 platformdirs==4.10.0
+playwright==1.65.3
 pluggy==1.6.0
 prettytable==3.17.0
 prometheus_client==0.24.1
@@ -117,6 +114,7 @@ psycopg-binary==3.3.6
 psycopg2-binary==2.9.10
 py-serializable==1.1.2
 pyasn1==0.6.5
+pyee==13.0.1
 pyasn1_modules==0.4.2
 pycparser==3.0
 pycryptodome==3.23.0
@@ -128,10 +126,9 @@ pyflakes==4.0.0
 Pygments==2.21.0
 pyotp==2.9.0
 pyparsing==3.3.2
-# Imported by WeasyPrint's text layout path; retain until a replacement renderer passes parity tests. GPL/LGPL/MPL choices remain a release licence blocker.
-pyphen==0.19.0
 pyproject_hooks==1.3.3
 pytest==9.1.1
+pypdf==7.3.1
 pytest-asyncio==1.4.0
 python-dateutil==2.9.0
 python-discovery==1.6.1
@@ -143,7 +140,6 @@ python-multipart==0.0.32
 pytz==2024.1
 PyYAML==6.0.2
 redis==8.1.0
-requests==2.34.2
 rich==15.0.0
 rich-toolkit==0.20.5
 rsa==4.9.1
@@ -151,7 +147,6 @@ ruamel.yaml==0.19.1
 ruff==0.15.14
 s3transfer==0.19.2
 sendgrid==6.11.0
-sentry-sdk==2.71.0
 shellingham==1.5.4
 six==1.17.0
 slowapi==0.1.10
@@ -184,7 +179,6 @@ vine==5.1.0
 virtualenv==21.15.11
 watchfiles==1.1.1
 wcwidth==0.6.0
-weasyprint==70.0
 webencodings==0.5.1
 websockets==16.0
 Werkzeug==3.1.9

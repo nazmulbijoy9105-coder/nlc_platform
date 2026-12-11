@@ -145,7 +145,7 @@ def test_disposable_neon_branch_requires_exact_ephemeral_run_metadata(monkeypatc
                 "id": "br-target",
                 "project_id": loader.PROJECT_ID,
                 "parent_id": loader.REHEARSAL_PARENT_BRANCH_ID,
-                "name": "nlc-0132-candidate-rehearsal-123456-2",
+                "name": "nlc-0133-candidate-rehearsal-123456-2",
                 "default": False,
                 "protected": False,
             }}).encode()
@@ -170,7 +170,7 @@ def test_disposable_neon_branch_rejects_non_ephemeral_or_unverified_metadata(mon
         "id": "br-target",
         "project_id": loader.PROJECT_ID,
         "parent_id": loader.REHEARSAL_PARENT_BRANCH_ID,
-        "name": "nlc-0132-candidate-rehearsal-123456-2",
+        "name": "nlc-0133-candidate-rehearsal-123456-2",
         "default": False,
         "protected": False,
     }
@@ -441,3 +441,46 @@ def test_candidate_loader_preflight_matches_policy_role_command_and_predicates()
     assert "p.qual" in source
     assert "p.with_check" in source
     assert "_assert_candidate_ledger_security(security)" in source
+
+
+def test_disposable_neon_branch_accepts_only_opted_in_live_production_child(monkeypatch):
+    monkeypatch.setenv("NEON_API_KEY", "test-api-key")
+    monkeypatch.setenv("GITHUB_RUN_ID", "654321")
+    monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "1")
+    monkeypatch.setenv("NEON_PARENT_BRANCH_ID", loader.PRODUCTION_BRANCH_ID)
+    monkeypatch.setenv("NLC_ALLOW_PRODUCTION_CHILD_REHEARSAL", "1")
+
+    class FakeResponse:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, traceback):
+            return False
+
+        def read(self):
+            return json.dumps({"branch": {
+                "id": "br-live-child",
+                "project_id": loader.PROJECT_ID,
+                "parent_id": loader.PRODUCTION_BRANCH_ID,
+                "name": "nlc-0133-live-production-rehearsal-654321-1",
+                "default": False,
+                "protected": False,
+            }}).encode()
+
+    monkeypatch.setattr(
+        loader.urllib.request,
+        "urlopen",
+        lambda request, timeout: FakeResponse(),
+    )
+    loader._assert_disposable_neon_branch("br-live-child")
+
+
+def test_disposable_neon_branch_rejects_live_production_child_without_opt_in(monkeypatch):
+    monkeypatch.setenv("NEON_API_KEY", "test-api-key")
+    monkeypatch.setenv("GITHUB_RUN_ID", "654321")
+    monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "1")
+    monkeypatch.setenv("NEON_PARENT_BRANCH_ID", loader.PRODUCTION_BRANCH_ID)
+    monkeypatch.delenv("NLC_ALLOW_PRODUCTION_CHILD_REHEARSAL", raising=False)
+
+    with pytest.raises(RuntimeError, match="explicit rehearsal-only opt-in"):
+        loader._assert_disposable_neon_branch("br-live-child")

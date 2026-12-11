@@ -38,6 +38,7 @@ from app.compliance.fact_provenance import (
     fact_freshness_status,
     is_internal_profile_fact_key,
     verified_document_fact_keys,
+    resolve_company_fact_tips,
 )
 from app.models.rules import LegalRule
 from app.compliance.fact_provenance import coerce_company_profile_fact_value
@@ -604,29 +605,19 @@ class ComplianceService(BaseService[ComplianceFlag]):
         fact_result = await self.db.execute(
             select(CompanyFact).where(CompanyFact.company_id == company_id)
         )
-        grouped_facts: dict[str, list[CompanyFact]] = {}
-        for fact in fact_result.scalars().all():
-            grouped_facts.setdefault(fact.fact_key, []).append(fact)
-        current_facts: list[CompanyFact] = []
-        for fact_key, versions in grouped_facts.items():
-            superseded_ids = {
-                item.supersedes_fact_id
-                for item in versions if item.supersedes_fact_id is not None
-            }
-            tips = [item for item in versions if item.id not in superseded_ids]
-            if len(tips) != 1:
-                raise ValueError(
-                    f"Company fact version chain for {fact_key} is ambiguous; evaluation is withheld."
-                )
-            latest = tips[0]
-            if latest.verification_status not in {"REJECTED", "SUPERSEDED"}:
-                current_facts.append(latest)
-        used_facts = []
         profile_field_names = {
             field.name
             for field in dataclass_fields(CompanyProfile)
             if not is_internal_profile_fact_key(field.name)
         } - {"company_id", "company_name"}
+        # Compliance and rescue share one fact-chain resolver and ambiguity policy.
+        current_facts = list(
+            resolve_company_fact_tips(
+                fact_result.scalars().all(),
+                profile_field_names=profile_field_names,
+            ).values()
+        )
+        used_facts = []
         for fact in current_facts:
             if fact.fact_key in profile_field_names:
                 if fact.fact_key in {"first_agm_date", "last_agm_date", "agm_count"}:
@@ -1242,7 +1233,10 @@ class ComplianceService(BaseService[ComplianceFlag]):
                     flag.description if approved
                     else "Internal review signal only. No legal conclusion, breach, liability, penalty or compliance status is determined."
                 )
-                existing_flag.rule_version = str(engine_version)
+                # Catalogue revision is distinct from the engine version.
+                existing_flag.rule_version = flag.rule_version or "UNBOUND"
+                existing_flag.flag_code = getattr(flag, "flag_code", None) or flag.rule_id
+                existing_flag.detail = getattr(flag, "detail", None)
                 existing_flag.exposure_band = (
                     getattr(flag, "exposure_band", None) if approved else None
                 )
@@ -1257,8 +1251,8 @@ class ComplianceService(BaseService[ComplianceFlag]):
                     id=uuid.uuid4(),
                     company_id=company_id,
                     rule_id=flag.rule_id,
-                    rule_version=str(engine_version),
-                    flag_code=flag.rule_id,
+                    rule_version=flag.rule_version or "UNBOUND",
+                    flag_code=getattr(flag, "flag_code", None) or flag.rule_id,
                     statutory_basis=(
                         flag.statutory_basis
                         if legal_score_is_released() and flag.rule_id in PRODUCT_SCORING_RULE_IDS

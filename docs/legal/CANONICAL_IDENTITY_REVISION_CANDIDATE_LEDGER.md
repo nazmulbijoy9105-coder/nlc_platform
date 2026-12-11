@@ -51,7 +51,7 @@ The candidate definitions are engineering snapshots of the current static regist
 
 Set `NLC_STAGING_MIGRATION_DATABASE_URL` to the restricted migration-login URL for the exact disposable Neon child branch before running the commands below. Do not use the production branch or paste credentials into logs.
 
-After migrations 0129 through 0132 have been rehearsed successfully on a disposable/staging database, generate the pinned manifest and load it using the dedicated migration connection:
+After migrations 0129 through 0133 have been rehearsed successfully on a disposable/staging database, generate the pinned manifest and load it using the dedicated migration connection:
 
 ```bash
 python scripts/build_canonical_revision_candidates.py --output artifacts/canonical-revision-candidates.json
@@ -63,4 +63,4 @@ MIGRATION_DATABASE_URL="$NLC_STAGING_MIGRATION_DATABASE_URL" \
 python scripts/load_canonical_revision_candidates.py --manifest artifacts/canonical-revision-candidates.json
 ```
 
-The loader requires `MIGRATION_DATABASE_URL`, the controlled `nlc_migration_user` / `nlc_migration_owner` role, the exact single 0132 Alembic head, the pinned Neon project ID, an explicitly supplied non-production `NLC_TARGET_BRANCH_ID` that matches the connected branch, forced RLS, the migration-owner policy, and an exact 85-ID match. It is idempotent for the same source commit/blob and verifies every stored definition hash and candidate status before committing. It refuses production environments and never writes aliases, active revisions, legal dates, evaluator links, or scoring flags. Retain the emitted JSON result with the source manifest and exact commit SHA.
+The loader requires `MIGRATION_DATABASE_URL`, the controlled `nlc_migration_user` / `nlc_migration_owner` role, the exact single 0133 Alembic head, the pinned Neon project ID, an explicitly supplied non-production `NLC_TARGET_BRANCH_ID` that matches the connected branch, forced RLS, the migration-owner policy, and an exact 85-ID match. It is idempotent for the same source commit/blob and verifies every stored definition hash and candidate status before committing. It refuses production environments and never writes aliases, active revisions, legal dates, evaluator links, or scoring flags. Retain the emitted JSON result with the source manifest and exact commit SHA.

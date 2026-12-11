@@ -18,3 +18,107 @@ def test_structured_profile_collections_require_typed_workflow() -> None:
     with pytest.raises(HTTPException) as exc:
         CompanyFactService._normalize_fact_key("director_changes")
     assert exc.value.status_code == 422
+
+
+def test_fact_tip_resolution_preserves_verified_court_order_until_successor_is_verified():
+    from types import SimpleNamespace
+    from uuid import uuid4
+    from app.compliance.fact_provenance import resolve_company_fact_tips
+    verified_id, successor_id = uuid4(), uuid4()
+    verified = SimpleNamespace(id=verified_id, fact_key="agm_court_order_evidence", supersedes_fact_id=None, verification_status="VERIFIED")
+    successor = SimpleNamespace(id=successor_id, fact_key="agm_court_order_evidence", supersedes_fact_id=verified_id, verification_status="UNVERIFIED")
+    assert resolve_company_fact_tips([verified, successor])["agm_court_order_evidence"] is verified
+
+
+def test_fact_tip_resolution_rejects_branched_profile_history():
+    import pytest
+    from types import SimpleNamespace
+    from uuid import uuid4
+    from app.compliance.fact_provenance import resolve_company_fact_tips
+    root_id = uuid4()
+    root = SimpleNamespace(id=root_id, fact_key="member_count", supersedes_fact_id=None, verification_status="VERIFIED")
+    left = SimpleNamespace(id=uuid4(), fact_key="member_count", supersedes_fact_id=root_id, verification_status="UNVERIFIED")
+    right = SimpleNamespace(id=uuid4(), fact_key="member_count", supersedes_fact_id=root_id, verification_status="UNVERIFIED")
+    with pytest.raises(ValueError, match="ambiguous"):
+        resolve_company_fact_tips([root, left, right], profile_field_names={"member_count"})
+
+
+def test_compliance_and_rescue_use_the_same_fact_tip_resolver():
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[2]
+    assert "resolve_company_fact_tips(" in (root / "app/services/compliance_service.py").read_text()
+    assert "resolve_company_fact_tips(" in (root / "app/api/rescue.py").read_text()
+
+
+def test_document_fact_ingestion_rechecks_and_locks_source_after_company_lock():
+    import inspect
+    from app.services.company_fact_service import CompanyFactService
+    source = inspect.getsource(CompanyFactService.record_document_fact)
+    company_lock = source.index("select(Company.id)")
+    document_lock = source.index("select(Document)", company_lock)
+    assert document_lock > company_lock
+    assert ".with_for_update()" in source[document_lock:]
+    assert "locked_document.is_active" in source
+    assert "locked_document.ai_generated" in source
+    assert "locked_document.created_by is None" in source
+    assert "locked_document.created_at is None" in source
+
+
+def test_fact_verification_locks_source_document_after_company_lock():
+    import inspect
+    source = inspect.getsource(CompanyFactService.verify_fact)
+    company_lock = source.index("select(Company.id)")
+    document_lock = source.index("select(Document)", company_lock)
+    fact_lock = source.index("locked_result = await self.db.execute(", document_lock)
+    assert company_lock < document_lock < fact_lock
+    assert ".with_for_update()" in source[document_lock:fact_lock]
+    assert "source_document.is_active" in source
+    assert "source_document.ai_generated" in source
+    assert "source_document.created_by is None" in source
+    assert "source_document.created_at is None" in source
+
+
+def test_document_fact_retries_cannot_replay_superseded_payloads():
+    import inspect
+    source = inspect.getsource(CompanyFactService.record_document_fact)
+    assert "source_payload(existing.fact_value)" in source
+    assert "history_result" in source
+    assert "This document payload was already superseded" in source
+
+
+def test_court_order_engine_fails_closed_without_trusted_counsel_registry():
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[2]
+    source = (root / "app/rule_engine/engine.py").read_text()
+    assert "qualified_counsel_ids: frozenset[str] | None = None" in source
+    assert "lawyer_decision = None" in source
+    assert "reviewer_qualification_verified_by" not in source
+
+
+def test_malformed_stale_court_order_cannot_create_publication_hold():
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[2]
+    source = (root / "app/rule_engine/engine.py").read_text()
+    assert 'INVALID_OR_INCOMPLETE_ORDER_EVIDENCE' in source
+    assert 'order_status_stale' in source
+    assert 'and not order_evidence_invalid' in source
+
+
+def test_counsel_decision_fact_fails_closed_without_trusted_credential_registry():
+    import inspect
+    source = inspect.getsource(CompanyFactService.verify_fact)
+    assert "No independently administered counsel credential registry is configured" in source
+    assert "cannot be marked verified from self-asserted metadata" in source
+
+
+def test_branched_court_order_history_fails_closed_even_when_nonprofile():
+    import pytest
+    from types import SimpleNamespace
+    from uuid import uuid4
+    from app.compliance.fact_provenance import resolve_company_fact_tips
+    root_id = uuid4()
+    root = SimpleNamespace(id=root_id, fact_key="agm_court_order_evidence", supersedes_fact_id=None, verification_status="VERIFIED")
+    left = SimpleNamespace(id=uuid4(), fact_key="agm_court_order_evidence", supersedes_fact_id=root_id, verification_status="UNVERIFIED")
+    right = SimpleNamespace(id=uuid4(), fact_key="agm_court_order_evidence", supersedes_fact_id=root_id, verification_status="UNVERIFIED")
+    with pytest.raises(ValueError, match="ambiguous"):
+        resolve_company_fact_tips([root, left, right], profile_field_names=set())

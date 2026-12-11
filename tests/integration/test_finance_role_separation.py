@@ -211,6 +211,13 @@ async def test_runtime_role_is_nonprivileged_and_finance_tables_force_rls(api_cl
                r.rolcreatedb AS can_create_databases,
                r.rolinherit AS inherits_role_privileges,
                r.rolreplication AS can_replicate,
+               has_schema_privilege(current_user, 'public', 'CREATE') AS can_create_public_objects,
+               has_database_privilege(current_user, current_database(), 'CREATE') AS can_create_database_objects,
+               pg_has_role(current_user, 'nlc_migration_owner', 'MEMBER') AS member_of_migration_owner,
+               has_table_privilege(current_user, 'public.companies', 'SELECT') AS can_read_companies,
+               has_table_privilege(current_user, 'public.companies', 'INSERT') AS can_insert_companies,
+               has_table_privilege(current_user, 'public.companies', 'UPDATE') AS can_update_companies,
+               has_table_privilege(current_user, 'public.companies', 'DELETE') AS can_delete_companies,
                has_schema_privilege(current_user, 'nlc_private', 'USAGE') AS can_use_private_schema,
                has_table_privilege(
                    current_user,
@@ -256,6 +263,13 @@ async def test_runtime_role_is_nonprivileged_and_finance_tables_force_rls(api_cl
     assert role.can_create_databases is False
     assert role.inherits_role_privileges is False
     assert role.can_replicate is False
+    assert role.can_create_public_objects is False
+    assert role.can_create_database_objects is False
+    assert role.member_of_migration_owner is False
+    assert role.can_read_companies is True
+    assert role.can_insert_companies is True
+    assert role.can_update_companies is True
+    assert role.can_delete_companies is False
     assert role.can_use_private_schema is False
     assert role.can_read_rls_signing_key is False
     assert role.can_insert_rls_signing_key is False
@@ -346,3 +360,15 @@ async def test_signed_rls_identity_rejects_session_variable_impersonation(api_cl
     assert admin_spoof_row.principal is None
     assert admin_spoof_row.is_staff is False
     assert admin_spoof_row.is_finance_staff is False
+
+@pytest.mark.asyncio
+async def test_application_role_cannot_assume_migration_owner(db, db_user):
+    """Runtime DML identity must never inherit migration-owner DDL/BYPASSRLS."""
+    await set_rls_context(db, str(db_user.id))
+    with pytest.raises(DBAPIError) as exc_info:
+        async with db.begin_nested():
+            await db.execute(text("SET LOCAL ROLE nlc_migration_owner"))
+    assert getattr(exc_info.value.orig, "sqlstate", None) == "42501"
+    current_role = await db.execute(text("SELECT current_user"))
+    assert current_role.scalar_one() == "nlc_app_role"
+
