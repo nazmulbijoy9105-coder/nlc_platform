@@ -79,8 +79,33 @@ END
 $memberships$;
 
 -- Migration login receives SET, never inherited, owner membership.
+DO $migration_memberships$
+DECLARE m record;
+BEGIN
+    FOR m IN
+        SELECT granted.rolname AS granted_name
+          FROM pg_auth_members am
+          JOIN pg_roles granted ON granted.oid = am.roleid
+          JOIN pg_roles member ON member.oid = am.member
+         WHERE member.rolname = 'nlc_migration_user'
+           AND granted.rolname <> 'nlc_migration_owner'
+    LOOP
+        EXECUTE format('REVOKE %I FROM nlc_migration_user', m.granted_name);
+    END LOOP;
+END
+$migration_memberships$;
 GRANT nlc_migration_owner TO nlc_migration_user
     WITH ADMIN FALSE, INHERIT FALSE, SET TRUE;
+
+-- The migration login has no direct DDL/DML path; it must SET ROLE to owner.
+REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA public, nlc_private, audit
+    FROM nlc_migration_user;
+REVOKE ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public, nlc_private, audit
+    FROM nlc_migration_user;
+REVOKE CREATE ON SCHEMA public, audit, nlc_private FROM nlc_migration_user;
+GRANT USAGE ON SCHEMA public, audit, nlc_private TO nlc_migration_user;
+GRANT SELECT ON ALL TABLES IN SCHEMA public, nlc_private, audit TO nlc_migration_user;
+GRANT SELECT ON ALL SEQUENCES IN SCHEMA public, nlc_private, audit TO nlc_migration_user;
 
 -- The application role cannot create objects or assume privileged roles.
 REVOKE CREATE ON SCHEMA public, audit, nlc_private FROM nlc_app_role;
@@ -88,6 +113,10 @@ DO $database_acl$
 BEGIN
     EXECUTE format(
         'REVOKE CREATE ON DATABASE %I FROM nlc_app_role',
+        current_database()
+    );
+    EXECUTE format(
+        'REVOKE CREATE ON DATABASE %I FROM nlc_migration_user',
         current_database()
     );
 END
