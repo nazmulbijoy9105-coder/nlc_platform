@@ -2416,6 +2416,26 @@ class NLCRuleEngine:
     def _run_director_rules(self, c: CompanyProfile) -> None:
         for change in c.director_changes:
             delay = (self.today - change.event_date).days
+            deadline_rule_id = (
+                "DIR-001" if change.event_type == "appointment"
+                else "DIR-002" if change.event_type in ("resignation", "removal", "death")
+                else None
+            )
+            director_deadline_status = (
+                evaluate_deadline(
+                    deadline_rule_id,
+                    change.event_date,
+                    change.form_filed_date,
+                    evaluation_timestamp=self.today,
+                    filing_absence_verified=(
+                        change.form_filed is False
+                        and change.form_filed_verified
+                        and bool(change.form_filed_evidence_ref)
+                    ),
+                )
+                if deadline_rule_id is not None
+                else DeadlineStatus.INSUFFICIENT_DATA
+            )
 
             if (
                 change.form_filed is None
@@ -2443,7 +2463,7 @@ class NLCRuleEngine:
                 change.form_filed is False
                 and change.form_filed_verified
                 and bool(change.form_filed_evidence_ref)
-                and delay > DIRECTOR_FILING_DEADLINE_DAYS
+                and director_deadline_status == DeadlineStatus.VIOLATION
             ):
                 if change.event_type == "appointment":
                     rule_id = "DIR-001"
