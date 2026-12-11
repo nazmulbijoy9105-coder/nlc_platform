@@ -80,7 +80,7 @@ def test_eligible_scoring_flags_reject_missing_proposition_authorization(rule_en
         conditional_applies=True,
         state=RuleState.NON_COMPLIANT,
         eval_state="VIOLATION",
-        detail={},
+        detail={"statutory_finding_authorized": False},
         score_impact=5,
         is_black_override=False,
         severity=Severity.RED,
