@@ -1485,6 +1485,12 @@ class NLCRuleEngine:
                 c.first_auditor_appointment_date is not None
                 and "first_auditor_appointment_date" in verified
             )
+            if appointment_date_verified and c.first_auditor_appointed is False:
+                add_aud001_unknown(
+                    "FIRST_AUDITOR_EVIDENCE_CONTRADICTORY",
+                    "A verified appointment date conflicts with the recorded non-appointment status; reconcile the evidence before deadline evaluation.",
+                )
+                appointment_date_verified = False
             absence_verified = (
                 appointment_evidence_verified
                 and c.first_auditor_appointed is False
@@ -3448,6 +3454,7 @@ class NLCRuleEngine:
                             and charge.satisfaction_filing_evidence_ref
                             else None
                         ),
+                        evaluation_timestamp=self.today,
                     )
                     if (
                         satisfaction_deadline is not None
