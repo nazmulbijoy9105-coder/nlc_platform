@@ -41,6 +41,13 @@ def _load_scope_registry() -> tuple[str, dict[str, dict[str, Any]]]:
             raise RuntimeError(f"Duplicate RJSC scope classification: {rule_id}")
         if scope_class not in _ALLOWED_SCOPE_CLASSES:
             raise RuntimeError(f"Unknown RJSC scope class for {rule_id}: {scope_class}")
+        expected_scope = {
+            "IN_SCOPE_RJSC": "RJSC_PRIVATE_LTD",
+            "PARTIAL": "PARTIAL",
+            "OUT_OF_SCOPE": "DISABLED",
+        }[scope_class]
+        if row.get("scope") != expected_scope:
+            raise RuntimeError(f"Scope field mismatch for {rule_id}: {row.get('scope')!r}")
         expected_eligibility = scope_class == "IN_SCOPE_RJSC"
         for gate in ("score_eligible", "risk_eligible", "rescue_eligible", "release_eligible"):
             if row.get(gate) is not expected_eligibility:
