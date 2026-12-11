@@ -1,5 +1,6 @@
 from __future__ import annotations
-import copy, json
+import copy
+import json
 from pathlib import Path
 from scripts.validate_85_rule_authority_register import assess_rule, validate
 
