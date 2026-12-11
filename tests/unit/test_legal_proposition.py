@@ -1,3 +1,4 @@
+import json
 from dataclasses import replace
 from datetime import date
 
@@ -169,6 +170,8 @@ def test_temporal_selector_records_exact_selected_and_rejected_versions(monkeypa
                 "transitional_status": "RESOLVED",
                 "legal_effect_status": "CONFIRMED_APPLIES",
                 "source_authentication_status": "AUTHENTICATED",
+                "official_uri": "https://example.test/companies-act-1994",
+                "source_sha256": "a" * 64,
             },
             {
                 "version_id": "FINANCIAL_REPORTING_ACT_2015_S62B",
@@ -177,6 +180,8 @@ def test_temporal_selector_records_exact_selected_and_rejected_versions(monkeypa
                 "transitional_status": "RESOLVED",
                 "legal_effect_status": "CONFIRMED_APPLIES",
                 "source_authentication_status": "AUTHENTICATED",
+                "official_uri": "https://example.test/financial-reporting-act-2015",
+                "source_sha256": "b" * 64,
             },
         ),
     )
@@ -465,3 +470,99 @@ def test_qualified_internal_legal_reviewer_does_not_require_external_counsel_sig
     assert _qualified_legal_reviewer_adjudication(
         adjudication, frozenset({reviewer_id})
     )
+
+
+def test_temporal_selector_never_rejects_an_unauthenticated_claimed_boundary(monkeypatch) -> None:
+    import canonical_architecture.legal_proposition as proposition_module
+
+    item = QUALIFIED_LEGAL_PROPOSITION_REGISTRY["ACC-002"]
+    monkeypatch.setattr(
+        proposition_module,
+        "interval_rule_for",
+        lambda _rule_id: {
+            "amendment_completeness": "COMPLETE",
+            "operative_interval": {"status": "RESOLVED"},
+        },
+    )
+    item = replace(
+        item,
+        temporal_versions=({
+            "version_id": "UNAUTHENTICATED_CLAIM",
+            "effective_from": "2030-01-01",
+            "effective_to_exclusive": None,
+            "transitional_status": "RESOLVED",
+            "legal_effect_status": "CONFIRMED_APPLIES",
+            "source_authentication_status": "UNVERIFIED",
+            "official_uri": "https://example.test/unverified",
+            "source_sha256": "c" * 64,
+        },),
+    )
+    result = resolve_temporal_provision_version(
+        item,
+        event_date=date(2020, 1, 1),
+        event_date_fact_key="financial_statement_event_date",
+        event_date_verification_status="VERIFIED",
+        event_date_source_reference="rjsc:filing-record:123",
+        event_date_source_issuer="RJSC",
+        event_date_source_date=date(2020, 1, 2),
+    )
+    assert result["rejected_versions"] == []
+    assert result["selected_versions"] == []
+    assert any(
+        issue.startswith("ORIGINAL_AUTHORITY_NOT_AUTHENTICATED")
+        for issue in result["unresolved_temporal_issues"]
+    )
+
+
+def test_confirmed_no_effect_version_is_never_selected(monkeypatch) -> None:
+    import canonical_architecture.legal_proposition as proposition_module
+
+    item = QUALIFIED_LEGAL_PROPOSITION_REGISTRY["ACC-002"]
+    monkeypatch.setattr(
+        proposition_module,
+        "interval_rule_for",
+        lambda _rule_id: {
+            "amendment_completeness": "COMPLETE",
+            "operative_interval": {"status": "RESOLVED"},
+        },
+    )
+    item = replace(
+        item,
+        temporal_versions=({
+            "version_id": "NO_EFFECT_INSTRUMENT",
+            "effective_from": "2015-01-01",
+            "effective_to_exclusive": None,
+            "transitional_status": "RESOLVED",
+            "legal_effect_status": "CONFIRMED_NO_EFFECT",
+            "source_authentication_status": "VERIFIED_PRIMARY_SOURCE",
+            "official_uri": "https://example.test/no-effect",
+            "source_sha256": "d" * 64,
+        },),
+    )
+    result = resolve_temporal_provision_version(
+        item,
+        event_date=date(2020, 1, 1),
+        event_date_fact_key="financial_statement_event_date",
+        event_date_verification_status="VERIFIED",
+        event_date_source_reference="rjsc:filing-record:123",
+        event_date_source_issuer="RJSC",
+        event_date_source_date=date(2020, 1, 2),
+    )
+    assert result["selected_versions"] == []
+    assert result["rejected_versions"][0]["rejection_reason"] == (
+        "AUTHENTICATED_INSTRUMENT_CONFIRMED_NO_EFFECT"
+    )
+
+
+def test_temporal_selection_trace_is_json_serializable() -> None:
+    item = QUALIFIED_LEGAL_PROPOSITION_REGISTRY["ACC-002"]
+    result = resolve_temporal_provision_version(
+        item,
+        event_date=date(2020, 1, 1),
+        event_date_fact_key="financial_statement_event_date",
+        event_date_verification_status="VERIFIED",
+        event_date_source_reference="rjsc:filing-record:123",
+        event_date_source_issuer="RJSC",
+        event_date_source_date=date(2020, 1, 2),
+    )
+    json.dumps(result)
