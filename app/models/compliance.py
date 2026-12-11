@@ -192,6 +192,8 @@ class ComplianceScoreHistory(UUIDPrimaryKeyMixin, Base):
         comment="SHA256(company_id+score+band+date+engine_version)"
     )
     engine_version: Mapped[str] = mapped_column(String(20), nullable=False)
+    rule_registry_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    deadline_table_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
 
     # ── Trigger ───────────────────────────────────────────────────
     evaluation_status: Mapped[str] = mapped_column(
