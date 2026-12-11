@@ -18,5 +18,5 @@ def test_validated_proposition_constraints_reject_null_proof_and_unmapped_event_
 def test_candidate_proposition_read_policy_is_creator_scoped_until_validated():
     source = MIGRATION.read_text(encoding="utf-8")
     assert "created_by = public.nlc_current_user_id()" in source
-    assert "validation_state = 'VALIDATED'" in source
-    assert "public.nlc_current_user_is_staff()" in source
+    assert "OR validation_state = 'VALIDATED'" in source
+    assert "public.nlc_current_user_is_staff()" not in source
