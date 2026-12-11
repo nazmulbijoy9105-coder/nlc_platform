@@ -90,7 +90,7 @@ async def test_alias_registry_is_forced_rls_and_has_overlap_guard(db):
             "has_table_privilege(:role, "
             "'public.legal_qualified_reviewer_credentials', 'DELETE'), "
             "has_function_privilege(:role, "
-            "'public.nlc_get_trusted_legal_reviewer_credential(uuid,uuid,text,text,date,date)', 'EXECUTE')"
+            "'public.nlc_is_trusted_legal_reviewer_credential(uuid,uuid,text,text,date,date)', 'EXECUTE')"
         ),
         {"role": "nlc_app_role"},
     )
@@ -102,7 +102,7 @@ async def test_alias_registry_is_forced_rls_and_has_overlap_guard(db):
             "has_table_privilege(:role, "
             "'public.legal_qualified_reviewer_credentials', 'SELECT'), "
             "has_function_privilege(:role, "
-            "'public.nlc_get_trusted_legal_reviewer_credential(uuid,uuid,text,text,date,date)', 'EXECUTE')"
+            "'public.nlc_is_trusted_legal_reviewer_credential(uuid,uuid,text,text,date,date)', 'EXECUTE')"
         ),
         {"role": "nlc_ci_audit_role"},
     )
