@@ -22405,7 +22405,13 @@
           "publication_date": "1899-01-27",
           "effective_from": null,
           "effective_to": null,
-          "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
+          "artifact_sha256": "76fb0baa2122930c66d054da5a9d18c4e1b0a5cf47ff8f281c2618959b1a21eb",
+          "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+          "artifact_bytes": 915019,
+          "artifact_content_type": "application/pdf",
+          "artifact_retrieved_at_utc": "2026-12-11T12:02:54.695992+00:00",
+          "artifact_source_id": "BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE"
         },
         "candidate_provisions": [],
         "amendment_events": [
@@ -22431,7 +22437,7 @@
           "jurisdiction": "BD",
           "candidate_exact_provisions": [],
           "confirmed_exact_provisions": [],
-          "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-77.html",
+          "primary_source_url": "https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf",
           "operative_interval_status": "NOT_VALIDATED",
           "legal_review_status": "NOT_VALIDATED",
           "historical_version_mapping_status": "NOT_VALIDATED",
@@ -22442,6 +22448,34 @@
               "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf",
               "publication_date": "2022-06-30",
               "status": "DPP_ORIGINAL_GAZETTE_LOCATED; RULE_SPECIFIC_EFFECT_REVIEW_REQUIRED"
+            }
+          ],
+          "source_capture_sha256": "76fb0baa2122930c66d054da5a9d18c4e1b0a5cf47ff8f281c2618959b1a21eb",
+          "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+          "source_capture_bytes": 915019,
+          "source_capture_content_type": "application/pdf",
+          "source_capture_retrieved_at_utc": "2026-12-11T12:02:54.695992+00:00",
+          "source_capture_artifact_path": "artifacts/BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE.pdf",
+          "source_capture_workflow_run_id": 48777592727,
+          "legal_effect_conflicts": [
+            {
+              "conflict_id": "TR-002-STAMP-ACT-SECTION-29-SCHEDULE-I-RENUMBERING-2022",
+              "status": "UNRESOLVED_REQUIRES_QUALIFIED_BANGLADESH_LAWYER_DISPOSITION",
+              "issue": "The official BDLaws consolidated Stamp Act text lists Schedule I No. 62(a) as transfer of shares in section 29, while the Finance Act 2022 Gazette replaces Schedule I and identifies Article 61(a) as transfer of shares and Article 62 as transfer of lease. This is an apparent cross-reference/consolidation inconsistency; no legal reconciliation is assumed.",
+              "source_observations": [
+                {
+                  "source_id": "SRC-63a9ad112d1edb48",
+                  "url": "https://bdlaws.minlaw.gov.bd/act-print-77.html",
+                  "proposition_observed": "Stamp Act 1899 section 29 lists No. 62(a) as transfer of shares."
+                },
+                {
+                  "source_id": "BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE",
+                  "url": "https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf",
+                  "proposition_observed": "Finance Act 2022 section 3 substitutes Schedule I; Article 61(a) is transfer of shares and Article 62 is transfer of lease."
+                }
+              ],
+              "required_disposition": "Qualified Bangladesh counsel must determine the correct cross-reference and operative schedule item for the relevant execution date, including the effect of the 2022 substitution, any later amendments, and the listed-company exemption.",
+              "disposition": null
             }
           ]
         },
