@@ -2654,15 +2654,19 @@ class NLCRuleEngine:
                 and event.filing_form == "FORM_XV"
                 and event.filing_status_verified
                 and event.filing_status is False
-                and delay > ALLOTMENT_FILING_DEADLINE_DAYS
             ):
-                overdue_allotments.append((event, delay))
+                due_date = deadline_due_date_for_rule("SH-001", event.event_date)
+                if due_date is not None and self.today > due_date:
+                    overdue_allotments.append((event, (self.today - due_date).days))
 
+            # SH-002 is PARTIAL in the current tracker. Preserve a neutral
+            # review prompt for verified missing certificates, without running
+            # a statutory deadline or issuing an adverse finding.
             if (
                 event.event_type in {"ALLOTMENT", "TRANSFER_REGISTERED"}
                 and event.certificate_status_verified
                 and event.certificate_issued is False
-                and delay > SHARE_CERTIFICATE_DEADLINE_DAYS
+                and event.event_date <= self.today
             ):
                 overdue_certificates.append((event, delay))
 
@@ -2671,9 +2675,10 @@ class NLCRuleEngine:
                 and event.filing_form == "FORM_IV"
                 and event.filing_status_verified
                 and event.filing_status is False
-                and delay > CAPITAL_INCREASE_NOTICE_DEADLINE_DAYS
             ):
-                overdue_capital_increases.append((event, delay))
+                due_date = deadline_due_date_for_rule("SH-003", event.event_date)
+                if due_date is not None and self.today > due_date:
+                    overdue_capital_increases.append((event, (self.today - due_date).days))
 
         if overdue_allotments:
             event, delay = max(overdue_allotments, key=lambda item: item[1])
@@ -2707,8 +2712,8 @@ class NLCRuleEngine:
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                 description=(
                     f"Verified {event.event_type.lower()} event {event.event_reference} "
-                    f"has no verified share-certificate issue within 90 days under section 158; "
-                    f"{delay - SHARE_CERTIFICATE_DEADLINE_DAYS} days overdue."
+                    "has a verified missing share-certificate status requiring counsel review. "
+                    "This partial rule is informational only; no deadline breach is determined."
                 ),
                 statutory_basis="Section 158, Companies Act 1994 (Bangladesh)",
                 detail={
@@ -2731,7 +2736,7 @@ class NLCRuleEngine:
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                 description=(
                     f"Verified capital-increase resolution {event.event_reference} has no "
-                    f"verified Form IV filing within 15 days under section 56; {delay - CAPITAL_INCREASE_NOTICE_DEADLINE_DAYS} days overdue."
+                    f"verified Form IV filing within the source-linked section 56 period; {delay} days after the event."
                 ),
                 statutory_basis="Section 56, Companies Act 1994 (Bangladesh)",
                 detail={
