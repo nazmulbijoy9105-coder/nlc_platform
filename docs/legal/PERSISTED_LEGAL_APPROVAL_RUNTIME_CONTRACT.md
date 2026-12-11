@@ -101,23 +101,29 @@ correctness. Its event metadata must explicitly preserve
 `source_artifact_bytes_independently_checked=false`; the qualified legal review
 must independently attest to the checked source bytes.
 
-## Outstanding credential trust-root blocker
+## Credential trust root and current status
 
-The current schema does not yet contain the independently maintained
-qualified-reviewer credential registry. A name, qualification string,
-enrolment number, or boolean supplied in `approval_evidence` is not proof of
-professional status. The runtime now requires a separately loaded trusted
-reviewer record, including an independently verified credential digest,
-evidence URI, verifier distinct from the reviewer, and a credential validity
-interval covering the legal review date. The current loader does not yet load
-that registry, so it passes no trusted reviewer record and authorizes no rule.
-This is intentional fail-closed behavior.
+Migration `0133_qualified_legal_reviewer_registry` creates the protected,
+append-only `legal_qualified_reviewer_credentials` registry. It is empty on
+fresh installation. A name, qualification string, enrolment number, or boolean
+supplied in `approval_evidence` is not proof of professional status.
 
-A follow-on migration must create the protected reviewer credential registry,
-its independent verification/revocation history, signed read policy and
-least-privilege grants. The runtime may only pass a database-verified record
-to the approval validator after those controls and integration tests exist.
-Do not populate approval rows or mark any rule legally released before then.
+The runtime reads only the latest active credential version for the reviewer,
+and requires the record to match the review's reviewer ID, enrolment number,
+credential SHA-256 and record ID. The record must have an evidence URI, a
+verifier distinct from the reviewer, an active verifier account with
+SUPER_ADMIN role, a verification timestamp preceding the review, and a
+credential validity interval covering both the legal review date and the
+evaluation date. The app role has SELECT only under signed ADMIN/CATALOG or
+SUPER_ADMIN context; it has no INSERT/UPDATE/DELETE. The audit role has no
+access. The migration owner is the only writer.
+
+No reviewer credential records are seeded or created by this migration.
+Therefore the registry currently authorizes no legal reviewer and the runtime
+continues to authorize no new rules. Credential records must be inserted only
+after independent credential checking and a separately recorded two-person
+disposition. Do not populate legal approval rows or mark any rule legally
+released merely because the registry schema now exists.
 
 ## Current one-source limitation
 
