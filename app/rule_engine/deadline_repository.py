@@ -72,6 +72,9 @@ async def load_deadline_registry(
                 form=definition.form or "UNRESOLVED",
                 anchor_event=definition.anchor_event or "UNRESOLVED",
                 deadline_days=days,
+                deadline_unit=(definition.unit or "DAY").upper(),
+                deadline_value=definition.offset,
+                deadline_direction=definition.deadline_direction,
                 statutory_section=(
                     definition.statutory_section or mapping.provision_citation
                 ),
