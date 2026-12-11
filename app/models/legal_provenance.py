@@ -78,6 +78,11 @@ class LegalDeadlineDefinition(Base):
             name="ck_legal_deadline_counting_convention",
         ),
         CheckConstraint(
+            "rule_id NOT IN ('AGM-003','AGM-004') OR "
+            "(deadline_direction = 'BEFORE_EVENT' AND counting_convention = 'CLEAR_DAYS')",
+            name="ck_legal_deadline_agm_notice_clear_days",
+        ),
+        CheckConstraint(
             "scope IN ('RJSC_PRIVATE_LTD','RJSC_ONLY','PARTIAL','OUT_OF_SCOPE','DISABLED')",
             name="ck_legal_deadline_scope",
         ),
