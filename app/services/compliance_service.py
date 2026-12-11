@@ -25,7 +25,7 @@ import uuid
 from pathlib import Path
 from fastapi.encoders import jsonable_encoder
 from dataclasses import fields as dataclass_fields
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import NamedTuple
 from zoneinfo import ZoneInfo
 
@@ -43,7 +43,6 @@ from app.compliance.fact_provenance import (
 )
 from app.models.rules import LegalRule
 from app.rule_engine.deadlines import active_deadline_table_hash
-from canonical_architecture.rjsc_scope import RJSC_SCOPE_VERSION
 from app.compliance.fact_provenance import coerce_company_profile_fact_value
 from app.compliance.outcome_status import derive_compliance_outcome
 from app.compliance.evaluation_integrity import (
@@ -843,6 +842,8 @@ class ComplianceService(BaseService[ComplianceFlag]):
             applicability_results=applicability_results,
             catalogue_snapshot=catalogue_rows,
             catalogue_identity_conflicts=catalogue_identity_conflicts,
+            evaluation_timestamp=evaluation_timestamp,
+            evaluation_date=evaluation_date,
         )
 
         logger.info(
@@ -1134,6 +1135,8 @@ class ComplianceService(BaseService[ComplianceFlag]):
         applicability_results: dict[str, dict] | None = None,
         catalogue_snapshot: list[LegalRule] | None = None,
         catalogue_identity_conflicts: dict[str, dict] | None = None,
+        evaluation_timestamp: datetime,
+        evaluation_date: date,
     ) -> tuple[ComplianceEvaluationRun, RescueWorkflowOutcome]:
         """
         Persist all evaluation results to DB atomically.
