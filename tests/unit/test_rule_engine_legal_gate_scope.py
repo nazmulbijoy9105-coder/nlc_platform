@@ -10,7 +10,4 @@ def test_legal_authorization_gate_covers_all_in_scope_rjsc_findings_not_only_sco
     gate = source[gate_start:gate_end]
     assert "if not is_rjsc_rule_in_scope(flag.rule_id)" in gate
     assert "if flag.rule_id not in PRODUCT_SCORING_RULE_IDS" not in gate
-    # Runtime authorization remains fail-closed against the empty legal
-    # approval allowlist; persisted approval loading is a separate open gate.
-    assert "if flag.rule_id not in VERIFIED_RULE_IDS" in gate
-    assert '"statutory_finding_authorized": False' in gate
+    assert "require_persisted=True" in gate
