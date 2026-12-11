@@ -11908,7 +11908,12 @@
           "effective_to": null,
           "status": "OFFICIAL_CONSOLIDATED_LAW_PORTAL_COPY; ORIGINAL_1947_GAZETTE_BYTES_NOT_LOCATED; LEGAL_EFFECT_AND_SCOPE_REVIEW_REQUIRED",
           "source_id": "SRC-e047ceec82f33a01",
-          "official_primary_record_id": "SRC-e047ceec82f33a01"
+          "official_primary_record_id": "SRC-e047ceec82f33a01",
+          "artifact_sha256": "9f46f7b4e8786611b3a1fcfeaffd4dbc443e40b64e00b4b993790d139934de54",
+          "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+          "artifact_bytes": 104856,
+          "artifact_content_type": "text/html;charset=UTF-16",
+          "artifact_retrieved_at_utc": "2026-12-11T12:01:04.638409+00:00"
         },
         "provision_candidates": [],
         "amendment_events": [
@@ -12144,8 +12149,15 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "9f46f7b4e8786611b3a1fcfeaffd4dbc443e40b64e00b4b993790d139934de54",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-218.html",
+        "source_capture_bytes": 104856,
+        "source_capture_content_type": "text/html;charset=UTF-16",
+        "source_capture_retrieved_at_utc": "2026-12-11T12:01:04.638409+00:00",
+        "source_capture_artifact_path": "artifacts/SRC-e047ceec82f33a01.html",
+        "source_capture_workflow_run_id": 48777592727
       },
       "rjsc_scope": {
         "scope_version": "RJSC_SCOPE_2026-11-24.1",
