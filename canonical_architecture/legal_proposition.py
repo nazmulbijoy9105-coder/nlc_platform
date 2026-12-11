@@ -254,13 +254,14 @@ def proposition_from_metadata(rule: RuleLegalMetadata) -> QualifiedLegalProposit
                 evidence_id="TR-002-BDLAWS-SECTION-29-CROSS-REFERENCE",
                 evidence_kind="STATUTORY_CROSS_REFERENCE_CONFLICT",
                 source_reference="https://bdlaws.minlaw.gov.bd/act-print-77.html",
-                source_date=date(2026, 12, 11),
+                source_date=None,
                 issuer="Ministry of Law and Parliamentary Affairs / BDLaws",
                 verification_status="VERIFIED",
                 polarity="CONTRADICTS",
                 notes=(
                     "The consolidated Stamp Act section 29 lists Schedule I No.62(a) "
-                    "as transfer of shares."
+                    "as transfer of shares. Retrieval and byte capture occurred on 2026-12-11; "
+                    "the page's original publication/update date is not established here."
                 ),
             ),
             EvidenceLink(
