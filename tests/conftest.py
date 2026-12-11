@@ -194,6 +194,56 @@ async def migration_db():
         await engine.dispose()
 
 
+TEST_DATABASE_AUDIT_URL = os.environ.get(
+    "DATABASE_URL_TEST_AUDIT",
+    "postgresql+asyncpg://nlc_ci_audit_role@localhost:5432/nlc_test",
+).strip()
+
+
+@pytest_asyncio.fixture
+async def audit_db():
+    """Connect as the dedicated read-only audit login, never via app-role SET ROLE."""
+    bootstrap_engine = create_async_engine(TEST_DATABASE_URL, poolclass=NullPool)
+    try:
+        async with bootstrap_engine.connect() as bootstrap:
+            role_exists = await bootstrap.scalar(
+                text("SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='nlc_ci_audit_role')")
+            )
+    finally:
+        await bootstrap_engine.dispose()
+    if not role_exists:
+        if os.getenv("CI", "").lower() == "true":
+            pytest.fail("CI must provision nlc_ci_audit_role as a separate login")
+        pytest.skip("nlc_ci_audit_role is provisioned by the CI integration database setup")
+
+    audit_url = _make_url(TEST_DATABASE_AUDIT_URL)
+    assert audit_url.host in ("localhost", "127.0.0.1"), "audit test connection must be local"
+    assert audit_url.database == _make_url(TEST_DATABASE_URL).database
+    assert audit_url.username == "nlc_ci_audit_role", "audit tests must connect as the audit identity"
+    engine = create_async_engine(TEST_DATABASE_AUDIT_URL, poolclass=NullPool)
+    try:
+        async with engine.connect() as connection:
+            async with connection.begin():
+                identity = await connection.execute(text("SELECT session_user, current_user"))
+                session_user, current_user = identity.one()
+                if session_user != "nlc_ci_audit_role" or current_user != "nlc_ci_audit_role":
+                    pytest.fail(
+                        "audit_db must use the dedicated audit login without role switching; "
+                        f"observed {session_user!r}/{current_user!r}"
+                    )
+                session = AsyncSession(
+                    bind=connection,
+                    expire_on_commit=False,
+                    join_transaction_mode="create_savepoint",
+                )
+                try:
+                    yield session
+                finally:
+                    await session.close()
+    finally:
+        await engine.dispose()
+
+
 @pytest_asyncio.fixture(scope="session")
 async def test_engine(request):
     _require_test_migration_url()
