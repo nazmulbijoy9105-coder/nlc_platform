@@ -5,7 +5,7 @@ Revises: 0132_merge_legal_traceability_and_candidate_ledger
 
 The registry is intentionally empty on installation. Only the migration owner
 can create credential records after an independent qualification check.
-The runtime receives SELECT under a signed privileged service principal only.
+The runtime receives only a boolean credential-validation function under a signed application principal.
 """
 from alembic import op
 import sqlalchemy as sa
@@ -97,8 +97,8 @@ def upgrade() -> None:
         "FORCE ROW LEVEL SECURITY"
     )
     # The application receives no direct credential-table SELECT. This narrow
-    # security-definer lookup exposes only the exact credential row referenced
-    # by a legal review, and only to a valid signed application principal.
+    # security-definer lookup returns only a boolean for the exact credential
+    # reference in a legal review, and only to a valid signed application principal.
     op.execute("""
         CREATE FUNCTION public.nlc_is_trusted_legal_reviewer_credential(
             p_record_id uuid,
