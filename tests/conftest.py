@@ -305,6 +305,18 @@ async def test_engine(request):
     await engine.dispose()
 
 
+@pytest_asyncio.fixture(scope="session")
+async def migration_engine(test_engine):
+    """Dedicated migration-login engine for owner-only database contract tests."""
+    engine = create_async_engine(
+        _require_test_migration_url(),
+        echo=False,
+        poolclass=NullPool,
+    )
+    yield engine
+    await engine.dispose()
+
+
 # ---------------------------------------------------------------------------
 # Database session (function-scoped — transaction rolled back after each test)
 # ---------------------------------------------------------------------------

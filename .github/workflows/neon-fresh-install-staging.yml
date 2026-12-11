@@ -1,0 +1,187 @@
+name: Fresh-install Neon staging rehearsal
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+    paths:
+      - "alembic/**"
+      - "alembic.ini"
+      - "app/db_url.py"
+      - "app/models/**"
+      - "app/rule_engine/**"
+      - "canonical_architecture/**"
+      - "requirements.txt"
+      - "scripts/audit_alembic_graph.py"
+      - "scripts/check_rule_verification.py"
+      - "scripts/rehearse_fresh_install_0001_to_head.py"
+      - ".github/workflows/neon-fresh-install-staging.yml"
+      - ".github/workflows/production-0112-to-0122-rehearsal.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nlc-neon-fresh-install-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  fresh-install:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      NEON_PROJECT_ID: shiny-mode-66620616
+      NEON_PARENT_BRANCH_ID: br-rough-base-biwy33y0
+      NLC_EXPECTED_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      PYTHONPATH: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install pinned migration dependencies
+        run: python -m pip install --disable-pip-version-check --no-cache-dir -r requirements.txt
+
+      - name: Create isolated child of the empty replacement Neon staging branch
+        id: neon
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${NEON_API_KEY:?NEON_API_KEY repository secret is required}"
+          API="https://console.neon.tech/api/v2/projects/${NEON_PROJECT_ID}"
+          AUTH=(-H "Authorization: Bearer ${NEON_API_KEY}" -H "Accept: application/json")
+          RESPONSE="$(mktemp)"
+          HEADERS="$(mktemp)"
+          BRANCH_ID=""
+          BRANCH_NAME="nlc-fresh-install-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+
+          neon_request() {
+            local method="$1" url="$2" payload="${3:-}" status="" body=""
+            local attempt=0 delay=2
+            while (( attempt < 8 )); do
+              attempt=$((attempt + 1))
+              : > "${HEADERS}"
+              if [[ "${method}" == "POST" ]]; then
+                status=$(curl --silent --show-error --connect-timeout 10 --max-time 45 \
+                  --request POST "${AUTH[@]}" -H "Content-Type: application/json" \
+                  --data "${payload}" -D "${HEADERS}" -o "${RESPONSE}" -w "%{http_code}" "${url}")
+              else
+                status=$(curl --silent --show-error --connect-timeout 10 --max-time 45 \
+                  --request "${method}" "${AUTH[@]}" -D "${HEADERS}" \
+                  -o "${RESPONSE}" -w "%{http_code}" "${url}")
+              fi
+              body=$(cat "${RESPONSE}")
+              if [[ "${status}" == "423" ]]; then
+                echo "Neon API locked (423); bounded retry ${attempt}/8 in ${delay}s." >&2
+                sleep "${delay}"
+                delay=$((delay * 2))
+                (( delay > 30 )) && delay=30
+                continue
+              fi
+              if [[ ! "${status}" =~ ^2[0-9][0-9]$ ]]; then
+                echo "::error::Neon API ${method} returned HTTP ${status}: ${body}" >&2
+                return 1
+              fi
+              printf '%s' "${body}"
+              return 0
+            done
+            echo "::error::Neon API remained locked after eight bounded retries." >&2
+            return 1
+          }
+
+          cleanup() {
+            if [[ -z "${BRANCH_ID}" && -n "${BRANCH_NAME}" ]]; then
+              local list=""
+              if list=$(neon_request GET "${API}/branches?limit=100"); then
+                BRANCH_ID=$(jq -r --arg name "${BRANCH_NAME}" --arg parent "${NEON_PARENT_BRANCH_ID}" \
+                  '.branches[]? | select(.name == $name and .parent_id == $parent) | .id' <<<"${list}" | head -n 1)
+              fi
+            fi
+            if [[ -n "${BRANCH_ID}" ]]; then
+              if ! neon_request DELETE "${API}/branches/${BRANCH_ID}" >/dev/null; then
+                echo "::warning::Disposable fresh-install branch cleanup failed; inspect ${BRANCH_ID}." >&2
+              fi
+            fi
+            rm -f "${RESPONSE}" "${HEADERS}"
+          }
+          trap cleanup EXIT
+
+          parent=$(neon_request GET "${API}/branches/${NEON_PARENT_BRANCH_ID}")
+          parent_name=$(jq -r '.branch.name // empty' <<<"${parent}")
+          parent_default=$(jq -r '.branch.default // false' <<<"${parent}")
+          [[ "${parent_name}" == "nlc-clean-bootstrap-staging-20261211" ]] || {
+            echo "::error::Unexpected staging parent name: ${parent_name}"; exit 1;
+          }
+          [[ "${parent_default}" == "false" ]] || {
+            echo "::error::Fresh-install parent must be non-default."; exit 1;
+          }
+
+          payload=$(jq -n --arg name "${BRANCH_NAME}" --arg parent "${NEON_PARENT_BRANCH_ID}" \
+            '{branch:{name:$name,parent_id:$parent},endpoints:[{type:"read_write"}]}')
+          created=$(neon_request POST "${API}/branches" "${payload}")
+          BRANCH_ID=$(jq -r '.branch.id // empty' <<<"${created}")
+          ENDPOINT_ID=$(jq -r '.endpoints[]? | select(.type == "read_write") | .id' <<<"${created}" | head -n 1)
+          [[ -n "${BRANCH_ID}" && -n "${ENDPOINT_ID}" ]] || {
+            echo "::error::Neon did not return disposable branch and read-write endpoint IDs."; exit 1;
+          }
+
+          branch=$(neon_request GET "${API}/branches/${BRANCH_ID}")
+          [[ "$(jq -r '.branch.parent_id // empty' <<<"${branch}")" == "${NEON_PARENT_BRANCH_ID}" ]]
+          [[ "$(jq -r '.branch.default // false' <<<"${branch}")" == "false" ]]
+          endpoint=$(neon_request GET "${API}/endpoints/${ENDPOINT_ID}")
+          [[ "$(jq -r '.endpoint.branch_id // empty' <<<"${endpoint}")" == "${BRANCH_ID}" ]]
+
+          get_uri() {
+            curl --silent --show-error --fail --get "${AUTH[@]}" \
+              --data-urlencode "branch_id=${BRANCH_ID}" \
+              --data-urlencode "endpoint_id=${ENDPOINT_ID}" \
+              --data-urlencode "database_name=neondb" \
+              --data-urlencode "role_name=$1" \
+              --data-urlencode "pooled=false" \
+              "${API}/connection_uri" | jq -r '.uri // empty'
+          }
+          MIGRATION_URL=$(get_uri nlc_migration_user)
+          APP_URL=$(get_uri nlc_app_role)
+          AUDIT_URL=$(get_uri nlc_ci_audit_role)
+          for value in MIGRATION_URL APP_URL AUDIT_URL; do
+            if [[ -z "${!value}" ]]; then
+              echo "::error::Neon did not return a required role connection URI: ${value}"; exit 1;
+            fi
+            echo "::add-mask::${!value}"
+          done
+          HMAC_SECRET=$(python -c 'import secrets; print(secrets.token_urlsafe(48))')
+          echo "::add-mask::${HMAC_SECRET}"
+          {
+            echo "NLC_TARGET_BRANCH_ID=${BRANCH_ID}"
+            echo "MIGRATION_DATABASE_URL=${MIGRATION_URL}"
+            echo "DATABASE_URL=${MIGRATION_URL}"
+            echo "APP_DATABASE_URL=${APP_URL}"
+            echo "NLC_AUDIT_DATABASE_URL=${AUDIT_URL}"
+            echo "NLC_RLS_HMAC_SECRET=${HMAC_SECRET}"
+            echo "ENVIRONMENT=production"
+            echo "REQUIRE_RLS_APP_ROLE=true"
+            echo "LEGAL_SCORE_RELEASED=false"
+            echo "LEGAL_RELEASE_AUTHORIZED=false"
+            echo "SCORING_RELEASE_AUTHORIZED=false"
+          } >> "${GITHUB_ENV}"
+          echo "branch_id=${BRANCH_ID}" >> "${GITHUB_OUTPUT}"
+
+      - name: Run complete empty-database migration to the sole Alembic head
+        run: python scripts/rehearse_fresh_install_0001_to_head.py
+
+      - name: Upload fresh-install role and schema evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nlc-fresh-install-neon-evidence
+          path: artifacts/fresh-install-neon-rehearsal.json
+          if-no-files-found: warn
+          retention-days: 90

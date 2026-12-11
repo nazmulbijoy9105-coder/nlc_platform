@@ -35,3 +35,11 @@ def test_production_role_preflight_runs_before_any_alembic_migrations():
     migrations = source.index("await connection.run_sync(do_run_migrations)")
 
     assert preflight < migrations
+
+
+def test_fresh_install_migration_preflight_allows_missing_alembic_version_table():
+    source = (ROOT / "alembic" / "env.py").read_text(encoding="utf-8")
+
+    assert "LEFT JOIN pg_class AS version_table" in source
+    assert "version_table.oid = to_regclass('public.alembic_version')" in source
+    assert "if owns_alembic_version is False:" in source

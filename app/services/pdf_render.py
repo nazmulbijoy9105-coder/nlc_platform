@@ -1,35 +1,26 @@
-"""
-NEUM LEX COUNSEL — shared HTML-to-PDF rendering
-app/services/pdf_render.py
+"""Sandboxed Chromium HTML-to-PDF rendering shared by NLC document services.
 
-WeasyPrint fetches every URL it finds in the HTML or CSS (<img>, <link>,
-url(...)), including file:// URLs, through its default fetcher. A company name
-such as <link rel="attachment" href="file:///..."> is enough to make the
-default fetcher embed a local file into the PDF. Tenant-supplied text (company
-names, flag descriptions, document bodies) must therefore be escaped before it
-is placed in HTML, and rendering must use a fetcher that refuses everything
-except our own bundled brand assets (app/static/brand).
-
-Written against WeasyPrint 70 (pinned in requirements.txt), where url_fetcher
-must be a weasyprint.urls.URLFetcher instance, not a plain function.
+All browser requests are intercepted. Only files directly inside the bundled
+app/static/brand directory are served through the synthetic nlc-assets.invalid
+origin; file://, data:, HTTP(S), metadata endpoints and every other origin are
+aborted. JavaScript, service workers and downloads are disabled.
 """
 from __future__ import annotations
 
 import asyncio
-import os
-import html
-import re
+import mimetypes
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlsplit
-from urllib.request import url2pathname
+from urllib.parse import quote, unquote, urlsplit
 
-# app/services/pdf_render.py -> app/static/brand
 ASSET_DIR = (Path(__file__).resolve().parent.parent / "static" / "brand").resolve()
+ASSET_ORIGIN = "https://nlc-assets.invalid"
 
 
 def esc(value: Any) -> str:
-    """HTML-escape any value. None becomes "", Enums are rendered by .value."""
+    """HTML-escape any value. None becomes '', Enums are rendered by .value."""
+    import html
+
     if value is None:
         return ""
     return html.escape(str(getattr(value, "value", value)), quote=True)
@@ -37,54 +28,136 @@ def esc(value: Any) -> str:
 
 def safe_filename_part(value: Any, fallback: str = "company") -> str:
     """Reduce a user-supplied string to characters that are safe in a filename."""
+    import re
+
     cleaned = re.sub(r"[^A-Za-z0-9._-]+", "_", str(value or "")).strip("._-")
     return cleaned[:60] or fallback
 
 
 def asset_uri(name: str) -> str | None:
-    """file:// URI of a bundled brand asset, or None if it is missing or not directly in ASSET_DIR."""
+    """Return a synthetic origin URL for a bundled brand asset only."""
     path = (ASSET_DIR / name).resolve()
     if path.parent != ASSET_DIR or not path.is_file():
         return None
-    return path.as_uri()
+    return f"{ASSET_ORIGIN}/{quote(path.name)}"
 
 
-def make_safe_fetcher():
-    """A WeasyPrint URLFetcher that serves files from ASSET_DIR and refuses everything else.
+def make_safe_route_handler():
+    """Create a Playwright route callback that serves bundled brand assets only.
 
-    Refused resources (other file paths, http, https, data, ...) are logged by
-    WeasyPrint as warnings and skipped; the render itself continues.
+    The browser never receives a filesystem path. A URL is fulfilled from the
+    exact, allowlisted asset directory; all external, local-file, data and
+    malformed requests are aborted before network or filesystem access.
     """
-    from weasyprint.urls import URLFetcher
+    def handle(route) -> None:
+        try:
+            parts = urlsplit(route.request.url)
+            if (
+                parts.scheme != "https"
+                or parts.netloc != "nlc-assets.invalid"
+                or parts.query
+                or parts.fragment
+            ):
+                route.abort()
+                return
+            name = unquote(parts.path.lstrip("/"))
+            if not name or "/" in name or "\\" in name or name in {".", ".."}:
+                route.abort()
+                return
+            path = (ASSET_DIR / name).resolve()
+            if path.parent != ASSET_DIR or not path.is_file():
+                route.abort()
+                return
+            content_type = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+            route.fulfill(
+                status=200,
+                content_type=content_type,
+                body=path.read_bytes(),
+                headers={"X-Content-Type-Options": "nosniff"},
+            )
+        except Exception:
+            # A malformed resource must not fail open or trigger a browser
+            # fallback to the network.
+            route.abort()
 
-    class AssetOnlyFetcher(URLFetcher):
-        def fetch(self, url, headers=None):
-            parts = urlsplit(url)
-            if parts.scheme.lower() != "file" or parts.netloc not in ("", "localhost"):
-                raise ValueError("External resource blocked")
-            path = Path(url2pathname(parts.path)).resolve()
-            if path.parent != ASSET_DIR:
-                raise ValueError("Resource outside the brand asset directory blocked")
-            return super().fetch(url, headers)
+    return handle
 
-    return AssetOnlyFetcher(allowed_protocols=("file",))
+
+def _sync_playwright():
+    from playwright.sync_api import sync_playwright
+
+    return sync_playwright()
+
+
+def _apply_resource_csp(html_content: str) -> str:
+    """Add a restrictive CSP so even non-interceptable file URLs cannot load."""
+    import re
+
+    meta = (
+        '<meta http-equiv="Content-Security-Policy" content="'
+        "default-src 'none'; "
+        "img-src https://nlc-assets.invalid; "
+        "style-src 'unsafe-inline'; "
+        "font-src 'none'; script-src 'none'; object-src 'none'; "
+        "base-uri 'none'; form-action 'none'; frame-src 'none'; "
+        "connect-src 'none'; media-src 'none'; worker-src 'none'"
+        '">'
+    )
+    head = re.search(r"<head\b[^>]*>", html_content, flags=re.IGNORECASE)
+    if head:
+        return html_content[:head.end()] + meta + html_content[head.end():]
+    html = re.search(r"<html\b[^>]*>", html_content, flags=re.IGNORECASE)
+    if html:
+        return (
+            html_content[:html.end()]
+            + "<head>" + meta + "</head>"
+            + html_content[html.end():]
+        )
+    return "<!doctype html><html><head>" + meta + "</head><body>" + html_content + "</body></html>"
 
 
 def render_html_to_pdf(html_content: str) -> bytes:
-    """Render an HTML string to PDF bytes. Only app/static/brand files can be loaded."""
-    # Render containers may have a read-only/absent home directory. Configure a
-    # writable ephemeral Fontconfig cache before importing Pango/WeasyPrint.
-    cache_root = Path("/tmp/nlc-fontconfig-cache")
-    cache_root.mkdir(parents=True, exist_ok=True)
-    os.environ["XDG_CACHE_HOME"] = str(cache_root)
-    os.environ.setdefault("HOME", "/tmp")
+    """Render HTML to a tagged A4 PDF using a request-isolated Chromium page."""
+    if not isinstance(html_content, str):
+        raise TypeError("PDF HTML content must be a string")
+    if not html_content.strip():
+        raise ValueError("PDF HTML content cannot be empty")
+    secured_html = _apply_resource_csp(html_content)
 
-    from weasyprint import HTML  # imported lazily: pulls in Pango/Cairo
-
-    result = HTML(string=html_content, url_fetcher=make_safe_fetcher()).write_pdf()
-    return bytes(result) if not isinstance(result, bytes) else result
+    with _sync_playwright() as playwright:
+        browser = playwright.chromium.launch(
+            headless=True,
+            args=["--disable-dev-shm-usage"],
+        )
+        try:
+            context = browser.new_context(
+                java_script_enabled=False,
+                service_workers="block",
+                accept_downloads=False,
+                ignore_https_errors=False,
+            )
+            try:
+                context.route("**/*", make_safe_route_handler())
+                page = context.new_page()
+                page.set_default_timeout(30_000)
+                page.set_default_navigation_timeout(30_000)
+                page.set_content(secured_html, wait_until="load", timeout=30_000)
+                page.emulate_media(media="print")
+                pdf = page.pdf(
+                    format="A4",
+                    print_background=True,
+                    prefer_css_page_size=True,
+                    tagged=True,
+                )
+                if not isinstance(pdf, bytes) or not pdf.startswith(b"%PDF"):
+                    raise RuntimeError("Chromium returned an invalid PDF payload")
+                return pdf
+            finally:
+                context.close()
+        finally:
+            browser.close()
 
 
 async def render_html_to_pdf_async(html_content: str) -> bytes:
-    """Run the CPU-bound render in a worker thread so the event loop stays free."""
+    """Run the CPU-bound Chromium render in a worker thread."""
     return await asyncio.to_thread(render_html_to_pdf, html_content)

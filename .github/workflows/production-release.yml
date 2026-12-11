@@ -1,10 +1,10 @@
-name: Controlled Production Release 0112 to 0128
+name: Controlled Production Release (disabled pending replacement Neon promotion)
 
 on:
   workflow_dispatch:
     inputs:
       confirm_production_release:
-        description: Type APPLY_0128_AND_DEPLOY to authorize the controlled production release
+        description: Disabled. Replacement Neon promotion and exact-SHA release workflow must be validated first.
         required: true
         type: string
       api_url:
@@ -24,7 +24,10 @@ concurrency:
 
 jobs:
   release:
-    if: github.ref == 'refs/heads/main'
+    # Fail closed: the historical rapid-bonus Neon project and 0112→0128
+    # release path are retired. Re-enable only after the replacement project's
+    # fresh-install rehearsal, schema promotion and exact-SHA Render plan pass.
+    if: ${{ false }}
     runs-on: ubuntu-latest
     environment: production
     timeout-minutes: 90

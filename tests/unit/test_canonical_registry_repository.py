@@ -5,7 +5,12 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from sqlalchemy.exc import DBAPIError
 
-from app.rule_engine.canonical_registry_repository import resolve_from_registry
+from app.rule_engine.canonical_registry_repository import (
+    _release_event_chain_is_valid,
+    _valid_legal_approval_evidence,
+    load_persisted_legal_approval_rule_ids,
+    resolve_from_registry,
+)
 from app.rule_engine.canonical_identity import canonical_definition_hash
 
 
@@ -138,3 +143,74 @@ async def test_repository_rejects_missing_jurisdiction_before_database_access():
 
     assert result.status == "INVALID_LOOKUP_KEY"
     assert not session.execute.called
+
+
+@pytest.mark.asyncio
+async def test_persisted_legal_approval_loader_returns_no_authorizations_for_empty_registry():
+    result = MagicMock()
+    result.mappings.return_value.all.return_value = []
+    session = MagicMock()
+    session.execute = AsyncMock(return_value=result)
+
+    approved = await load_persisted_legal_approval_rule_ids(
+        session, effective_date=date(2026, 12, 12)
+    )
+
+    assert approved == frozenset()
+    assert session.execute.await_count == 1
+
+
+@pytest.mark.asyncio
+async def test_persisted_legal_approval_loader_rejects_database_permission_failure():
+    session = MagicMock()
+    session.execute = AsyncMock(
+        side_effect=DBAPIError("SELECT", {}, Exception("RLS denied"))
+    )
+
+    approved = await load_persisted_legal_approval_rule_ids(
+        session, effective_date=date(2026, 12, 12)
+    )
+
+    assert approved == frozenset()
+    assert session.execute.await_count == 1
+
+
+def test_legal_approval_evidence_rejects_product_owner_event_without_counsel_review():
+    evidence = {
+        "approval_policy": "qualified_bd_legal_practitioner_plus_product_owner_disposition",
+        "qualified_legal_review": {},
+        "source_evidence": {},
+        "product_owner_disposition": {"decision": "APPROVED"},
+    }
+    assert not _valid_legal_approval_evidence(
+        evidence, rule_id="AGM-001", revision={}, event=None
+    )
+
+
+def test_release_event_chain_rejects_broken_predecessor_link():
+    event = {
+        "sequence_no": 4,
+        "previous_event_hash": "not-the-previous-hash",
+        "event_hash": "a" * 64,
+    }
+    assert _release_event_chain_is_valid([event]) is False
+
+
+def test_self_asserted_reviewer_qualification_never_authorizes_without_trusted_registry_record():
+    evidence = {
+        "approval_policy": "qualified_bd_legal_practitioner_plus_product_owner_disposition",
+        "qualified_legal_review": {
+            "reviewer_id": "00000000-0000-4000-8000-000000000001",
+            "reviewer_name": "Claimed reviewer",
+            "reviewer_qualification": "Claimed advocate",
+            "enrolment_number": "CLAIMED-ENROLMENT",
+            "reviewed_at": "2026-12-01",
+        },
+    }
+    assert not _valid_legal_approval_evidence(
+        evidence,
+        rule_id="AGM-001",
+        revision={},
+        event=None,
+        trusted_reviewer_record_verified=False,
+    )

@@ -584,6 +584,9 @@ class ComplianceService(BaseService[ComplianceFlag]):
             legal_score_is_released,
         )
         from app.services.company_service import CompanyService
+        from app.rule_engine.canonical_registry_repository import (
+            load_persisted_legal_approval_rule_ids,
+        )
 
         # ── Step 1: Lock the company, then build the profile ───────
         # Serialize before reading any input: an evaluation or profile change
@@ -740,6 +743,16 @@ class ComplianceService(BaseService[ComplianceFlag]):
             if fact_record.is_verified_document_fact():
                 verified_fact_records[fact.fact_key] = fact_record
 
+        # Load legal authorization from the persisted canonical registry. The
+        # loader requires resolved identity, a dated/hash-matched revision,
+        # qualified practitioner review, a distinct owner event and an intact
+        # release-event hash chain. Missing permissions or evidence returns no
+        # authorized IDs; the engine never falls back to process-local state.
+        persisted_legal_rule_ids = await load_persisted_legal_approval_rule_ids(
+            self.db, effective_date=evaluation_date
+        )
+        profile.persisted_legal_approval_rule_ids = persisted_legal_rule_ids
+
         # ── Step 2: Run rule engine ────────────────────────────────
         # Explicit injection supports deterministic tests and controlled
         # evaluation runs. Production callers retain the canonical engine.
@@ -871,7 +884,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
                     "legal_state": getattr(f.state, "value", f.state),
                     "evaluation_state": getattr(f.eval_state, "value", f.eval_state),
                     "compliance_outcome": derive_compliance_outcome(
-                        f, legal_review_verified=f.rule_id in VERIFIED_RULE_IDS
+                        f, legal_review_verified=(f.rule_id in (set(VERIFIED_RULE_IDS) | set(persisted_legal_rule_ids)))
                     ),
                     "description": f.description,
                     "score_impact": f.score_impact,
@@ -893,7 +906,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
                     "engine_state": getattr(flag.state, "value", flag.state),
                     "engine_evaluation_state": getattr(flag.eval_state, "value", flag.eval_state),
                     "compliance_outcome": derive_compliance_outcome(
-                        flag, legal_review_verified=flag.rule_id in VERIFIED_RULE_IDS
+                        flag, legal_review_verified=(flag.rule_id in (set(VERIFIED_RULE_IDS) | set(persisted_legal_rule_ids)))
                     ),
                     "review_status": applied_impacts[index]["status"],
                     "identity_binding_status": (

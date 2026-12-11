@@ -330,7 +330,7 @@ class DocumentService(BaseService[Document]):
         # Download current content from S3
         content = await _download_from_s3(doc.s3_key, self._settings)
 
-        # Generate PDF via WeasyPrint
+        # Generate PDF via the shared sandboxed Chromium renderer
         pdf_bytes = await _render_pdf(content, doc.title, self._settings)
 
         # Upload PDF to S3
@@ -608,11 +608,11 @@ async def _presign_s3_url(s3_key: str, settings) -> str:
 
 async def _render_pdf(content: str, title: str, settings) -> bytes:
     """
-    Render document content to PDF using WeasyPrint.
-    Uses NLC branded templates.
+    Render document content to PDF using the shared sandboxed Chromium renderer.
+    Jinja autoescape is retained; browser network/file access is denied.
     """
     import jinja2
-    import weasyprint
+    from app.services.pdf_render import render_html_to_pdf_async
 
     loader = jinja2.FileSystemLoader(settings.pdf_template_path)
     env = jinja2.Environment(loader=loader, autoescape=True)
@@ -646,5 +646,4 @@ async def _render_pdf(content: str, title: str, settings) -> bytes:
     else:
         html = template.render(title=title, content=content)
 
-    pdf = weasyprint.HTML(string=html).write_pdf()
-    return pdf  # type: ignore
+    return await render_html_to_pdf_async(html)

@@ -187,8 +187,9 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 
 ### AGM-006 — AGM Minutes Status Requires Verification
 
-- **Catalogue anchor:** Section 89, Companies Act 1994 (Bangladesh)
-- **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 89, Companies Act 1994 (Bangladesh)
+- **Catalogue anchor:** Section 89(1), Companies Act 1994 (Bangladesh)
+- **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 89(1), Companies Act 1994 (Bangladesh)
+- **Historical source discrepancy:** The 27 November source workpack records Section 89 without a subsection, while the current canonical candidate records Section 89(1). This difference remains OPEN for qualified legal review. The current candidate is not legal approval and must not be treated as a verified operative proposition.
 
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
@@ -1769,4 +1770,4 @@ Official source locations identified for the next rule-by-rule verification pass
 - BSEC Acts, Rules and Regulations index: https://www.sec.gov.bd/act-rules-and-regulations
 - DSE regulations index: https://www.dse.com.bd/regulations
 
-This is source discovery and citation triage, not completed validation. A section link alone does not establish amendment chronology, commencement, transitional effect, exact proposition, entity scope, exception, evidence or remedy. The 85 rule records still require individual primary-source dossiers and authorised product-owner legal dispositions; external qualified legal review is optional. The approval allowlist remains empty; every rule remains REVIEW_REQUIRED / score_eligible=false.
+This is source discovery and citation triage, not completed validation. A section link alone does not establish amendment chronology, commencement, transitional effect, exact proposition, entity scope, exception, evidence or remedy. The 85 rule records still require individual primary-source dossiers, review by a qualified Bangladesh legal practitioner, and a separate authorised product-owner disposition. Product-owner acceptance cannot substitute for qualified legal review. The approval allowlist remains empty; every rule remains REVIEW_REQUIRED / score_eligible=false.

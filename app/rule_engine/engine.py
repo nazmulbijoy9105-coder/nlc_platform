@@ -232,6 +232,9 @@ class ChargeEvent:
 class CompanyProfile:
     company_id: str
     company_name: str
+    # Populated only from the persisted, source/reviewer/owner-validated legal registry.
+    # Direct engine callers default to no legally authorized rule IDs.
+    persisted_legal_approval_rule_ids: frozenset[str] = field(default_factory=frozenset)
     company_type: str = "PRIVATE_LIMITED"
     incorporation_date: date | None = None
     financial_year_end: Optional[date] = field(default=None)
@@ -596,6 +599,19 @@ BLACK_OVERRIDE_RULES: set[str] = set()
 # reviewer qualification, source digest and separate product-owner disposition.
 # Keep empty until those records exist.
 VERIFIED_RULE_IDS: frozenset[str] = frozenset()
+
+
+def _legal_rule_is_authorized(
+    rule_id: str,
+    persisted_rule_ids: frozenset[str],
+    *,
+    require_persisted: bool = False,
+) -> bool:
+    """Check rule-specific legal approval without trusting process-local state."""
+    if require_persisted:
+        return rule_id in persisted_rule_ids
+    return rule_id in VERIFIED_RULE_IDS or rule_id in persisted_rule_ids
+
 
 # Product catalogue: all 85 owner-approved rules remain available for deterministic
 # evaluation and visibility. Customer-facing scoring remains withheld until the explicit
@@ -1027,12 +1043,18 @@ class NLCRuleEngine:
         # The release predicate withholds customer-facing scores until every
         # RJSC-scoped product rule is source-verified. Preserve a neutral legal-review
         # annotation for candidates without promoting their evaluator state.
+        persisted_legal_rule_ids = frozenset(
+            getattr(company, "persisted_legal_approval_rule_ids", frozenset()) or ()
+        )
         for flag in self._flags:
-            if (
-                flag.rule_id in PRODUCT_SCORING_RULE_IDS
-                and flag.rule_id not in VERIFIED_RULE_IDS
+            # Out-of-scope modules remain visible to their own workflows, but
+            # must not enter the RJSC legal-authorization decision path.
+            if not is_rjsc_rule_in_scope(flag.rule_id):
+                continue
+            detail = dict(flag.detail or {})
+            if not _legal_rule_is_authorized(
+                flag.rule_id, persisted_legal_rule_ids, require_persisted=True
             ):
-                detail = dict(flag.detail or {})
                 detail.update({
                     "legal_validation_status": "PENDING_SOURCE_VERIFICATION_AND_OWNER_DISPOSITION",
                     "candidate_severity": str(getattr(flag.severity, "value", flag.severity)),
@@ -1041,7 +1063,12 @@ class NLCRuleEngine:
                     "candidate_score_impact": flag.score_impact,
                     "statutory_finding_authorized": False,
                 })
-                flag.detail = detail
+            else:
+                detail.update({
+                    "legal_validation_status": "PERSISTED_LEGAL_APPROVAL_VALIDATED",
+                    "statutory_finding_authorized": True,
+                })
+            flag.detail = detail
 
         # Coverage is calculated in _calculate_score via _input_coverage(company)
 
@@ -4046,6 +4073,7 @@ class NLCRuleEngine:
                 eval_state="UNKNOWN",
                 detail={
                     "reported_foreign_exchange_issue": True,
+                    "candidate_state": RuleState.REQUIRES_LAWYER_JUDGMENT.value,
                     "verification_status": "UNVERIFIED_PROFILE_ASSERTION",
                     "required_evidence": [
                         "UNDERLYING_TRANSACTION_DOCUMENTS",
@@ -4639,7 +4667,10 @@ class NLCRuleEngine:
             "scoring_spec_version": SCORING_SPEC_VERSION,
             "rjsc_scope": rjsc_scope_identity(),
             "verified_rule_ids": sorted(
-                rule_id for rule_id in VERIFIED_RULE_IDS
+                rule_id for rule_id in (
+                    set(VERIFIED_RULE_IDS)
+                    | set(getattr(company, "persisted_legal_approval_rule_ids", ()) or ())
+                )
                 if is_rjsc_rule_in_scope(rule_id)
             ),
             "product_scoring_rule_ids": sorted(
