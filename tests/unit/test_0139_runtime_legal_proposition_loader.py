@@ -12,6 +12,9 @@ def test_runtime_loader_returns_latest_revision_and_checks_reviewer_registry():
     assert "legal_reviewer_qualification_registry" in source
     assert "q.verification_status = 'VERIFIED'" in source
     assert "q.verified_by::text" in source
+    assert "THEN to_jsonb(q) - 'reviewer_ok' - 'source_ok'" in source
+    assert "'validation_state'," in source
+    assert "THEN 'REVIEW_REQUIRED'" in source
 
 
 def test_runtime_loader_requires_retained_hash_matched_source_artifacts():
