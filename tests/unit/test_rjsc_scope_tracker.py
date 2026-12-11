@@ -135,7 +135,8 @@ def test_no_deadline_tracker_rules_cannot_enter_deadline_registry():
         "BOD-001", "BOD-002", "BOD-003",
     }
     for rule_id in RJSC_NO_DEADLINE_RULE_IDS:
-        assert evaluate(rule_id, date(2026, 1, 1), date(2026, 1, 2), definitions=[]) == DeadlineStatus.INSUFFICIENT_DATA
+        with pytest.raises(ValueError, match="no-deadline rule"):
+            evaluate(rule_id, date(2026, 1, 1), date(2026, 1, 2), definitions=[])
 
     row = DeadlineDefinition(
         rule_id="MEM-001", form="INTERNAL", anchor_event="member_count_change",
