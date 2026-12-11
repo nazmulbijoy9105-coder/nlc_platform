@@ -1510,9 +1510,9 @@ class NLCRuleEngine:
                             else RevenueTier.STRUCTURED_REGULARIZATION
                         ),
                         description=(
-                            f"First auditor was not appointed within one calendar month "
-                            f"of registration (Section 210(6)). Deadline: {deadline.isoformat()}. "
-                            f"Overdue by {delay} days."
+                            f"First auditor appointment was outside the source-linked "
+                            f"Form 23B period (anchor: {deadline_definition.anchor_event}; "
+                            f"deadline: {deadline.isoformat()}). Overdue by {delay} days."
                         ),
                         statutory_basis="Section 210(6), Companies Act 1994 (Bangladesh)",
                         detail={
@@ -1520,7 +1520,9 @@ class NLCRuleEngine:
                             "registration_date": str(reg_date),
                             "deadline": str(deadline),
                             "appointment_date": str(appointment_date) if appointment_date else None,
-                            "calculation_method": "calendar_month",
+                            "anchor_event": deadline_definition.anchor_event,
+                            "deadline_unit": deadline_definition.deadline_unit,
+                            "deadline_value": deadline_definition.deadline_value or deadline_definition.deadline_days,
                         },
                     ))
     
