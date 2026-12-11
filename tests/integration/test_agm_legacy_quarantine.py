@@ -15,6 +15,10 @@ from alembic.operations import Operations
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 
+import pytest
+
+pytestmark = pytest.mark.integration
+
 
 def test_0055_preserves_legacy_defaults_and_quarantines_unverified_values():
     database_url = make_url(os.environ["DATABASE_URL_TEST"]).set(
