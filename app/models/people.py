@@ -114,7 +114,7 @@ class Director(FullMixin, Base):
     departure_date_verified: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     departure_date_evidence_ref: Mapped[str | None] = mapped_column(Text, nullable=True)
     departure_date_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    departure_date_verified_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=True)
+    departure_date_verified_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="RESTRICT"), nullable=True)
     departure_filed_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     departure_filing_delayed: Mapped[bool] = mapped_column(Boolean, default=False)
     departure_delay_days: Mapped[int] = mapped_column(Integer, default=0)
