@@ -92,3 +92,19 @@ def test_partial_rules_are_neutral_information_only_and_disabled_rules_have_no_f
     disabled = [row for row in snapshot if row["scope_class"] == "OUT_OF_SCOPE"]
     assert len(disabled) == 16
     assert all(row["assessment_source"] == "OUT_OF_SCOPE" and row["findings"] == [] for row in disabled)
+
+
+def test_legal_and_scoring_authorization_are_independent_fail_closed_controls(monkeypatch):
+    import app.rule_engine.engine as engine
+
+    monkeypatch.setattr(engine, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine, "LEGAL_RELEASE_AUTHORIZED", False)
+    monkeypatch.setattr(engine, "SCORING_RELEASE_AUTHORIZED", False)
+    assert engine.legal_score_is_released() is False
+
+    monkeypatch.setattr(engine, "LEGAL_RELEASE_AUTHORIZED", True)
+    assert engine.legal_score_is_released() is False
+
+    monkeypatch.setattr(engine, "SCORING_RELEASE_AUTHORIZED", True)
+    # The remaining verified-rule and scope predicates still independently apply.
+    assert isinstance(engine.legal_score_is_released(), bool)
