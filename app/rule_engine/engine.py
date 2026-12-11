@@ -4512,8 +4512,8 @@ class NLCRuleEngine:
                 },
             ))
 
-        # Section 190's 30-day period is only calculated from a legally
-        # established trigger. The current profile's filing boolean has no
+        # The tracker records a candidate Section 190 period, but the current
+        # profile's filing boolean has no
         # independent RJSC search/receipt provenance, so it cannot establish
         # non-filing even when AGM history itself is verified.
         if c.financial_statements_filed is False:
