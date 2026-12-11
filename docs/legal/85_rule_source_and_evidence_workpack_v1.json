@@ -13107,12 +13107,13 @@
           "url": "https://www.dpp.gov.bd/upload_file/gazettes/50274_17214.pdf",
           "date": "2023-05-29",
           "note": "The DPP Gazette URL is identified. The latest acquisition artifact did not capture these bytes; source hash remains pending.",
-          "publication_date": "2023-05-29",
+          "publication_date": "2023-09-07",
           "effective_from": null,
           "effective_to": null,
           "status": "OFFICIAL_DPP_GAZETTE_LOCATED; ORIGINAL_BYTES_RECAPTURE_REQUIRED; LEGAL_EFFECT_AND_SCOPE_REVIEW_REQUIRED",
           "source_id": "BD_BIDA_PROCEDURE_2023_29_MAY",
-          "official_primary_record_id": "BD_BIDA_PROCEDURE_2023_29_MAY"
+          "official_primary_record_id": "BD_BIDA_PROCEDURE_2023_29_MAY",
+          "gazette_date": "2023-09-07"
         },
         "provision_candidates": [],
         "amendment_events": [],
