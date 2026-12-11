@@ -586,6 +586,7 @@ def test_pre_score_and_authoritative_raw_score_use_identical_category_caps(monke
             revenue_tier=RevenueTier.STRUCTURED_REGULARIZATION,
             description="Second verified AGM default.",
             statutory_basis="Section 81, Companies Act 1994 (Bangladesh)",
+            detail={"statutory_finding_authorized": True},
         ),
         ComplianceFlag(
             rule_id="INC-003",
@@ -595,6 +596,7 @@ def test_pre_score_and_authoritative_raw_score_use_identical_category_caps(monke
             revenue_tier=RevenueTier.STRUCTURED_REGULARIZATION,
             description="Verified director count finding.",
             statutory_basis="Section 90, Companies Act 1994 (Bangladesh)",
+            detail={"statutory_finding_authorized": True},
         ),
     ]
     engine = NLCRuleEngine()
@@ -1236,6 +1238,7 @@ def test_verified_black_severity_without_override_authority_does_not_force_zero(
         state=RuleState.NON_COMPLIANT,
         eval_state="VIOLATION",
         is_black_override=True,
+        detail={"statutory_finding_authorized": True},
     )
     result = NLCRuleEngine()._calculate_score([flag], _profile())
     assert result.override_applied is False
@@ -1461,7 +1464,7 @@ def test_api_marks_duplicate_scoring_event_as_suppressed(monkeypatch):
             revenue_tier=RevenueTier.STRUCTURED_REGULARIZATION,
             description="Same scoring event.", statutory_basis="Test only.",
             state=RuleState.NON_COMPLIANT, eval_state="VIOLATION",
-            detail={"scoring_event_key": "director-change-42"},
+            detail={"scoring_event_key": "director-change-42", "statutory_finding_authorized": True},
         ),
         ComplianceFlag(
             rule_id="AGM-001", flag_code="DUPLICATE-DIRECTOR-FILING",
@@ -1469,7 +1472,7 @@ def test_api_marks_duplicate_scoring_event_as_suppressed(monkeypatch):
             revenue_tier=RevenueTier.STRUCTURED_REGULARIZATION,
             description="Same scoring event.", statutory_basis="Test only.",
             state=RuleState.NON_COMPLIANT, eval_state="VIOLATION",
-            detail={"scoring_event_key": "director-change-42"},
+            detail={"scoring_event_key": "director-change-42", "statutory_finding_authorized": True},
         ),
     ]
     applied = _applied_score_impacts(flags)
