@@ -179,6 +179,11 @@ def evaluate(
     INSUFFICIENT_DATA unless the caller supplies an evaluation timestamp after
     the due date and independently verified non-filing evidence.
     """
+    from canonical_architecture.rjsc_scope import RJSC_NO_DEADLINE_RULE_IDS
+    if rule_id in RJSC_NO_DEADLINE_RULE_IDS:
+        raise ValueError(
+            f"{rule_id} is classified as a no-deadline rule; deadline evaluation is prohibited"
+        )
     active_definitions = _ACTIVE_DEFINITIONS if definitions is None else tuple(definitions)
     rows = [row for row in active_definitions if row.rule_id == rule_id]
     if len(rows) != 1:
