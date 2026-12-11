@@ -70,7 +70,14 @@ GRANT nlc_migration_owner TO nlc_migration_user
 
 -- The application role cannot create objects or assume privileged roles.
 REVOKE CREATE ON SCHEMA public, audit, nlc_private FROM nlc_app_role;
-REVOKE CREATE ON DATABASE CURRENT_DATABASE() FROM nlc_app_role;
+DO $database_acl$
+BEGIN
+    EXECUTE format(
+        'REVOKE CREATE ON DATABASE %I FROM nlc_app_role',
+        current_database()
+    );
+END
+$database_acl$;
 
 -- Audit is a dedicated login with no inherited privileges and no base-table access.
 REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA public, nlc_private, audit
