@@ -1092,12 +1092,8 @@ class NLCRuleEngine:
     # MODULE 0: INCORPORATION
     # ───────────────────────────────────────────────────────────────────
     def _is_old_enough_to_assess(self, c: CompanyProfile) -> bool:
-        """Issue 2 fix: returns True if company is >30 days old (enough to assess MoA filing).
-        Returns False for fresh companies where False may just mean 'not yet assessed'."""
-        if c.incorporation_date is None:
-            return True  # If no incorporation date, allow the rule to fire
-        days_old = (self.today - c.incorporation_date).days
-        return days_old > 30
+        """Require a known, non-future incorporation date before checking status."""
+        return c.incorporation_date is not None and c.incorporation_date <= self.today
 
     def _run_incorporation_rules(self, c: CompanyProfile) -> None:
         # Issue 2 fix: only fire INC-001 if company is >30 days old.
