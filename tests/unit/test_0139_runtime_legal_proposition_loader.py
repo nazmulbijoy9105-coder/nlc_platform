@@ -21,6 +21,10 @@ def test_runtime_loader_requires_retained_hash_matched_source_artifacts():
     assert "version.value->>'source_record_id'" in source
     assert "temporal_source.artifact_sha256" in source
     assert "temporal_source.official_url" in source
+    assert "temporal_source.artifact_uri" in source
+    assert "temporal_source.issuing_authority" in source
+    assert "ls.artifact_uri" in source
+    assert "ls.issuing_authority" in source
 
 
 def test_runtime_loader_is_restricted_to_the_application_role():
