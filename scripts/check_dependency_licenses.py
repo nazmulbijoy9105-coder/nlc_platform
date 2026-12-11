@@ -65,13 +65,9 @@ VERIFIED_PACKAGE_LICENSES = {
     ("markupsafe", "2.1.5", "BSD License; BSD-3-Clause"): "BSD-3-Clause",
     ("colorama", "0.4.6", "BSD License"): "BSD-3-Clause",
     ("commonmark", "0.9.2", "BSD License; BSD-3-Clause"): "BSD-3-Clause",
-    ("cssselect2", "0.9.0", "BSD License"): "BSD-3-Clause",
     ("httpx", "0.28.1", "BSD License; BSD-3-Clause"): "BSD-3-Clause",
     ("itsdangerous", "2.2.0", "BSD License"): "BSD-3-Clause",
     ("prompt-toolkit", "3.0.52", "BSD License"): "BSD-3-Clause",
-    ("pydyf", "0.12.1", "BSD License"): "BSD-3-Clause",
-    ("tinycss2", "1.5.1", "BSD License"): "BSD-3-Clause",
-    ("weasyprint", "70.0", "BSD License"): "BSD-3-Clause",
     ("smmap", "5.0.3", "BSD License; BSD-3-Clause"): "BSD-3-Clause",
     ("python-dateutil", "2.9.0", "Apache Software License; BSD License; Dual License"): (
         "Apache-2.0 AND BSD-3-Clause"
