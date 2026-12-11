@@ -29,7 +29,6 @@ def row(days: int = 21, *, enabled: bool = True, scope: str = "RJSC_ONLY"):
 def test_deadline_boundary_is_inclusive_and_next_day_is_late(days):
     definition = row(days)
     event = date(2026, 1, 1)
-    due = date(2026, 1, 1 + days) if days < 28 else None
     from datetime import timedelta
     due = event + timedelta(days=days)
     assert evaluate("CAP-002", event, due, definitions=[definition]) == DeadlineStatus.COMPLIANT
