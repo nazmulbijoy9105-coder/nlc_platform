@@ -302,6 +302,9 @@ def main() -> None:
         raise RuntimeError("Refusing to migrate the Neon default branch.")
     if "-pooler." in migration_url.lower():
         raise RuntimeError("A direct Neon migration connection is required.")
+    for key in ("APP_DATABASE_URL", "NLC_AUDIT_DATABASE_URL"):
+        if "-pooler." in os.environ.get(key, "").lower():
+            raise RuntimeError(f"A direct Neon connection is required for {key}.")
     print(json.dumps({
         "phase": "preflight",
         "expected_project_id": PROJECT_ID,
