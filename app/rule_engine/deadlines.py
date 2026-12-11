@@ -144,6 +144,22 @@ def validate_deadline_registry(
         )
 
 
+def deadline_due_date_for_rule(
+    rule_id: str,
+    event_date: date | datetime,
+    *,
+    timezone: str = DEFAULT_TIMEZONE,
+) -> date | None:
+    """Return the due date from the active table snapshot; unresolved rows fail closed."""
+    rows = [row for row in _ACTIVE_DEFINITIONS if row.rule_id == rule_id]
+    if len(rows) != 1:
+        return None
+    definition = rows[0]
+    if not definition.enabled or definition.scope != "RJSC_ONLY" or definition.deadline_days is None:
+        return None
+    return deadline_due_date(definition, event_date, timezone=timezone)
+
+
 def deadline_table_hash(definitions: Iterable[DeadlineDefinition]) -> str:
     payload = [
         {
