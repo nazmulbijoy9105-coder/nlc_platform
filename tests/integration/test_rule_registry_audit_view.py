@@ -6,6 +6,7 @@ tools/audit_rule_parity.py and its dedicated unit tests; it is intentionally
 not a prerequisite for proving that this read-only view exposes the catalogue.
 """
 
+import pytest
 from sqlalchemy import text
 
 from tools.audit_rule_parity import get_seed_rules
