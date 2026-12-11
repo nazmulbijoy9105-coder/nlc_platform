@@ -225,7 +225,7 @@ def _rjsc_catalogue_binding_snapshot(catalogue_rows, catalogue_identity_conflict
             "This snapshot binds RJSC-in-scope finding metadata and activation, "
             "plus the explicit partial and disabled scope classifications. "
             "Partial rules are information-only; disabled rules are excluded from "
-            "cannot affect the RJSC evaluation hash. This does not prove statutory "
+            "the RJSC assessment and evaluation hash. This does not prove statutory "
             "correctness or a completed qualified legal review."
         ),
     }
