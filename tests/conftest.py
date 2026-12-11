@@ -156,7 +156,7 @@ def event_loop():
 
 
 @pytest_asyncio.fixture
-async def migration_db():
+async def migration_db(test_engine):
     """Transaction-scoped session using the controlled migration-owner identity.
 
     Migration provenance tables are intentionally not readable by the runtime
@@ -201,7 +201,7 @@ TEST_DATABASE_AUDIT_URL = os.environ.get(
 
 
 @pytest_asyncio.fixture
-async def audit_db():
+async def audit_db(test_engine):
     """Connect as the dedicated read-only audit login, never via app-role SET ROLE."""
     bootstrap_engine = create_async_engine(TEST_DATABASE_URL, poolclass=NullPool)
     try:
