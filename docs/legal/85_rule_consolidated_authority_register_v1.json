@@ -22406,12 +22406,13 @@
           "effective_from": null,
           "effective_to": null,
           "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
-          "artifact_sha256": "76fb0baa2122930c66d054da5a9d18c4e1b0a5cf47ff8f281c2618959b1a21eb",
-          "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
-          "artifact_bytes": 915019,
-          "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-11T12:02:54.695992+00:00",
-          "artifact_source_id": "BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE"
+          "artifact_sha256": null,
+          "artifact_capture_status": "NOT_CAPTURED_IN_LATEST_RUN",
+          "artifact_bytes": null,
+          "artifact_content_type": null,
+          "artifact_retrieved_at_utc": null,
+          "artifact_source_id": "SRC-63a9ad112d1edb48",
+          "historical_artifact_sha256": "27eb505ad892fee51a8240b72649b22f4ac20268833b3f07b933786b00fc8426"
         },
         "candidate_provisions": [],
         "amendment_events": [
@@ -22422,7 +22423,14 @@
             "official_text_url": "https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf",
             "gazette_evidence_url": "https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf",
             "status": "DPP_ORIGINAL_GAZETTE_LOCATED; EFFECTIVE_DATE_AND_EXACT_OPERATION_REVIEW_REQUIRED",
-            "scope": "Finance Act 2022 s.3 substitutes Stamp Act 1899 Schedule I Article 61(a); exact rule scope and date of effect remain for legal review."
+            "scope": "Finance Act 2022 s.3 substitutes Stamp Act 1899 Schedule I Article 61(a); exact rule scope and date of effect remain for legal review.",
+            "source_id": "BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE",
+            "source_capture_sha256": "76fb0baa2122930c66d054da5a9d18c4e1b0a5cf47ff8f281c2618959b1a21eb",
+            "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+            "source_capture_bytes": 915019,
+            "source_capture_content_type": "application/pdf",
+            "source_capture_retrieved_at_utc": "2026-12-11T12:02:54.695992+00:00",
+            "source_capture_artifact_path": "artifacts/BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE.pdf"
           }
         ],
         "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -22447,7 +22455,13 @@
               "url": "https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf",
               "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf",
               "publication_date": "2022-06-30",
-              "status": "DPP_ORIGINAL_GAZETTE_LOCATED; RULE_SPECIFIC_EFFECT_REVIEW_REQUIRED"
+              "status": "DPP_ORIGINAL_GAZETTE_LOCATED; RULE_SPECIFIC_EFFECT_REVIEW_REQUIRED",
+              "source_id": "BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE",
+              "artifact_sha256": "76fb0baa2122930c66d054da5a9d18c4e1b0a5cf47ff8f281c2618959b1a21eb",
+              "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+              "artifact_bytes": 915019,
+              "artifact_content_type": "application/pdf",
+              "artifact_retrieved_at_utc": "2026-12-11T12:02:54.695992+00:00"
             }
           ],
           "source_capture_sha256": "76fb0baa2122930c66d054da5a9d18c4e1b0a5cf47ff8f281c2618959b1a21eb",
@@ -22489,19 +22503,43 @@
           "open_action": "Identify specific Stamp Act 1899 Schedule I article for share transfers; decide if in RJSC score scope",
           "authority_evidence_status": "PRIMARY_SCHEDULE_ENTRY_LOCATED_RATE_AND_AMENDMENT_REVIEW_OPEN",
           "primary_instrument_url": "https://bdlaws.minlaw.gov.bd/act-print-77.html",
-          "section_specific_source_url": "https://bdlaws.minlaw.gov.bd/act-1409/act-chapter-print-2323.html",
-          "source_capture_date": "2026-11-28",
+          "section_specific_source_url": "https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf",
+          "source_capture_date": "2026-12-11",
           "source_language": "English Schedule I extract within official Gazette; Gazette is otherwise Bangla",
-          "source_text_observation_not_legal_approval": "Correction to earlier observation: Finance Act 2022, section 3, substitutes Schedule I to the Stamp Act. The official Gazette extract identifies Article 61(a) as transfer of shares in an incorporated company or other body corporate, with duty at 1.5% of the value of consideration; the listed-public-company share/debenture exemption is separately stated in the Schedule. Earlier Article 62(a) attribution is incorrect (Article 62 concerns transfer of lease). This is a source-text observation only: no binary Gazette archive/hash, exhaustive later-amendment review, operative-period conclusion, or counsel approval.",
+          "source_text_observation_not_legal_approval": "Finance Act 2022 section 3 substitutes Stamp Act 1899 Schedule I. The DPP Gazette text identifies Article 61(a) as transfer of shares and Article 62 as transfer of lease. Separately, the official BDLaws consolidated Stamp Act page still lists No. 62(a) as transfer of shares in section 29. This apparent cross-reference/consolidation inconsistency is unresolved; this is a source-text observation, not a legal disposition.",
           "instrument_commencement_evidence": "Stamp Act 1899 (Act II of 1899), enacted 27 January 1899; section 1(3) of the official consolidated text states commencement on 1 July 1899. Rule-level operative period and all subsequent Schedule I changes still require review.",
-          "amendment_history_evidence": "Finance Act 2022 (Act XIII of 2022), section 3 replaced Schedule I; current share-transfer entry located at Article 61(a). IRD's official Stamp Act page lists SRO No. 386-Law/2026 dated 2 November 2026, but the SRO text itself was not retrieved in this pass. Current rate confirmation therefore remains open; full subsequent amendment history is OPEN_NOT_EXHAUSTIVE.",
-          "source_archive_status": "NOT_ARCHIVED; official DPP PDF URL located and text excerpt inspected; original PDF bytes not captured; no source-file SHA-256",
+          "amendment_history_evidence": "Finance Act 2022 (Act XIII of 2022), section 3, replaces Schedule I; DPP Gazette bytes are captured and hashed. The official IRD index also lists SRO No.386-Law/2026 dated 2 November 2026; its relationship to this share-transfer duty proposition and payment evidence has not been legally assessed. Full subsequent amendment and commencement review remains OPEN_NOT_EXHAUSTIVE.",
+          "source_archive_status": "DPP_ORIGINAL_GAZETTE_BYTES_CAPTURED_IN_GITHUB_ACTIONS_ARTIFACT; SHA-256 VERIFIED; NOT LEGALLY AUTHENTICATED",
           "exact_provision_verification_status": "NOT_VERIFIED",
           "amendment_review_status": "OPEN_NOT_EXHAUSTIVE",
           "rule_level_operative_period_status": "NOT_ESTABLISHED",
           "first_reviewer_status": "NOT_RECORDED",
           "second_reviewer_status": "NOT_RECORDED",
-          "counsel_disposition_status": "NOT_APPROVED"
+          "counsel_disposition_status": "NOT_APPROVED",
+          "source_capture_sha256": "76fb0baa2122930c66d054da5a9d18c4e1b0a5cf47ff8f281c2618959b1a21eb",
+          "source_capture_bytes": 915019,
+          "source_capture_artifact_path": "artifacts/BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE.pdf",
+          "legal_effect_conflicts": [
+            {
+              "conflict_id": "TR-002-STAMP-ACT-SECTION-29-SCHEDULE-I-RENUMBERING-2022",
+              "status": "UNRESOLVED_REQUIRES_QUALIFIED_BANGLADESH_LAWYER_DISPOSITION",
+              "issue": "The official BDLaws consolidated Stamp Act text lists Schedule I No. 62(a) as transfer of shares in section 29, while the Finance Act 2022 Gazette replaces Schedule I and identifies Article 61(a) as transfer of shares and Article 62 as transfer of lease. This is an apparent cross-reference/consolidation inconsistency; no legal reconciliation is assumed.",
+              "source_observations": [
+                {
+                  "source_id": "SRC-63a9ad112d1edb48",
+                  "url": "https://bdlaws.minlaw.gov.bd/act-print-77.html",
+                  "proposition_observed": "Stamp Act 1899 section 29 lists No. 62(a) as transfer of shares."
+                },
+                {
+                  "source_id": "BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE",
+                  "url": "https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf",
+                  "proposition_observed": "Finance Act 2022 section 3 substitutes Schedule I; Article 61(a) is transfer of shares and Article 62 is transfer of lease."
+                }
+              ],
+              "required_disposition": "Qualified Bangladesh counsel must determine the correct cross-reference and operative schedule item for the relevant execution date, including the effect of the 2022 substitution, any later amendments, and the listed-company exemption.",
+              "disposition": null
+            }
+          ]
         }
       },
       "applicability": {
