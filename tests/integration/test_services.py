@@ -1027,6 +1027,14 @@ def test_rescue_planner_remains_deterministic_when_score_release_is_paused(monke
         statutory_basis="Controlled test fixture",
         state=RuleState.NON_COMPLIANT,
         eval_state="VIOLATION",
+        detail={
+            "statutory_finding_authorized": True,
+            "legal_temporal_resolution": {
+                "status": "SELECTED",
+                "event_date_verification_status": "VERIFIED",
+                "unresolved_temporal_issues": [],
+            },
+        },
     )
     score = SimpleNamespace(risk_band=Severity.NOT_EVALUATED)
 
