@@ -18,7 +18,11 @@ from enum import Enum
 from typing import Any, Dict, List, Optional
 
 from app.compliance.fact_provenance import business_date_today
-from app.rule_engine.deadlines import DeadlineStatus, evaluate as evaluate_deadline
+from app.rule_engine.deadlines import (
+    DeadlineStatus,
+    deadline_due_date_for_rule,
+    evaluate as evaluate_deadline,
+)
 
 from canonical_architecture.rjsc_scope import (
     RJSC_IN_SCOPE_RULE_IDS,
@@ -3043,12 +3047,23 @@ class NLCRuleEngine:
                     eval_state="UNKNOWN",
                 ))
             elif charge.registrable_under_s159 is True:
-                registration_deadline = (
-                    charge.creation_date + timedelta(days=CHARGE_REGISTRATION_DEADLINE_DAYS)
+                registration_deadline = deadline_due_date_for_rule(
+                    "CAP-002", charge.creation_date
                 )
-                if charge.form_xviii_filed is False:
+                registration_status = evaluate_deadline(
+                    "CAP-002",
+                    charge.creation_date,
+                    charge.form_xviii_filed_date,
+                    evaluation_timestamp=self.today,
+                    filing_absence_verified=(
+                        charge.form_xviii_filed is False
+                        and charge.form_xviii_filing_status_verified
+                        and bool(charge.form_xviii_filing_evidence_ref)
+                    ),
+                )
+                if charge.form_xviii_filed is False and registration_deadline is not None:
                     days_overdue = (self.today - registration_deadline).days
-                    if self.today > registration_deadline:
+                    if registration_status == DeadlineStatus.VIOLATION:
                         self._add_flag(ComplianceFlag(
                             rule_id="CAP-002",
                             flag_code="CHARGE_NOT_REGISTERED",
@@ -3061,7 +3076,7 @@ class NLCRuleEngine:
                                 "charge_id": charge.charge_id,
                                 "creation_date": charge.creation_date.isoformat(),
                                 "statutory_deadline": registration_deadline.isoformat(),
-                                "statutory_period_days": CHARGE_REGISTRATION_DEADLINE_DAYS,
+                                "statutory_period_days": (registration_deadline - charge.creation_date).days,
                                 "days_overdue": days_overdue,
                                 "form": "Form XVIII",
                                 "amount": charge.amount_bdt,
@@ -3072,7 +3087,8 @@ class NLCRuleEngine:
                 elif (
                     charge.form_xviii_filed is True
                     and charge.form_xviii_filed_date is not None
-                    and charge.form_xviii_filed_date > registration_deadline
+                    and registration_deadline is not None
+                    and registration_status == DeadlineStatus.VIOLATION
                 ):
                     days_late = (charge.form_xviii_filed_date - registration_deadline).days
                     self._add_flag(ComplianceFlag(
@@ -3145,8 +3161,18 @@ class NLCRuleEngine:
                     and charge.satisfaction_date is not None
                     and charge.satisfaction_filed_date is not None
                 ):
-                    satisfaction_deadline = charge.satisfaction_date + timedelta(days=21)
-                    if charge.satisfaction_filed_date > satisfaction_deadline:
+                    satisfaction_deadline = deadline_due_date_for_rule(
+                        "CHG-001", charge.satisfaction_date
+                    )
+                    satisfaction_status = evaluate_deadline(
+                        "CHG-001",
+                        charge.satisfaction_date,
+                        charge.satisfaction_filed_date,
+                    )
+                    if (
+                        satisfaction_deadline is not None
+                        and satisfaction_status == DeadlineStatus.VIOLATION
+                    ):
                         days_late = (charge.satisfaction_filed_date - satisfaction_deadline).days
                         self._add_flag(ComplianceFlag(
                             rule_id="CHG-001",
@@ -3172,10 +3198,28 @@ class NLCRuleEngine:
                     charge.satisfaction_filed is False
                     and charge.satisfaction_date is not None
                 ):
-                    satisfaction_deadline = charge.satisfaction_date + timedelta(days=21)
+                    satisfaction_deadline = deadline_due_date_for_rule(
+                        "CHG-001", charge.satisfaction_date
+                    )
                     satisfaction_delay = (self.today - charge.satisfaction_date).days
-                    days_overdue = (self.today - satisfaction_deadline).days
-                    if self.today > satisfaction_deadline:
+                    days_overdue = (
+                        (self.today - satisfaction_deadline).days
+                        if satisfaction_deadline is not None else 0
+                    )
+                    satisfaction_status = evaluate_deadline(
+                        "CHG-001",
+                        charge.satisfaction_date,
+                        None,
+                        evaluation_timestamp=self.today,
+                        filing_absence_verified=(
+                            charge.satisfaction_filing_status_verified
+                            and bool(charge.satisfaction_filing_evidence_ref)
+                        ),
+                    )
+                    if (
+                        satisfaction_deadline is not None
+                        and satisfaction_status == DeadlineStatus.VIOLATION
+                    ):
                         self._add_flag(ComplianceFlag(
                             rule_id="CHG-001",
                             flag_code="CHARGE_SATISFACTION_NOT_FILED",
