@@ -240,7 +240,11 @@ def evaluation_run_integrity_problems(run: Any) -> list[str]:
         problems.append("SCORE_HASH_MALFORMED")
 
     snapshot = getattr(run, "score_breakdown_snapshot", None)
-    if isinstance(snapshot, dict) and snapshot.get("snapshot_schema_version", 0) >= 3:
+    if (
+        isinstance(snapshot, dict)
+        and type(snapshot.get("snapshot_schema_version")) is int
+        and snapshot["snapshot_schema_version"] >= 3
+    ):
         for field_name, problem_code in (
             ("rule_registry_hash", "RULE_REGISTRY_HASH_MISSING_OR_MISMATCH"),
             ("deadline_table_hash", "DEADLINE_TABLE_HASH_MISSING_OR_MISMATCH"),
