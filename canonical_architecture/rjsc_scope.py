@@ -16,7 +16,7 @@ _EXPECTED_ASSESSMENT_SCOPE = "RJSC_ONLY"
 _ALLOWED_SCOPE_CLASSES = frozenset({"IN_SCOPE_RJSC", "PARTIAL", "OUT_OF_SCOPE"})
 
 
-def _load_scope_registry() -> tuple[str, dict[str, dict[str, Any]]]:
+def _load_scope_registry() -> tuple[str, dict[str, dict[str, Any]], dict[str, Any]]:
     payload = json.loads(_SCOPE_PATH.read_text(encoding="utf-8"))
     if payload.get("schema") != _EXPECTED_SCHEMA:
         raise RuntimeError("RJSC scope registry schema mismatch")
@@ -55,10 +55,10 @@ def _load_scope_registry() -> tuple[str, dict[str, dict[str, Any]]]:
         if not row.get("rationale") or not row.get("boundary"):
             raise RuntimeError(f"RJSC scope rationale/boundary missing for {rule_id}")
         result[rule_id] = row
-    return version, result
+    return version, result, payload
 
 
-RJSC_SCOPE_VERSION, RJSC_RULE_SCOPE = _load_scope_registry()
+RJSC_SCOPE_VERSION, RJSC_RULE_SCOPE, SCOPE_MANIFEST = _load_scope_registry()
 RJSC_IN_SCOPE_RULE_IDS = frozenset(
     rule_id for rule_id, row in RJSC_RULE_SCOPE.items()
     if row["scope_class"] == "IN_SCOPE_RJSC"
