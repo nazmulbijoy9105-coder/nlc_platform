@@ -756,6 +756,110 @@ jobs:
           path: coverage-security-integration.xml
           if-no-files-found: warn
 
+
+  neon-staging-fresh-install:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feat/declarative-deadline-engine-20261211'
+    needs: [unit-tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      NEON_PROJECT_ID: shiny-mode-66620616
+      NEON_STAGING_BRANCH_ID: br-rough-base-biwy33y0
+      NEON_STAGING_ENDPOINT_ID: ep-bold-breeze-bizp2n9h
+      NEON_BACKUP_BRANCH_ID: br-round-band-bito1z5x
+      NEON_DEFAULT_BRANCH_ID: br-proud-mountain-bi1ccto3
+      NLC_EXPECTED_SOURCE_SHA: ${{ github.event.pull_request.head.sha }}
+      PYTHONPATH: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install runtime and focused test dependencies
+        run: python -m pip install --no-cache-dir --only-binary=:all: -r requirements-runtime.txt pytest==9.1.1 pytest-asyncio==1.4.0
+
+      - name: Verify branch identity and apply exact-SHA fresh-install migration
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${NEON_API_KEY:?NEON_API_KEY repository secret is required}"
+          API="https://console.neon.tech/api/v2/projects/${NEON_PROJECT_ID}"
+          AUTH=(-H "Authorization: Bearer ${NEON_API_KEY}" -H "Accept: application/json")
+          response="$(mktemp)"
+          headers="$(mktemp)"
+          trap 'rm -f "${response}" "${headers}"' EXIT
+
+          neon_request() {
+            local method="$1" url="$2" payload="${3:-}" status="" body=""
+            for attempt in $(seq 1 8); do
+              if [[ "${method}" == "POST" ]]; then
+                status="$(curl --silent --show-error --connect-timeout 10 --max-time 60 --request POST "${AUTH[@]}" -H "Content-Type: application/json" --data "${payload}" -D "${headers}" -o "${response}" -w "%{http_code}" "${url}")"
+              else
+                status="$(curl --silent --show-error --connect-timeout 10 --max-time 60 --request "${method}" "${AUTH[@]}" -D "${headers}" -o "${response}" -w "%{http_code}" "${url}")"
+              fi
+              body="$(cat "${response}")"
+              if [[ "${status}" == "423" ]]; then sleep "$((attempt * 5))"; continue; fi
+              if [[ "${status}" =~ ^2[0-9][0-9]$ ]]; then printf '%s' "${body}"; return 0; fi
+              echo "::error::Neon API ${method} returned HTTP ${status}: ${body}" >&2
+              return 1
+            done
+            echo "::error::Neon API remained locked after retry window." >&2
+            return 1
+          }
+
+          staging="$(neon_request GET "${API}/branches/${NEON_STAGING_BRANCH_ID}")"
+          [[ "$(jq -r '.branch.parent_id' <<<"${staging}")" == "${NEON_DEFAULT_BRANCH_ID}" ]]
+          [[ "$(jq -r '.branch.default | tostring' <<<"${staging}")" == "false" ]]
+          backup="$(neon_request GET "${API}/branches/${NEON_BACKUP_BRANCH_ID}")"
+          [[ "$(jq -r '.branch.parent_id' <<<"${backup}")" == "${NEON_STAGING_BRANCH_ID}" ]]
+          [[ "$(jq -r '.branch.default | tostring' <<<"${backup}")" == "false" ]]
+          endpoint="$(neon_request GET "${API}/endpoints/${NEON_STAGING_ENDPOINT_ID}")"
+          [[ "$(jq -r '.endpoint.branch_id' <<<"${endpoint}")" == "${NEON_STAGING_BRANCH_ID}" ]]
+
+          get_uri() {
+            neon_request GET "${API}/connection_uri?branch_id=${NEON_STAGING_BRANCH_ID}&endpoint_id=${NEON_STAGING_ENDPOINT_ID}&database_name=neondb&role_name=$1&pooled=false" | jq -er '.uri | select(type == "string" and length > 0)'
+          }
+          MIGRATION_URL="$(get_uri nlc_migration_user)"
+          APP_URL="$(get_uri nlc_app_role)"
+          AUDIT_URL="$(get_uri nlc_ci_audit_role)"
+          echo "::add-mask::${MIGRATION_URL}"
+          echo "::add-mask::${APP_URL}"
+          echo "::add-mask::${AUDIT_URL}"
+          HMAC="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
+          echo "::add-mask::${HMAC}"
+
+          export ENVIRONMENT=production
+          export MIGRATION_DATABASE_URL="${MIGRATION_URL}"
+          export APP_DATABASE_URL="${APP_URL}"
+          export NLC_AUDIT_DATABASE_URL="${AUDIT_URL}"
+          export NLC_RLS_HMAC_SECRET="${HMAC}"
+          export REQUIRE_RLS_APP_ROLE=true
+          export LEGAL_SCORE_RELEASED=false
+          export LEGAL_RELEASE_AUTHORIZED=false
+          export SCORING_RELEASE_AUTHORIZED=false
+          export NLC_EXPECTED_NEON_PROJECT_ID="${NEON_PROJECT_ID}"
+          export NLC_EXPECTED_NEON_BRANCH_ID="${NEON_STAGING_BRANCH_ID}"
+          export NLC_DEFAULT_NEON_BRANCH_ID="${NEON_DEFAULT_BRANCH_ID}"
+          export NLC_EXPECTED_SOURCE_SHA="${NLC_EXPECTED_SOURCE_SHA}"
+          export NLC_REPORT_PATH="artifacts/neon-staging-fresh-install.json"
+
+          mkdir -p artifacts
+          python scripts/rehearse_neon_staging_fresh_install.py 2>&1 | tee artifacts/neon-staging-fresh-install.log
+
+      - name: Upload Neon staging migration evidence
+        if: always() && hashFiles('artifacts/**') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: nlc-neon-staging-fresh-install-${{ github.run_id }}
+          path: artifacts/
+          if-no-files-found: error
+
   docker-runtime-smoke:
     runs-on: ubuntu-latest
     steps:
