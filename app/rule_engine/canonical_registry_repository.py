@@ -212,6 +212,7 @@ def _valid_legal_approval_evidence(
     rule_id: str,
     revision: Any,
     event: Any,
+    trusted_reviewer_record: Any = None,
 ) -> bool:
     """Validate the persisted practitioner review plus separate owner event.
 
@@ -220,6 +221,12 @@ def _valid_legal_approval_evidence(
     approval. Missing or malformed evidence never authorizes a finding.
     """
     if not isinstance(evidence, dict):
+        return False
+    # Reviewer name, qualification and enrolment text are claims, not trust
+    # anchors. Until the independently verified credential registry is
+    # loaded from the database and passed here, no persisted approval can
+    # authorize a rule.
+    if not isinstance(trusted_reviewer_record, dict):
         return False
     if evidence.get("approval_policy") != (
         "qualified_bd_legal_practitioner_plus_product_owner_disposition"
@@ -239,6 +246,15 @@ def _valid_legal_approval_evidence(
     if (
         legal.get("decision") != "VALIDATED"
         or legal.get("jurisdiction") != "BD"
+        or str(legal.get("reviewer_id") or "") != str(trusted_reviewer_record.get("reviewer_id") or "")
+        or str(legal.get("reviewer_credential_record_id") or "") != str(trusted_reviewer_record.get("id") or "")
+        or legal.get("enrolment_number") != trusted_reviewer_record.get("enrolment_number")
+        or legal.get("reviewer_credential_sha256") != trusted_reviewer_record.get("credential_sha256")
+        or trusted_reviewer_record.get("jurisdiction") != "BD"
+        or trusted_reviewer_record.get("status") != "ACTIVE"
+        or trusted_reviewer_record.get("verified_by") == trusted_reviewer_record.get("reviewer_id")
+        or not trusted_reviewer_record.get("verified_at")
+        or not trusted_reviewer_record.get("credential_evidence_uri")
         or legal.get("rule_id") != rule_id
         or any(not str(legal.get(key) or "").strip() for key in required_legal)
         or legal.get("source_artifact_bytes_independently_checked") is not True
