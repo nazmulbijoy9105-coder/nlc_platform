@@ -16,6 +16,13 @@ from zoneinfo import ZoneInfo
 
 
 DEFAULT_TIMEZONE = "Asia/Dhaka"
+_ACTIVE_DEFINITIONS: tuple["DeadlineDefinition", ...] = ()
+
+
+def configure_deadline_registry(definitions: Iterable["DeadlineDefinition"]) -> None:
+    """Install an immutable process-wide snapshot loaded from PostgreSQL at startup."""
+    global _ACTIVE_DEFINITIONS
+    _ACTIVE_DEFINITIONS = tuple(definitions)
 
 
 class DeadlineStatus(StrEnum):
@@ -81,7 +88,7 @@ def evaluate(
     filed_date: date | datetime | None,
     timezone: str = DEFAULT_TIMEZONE,
     *,
-    definitions: Iterable[DeadlineDefinition],
+    definitions: Iterable[DeadlineDefinition] | None = None,
     evaluation_timestamp: date | datetime | None = None,
     filing_absence_verified: bool = False,
 ) -> DeadlineStatus:
@@ -92,7 +99,8 @@ def evaluate(
     INSUFFICIENT_DATA unless the caller supplies an evaluation timestamp after
     the due date and independently verified non-filing evidence.
     """
-    rows = [row for row in definitions if row.rule_id == rule_id]
+    active_definitions = _ACTIVE_DEFINITIONS if definitions is None else tuple(definitions)
+    rows = [row for row in active_definitions if row.rule_id == rule_id]
     if len(rows) != 1:
         return DeadlineStatus.INSUFFICIENT_DATA
     definition = rows[0]
