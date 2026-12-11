@@ -117,11 +117,9 @@ def evaluation_run_integrity_problems(run: Any) -> list[str]:
             if scoped_rows:
                 if len(scoped_rows) != len(outcomes) or any(
                     item.get("scope_version") != RJSC_SCOPE_VERSION
-                    or item.get("scope_class") != (
-                        "IN_SCOPE_RJSC"
-                        if is_rjsc_rule_in_scope(item["rule_id"])
-                        else "OUT_OF_SCOPE"
-                    )
+                    or item.get("scope_class") != RJSC_RULE_SCOPE.get(
+                        item["rule_id"], {}
+                    ).get("scope_class")
                     for item in outcomes
                 ):
                     problems.append("RJSC_SCOPE_IDENTITY_MISMATCH")
@@ -145,6 +143,7 @@ def evaluation_run_integrity_problems(run: Any) -> list[str]:
                 _UNMAPPED_SOURCE,
                 "CATALOGUE_IDENTITY_CONFLICT_NOT_ATTRIBUTED",
                 "OUT_OF_SCOPE",
+                "PARTIAL_INFORMATION_ONLY",
             }
             if any(item.get("assessment_source") not in allowed_sources for item in outcomes):
                 problems.append("RULE_OUTCOME_SOURCE_UNRECOGNIZED")
