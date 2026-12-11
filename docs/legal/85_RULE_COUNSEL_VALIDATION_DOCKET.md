@@ -187,8 +187,9 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 
 ### AGM-006 — AGM Minutes Status Requires Verification
 
-- **Catalogue anchor:** Section 89, Companies Act 1994 (Bangladesh)
+- **Catalogue anchor:** Section 89(1), Companies Act 1994 (Bangladesh)
 - **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 89, Companies Act 1994 (Bangladesh)
+- **Citation reconciliation:** The current catalogue records subsection (1), while the historical source workpack records section 89 without a subsection. This difference remains OPEN for qualified legal review; the catalogue anchor is not legal approval.
 
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING
