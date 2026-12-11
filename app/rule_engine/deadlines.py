@@ -202,11 +202,18 @@ def evaluate(
         return DeadlineStatus.INSUFFICIENT_DATA
 
     due = deadline_due_date(definition, event_date, timezone=timezone)
+    event_local = _local_date(event_date, timezone)
+    if filed_date is not None:
+        filed = _local_date(filed_date, timezone)
+        # An after-event filing cannot precede the event it purports to satisfy.
+        # Treat this as a fact-quality conflict, not as compliance.
+        if definition.deadline_direction == "AFTER_EVENT" and filed < event_local:
+            return DeadlineStatus.INSUFFICIENT_DATA
     if evaluation_timestamp is not None:
         evaluated_on = _local_date(evaluation_timestamp, timezone)
         if (
             definition.deadline_direction == "AFTER_EVENT"
-            and _local_date(event_date, timezone) > evaluated_on
+            and event_local > evaluated_on
         ):
             return DeadlineStatus.INSUFFICIENT_DATA
         if filed_date is not None and _local_date(filed_date, timezone) > evaluated_on:
