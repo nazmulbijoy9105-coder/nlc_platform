@@ -149,3 +149,18 @@ def test_engine_has_no_reachable_blanket_deadline_day_constants():
     import app.rule_engine.engine as engine
 
     assert not [name for name in vars(engine) if name.endswith("_DEADLINE_DAYS")]
+
+
+def test_score_stays_on_100_point_base_when_only_partial_or_disabled_rules_exist():
+    from canonical_architecture.scoring_spec import (
+        category_deductions_from_flags,
+        score_from_category_deductions,
+    )
+
+    candidate_items = [("ACC-003", 20), ("BSEC-001", 15), ("TAX-001", 10)]
+    score_items = filter_rjsc_items(
+        candidate_items, rule_id_getter=lambda item: item[0]
+    )
+    assert score_items == []
+    deductions = category_deductions_from_flags(score_items)
+    assert score_from_category_deductions(deductions) == 100
