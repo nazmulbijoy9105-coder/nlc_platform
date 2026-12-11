@@ -2,7 +2,7 @@
 
 This API records product-owner decisions without changing the statutory
 verification_status on legal_rules. Customer-triggered deadline release also
-requires an authenticated, authorized-document-backed VERIFIED CompanyFact.
+requires a fresh VERIFIED CompanyFact backed by an authorized document or independently checked structured source reference.
 """
 from __future__ import annotations
 
@@ -14,9 +14,19 @@ from urllib.parse import urlparse
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.encoders import jsonable_encoder
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from canonical_architecture.legal_mapping_completion import legal_mapping_completion_report
+from canonical_architecture.legal_rule_metadata import (
+    LEGAL_RULE_METADATA_REGISTRY,
+    METADATA_SCHEMA_VERSION,
+    metadata_coverage_summary,
+    serialize_rule_metadata,
+    validate_information_submission,
+)
 
 from app.core.company_authorization import ensure_staff_company_scope
 from app.core.dependencies import get_current_user, get_db_for_user, require_company_access, require_roles
@@ -1275,12 +1285,20 @@ async def preview_or_release_deadline(
         }
 
     fact_is_verified = (
-        fact.trust_level == "AUTHORIZED_DOCUMENT_BACKED"
+        fact.trust_level in {"AUTHORIZED_DOCUMENT_BACKED", "AUTHORIZED_REFERENCE_BACKED"}
         and fact.verification_status == "VERIFIED"
         and fact.verified_by is not None
         and fact.verified_at is not None
-        and fact.document_id is not None
-        and fact.source_reference
+        and bool(fact.source_reference)
+        and (
+            fact.trust_level == "AUTHORIZED_DOCUMENT_BACKED"
+            and fact.document_id is not None
+            or fact.trust_level == "AUTHORIZED_REFERENCE_BACKED"
+            and fact.document_id is None
+            and bool(fact.source_type)
+            and fact.source_date is not None
+            and bool(fact.source_issuer)
+        )
     )
     release_ready = is_owner_approved and fact_is_verified
     if not release_ready:
@@ -1327,6 +1345,9 @@ async def preview_or_release_deadline(
         "deadline_definition_id": str(definition.id),
         "trigger_fact_id": str(fact.id),
         "trigger_fact_source_reference": fact.source_reference,
+        "trigger_fact_source_type": fact.source_type,
+        "trigger_fact_source_date": fact.source_date.isoformat() if fact.source_date else None,
+        "trigger_fact_source_issuer": fact.source_issuer,
         "trigger_date": trigger_date.isoformat(),
         "due_date": candidate.isoformat(),
         "unit": definition.unit,
@@ -1598,3 +1619,60 @@ async def get_rule_provenance(
         "product_owner_source_mappings": results,
         "independent_legal_verification_claimed": False,
     }
+
+
+class RuleInformationValidationRequest(BaseModel):
+    """Information-only rule input preview; source audit/verification is server-managed."""
+
+    facts: dict[str, Any] = Field(default_factory=dict)
+    source_information: dict[str, dict[str, Any]] = Field(default_factory=dict)
+
+
+@router.get("/rules/information-schema")
+async def list_rule_information_schema(
+    _user=Depends(get_current_user),
+) -> dict[str, Any]:
+    """Return the 85-rule information forms and structured source metadata contract."""
+    return jsonable_encoder({
+        "schema_version": METADATA_SCHEMA_VERSION,
+        "coverage": metadata_coverage_summary(),
+        "file_upload_required": False,
+        "rules": [
+            serialize_rule_metadata(rule_id)
+            for rule_id in sorted(LEGAL_RULE_METADATA_REGISTRY)
+        ],
+    })
+
+
+@router.get("/rules/{rule_id}/information-schema")
+async def get_rule_information_schema(
+    rule_id: str,
+    _user=Depends(get_current_user),
+) -> dict[str, Any]:
+    """Return one rule's information-only input schema and legal-source metadata."""
+    if rule_id not in LEGAL_RULE_METADATA_REGISTRY:
+        raise HTTPException(status_code=404, detail="Canonical legal rule metadata not found.")
+    return jsonable_encoder(serialize_rule_metadata(rule_id))
+
+
+@router.post("/rules/{rule_id}/validate-information")
+async def validate_rule_information(
+    rule_id: str,
+    body: RuleInformationValidationRequest,
+    _user=Depends(get_current_user),
+) -> dict[str, Any]:
+    """Validate supplied facts/source information without issuing a legal conclusion."""
+    if rule_id not in LEGAL_RULE_METADATA_REGISTRY:
+        raise HTTPException(status_code=404, detail="Canonical legal rule metadata not found.")
+    supplied = dict(body.facts)
+    supplied["_provenance"] = body.source_information
+    result = validate_information_submission(rule_id, supplied)
+    return jsonable_encoder(result)
+
+
+@router.get("/rules/mapping-completion")
+async def list_rule_mapping_completion(
+    _user=Depends(get_current_user),
+) -> dict[str, Any]:
+    """Return the 85-rule legal mapping closure ledger without changing release state."""
+    return jsonable_encoder(legal_mapping_completion_report())

@@ -25,6 +25,7 @@ class _StrEnum(str, Enum):
 class FactTrustLevel(_StrEnum):
     USER_ASSERTED = "USER_ASSERTED"
     AUTHORIZED_DOCUMENT_BACKED = "AUTHORIZED_DOCUMENT_BACKED"
+    AUTHORIZED_REFERENCE_BACKED = "AUTHORIZED_REFERENCE_BACKED"
 
 
 class FactVerificationStatus(_StrEnum):
@@ -44,6 +45,9 @@ class CompanyFact:
     asserted_by: str
     observed_on: date
     source_reference: str | None = None
+    source_type: str | None = None
+    source_date: date | None = None
+    source_issuer: str | None = None
     document_id: str | None = None
     authorized_uploader_id: str | None = None
     uploaded_at: datetime | None = None
@@ -60,7 +64,10 @@ class CompanyFact:
             if any((self.document_id, self.authorized_uploader_id, self.uploaded_at)):
                 raise ValueError("user-asserted facts cannot claim document provenance")
             if self.verification_status is FactVerificationStatus.VERIFIED:
-                raise ValueError("user-asserted facts cannot be marked document-verified")
+                raise ValueError("user-asserted facts cannot be marked verified")
+            if any((self.source_type, self.source_date, self.source_issuer)):
+                if not all((self.source_reference, self.source_type, self.source_date, self.source_issuer)):
+                    raise ValueError("structured source metadata requires type, reference, date and issuer")
         if self.trust_level is FactTrustLevel.AUTHORIZED_DOCUMENT_BACKED:
             if not all((self.document_id, self.authorized_uploader_id,
                         self.uploaded_at, self.source_reference)):
@@ -68,9 +75,21 @@ class CompanyFact:
                     "authorized document-backed facts require document, authorized uploader, "
                     "upload timestamp and source reference"
                 )
+        if self.trust_level is FactTrustLevel.AUTHORIZED_REFERENCE_BACKED:
+            if any((self.document_id, self.authorized_uploader_id, self.uploaded_at)):
+                raise ValueError("reference-backed facts cannot claim a document upload")
+            if not all((self.source_reference, self.source_type, self.source_date, self.source_issuer)):
+                raise ValueError("authorized reference-backed facts require source type, reference, date and issuer")
+            if self.verification_status is FactVerificationStatus.VERIFIED and not self.verified_by:
+                raise ValueError("verified reference-backed facts require an independent verifier")
         if self.verification_status is FactVerificationStatus.VERIFIED:
             if not self.verified_by or self.verified_at is None:
                 raise ValueError("verified facts require verifier identity and timestamp")
+            if self.trust_level not in {
+                FactTrustLevel.AUTHORIZED_DOCUMENT_BACKED,
+                FactTrustLevel.AUTHORIZED_REFERENCE_BACKED,
+            }:
+                raise ValueError("verified facts require an authorized document or source-reference trust level")
         elif self.verified_by or self.verified_at:
             raise ValueError("verification metadata is only valid for VERIFIED facts")
 
@@ -82,9 +101,29 @@ class CompanyFact:
         )
 
     @property
+    def is_verified_authoritative_fact(self) -> bool:
+        return (
+            self.trust_level in {
+                FactTrustLevel.AUTHORIZED_DOCUMENT_BACKED,
+                FactTrustLevel.AUTHORIZED_REFERENCE_BACKED,
+            }
+            and self.verification_status is FactVerificationStatus.VERIFIED
+        )
+
+    @property
     def finding_disclosure(self) -> str:
         if self.trust_level is FactTrustLevel.USER_ASSERTED:
+            if self.source_reference:
+                return "Based on user-reported information and a structured source reference; not independently verified."
             return "Based on user-asserted information; not independently verified."
+        if self.trust_level is FactTrustLevel.AUTHORIZED_REFERENCE_BACKED:
+            if self.verification_status is FactVerificationStatus.VERIFIED:
+                return "Based on a structured official/source reference checked by the recorded verifier; no document upload was required."
+            if self.verification_status is FactVerificationStatus.REJECTED:
+                return "The structured source reference was reviewed and rejected; this fact is unverified."
+            if self.verification_status is FactVerificationStatus.SUPERSEDED:
+                return "The structured source-reference fact was superseded; use the current fact record."
+            return "Based on a structured source reference that has not yet been verified."
         if self.verification_status is FactVerificationStatus.VERIFIED:
             return "Based on an authorized document checked by the recorded verifier."
         if self.verification_status is FactVerificationStatus.REJECTED:
@@ -171,8 +210,8 @@ def fact_freshness_status(fact_key: str, observed_on: date, as_of: date) -> str:
     return "FRESH" if (as_of - observed_on).days <= max_age else "STALE"
 
 
-def verified_document_fact_keys(facts: Any, *, as_of: date) -> frozenset[str]:
-    """Only fresh authorized-document-backed VERIFIED facts may authorize scoring."""
+def verified_authoritative_fact_keys(facts: Any, *, as_of: date) -> frozenset[str]:
+    """Only fresh, independently verified document- or source-reference-backed facts authorize scoring."""
     keys: set[str] = set()
     for fact in facts:
         trust_level = getattr(fact.trust_level, "value", fact.trust_level)
@@ -181,13 +220,21 @@ def verified_document_fact_keys(facts: Any, *, as_of: date) -> frozenset[str]:
         )
         if (
             not is_internal_profile_fact_key(fact.fact_key)
-            and trust_level == FactTrustLevel.AUTHORIZED_DOCUMENT_BACKED.value
+            and trust_level in {
+                FactTrustLevel.AUTHORIZED_DOCUMENT_BACKED.value,
+                FactTrustLevel.AUTHORIZED_REFERENCE_BACKED.value,
+            }
             and verification_status == FactVerificationStatus.VERIFIED.value
             and fact_freshness_status(fact.fact_key, fact.observed_on, as_of)
             in {"FRESH", "NOT_TIME_LIMITED"}
         ):
             keys.add(fact.fact_key)
     return frozenset(keys)
+
+
+def verified_document_fact_keys(facts: Any, *, as_of: date) -> frozenset[str]:
+    """Backward-compatible alias for verified_authoritative_fact_keys."""
+    return verified_authoritative_fact_keys(facts, as_of=as_of)
 
 
 def _json_safe_fact_value(value: Any) -> Any:
@@ -214,6 +261,9 @@ def fact_provenance_payload(fact: CompanyFact) -> dict[str, Any]:
         "asserted_by": fact.asserted_by,
         "observed_on": fact.observed_on.isoformat(),
         "source_reference": fact.source_reference,
+        "source_type": fact.source_type,
+        "source_date": fact.source_date.isoformat() if fact.source_date else None,
+        "source_issuer": fact.source_issuer,
         "document_id": fact.document_id,
         "authorized_uploader_id": fact.authorized_uploader_id,
         "uploaded_at": fact.uploaded_at.isoformat() if fact.uploaded_at else None,
