@@ -3244,7 +3244,7 @@ class NLCRuleEngine:
                 statutory_basis="Section 77, Companies Act 1994 (Bangladesh)",
                 state=RuleState.UNKNOWN,
                 eval_state="UNKNOWN",
-                detail={"delay_days_reported": delay, "deadline": deadline.isoformat()},
+                detail={"delay_days_reported": delay, "deadline": deadline.isoformat(), "form": "Form VIII", "anchor_event": resolution_definition.anchor_event if resolution_definition else None},
             ))
 
     # ───────────────────────────────────────────────────────────────────
@@ -3551,6 +3551,7 @@ class NLCRuleEngine:
             deadline = deadline_due_date_for_rule(
                 "CAP-004", c.special_resolution_date
             )
+            resolution_definition = get_deadline_definition("CAP-004")
             if deadline is None:
                 self._add_flag(ComplianceFlag(
                     rule_id="CAP-004",
@@ -3583,6 +3584,13 @@ class NLCRuleEngine:
                         detail={
                             "delay_days": delay,
                             "deadline": deadline.isoformat(),
+                            "form": "Form VIII",
+                            "deadline_period_value": (
+                                resolution_definition.deadline_value
+                                if resolution_definition and resolution_definition.deadline_value is not None
+                                else resolution_definition.deadline_days if resolution_definition else None
+                            ),
+                            "anchor_event": resolution_definition.anchor_event if resolution_definition else None,
                             "verified_fact_keys": ["special_resolution_date", "special_resolution_filed"],
                         },
                     ))
