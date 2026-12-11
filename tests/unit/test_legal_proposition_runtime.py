@@ -1,7 +1,10 @@
 import pytest
 
 from app.services.legal_proposition_runtime import load_runtime_legal_propositions
-from canonical_architecture.legal_proposition import QUALIFIED_LEGAL_PROPOSITION_REGISTRY
+from canonical_architecture.legal_proposition import (
+    QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
+    proposition_authorization_status,
+)
 
 
 def _persisted_row(*, validation_state="VALIDATED"):
@@ -137,3 +140,33 @@ async def test_invalid_latest_persisted_row_does_not_replace_candidate_with_appr
     registry, reviewer_ids = await load_runtime_legal_propositions(session)
     assert registry["AGM-001"] is QUALIFIED_LEGAL_PROPOSITION_REGISTRY["AGM-001"]
     assert reviewer_ids == frozenset()
+
+
+@pytest.mark.asyncio
+async def test_persisted_contradictory_evidence_survives_loader_and_blocks_authorization():
+    row = _persisted_row()
+    row["contradictory_evidence"] = [{
+        "evidence_id": "cross-reference-conflict",
+        "evidence_kind": "STATUTORY_CROSS_REFERENCE_CONFLICT",
+        "source_reference": "https://example.test/conflict",
+        "source_date": None,
+        "issuer": "Synthetic issuer",
+        "verification_status": "VERIFIED",
+        "polarity": "CONTRADICTS",
+        "notes": "Synthetic conflict fixture.",
+    }]
+    session = _Session([{
+        "proposition": row,
+        "reviewer_qualification_verified": True,
+        "source_artifacts_verified": True,
+    }])
+    registry, reviewer_ids = await load_runtime_legal_propositions(session)
+    proposition = registry["AGM-001"]
+    assert proposition.contradictory_evidence[0].polarity == "CONTRADICTS"
+    gate = proposition_authorization_status(
+        "AGM-001",
+        qualified_legal_reviewer_ids=reviewer_ids,
+        proposition_registry=registry,
+        require_persisted=True,
+    )
+    assert gate["authorized"] is False
