@@ -212,7 +212,7 @@ def _valid_legal_approval_evidence(
     rule_id: str,
     revision: Any,
     event: Any,
-    trusted_reviewer_record: Any = None,
+    trusted_reviewer_record_verified: bool = False,
     effective_date: date | None = None,
 ) -> bool:
     """Validate the persisted practitioner review plus separate owner event.
@@ -227,7 +227,7 @@ def _valid_legal_approval_evidence(
     # anchors. Until the independently verified credential registry is
     # loaded from the database and passed here, no persisted approval can
     # authorize a rule.
-    if not isinstance(trusted_reviewer_record, dict):
+    if trusted_reviewer_record_verified is not True:
         return False
     if evidence.get("approval_policy") != (
         "qualified_bd_legal_practitioner_plus_product_owner_disposition"
@@ -248,15 +248,7 @@ def _valid_legal_approval_evidence(
     if (
         legal.get("decision") != "VALIDATED"
         or legal.get("jurisdiction") != "BD"
-        or str(legal.get("reviewer_id") or "") != str(trusted_reviewer_record.get("reviewer_id") or "")
-        or str(legal.get("reviewer_credential_record_id") or "") != str(trusted_reviewer_record.get("id") or "")
-        or legal.get("enrolment_number") != trusted_reviewer_record.get("enrolment_number")
-        or legal.get("reviewer_credential_sha256") != trusted_reviewer_record.get("credential_sha256")
-        or trusted_reviewer_record.get("jurisdiction") != "BD"
-        or trusted_reviewer_record.get("status") != "ACTIVE"
-        or trusted_reviewer_record.get("verified_by") == trusted_reviewer_record.get("reviewer_id")
-        or not trusted_reviewer_record.get("verified_at")
-        or not trusted_reviewer_record.get("credential_evidence_uri")
+        or not re.fullmatch(r"[0-9a-f]{64}", str(legal.get("reviewer_credential_sha256") or ""))
         or legal.get("rule_id") != rule_id
         or any(not str(legal.get(key) or "").strip() for key in required_legal)
         or legal.get("source_artifact_bytes_independently_checked") is not True
@@ -268,33 +260,6 @@ def _valid_legal_approval_evidence(
         return False
     if reviewed_at > date.today():
         return False
-    credential_verified_at = trusted_reviewer_record.get("verified_at")
-    credential_valid_from = trusted_reviewer_record.get("valid_from")
-    credential_valid_to = trusted_reviewer_record.get("valid_to")
-    credential_hash = str(trusted_reviewer_record.get("credential_sha256") or "")
-    if (
-        not isinstance(credential_verified_at, datetime)
-        or credential_verified_at.tzinfo is None
-        or credential_verified_at.date() > reviewed_at
-        or not isinstance(credential_valid_from, date)
-        or credential_valid_from > reviewed_at
-        or (
-            effective_date is not None
-            and (
-                credential_valid_from > effective_date
-                or (credential_valid_to is not None and effective_date >= credential_valid_to)
-            )
-        )
-        or (credential_valid_to is not None and (
-            not isinstance(credential_valid_to, date) or reviewed_at >= credential_valid_to
-        ))
-        or not re.fullmatch(r"[0-9a-f]{64}", credential_hash)
-        or not str(trusted_reviewer_record.get("credential_evidence_uri") or "").strip()
-        or not trusted_reviewer_record.get("verified_by")
-        or str(trusted_reviewer_record.get("verified_by")) == str(trusted_reviewer_record.get("reviewer_id"))
-    ):
-        return False
-
     source_hash = str(source_evidence.get("artifact_sha256") or "")
     if (
         not re.fullmatch(r"[0-9a-f]{64}", source_hash)
@@ -503,19 +468,18 @@ async def load_persisted_legal_approval_rule_ids(
                 enrolment_number = str(legal_review.get("enrolment_number") or "")
                 credential_sha256 = str(legal_review.get("reviewer_credential_sha256") or "")
                 reviewed_at = date.fromisoformat(str(legal_review.get("reviewed_at") or "")[:10])
-                trusted_reviewer_record = (
-                    await session.execute(
+                trusted_reviewer_record_verified = bool(
+                    await session.scalar(
                         text(
                             """
-                            SELECT *
-                              FROM public.nlc_get_trusted_legal_reviewer_credential(
-                                  CAST(:record_id AS uuid),
-                                  CAST(:reviewer_id AS uuid),
-                                  :enrolment_number,
-                                  :credential_sha256,
-                                  CAST(:reviewed_at AS date),
-                                  CAST(:effective_date AS date)
-                              )
+                            SELECT public.nlc_is_trusted_legal_reviewer_credential(
+                                CAST(:record_id AS uuid),
+                                CAST(:reviewer_id AS uuid),
+                                :enrolment_number,
+                                :credential_sha256,
+                                CAST(:reviewed_at AS date),
+                                CAST(:effective_date AS date)
+                            )
                             """
                         ),
                         {
@@ -527,15 +491,15 @@ async def load_persisted_legal_approval_rule_ids(
                             "effective_date": effective_date,
                         },
                     )
-                ).mappings().one_or_none()
+                )
             except (TypeError, ValueError):
-                trusted_reviewer_record = None
+                trusted_reviewer_record_verified = False
             if not _valid_legal_approval_evidence(
                 evidence,
                 rule_id=rule_id,
                 revision=row,
                 event=event,
-                trusted_reviewer_record=trusted_reviewer_record,
+                trusted_reviewer_record_verified=trusted_reviewer_record_verified,
                 effective_date=effective_date,
             ):
                 continue
