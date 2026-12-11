@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models import LegalDeadlineDefinition, LegalRule, LegalRuleSourceMapping, LegalSource
 from app.models.enums import RuleType
 from canonical_architecture.rjsc_scope import (
+    RJSC_DEADLINE_RULE_IDS,
     RJSC_IN_SCOPE_RULE_IDS,
     RJSC_NO_DEADLINE_RULE_IDS,
 )
@@ -30,20 +31,33 @@ async def load_deadline_registry(
     value or disabled scope does not prevent startup completeness; it causes
     evaluation to return INSUFFICIENT_DATA until counsel-approved data exists.
     """
+    active_result = await session.execute(
+        select(LegalRule.rule_id).where(LegalRule.is_active.is_(True))
+    )
+    active_rule_ids = set(active_result.scalars().all())
+    missing_catalogue_rules = set(RJSC_DEADLINE_RULE_IDS) - active_rule_ids
+    if missing_catalogue_rules:
+        raise RuntimeError(
+            "deadline tracker rules are missing or inactive in the legal catalogue: "
+            f"{sorted(missing_catalogue_rules)}"
+        )
+
     rule_result = await session.execute(
         select(LegalRule.rule_id).where(
             LegalRule.rule_type == RuleType.DEADLINE,
             LegalRule.is_active.is_(True),
         )
     )
-    selected_deadline_ids = set(rule_result.scalars().all()) & set(RJSC_IN_SCOPE_RULE_IDS)
-    invalid_deadline_ids = selected_deadline_ids & set(RJSC_NO_DEADLINE_RULE_IDS)
-    if invalid_deadline_ids:
+    active_deadline_type_ids = set(rule_result.scalars().all()) & set(RJSC_IN_SCOPE_RULE_IDS)
+    unexpected_deadline_types = active_deadline_type_ids - set(RJSC_DEADLINE_RULE_IDS)
+    invalid_deadline_ids = active_deadline_type_ids & set(RJSC_NO_DEADLINE_RULE_IDS)
+    if unexpected_deadline_types or invalid_deadline_ids:
         raise RuntimeError(
-            "no-deadline RJSC rules were incorrectly classified as deadlines: "
-            f"{sorted(invalid_deadline_ids)}"
+            "legal catalogue deadline type and tracker deadline set diverge: "
+            f"unexpected={sorted(unexpected_deadline_types)}, "
+            f"no_deadline={sorted(invalid_deadline_ids)}"
         )
-    in_scope_deadline_ids = sorted(selected_deadline_ids)
+    in_scope_deadline_ids = sorted(RJSC_DEADLINE_RULE_IDS)
 
     result = await session.execute(
         select(LegalDeadlineDefinition, LegalSource, LegalRuleSourceMapping)
