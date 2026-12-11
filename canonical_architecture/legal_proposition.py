@@ -22,6 +22,19 @@ from canonical_architecture.legal_rule_metadata import (
 from canonical_architecture.legal_source_catalogue import interval_rule_for
 
 
+def _plain_json_value(value: Any) -> Any:
+    """Recursively convert immutable proposition metadata to JSON-safe values."""
+    if isinstance(value, Mapping):
+        return {str(key): _plain_json_value(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_plain_json_value(item) for item in value]
+    if isinstance(value, date):
+        return value.isoformat()
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    return str(value)
+
+
 ValidationState = Literal[
     "CANDIDATE", "VALIDATED", "CONFLICTED", "REVIEW_REQUIRED", "DEPRECATED"
 ]
@@ -554,12 +567,19 @@ def resolve_temporal_provision_version(
 ) -> dict[str, Any]:
     """Resolve law in force for a legally relevant event without guessing.
 
-    Candidate amendment dates are not treated as operative dates until source
-    authentication, commencement, transitional treatment, legal effect and
-    amendment-chain completeness have been adjudicated.
+    Unauthenticated source claims and unadjudicated interval boundaries remain
+    unresolved. They are never used to reject a competing version.
     """
-    versions = list(proposition.temporal_versions)
+    versions = [_plain_json_value(item) for item in proposition.temporal_versions]
     unresolved: list[str] = []
+    event_date_provenance_complete = bool(
+        event_date is not None
+        and event_date_fact_key
+        and event_date_verification_status == "VERIFIED"
+        and event_date_source_reference
+        and event_date_source_issuer
+        and event_date_source_date is not None
+    )
     if event_date is None or not event_date_fact_key:
         unresolved.append("LEGAL_EVENT_DATE_NOT_IDENTIFIED")
     if candidate_event_date_fact_keys and not event_date_fact_key:
@@ -568,10 +588,15 @@ def resolve_temporal_provision_version(
         unresolved.append("LEGAL_EVENT_DATE_NOT_VERIFIED")
     if not event_date_source_reference or not event_date_source_issuer or event_date_source_date is None:
         unresolved.append("LEGAL_EVENT_DATE_PROVENANCE_INCOMPLETE")
+
     interval = interval_rule_for(proposition.rule_id)
-    if interval.get("amendment_completeness") != "COMPLETE":
+    amendment_complete = interval.get("amendment_completeness") == "COMPLETE"
+    operative_interval_resolved = (
+        interval.get("operative_interval", {}).get("status") == "RESOLVED"
+    )
+    if not amendment_complete:
         unresolved.append("AMENDMENT_CHAIN_NOT_PROVEN_COMPLETE")
-    if interval.get("operative_interval", {}).get("status") != "RESOLVED":
+    if not operative_interval_resolved:
         unresolved.append("RULE_OPERATIVE_INTERVAL_NOT_ADJUDICATED")
     if not versions:
         unresolved.append("NO_CANDIDATE_PROVISION_VERSIONS")
@@ -581,36 +606,97 @@ def resolve_temporal_provision_version(
     selected: list[dict[str, Any]] = []
     rejected: list[dict[str, Any]] = []
     candidate_records: list[dict[str, Any]] = []
+
     for version in versions:
-        record = dict(version)
-        start_raw = version.get("effective_from")
-        end_raw = version.get("effective_to_exclusive")
+        record = _plain_json_value(version)
         legal_status = str(version.get("legal_effect_status") or "")
         auth_status = str(version.get("source_authentication_status") or "")
-        start = date.fromisoformat(start_raw) if isinstance(start_raw, str) and start_raw else None
-        end = date.fromisoformat(end_raw) if isinstance(end_raw, str) and end_raw else None
+        source_authenticated = (
+            auth_status in {"VERIFIED_PRIMARY_SOURCE", "AUTHENTICATED"}
+            or auth_status.startswith("AUTHENTICATED")
+        )
         record["event_date_test"] = "NOT_RUN"
         record["selection_status"] = "UNRESOLVED"
-        if event_date is not None and start is not None and event_date < start:
+
+        # A verified no-effect instrument is recorded but is never selected as
+        # the operative provision. It cannot displace the prior applicable text.
+        if source_authenticated and legal_status == "CONFIRMED_NO_EFFECT":
+            record["selection_status"] = "REJECTED"
+            record["rejection_reason"] = "AUTHENTICATED_INSTRUMENT_CONFIRMED_NO_EFFECT"
+            rejected.append(record)
+            continue
+
+        if not source_authenticated:
+            unresolved.append(
+                f"ORIGINAL_AUTHORITY_NOT_AUTHENTICATED:{version.get('version_id')}"
+            )
+            candidate_records.append(record)
+            continue
+
+        if legal_status == "CONFIRMED_REPEALED":
+            unresolved.append(
+                f"REPEAL_EFFECT_REQUIRES_CHAIN_RESOLUTION:{version.get('version_id')}"
+            )
+            candidate_records.append(record)
+            continue
+
+        if legal_status != "CONFIRMED_APPLIES":
+            unresolved.append(
+                f"AMENDMENT_OR_REPEAL_EFFECT_UNRESOLVED:{version.get('version_id')}"
+            )
+            candidate_records.append(record)
+            continue
+
+        if version.get("transitional_status") != "RESOLVED":
+            unresolved.append(
+                f"TRANSITIONAL_RULE_UNRESOLVED:{version.get('version_id')}"
+            )
+            candidate_records.append(record)
+            continue
+
+        # Claimed dates cannot reject or select a version unless the entire
+        # rule interval and amendment chain have been legally adjudicated.
+        if not amendment_complete or not operative_interval_resolved:
+            candidate_records.append(record)
+            continue
+
+        start_raw = version.get("effective_from")
+        end_raw = version.get("effective_to_exclusive")
+        try:
+            start = date.fromisoformat(start_raw) if isinstance(start_raw, str) and start_raw else None
+            end = date.fromisoformat(end_raw) if isinstance(end_raw, str) and end_raw else None
+        except ValueError:
+            start = None
+            end = None
+            unresolved.append(
+                f"INVALID_ADJUDICATED_INTERVAL_BOUNDARY:{version.get('version_id')}"
+            )
+
+        if start is None:
+            unresolved.append(
+                f"COMMENCEMENT_OR_EFFECTIVE_FROM_UNRESOLVED:{version.get('version_id')}"
+            )
+            candidate_records.append(record)
+            continue
+
+        # Even authenticated boundaries are not applied to an unverified
+        # company event date.
+        if not event_date_provenance_complete:
+            candidate_records.append(record)
+            continue
+
+        if event_date < start:
             record["event_date_test"] = "BEFORE_EFFECTIVE_INTERVAL"
             record["selection_status"] = "REJECTED"
             record["rejection_reason"] = "EVENT_PRECEDES_EFFECTIVE_FROM"
             rejected.append(record)
-        elif event_date is not None and end is not None and event_date >= end:
+        elif end is not None and event_date >= end:
             record["event_date_test"] = "AFTER_EFFECTIVE_INTERVAL"
             record["selection_status"] = "REJECTED"
             record["rejection_reason"] = "EVENT_ON_OR_AFTER_EXCLUSIVE_END"
             rejected.append(record)
         else:
-            if start is None:
-                unresolved.append(f"COMMENCEMENT_OR_EFFECTIVE_FROM_UNRESOLVED:{version.get('version_id')}")
-            if version.get("transitional_status") != "RESOLVED":
-                unresolved.append(f"TRANSITIONAL_RULE_UNRESOLVED:{version.get('version_id')}")
-            if legal_status not in {"CONFIRMED_APPLIES", "CONFIRMED_NO_EFFECT", "CONFIRMED_REPEALED"}:
-                unresolved.append(f"AMENDMENT_OR_REPEAL_EFFECT_UNRESOLVED:{version.get('version_id')}")
-            if auth_status not in {"VERIFIED_PRIMARY_SOURCE", "AUTHENTICATED"} and not str(auth_status).startswith("AUTHENTICATED"):
-                unresolved.append(f"ORIGINAL_AUTHORITY_NOT_AUTHENTICATED:{version.get('version_id')}")
-            record["event_date_test"] = "WITHIN_CANDIDATE_INTERVAL" if start else "INTERVAL_UNKNOWN"
+            record["event_date_test"] = "WITHIN_ADJUDICATED_INTERVAL"
             record["selection_status"] = "CANDIDATE_NOT_SELECTED"
             candidate_records.append(record)
 
@@ -623,6 +709,7 @@ def resolve_temporal_provision_version(
         unresolved.append("MULTIPLE_PROVISION_VERSIONS_OVERLAP_EVENT_DATE")
     elif not unresolved and not candidate_records:
         status = "OUT_OF_TEMPORAL_SCOPE"
+
     return {
         "status": status,
         "rule_id": proposition.rule_id,
@@ -641,10 +728,9 @@ def resolve_temporal_provision_version(
         "rejected_versions": rejected,
         "unresolved_candidate_versions": candidate_records,
         "unresolved_temporal_issues": sorted(set(unresolved)),
-        "selection_basis": "EVENT_DATE_WITH_COMMENCEMENT_TRANSITION_AMENDMENT_REPEAL_AND_INTERVAL_CHECKS",
+        "selection_basis": "EVENT_DATE_WITH_AUTHENTICATED_COMMENCEMENT_TRANSITION_AMENDMENT_REPEAL_AND_INTERVAL_CHECKS",
         "scoring_release_eligible": False,
     }
-
 
 
 def temporal_resolution_for_company_evaluation(
