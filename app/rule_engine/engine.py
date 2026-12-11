@@ -1680,6 +1680,7 @@ class NLCRuleEngine:
     def _subsequent_agm_deadline_components(
         self, c: CompanyProfile
     ) -> tuple[date, date, date, str] | None:
+        verified_keys = set(getattr(c, "verified_fact_keys", ()) or ())
         # A complete, independently verified AGM-history record makes its
         # last_agm_date the controlling (latest known) statutory event.
         # Otherwise, a separately provenance-verified first AGM may be used
@@ -1706,6 +1707,7 @@ class NLCRuleEngine:
         first_agm_in_incorporation_year = (
             c.agm_count == 1
             and c.incorporation_date is not None
+            and "incorporation_date" in verified_keys
             and preceding_agm_date.year == c.incorporation_date.year
             and deadline_due_date_for_rule("AGM-001", c.incorporation_date) is not None
             and preceding_agm_date <= deadline_due_date_for_rule("AGM-001", c.incorporation_date)
