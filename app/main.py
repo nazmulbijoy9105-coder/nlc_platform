@@ -21,6 +21,8 @@ from __future__ import annotations
 import os as _os
 import time
 import uuid
+from datetime import datetime
+from zoneinfo import ZoneInfo
 from contextlib import asynccontextmanager
 from typing import TYPE_CHECKING
 
@@ -90,10 +92,10 @@ async def lifespan(app: FastAPI):
         await verify_runtime_database_role()
         from app.models.database import AsyncSessionLocal
         from app.rule_engine.deadline_repository import load_deadline_registry
-        from datetime import date as _date
+        deadline_as_of = datetime.now(ZoneInfo("Asia/Dhaka")).date()
         async with AsyncSessionLocal() as deadline_session:
             deadline_definitions = await load_deadline_registry(
-                deadline_session, as_of=_date.today()
+                deadline_session, as_of=deadline_as_of
             )
         logger.info(
             "deadline_registry_ready",
