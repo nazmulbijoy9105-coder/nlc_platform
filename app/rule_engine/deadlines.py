@@ -52,6 +52,7 @@ class DeadlineDefinition:
     holiday_calendar_version: str | None = None
     holiday_source_citation: str | None = None
     holiday_dates_present: bool = False
+    holiday_data_hash: str | None = None
 
     def __post_init__(self) -> None:
         if not self.rule_id.strip():
@@ -77,6 +78,11 @@ class DeadlineDefinition:
             or any(ch not in "0123456789abcdef" for ch in self.source_sha256)
         ):
             raise ValueError("source_sha256 must be a lowercase SHA-256 hex digest")
+        if self.holiday_data_hash is not None and (
+            len(self.holiday_data_hash) != 64
+            or any(ch not in "0123456789abcdef" for ch in self.holiday_data_hash)
+        ):
+            raise ValueError("holiday_data_hash must be a lowercase SHA-256 hex digest")
         if self.enabled and self.scope not in {"RJSC_PRIVATE_LTD", "RJSC_ONLY"}:
             raise ValueError("only RJSC private-company deadline definitions may be enabled")
         if self.enabled and self.deadline_value is None and self.deadline_days is None:
@@ -259,6 +265,7 @@ def deadline_table_hash(definitions: Iterable[DeadlineDefinition]) -> str:
             "holiday_calendar_version": row.holiday_calendar_version,
             "holiday_source_citation": row.holiday_source_citation,
             "holiday_dates_present": row.holiday_dates_present,
+            "holiday_data_hash": row.holiday_data_hash,
         }
         for row in sorted(definitions, key=lambda item: item.rule_id)
     ]
