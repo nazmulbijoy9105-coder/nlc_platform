@@ -19,9 +19,9 @@
     {
       "id": "DEADLINE_ENGINE_COMPLETENESS",
       "required": "One source-linked per-rule deadline registry with verified form, anchor, measurement direction, statutory period and applicable legal interval",
-      "current": "The shared table-driven evaluator and hash persistence are under PR #500. The tracker now supplies candidate day-counts 14/15/21/28/30/60/90, calendar-month AGM-001 and annual-calendar AGM-002. The database has not been populated with authenticated source/mapping records; no candidate deadline is legally enabled. AGM notice is a pre-event/clear-days constraint; AGM-001/002 require calendar arithmetic and cannot be coerced into a generic day-count. Holiday extensions and counting convention remain counsel matters.",
+      "current": "The shared table-driven evaluator and hash persistence are under PR #500. The tracker now supplies candidate day-counts 14/15/21/28/30/60/90, calendar-month AGM-001 and annual-calendar AGM-002. The database has not been populated with authenticated source/mapping records; no candidate deadline is legally enabled. AGM notice is a pre-event/clear-days constraint; AGM-001/002 require calendar arithmetic and cannot be coerced into a generic day-count. Holiday extensions and counting convention remain counsel matters. AUD-001 is expressly unresolved: the tracker says one calendar month from incorporation, while the technical checklist says 30 days from receipt of appointment information; the runtime will not infer either anchor.",
       "status": "OPEN",
-      "completion_evidence": "Rule-by-rule DB rows for every in-scope deadline; exact form and anchor; after-event vs before-event direction; source artifact SHA-256 and issuer authentication; effective intervals; counsel disposition of clear-day, holiday and calendar-month treatment; boundary and missing-data tests."
+      "completion_evidence": "Rule-by-rule DB rows for every in-scope deadline; exact form and anchor; after-event vs before-event direction; source artifact SHA-256 and issuer authentication; effective intervals; counsel disposition of clear-day, holiday and calendar-month treatment; boundary and missing-data tests. AUD-001 counsel-approved trigger date and a separately evidenced fact field."
     },
     {
       "id": "PIPELINE_NEON_RENDER",
