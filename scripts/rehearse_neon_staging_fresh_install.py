@@ -12,6 +12,7 @@ import asyncio
 import json
 import os
 import subprocess
+from pathlib import Path
 from datetime import date
 from typing import Any
 
@@ -322,7 +323,13 @@ def main() -> None:
     print(_run(["alembic", "upgrade", "head"]))
     report = asyncio.run(_verify_database())
     report["source_sha"] = os.environ.get("NLC_EXPECTED_SOURCE_SHA")
-    print(json.dumps(report, sort_keys=True, default=str))
+    report_json = json.dumps(report, sort_keys=True, default=str)
+    report_path = os.environ.get("NLC_REPORT_PATH")
+    if report_path:
+        path = Path(report_path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(report_json + "\\n", encoding="utf-8")
+    print(report_json)
 
 
 if __name__ == "__main__":
