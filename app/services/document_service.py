@@ -330,7 +330,7 @@ class DocumentService(BaseService[Document]):
         # Download current content from S3
         content = await _download_from_s3(doc.s3_key, self._settings)
 
-        # Generate PDF via WeasyPrint
+        # Generate PDF via the shared sandboxed Chromium renderer
         pdf_bytes = await _render_pdf(content, doc.title, self._settings)
 
         # Upload PDF to S3
