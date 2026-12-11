@@ -351,6 +351,28 @@ async def create_rescue_plan(
     }
     profile.catalogue_identity_conflicts = catalogue_identity_conflicts
 
+    # Rescue evaluations use the same persisted legal approval snapshot as
+    # ordinary compliance evaluations. If the loader is unavailable, retain
+    # candidate-only propositions so no statutory rescue finding is authorized.
+    try:
+        from app.services.legal_proposition_runtime import (
+            load_runtime_legal_propositions,
+        )
+        (
+            profile.legal_proposition_registry,
+            profile.qualified_legal_reviewer_ids,
+        ) = await load_runtime_legal_propositions(db)
+    except Exception:
+        logger.exception(
+            "Persisted legal proposition loader unavailable for rescue; "
+            "statutory rescue findings remain unauthorized"
+        )
+        from canonical_architecture.legal_proposition import (
+            QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
+        )
+        profile.legal_proposition_registry = QUALIFIED_LEGAL_PROPOSITION_REGISTRY
+        profile.qualified_legal_reviewer_ids = frozenset()
+
     engine = NLCRuleEngine()
     engine_output = engine.evaluate(profile)
     _reconcile_engine_output_identity_conflicts(
