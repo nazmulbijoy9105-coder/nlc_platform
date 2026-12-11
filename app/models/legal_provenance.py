@@ -64,6 +64,14 @@ class LegalRuleSourceMapping(Base):
 
 class LegalDeadlineDefinition(Base):
     __tablename__ = "legal_deadline_definitions"
+    __table_args__ = (
+        CheckConstraint(
+            "NOT enabled OR (scope = 'RJSC_ONLY' AND form IS NOT NULL "
+            "AND anchor_event IS NOT NULL AND deadline_days IS NOT NULL "
+            "AND statutory_section IS NOT NULL AND source_url IS NOT NULL)",
+            name="ck_legal_deadline_enabled_complete",
+        ),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()")
