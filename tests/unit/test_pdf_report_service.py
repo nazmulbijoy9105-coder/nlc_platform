@@ -431,7 +431,9 @@ def test_renderer_uses_a_javascript_disabled_context_and_safe_route_handler(monk
     monkeypatch.setattr(pdf_render, "_sync_playwright", lambda: FakeManager())
 
     assert pdf_render.render_html_to_pdf("<p>x</p>") == b"%PDF-fake"
-    assert seen["html"] == "<p>x</p>"
+    assert "<p>x</p>" in seen["html"]
+    assert "default-src 'none'" in seen["html"]
+    assert "img-src https://nlc-assets.invalid" in seen["html"]
     assert seen["context_options"]["java_script_enabled"] is False
     assert seen["context_options"]["service_workers"] == "block"
     assert seen["context_options"]["accept_downloads"] is False
@@ -839,3 +841,14 @@ def test_pdf_score_release_is_withheld_when_source_verification_is_empty(monkeyp
 
     assert report_module._legal_score_is_released() is False
     assert report_module._verified_flag_score(FLAGS) == (0, False)
+
+
+def test_resource_csp_is_injected_into_existing_head_and_wrapped_fragment():
+    existing = pdf_render._apply_resource_csp("<html><head></head><body>x</body></html>")
+    fragment = pdf_render._apply_resource_csp("<p>x</p>")
+
+    assert existing.index("Content-Security-Policy") < existing.index("<body>")
+    assert "default-src 'none'" in existing
+    assert "file:" not in existing
+    assert fragment.startswith("<!doctype html><html><head>")
+    assert "img-src https://nlc-assets.invalid" in fragment
