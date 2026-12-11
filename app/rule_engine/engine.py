@@ -2351,6 +2351,17 @@ class NLCRuleEngine:
                 and {"last_agm_date", "annual_return_filed"}.issubset(verified)
             )
             deadline = deadline_due_date_for_rule("AR-001", c.last_agm_date)
+            deadline_definition = get_deadline_definition("AR-001")
+            period_value = (
+                deadline_definition.deadline_value
+                if deadline_definition and deadline_definition.deadline_value is not None
+                else deadline_definition.deadline_days if deadline_definition else None
+            )
+            period_unit = (
+                "calendar months"
+                if deadline_definition and deadline_definition.deadline_unit in {"MONTH", "MONTHS"}
+                else "calendar days"
+            )
             if deadline is None:
                 self._add_flag(ComplianceFlag(
                     rule_id="AR-001",
@@ -2379,17 +2390,6 @@ class NLCRuleEngine:
             elif c.annual_return_filed is False and self.today > deadline:
                 delay = (self.today - deadline).days
                 severity = Severity.RED if delay > 90 else Severity.YELLOW
-                deadline_definition = get_deadline_definition("AR-001")
-                period_value = (
-                    deadline_definition.deadline_value
-                    if deadline_definition and deadline_definition.deadline_value is not None
-                    else deadline_definition.deadline_days if deadline_definition else None
-                )
-                period_unit = (
-                    "calendar months"
-                    if deadline_definition and deadline_definition.deadline_unit in {"MONTH", "MONTHS"}
-                    else "calendar days"
-                )
                 self._add_flag(ComplianceFlag(
                     rule_id="AR-001",
                     flag_code="ANNUAL_RETURN_DEFAULT",
@@ -2624,6 +2624,18 @@ class NLCRuleEngine:
                     rule_id = "DIR-001"
                     flag_code = "FORM_XII_CHANGE_REQUIRES_REVIEW"
 
+                director_deadline = deadline_due_date_for_rule(rule_id, change.event_date)
+                filing_or_assessment_date = getattr(change, "form_filed_date", None) or self.today
+                days_overdue = (
+                    max(0, (filing_or_assessment_date - director_deadline).days)
+                    if director_deadline is not None else 0
+                )
+                director_definition = get_deadline_definition(rule_id)
+                period_value = (
+                    director_definition.deadline_value
+                    if director_definition and director_definition.deadline_value is not None
+                    else director_definition.deadline_days if director_definition else None
+                )
                 self._add_flag(ComplianceFlag(
                     rule_id=rule_id,
                     flag_code=flag_code,
@@ -2640,8 +2652,12 @@ class NLCRuleEngine:
                     statutory_basis="Section 115(2), Companies Act 1994 (Bangladesh)",
                     detail={
                         "director_id": change.director_id,
-                        "delay": delay,
+                        "delay": days_overdue,
                         "type": change.event_type,
+                        "deadline": director_deadline.isoformat() if director_deadline else None,
+                        "form": "Form XII",
+                        "deadline_period_days": period_value,
+                        "anchor_event": director_definition.anchor_event if director_definition else None,
                         "filing_status_verified": True,
                         "filing_evidence_ref": change.form_filed_evidence_ref,
                     },
@@ -3454,7 +3470,7 @@ class NLCRuleEngine:
                                 "charge_type": charge.charge_type,
                                 "satisfaction_date": charge.satisfaction_date.isoformat(),
                                 "statutory_deadline": satisfaction_deadline.isoformat(),
-                                "statutory_period_days": 21,
+                                "statutory_period_days": (satisfaction_deadline - charge.satisfaction_date).days,
                                 "elapsed_days": satisfaction_delay,
                                 "delay_days": satisfaction_delay,
                                 "days_overdue": days_overdue,
