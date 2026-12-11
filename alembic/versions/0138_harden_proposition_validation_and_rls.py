@@ -67,10 +67,7 @@ def upgrade() -> None:
         ON public.legal_proposition_versions FOR SELECT
         USING (
             created_by = public.nlc_current_user_id()
-            OR (
-                validation_state = 'VALIDATED'
-                AND public.nlc_current_user_is_staff()
-            )
+            OR validation_state = 'VALIDATED'
         )
     """)
 
@@ -84,8 +81,8 @@ def downgrade() -> None:
         CREATE POLICY legal_proposition_read_validated
         ON public.legal_proposition_versions FOR SELECT
         USING (
-            public.nlc_current_user_is_staff()
-            OR created_by = public.nlc_current_user_id()
+            created_by = public.nlc_current_user_id()
+            OR validation_state = 'VALIDATED'
         )
     """)
     op.drop_constraint(
