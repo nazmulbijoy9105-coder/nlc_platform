@@ -672,3 +672,18 @@ def test_confirmed_repeal_uses_adjudicated_exclusive_end_for_historical_event_da
     assert historical["selected_versions"][0]["version_id"] == "ACT_1994_ORIGINAL"
     assert current["status"] == "SELECTED"
     assert current["selected_versions"][0]["version_id"] == "ACT_2015_AMENDMENT"
+
+
+def test_tr002_candidate_preserves_unresolved_stamp_act_cross_reference_conflict():
+    proposition = QUALIFIED_LEGAL_PROPOSITION_REGISTRY["TR-002"]
+    assert proposition.validation_state == "CANDIDATE"
+    assert proposition.scoring_release_eligible is False
+    assert proposition.contradiction_assessment_status == "NOT_ASSESSED"
+    assert {item.source_reference for item in proposition.contradictory_evidence} == {
+        "https://bdlaws.minlaw.gov.bd/act-print-77.html",
+        "https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf",
+    }
+    assert all(item.polarity == "CONTRADICTS" for item in proposition.contradictory_evidence)
+    gate = proposition_authorization_status("TR-002")
+    assert gate["authorized"] is False
+    assert gate["status"] == "CANDIDATE"
