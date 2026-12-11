@@ -12,6 +12,7 @@ import hashlib
 import json
 import re
 from datetime import date, datetime
+from pathlib import Path
 from typing import Any
 
 from sqlalchemy import select, text
@@ -257,6 +258,9 @@ def _valid_legal_approval_evidence(
         or not source_evidence.get("source_id")
         or not source_evidence.get("mapping_id")
         or source_evidence.get("artifact_bytes_independently_checked") is not True
+        or source_evidence.get("complete_source_set") is not True
+        or not isinstance(source_evidence.get("source_set"), list)
+        or len(source_evidence.get("source_set")) != 1
     ):
         return False
     if (
@@ -265,6 +269,16 @@ def _valid_legal_approval_evidence(
         or not re.fullmatch(r"[0-9a-f]{64}", str(owner.get("event_hash") or ""))
     ):
         return False
+    source_set_entry = source_evidence["source_set"][0]
+    if (
+        not isinstance(source_set_entry, dict)
+        or str(source_set_entry.get("source_id")) != str(source_evidence["source_id"])
+        or str(source_set_entry.get("mapping_id")) != str(source_evidence["mapping_id"])
+        or source_set_entry.get("artifact_sha256") != source_hash
+        or source_set_entry.get("provision_citation") != legal.get("exact_provision")
+    ):
+        return False
+
     definition = revision["definition_json"]
     if not isinstance(definition, dict):
         return False
@@ -274,7 +288,15 @@ def _valid_legal_approval_evidence(
             return False
     except (TypeError, ValueError):
         return False
-    if not re.fullmatch(r"[0-9a-f]{64}", str(revision["evaluator_artifact_hash"] or "")):
+    evaluator_path = Path(__file__).with_name("engine.py")
+    try:
+        current_evaluator_hash = hashlib.sha256(evaluator_path.read_bytes()).hexdigest()
+    except OSError:
+        return False
+    if (
+        revision["evaluator_artifact_hash"] != current_evaluator_hash
+        or not re.fullmatch(r"[0-9a-f]{64}", str(revision["evaluator_artifact_hash"] or ""))
+    ):
         return False
 
     if (
