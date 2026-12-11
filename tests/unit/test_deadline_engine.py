@@ -287,3 +287,60 @@ def test_future_scheduled_event_is_valid_for_pre_event_notice_deadline():
         "AGM-003", date(2026, 2, 1), date(2026, 1, 10),
         definitions=[definition], evaluation_timestamp=date(2026, 1, 10),
     ) == DeadlineStatus.COMPLIANT
+
+
+@pytest.mark.parametrize(
+    "rule_id,days,form,anchor",
+    [
+        ("DIR-002", 14, "Form XII", "director_cessation_date"),
+        ("DIR-003", 14, "Form XII", "director_appointment_date"),
+        ("DIR-004", 14, "Form XII", "director_cessation_date"),
+        ("INC-003", 14, "Form XII", "director_appointment_date"),
+        ("STR-002", 15, "Form VIII", "meeting_date"),
+        ("STR-003", 15, "Form VIII", "meeting_date"),
+        ("CAP-004", 15, "Form VIII", "meeting_date"),
+        ("AR-002", 21, "Schedule X", "relevant_agm_date"),
+        ("AR-003", 21, "Schedule X", "relevant_agm_date"),
+        ("AR-004", 21, "Schedule X", "agm_date"),
+        ("ACC-001", 30, "Balance Sheet", "agm_date"),
+        ("ACC-002", 30, "Profit & Loss Account", "agm_date"),
+    ],
+)
+def test_remaining_tracker_rule_day_periods_have_distinct_rule_rows(rule_id, days, form, anchor):
+    definition = rule_definition(rule_id, days, form, anchor)
+    event = date(2026, 1, 1)
+    due = event + __import__("datetime").timedelta(days=days)
+    assert evaluate(rule_id, event, due, definitions=[definition]) == DeadlineStatus.COMPLIANT
+    assert evaluate(rule_id, event, due + __import__("datetime").timedelta(days=1), definitions=[definition]) == DeadlineStatus.VIOLATION
+
+
+def test_agm_notice_tracker_rules_are_21_clear_days_before_agm():
+    for rule_id in ("AGM-003", "AGM-004"):
+        definition = DeadlineDefinition(
+            rule_id=rule_id, form="Notice", anchor_event="agm_date",
+            deadline_days=21, statutory_section="Section 84",
+            source_url="https://bdlaws.minlaw.gov.bd/act-788.html",
+            scope="RJSC_PRIVATE_LTD", definition_version="tracker-clear-day-vector",
+            enabled=True, source_sha256="d" * 64,
+            deadline_direction="BEFORE_EVENT", counting_convention="CLEAR_DAYS",
+        )
+        agm = date(2026, 2, 1)
+        assert deadline_due_date(definition, agm) == date(2026, 1, 10)
+        assert evaluate(rule_id, agm, date(2026, 1, 10), definitions=[definition]) == DeadlineStatus.COMPLIANT
+        assert evaluate(rule_id, agm, date(2026, 1, 11), definitions=[definition]) == DeadlineStatus.VIOLATION
+
+
+def test_agm_001_eighteen_calendar_months_is_not_a_day_default():
+    definition = DeadlineDefinition(
+        rule_id="AGM-001", form="AGM record", anchor_event="incorporation_date",
+        deadline_days=None, statutory_section="Section 81(1)",
+        source_url="https://bdlaws.minlaw.gov.bd/act-788.html",
+        scope="RJSC_PRIVATE_LTD", definition_version="agm-18-month-vector",
+        enabled=True, source_sha256="e" * 64,
+        deadline_unit="MONTH", deadline_value=18,
+    )
+    incorporation = date(2026, 8, 31)
+    due = date(2028, 2, 29)
+    assert deadline_due_date(definition, incorporation) == due
+    assert evaluate("AGM-001", incorporation, due, definitions=[definition]) == DeadlineStatus.COMPLIANT
+    assert evaluate("AGM-001", incorporation, date(2028, 3, 1), definitions=[definition]) == DeadlineStatus.VIOLATION
