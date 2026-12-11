@@ -444,3 +444,24 @@ def test_proposition_registry_and_nested_metadata_are_immutable():
         QUALIFIED_LEGAL_PROPOSITION_REGISTRY["NEW-RULE"] = item
     with pytest.raises(TypeError):
         item.applicability["mapping_status"] = "RESOLVED"
+
+
+def test_qualified_internal_legal_reviewer_does_not_require_external_counsel_signoff() -> None:
+    from canonical_architecture.legal_proposition import (
+        _qualified_legal_reviewer_adjudication,
+    )
+
+    reviewer_id = "internal-bangladesh-legal-practitioner"
+    adjudication = {
+        "status": "APPROVED",
+        "reviewer_id": reviewer_id,
+        "rationale": "Internal qualified legal reviewer disposition for this test.",
+        "reviewer_qualification_verified": True,
+        "reviewer_qualification_evidence_ref": "credential-record:test-only",
+        "reviewer_qualification_verified_by": "authorised-product-owner",
+        "reviewer_qualification_verified_at": "2026-12-11T00:00:00Z",
+        "reviewer_qualification_source_sha256": "a" * 64,
+    }
+    assert _qualified_legal_reviewer_adjudication(
+        adjudication, frozenset({reviewer_id})
+    )
