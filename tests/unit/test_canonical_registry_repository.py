@@ -194,3 +194,23 @@ def test_release_event_chain_rejects_broken_predecessor_link():
         "event_hash": "a" * 64,
     }
     assert _release_event_chain_is_valid([event]) is False
+
+
+def test_self_asserted_reviewer_qualification_never_authorizes_without_trusted_registry_record():
+    evidence = {
+        "approval_policy": "qualified_bd_legal_practitioner_plus_product_owner_disposition",
+        "qualified_legal_review": {
+            "reviewer_id": "00000000-0000-4000-8000-000000000001",
+            "reviewer_name": "Claimed reviewer",
+            "reviewer_qualification": "Claimed advocate",
+            "enrolment_number": "CLAIMED-ENROLMENT",
+            "reviewed_at": "2026-12-01",
+        },
+    }
+    assert not _valid_legal_approval_evidence(
+        evidence,
+        rule_id="AGM-001",
+        revision={},
+        event=None,
+        trusted_reviewer_record=None,
+    )
