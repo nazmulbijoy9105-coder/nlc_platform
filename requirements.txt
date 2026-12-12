@@ -106,7 +106,7 @@ pip-requirements-parser==32.0.1
 pip_audit==2.7.1
 pipdeptree==4.2.5
 platformdirs==4.10.0
-pluggy==1.6.0
+pluggy==1.7.0
 prettytable==3.17.0
 prometheus_client==0.24.1
 prompt_toolkit==3.0.52
