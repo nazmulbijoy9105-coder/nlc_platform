@@ -15,7 +15,7 @@ jobs:
       NEON_PROJECT_ID: rapid-bonus-26545234
       NEON_PARENT_BRANCH_ID: br-square-queen-aoyflteh
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-python@v5
         with:

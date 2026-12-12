@@ -26,7 +26,7 @@ jobs:
       API_URL: ${{ inputs.api_url }}
       EXPECTED_DEPLOYED_SHA: ${{ inputs.expected_sha || github.sha }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
