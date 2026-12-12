@@ -133,7 +133,7 @@ truststore==0.10.4
 typing-inspection==0.4.2
 typing_extensions==4.16.0
 tzdata==2025.3
-tzlocal==5.4.4
+tzlocal==5.4.5
 urllib3==2.8.0
 uvicorn==0.54.0
 uvloop==0.23.0 ; sys_platform != "win32"
