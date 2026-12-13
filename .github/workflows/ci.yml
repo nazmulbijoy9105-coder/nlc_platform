@@ -328,6 +328,7 @@ jobs:
       DATABASE_URL: postgresql+asyncpg://nlc_test@localhost:5432/nlc_test
       DATABASE_URL_TEST: postgresql+asyncpg://nlc_test@localhost:5432/nlc_test
       DATABASE_URL_TEST_MIGRATION: postgresql+asyncpg://nlc_migration_user@localhost:5432/nlc_test
+      DATABASE_URL_TEST_AUDIT: postgresql+asyncpg://nlc_ci_audit_role@localhost:5432/nlc_test
       MIGRATION_DATABASE_URL: postgresql+asyncpg://nlc_migration_user@localhost:5432/nlc_test
       REDIS_URL: redis://localhost:6379/0
       JWT_SECRET_KEY: test-secret-key-not-for-production

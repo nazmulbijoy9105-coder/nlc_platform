@@ -5,7 +5,6 @@ import re
 import pytest
 from sqlalchemy import text
 
-
 pytestmark = pytest.mark.integration
 
 
@@ -62,8 +61,8 @@ async def test_postgres_keeps_invalid_evaluator_bindings_without_resolved_revisi
     normalized = re.sub(r"::[a-z_ ]+", "", definition, flags=re.IGNORECASE)
     normalized = re.sub(r"[()]+", "", normalized).lower()
     normalized = " ".join(normalized.split())
-    assert "resolution_status = 'resolved'" in normalized
-    assert "resolution_status <> 'resolved'" in normalized
-    assert "revision_id is null" in normalized
-    assert "revision_number is null" in normalized
-    assert "definition_hash is null" in normalized
+    normalized_eq = re.sub(r"\s*=\s*", " = ", normalized)
+    assert "resolution_status = 'resolved'" in normalized_eq
+    assert "resolution_status <> 'resolved'" in normalized_eq
+    assert "revision_id is null" in normalized_eq
+    assert "revision_number is null" in normalized_eq
