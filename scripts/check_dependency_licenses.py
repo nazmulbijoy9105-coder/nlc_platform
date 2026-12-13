@@ -45,6 +45,8 @@ APPROVED_ALIASES = {
     "UNLICENSE",
     "THE UNLICENSE UNLICENSE",
     "3 CLAUSE BSD LICENSE",
+    "MPL 2 0",
+    "MPL 1 1",
 }
 
 
