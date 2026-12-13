@@ -473,8 +473,93 @@ class CompanyProfile:
     audit_committee_established: bool | None = None
     # -- Bangladesh Bank / Foreign Exchange --
     foreign_exchange_violation: bool = False
-    # Internal trust metadata populated only from verified, document-backed CompanyFact rows.
-    # It is not a user-writable CompanyProfile field and never inferred from legacy DB booleans.
+    # 85-rule workpack fields that were not previously exposed to the evaluator.
+    # None is intentional: missing information must remain unknown, never false.
+    RJSC_form_version: str | None = None
+    active_black_flags: int | None = None
+    active_red_flags: int | None = None
+    active_yellow_flags: int | None = None
+    agm_date: date | None = None
+    agm_held: bool | None = None
+    agm_scheduled: date | None = None
+    alternative_location_notified: bool | None = None
+    aoa_alteration: bool | None = None
+    appointment_date: date | None = None
+    appointment_delay_days: int | None = None
+    articles_authority_evidence_ref: str | None = None
+    articles_clause_evidence_ref: str | None = None
+    authority: str | None = None
+    board_approved: bool | None = None
+    board_meeting_held: bool | None = None
+    business_commenced: bool | None = None
+    capital_increase: bool | None = None
+    capital_increase_event_verified: bool | None = None
+    capital_reduction: bool | None = None
+    cessation_date: date | None = None
+    charge_created: bool | None = None
+    charge_creation_date: date | None = None
+    consent_evidence_ref: str | None = None
+    consent_filed: bool | None = None
+    consent_filed_date: date | None = None
+    consent_verified: bool | None = None
+    consent_verified_at: date | None = None
+    consent_verified_by: str | None = None
+    continuing_status: str | None = None
+    creation_date_evidence_ref: str | None = None
+    departed_director_on_register: bool | None = None
+    departure_date: date | None = None
+    departure_delay_days: int | None = None
+    director_appointed: bool | None = None
+    director_change_unfiled_over_1_year: bool | None = None
+    director_departed: bool | None = None
+    director_holds_office_of_profit: bool | None = None
+    director_name: str | None = None
+    effective_date: date | None = None
+    evidence_ref: str | None = None
+    form_117_filed: bool | None = None
+    form_viii_filed: bool | None = None
+    form_xii_evidence_ref: str | None = None
+    form_xii_filed: bool | None = None
+    form_xii_status_verified: bool | None = None
+    form_xii_verified_at: date | None = None
+    form_xii_verified_by: str | None = None
+    form_xviii_filed_date: date | None = None
+    form_xviii_filing_evidence_ref: str | None = None
+    has_black_override: bool | None = None
+    has_held_first_agm: bool | None = None
+    instrument_category: str | None = None
+    instrument_evidence_ref: str | None = None
+    instrument_lodged_date: date | None = None
+    instrument_recorded: bool | None = None
+    is_active: bool | None = None
+    is_irregular: bool | None = None
+    legal_review_required: bool | None = None
+    managing_director_appointed: bool | None = None
+    name_change: bool | None = None
+    object_clause_change: bool | None = None
+    pre_override_score: int | None = None
+    quorum_required: int | None = None
+    refusal_notice_evidence_ref: str | None = None
+    refusal_notice_sent: bool | None = None
+    registered_office_changed: bool | None = None
+    registrability_evidence_ref: str | None = None
+    registrar_extension_evidence_ref: str | None = None
+    registration_refused: bool | None = None
+    rjsc_registry_search_result: str | None = None
+    satisfaction_evidence_ref: str | None = None
+    satisfaction_filed_date: date | None = None
+    satisfaction_filing_evidence_ref: str | None = None
+    share_transfer: bool | None = None
+    shareholder_resolution_evidence_ref: str | None = None
+    shares_allotted: bool | None = None
+    stamp_duty_applicability_verified: bool | None = None
+    stamp_duty_evidence_ref: str | None = None
+    stamp_duty_paid: bool | None = None
+    transfer_registered: bool | None = None
+
+    # Internal trust metadata populated only from fresh, independently verified
+    # document-backed or structured source-reference CompanyFact rows.
+    # It is not user-writable and never inferred from legacy DB booleans.
     verified_fact_keys: frozenset[str] = field(default_factory=frozenset)
     verified_fact_context: Dict[str, Dict[str, str | None]] = field(default_factory=dict, repr=False)
     # Production evaluation binds every emitted rule to the LegalRule catalogue.
@@ -1025,25 +1110,112 @@ class NLCRuleEngine:
         # workflows. The RJSC scope registry controls only RJSC decision paths.
         rjsc_flags = filter_rjsc_items(self._flags)
 
-        # Product-owner approval does not replace rule-specific source verification.
-        # The release predicate withholds customer-facing scores until every
-        # RJSC-scoped product rule is source-verified. Preserve a neutral legal-review
-        # annotation for candidates without promoting their evaluator state.
+        # One proposition gate is shared by compliance output and rescue authorization.
+        # Candidate findings remain visible for review but cannot be treated as
+        # adjudicated statutory findings until the proposition has authenticated
+        # authority, resolved qualifications and a recorded adjudication.
+        from canonical_architecture.legal_proposition import (
+            QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
+            assess_proposition_application,
+            proposition_authorization_status,
+            temporal_resolution_for_company_evaluation,
+        )
+
+        # The per-evaluation DB snapshot is authoritative. The module registry
+        # is retained only as an unauthorized candidate fallback.
+        proposition_registry = (
+            getattr(company, "legal_proposition_registry", None)
+            or QUALIFIED_LEGAL_PROPOSITION_REGISTRY
+        )
+        qualified_reviewer_ids = getattr(
+            company, "qualified_legal_reviewer_ids", frozenset()
+        )
+
         for flag in self._flags:
-            if (
-                flag.rule_id in PRODUCT_SCORING_RULE_IDS
-                and flag.rule_id not in VERIFIED_RULE_IDS
-            ):
-                detail = dict(flag.detail or {})
+            # Legal authorization also governs non-scoring RJSC findings that
+            # may enter rescue or counsel-review workflows. Scoring eligibility
+            # remains independently restricted in _eligible_scoring_flags().
+            if not is_rjsc_rule_in_scope(flag.rule_id):
+                continue
+            proposition_gate = proposition_authorization_status(
+                flag.rule_id,
+                qualified_legal_reviewer_ids=qualified_reviewer_ids,
+                proposition_registry=proposition_registry,
+                require_persisted=True,
+            )
+            proposition = proposition_registry.get(flag.rule_id)
+            detail = dict(flag.detail or {})
+            temporal_resolution = None
+            if proposition is not None:
+                temporal_resolution = temporal_resolution_for_company_evaluation(
+                    proposition, company
+                )
+                detail["legal_temporal_resolution"] = temporal_resolution
+            application_assessment = None
+            if proposition is not None and temporal_resolution is not None:
+                verified_fact_keys = set(
+                    getattr(company, "verified_fact_keys", frozenset()) or ()
+                )
+                conflicted_fact_keys = set(
+                    getattr(company, "conflicted_fact_keys", frozenset()) or ()
+                )
+                required_fact_states = {
+                    key: (
+                        "CONFLICTED" if key in conflicted_fact_keys
+                        else "VERIFIED" if key in verified_fact_keys
+                        else "UNKNOWN"
+                    )
+                    for key in proposition.required_fact_keys
+                }
+                event_date_value = temporal_resolution.get("event_date")
+                try:
+                    event_date_value = (
+                        date.fromisoformat(event_date_value)
+                        if isinstance(event_date_value, str) else event_date_value
+                    )
+                except ValueError:
+                    event_date_value = None
+                application_assessment = assess_proposition_application(
+                    proposition,
+                    event_date=event_date_value if isinstance(event_date_value, date) else None,
+                    required_fact_states=required_fact_states,
+                    qualified_legal_reviewer_ids=qualified_reviewer_ids,
+                )
+                detail["legal_application_assessment"] = application_assessment
+            temporal_selection_authorized = bool(
+                temporal_resolution is not None
+                and temporal_resolution.get("status") == "SELECTED"
+                and temporal_resolution.get("event_date_verification_status") == "VERIFIED"
+                and not temporal_resolution.get("unresolved_temporal_issues")
+            )
+            application_ready = bool(
+                application_assessment is not None
+                and application_assessment.get("status") == "READY_FOR_RULE_EVALUATION"
+            )
+            statutory_authorized = bool(
+                proposition_gate.get("authorized") is True
+                and temporal_selection_authorized
+                and application_ready
+            )
+            detail["legal_proposition"] = proposition_gate
+            detail["legal_proposition_status"] = proposition_gate["status"]
+            detail["statutory_finding_authorized"] = statutory_authorized
+            if not statutory_authorized:
                 detail.update({
-                    "legal_validation_status": "PENDING_SOURCE_VERIFICATION_AND_OWNER_DISPOSITION",
+                    "legal_validation_status": (
+                        "PENDING_REQUIRED_FACT_OR_EVIDENCE_VERIFICATION"
+                        if proposition_gate.get("authorized") is True
+                        and temporal_selection_authorized
+                        else "PENDING_COMPANY_EVENT_DATE_TEMPORAL_SELECTION"
+                        if proposition_gate.get("authorized") is True
+                        else "PENDING_SOURCE_VERIFICATION_AND_OWNER_DISPOSITION"
+                    ),
                     "candidate_severity": str(getattr(flag.severity, "value", flag.severity)),
                     "candidate_state": str(getattr(flag.state, "value", flag.state)),
                     "candidate_eval_state": flag.eval_state,
                     "candidate_score_impact": flag.score_impact,
-                    "statutory_finding_authorized": False,
                 })
-                flag.detail = detail
+            flag.detail = detail
 
         # Coverage is calculated in _calculate_score via _input_coverage(company)
 
@@ -4483,6 +4655,8 @@ class NLCRuleEngine:
             and flag.conditional_applies
             and flag.state in (RuleState.NON_COMPLIANT, RuleState.VERIFIED_ABSENT)
             and flag.eval_state == "VIOLATION"
+            and isinstance(flag.detail, dict)
+            and flag.detail.get("statutory_finding_authorized") is True
             and legal_score_is_released()
             and flag.rule_id in SCORE_DEDUCTION_RULE_IDS
             and not (

@@ -44,9 +44,9 @@ from app.models.company_fact import CompanyFact
 from app.compliance.fact_provenance import (
     business_date_today,
     coerce_company_profile_fact_value,
+    fact_freshness_status,
     is_internal_profile_fact_key,
     verified_document_fact_keys,
-    fact_freshness_status,
 )
 from app.services.company_service import CompanyService
 from app.services.notification_service import ActivityService
@@ -246,24 +246,21 @@ async def create_rescue_plan(
         _reconcile_engine_output_identity_conflicts,
     )
 
-    # The Company row lock acquired above is held for this transaction and
-    # serializes the fact overlay with CompanyFact writers.
     profile_data = await company_svc.build_company_profile(body.company_id, refresh=True)
     if not profile_data:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Company profile data not found")
+    profile = CompanyProfile(**_company_profile_kwargs(profile_data, CompanyProfile))
 
-    # Match the ordinary compliance-evaluation fact overlay exactly: latest
-    # non-rejected version per key wins, and only fresh, independently
-    # verified document-backed facts authorize rule-engine evidence gates.
-    profile_field_names = {
-        name for name in CompanyProfile.__dataclass_fields__
-        if not is_internal_profile_fact_key(name)
-    } - {"company_id", "company_name"}
-    fact_result = await db.execute(
+    from dataclasses import fields as dataclass_fields
+    fact_rows = list((await db.execute(
         select(CompanyFact).where(CompanyFact.company_id == body.company_id)
-    )
+    )).scalars().all())
+    profile_fields = {
+        item.name for item in dataclass_fields(CompanyProfile)
+        if not is_internal_profile_fact_key(item.name)
+    } - {"company_id", "company_name"}
     grouped_facts: dict[str, list[CompanyFact]] = {}
-    for fact in fact_result.scalars().all():
+    for fact in fact_rows:
         grouped_facts.setdefault(fact.fact_key, []).append(fact)
     current_facts: list[CompanyFact] = []
     for fact_key, versions in grouped_facts.items():
@@ -273,32 +270,24 @@ async def create_rescue_plan(
         }
         tips = [item for item in versions if item.id not in superseded_ids]
         if len(tips) != 1:
-            # Ignore ambiguity in keys that do not feed the profile.
-            if fact_key not in profile_field_names:
+            if fact_key not in profile_fields:
                 continue
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail=(
-                    f"Company fact version chain for {fact_key} is ambiguous; "
-                    "rescue evaluation is withheld pending reconciliation."
-                ),
+                detail=f"Company fact version chain for {fact_key} is ambiguous; rescue evaluation is withheld.",
             )
         latest = tips[0]
         if latest.verification_status not in {"REJECTED", "SUPERSEDED"}:
             current_facts.append(latest)
     used_facts = []
     for fact in current_facts:
-        if fact.fact_key in profile_field_names:
-            # AGM history anchors come only from the verified AGM ledger;
-            # arbitrary CompanyFact assertions must not replace them.
-            if fact.fact_key in {"first_agm_date", "last_agm_date", "agm_count"}:
-                continue
-            profile_data[fact.fact_key] = coerce_company_profile_fact_value(
+        if fact.fact_key in profile_fields and fact.fact_key not in {
+            "company_id", "company_name", "first_agm_date", "last_agm_date", "agm_count"
+        }:
+            setattr(profile, fact.fact_key, coerce_company_profile_fact_value(
                 fact.fact_key, fact.fact_value
-            )
+            ))
             used_facts.append(fact)
-
-    profile = CompanyProfile(**_company_profile_kwargs(profile_data, CompanyProfile))
     profile.verified_fact_keys = verified_document_fact_keys(
         used_facts, as_of=business_date_today()
     )
@@ -318,12 +307,19 @@ async def create_rescue_plan(
         )
     profile.verified_fact_context = {
         fact.fact_key: {
-            "document_id": str(fact.document_id) if fact.document_id else None,
+            "document_id": fact.document_id,
             "source_reference": fact.source_reference,
+            "source_type": fact.source_type,
+            "source_date": fact.source_date.isoformat() if fact.source_date else None,
+            "source_issuer": fact.source_issuer,
+            "trust_level": getattr(fact.trust_level, "value", fact.trust_level),
+            "finding_disclosure": fact.to_fact_record().finding_disclosure,
             "verification_status": getattr(fact.verification_status, "value", fact.verification_status),
-            "freshness_status": fact_freshness_status(fact.fact_key, fact.observed_on, business_date_today()),
+            "freshness_status": fact_freshness_status(
+                fact.fact_key, fact.observed_on, business_date_today()
+            ),
             "observed_on": fact.observed_on.isoformat(),
-            "verified_by": str(fact.verified_by) if fact.verified_by else None,
+            "verified_by": fact.verified_by,
             "verified_at": fact.verified_at.isoformat() if fact.verified_at else None,
         }
         for fact in used_facts
@@ -336,56 +332,6 @@ async def create_rescue_plan(
             "verified_at": str(profile.first_agm_date_verified_at),
             "verification_status": "VERIFIED",
         }
-
-    from dataclasses import fields as dataclass_fields
-    fact_rows = list((await db.execute(
-        select(CompanyFact).where(CompanyFact.company_id == body.company_id)
-    )).scalars().all())
-    grouped_facts: dict[str, list[CompanyFact]] = {}
-    for fact in fact_rows:
-        grouped_facts.setdefault(fact.fact_key, []).append(fact)
-    current_facts: list[CompanyFact] = []
-    for fact_key, versions in grouped_facts.items():
-        superseded_ids = {
-            item.supersedes_fact_id
-            for item in versions if item.supersedes_fact_id is not None
-        }
-        tips = [item for item in versions if item.id not in superseded_ids]
-        if len(tips) != 1:
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail=f"Company fact version chain for {fact_key} is ambiguous; rescue evaluation is withheld.",
-            )
-        latest = tips[0]
-        if latest.verification_status not in {"REJECTED", "SUPERSEDED"}:
-            current_facts.append(latest)
-    profile_fields = {item.name for item in dataclass_fields(CompanyProfile)}
-    used_facts = []
-    for fact in current_facts:
-        if fact.fact_key in profile_fields and fact.fact_key not in {
-            "company_id", "company_name", "first_agm_date", "last_agm_date", "agm_count"
-        }:
-            setattr(profile, fact.fact_key, coerce_company_profile_fact_value(
-                fact.fact_key, fact.fact_value
-            ))
-            used_facts.append(fact.to_fact_record())
-    profile.verified_fact_keys = verified_document_fact_keys(
-        used_facts, as_of=business_date_today()
-    )
-    profile.verified_fact_context = {
-        fact.fact_key: {
-            "document_id": fact.document_id,
-            "source_reference": fact.source_reference,
-            "verification_status": getattr(fact.verification_status, "value", fact.verification_status),
-            "freshness_status": fact_freshness_status(
-                fact.fact_key, fact.observed_on, business_date_today()
-            ),
-            "observed_on": fact.observed_on.isoformat(),
-            "verified_by": fact.verified_by,
-            "verified_at": fact.verified_at.isoformat() if fact.verified_at else None,
-        }
-        for fact in used_facts
-    }
 
     # Rescue-plan evaluation must use the same complete catalogue binding as
     # ordinary compliance evaluation. Never run an unbound rescue profile.
@@ -404,6 +350,28 @@ async def create_rescue_plan(
         row.rule_id: row.statutory_basis for row in catalogue_rows
     }
     profile.catalogue_identity_conflicts = catalogue_identity_conflicts
+
+    # Rescue evaluations use the same persisted legal approval snapshot as
+    # ordinary compliance evaluations. If the loader is unavailable, retain
+    # candidate-only propositions so no statutory rescue finding is authorized.
+    try:
+        from app.services.legal_proposition_runtime import (
+            load_runtime_legal_propositions,
+        )
+        (
+            profile.legal_proposition_registry,
+            profile.qualified_legal_reviewer_ids,
+        ) = await load_runtime_legal_propositions(db)
+    except Exception:
+        logger.exception(
+            "Persisted legal proposition loader unavailable for rescue; "
+            "statutory rescue findings remain unauthorized"
+        )
+        from canonical_architecture.legal_proposition import (
+            QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
+        )
+        profile.legal_proposition_registry = QUALIFIED_LEGAL_PROPOSITION_REGISTRY
+        profile.qualified_legal_reviewer_ids = frozenset()
 
     engine = NLCRuleEngine()
     engine_output = engine.evaluate(profile)

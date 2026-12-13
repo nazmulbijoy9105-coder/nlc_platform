@@ -715,7 +715,10 @@ class CompanyFactAssertionRequest(BaseModel):
     fact_key: str = Field(min_length=1, max_length=120)
     fact_value: Any
     observed_on: date = Field(description="As-of date of the source evidence/observation. For historical event facts, keep the event date in fact_value and set observed_on to the date the current record was checked.")
-    source_reference: str | None = None
+    source_type: str = Field(min_length=2, max_length=80, description="Source class, e.g. RJSC_PORTAL, BANGLADESH_GAZETTE, NBR, BSEC, BANK, COURT_RECORD, COMPANY_REGISTER.")
+    source_reference: str = Field(min_length=1, max_length=1000, description="Filing number, register entry, order number or other traceable source identifier; no attachment is required.")
+    source_date: date = Field(description="Date shown by the source record.")
+    source_issuer: str = Field(min_length=2, max_length=255, description="Issuing authority or record custodian.")
 
 
 class CompanyFactDocumentRequest(BaseModel):
@@ -734,9 +737,8 @@ class CompanyFactVerificationRequest(BaseModel):
     dependencies=[
         Depends(require_roles("CLIENT_DIRECTOR", "LEGAL_STAFF", "ADMIN_STAFF", "SUPER_ADMIN")),
         Depends(require_company_access("company_id")),
-        Depends(require_entitlement("document_management")),
     ],
-    summary="Record a user-asserted company fact",
+    summary="Record a structured-information company fact without a document upload",
 )
 async def create_user_asserted_company_fact(
     company_id: uuid.UUID,
@@ -751,6 +753,9 @@ async def create_user_asserted_company_fact(
         actor_id=current_user.id,
         observed_on=body.observed_on,
         source_reference=body.source_reference,
+        source_type=body.source_type,
+        source_date=body.source_date,
+        source_issuer=body.source_issuer,
     )
     await ActivityService(db).log(
         action="COMPANY_FACT_ASSERTED",
@@ -802,9 +807,8 @@ async def create_document_backed_company_fact(
     "/facts/company/{company_id}",
     dependencies=[
         Depends(require_company_access("company_id")),
-        Depends(require_entitlement("document_management")),
     ],
-    summary="List current company facts with provenance disclosures",
+    summary="List current company facts with structured source provenance",
 )
 async def list_company_facts(
     company_id: uuid.UUID,
@@ -817,7 +821,7 @@ async def list_company_facts(
 @router.post(
     "/facts/{fact_id}/verify",
     dependencies=[Depends(require_roles("LEGAL_STAFF", "ADMIN_STAFF", "SUPER_ADMIN"))],
-    summary="Record a staff decision on document-backed company fact provenance",
+    summary="Record a staff decision on document or structured source-reference provenance",
 )
 async def verify_company_fact(
     fact_id: uuid.UUID,
@@ -842,7 +846,7 @@ async def verify_company_fact(
     await ActivityService(db).log(
         action=f"COMPANY_FACT_{body.decision}",
         resource_type="company_fact",
-        resource_id=str(fact_id),
+        resource_id=str(updated.id),
         description=(
             f"Company fact {updated.fact_key} marked {body.decision} "
             f"by authorized reviewer for company {updated.company_id}."

@@ -35,9 +35,30 @@ def _controlled_complete_catalogue_release_for_scoring_mechanics(monkeypatch, re
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", catalogue)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", catalogue)
-    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
-    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", catalogue)
-    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", catalogue)
+    from canonical_architecture import legal_proposition
+
+    monkeypatch.setattr(
+        legal_proposition,
+        "proposition_authorization_status",
+        lambda _rule_id, **_kwargs: {
+            "status": "AUTHORIZED", "authorized": True, "reason": "SYNTHETIC_TEST_FIXTURE"
+        },
+    )
+    monkeypatch.setattr(
+        legal_proposition,
+        "temporal_resolution_for_company_evaluation",
+        lambda _proposition, _company: {
+            "status": "SELECTED",
+            "event_date": "2026-01-01",
+            "event_date_verification_status": "VERIFIED",
+            "unresolved_temporal_issues": [],
+        },
+    )
+    monkeypatch.setattr(
+        legal_proposition,
+        "assess_proposition_application",
+        lambda *_args, **_kwargs: {"status": "READY_FOR_RULE_EVALUATION"},
+    )
 
 
 def _profile(**overrides):
@@ -127,7 +148,7 @@ def test_compliance_service_persists_exact_deduplicated_category_allocations(mon
             resolved=False,
             conditional_applies=True,
             score_impact=15,
-            detail={"scoring_event_key": "director-change-2026-01"},
+            detail={"scoring_event_key": "director-change-2026-01", "statutory_finding_authorized": True},
         ),
         SimpleNamespace(
             rule_id="AGM-001",
@@ -147,7 +168,7 @@ def test_compliance_service_persists_exact_deduplicated_category_allocations(mon
             resolved=False,
             conditional_applies=True,
             score_impact=20,
-            detail={"scoring_event_key": "separate-agm-default"},
+            detail={"scoring_event_key": "separate-agm-default", "statutory_finding_authorized": True},
         ),
     ]
 
@@ -228,6 +249,7 @@ def test_source_verified_product_authorized_black_override_is_honoured(monkeypat
         state=RuleState.NON_COMPLIANT,
         eval_state="VIOLATION",
         is_black_override=True,
+        detail={"statutory_finding_authorized": True},
     )
     result = NLCRuleEngine()._calculate_score([approved_black], _profile())
     assert engine_module.legal_score_is_released() is True
@@ -514,6 +536,7 @@ def test_released_score_uses_one_category_cap_formula_for_all_paths(monkeypatch)
             statutory_basis="Test only; no legal approval implied.",
             state=RuleState.NON_COMPLIANT,
             eval_state="VIOLATION",
+            detail={"statutory_finding_authorized": True},
         )
         for rule_id, impact in (
             ("AGM-001", 20),
@@ -553,6 +576,7 @@ def test_pre_score_and_authoritative_raw_score_use_identical_category_caps(monke
             revenue_tier=RevenueTier.STRUCTURED_REGULARIZATION,
             description="Verified AGM default.",
             statutory_basis="Section 81, Companies Act 1994 (Bangladesh)",
+            detail={"statutory_finding_authorized": True},
         ),
         ComplianceFlag(
             rule_id="AGM-002",
@@ -562,6 +586,7 @@ def test_pre_score_and_authoritative_raw_score_use_identical_category_caps(monke
             revenue_tier=RevenueTier.STRUCTURED_REGULARIZATION,
             description="Second verified AGM default.",
             statutory_basis="Section 81, Companies Act 1994 (Bangladesh)",
+            detail={"statutory_finding_authorized": True},
         ),
         ComplianceFlag(
             rule_id="INC-003",
@@ -571,6 +596,7 @@ def test_pre_score_and_authoritative_raw_score_use_identical_category_caps(monke
             revenue_tier=RevenueTier.STRUCTURED_REGULARIZATION,
             description="Verified director count finding.",
             statutory_basis="Section 90, Companies Act 1994 (Bangladesh)",
+            detail={"statutory_finding_authorized": True},
         ),
     ]
     engine = NLCRuleEngine()
@@ -1091,6 +1117,7 @@ def test_verified_absence_is_included_in_score_impact_reporting(monkeypatch):
         score_impact=7,
         resolved=False,
         conditional_applies=True,
+        detail={"statutory_finding_authorized": True},
     )
     assert _applied_score_impacts([flag]) == [{"applied": 7, "status": "APPLIED"}]
 
@@ -1109,6 +1136,7 @@ def test_black_label_without_authorised_override_is_only_a_normal_deduction(monk
         score_impact=9,
         resolved=False,
         conditional_applies=True,
+        detail={"statutory_finding_authorized": True},
     )
     assert _applied_score_impacts([flag]) == [{"applied": 9, "status": "APPLIED"}]
 
@@ -1210,6 +1238,7 @@ def test_verified_black_severity_without_override_authority_does_not_force_zero(
         state=RuleState.NON_COMPLIANT,
         eval_state="VIOLATION",
         is_black_override=True,
+        detail={"statutory_finding_authorized": True},
     )
     result = NLCRuleEngine()._calculate_score([flag], _profile())
     assert result.override_applied is False
@@ -1334,7 +1363,7 @@ def test_customer_score_components_reconcile_with_per_finding_api_allocations(mo
             statutory_basis="Test fixture only.",
             state=RuleState.NON_COMPLIANT,
             eval_state="VIOLATION",
-            detail={"event_id": f"event-{index}"},
+            detail={"event_id": f"event-{index}", "statutory_finding_authorized": True},
         )
         for index, (rule_id, impact) in enumerate(rule_impacts)
     ]
@@ -1435,7 +1464,7 @@ def test_api_marks_duplicate_scoring_event_as_suppressed(monkeypatch):
             revenue_tier=RevenueTier.STRUCTURED_REGULARIZATION,
             description="Same scoring event.", statutory_basis="Test only.",
             state=RuleState.NON_COMPLIANT, eval_state="VIOLATION",
-            detail={"scoring_event_key": "director-change-42"},
+            detail={"scoring_event_key": "director-change-42", "statutory_finding_authorized": True},
         ),
         ComplianceFlag(
             rule_id="AGM-001", flag_code="DUPLICATE-DIRECTOR-FILING",
@@ -1443,7 +1472,7 @@ def test_api_marks_duplicate_scoring_event_as_suppressed(monkeypatch):
             revenue_tier=RevenueTier.STRUCTURED_REGULARIZATION,
             description="Same scoring event.", statutory_basis="Test only.",
             state=RuleState.NON_COMPLIANT, eval_state="VIOLATION",
-            detail={"scoring_event_key": "director-change-42"},
+            detail={"scoring_event_key": "director-change-42", "statutory_finding_authorized": True},
         ),
     ]
     applied = _applied_score_impacts(flags)

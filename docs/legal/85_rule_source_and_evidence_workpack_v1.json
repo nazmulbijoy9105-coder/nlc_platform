@@ -11901,12 +11901,19 @@
       "statutory_chain": {
         "primary_instrument": {
           "title": "Foreign Exchange Regulation Act, 1947 (Act VII of 1947)",
-          "url": "https://www.bb.org.bd/feidportal/guidelines/fera1947.pdf",
+          "url": "https://bdlaws.minlaw.gov.bd/act-218.html",
           "date": "1947-03-11",
           "publication_date": "1947-03-11",
           "effective_from": null,
           "effective_to": null,
-          "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          "status": "OFFICIAL_CONSOLIDATED_LAW_PORTAL_COPY; ORIGINAL_1947_GAZETTE_BYTES_NOT_LOCATED; LEGAL_EFFECT_AND_SCOPE_REVIEW_REQUIRED",
+          "source_id": "SRC-e047ceec82f33a01",
+          "official_primary_record_id": "SRC-e047ceec82f33a01",
+          "artifact_sha256": "9f46f7b4e8786611b3a1fcfeaffd4dbc443e40b64e00b4b993790d139934de54",
+          "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+          "artifact_bytes": 104856,
+          "artifact_content_type": "text/html;charset=UTF-16",
+          "artifact_retrieved_at_utc": "2026-12-11T12:01:04.638409+00:00"
         },
         "provision_candidates": [],
         "amendment_events": [
@@ -12074,7 +12081,7 @@
         "jurisdiction": "BD",
         "candidate_exact_provisions": [],
         "confirmed_exact_provisions": [],
-        "primary_source_url": "https://www.bb.org.bd/feidportal/guidelines/fera1947.pdf",
+        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-218.html",
         "related_official_instruments": [
           {
             "title": "Guidelines for Foreign Exchange Transactions 2018, Volumes 1 and 2; FE Circular No. 08",
@@ -12126,6 +12133,12 @@
             "effective_from": "2026-11-12",
             "effective_to": "2027-11-11",
             "status": "BANGLADESH_BANK_OFFICIAL_CIRCULAR_LOCATED; ORIGINAL_BYTES_HASH_PENDING"
+          },
+          {
+            "title": "Foreign Exchange Regulation Act 1947 — Bangladesh Bank issuer copy",
+            "url": "https://www.bb.org.bd/feidportal/guidelines/fera1947.pdf",
+            "source_id": "BD_FERA_1947_BB_ISSUER_COPY",
+            "status": "RELATED_ISSUER_COPY; NOT_USED_AS_PRIMARY_HASH_IN_CURRENT_CAPTURE"
           }
         ],
         "commencement_or_effective_from": null,
@@ -12136,8 +12149,15 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "9f46f7b4e8786611b3a1fcfeaffd4dbc443e40b64e00b4b993790d139934de54",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-218.html",
+        "source_capture_bytes": 104856,
+        "source_capture_content_type": "text/html;charset=UTF-16",
+        "source_capture_retrieved_at_utc": "2026-12-11T12:01:04.638409+00:00",
+        "source_capture_artifact_path": "artifacts/SRC-e047ceec82f33a01.html",
+        "source_capture_workflow_run_id": 48777592727
       },
       "rjsc_scope": {
         "scope_version": "RJSC_SCOPE_2026-11-24.1",
@@ -12153,7 +12173,8 @@
       "scope_mapping_status": "OUT_OF_SCOPE_RJSC; FOREIGN_EXCHANGE_OBLIGATION_DOES_NOT_AFFECT_RJSC_SCORE_RISK_RESCUE_RELEASE_OR_DECISION_HASH",
       "unresolved_items": [
         "RJSC SCOPE: FX-001 is explicitly OUT_OF_SCOPE under scope version RJSC_SCOPE_2026-11-24.1 (NON_RJSC_EXTERNAL_REGULATORY). It must not affect RJSC score, risk band, rescue triggers, release, persistence or decision hashing. The underlying external foreign-exchange duty is not waived; its exact conduct/provision remains unmapped because the seed rule is generic."
-      ]
+      ],
+      "additional_scope_note": " FX-001 is outside the RJSC product scope and must remain excluded from RJSC scoring, risk, rescue and release. The current primary byte capture is the official BDLaws consolidated text; the original 1947 Gazette has not been located."
     },
     {
       "rule_id": "INC-001",
@@ -13082,14 +13103,17 @@
       "recorded_statutory_basis": "BIDA Guidelines for permission to establish foreign commercial offices and issue work permits in Bangladesh (2023); exact operative clause/version and current amendments require verification",
       "statutory_chain": {
         "primary_instrument": {
-          "title": "BIDA Guidelines for foreign commercial offices and work permits (2023)",
+          "title": "Bangladesh Investment Development Authority (BIDA) Procedure 2023 — Gazette copy dated 29 May 2023",
           "url": "https://www.dpp.gov.bd/upload_file/gazettes/50274_17214.pdf",
-          "date": "2023",
-          "note": "Official resource index identifies the guideline; exact downloadable instrument/version and Gazette locator still need pinning.",
-          "publication_date": "2023",
+          "date": "2023-05-29",
+          "note": "The DPP Gazette URL is identified. The latest acquisition artifact did not capture these bytes; source hash remains pending.",
+          "publication_date": "2023-09-07",
           "effective_from": null,
           "effective_to": null,
-          "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          "status": "OFFICIAL_DPP_GAZETTE_LOCATED; ORIGINAL_BYTES_RECAPTURE_REQUIRED; LEGAL_EFFECT_AND_SCOPE_REVIEW_REQUIRED",
+          "source_id": "BD_BIDA_PROCEDURE_2023_29_MAY",
+          "official_primary_record_id": "BD_BIDA_PROCEDURE_2023_29_MAY",
+          "gazette_date": "2023-09-07"
         },
         "provision_candidates": [],
         "amendment_events": [],
@@ -13217,8 +13241,10 @@
         "reviewed_at": null,
         "reviewer_decision_reference": null,
         "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "NOT_CAPTURED_IN_LATEST_2026-12-11_ARTIFACT"
+      },
+      "additional_scope_note": " The file previously labelled as the 21 May 2023 BIDA Procedure is actually the 2018 Economic Zones visa/work-permit guideline and must not be relied upon for INC-006. The 29 May 2023 DPP Gazette copy is the corrected primary source candidate."
     },
     {
       "rule_id": "INC-007",
@@ -18213,7 +18239,9 @@
           "publication_date": "1899-01-27",
           "effective_from": null,
           "effective_to": null,
-          "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          "status": "OFFICIAL_CONSOLIDATED_LAW_PORTAL_TEXT; ORIGINAL_1899_GAZETTE_BYTES_NOT_REVALIDATED; LEGAL_EFFECT_REVIEW_REQUIRED",
+          "source_id": "SRC-63a9ad112d1edb48",
+          "official_primary_record_id": "SRC-63a9ad112d1edb48"
         },
         "provision_candidates": [],
         "amendment_events": [
@@ -18224,7 +18252,10 @@
             "official_text_url": "https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf",
             "gazette_evidence_url": "https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf",
             "status": "DPP_ORIGINAL_GAZETTE_LOCATED; EFFECTIVE_DATE_AND_EXACT_OPERATION_REVIEW_REQUIRED",
-            "scope": "Finance Act 2022 s.3 substitutes Stamp Act 1899 Schedule I Article 61(a); exact rule scope and date of effect remain for legal review."
+            "scope": "Finance Act 2022 s.3 substitutes Stamp Act 1899 Schedule I Article 61(a); exact rule scope and date of effect remain for legal review.",
+            "source_id": "BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE",
+            "source_capture_sha256": "76fb0baa2122930c66d054da5a9d18c4e1b0a5cf47ff8f281c2618959b1a21eb",
+            "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
           }
         ],
         "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -18415,8 +18446,16 @@
         "jurisdiction": "BD",
         "candidate_exact_provisions": [],
         "confirmed_exact_provisions": [],
-        "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-77.html",
-        "related_official_instruments": [],
+        "primary_source_url": "https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf",
+        "related_official_instruments": [
+          {
+            "title": "Stamp Act, 1899 — official BDLaws consolidated parent Act text",
+            "url": "https://bdlaws.minlaw.gov.bd/act-print-77.html",
+            "source_id": "SRC-63a9ad112d1edb48",
+            "status": "HISTORICAL_HASH_METADATA_NOT_REVALIDATED_IN_LATEST_CAPTURE",
+            "note": "Section 29 cross-reference appears inconsistent with the Schedule I replacement in Finance Act 2022; legal disposition required."
+          }
+        ],
         "commencement_or_effective_from": null,
         "effective_to": null,
         "operative_interval_status": "NOT_VALIDATED",
@@ -18425,9 +18464,37 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "76fb0baa2122930c66d054da5a9d18c4e1b0a5cf47ff8f281c2618959b1a21eb",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_bytes": 915019,
+        "source_capture_content_type": "application/pdf",
+        "source_capture_retrieved_at_utc": "2026-12-11T12:02:54.695992+00:00",
+        "source_capture_artifact_path": "artifacts/BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE.pdf",
+        "source_capture_workflow_run_id": 48777592727,
+        "legal_effect_conflicts": [
+          {
+            "conflict_id": "TR-002-STAMP-ACT-SECTION-29-SCHEDULE-I-RENUMBERING-2022",
+            "status": "UNRESOLVED_REQUIRES_QUALIFIED_BANGLADESH_LAWYER_DISPOSITION",
+            "issue": "The official BDLaws consolidated Stamp Act text lists Schedule I No. 62(a) as transfer of shares in section 29, while the Finance Act 2022 Gazette replaces Schedule I and identifies Article 61(a) as transfer of shares and Article 62 as transfer of lease. This is an apparent cross-reference/consolidation inconsistency; no legal reconciliation is assumed.",
+            "source_observations": [
+              {
+                "source_id": "SRC-63a9ad112d1edb48",
+                "url": "https://bdlaws.minlaw.gov.bd/act-print-77.html",
+                "proposition_observed": "Stamp Act 1899 section 29 lists No. 62(a) as transfer of shares."
+              },
+              {
+                "source_id": "BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE",
+                "url": "https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf",
+                "proposition_observed": "Finance Act 2022 section 3 substitutes Schedule I; Article 61(a) is transfer of shares and Article 62 is transfer of lease."
+              }
+            ],
+            "required_disposition": "Qualified Bangladesh counsel must determine the correct cross-reference and operative schedule item for the relevant execution date, including the effect of the 2022 substitution, any later amendments, and the listed-company exemption.",
+            "disposition": null
+          }
+        ]
+      },
+      "additional_scope_note": " The BDLaws page is an official consolidated text, not the original 1899 Gazette. The Finance Act 2022 Gazette is a separate amendment source and does not substitute for the parent Act's original instrument history. Finance Act 2022 Gazette Schedule I Article 61(a) is the captured operative amendment text; section 29 of the BDLaws consolidated Stamp Act page still refers to No. 62(a) for share transfers. This apparent cross-reference discrepancy is unresolved and requires qualified counsel disposition before legal authorization."
     },
     {
       "rule_id": "TR-003",
