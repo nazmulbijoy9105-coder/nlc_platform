@@ -15,7 +15,7 @@ import os
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from enum import Enum
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Mapping, Optional
 
 from app.compliance.fact_provenance import business_date_today
 
@@ -561,7 +561,7 @@ class CompanyProfile:
     # document-backed or structured source-reference CompanyFact rows.
     # It is not user-writable and never inferred from legacy DB booleans.
     verified_fact_keys: frozenset[str] = field(default_factory=frozenset)
-    verified_fact_context: Dict[str, Dict[str, str | None]] = field(default_factory=dict, repr=False)
+    verified_fact_context: Dict[str, Dict[str, Any]] = field(default_factory=dict, repr=False)
     # Production evaluation binds every emitted rule to the LegalRule catalogue.
     # Direct pure-engine tests may omit this snapshot; service evaluations must set it.
     catalogue_binding_required: bool = False
@@ -569,6 +569,8 @@ class CompanyProfile:
     catalogue_rule_active: Dict[str, bool] = field(default_factory=dict)
     catalogue_rule_bases: Dict[str, str] = field(default_factory=dict)
     catalogue_identity_conflicts: Dict[str, Dict[str, Any]] = field(default_factory=dict, repr=False)
+    legal_proposition_registry: Mapping[str, Any] = field(default_factory=dict, repr=False)
+    qualified_legal_reviewer_ids: frozenset[str] = field(default_factory=frozenset)
 
 @dataclass
 class ScoreBreakdown:
@@ -1127,7 +1129,7 @@ class NLCRuleEngine:
             getattr(company, "legal_proposition_registry", None)
             or QUALIFIED_LEGAL_PROPOSITION_REGISTRY
         )
-        qualified_reviewer_ids = getattr(
+        qualified_reviewer_ids: frozenset[str] = getattr(
             company, "qualified_legal_reviewer_ids", frozenset()
         )
 

@@ -185,3 +185,6 @@ Before merge/deploy, require:
 
 - `nlc_frontend` PR #33 (`fix/security: disable full AOA MOA and RJSC document uploads`) replaces the old Articles PDF upload UI with a hard-copy examination notice and explicit no-upload state. Its frontend build CI passed on head `6b5478989326e22e3716ab8a1688729e82ccbe88`.
 - PR #33 remains open and draft. The previous page called an unavailable Articles verification API; no backend Articles examination-record API exists on main. This is a safety stop only, not the completed physical-examination workflow. No deployment occurred.
+
+---
+Note (2026-12-14): BSEC gazette paths cited above under sec.gov.bd/slaws/ were relocated by the host to sec.gov.bd/storage/laws/ (observed 2026-12-13). Links in this dated record are left as written.

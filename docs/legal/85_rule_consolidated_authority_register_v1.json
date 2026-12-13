@@ -7309,13 +7309,13 @@
             "instrument": "BSEC Corporate Governance Code amendment notification 16 October 2023",
             "publication_date": "2023-11-20",
             "status": "GAZETTE_LOCATED_EFFECTIVE_CLAUSE_REVIEW_REQUIRED",
-            "official_text_url": "https://sec.gov.bd/slaws/Notification_28.11.2023.pdf"
+            "official_text_url": "https://sec.gov.bd/storage/laws/Notification_28.11.2023.pdf"
           },
           {
             "instrument": "BSEC Corporate Governance Code amendment notification 4 April 2024",
             "publication_date": "2024-04-29",
             "status": "OFFICIAL_GAZETTE_TEXT_LOCATED_EFFECTIVE_CLAUSE_REVIEW_REQUIRED",
-            "official_text_url": "https://sec.gov.bd/slaws/Notification_26.05.2024.pdf"
+            "official_text_url": "https://sec.gov.bd/storage/laws/Notification_26.05.2024.pdf"
           }
         ],
         "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -7339,7 +7339,7 @@
           "related_official_instruments": [
             {
               "title": "BSEC Corporate Governance Code amendment notification 16 October 2023",
-              "url": "https://sec.gov.bd/slaws/Notification_28.11.2023.pdf",
+              "url": "https://sec.gov.bd/storage/laws/Notification_28.11.2023.pdf",
               "date": "2023-11-20",
               "publication_date": "2023-11-20",
               "status": "OFFICIAL_BSEC_SOURCE_AND_GAZETTE_ARTIFACT_LOCATED",
@@ -7348,12 +7348,12 @@
             },
             {
               "title": "BSEC Corporate Governance Code amendment notification 4 April 2024",
-              "url": "https://sec.gov.bd/slaws/Notification_26.05.2024.pdf",
+              "url": "https://sec.gov.bd/storage/laws/Notification_26.05.2024.pdf",
               "date": "2024-04-29",
               "publication_date": "2024-04-29",
               "status": "OFFICIAL_BSEC_GAZETTE_TEXT_LOCATED",
-              "gazette_artifact_url": "https://sec.gov.bd/slaws/Notification_26.05.2024.pdf",
-              "gazette": "https://sec.gov.bd/slaws/Notification_26.05.2024.pdf"
+              "gazette_artifact_url": "https://sec.gov.bd/storage/laws/Notification_26.05.2024.pdf",
+              "gazette": "https://sec.gov.bd/storage/laws/Notification_26.05.2024.pdf"
             },
             {
               "title": "BSEC female independent director appointment extension, 29 July 2025",
@@ -7541,7 +7541,7 @@
         "primary_instrument": {
           "title": "BSEC Corporate Governance Code 2018",
           "url": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
-          "gazette": "https://sec.gov.bd/slaws/Corporate_Governance_Code_10.06.2018.pdf",
+          "gazette": "https://sec.gov.bd/storage/laws/Corporate_Governance_Code_10.06.2018.pdf",
           "date": "2018-06-10",
           "publication_date": "2018-06-10",
           "effective_from": null,
@@ -7792,7 +7792,7 @@
         "primary_instrument": {
           "title": "BSEC Corporate Governance Code 2018",
           "url": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
-          "gazette": "https://sec.gov.bd/slaws/Corporate_Governance_Code_10.06.2018.pdf",
+          "gazette": "https://sec.gov.bd/storage/laws/Corporate_Governance_Code_10.06.2018.pdf",
           "date": "2018-06-10",
           "publication_date": "2018-06-10",
           "effective_from": null,
@@ -8049,7 +8049,7 @@
         "primary_instrument": {
           "title": "BSEC Corporate Governance Code 2018",
           "url": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
-          "gazette": "https://sec.gov.bd/slaws/Corporate_Governance_Code_10.06.2018.pdf",
+          "gazette": "https://sec.gov.bd/storage/laws/Corporate_Governance_Code_10.06.2018.pdf",
           "date": "2018-06-10",
           "publication_date": "2018-06-10",
           "effective_from": null,

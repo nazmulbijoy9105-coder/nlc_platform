@@ -59,4 +59,4 @@ Exact Gazette/Act/SRO number; Bangla title; publication date; commencement date;
 | Amendment Notification BSEC/CMRRCD/2009-193/76/PRD/151 | Dated 4 April 2024; Gazette 29 April 2024 | Inserts at least one female independent director under Condition 1(2)(a), initially within one year | Primary Gazette text verified |
 | BSEC extension notice | Official BSEC register lists 26 July 2026; published reports state 31 December 2026 | Condition 1(2)(a) female independent director appointment deadline | Original notice text must be obtained before deadline automation |
 
-Official sources: https://sec.gov.bd/slaws/Corporate_Governance_Code_10.06.2018.pdf ; https://www.dpp.gov.bd/upload_file/gazettes/53776_78027.pdf ; https://www.dpp.gov.bd/bgpress/bangla/index.php/document/get_extraordinary/51180 ; https://www.sec.gov.bd/act-rules-and-regulations
+Official sources: https://sec.gov.bd/storage/laws/Corporate_Governance_Code_10.06.2018.pdf ; https://www.dpp.gov.bd/upload_file/gazettes/53776_78027.pdf ; https://www.dpp.gov.bd/bgpress/bangla/index.php/document/get_extraordinary/51180 ; https://www.sec.gov.bd/act-rules-and-regulations
