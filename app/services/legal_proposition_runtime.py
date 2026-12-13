@@ -37,9 +37,11 @@ def _evidence_link(value: dict[str, Any]) -> EvidenceLink:
         source_date=_as_date(value.get("source_date")),
         issuer=value.get("issuer"),
         verification_status=str(value.get("verification_status") or "UNVERIFIED"),
-        polarity=value.get("polarity") if value.get("polarity") in {
-            "SUPPORTS", "CONTRADICTS", "CONTEXT"
-        } else "CONTEXT",
+        polarity=str(
+            value.get("polarity")
+            if value.get("polarity") in {"SUPPORTS", "CONTRADICTS", "CONTEXT"}
+            else "CONTEXT"
+        ),  # type: ignore[arg-type]
         notes=str(value.get("notes") or ""),
     )
 
