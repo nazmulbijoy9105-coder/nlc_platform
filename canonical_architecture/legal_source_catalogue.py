@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKPACK_PATH = ROOT / "docs" / "legal" / "85_rule_source_and_evidence_workpack_v1.json"
@@ -91,8 +91,8 @@ def source_revisions_for_rule(rule_id: str) -> tuple[dict[str, Any], ...]:
 
 
 def interval_rule_for(rule_id: str) -> dict[str, Any]:
-    return INTERVAL_RULES[rule_id]
+    return cast(dict[str, Any], INTERVAL_RULES[rule_id])
 
 
 def workpack_rule_for(rule_id: str) -> dict[str, Any]:
-    return WORKPACK_RULES[rule_id]
+    return cast(dict[str, Any], WORKPACK_RULES[rule_id])

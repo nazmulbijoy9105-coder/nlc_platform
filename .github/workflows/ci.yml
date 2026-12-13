@@ -185,7 +185,7 @@ jobs:
             --ignore=tests/unit/test_rjsc_forms_idor.py \
             --ignore=tests/unit/test_service_data_leak.py \
             --cov=app --cov-report=term-missing \
-            --cov-report=xml:coverage-unit.xml --cov-fail-under=57.0 \
+            --cov-report=xml:coverage-unit.xml --cov-fail-under=58.0 \
             --junitxml=/tmp/nlc-unit-tests.xml
 
       - name: Verify company-access regression tests and dependency coverage
@@ -328,6 +328,7 @@ jobs:
       DATABASE_URL: postgresql+asyncpg://nlc_test@localhost:5432/nlc_test
       DATABASE_URL_TEST: postgresql+asyncpg://nlc_test@localhost:5432/nlc_test
       DATABASE_URL_TEST_MIGRATION: postgresql+asyncpg://nlc_migration_user@localhost:5432/nlc_test
+      DATABASE_URL_TEST_AUDIT: postgresql+asyncpg://nlc_ci_audit_role@localhost:5432/nlc_test
       MIGRATION_DATABASE_URL: postgresql+asyncpg://nlc_migration_user@localhost:5432/nlc_test
       REDIS_URL: redis://localhost:6379/0
       JWT_SECRET_KEY: test-secret-key-not-for-production
@@ -732,7 +733,10 @@ jobs:
 
       - name: Run integration tests with coverage baseline
         run: |
-          python -m pytest tests/integration -q -rs --tb=short \
+          python -m pytest tests/integration \
+            tests/unit/test_accountability_contract.py \
+            tests/unit/test_finding_binding.py \
+            -q -rs --tb=short \
             --cov=app --cov-report=term-missing \
             --cov-report=xml:coverage-integration.xml --cov-fail-under=58.0
 

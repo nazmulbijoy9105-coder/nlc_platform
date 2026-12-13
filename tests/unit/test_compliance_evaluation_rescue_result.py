@@ -74,7 +74,12 @@ def evaluation(monkeypatch):
         flags=[], rescue_sequence=sequence, score_breakdown=breakdown,
         engine_version="test-engine", ilrmf_version="test-ilrmf",
     )
-    engine = SimpleNamespace(evaluate=MagicMock(return_value=output))
+    engine = SimpleNamespace(
+        evaluate=MagicMock(return_value=output),
+        _calculate_score=MagicMock(return_value=breakdown),
+        _generate_rescue_sequence=MagicMock(return_value=sequence),
+        _build_rescue_dispositions=MagicMock(return_value=[]),
+    )
     run = SimpleNamespace(
         id=uuid4(), score_hash="h", evaluation_status="COMPLETED",
         calculated_at=datetime.now(UTC),

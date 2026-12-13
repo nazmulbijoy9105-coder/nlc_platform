@@ -395,12 +395,16 @@ class TestCompanies:
         assert run.score is None
         assert run.risk_band == "NOT_EVALUATED"
         assert run.score_breakdown_snapshot == {
-            "snapshot_schema_version": 1,
+            "snapshot_schema_version": 2,
             "status": "NOT_RELEASED",
             "reason": "LEGAL_SCORE_RELEASE_GATE_CLOSED",
             "score": None,
             "risk_band": "NOT_EVALUATED",
             "scoring_data": "WITHHELD",
+            "engine_version": run.engine_version,
+            "rjsc_scope_version": "RJSC_SCOPE_2026-11-24.1",
+            "scoring_spec_version": "2.0.0",
+            "ilrmf_version": "2.3",
         }
 
         # A legacy completed snapshot must not make the customer API appear

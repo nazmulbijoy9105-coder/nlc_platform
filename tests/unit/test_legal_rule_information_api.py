@@ -54,7 +54,7 @@ def test_rule_information_validation_never_issues_legal_pass_or_accepts_client_v
     assert payload["legal_compliance_conclusion"] is None
     assert payload["file_upload_required"] is False
     assert payload["scoring_release_eligible"] is False
-    assert payload["source_verification_status"] == "PENDING_AUTHORIZED_STAFF_VERIFICATION"
+    assert payload["source_verification_status"] == "PENDING_AUTHORIZED_RULE_OWNER_VERIFICATION"
 
 
 def test_rule_information_api_rejects_unknown_rule_id() -> None:

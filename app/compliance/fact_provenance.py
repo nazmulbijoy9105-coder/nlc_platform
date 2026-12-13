@@ -114,7 +114,7 @@ class CompanyFact:
     def finding_disclosure(self) -> str:
         if self.trust_level is FactTrustLevel.USER_ASSERTED:
             if self.source_reference:
-                return "Based on user-reported information and a structured source reference; not independently verified."
+                return "Based on user-asserted, user-reported information and a structured source reference; not independently verified."
             return "Based on user-asserted information; not independently verified."
         if self.trust_level is FactTrustLevel.AUTHORIZED_REFERENCE_BACKED:
             if self.verification_status is FactVerificationStatus.VERIFIED:
@@ -153,6 +153,7 @@ FACT_MAX_AGE_DAYS: dict[str, int] = {
     "trade_license_expiry": 365,
     "annual_return_filed": 365,
     "annual_return_content_complete": 365,
+    # Court orders remain operative until changed; refresh their status check every 30 days.
     "agm_court_order_evidence": 30,
 }
 
@@ -193,6 +194,90 @@ FACT_NO_EXPIRY_KEYS = frozenset({
 })
 
 
+COURT_ORDER_HOLD_FACT_KEYS = frozenset({
+    "agm_court_order_evidence",
+    "agm_court_order_lawyer_decision",
+})
+
+
+def _fact_status(value: Any) -> str:
+    return str(getattr(value, "value", value))
+
+
+def resolve_current_fact_versions(facts: Any) -> tuple[list[Any], list[Any]]:
+    """Resolve one current fact per key while preserving verified court-order holds.
+
+    An unverified/rejected successor is retained as an unresolved candidate but
+    cannot erase a previously verified court-order fact. The verified ancestor
+    remains the effective hold until a successor is independently verified.
+    Ambiguous chains fail closed for every fact key.
+    """
+    grouped: dict[str, list[Any]] = {}
+    for fact in facts:
+        grouped.setdefault(str(fact.fact_key), []).append(fact)
+
+    current: list[Any] = []
+    pending_successors: list[Any] = []
+    for fact_key, rows in grouped.items():
+        by_id = {row.id: row for row in rows}
+        superseded_ids = {
+            row.supersedes_fact_id
+            for row in rows
+            if getattr(row, "supersedes_fact_id", None) is not None
+        }
+        tips = [row for row in rows if row.id not in superseded_ids]
+        if len(tips) != 1:
+            raise ValueError(
+                f"Company fact version chain for {fact_key} is ambiguous; evaluation is withheld."
+            )
+        tip = tips[0]
+        tip_status = _fact_status(getattr(tip, "verification_status", "UNVERIFIED"))
+
+        if fact_key in COURT_ORDER_HOLD_FACT_KEYS and tip_status != "VERIFIED":
+            ancestor_id = getattr(tip, "supersedes_fact_id", None)
+            verified_ancestor = None
+            visited: set[Any] = set()
+            while ancestor_id is not None and ancestor_id not in visited:
+                visited.add(ancestor_id)
+                ancestor = by_id.get(ancestor_id)
+                if ancestor is None:
+                    break
+                ancestor_status = _fact_status(
+                    getattr(ancestor, "verification_status", "UNVERIFIED")
+                )
+                trust_level = _fact_status(getattr(ancestor, "trust_level", ""))
+                has_verification = bool(
+                    getattr(ancestor, "verified_by", None)
+                    and getattr(ancestor, "verified_at", None)
+                )
+                if (
+                    ancestor_status in {"VERIFIED", "SUPERSEDED"}
+                    and trust_level in {
+                        "AUTHORIZED_DOCUMENT_BACKED",
+                        "AUTHORIZED_REFERENCE_BACKED",
+                    }
+                    and has_verification
+                ):
+                    verified_ancestor = ancestor
+                    break
+                ancestor_id = getattr(ancestor, "supersedes_fact_id", None)
+
+            if verified_ancestor is not None:
+                # The persisted row remains SUPERSEDED for immutable history.
+                # Mark only this in-memory evaluation object as the effective
+                # verified hold so downstream gates do not discard it.
+                setattr(verified_ancestor, "effective_verification_status", "VERIFIED")
+                setattr(verified_ancestor, "preserved_verified_hold", True)
+                current.append(verified_ancestor)
+                pending_successors.append(tip)
+                continue
+
+        if tip_status not in {"REJECTED", "SUPERSEDED"}:
+            current.append(tip)
+
+    return current, pending_successors
+
+
 def fact_freshness_max_age_days(fact_key: str) -> int | None:
     """Return NLC's maximum age; unknown facts default to 365 days, not infinity."""
     if fact_key in FACT_NO_EXPIRY_KEYS:
@@ -215,9 +300,10 @@ def verified_authoritative_fact_keys(facts: Any, *, as_of: date) -> frozenset[st
     keys: set[str] = set()
     for fact in facts:
         trust_level = getattr(fact.trust_level, "value", fact.trust_level)
-        verification_status = getattr(
-            fact.verification_status, "value", fact.verification_status
+        effective_status = getattr(
+            fact, "effective_verification_status", fact.verification_status
         )
+        verification_status = getattr(effective_status, "value", effective_status)
         if (
             not is_internal_profile_fact_key(fact.fact_key)
             and trust_level in {
@@ -286,18 +372,18 @@ def coerce_company_profile_fact_value(fact_key: str, value: Any) -> Any:
     if annotation is None:
         raise ValueError(f"Unsupported CompanyProfile fact key: {fact_key}")
     candidates = get_args(annotation) or (annotation,)
-    is_dict_annotation = (
-        get_origin(annotation) is dict
-        or any(candidate is dict or get_origin(candidate) is dict for candidate in candidates)
+    is_dict_value = get_origin(annotation) is dict or any(
+        get_origin(candidate) is dict for candidate in candidates
     )
-    if is_dict_annotation:
+    if is_dict_value:
         if not isinstance(value, dict):
             raise ValueError(f"Company fact {fact_key} must be an object.")
-        from app.compliance.agm_court_order import AgmCourtOrderEvidence, AgmLawyerDecision
         try:
             if fact_key == "agm_court_order_evidence":
+                from app.compliance.agm_court_order import AgmCourtOrderEvidence
                 AgmCourtOrderEvidence.from_mapping(value)
             elif fact_key == "agm_court_order_lawyer_decision":
+                from app.compliance.agm_court_order import AgmLawyerDecision
                 AgmLawyerDecision.from_mapping(value)
             else:
                 raise ValueError(f"Structured fact {fact_key} has no typed validator.")
