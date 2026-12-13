@@ -3369,6 +3369,21 @@
       },
       "amendment_candidates": [
         {
+          "instrument_title": "BIDA Procedure 2023 (21-May-2023 signed copy; Memo No. 03.129.034.00.00.1442.2019-689)",
+          "instrument_type": "ADMINISTRATIVE_GUIDELINE",
+          "publication_date": "2023-05-21",
+          "claimed_effective_from": "2023-05-21",
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Paragraph 2 says effective from date of issue. Paragraph 6.5.2.3 requires approved foreign commercial offices to bring USD50,000 (or equivalent) through banking channels within two months of permission, with 6% monthly additional amount for delay. Appendix 9 separately requires encashment certificate/proof for specified foreign/joint-investment work-permit applications.",
+          "amended_provisions": [
+            "BIDA Procedure 2023 paragraph 2, paragraph 6.5.2.3, Appendix 9"
+          ],
+          "official_text_url": "https://scs.ssd.gov.bd/uploads/serviceForms/Security_Clearance_Guideline.pdf",
+          "primary_record_id": "BD_BIDA_GUIDELINE_2023_21_MAY_COPY",
+          "source_claim_status": "SIGNED_BIDA_COPY_LOCATED_ON_GOVERNMENT_HOST",
+          "rule_effect_status": "CONDITIONAL_ADMINISTRATIVE_APPLICATION_REQUIREMENT; FINAL_VERSION_AND_APPLICABILITY_REVIEW_REQUIRED"
+        },
+        {
           "instrument_title": "BIDA updated Procedure 2023 (29-May-2023, Memo No. 03.219.344.00.00.1142.2019-849)",
           "instrument_type": "ADMINISTRATIVE_GUIDELINE_UPDATE",
           "publication_date": "2023-05-29",
