@@ -59,6 +59,7 @@ from app.models.enums import (
 from app.services.base import BaseService
 from app.services.notification_service import NotificationService
 
+from canonical_architecture.legal_proposition import QualifiedLegalProposition
 from canonical_architecture.scoring_spec import allocate_flag_deductions, category_for_rule, duplicate_event_indices, SCORING_SPEC_VERSION
 
 logger = logging.getLogger("nlc.compliance")
@@ -742,9 +743,9 @@ class ComplianceService(BaseService[ComplianceFlag]):
                     "value",
                     getattr(fact, "effective_verification_status", fact.verification_status),
                 ),
-                "preserved_verified_hold": bool(
+                "preserved_verified_hold": str(bool(
                     getattr(fact, "preserved_verified_hold", False)
-                ),
+                )),
                 "freshness_status": fact_freshness_status(fact.fact_key, fact.observed_on, evaluation_date),
                 "observed_on": fact.observed_on.isoformat(),
                 "verified_by": str(fact.verified_by) if fact.verified_by else None,
@@ -775,10 +776,11 @@ class ComplianceService(BaseService[ComplianceFlag]):
             load_runtime_legal_propositions,
         )
         try:
-            (
-                profile.legal_proposition_registry,
-                profile.qualified_legal_reviewer_ids,
-            ) = await load_runtime_legal_propositions(self.db)
+            runtime_proposition_registry: Mapping[str, QualifiedLegalProposition]
+            runtime_qualified_reviewer_ids: frozenset[str]
+            runtime_proposition_registry, runtime_qualified_reviewer_ids = (
+                await load_runtime_legal_propositions(self.db)
+            )
         except Exception:
             # A missing migration, permission failure or malformed database
             # response must never fall back to an older approved revision.
@@ -789,10 +791,15 @@ class ComplianceService(BaseService[ComplianceFlag]):
             from canonical_architecture.legal_proposition import (
                 QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
             )
-            profile.legal_proposition_registry = (
+            runtime_proposition_registry = (
                 QUALIFIED_LEGAL_PROPOSITION_REGISTRY
             )
-            profile.qualified_legal_reviewer_ids = frozenset()
+            runtime_qualified_reviewer_ids = frozenset()
+        # CompanyProfile carries the proposition overlay as dynamic attributes
+        # (the engine reads them defensively via getattr); setattr keeps the
+        # fail-closed overlay without requiring dataclass field declarations.
+        setattr(profile, "legal_proposition_registry", runtime_proposition_registry)
+        setattr(profile, "qualified_legal_reviewer_ids", runtime_qualified_reviewer_ids)
 
         # Bind the evaluator to the exact active/inactive catalogue snapshot
         # used for this run. Engine logic remains deployed Python; DB metadata
@@ -845,7 +852,9 @@ class ComplianceService(BaseService[ComplianceFlag]):
         )
         temporal_selection_records = [
             temporal_resolution_for_company_evaluation(proposition, profile)
-            for _, proposition in sorted(profile.legal_proposition_registry.items())
+            for _, proposition in sorted(
+                getattr(profile, "legal_proposition_registry", {}).items()
+            )
         ]
         fact_provenance_snapshot.append({
             "record_type": "LEGAL_TEMPORAL_SELECTION_AUDIT",
