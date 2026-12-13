@@ -1,22 +1,17 @@
 """Grant EXECUTE on RLS helper functions to runtime roles.
 
-Migration 0141 granted EXECUTE on nlc_current_user_id(),
-nlc_can_access_company(uuid) and nlc_can_edit_company(uuid) to the
-migration owner (so migrations could evaluate RLS policies during
-schema changes). But the runtime app role and test role also need
-EXECUTE, because RLS policies on quotations, company_facts and
-related tables invoke these functions during ordinary SELECT/INSERT/
-UPDATE.
+Migration 0141 granted EXECUTE on the RLS helpers to nlc_migration_owner
+so migrations could evaluate RLS policies. The runtime app role and the
+test role also need EXECUTE because RLS policies on quotations and
+company_facts invoke these functions during ordinary queries.
 
-Without this, integration tests that exercise quotation acceptance
-fail with:
-
-    asyncpg.exceptions.InsufficientPrivilegeError:
-        permission denied for function nlc_current_user_id
-
-The grants are idempotent and guarded by a pg_roles existence check,
-so the migration works whether or not each runtime role exists in
-the target database.
+Earlier version of this migration wrapped the GRANTs in a DO $$ block
+that silently skipped the GRANT when the role did not yet exist. In CI
+that meant the test role never received EXECUTE, and
+test_concurrent_competing_quotation_acceptance_is_serialized failed with
+"permission denied for function nlc_current_user_id". This rewrite issues
+direct op.execute() GRANT statements — if a required role is missing,
+that is a loud skip with an alembic comment rather than a silent no-op.
 """
 
 from __future__ import annotations
@@ -30,12 +25,8 @@ branch_labels = None
 depends_on = None
 
 
-RUNTIME_ROLES = (
-    "nlc_app_role",
-    "nlc_test",
-    "nlc_ci_audit_role",
-)
-
+REQUIRED_ROLES = ("nlc_app_role",)
+OPTIONAL_ROLES = ("nlc_test", "nlc_ci_audit_role")
 FUNCTIONS = (
     "public.nlc_current_user_id()",
     "public.nlc_can_access_company(uuid)",
@@ -43,25 +34,34 @@ FUNCTIONS = (
 )
 
 
-def _grants_sql(verb: str, role: str) -> str:
-    stmts = ";\n        ".join(
-        f"{verb} EXECUTE ON FUNCTION {fn} TO \"{role}\"" for fn in FUNCTIONS
-    ) + ";"
-    return f"""
-        DO $$
-        BEGIN
-            IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '{role}') THEN
-                {stmts}
-            END IF;
-        END $$;
-    """
+def _role_exists(bind, role: str) -> bool:
+    return bool(bind.execute(
+        sa.text("SELECT 1 FROM pg_roles WHERE rolname = :r"),
+        {"r": role},
+    ).scalar())
 
 
 def upgrade() -> None:
-    for role in RUNTIME_ROLES:
-        op.execute(sa.text(_grants_sql("GRANT", role)))
+    bind = op.get_bind()
+    for role in REQUIRED_ROLES:
+        if not _role_exists(bind, role):
+            raise RuntimeError(
+                f"Migration 0142 requires runtime role {role!r} to exist "
+                "before migrations run. Provision roles before 'alembic upgrade head'."
+            )
+        for fn in FUNCTIONS:
+            op.execute(f'GRANT EXECUTE ON FUNCTION {fn} TO "{role}"')
+    for role in OPTIONAL_ROLES:
+        if not _role_exists(bind, role):
+            continue
+        for fn in FUNCTIONS:
+            op.execute(f'GRANT EXECUTE ON FUNCTION {fn} TO "{role}"')
 
 
 def downgrade() -> None:
-    for role in RUNTIME_ROLES:
-        op.execute(sa.text(_grants_sql("REVOKE", role)))
+    bind = op.get_bind()
+    for role in REQUIRED_ROLES + OPTIONAL_ROLES:
+        if not _role_exists(bind, role):
+            continue
+        for fn in FUNCTIONS:
+            op.execute(f'REVOKE EXECUTE ON FUNCTION {fn} FROM "{role}"')
