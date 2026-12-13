@@ -7,7 +7,7 @@ reviewer/source checks returned by the restricted database function.
 from __future__ import annotations
 
 from datetime import date
-from typing import Any
+from typing import Any, Literal
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -30,6 +30,14 @@ def _as_date(value: Any) -> date | None:
 
 
 def _evidence_link(value: dict[str, Any]) -> EvidenceLink:
+    raw_polarity = str(value.get("polarity") or "")
+    polarity: Literal["SUPPORTS", "CONTRADICTS", "CONTEXT"]
+    if raw_polarity == "SUPPORTS":
+        polarity = "SUPPORTS"
+    elif raw_polarity == "CONTRADICTS":
+        polarity = "CONTRADICTS"
+    else:
+        polarity = "CONTEXT"
     return EvidenceLink(
         evidence_id=str(value.get("evidence_id") or value.get("id") or ""),
         evidence_kind=str(value.get("evidence_kind") or value.get("kind") or ""),
@@ -37,11 +45,7 @@ def _evidence_link(value: dict[str, Any]) -> EvidenceLink:
         source_date=_as_date(value.get("source_date")),
         issuer=value.get("issuer"),
         verification_status=str(value.get("verification_status") or "UNVERIFIED"),
-        polarity=str(
-            value.get("polarity")
-            if value.get("polarity") in {"SUPPORTS", "CONTRADICTS", "CONTEXT"}
-            else "CONTEXT"
-        ),  # type: ignore[arg-type]
+        polarity=polarity,
         notes=str(value.get("notes") or ""),
     )
 
