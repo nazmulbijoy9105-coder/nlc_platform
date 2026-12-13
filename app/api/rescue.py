@@ -20,6 +20,7 @@ Business rules:
 
 
 import uuid
+from collections.abc import Mapping
 from datetime import date
 
 from sqlalchemy import select
@@ -29,6 +30,7 @@ import structlog
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 
+from canonical_architecture.legal_proposition import QualifiedLegalProposition
 from app.core.entitlement import require_entitlement
 from app.core.legal_gate_messages import COMMERCIAL_ENGAGEMENTS_WITHHELD
 from app.core.company_authorization import ensure_staff_company_scope
@@ -307,7 +309,7 @@ async def create_rescue_plan(
         )
     profile.verified_fact_context = {
         fact.fact_key: {
-            "document_id": fact.document_id,
+            "document_id": str(fact.document_id) if fact.document_id else None,
             "source_reference": fact.source_reference,
             "source_type": fact.source_type,
             "source_date": fact.source_date.isoformat() if fact.source_date else None,
@@ -319,7 +321,7 @@ async def create_rescue_plan(
                 fact.fact_key, fact.observed_on, business_date_today()
             ),
             "observed_on": fact.observed_on.isoformat(),
-            "verified_by": fact.verified_by,
+            "verified_by": str(fact.verified_by) if fact.verified_by else None,
             "verified_at": fact.verified_at.isoformat() if fact.verified_at else None,
         }
         for fact in used_facts
@@ -358,10 +360,11 @@ async def create_rescue_plan(
         from app.services.legal_proposition_runtime import (
             load_runtime_legal_propositions,
         )
-        (
-            profile.legal_proposition_registry,
-            profile.qualified_legal_reviewer_ids,
-        ) = await load_runtime_legal_propositions(db)
+        runtime_proposition_registry: Mapping[str, QualifiedLegalProposition]
+        runtime_qualified_reviewer_ids: frozenset[str]
+        runtime_proposition_registry, runtime_qualified_reviewer_ids = (
+            await load_runtime_legal_propositions(db)
+        )
     except Exception:
         logger.exception(
             "Persisted legal proposition loader unavailable for rescue; "
@@ -370,8 +373,13 @@ async def create_rescue_plan(
         from canonical_architecture.legal_proposition import (
             QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
         )
-        profile.legal_proposition_registry = QUALIFIED_LEGAL_PROPOSITION_REGISTRY
-        profile.qualified_legal_reviewer_ids = frozenset()
+        runtime_proposition_registry = QUALIFIED_LEGAL_PROPOSITION_REGISTRY
+        runtime_qualified_reviewer_ids = frozenset()
+    # CompanyProfile carries the proposition overlay as dynamic attributes
+    # (the engine reads them defensively via getattr); setattr keeps the
+    # fail-closed overlay without requiring dataclass field declarations.
+    setattr(profile, "legal_proposition_registry", runtime_proposition_registry)
+    setattr(profile, "qualified_legal_reviewer_ids", runtime_qualified_reviewer_ids)
 
     engine = NLCRuleEngine()
     engine_output = engine.evaluate(profile)
