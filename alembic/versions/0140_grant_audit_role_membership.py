@@ -20,6 +20,8 @@ def upgrade() -> None:
     # provisioning step, not by the migration. nlc_migration_owner does
     # not have ADMIN OPTION on nlc_ci_audit_role and cannot grant it.
     op.execute("GRANT SELECT ON ALL TABLES IN SCHEMA public TO nlc_ci_audit_role")
+    op.execute("GRANT USAGE ON SCHEMA audit TO nlc_ci_audit_role")
+    op.execute("GRANT SELECT ON ALL TABLES IN SCHEMA audit TO nlc_ci_audit_role")
     op.execute(
         "ALTER DEFAULT PRIVILEGES IN SCHEMA public "
         "GRANT SELECT ON TABLES TO nlc_ci_audit_role"
