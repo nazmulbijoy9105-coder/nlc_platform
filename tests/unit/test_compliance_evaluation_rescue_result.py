@@ -50,6 +50,22 @@ def evaluation(monkeypatch):
     catalogue_result = MagicMock()
     catalogue_result.scalars.return_value.all.return_value = _catalogue_rows()
     db.execute = AsyncMock(side_effect=[MagicMock(), facts_result, catalogue_result])
+    # The persisted proposition loader is a database-dependent overlay; supply
+    # an empty unauthorized catalogue so the mocked flow stays deterministic.
+    monkeypatch.setattr(
+        "app.services.legal_proposition_runtime.load_runtime_legal_propositions",
+        AsyncMock(return_value=(dict(), frozenset())),
+    )
+    # Applicability is evidence-driven and independently tested; this mocked
+    # service contract resolves every active rule so the open-release variant
+    # observes the exposure path rather than the applicability gate.
+    monkeypatch.setattr(
+        "app.compliance.rule_applicability.build_rule_applicability_results",
+        lambda rule_ids, verified_facts: {
+            rule_id: {"status": "APPLICABLE", "basis": "TEST_CONTRACT_STUB"}
+            for rule_id in rule_ids
+        },
+    )
     build_profile = AsyncMock(return_value={
         "company_id": str(company_id), "company_name": "Rescue Company",
     })
@@ -141,7 +157,7 @@ async def test_open_score_release_also_exposes_rescue_sequence(evaluation, monke
 
 def test_persisted_rescue_outcome_and_public_sequence_contract():
     source = Path(__file__).resolve().parents[2] / "app/services/compliance_service.py"
-    tree = ast.parse(source.read_text())
+    tree = ast.parse(source.read_text(encoding="utf-8"))
     service = next(node for node in tree.body if isinstance(node, ast.ClassDef)
                    and node.name == "ComplianceService")
     methods = {node.name: node for node in service.body

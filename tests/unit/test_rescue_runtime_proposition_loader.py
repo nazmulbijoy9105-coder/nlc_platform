@@ -10,6 +10,9 @@ def test_rescue_evaluation_loads_persisted_legal_approvals_before_engine():
     loader = source.index("load_runtime_legal_propositions(db)")
     engine = source.index("engine = NLCRuleEngine()", loader)
     assert loader < engine
-    assert "profile.legal_proposition_registry" in source
-    assert "profile.qualified_legal_reviewer_ids" in source
+    # The overlay reaches the profile as dynamic attributes (the engine reads
+    # them defensively via getattr), so the contract follows the setattr form.
+    overlay = source.index('setattr(profile, "legal_proposition_registry"', loader)
+    assert overlay < engine
+    assert 'setattr(profile, "qualified_legal_reviewer_ids"' in source
     assert "statutory rescue findings remain unauthorized" in source
