@@ -15,7 +15,7 @@ import os
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from enum import Enum
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Mapping, Optional
 
 from app.compliance.fact_provenance import business_date_today
 
@@ -569,7 +569,7 @@ class CompanyProfile:
     catalogue_rule_active: Dict[str, bool] = field(default_factory=dict)
     catalogue_rule_bases: Dict[str, str] = field(default_factory=dict)
     catalogue_identity_conflicts: Dict[str, Dict[str, Any]] = field(default_factory=dict, repr=False)
-    legal_proposition_registry: Dict[str, Any] = field(default_factory=dict, repr=False)
+    legal_proposition_registry: Mapping[str, Any] = field(default_factory=dict, repr=False)
     qualified_legal_reviewer_ids: frozenset[str] = field(default_factory=frozenset)
 
 @dataclass
