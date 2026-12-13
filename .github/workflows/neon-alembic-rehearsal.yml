@@ -12,7 +12,7 @@ jobs:
     timeout-minutes: 25
     env:
       NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
-      NEON_PROJECT_ID: rapid-bonus-26545234
+      NEON_PROJECT_ID: shiny-mode-66620616
       NEON_PARENT_BRANCH_ID: br-square-queen-aoyflteh
     steps:
       - uses: actions/checkout@v4

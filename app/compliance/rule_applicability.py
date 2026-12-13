@@ -22,12 +22,15 @@ def _enum_value(value: Any) -> Any:
 
 
 def _verified_fact(record: Any) -> tuple[Any, dict[str, Any]] | None:
-    """Return a fact value/evidence only when its provenance is verified and document-backed."""
+    """Return a fact only when its document or structured source-reference provenance is verified."""
     fact = record
     if hasattr(record, "to_fact_record"):
         fact = record.to_fact_record()
-    checker = getattr(fact, "is_verified_document_fact", None)
-    if not callable(checker) or not checker():
+    checker = getattr(fact, "is_verified_authoritative_fact", None)
+    if checker is None:
+        checker = getattr(fact, "is_verified_document_fact", None)
+    verified = checker() if callable(checker) else bool(checker)
+    if not verified:
         return None
 
     evidence = {
@@ -36,6 +39,12 @@ def _verified_fact(record: Any) -> tuple[Any, dict[str, Any]] | None:
         "trust_level": str(_enum_value(getattr(fact, "trust_level", None))),
         "verification_status": str(_enum_value(getattr(fact, "verification_status", None))),
         "source_reference": getattr(fact, "source_reference", None),
+        "source_type": getattr(fact, "source_type", None),
+        "source_date": (
+            getattr(fact, "source_date").isoformat()
+            if getattr(fact, "source_date", None) is not None else None
+        ),
+        "source_issuer": getattr(fact, "source_issuer", None),
         "document_id": getattr(fact, "document_id", None),
         "observed_on": (
             getattr(fact, "observed_on").isoformat()

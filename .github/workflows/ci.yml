@@ -185,7 +185,7 @@ jobs:
             --ignore=tests/unit/test_rjsc_forms_idor.py \
             --ignore=tests/unit/test_service_data_leak.py \
             --cov=app --cov-report=term-missing \
-            --cov-report=xml:coverage-unit.xml --cov-fail-under=57.0 \
+            --cov-report=xml:coverage-unit.xml --cov-fail-under=58.0 \
             --junitxml=/tmp/nlc-unit-tests.xml
 
       - name: Verify company-access regression tests and dependency coverage
@@ -732,7 +732,10 @@ jobs:
 
       - name: Run integration tests with coverage baseline
         run: |
-          python -m pytest tests/integration -q -rs --tb=short \
+          python -m pytest tests/integration \
+            tests/unit/test_accountability_contract.py \
+            tests/unit/test_finding_binding.py \
+            -q -rs --tb=short \
             --cov=app --cov-report=term-missing \
             --cov-report=xml:coverage-integration.xml --cov-fail-under=58.0
 
