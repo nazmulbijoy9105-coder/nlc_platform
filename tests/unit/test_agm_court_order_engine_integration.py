@@ -52,13 +52,32 @@ def _profile_with_order(*, verified=True, decision=None, affected_event="FIRST_A
 
 
 def _run_agm(profile):
+    # Exercise the same public catalogue-binding initialization as production.
+    # The test fixture supplies the exact active AGM catalogue identities; it
+    # must not disable binding or hand-populate private engine state.
+    profile.catalogue_binding_required = True
+    profile.catalogue_rule_versions = {
+        f"AGM-{number:03d}": "2.8" for number in range(1, 8)
+    }
+    profile.catalogue_rule_active = {
+        f"AGM-{number:03d}": True for number in range(1, 8)
+    }
+    profile.catalogue_rule_bases = {
+        "AGM-001": "Section 81(1), Companies Act 1994 (Bangladesh)",
+        "AGM-002": "Section 81(1), Companies Act 1994 (Bangladesh)",
+        "AGM-003": "Section 85(1)(a), Companies Act 1994 (Bangladesh)",
+        "AGM-004": "Section 85(1)(a), Companies Act 1994 (Bangladesh)",
+        "AGM-005": "Section 85(2)(b), Companies Act 1994 (Bangladesh), read with the Articles",
+        "AGM-006": "Section 89(1), Companies Act 1994 (Bangladesh)",
+        "AGM-007": "Companies Act 1994, Section 85 and the company Articles; exact adjournment provision requires legal mapping",
+    }
     engine = NLCRuleEngine(today=date(2026, 11, 27))
-    engine._flags = []
-    engine._rule_versions = {}
-    engine._rule_active = {}
-    engine._rule_bases = {}
-    engine._catalogue_binding_required = False
-    engine._run_agm_rules(profile)
+    engine.evaluate(profile)
+    engine._flags = [flag for flag in engine._flags if flag.rule_id.startswith("AGM-")]
+    assert all(
+        "rule_catalogue_binding" not in (flag.detail or {})
+        for flag in engine._flags
+    )
     return engine
 
 

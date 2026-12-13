@@ -49,7 +49,10 @@ def _finding(
         state=state,
         eval_state=eval_state,
         is_black_override=black_override,
-        detail={"evidence_ref": "fixture://verified-record"},
+        detail={
+            "evidence_ref": "fixture://verified-record",
+            "statutory_finding_authorized": True,
+        },
     )
 
 

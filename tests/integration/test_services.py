@@ -962,7 +962,7 @@ def test_score_allocation_uses_product_allowlist_and_excludes_unknown_findings(m
         conditional_applies=True,
         severity="RED",
         score_impact=15,
-        detail={},
+        detail={"statutory_finding_authorized": True},
     )
     unknown = SimpleNamespace(
         rule_id="AGM-001",
@@ -981,7 +981,7 @@ def test_score_allocation_uses_product_allowlist_and_excludes_unknown_findings(m
     assert allocations[1] == {"applied": 0, "status": "NOT_A_CONFIRMED_VIOLATION"}
 
 
-def test_score_allocation_applies_product_allowlisted_rule_without_counsel_approval(monkeypatch):
+def test_score_allocation_applies_only_with_explicit_legal_authorization(monkeypatch):
     import app.rule_engine.engine as engine_module
     from app.rule_engine.engine import RuleState
     from app.services.compliance_service import _applied_score_impacts
@@ -997,7 +997,7 @@ def test_score_allocation_applies_product_allowlisted_rule_without_counsel_appro
         conditional_applies=True,
         severity="RED",
         score_impact=10,
-        detail={},
+        detail={"statutory_finding_authorized": True},
     )
 
     assert _applied_score_impacts([finding]) == [
@@ -1027,6 +1027,14 @@ def test_rescue_planner_remains_deterministic_when_score_release_is_paused(monke
         statutory_basis="Controlled test fixture",
         state=RuleState.NON_COMPLIANT,
         eval_state="VIOLATION",
+        detail={
+            "statutory_finding_authorized": True,
+            "legal_temporal_resolution": {
+                "status": "SELECTED",
+                "event_date_verification_status": "VERIFIED",
+                "unresolved_temporal_issues": [],
+            },
+        },
     )
     score = SimpleNamespace(risk_band=Severity.NOT_EVALUATED)
 
@@ -1149,6 +1157,15 @@ def test_rescue_output_validation_is_score_independent_and_requires_unique_evide
         rule_id="AGM-001", state=RuleState.NON_COMPLIANT,
         eval_state="VIOLATION", severity=Severity.RED, score_impact=10,
         resolved=False, conditional_applies=True,
+        detail={
+            "legal_proposition_status": "AUTHORIZED",
+            "statutory_finding_authorized": True,
+            "legal_temporal_resolution": {
+                "status": "SELECTED",
+                "event_date_verification_status": "VERIFIED",
+                "unresolved_temporal_issues": [],
+            },
+        },
     )
     output = SimpleNamespace(
         company_id="tenant-001",
@@ -1225,7 +1242,10 @@ def test_score_allocation_covers_inactive_excluded_black_and_duplicate_paths(mon
             rule_id=rule_id, resolved=resolved, conditional_applies=True,
             state=state, eval_state=eval_state, severity=severity,
             score_impact=impact, is_black_override=black_override,
-            detail={"scoring_event_key": event_key} if event_key else {},
+            detail={
+                **({"scoring_event_key": event_key} if event_key else {}),
+                "statutory_finding_authorized": True,
+            },
         )
 
     rows = [
@@ -1392,7 +1412,7 @@ async def test_black_override_api_uses_product_authorization_not_counsel_gate(mo
     assert result[0].verification_status == "VERIFIED"
 
 
-def test_rule_evaluator_scores_source_verified_candidate_without_separate_counsel_gate(monkeypatch):
+def test_rule_evaluator_scores_only_with_synthetic_persisted_legal_authorization(monkeypatch):
     import app.rule_engine.engine as engine_module
 
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
@@ -1401,6 +1421,28 @@ def test_rule_evaluator_scores_source_verified_candidate_without_separate_counse
     )
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AUD-001"}))
 
+    from canonical_architecture import legal_proposition
+    monkeypatch.setattr(
+        legal_proposition,
+        "proposition_authorization_status",
+        lambda _rule_id, **_kwargs: {
+            "status": "AUTHORIZED", "authorized": True, "reason": "SYNTHETIC_TEST_FIXTURE"
+        },
+    )
+    monkeypatch.setattr(
+        legal_proposition,
+        "temporal_resolution_for_company_evaluation",
+        lambda _proposition, _company: {
+            "status": "SELECTED", "event_date": "2026-01-01",
+            "event_date_verification_status": "VERIFIED",
+            "unresolved_temporal_issues": [],
+        },
+    )
+    monkeypatch.setattr(
+        legal_proposition,
+        "assess_proposition_application",
+        lambda *_args, **_kwargs: {"status": "READY_FOR_RULE_EVALUATION"},
+    )
     profile = engine_module.CompanyProfile(
         company_id="integration-counsel-gate",
         company_name="Counsel Gate Integration Ltd",
@@ -1438,6 +1480,7 @@ def test_compliance_score_impact_uses_product_allowlist_and_global_release(monke
         eval_state="VIOLATION",
         resolved=False,
         conditional_applies=True,
+        detail={"statutory_finding_authorized": True},
     )
 
     result = compliance_module._applied_score_impacts([flag])

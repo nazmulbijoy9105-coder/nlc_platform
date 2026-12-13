@@ -104,10 +104,17 @@ def validate_rescue_engine_output(
         score_impact = getattr(flag, "score_impact", 0)
 
         detail = getattr(flag, "detail", None)
-        proposition_gate_ok = (
-            not isinstance(detail, dict)
-            or "legal_proposition_status" not in detail
-            or detail.get("statutory_finding_authorized") is True
+        temporal_resolution = (
+            detail.get("legal_temporal_resolution")
+            if isinstance(detail, dict) else None
+        )
+        proposition_gate_ok = bool(
+            isinstance(detail, dict)
+            and detail.get("statutory_finding_authorized") is True
+            and isinstance(temporal_resolution, dict)
+            and temporal_resolution.get("status") == "SELECTED"
+            and temporal_resolution.get("event_date_verification_status") == "VERIFIED"
+            and not temporal_resolution.get("unresolved_temporal_issues")
         )
         if (
             proposition_gate_ok

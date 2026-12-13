@@ -22,6 +22,19 @@ from canonical_architecture.legal_rule_metadata import (
 from canonical_architecture.legal_source_catalogue import interval_rule_for
 
 
+def _plain_json_value(value: Any) -> Any:
+    """Recursively convert immutable proposition metadata to JSON-safe values."""
+    if isinstance(value, Mapping):
+        return {str(key): _plain_json_value(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_plain_json_value(item) for item in value]
+    if isinstance(value, date):
+        return value.isoformat()
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    return str(value)
+
+
 ValidationState = Literal[
     "CANDIDATE", "VALIDATED", "CONFLICTED", "REVIEW_REQUIRED", "DEPRECATED"
 ]
@@ -164,14 +177,15 @@ def _temporal_versions_are_resolved(versions: tuple[Mapping[str, Any], ...]) -> 
     return True
 
 
-def _independent_qualified_adjudication(
-    adjudication: Mapping[str, Any], qualified_counsel_ids: frozenset[str] | None
+def _qualified_legal_reviewer_adjudication(
+    adjudication: Mapping[str, Any], qualified_legal_reviewer_ids: frozenset[str] | None
 ) -> bool:
+    """Require a qualified internal or external legal reviewer, not external counsel sign-off."""
     reviewer_id = str(adjudication.get("reviewer_id") or "")
     verifier_id = str(adjudication.get("reviewer_qualification_verified_by") or "")
     return bool(
-        qualified_counsel_ids is not None
-        and reviewer_id in qualified_counsel_ids
+        qualified_legal_reviewer_ids is not None
+        and reviewer_id in qualified_legal_reviewer_ids
         and adjudication.get("reviewer_qualification_verified") is True
         and adjudication.get("reviewer_qualification_evidence_ref")
         and verifier_id
@@ -218,11 +232,53 @@ def proposition_from_metadata(rule: RuleLegalMetadata) -> QualifiedLegalProposit
     )
     conditions = _qualification_items(rule.applicability_conditions, "CONDITION")
     exceptions = _qualification_items(rule.exception_conditions, "EXCEPTION")
-    uncertainty = ({
+    uncertainty_items = [{
         "issue": "RULE_LEVEL_INTERPRETATION_NOT_ADJUDICATED",
         "status": "OPEN",
         "rationale": "No approved rule-specific interpretive determination is recorded.",
-    },)
+    }]
+    contradictory_evidence: tuple[EvidenceLink, ...] = ()
+    if rule.rule_id == "TR-002":
+        uncertainty_items.append({
+            "issue": "STAMP_ACT_SECTION_29_SCHEDULE_I_CROSS_REFERENCE_CONFLICT",
+            "status": "OPEN",
+            "rationale": (
+                "The BDLaws consolidated Stamp Act section 29 refers to Schedule I No.62(a) "
+                "for share transfers, while Finance Act 2022 substituted Schedule I identifies "
+                "Article 61(a) as transfer of shares and Article 62 as transfer of lease. "
+                "Qualified Bangladesh counsel has not reconciled this source-text discrepancy."
+            ),
+        })
+        contradictory_evidence = (
+            EvidenceLink(
+                evidence_id="TR-002-BDLAWS-SECTION-29-CROSS-REFERENCE",
+                evidence_kind="STATUTORY_CROSS_REFERENCE_CONFLICT",
+                source_reference="https://bdlaws.minlaw.gov.bd/act-print-77.html",
+                source_date=None,
+                issuer="Ministry of Law and Parliamentary Affairs / BDLaws",
+                verification_status="VERIFIED",
+                polarity="CONTRADICTS",
+                notes=(
+                    "The consolidated Stamp Act section 29 lists Schedule I No.62(a) "
+                    "as transfer of shares. Retrieval and byte capture occurred on 2026-12-11; "
+                    "the page's original publication/update date is not established here."
+                ),
+            ),
+            EvidenceLink(
+                evidence_id="TR-002-FINANCE-ACT-2022-SCHEDULE-I",
+                evidence_kind="STATUTORY_CROSS_REFERENCE_CONFLICT",
+                source_reference="https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf",
+                source_date=date(2022, 6, 30),
+                issuer="Government of Bangladesh / DPP Gazette",
+                verification_status="VERIFIED",
+                polarity="CONTRADICTS",
+                notes=(
+                    "Finance Act 2022 section 3 substitutes Schedule I; Article 61(a) "
+                    "is transfer of shares and Article 62 is transfer of lease."
+                ),
+            ),
+        )
+    uncertainty = tuple(uncertainty_items)
     interval = interval_rule_for(rule.rule_id)
     primary = interval.get("primary_instrument") or {}
     temporal_versions: list[dict[str, Any]] = [{
@@ -286,7 +342,7 @@ def proposition_from_metadata(rule: RuleLegalMetadata) -> QualifiedLegalProposit
         interpretive_uncertainty=uncertainty,
         uncertainty_assessment_status="OPEN",
         evidence_links=(),
-        contradictory_evidence=(),
+        contradictory_evidence=contradictory_evidence,
         contradiction_assessment_status="NOT_ASSESSED",
         adjudication={
             "status": "PENDING",
@@ -328,10 +384,23 @@ QUALIFIED_LEGAL_PROPOSITION_REGISTRY = build_qualified_proposition_registry()
 
 
 def proposition_authorization_status(
-    rule_id: str, *, qualified_counsel_ids: frozenset[str] | None = None
+    rule_id: str,
+    *,
+    qualified_legal_reviewer_ids: frozenset[str] | None = None,
+    qualified_counsel_ids: frozenset[str] | None = None,
+    proposition_registry: Mapping[str, QualifiedLegalProposition] | None = None,
+    require_persisted: bool = False,
 ) -> dict[str, Any]:
-    """Return the shared legal-authority gate consumed by compliance and rescue."""
-    proposition = QUALIFIED_LEGAL_PROPOSITION_REGISTRY.get(rule_id)
+    """Return the shared legal-authority gate consumed by compliance and rescue.
+
+    A qualified Bangladesh legal practitioner may be an internal or external
+    reviewer. There is no separate independent-external-counsel sign-off gate.
+    `qualified_counsel_ids` remains as a backwards-compatible keyword alias.
+    """
+    if qualified_legal_reviewer_ids is None:
+        qualified_legal_reviewer_ids = qualified_counsel_ids
+    registry = proposition_registry or QUALIFIED_LEGAL_PROPOSITION_REGISTRY
+    proposition = registry.get(rule_id)
     if proposition is None:
         return {
             "status": "MISSING_PROPOSITION",
@@ -368,6 +437,7 @@ def proposition_authorization_status(
         and conditions_resolved
         and exceptions_resolved
         and proposition.temporal.interval_status == "RESOLVED"
+        and adjudication.get("amendment_chain_status") == "COMPLETE"
         and _temporal_versions_are_resolved(proposition.temporal_versions)
         and required_roles_resolved
         and no_stored_contradictions
@@ -383,9 +453,18 @@ def proposition_authorization_status(
         and proposition.uncertainty_assessment_status == "RESOLVED"
         and proposition.contradiction_assessment_status == "ASSESSED"
         and adjudication.get("status") == "APPROVED"
+        and (
+            not require_persisted
+            or (
+                adjudication.get("_runtime_persisted") is True
+                and adjudication.get("_runtime_reviewer_qualification_verified") is True
+                and adjudication.get("_runtime_source_artifacts_verified") is True
+                and adjudication.get("_runtime_latest_revision") is True
+            )
+        )
         and bool(adjudication.get("reviewer_id"))
         and bool(adjudication.get("rationale"))
-        and _independent_qualified_adjudication(adjudication, qualified_counsel_ids)
+        and _qualified_legal_reviewer_adjudication(adjudication, qualified_legal_reviewer_ids)
     )
     authorized = proposition.validation_state == "VALIDATED" and required_fields_resolved
     return {
@@ -410,9 +489,16 @@ def assess_proposition_application(
     assessment_date: date | None = None,
     required_fact_states: dict[str, str],
     evidence: tuple[EvidenceLink, ...] = (),
+    qualified_legal_reviewer_ids: frozenset[str] | None = None,
     qualified_counsel_ids: frozenset[str] | None = None,
 ) -> dict[str, Any]:
-    """Gate rule evaluation using the legal event date, never the evaluation date."""
+    """Gate evaluation using the legal event date and a qualified internal/external reviewer.
+
+    No separate external-counsel approval is required. The legacy
+    `qualified_counsel_ids` keyword is accepted as an alias.
+    """
+    if qualified_legal_reviewer_ids is None:
+        qualified_legal_reviewer_ids = qualified_counsel_ids
     _ = assessment_date  # Compatibility-only; never substitutes for event_date.
     supplied_states = required_fact_states or {}
     required_keys = set(proposition.required_fact_keys)
@@ -438,8 +524,8 @@ def assess_proposition_application(
         if item.verification_status == "CONFLICTED"
     ]
     authority_ready = _authority_is_usable(proposition.authority)
-    qualifications_ready = _independent_qualified_adjudication(
-        proposition.adjudication, qualified_counsel_ids
+    qualifications_ready = _qualified_legal_reviewer_adjudication(
+        proposition.adjudication, qualified_legal_reviewer_ids
     )
     conditions_ready = all(
         item.get("status") == "ADJUDICATED" for item in proposition.conditions
@@ -480,6 +566,8 @@ def assess_proposition_application(
         or not conditions_ready
         or not exceptions_ready
         or not interval_ready
+        or proposition.adjudication.get("amendment_chain_status") != "COMPLETE"
+        or proposition.temporal.effective_from is None
         or proposition.dependency_mapping_status != "RESOLVED"
         or proposition.uncertainty_assessment_status != "RESOLVED"
         or proposition.contradiction_assessment_status != "ASSESSED"
@@ -487,7 +575,6 @@ def assess_proposition_application(
         or not proposition.event_date_mapping
         or proposition.event_date_mapping.get("status") != "RESOLVED"
         or not proposition.event_date_mapping.get("selected_fact_key")
-        or proposition.event_date_mapping.get("selected_fact_key") not in supplied_states
         or not _temporal_versions_are_resolved(proposition.temporal_versions)
         or not proposition.adjudication.get("reviewer_id")
         or not proposition.adjudication.get("rationale")
@@ -536,12 +623,19 @@ def resolve_temporal_provision_version(
 ) -> dict[str, Any]:
     """Resolve law in force for a legally relevant event without guessing.
 
-    Candidate amendment dates are not treated as operative dates until source
-    authentication, commencement, transitional treatment, legal effect and
-    amendment-chain completeness have been adjudicated.
+    Unauthenticated source claims and unadjudicated interval boundaries remain
+    unresolved. They are never used to reject a competing version.
     """
-    versions = list(proposition.temporal_versions)
+    versions = [_plain_json_value(item) for item in proposition.temporal_versions]
     unresolved: list[str] = []
+    event_date_provenance_complete = bool(
+        event_date is not None
+        and event_date_fact_key
+        and event_date_verification_status == "VERIFIED"
+        and event_date_source_reference
+        and event_date_source_issuer
+        and event_date_source_date is not None
+    )
     if event_date is None or not event_date_fact_key:
         unresolved.append("LEGAL_EVENT_DATE_NOT_IDENTIFIED")
     if candidate_event_date_fact_keys and not event_date_fact_key:
@@ -550,10 +644,19 @@ def resolve_temporal_provision_version(
         unresolved.append("LEGAL_EVENT_DATE_NOT_VERIFIED")
     if not event_date_source_reference or not event_date_source_issuer or event_date_source_date is None:
         unresolved.append("LEGAL_EVENT_DATE_PROVENANCE_INCOMPLETE")
-    interval = interval_rule_for(proposition.rule_id)
-    if interval.get("amendment_completeness") != "COMPLETE":
+
+    # The persisted, independently adjudicated proposition is the runtime
+    # authority. The in-process source catalogue is a candidate register and
+    # must not veto or silently replace a newer persisted revision.
+    amendment_complete = (
+        proposition.adjudication.get("amendment_chain_status") == "COMPLETE"
+    )
+    operative_interval_resolved = (
+        proposition.temporal.interval_status == "RESOLVED"
+    )
+    if not amendment_complete:
         unresolved.append("AMENDMENT_CHAIN_NOT_PROVEN_COMPLETE")
-    if interval.get("operative_interval", {}).get("status") != "RESOLVED":
+    if not operative_interval_resolved:
         unresolved.append("RULE_OPERATIVE_INTERVAL_NOT_ADJUDICATED")
     if not versions:
         unresolved.append("NO_CANDIDATE_PROVISION_VERSIONS")
@@ -563,36 +666,112 @@ def resolve_temporal_provision_version(
     selected: list[dict[str, Any]] = []
     rejected: list[dict[str, Any]] = []
     candidate_records: list[dict[str, Any]] = []
+
     for version in versions:
-        record = dict(version)
-        start_raw = version.get("effective_from")
-        end_raw = version.get("effective_to_exclusive")
+        record = _plain_json_value(version)
         legal_status = str(version.get("legal_effect_status") or "")
         auth_status = str(version.get("source_authentication_status") or "")
-        start = date.fromisoformat(start_raw) if isinstance(start_raw, str) and start_raw else None
-        end = date.fromisoformat(end_raw) if isinstance(end_raw, str) and end_raw else None
+        source_uri = urlparse(str(version.get("official_uri") or ""))
+        source_digest = str(version.get("source_sha256") or "")
+        source_authenticated = bool(
+            (
+                auth_status in {"VERIFIED_PRIMARY_SOURCE", "AUTHENTICATED"}
+                or auth_status.startswith("AUTHENTICATED")
+            )
+            and source_uri.scheme in {"http", "https"}
+            and source_uri.netloc
+            and re.fullmatch(r"[0-9a-fA-F]{64}", source_digest)
+        )
         record["event_date_test"] = "NOT_RUN"
         record["selection_status"] = "UNRESOLVED"
-        if event_date is not None and start is not None and event_date < start:
+
+        # A verified no-effect instrument is recorded but is never selected as
+        # the operative provision. It cannot displace the prior applicable text.
+        if source_authenticated and legal_status == "CONFIRMED_NO_EFFECT":
+            record["selection_status"] = "REJECTED"
+            record["rejection_reason"] = "AUTHENTICATED_INSTRUMENT_CONFIRMED_NO_EFFECT"
+            rejected.append(record)
+            continue
+
+        if not source_authenticated:
+            unresolved.append(
+                f"ORIGINAL_AUTHORITY_NOT_AUTHENTICATED:{version.get('version_id')}"
+            )
+            candidate_records.append(record)
+            continue
+
+        if legal_status not in {"CONFIRMED_APPLIES", "CONFIRMED_REPEALED"}:
+            unresolved.append(
+                f"AMENDMENT_OR_REPEAL_EFFECT_UNRESOLVED:{version.get('version_id')}"
+            )
+            candidate_records.append(record)
+            continue
+        if (
+            legal_status == "CONFIRMED_REPEALED"
+            and not version.get("effective_to_exclusive")
+        ):
+            unresolved.append(
+                f"REPEAL_EFFECT_BOUNDARY_UNRESOLVED:{version.get('version_id')}"
+            )
+            candidate_records.append(record)
+            continue
+
+        if version.get("transitional_status") != "RESOLVED":
+            unresolved.append(
+                f"TRANSITIONAL_RULE_UNRESOLVED:{version.get('version_id')}"
+            )
+            candidate_records.append(record)
+            continue
+
+        # Claimed dates cannot reject or select a version unless the entire
+        # rule interval and amendment chain have been legally adjudicated.
+        if not amendment_complete or not operative_interval_resolved:
+            candidate_records.append(record)
+            continue
+
+        start_raw = version.get("effective_from")
+        end_raw = version.get("effective_to_exclusive")
+        try:
+            start = date.fromisoformat(start_raw) if isinstance(start_raw, str) and start_raw else None
+            end = date.fromisoformat(end_raw) if isinstance(end_raw, str) and end_raw else None
+        except ValueError:
+            start = None
+            end = None
+            unresolved.append(
+                f"INVALID_ADJUDICATED_INTERVAL_BOUNDARY:{version.get('version_id')}"
+            )
+
+        if start is None:
+            unresolved.append(
+                f"COMMENCEMENT_OR_EFFECTIVE_FROM_UNRESOLVED:{version.get('version_id')}"
+            )
+            candidate_records.append(record)
+            continue
+        if end is not None and end <= start:
+            unresolved.append(
+                f"INVALID_ADJUDICATED_INTERVAL_ORDER:{version.get('version_id')}"
+            )
+            candidate_records.append(record)
+            continue
+
+        # Even authenticated boundaries are not applied to an unverified
+        # company event date.
+        if not event_date_provenance_complete:
+            candidate_records.append(record)
+            continue
+
+        if event_date < start:
             record["event_date_test"] = "BEFORE_EFFECTIVE_INTERVAL"
             record["selection_status"] = "REJECTED"
             record["rejection_reason"] = "EVENT_PRECEDES_EFFECTIVE_FROM"
             rejected.append(record)
-        elif event_date is not None and end is not None and event_date >= end:
+        elif end is not None and event_date >= end:
             record["event_date_test"] = "AFTER_EFFECTIVE_INTERVAL"
             record["selection_status"] = "REJECTED"
             record["rejection_reason"] = "EVENT_ON_OR_AFTER_EXCLUSIVE_END"
             rejected.append(record)
         else:
-            if start is None:
-                unresolved.append(f"COMMENCEMENT_OR_EFFECTIVE_FROM_UNRESOLVED:{version.get('version_id')}")
-            if version.get("transitional_status") != "RESOLVED":
-                unresolved.append(f"TRANSITIONAL_RULE_UNRESOLVED:{version.get('version_id')}")
-            if legal_status not in {"CONFIRMED_APPLIES", "CONFIRMED_NO_EFFECT", "CONFIRMED_REPEALED"}:
-                unresolved.append(f"AMENDMENT_OR_REPEAL_EFFECT_UNRESOLVED:{version.get('version_id')}")
-            if auth_status not in {"VERIFIED_PRIMARY_SOURCE", "AUTHENTICATED"} and not str(auth_status).startswith("AUTHENTICATED"):
-                unresolved.append(f"ORIGINAL_AUTHORITY_NOT_AUTHENTICATED:{version.get('version_id')}")
-            record["event_date_test"] = "WITHIN_CANDIDATE_INTERVAL" if start else "INTERVAL_UNKNOWN"
+            record["event_date_test"] = "WITHIN_ADJUDICATED_INTERVAL"
             record["selection_status"] = "CANDIDATE_NOT_SELECTED"
             candidate_records.append(record)
 
@@ -605,6 +784,7 @@ def resolve_temporal_provision_version(
         unresolved.append("MULTIPLE_PROVISION_VERSIONS_OVERLAP_EVENT_DATE")
     elif not unresolved and not candidate_records:
         status = "OUT_OF_TEMPORAL_SCOPE"
+
     return {
         "status": status,
         "rule_id": proposition.rule_id,
@@ -623,10 +803,9 @@ def resolve_temporal_provision_version(
         "rejected_versions": rejected,
         "unresolved_candidate_versions": candidate_records,
         "unresolved_temporal_issues": sorted(set(unresolved)),
-        "selection_basis": "EVENT_DATE_WITH_COMMENCEMENT_TRANSITION_AMENDMENT_REPEAL_AND_INTERVAL_CHECKS",
+        "selection_basis": "EVENT_DATE_WITH_AUTHENTICATED_COMMENCEMENT_TRANSITION_AMENDMENT_REPEAL_AND_INTERVAL_CHECKS",
         "scoring_release_eligible": False,
     }
-
 
 
 def temporal_resolution_for_company_evaluation(
@@ -638,11 +817,16 @@ def temporal_resolution_for_company_evaluation(
     candidate_keys = tuple(str(key) for key in mapping.get("candidate_fact_keys", []))
     context_map = getattr(company, "verified_fact_context", {}) or {}
     observed: list[dict[str, Any]] = []
+    # A known company-profile event date is recorded as an observation candidate only;
+    # this does not adjudicate the rule-to-fact mapping or select the date.
+    if proposition.rule_id == "AGM-001" and "last_agm_date" not in candidate_keys:
+        candidate_keys = (*candidate_keys, "last_agm_date")
     for key in candidate_keys:
         value = getattr(company, key, None)
         if value is None:
             continue
         context = context_map.get(key) or {}
+        source_date = context.get("source_date")
         observed.append({
             "fact_key": key,
             "fact_id": context.get("fact_id"),
@@ -651,9 +835,7 @@ def temporal_resolution_for_company_evaluation(
             "source_reference": context.get("source_reference"),
             "source_issuer": context.get("source_issuer"),
             "source_date": (
-                context.get("source_date").isoformat()
-                if hasattr(context.get("source_date"), "isoformat")
-                else context.get("source_date")
+                source_date.isoformat() if isinstance(source_date, date) else source_date
             ),
         })
     selected_key = (

@@ -199,3 +199,11 @@ conditions, approver, and decision date in the relevant release evidence.
 
 This policy does not provide legal advice and does not replace review of the
 actual license texts or applicable law.
+
+### 2026-12-13 — MPL approval for certifi and pyphen
+
+| Package / version | Detected license | Decision | Release treatment |
+|---|---|---|---|
+| certifi 2026.11.20 | MPL-2.0 | **Approved 2026-12-13** by product owner. Transitive TLS trust-store dependency; included unmodified; MPL-2.0 file-level copyleft obligations accepted and recorded in `docs/THIRD_PARTY_NOTICES.md`. | Allowlisted. |
+| pyphen 0.19.0 | GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1 | **Approved 2026-12-13** by product owner. MPL-1.1 elected from the OR expression. GPL-2.0-or-later and LGPL-2.1-or-later branches are **not** accepted. Included unmodified. | Allowlisted as MPL-1.1. |
+

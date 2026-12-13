@@ -11,6 +11,26 @@ from typing import Any
 # Key: (canonical rule ID, evidence role). Values are candidate fact keys and
 # an explanation of the intended information relationship.
 EVIDENCE_ROLE_FACT_CANDIDATE_LINKS: dict[tuple[str, str], dict[str, Any]] = {
+    ("AGM-007", "ARTICLES_OF_ASSOCIATION"): {
+        "fact_keys": ["articles_version_at_meeting"],
+        "rationale": "Candidate evidence for the Articles version operative at the adjourned meeting; confirm the version and any notice/adjournment clause before legal reliance.",
+    },
+    ("CAP-003", "COURT_ORDER"): {
+        "fact_keys": ["court_order_obtained"],
+        "rationale": "Candidate evidence for whether a court order was obtained in the capital-reduction process; authenticate the order and its operative terms.",
+    },
+    ("DIR-008", "GENERAL_MEETING_CONSENT"): {
+        "fact_keys": ["company_consent_given"],
+        "rationale": "Candidate evidence for the recorded consent fact; verify the consenting body, resolution, date, scope and legal sufficiency before reliance.",
+    },
+    ("INC-007", "COMMENCEMENT_DECLARATION"): {
+        "fact_keys": ["declaration_filed"],
+        "rationale": "Candidate evidence for the declaration-filing fact; verify issuer, filing identity, acceptance status and operative date.",
+    },
+    ("REG-003", "REGISTER_ENTRY"): {
+        "fact_keys": ["register_at_approved_location"],
+        "rationale": "Candidate evidence for the location-status fact; reconcile the register, registered office and any valid notification or approval.",
+    },
     ("ACC-002", "RJSC_FILING_ACK"): {
         "fact_keys": ["financial_statements_filed", "agm_held"],
         "rationale": "Filing status is the assessed fact; AGM occurrence supplies the reporting-period trigger. Verify filing acceptance and statutory timing separately.",

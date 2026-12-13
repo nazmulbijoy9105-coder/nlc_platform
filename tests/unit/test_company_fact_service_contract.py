@@ -20,6 +20,34 @@ def test_structured_profile_collections_require_typed_workflow() -> None:
     assert exc.value.status_code == 422
 
 
+def test_agm_court_order_status_requires_thirty_day_refresh() -> None:
+    from datetime import date, timedelta
+
+    from app.compliance.fact_provenance import (
+        fact_freshness_max_age_days,
+        fact_freshness_status,
+    )
+
+    today = date(2026, 11, 28)
+    assert fact_freshness_max_age_days("agm_court_order_evidence") == 30
+    assert fact_freshness_status(
+        "agm_court_order_evidence", today - timedelta(days=30), today
+    ) == "FRESH"
+    assert fact_freshness_status(
+        "agm_court_order_evidence", today - timedelta(days=31), today
+    ) == "STALE"
+
+
+def test_agm_structured_facts_are_not_accepted_by_user_asserted_scalar_path() -> None:
+    for fact_key in (
+        "agm_court_order_evidence",
+        "agm_court_order_lawyer_decision",
+    ):
+        with pytest.raises(HTTPException) as exc:
+            CompanyFactService._normalize_fact_key(fact_key)
+        assert exc.value.status_code == 422
+
+
 def test_all_85_rule_scalar_facts_are_accepted_by_the_company_fact_ledger() -> None:
     assert CompanyFactService._normalize_fact_key("agm_date") == "agm_date"
     assert CompanyFactService._normalize_fact_key("form_xviii_filed_date") == "form_xviii_filed_date"
@@ -158,6 +186,6 @@ def test_fact_service_and_compliance_share_verified_hold_chain_resolver():
     from app.services import compliance_service
 
     list_current_source = inspect.getsource(CompanyFactService.list_current)
-    compliance_source = inspect.getsource(compliance_service.ComplianceService._persist_evaluation)
+    compliance_source = inspect.getsource(compliance_service.ComplianceService.evaluate_company)
     assert "resolve_current_fact_versions" in list_current_source
     assert "resolve_current_fact_versions" in compliance_source
