@@ -177,13 +177,24 @@ def is_approved(value: object) -> bool:
 
 
 def is_row_approved(row: dict[str, object]) -> bool:
-    """Approve inventory rows only by an exact metadata match or SPDX parsing."""
+    """Approve inventory rows only by an exact metadata match or SPDX parsing.
+
+    An exact (name, version, license-name) match in VERIFIED_PACKAGE_LICENSES
+    records the elected/resolved license for that package after documented
+    review. The elected expression must itself be in APPROVED_ALIASES, but it
+    is not re-parsed for compound OR alternatives: the election is the point
+    of the map. Any change to package name, version, or raw metadata falls
+    back to the strict SPDX parser.
+    """
     name = str(row.get("Name") or "").strip().lower().replace("_", "-")
     version = str(row.get("Version") or "").strip()
     license_name = str(row.get("License") or "").strip()
-    expression = VERIFIED_PACKAGE_LICENSES.get((name, version, license_name))
-    if expression is not None:
-        return is_approved(expression)
+    elected = VERIFIED_PACKAGE_LICENSES.get((name, version, license_name))
+    if elected is not None:
+        # The election is authoritative for this exact (name, version,
+        # metadata) tuple. Require the elected license to be in the
+        # approved aliases but skip the OR-chain re-parse.
+        return normalize(elected) in APPROVED_ALIASES
     return is_approved(license_name)
 
 
