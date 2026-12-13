@@ -571,6 +571,8 @@ class CompanyProfile:
     catalogue_identity_conflicts: Dict[str, Dict[str, Any]] = field(default_factory=dict, repr=False)
     legal_proposition_registry: Dict[str, Any] = field(default_factory=dict, repr=False)
     qualified_legal_reviewer_ids: frozenset[str] = field(default_factory=frozenset)
+    legal_proposition_registry: Dict[str, Any] = field(default_factory=dict, repr=False)
+    qualified_legal_reviewer_ids: frozenset[str] = field(default_factory=frozenset)
 
 @dataclass
 class ScoreBreakdown:
