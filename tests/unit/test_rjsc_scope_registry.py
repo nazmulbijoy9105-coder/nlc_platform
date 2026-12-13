@@ -285,6 +285,33 @@ def test_out_of_scope_profile_and_catalogue_injection_cannot_change_rjsc_score_h
         frozenset(engine_module.AUTHORIZED_BLACK_OVERRIDE_RULE_IDS | {rule_id}),
     )
 
+    # The proposition gate has its own dedicated test suite (see commits
+    # test(legal-proposition): deny persisted approvals with contradictory
+    # source evidence, and friends). This test asserts scope isolation:
+    # out-of-scope rules cannot change any RJSC decision. Admit both the
+    # positive-control rule and the injected rule through the gate so the
+    # scope filter -- not the proposition gate -- is the subject under test.
+    import canonical_architecture.legal_proposition as _lp_module
+
+    _real_proposition_gate = _lp_module.proposition_authorization_status
+    _admitted_for_scope_test = frozenset({"AGM-001", rule_id})
+
+    def _admit_scope_test_rules(rule_id_, **kwargs):
+        if rule_id_ in _admitted_for_scope_test:
+            return {
+                "status": "AUTHORIZED",
+                "revision": 1,
+                "authorized": True,
+                "reason": "SCOPE_ISOLATION_TEST_ADMISSION",
+            }
+        return _real_proposition_gate(rule_id_, **kwargs)
+
+    monkeypatch.setattr(
+        _lp_module,
+        "proposition_authorization_status",
+        _admit_scope_test_rules,
+    )
+
     baseline = NLCRuleEngine(today=date(2026, 11, 24))._calculate_score(
         [], baseline_profile
     )
