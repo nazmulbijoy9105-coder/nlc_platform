@@ -16,7 +16,9 @@ depends_on = None
 
 
 def upgrade() -> None:
-    op.execute("GRANT nlc_ci_audit_role TO nlc_app_role")
+    # Role-membership is granted by the CI/test-cluster admin in the
+    # provisioning step, not by the migration. nlc_migration_owner does
+    # not have ADMIN OPTION on nlc_ci_audit_role and cannot grant it.
     op.execute("GRANT SELECT ON ALL TABLES IN SCHEMA public TO nlc_ci_audit_role")
     op.execute(
         "ALTER DEFAULT PRIVILEGES IN SCHEMA public "
@@ -30,4 +32,3 @@ def downgrade() -> None:
         "REVOKE SELECT ON TABLES FROM nlc_ci_audit_role"
     )
     op.execute("REVOKE SELECT ON ALL TABLES IN SCHEMA public FROM nlc_ci_audit_role")
-    op.execute("REVOKE nlc_ci_audit_role FROM nlc_app_role")

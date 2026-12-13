@@ -416,6 +416,7 @@ jobs:
                               CREATE ROLE nlc_ci_audit_role LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE
                                   NOINHERIT NOREPLICATION NOBYPASSRLS;
                           END IF;
+                          EXECUTE 'GRANT nlc_ci_audit_role TO nlc_app_role';
                           -- Reassert the least-privilege role attributes for deterministic
                           -- fresh and reused service-container setups.
                           ALTER ROLE nlc_migration_user LOGIN NOSUPERUSER NOCREATEDB
