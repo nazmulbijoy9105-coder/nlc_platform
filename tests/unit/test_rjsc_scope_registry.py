@@ -80,6 +80,17 @@ def test_injecting_any_out_of_scope_rule_cannot_change_any_engine_rjsc_decision(
 
     profile = CompanyProfile(company_id="scope-test-company", company_name="Scope Test Ltd")
 
+    # SCOPE_ISOLATION_FAKE_PROPOSITIONS
+    # The engine's evaluate() loop only invokes the temporal/application gates
+    # if a proposition object exists for the rule. Provide a minimal stand-in
+    # so the loop reaches the stub functions and sets statutory_finding_authorized=True.
+    from types import SimpleNamespace as _NS
+    profile.legal_proposition_registry = {
+        "AGM-001": _NS(rule_id="AGM-001", required_fact_keys=(), temporal_versions=(), event_date_mapping=None),
+        rule_id: _NS(rule_id=rule_id, required_fact_keys=(), temporal_versions=(), event_date_mapping=None),
+    }
+    profile.qualified_legal_reviewer_ids = frozenset({"scope-test-reviewer"})
+
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     # Isolate scope filtering from the independent 85-rule publication gate.
     monkeypatch.setattr(engine_module, "legal_score_is_released", lambda: True)
