@@ -23,6 +23,19 @@ def _db_result(value):
     return result
 
 
+def _authorized_proposition_detail():
+    """Rescue authorization requires an adjudicated, proposition-authorized finding."""
+    return {
+        "legal_proposition_status": "AUTHORIZED",
+        "statutory_finding_authorized": True,
+        "legal_temporal_resolution": {
+            "status": "SELECTED",
+            "event_date_verification_status": "VERIFIED",
+            "unresolved_temporal_issues": [],
+        },
+    }
+
+
 def test_generate_rescue_plan_accepts_engagement_id_parameter():
     """RES-011: generate_rescue_plan must accept engagement_id as a parameter."""
     from app.services.rescue_service import RescueService
@@ -107,6 +120,7 @@ async def test_generate_rescue_plan_passes_engagement_id_to_create(monkeypatch):
     flag.eval_state = "VIOLATION"
     flag.severity = "RED"
     flag.score_impact = 10
+    flag.detail = _authorized_proposition_detail()
 
     engine_output = MagicMock()
     engine_output.company_id = company_id
@@ -171,6 +185,7 @@ async def test_generate_rescue_plan_persists_score_independently_when_product_sc
     flag.eval_state = "VIOLATION"
     flag.severity = "RED"
     flag.score_impact = 10
+    flag.detail = _authorized_proposition_detail()
 
     engine_output = MagicMock()
     engine_output.company_id = company_id
@@ -239,6 +254,7 @@ async def test_generate_rescue_plan_stores_score_only_when_evaluation_released_i
     flag.eval_state = "VIOLATION"
     flag.severity = "RED"
     flag.score_impact = 10
+    flag.detail = _authorized_proposition_detail()
 
     engine_output = MagicMock()
     engine_output.company_id = company_id

@@ -77,6 +77,46 @@ def test_product_scoring_needs_qualified_reviewed_allowlist_but_no_external_coun
         first_auditor_appointment_verified_by="reviewer-1",
         verified_fact_keys=frozenset({"incorporation_date", "first_auditor_appointed"}),
     )
+
+    # The proposition chain has its own dedicated suite. This test represents an
+    # adjudicated, authorized proposition for the allowlisted rule so the
+    # product-owner disposition contract is what decides scoring here.
+    import canonical_architecture.legal_proposition as _lp_module
+
+    _admitted = frozenset({"AUD-001"})
+    _real_gate = _lp_module.proposition_authorization_status
+    _real_temporal = _lp_module.temporal_resolution_for_company_evaluation
+    _real_application = _lp_module.assess_proposition_application
+
+    def _admit(rule_id_, **kwargs):
+        if rule_id_ in _admitted:
+            return {
+                "status": "AUTHORIZED",
+                "revision": 1,
+                "authorized": True,
+                "reason": "ALLOWLIST_PARITY_TEST_ADMISSION",
+            }
+        return _real_gate(rule_id_, **kwargs)
+
+    def _temporal(proposition, company):
+        if getattr(proposition, "rule_id", None) in _admitted:
+            return {
+                "status": "SELECTED",
+                "event_date": "2026-11-15",
+                "event_date_verification_status": "VERIFIED",
+                "unresolved_temporal_issues": (),
+            }
+        return _real_temporal(proposition, company)
+
+    def _application(proposition, **kwargs):
+        if getattr(proposition, "rule_id", None) in _admitted:
+            return {"status": "READY_FOR_RULE_EVALUATION"}
+        return _real_application(proposition, **kwargs)
+
+    monkeypatch.setattr(_lp_module, "proposition_authorization_status", _admit)
+    monkeypatch.setattr(_lp_module, "temporal_resolution_for_company_evaluation", _temporal)
+    monkeypatch.setattr(_lp_module, "assess_proposition_application", _application)
+
     output = NLCRuleEngine(today=date(2026, 11, 15)).evaluate(profile)
     matches = [flag for flag in output.flags if flag.rule_id == "AUD-001"]
     assert len(matches) == 1
