@@ -7,6 +7,7 @@ from canonical_architecture.legal_proposition import (
     assess_proposition_application,
     resolve_temporal_provision_version,
     temporal_resolution_for_company_evaluation,
+    proposition_authorization_status,
 )
 
 
