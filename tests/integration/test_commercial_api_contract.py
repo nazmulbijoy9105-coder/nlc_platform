@@ -31,6 +31,25 @@ from app.services.commercial_service import (
 )
 
 
+
+# Fixture teardown deletes from business tables whose DELETE privilege is
+# deliberately revoked from nlc_app_role by migration 0050. Those deletes
+# must run as the migration owner, not as the app role. The test DB connection
+# string for the owner is already available through the conftest bootstrap
+# URL (DATABASE_URL_TEST or DATABASE_URL_TEST_MIGRATION).
+def _owner_session_factory():
+    import os
+    from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
+    from sqlalchemy.pool import NullPool
+    owner_url = (
+        os.environ.get("DATABASE_URL_TEST_MIGRATION")
+        or os.environ.get("DATABASE_URL_TEST")
+        or os.environ["DATABASE_URL"]
+    )
+    engine = create_async_engine(owner_url, echo=False, poolclass=NullPool)
+    return async_sessionmaker(engine, expire_on_commit=False)
+
+
 def _auth(token: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
@@ -400,7 +419,11 @@ async def _cleanup_concurrent_quotation_fixture(
     # This is test-fixture teardown, not an application workflow. Keep the
     # owner connection out of nlc_app_role so least-privilege runtime DELETE
     # revocations do not require granting business-table deletion to the API.
-    async with session_factory() as session:
+    # The supplied session_factory is app-role-scoped; open a separate owner
+    # session for the deletes.
+    del session_factory  # intentionally unused; teardown runs as owner
+    owner_factory = _owner_session_factory()
+    async with owner_factory() as session:
         await session.execute(
             delete(Quotation).where(Quotation.engagement_id == engagement_id)
         )
