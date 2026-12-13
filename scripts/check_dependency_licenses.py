@@ -76,6 +76,9 @@ VERIFIED_PACKAGE_LICENSES = {
     ("python-dateutil", "2.9.0", "Apache Software License; BSD License; Dual License"): (
         "Apache-2.0 AND BSD-3-Clause"
     ),
+    # 2026-12-13 product-owner approval recorded in docs/DEPENDENCY_LICENSE_POLICY.md.
+    ("certifi", "2026.11.20", "MPL-2.0; Mozilla Public License 2.0 (MPL 2.0)"): "MPL-2.0",
+    ("pyphen", "0.19.0", "GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1"): "MPL-1.1",
 }
 
 
