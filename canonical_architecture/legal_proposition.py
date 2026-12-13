@@ -755,7 +755,7 @@ def resolve_temporal_provision_version(
             continue
 
         # Even authenticated boundaries are not applied to an unverified
-        # company event date.
+        # company event date. A None event date can never be selected.
         if not event_date_provenance_complete or event_date is None:
             candidate_records.append(record)
             continue
