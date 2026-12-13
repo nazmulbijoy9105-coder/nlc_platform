@@ -9,7 +9,7 @@ an nlc_app_role session, which requires membership.
 """
 from alembic import op
 
-revision = "0137_grant_audit_role_membership"
+revision = "0140_grant_audit_role_membership"
 down_revision = "0139_runtime_legal_proposition_loader"
 branch_labels = None
 depends_on = None
