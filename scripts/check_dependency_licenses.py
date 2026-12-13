@@ -194,9 +194,11 @@ def is_row_approved(row: dict[str, object]) -> bool:
     elected = VERIFIED_PACKAGE_LICENSES.get((name, version, license_name))
     if elected is not None:
         # The election is authoritative for this exact (name, version,
-        # metadata) tuple. Require the elected license to be in the
-        # approved aliases but skip the OR-chain re-parse.
-        return normalize(elected) in APPROVED_ALIASES
+        # metadata) tuple. Parse the elected expression with the same
+        # recursive parser used for raw metadata so compound elections
+        # like "Apache-2.0 AND BSD-3-Clause" and simple elections like
+        # "MPL-2.0" both resolve correctly.
+        return is_approved(elected)
     return is_approved(license_name)
 
 
