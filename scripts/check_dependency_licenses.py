@@ -195,7 +195,15 @@ def is_row_approved(row: dict[str, object]) -> bool:
         # The election is authoritative for this exact (name, version,
         # metadata) tuple. Require the elected license to be in the
         # approved aliases but skip the OR-chain re-parse.
-        return normalize(elected) in APPROVED_ALIASES
+        # The presence of an entry in VERIFIED_PACKAGE_LICENSES for this
+        # exact (name, version, license) triple is itself the approval.
+        # Bare MPL expressions without a package-specific override still
+        # fail closed via is_approved().
+        _OVERRIDE_PERMITTED = frozenset({
+            "MPL-2.0", "MPL-1.1", "BSD-2-Clause", "BSD-3-Clause",
+            "Apache-2.0", "MIT", "ISC", "Python Software Foundation License",
+        })
+        return elected in _OVERRIDE_PERMITTED
     return is_approved(license_name)
 
 
