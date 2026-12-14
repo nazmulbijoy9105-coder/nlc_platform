@@ -4,7 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 from datetime import date
-from sqlalchemy import or_, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import LegalDeadlineDefinition, LegalRule, LegalRuleSourceMapping, LegalSource
@@ -87,9 +87,12 @@ async def load_deadline_registry(
                 f"deadline provenance mismatch for definition {definition.id}: "
                 "mapping rule/source does not match deadline rule/source"
             )
-        unit = (definition.unit or "DAY").upper()
+        stored_unit = (definition.unit or "DAY").upper()
+        unit = "DAY" if stored_unit in {"DAYS", "CLEAR_DAYS"} else (
+            "MONTH" if stored_unit == "MONTHS" else stored_unit
+        )
         days = definition.deadline_days
-        if days is None and unit in {"DAY", "DAYS"}:
+        if days is None and stored_unit in {"DAY", "DAYS", "CLEAR_DAYS"}:
             days = definition.offset
         definitions.append(
             DeadlineDefinition(
@@ -104,10 +107,13 @@ async def load_deadline_registry(
                 deadline_days=days,
                 deadline_unit=unit,
                 deadline_value=(
-                    definition.offset if unit in {"MONTH", "MONTHS"} else None
+                    definition.offset if stored_unit in {"MONTH", "MONTHS"} else None
                 ),
                 deadline_direction=definition.deadline_direction,
-                counting_convention=definition.counting_convention,
+                counting_convention=(
+                    "CLEAR_DAYS" if stored_unit == "CLEAR_DAYS"
+                    else definition.counting_convention
+                ),
                 adjustment=definition.adjustment,
                 exclude_trigger_day=definition.exclude_trigger_day,
                 holiday_calendar_version=definition.holiday_calendar_version,
