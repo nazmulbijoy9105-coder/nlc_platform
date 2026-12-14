@@ -574,7 +574,7 @@ class CompanyProfile:
     catalogue_rule_active: Dict[str, bool] = field(default_factory=dict)
     catalogue_rule_bases: Dict[str, str] = field(default_factory=dict)
     catalogue_identity_conflicts: Dict[str, Dict[str, Any]] = field(default_factory=dict, repr=False)
-    legal_proposition_registry: Mapping[str, Any] = field(default_factory=dict, repr=False)
+    legal_proposition_registry: Mapping[str, Any] | None = field(default=None, repr=False)
     qualified_legal_reviewer_ids: frozenset[str] = field(default_factory=frozenset)
     legal_proposition_load_failed: bool = False
 
