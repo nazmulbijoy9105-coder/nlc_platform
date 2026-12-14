@@ -122,7 +122,10 @@ def test_unverified_company_fact_cannot_authenticate_court_order():
     default_flag = next(
         item for item in engine._flags if item.flag_code == "FIRST_AGM_DEFAULT"
     )
-    assert default_flag.score_impact > 0
+    assert default_flag.state == RuleState.UNKNOWN
+    assert default_flag.severity == Severity.NOT_EVALUATED
+    assert default_flag.score_impact == 0
+    assert default_flag.detail["candidate_score_impact"] > 0
 
 
 def test_scoped_lawyer_decision_still_withholds_scoring_until_rule_logic_is_implemented():
