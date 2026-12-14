@@ -1190,7 +1190,14 @@ class ComplianceService(BaseService[ComplianceFlag]):
             # workflow is authorized independently, so its sequence and status
             # are reported whether or not scoring is released.
             "rescue_required": bool(score_is_released and _is_rescue_required(output)),
-            "rescue_sequence": list(output.rescue_sequence or []),
+            "rescue_sequence": (
+                list(output.rescue_sequence or [])
+                if (
+                    score_is_released
+                    and rescue_workflow.status in {"PLAN_CREATED", "ACTIVE_PLAN_RETAINED"}
+                )
+                else []
+            ),
             "rescue_workflow_status": rescue_workflow.status,
             "rescue_workflow_note": rescue_workflow.note,
             "engine_version":  output.engine_version,

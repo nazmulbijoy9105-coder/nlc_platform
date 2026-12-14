@@ -113,7 +113,7 @@ async def test_closed_score_release_exposes_rescue_workflow(evaluation, monkeypa
 
     assert result["score"] is None
     assert result["rescue_required"] is False
-    assert result["rescue_sequence"] == evaluation.sequence
+    assert result["rescue_sequence"] == []
     assert result["rescue_workflow_status"] == outcome.status
     assert result["rescue_workflow_note"] == outcome.note
     evaluation.build_profile.assert_awaited_once_with(evaluation.company_id, refresh=True)
@@ -138,7 +138,7 @@ async def test_release_switch_does_not_bypass_unresolved_applicability_and_expos
     assert result["legal_evaluation_status"] == "NOT_EVALUATED_PRODUCT_SCORING_DISABLED"
     assert result["score"] is None
     assert result["risk_band"] == "NOT_EVALUATED"
-    assert result["rescue_sequence"] == evaluation.sequence
+    assert result["rescue_sequence"] == []
     assert result["rescue_workflow_status"] == "PLAN_CREATED"
     assert result["rescue_workflow_note"] is None
 
@@ -182,7 +182,8 @@ def test_persisted_rescue_outcome_and_public_sequence_contract():
                       if isinstance(node, ast.Return) and isinstance(node.value, ast.Dict)]
     assert any(
         isinstance(key, ast.Constant) and key.value == "rescue_sequence"
-        and ast.unparse(value) == "list(output.rescue_sequence or [])"
+        and ast.unparse(value).startswith("list(output.rescue_sequence or []) if score_is_released")
+        and "ACTIVE_PLAN_RETAINED" in ast.unparse(value)
         for returned in returned_dicts
         for key, value in zip(returned.keys, returned.values, strict=True)
     )
