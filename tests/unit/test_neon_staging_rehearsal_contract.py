@@ -34,3 +34,16 @@ def test_neon_rehearsal_deletes_only_its_disposable_child():
     assert '"DELETE", f"{API_ROOT}/branches/{branch_id}"' in script
     assert 'PARENT_BRANCH_ID = "br-sweet-grass-bi0r2b5e"' in script
     assert 'EXPECTED_HEAD = "0143_repair_agm001_migration_history"' in script
+
+
+def test_neon_roles_are_sql_created_without_neon_superuser_membership():
+    script = (ROOT / "scripts/rehearse_neon_staging_fresh_install.py").read_text(
+        encoding="utf-8"
+    )
+    assert "SQL-created roles do not inherit Neon’s neon_superuser membership" in script
+    assert "REVOKE neon_superuser FROM nlc_migration_user" in script
+    assert "REVOKE neon_superuser FROM nlc_ci_audit_role" in script
+    assert "pg_has_role('nlc_migration_user', 'neon_superuser', 'MEMBER')" in script
+    assert 'migration_url = owner_parts.set(' in script
+    assert 'audit_url = owner_parts.set(' in script
+    assert 'f"{API_ROOT}/branches/{branch_id}/roles"' not in script

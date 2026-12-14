@@ -79,7 +79,11 @@ def _connect_args(raw: str) -> tuple[str, dict]:
     return dsn, args
 
 
-async def _bootstrap_roles(owner_url: str) -> None:
+async def _bootstrap_roles(owner_url: str) -> tuple[str, str]:
+    # SQL-created roles do not inherit Neon’s neon_superuser membership. API-
+    # created roles do, so do not use the Neon role-creation endpoint here.
+    migration_password = secrets.token_hex(32)
+    audit_password = secrets.token_hex(32)
     dsn, args = _connect_args(owner_url)
     connection = await asyncpg.connect(dsn, **args)
     try:
@@ -93,12 +97,18 @@ async def _bootstrap_roles(owner_url: str) -> None:
                 IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'nlc_app_role') THEN
                     CREATE ROLE nlc_app_role NOLOGIN;
                 END IF;
+                IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'nlc_migration_user') THEN
+                    CREATE ROLE nlc_migration_user LOGIN;
+                END IF;
+                IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'nlc_ci_audit_role') THEN
+                    CREATE ROLE nlc_ci_audit_role LOGIN;
+                END IF;
             END
             $roles$;
             """
         )
         await connection.execute(
-            """
+            f"""
             ALTER ROLE nlc_migration_owner
                 NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE
                 NOINHERIT NOREPLICATION BYPASSRLS;
@@ -107,10 +117,16 @@ async def _bootstrap_roles(owner_url: str) -> None:
                 NOINHERIT NOREPLICATION NOBYPASSRLS;
             ALTER ROLE nlc_migration_user
                 LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE
-                NOINHERIT NOREPLICATION NOBYPASSRLS;
+                NOINHERIT NOREPLICATION NOBYPASSRLS
+                PASSWORD '{migration_password}';
             ALTER ROLE nlc_ci_audit_role
                 LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE
-                NOINHERIT NOREPLICATION NOBYPASSRLS;
+                NOINHERIT NOREPLICATION NOBYPASSRLS
+                PASSWORD '{audit_password}';
+            REVOKE neon_superuser FROM nlc_migration_owner;
+            REVOKE neon_superuser FROM nlc_migration_user;
+            REVOKE neon_superuser FROM nlc_ci_audit_role;
+            REVOKE neon_superuser FROM nlc_app_role;
             REVOKE nlc_migration_owner FROM nlc_migration_user;
             GRANT nlc_migration_owner TO nlc_migration_user
                 WITH ADMIN FALSE, INHERIT FALSE, SET TRUE;
@@ -125,28 +141,48 @@ async def _bootstrap_roles(owner_url: str) -> None:
             SELECT
                 (SELECT rolsuper OR rolbypassrls FROM pg_roles
                   WHERE rolname = 'nlc_migration_user') AS migration_login_privileged,
+                pg_has_role('nlc_migration_user', 'neon_superuser', 'MEMBER')
+                    AS migration_has_neon_superuser,
                 (SELECT rolbypassrls FROM pg_roles
                   WHERE rolname = 'nlc_migration_owner') AS owner_bypasses_rls,
                 (SELECT rolcanlogin FROM pg_roles
                   WHERE rolname = 'nlc_migration_owner') AS owner_can_login,
                 (SELECT rolbypassrls FROM pg_roles
                   WHERE rolname = 'nlc_ci_audit_role') AS audit_bypasses_rls,
+                pg_has_role('nlc_ci_audit_role', 'neon_superuser', 'MEMBER')
+                    AS audit_has_neon_superuser,
                 (SELECT rolbypassrls FROM pg_roles
-                  WHERE rolname = 'nlc_app_role') AS app_bypasses_rls
+                  WHERE rolname = 'nlc_app_role') AS app_bypasses_rls,
+                pg_has_role('nlc_app_role', 'neon_superuser', 'MEMBER')
+                    AS app_has_neon_superuser
             """
         )
         actual = dict(identity)
         expected = {
             "migration_login_privileged": False,
+            "migration_has_neon_superuser": False,
             "owner_bypasses_rls": True,
             "owner_can_login": False,
             "audit_bypasses_rls": False,
+            "audit_has_neon_superuser": False,
             "app_bypasses_rls": False,
+            "app_has_neon_superuser": False,
         }
         if actual != expected:
             raise RuntimeError(f"Neon role bootstrap contract mismatch: {actual!r}")
+        membership = await connection.fetchrow(
+            """
+            SELECT admin_option, inherit_option, set_option
+              FROM pg_auth_members
+             WHERE roleid = (SELECT oid FROM pg_roles WHERE rolname = 'nlc_migration_owner')
+               AND member = (SELECT oid FROM pg_roles WHERE rolname = 'nlc_migration_user')
+            """
+        )
+        if membership is None or tuple(membership) != (False, False, True):
+            raise RuntimeError("Neon migration role membership is not SET-only.")
     finally:
         await connection.close()
+    return migration_password, audit_password
 
 
 async def _check_database(url: str) -> dict:
@@ -220,19 +256,16 @@ def main() -> None:
             raise RuntimeError("Disposable Neon child branch did not become ready.")
 
         owner_url = _connection_uri(branch_id, endpoint_id, "neondb_owner")
-        role_list = _request("GET", f"{API_ROOT}/branches/{branch_id}/roles")
-        existing = {str(item.get("name")) for item in role_list.get("roles", [])}
-        for role_name in ("nlc_migration_user", "nlc_ci_audit_role"):
-            if role_name not in existing:
-                _request(
-                    "POST",
-                    f"{API_ROOT}/branches/{branch_id}/roles",
-                    {"role": {"name": role_name}},
-                )
-
-        asyncio.run(_bootstrap_roles(owner_url))
-        migration_url = _connection_uri(branch_id, endpoint_id, "nlc_migration_user")
-        audit_url = _connection_uri(branch_id, endpoint_id, "nlc_ci_audit_role")
+        migration_password, audit_password = asyncio.run(_bootstrap_roles(owner_url))
+        owner_parts = make_url(owner_url)
+        migration_url = owner_parts.set(
+            username="nlc_migration_user",
+            password=migration_password,
+        ).render_as_string(hide_password=False)
+        audit_url = owner_parts.set(
+            username="nlc_ci_audit_role",
+            password=audit_password,
+        ).render_as_string(hide_password=False)
         report["migration_identity"] = asyncio.run(_check_database(migration_url))
         report["audit_identity"] = asyncio.run(_check_database(audit_url))
         if report["migration_identity"]["login_role"] != "nlc_migration_user":
