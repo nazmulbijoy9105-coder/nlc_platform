@@ -92,5 +92,5 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     raise RuntimeError(
-        "0136 is forward-only: preserve the provenance of director event dates."
+        "0147 is forward-only: preserve the provenance of director event dates."
     )
