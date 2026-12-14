@@ -2135,7 +2135,7 @@ class NLCRuleEngine:
                         state=RuleState.UNKNOWN, eval_state="UNKNOWN",
                     ))
                 else:
-                    deadline_definition = get_deadline_definition("AGM-001")
+                    deadline_definition = get_deadline_definition("AGM-001", c.incorporation_date)
                     deadline_event_date = (
                         c.incorporation_date
                         if deadline_definition is not None
@@ -2324,7 +2324,7 @@ class NLCRuleEngine:
         )
         if c.agm_scheduled_date and c.notice_sent_date:
             notice_days = (c.agm_scheduled_date - c.notice_sent_date).days
-            notice_definition = get_deadline_definition("AGM-003")
+            notice_definition = get_deadline_definition("AGM-003", c.agm_scheduled_date)
             notice_deadline = deadline_due_date_for_rule("AGM-003", c.agm_scheduled_date)
             notice_facts_verified = (
                 {"agm_scheduled_date", "notice_sent_date"}.issubset(verified_keys)
@@ -2407,7 +2407,7 @@ class NLCRuleEngine:
                     ))
 
         if c.agm_scheduled_date and c.notice_sent_date is None:
-            notice_definition = get_deadline_definition("AGM-004")
+            notice_definition = get_deadline_definition("AGM-004", c.agm_scheduled_date)
             warn = deadline_due_date_for_rule("AGM-004", c.agm_scheduled_date)
             notice_absence_verified = (
                 "notice_sent_date" in verified_keys
@@ -2544,7 +2544,7 @@ class NLCRuleEngine:
                 and {"last_agm_date", "annual_return_filed"}.issubset(verified)
             )
             deadline = deadline_due_date_for_rule("AR-001", c.last_agm_date)
-            deadline_definition = get_deadline_definition("AR-001")
+            deadline_definition = get_deadline_definition("AR-001", c.last_agm_date)
             period_value = (
                 deadline_definition.deadline_value
                 if deadline_definition and deadline_definition.deadline_value is not None
@@ -2850,11 +2850,16 @@ class NLCRuleEngine:
                     max(0, (filing_or_assessment_date - director_deadline).days)
                     if director_deadline is not None else 0
                 )
-                director_definition = get_deadline_definition(rule_id)
+                director_definition = get_deadline_definition(rule_id, change.event_date)
                 period_value = (
                     director_definition.deadline_value
                     if director_definition and director_definition.deadline_value is not None
                     else director_definition.deadline_days if director_definition else None
+                )
+                period_unit = (
+                    "calendar months"
+                    if director_definition and director_definition.deadline_unit.upper() in {"MONTH", "MONTHS"}
+                    else "calendar days"
                 )
                 self._add_flag(ComplianceFlag(
                     rule_id=rule_id,
@@ -2866,7 +2871,7 @@ class NLCRuleEngine:
                         f"Verified RJSC filing evidence shows no Form XII filing "
                         f"by the source-linked Section 115(2) deadline for the "
                         f"{change.event_type} event ({days_overdue} days overdue; "
-                        f"source-linked period: {period_value} days). "
+                        f"source-linked period: {period_value} {period_unit}). "
                         "This is a filing-default assessment only; it does not "
                         "invalidate the director appointment or determine a penalty."
                     ),
@@ -2877,7 +2882,8 @@ class NLCRuleEngine:
                         "type": change.event_type,
                         "deadline": director_deadline.isoformat() if director_deadline else None,
                         "form": "Form XII",
-                        "deadline_period_days": period_value,
+                        "deadline_period_value": period_value,
+                        "deadline_period_unit": period_unit,
                         "anchor_event": director_definition.anchor_event if director_definition else None,
                         "event_date_verified": True,
                         "event_date_evidence_ref": change.event_date_evidence_ref,
@@ -2948,7 +2954,7 @@ class NLCRuleEngine:
                 and consent_deadline_status == DeadlineStatus.VIOLATION
             ):
                 consent_due_date = deadline_due_date_for_rule("DIR-007", change.event_date)
-                consent_definition = get_deadline_definition("DIR-007")
+                consent_definition = get_deadline_definition("DIR-007", change.event_date)
                 consent_period_value = (
                     consent_definition.deadline_value
                     if consent_definition and consent_definition.deadline_value is not None
@@ -3040,7 +3046,7 @@ class NLCRuleEngine:
         if overdue_allotments:
             event, delay = max(overdue_allotments, key=lambda item: item[1])
             allotment_deadline = deadline_due_date_for_rule("SH-001", event.event_date)
-            allotment_definition = get_deadline_definition("SH-001")
+            allotment_definition = get_deadline_definition("SH-001", event.event_date)
             allotment_period = (
                 allotment_definition.deadline_value
                 if allotment_definition and allotment_definition.deadline_value is not None
@@ -3063,7 +3069,10 @@ class NLCRuleEngine:
                     "delay_days": delay,
                     "statutory_deadline": allotment_deadline.isoformat() if allotment_deadline else None,
                     "form": "Form XV",
-                    "deadline_period_days": allotment_period,
+                    "deadline_period_value": allotment_period,
+                    "deadline_period_unit": (
+                        "calendar months" if allotment_definition and allotment_definition.deadline_unit.upper() in {"MONTH", "MONTHS"} else "calendar days"
+                    ),
                     "anchor_event": allotment_definition.anchor_event if allotment_definition else None,
                     "filing_evidence_ref": event.filing_evidence_ref,
                     "overdue_event_count": len(overdue_allotments),
@@ -3097,7 +3106,7 @@ class NLCRuleEngine:
         if overdue_capital_increases:
             event, delay = max(overdue_capital_increases, key=lambda item: item[1])
             capital_increase_deadline = deadline_due_date_for_rule("SH-003", event.event_date)
-            capital_increase_definition = get_deadline_definition("SH-003")
+            capital_increase_definition = get_deadline_definition("SH-003", event.event_date)
             capital_increase_period = (
                 capital_increase_definition.deadline_value
                 if capital_increase_definition and capital_increase_definition.deadline_value is not None
@@ -3120,7 +3129,10 @@ class NLCRuleEngine:
                     "delay_days": delay,
                     "statutory_deadline": capital_increase_deadline.isoformat() if capital_increase_deadline else None,
                     "form": "Form IV",
-                    "deadline_period_days": capital_increase_period,
+                    "deadline_period_value": capital_increase_period,
+                    "deadline_period_unit": (
+                        "calendar months" if capital_increase_definition and capital_increase_definition.deadline_unit.upper() in {"MONTH", "MONTHS"} else "calendar days"
+                    ),
                     "anchor_event": capital_increase_definition.anchor_event if capital_increase_definition else None,
                     "filing_evidence_ref": event.filing_evidence_ref,
                     "overdue_event_count": len(overdue_capital_increases),
@@ -3773,7 +3785,7 @@ class NLCRuleEngine:
             deadline = deadline_due_date_for_rule(
                 "CAP-004", c.special_resolution_date
             )
-            resolution_definition = get_deadline_definition("CAP-004")
+            resolution_definition = get_deadline_definition("CAP-004", c.special_resolution_date)
             if deadline is None:
                 self._add_flag(ComplianceFlag(
                     rule_id="CAP-004",
