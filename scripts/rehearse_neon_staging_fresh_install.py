@@ -283,10 +283,11 @@ def main() -> None:
         report["status"] = "PASS"
     except Exception as exc:
         report["status"] = "FAIL"
-        report["error"] = f"{type(exc).__name__}: {exc}"
+        report["error_type"] = type(exc).__name__
         raise
     finally:
         report["finished_at_utc"] = datetime.now(timezone.utc).isoformat()
+        cleanup_error = None
         try:
             if branch_id:
                 _request("DELETE", f"{API_ROOT}/branches/{branch_id}")
@@ -295,7 +296,12 @@ def main() -> None:
             report["temporary_branch_deleted"] = False
             report["cleanup_error"] = type(cleanup_exc).__name__
             report["status"] = "FAIL"
+            cleanup_error = cleanup_exc
         _write_report(report)
+        if cleanup_error is not None:
+            raise RuntimeError(
+                "Temporary Neon child cleanup failed; inspect the recorded branch ID."
+            ) from cleanup_error
 
 
 if __name__ == "__main__":
