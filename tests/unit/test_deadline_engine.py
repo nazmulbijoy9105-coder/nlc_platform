@@ -53,10 +53,11 @@ def test_verified_nonfiling_after_due_date_is_violation():
     ) == DeadlineStatus.VIOLATION
 
 
-def test_dhaka_utc_midnight_boundary_uses_dhaka_calendar_date():
-    event = datetime(2026, 1, 1, 18, 30, tzinfo=timezone.utc)
-    filed = datetime(2026, 1, 22, 18, 0, tzinfo=timezone.utc)
-    assert evaluate("CAP-002", event, filed, definitions=[row()]) == DeadlineStatus.COMPLIANT
+def test_dhaka_calendar_date_changes_the_deadline_result_from_utc_date():
+    # UTC sees 22 January; Dhaka sees 23 January. The due date is 22 January.
+    event = datetime(2026, 1, 1, 0, 0, tzinfo=timezone.utc)
+    filed = datetime(2026, 1, 22, 20, 0, tzinfo=timezone.utc)
+    assert evaluate("CAP-002", event, filed, definitions=[row()]) == DeadlineStatus.VIOLATION
 
 
 def test_missing_definition_and_disabled_definition_fail_closed():
@@ -479,3 +480,72 @@ def test_incomplete_future_or_contradictory_facts_never_become_compliant(event, 
         "CAP-002", event, filed, definitions=[definition],
         evaluation_timestamp=evaluation,
     ) == DeadlineStatus.INSUFFICIENT_DATA
+
+
+
+def test_historical_event_selects_the_definition_effective_on_its_event_date():
+    old = replace(
+        row(21), effective_from=date(2025, 1, 1),
+        effective_to=date(2026, 1, 10), definition_version="old-version",
+    )
+    new = replace(
+        row(10), effective_from=date(2026, 1, 11),
+        definition_version="new-version",
+    )
+    assert evaluate(
+        "CAP-002", date(2026, 1, 5), date(2026, 1, 26),
+        definitions=[old, new],
+    ) == DeadlineStatus.COMPLIANT
+    assert evaluate(
+        "CAP-002", date(2026, 1, 12), date(2026, 1, 26),
+        definitions=[old, new],
+    ) == DeadlineStatus.VIOLATION
+
+
+def test_definition_and_source_effective_to_dates_are_inclusive():
+    definition = replace(
+        row(21), effective_from=date(2026, 1, 1),
+        effective_to=date(2026, 1, 10),
+        source_effective_from=date(2025, 1, 1),
+        source_effective_to=date(2026, 1, 10),
+    )
+    assert evaluate(
+        "CAP-002", date(2026, 1, 10), date(2026, 1, 31),
+        definitions=[definition],
+    ) == DeadlineStatus.COMPLIANT
+    assert evaluate(
+        "CAP-002", date(2026, 1, 11), date(2026, 2, 1),
+        definitions=[definition],
+    ) == DeadlineStatus.INSUFFICIENT_DATA
+
+
+def test_multiple_event_definitions_are_selected_by_explicit_event_type():
+    appointment = replace(row(14), event_type="APPOINTMENT", definition_version="appointment")
+    cessation = replace(row(21), event_type="CESSATION", definition_version="cessation")
+    event = date(2026, 1, 1)
+    filed = date(2026, 1, 20)
+    assert evaluate(
+        "CAP-002", event, filed, definitions=[appointment, cessation],
+        event_type="APPOINTMENT",
+    ) == DeadlineStatus.VIOLATION
+    assert evaluate(
+        "CAP-002", event, filed, definitions=[appointment, cessation],
+        event_type="CESSATION",
+    ) == DeadlineStatus.COMPLIANT
+    assert evaluate(
+        "CAP-002", event, filed, definitions=[appointment, cessation],
+    ) == DeadlineStatus.INSUFFICIENT_DATA
+
+
+def test_registry_allows_distinct_event_definitions_but_rejects_duplicate_identity():
+    appointment = replace(row(), event_type="APPOINTMENT", definition_version="appointment")
+    cessation = replace(row(), event_type="CESSATION", definition_version="cessation")
+    validate_deadline_registry(
+        [appointment, cessation], in_scope_deadline_rule_ids=["CAP-002"],
+        require_complete=False,
+    )
+    with pytest.raises(RuntimeError, match="duplicate_definition_identities"):
+        validate_deadline_registry(
+            [appointment, appointment], in_scope_deadline_rule_ids=["CAP-002"],
+            require_complete=False,
+        )
