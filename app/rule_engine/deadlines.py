@@ -318,6 +318,9 @@ def get_deadline_definition(
     timezone: str = DEFAULT_TIMEZONE,
 ) -> DeadlineDefinition | None:
     """Return the sole definition applicable to this event date and event type."""
+    if event_date is None:
+        rows = [row for row in _ACTIVE_DEFINITIONS if row.rule_id == rule_id]
+        return rows[0] if len(rows) == 1 else None
     return _select_definition(
         rule_id, event_date, _ACTIVE_DEFINITIONS,
         event_type=event_type, timezone=timezone,
