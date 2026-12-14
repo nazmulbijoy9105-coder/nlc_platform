@@ -125,12 +125,18 @@ async def load_runtime_legal_propositions(
     """
     registry = dict(QUALIFIED_LEGAL_PROPOSITION_REGISTRY)
     reviewer_ids: set[str] = set()
+    # Bound waits on the revision barrier. A stalled writer must not pin a
+    # tenant request and its company lock indefinitely; callers treat timeout
+    # as an unavailable legal-authority snapshot and fail closed.
+    await session.execute(text("SET LOCAL lock_timeout = '5s'"))
     # Hold a shared transaction lock across the complete evaluation/rescue
     # persistence path. The proposition INSERT trigger takes the matching
-    # exclusive lock, so a newer unapproved revision cannot race this snapshot.
+    # exclusive global barrier before per-rule locks, so revisions cannot race
+    # this snapshot and lock acquisition has one consistent order.
     await session.execute(
         text("SELECT public.nlc_lock_runtime_legal_propositions()")
     )
+    await session.execute(text("SET LOCAL lock_timeout = '0'"))
     result = await session.execute(
         text(
             "SELECT proposition, reviewer_qualification_verified, "
