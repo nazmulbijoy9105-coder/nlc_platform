@@ -54,6 +54,11 @@ class DeadlineDefinition:
     holiday_source_citation: str | None = None
     holiday_dates_present: bool = False
     holiday_data_hash: str | None = None
+    event_type: str = ""
+    effective_from: date | None = None
+    effective_to: date | None = None
+    source_effective_from: date | None = None
+    source_effective_to: date | None = None
 
     def __post_init__(self) -> None:
         if not self.rule_id.strip():
@@ -185,10 +190,11 @@ def evaluate(
             f"{rule_id} is classified as a no-deadline rule; deadline evaluation is prohibited"
         )
     active_definitions = _ACTIVE_DEFINITIONS if definitions is None else tuple(definitions)
-    rows = [row for row in active_definitions if row.rule_id == rule_id]
-    if len(rows) != 1:
+    definition = _select_definition(
+        rule_id, event_date, active_definitions, event_type=None, timezone=timezone
+    )
+    if definition is None:
         return DeadlineStatus.INSUFFICIENT_DATA
-    definition = rows[0]
     if (
         not definition.enabled
         or definition.scope not in {"RJSC_PRIVATE_LTD", "RJSC_ONLY"}
@@ -234,10 +240,48 @@ def evaluate(
     return DeadlineStatus.INSUFFICIENT_DATA
 
 
+def _definition_applies(
+    definition: DeadlineDefinition,
+    event_date: date | datetime | None,
+    event_type: str | None,
+    timezone: str,
+) -> bool:
+    if event_date is None:
+        return False
+    local_event = _local_date(event_date, timezone)
+    for start, end in (
+        (definition.effective_from, definition.effective_to),
+        (definition.source_effective_from, definition.source_effective_to),
+    ):
+        if start is not None and local_event < start:
+            return False
+        # Effective-to is inclusive: the recorded final effective date remains covered.
+        if end is not None and local_event > end:
+            return False
+    return event_type is None or not definition.event_type or definition.event_type == event_type
+
+
+def _select_definition(
+    rule_id: str,
+    event_date: date | datetime | None,
+    definitions: Iterable[DeadlineDefinition],
+    *,
+    event_type: str | None,
+    timezone: str,
+) -> DeadlineDefinition | None:
+    matches = [
+        row for row in definitions
+        if row.rule_id == rule_id and _definition_applies(row, event_date, event_type, timezone)
+    ]
+    # Ambiguous overlapping legal versions or event identities must not be guessed.
+    return matches[0] if len(matches) == 1 else None
+
+
 def validate_deadline_registry(
     definitions: Iterable[DeadlineDefinition],
     *,
     in_scope_deadline_rule_ids: Iterable[str],
+    require_complete: bool = True,
 ) -> None:
     rows = list(definitions)
     from canonical_architecture.rjsc_scope import RJSC_NO_DEADLINE_RULE_IDS
@@ -247,22 +291,37 @@ def validate_deadline_registry(
             "deadline definitions exist for rules classified with no deadline: "
             f"{invalid_no_deadline}"
         )
-    by_id: dict[str, list[DeadlineDefinition]] = {}
+    identities: set[tuple[object, ...]] = set()
+    duplicates: list[tuple[object, ...]] = []
     for row in rows:
-        by_id.setdefault(row.rule_id, []).append(row)
-    duplicates = sorted(rule_id for rule_id, matches in by_id.items() if len(matches) != 1)
-    missing = sorted(set(in_scope_deadline_rule_ids) - set(by_id))
-    if duplicates or missing:
+        identity = (
+            row.rule_id, row.event_type, row.anchor_event,
+            row.effective_from, row.effective_to, row.definition_version,
+        )
+        if identity in identities:
+            duplicates.append(identity)
+        identities.add(identity)
+    present_rule_ids = {row.rule_id for row in rows}
+    missing = sorted(set(in_scope_deadline_rule_ids) - present_rule_ids)
+    if duplicates or (require_complete and missing):
         raise RuntimeError(
-            "deadline registry incomplete: "
-            f"duplicates={duplicates}, missing={missing}"
+            "deadline registry invalid: "
+            f"duplicate_definition_identities={duplicates}, missing={missing}"
         )
 
 
-def get_deadline_definition(rule_id: str) -> DeadlineDefinition | None:
-    """Return the unique loaded definition for a rule, including disabled candidates."""
-    rows = [row for row in _ACTIVE_DEFINITIONS if row.rule_id == rule_id]
-    return rows[0] if len(rows) == 1 else None
+def get_deadline_definition(
+    rule_id: str,
+    event_date: date | datetime | None = None,
+    *,
+    event_type: str | None = None,
+    timezone: str = DEFAULT_TIMEZONE,
+) -> DeadlineDefinition | None:
+    """Return the sole definition applicable to this event date and event type."""
+    return _select_definition(
+        rule_id, event_date, _ACTIVE_DEFINITIONS,
+        event_type=event_type, timezone=timezone,
+    )
 
 
 def deadline_due_date_for_rule(
@@ -274,7 +333,7 @@ def deadline_due_date_for_rule(
     """Return the due date from the active table snapshot; unresolved rows fail closed."""
     if event_date is None:
         return None
-    definition = get_deadline_definition(rule_id)
+    definition = get_deadline_definition(rule_id, event_date, timezone=timezone)
     if definition is None:
         return None
     if (
@@ -317,8 +376,13 @@ def deadline_table_hash(definitions: Iterable[DeadlineDefinition]) -> str:
             "holiday_source_citation": row.holiday_source_citation,
             "holiday_dates_present": row.holiday_dates_present,
             "holiday_data_hash": row.holiday_data_hash,
+            "event_type": row.event_type,
+            "effective_from": row.effective_from.isoformat() if row.effective_from else None,
+            "effective_to": row.effective_to.isoformat() if row.effective_to else None,
+            "source_effective_from": row.source_effective_from.isoformat() if row.source_effective_from else None,
+            "source_effective_to": row.source_effective_to.isoformat() if row.source_effective_to else None,
         }
-        for row in sorted(definitions, key=lambda item: item.rule_id)
+        for row in sorted(definitions, key=lambda item: (item.rule_id, item.event_type, item.anchor_event, item.effective_from or date.min, item.definition_version))
     ]
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
