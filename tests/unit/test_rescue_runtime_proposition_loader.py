@@ -13,6 +13,8 @@ def test_rescue_evaluation_loads_persisted_legal_approvals_before_engine():
     assert "profile.legal_proposition_registry" in source
     assert "profile.qualified_legal_reviewer_ids" in source
     assert "No candidate-registry fallback is permitted." in source
+    assert "resolve_current_fact_versions(fact_rows)" in source
+    assert '"preserved_verified_hold": bool(' in source
 
 def test_rescue_step_actions_recheck_approval_and_court_order_holds():
     source = RESCUE_API.read_text(encoding="utf-8")
@@ -23,4 +25,5 @@ def test_rescue_step_actions_recheck_approval_and_court_order_holds():
     assert "proposition_authorization_status(" in body
     assert "require_persisted=True" in body
     assert "agm_court_order_evidence" in body
+    assert "resolve_current_fact_versions(fact_rows)" in body
     assert "Rescue action blocked by a verified court-order review hold." in body
