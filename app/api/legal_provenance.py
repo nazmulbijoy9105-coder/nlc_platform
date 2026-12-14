@@ -750,6 +750,16 @@ async def register_deadline_definition(
     ).scalar_one_or_none()
     if source is None:
         raise HTTPException(409, "The deadline mapping references a missing source")
+    identity_key = "|".join((
+        mapping.rule_id, body.event_type, body.anchor_event,
+        body.effective_from.isoformat(),
+        body.effective_to.isoformat() if body.effective_to else "open",
+        str(mapping.source_id), str(mapping.id),
+    ))
+    await db.execute(
+        text("SELECT pg_advisory_xact_lock(hashtext(:identity_key))"),
+        {"identity_key": identity_key},
+    )
     existing = (
         await db.execute(
             select(LegalDeadlineDefinition)
@@ -758,6 +768,7 @@ async def register_deadline_definition(
                 LegalDeadlineDefinition.source_id == mapping.source_id,
                 LegalDeadlineDefinition.mapping_id == mapping.id,
                 LegalDeadlineDefinition.event_type == body.event_type,
+                LegalDeadlineDefinition.anchor_event == body.anchor_event,
                 LegalDeadlineDefinition.effective_from == body.effective_from,
                 LegalDeadlineDefinition.effective_to == body.effective_to,
                 LegalDeadlineDefinition.title == body.title,
@@ -766,6 +777,27 @@ async def register_deadline_definition(
         )
     ).scalar_one_or_none()
     if existing is not None:
+        same_payload = (
+            existing.form == body.form
+            and existing.deadline_days == body.deadline_days
+            and existing.deadline_direction == body.deadline_direction
+            and existing.counting_convention == (
+                "CLEAR_DAYS" if body.unit == "CLEAR_DAYS" else body.counting_convention
+            )
+            and existing.statutory_section == (body.statutory_section or mapping.provision_citation)
+            and existing.source_url == (body.source_url or source.official_url)
+            and existing.scope == body.scope
+            and existing.offset == body.offset
+            and existing.unit == body.unit
+            and existing.adjustment == body.adjustment
+            and existing.exclude_trigger_day == body.exclude_trigger_day
+            and existing.holidays == [item.isoformat() for item in body.holidays]
+            and existing.weekend_days == body.weekend_days
+            and existing.holiday_calendar_version == body.holiday_calendar_version
+            and existing.holiday_source_citation == body.holiday_source_citation
+        )
+        if not same_payload:
+            raise HTTPException(409, "A deadline definition already exists for this legal identity and effective interval with different contents; create a new effective version.")
         return {
             "definition_id": str(existing.id),
             "rule_id": existing.rule_id,
