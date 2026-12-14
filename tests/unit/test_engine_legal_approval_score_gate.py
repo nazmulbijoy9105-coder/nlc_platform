@@ -16,6 +16,7 @@ def test_incomplete_persisted_approval_snapshot_withholds_score_even_if_switch_o
     import app.rule_engine.engine as engine_module
 
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda: True)
     company = CompanyProfile(
         company_id="approval-gate-test",
         company_name="Synthetic approval-gate test company",
