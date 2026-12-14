@@ -187,3 +187,44 @@ def test_persisted_rescue_outcome_and_public_sequence_contract():
         for returned in returned_dicts
         for key, value in zip(returned.keys, returned.values, strict=True)
     )
+
+
+class _Savepoint:
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, exc_type, exc, tb):
+        return False
+
+
+@pytest.mark.asyncio
+async def test_approval_loader_failure_keeps_outer_tenant_transaction_and_fails_closed(
+    evaluation, monkeypatch,
+):
+    from unittest.mock import AsyncMock
+
+    facts_result = MagicMock()
+    facts_result.scalars.return_value.all.return_value = []
+    catalogue_result = MagicMock()
+    catalogue_result.scalars.return_value.all.return_value = _catalogue_rows()
+    evaluation.service.db.execute.side_effect = [
+        MagicMock(), facts_result, catalogue_result,
+    ]
+    evaluation.service.db.begin_nested = MagicMock(return_value=_Savepoint())
+    monkeypatch.setattr(
+        "app.services.legal_proposition_runtime.load_runtime_legal_propositions",
+        AsyncMock(side_effect=RuntimeError("approval register unavailable")),
+    )
+    monkeypatch.setattr("app.rule_engine.engine.LEGAL_SCORE_RELEASED", True)
+
+    result = await evaluation.service.evaluate_company(
+        evaluation.company_id, rule_engine=evaluation.engine,
+    )
+
+    profile = evaluation.engine.evaluate.call_args.args[0]
+    assert profile.legal_proposition_load_failed is True
+    assert profile.qualified_legal_reviewer_ids == frozenset()
+    assert result["score"] is None
+    evaluation.service.db.begin_nested.assert_called_once()
+    evaluation.service.db.rollback.assert_not_called()
+    evaluation.persist.assert_awaited_once()
