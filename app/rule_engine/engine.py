@@ -4805,9 +4805,9 @@ class NLCRuleEngine:
                     and (
                         f.severity == Severity.RED
                         or (
-                        f.severity == Severity.BLACK
-                        and f.rule_id in AUTHORIZED_BLACK_OVERRIDE_RULE_IDS
-                        and f.is_black_override
+                            f.severity == Severity.BLACK
+                            and f.rule_id in AUTHORIZED_BLACK_OVERRIDE_RULE_IDS
+                            and f.is_black_override
                         )
                     )
                 ):
