@@ -323,7 +323,12 @@ class TestComplianceService:
             score_breakdown=score_breakdown,
             rescue_sequence=None,
         )
-        mock_engine = SimpleNamespace(evaluate=Mock(return_value=mock_output))
+        mock_engine = SimpleNamespace(
+            evaluate=Mock(return_value=mock_output),
+            _calculate_score=Mock(return_value=score_breakdown),
+            _generate_rescue_sequence=Mock(return_value=None),
+            _build_rescue_dispositions=Mock(return_value=[]),
+        )
 
         # Use the row produced by the real Alembic migration chain. The test
         # must not seed or rewrite catalogue data to make identity binding pass.

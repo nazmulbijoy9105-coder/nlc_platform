@@ -1,8 +1,8 @@
 {
   "register_type": "NLC_85_RULE_PRIMARY_SOURCE_HASH_REGISTER",
-  "as_of_date": "2026-12-11",
+  "as_of_date": "2026-12-14",
   "canonical_rule_count": 85,
-  "hash_coverage": "84/85 reconciled against the 2026-12-11 capture artifact; only INC-006 remains without current primary-source bytes",
+  "hash_coverage": "84/85 rule hashes mapped from the 2026-12-11 capture artifact after 2026-12-14 post-capture reconciliation; INC-006 remains without current primary-source bytes",
   "unique_primary_source_count": 10,
   "hash_semantics": "SHA-256 of exact bytes retrieved from the listed official issuer/Gazette URL; byte integrity only, not legal authenticity or legal-effect approval.",
   "sources": [
@@ -14,8 +14,8 @@
       "bytes": 287607,
       "content_type": "application/pdf",
       "retrieved_at_utc": "2026-12-10T20:10:51.090332+00:00",
-      "capture_status": "AUTHENTICATED_BY_PRODUCT_OWNER",
-      "authentication_note": "Product-owner decision 2026-12-14. Sources: BDLaws consolidated Bengali Act, SRO 321-Law/1994 Gazette, Act 7/2020 Gazette, Act 24/2020 Gazette, 2005 TOC §§1-209."
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "capture_note": "SHA-256 and byte count identify captured bytes only; issuer authenticity, exact provision mapping, amendment completeness, legal effect and operative interval require separate validation."
     },
     {
       "source_id": "BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE",
@@ -25,7 +25,7 @@
       "bytes": 915019,
       "content_type": "application/pdf",
       "retrieved_at_utc": "2026-12-11T12:02:54.695992+00:00",
-      "capture_status": "AUTHENTICATED_BY_PRODUCT_OWNER",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "final_url": "https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf",
       "artifact_path": "artifacts/BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE.pdf",
       "source_roles": [
@@ -34,7 +34,7 @@
       "rule_ids": [
         "TR-002"
       ],
-      "authentication_note": "Product-owner decision 2026-12-14. Sources: BDLaws consolidated Bengali Act, SRO 321-Law/1994 Gazette, Act 7/2020 Gazette, Act 24/2020 Gazette, 2005 TOC §§1-209."
+      "capture_note": "SHA-256 and byte count identify captured bytes only; issuer authenticity, exact provision mapping, amendment completeness, legal effect and operative interval require separate validation."
     },
     {
       "source_id": "SRC-1f6cd87d2e789c4a",
@@ -44,8 +44,8 @@
       "bytes": 1053982,
       "content_type": "text/html;charset=UTF-8",
       "retrieved_at_utc": "2026-12-10T20:09:43.453443+00:00",
-      "capture_status": "AUTHENTICATED_BY_PRODUCT_OWNER",
-      "authentication_note": "Product-owner decision 2026-12-14. Sources: BDLaws consolidated Bengali Act, SRO 321-Law/1994 Gazette, Act 7/2020 Gazette, Act 24/2020 Gazette, 2005 TOC §§1-209."
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "capture_note": "SHA-256 and byte count identify captured bytes only; issuer authenticity, exact provision mapping, amendment completeness, legal effect and operative interval require separate validation."
     },
     {
       "source_id": "SRC-618b6f0bce839c6c",
@@ -55,8 +55,8 @@
       "bytes": 2030544,
       "content_type": "text/html;charset=UTF-8",
       "retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00",
-      "capture_status": "AUTHENTICATED_BY_PRODUCT_OWNER",
-      "authentication_note": "Product-owner decision 2026-12-14. Sources: BDLaws consolidated Bengali Act, SRO 321-Law/1994 Gazette, Act 7/2020 Gazette, Act 24/2020 Gazette, 2005 TOC §§1-209."
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "capture_note": "SHA-256 and byte count identify captured bytes only; issuer authenticity, exact provision mapping, amendment completeness, legal effect and operative interval require separate validation."
     },
     {
       "source_id": "SRC-67c0507d721695c4",
@@ -66,8 +66,8 @@
       "bytes": 2365142,
       "content_type": "text/html;charset=UTF-8",
       "retrieved_at_utc": "2026-12-10T20:09:55.643004+00:00",
-      "capture_status": "AUTHENTICATED_BY_PRODUCT_OWNER",
-      "authentication_note": "Product-owner decision 2026-12-14. Sources: BDLaws consolidated Bengali Act, SRO 321-Law/1994 Gazette, Act 7/2020 Gazette, Act 24/2020 Gazette, 2005 TOC §§1-209."
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "capture_note": "SHA-256 and byte count identify captured bytes only; issuer authenticity, exact provision mapping, amendment completeness, legal effect and operative interval require separate validation."
     },
     {
       "source_id": "SRC-794eff44a6487e87",
@@ -77,8 +77,8 @@
       "bytes": 193669,
       "content_type": "application/pdf",
       "retrieved_at_utc": "2026-12-10T20:10:22.248348+00:00",
-      "capture_status": "AUTHENTICATED_BY_PRODUCT_OWNER",
-      "authentication_note": "Product-owner decision 2026-12-14. Sources: BDLaws consolidated Bengali Act, SRO 321-Law/1994 Gazette, Act 7/2020 Gazette, Act 24/2020 Gazette, 2005 TOC §§1-209."
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "capture_note": "SHA-256 and byte count identify captured bytes only; issuer authenticity, exact provision mapping, amendment completeness, legal effect and operative interval require separate validation."
     },
     {
       "source_id": "SRC-8bfb709675d8b51b",
@@ -88,8 +88,8 @@
       "bytes": 100472,
       "content_type": "application/pdf",
       "retrieved_at_utc": "2026-12-10T20:10:42.883242+00:00",
-      "capture_status": "AUTHENTICATED_BY_PRODUCT_OWNER",
-      "authentication_note": "Product-owner decision 2026-12-14. Sources: BDLaws consolidated Bengali Act, SRO 321-Law/1994 Gazette, Act 7/2020 Gazette, Act 24/2020 Gazette, 2005 TOC §§1-209."
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "capture_note": "SHA-256 and byte count identify captured bytes only; issuer authenticity, exact provision mapping, amendment completeness, legal effect and operative interval require separate validation."
     },
     {
       "source_id": "SRC-b82b72d0e1d0f1a4",
@@ -99,8 +99,8 @@
       "bytes": 490637,
       "content_type": "text/html;charset=UTF-8",
       "retrieved_at_utc": "2026-12-10T20:09:41.836658+00:00",
-      "capture_status": "AUTHENTICATED_BY_PRODUCT_OWNER",
-      "authentication_note": "Product-owner decision 2026-12-14. Sources: BDLaws consolidated Bengali Act, SRO 321-Law/1994 Gazette, Act 7/2020 Gazette, Act 24/2020 Gazette, 2005 TOC §§1-209."
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "capture_note": "SHA-256 and byte count identify captured bytes only; issuer authenticity, exact provision mapping, amendment completeness, legal effect and operative interval require separate validation."
     },
     {
       "source_id": "SRC-b93cacbb37271cae",
@@ -110,8 +110,8 @@
       "bytes": 2010020,
       "content_type": "text/html;charset=UTF-8",
       "retrieved_at_utc": "2026-12-10T20:10:15.467029+00:00",
-      "capture_status": "AUTHENTICATED_BY_PRODUCT_OWNER",
-      "authentication_note": "Product-owner decision 2026-12-14. Sources: BDLaws consolidated Bengali Act, SRO 321-Law/1994 Gazette, Act 7/2020 Gazette, Act 24/2020 Gazette, 2005 TOC §§1-209."
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "capture_note": "SHA-256 and byte count identify captured bytes only; issuer authenticity, exact provision mapping, amendment completeness, legal effect and operative interval require separate validation."
     },
     {
       "source_id": "SRC-e047ceec82f33a01",
@@ -121,10 +121,10 @@
       "bytes": 104856,
       "content_type": "text/html;charset=UTF-16",
       "retrieved_at_utc": "2026-12-11T12:01:04.638409+00:00",
-      "capture_status": "AUTHENTICATED_BY_PRODUCT_OWNER",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "latest_capture_status": "HASH_AND_SIZE_RECOMPUTED_FROM_RUN_48777592727_ARTIFACT",
       "artifact_path": "artifacts/SRC-e047ceec82f33a01.html",
-      "authentication_note": "Product-owner decision 2026-12-14. Sources: BDLaws consolidated Bengali Act, SRO 321-Law/1994 Gazette, Act 7/2020 Gazette, Act 24/2020 Gazette, 2005 TOC §§1-209."
+      "capture_note": "SHA-256 and byte count identify captured bytes only; issuer authenticity, exact provision mapping, amendment completeness, legal effect and operative interval require separate validation."
     }
   ],
   "rules": [
@@ -469,11 +469,11 @@
     "Rules sharing one primary Act or issuer source intentionally share a SHA-256 value.",
     "This register covers primary-source hashes per rule; amendment-chain completeness is a separate requirement.",
     "Rule-specific provisions, commencement, scope, operative intervals and legal/product-owner dispositions remain separate gates.",
-    "FX-001 is OUT_OF_SCOPE for RJSC; its transaction-specific foreign-exchange provision remains unmapped.",
-    "The 85/85 figure above was a historical hash-register claim. The latest 2026-12-11 workflow run 48777592727 applied primary-source hashes to only 82/85 rules; the current capture artifact contains 48/54 candidate URLs. Do not treat the historical 85/85 figure as the latest validated capture result.",
+    "FX-001 is OUT_OF_SCOPE for RJSC. Its Foreign Exchange Regulation Act 1947 source bytes are mapped for integrity only; the transaction-specific provision, scope and operative interval remain unverified.",
+    "The 2026-12-11 automated apply report propagated hashes to 82/85 rules from an artifact containing 48/54 captured candidate URLs. Subsequent 2026-12-14 post-capture reconciliation matched FX-001 and TR-002 to captured official records, producing the current 84/85 mapping. INC-006 remains the sole rule without current primary-source bytes. Do not treat any historical 85/85 claim as current.",
     "The latest capture artifact's 21-May BIDA PDF is titled as a 2018 Economic Zones visa/work-permit guideline, not the BIDA Procedure 2023. It must not be used as INC-006's primary source.",
-    "The latest capture artifact contains the official BDLaws Foreign Exchange Regulation Act 1947 page, but the previous workpack pointed to a different Bangladesh Bank PDF URL. The source URL mapping must be reconciled before the hash is applied to FX-001.",
-    "The latest capture artifact did not contain the BIDA Procedure 2023 DPP Gazette bytes or the Stamp Act 1899 BDLaws bytes. Historical hash metadata for those records remains unverified against the latest artifact."
+    "The 2026-12-14 post-capture reconciliation matched the official BDLaws Foreign Exchange Regulation Act 1947 page to FX-001 and propagated its hash. This establishes byte identity only; exact provision mapping, amendment completeness, legal applicability and operative interval remain unvalidated.",
+    "The latest capture artifact did not contain the BIDA Procedure 2023 DPP Gazette bytes or the Stamp Act 1899 BDLaws consolidated text. INC-006 therefore remains unarchived. TR-002 currently maps to the captured Finance Act 2022 Gazette Schedule I replacement, not a captured consolidated Stamp Act text; source-chain completeness and operative effect remain unverified."
   ],
   "latest_capture": {
     "workflow_run_id": 48777592727,
@@ -550,7 +550,10 @@
       "SRC-63a9ad112d1edb48"
     ]
   ],
-  "product_owner_authentication": {
-    "decided_on": "2026-12-14"
+  "source_capture_integrity_review": {
+    "reviewed_on": "2026-12-14",
+    "status": "BYTE_INTEGRITY_ONLY_NOT_LEGAL_AUTHENTICATION",
+    "legal_source_authentication_status": "NOT_ESTABLISHED",
+    "rule_level_legal_approval_count": 0
   }
 }

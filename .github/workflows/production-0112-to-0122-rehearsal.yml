@@ -16,6 +16,11 @@ on:
       - "scripts/rehearse_neon_staging_fresh_install.py"
       - "tests/unit/**"
       - ".github/workflows/production-0112-to-0122-rehearsal.yml"
+name: Legacy production snapshot migration rehearsal (manual)
+
+on:
+  workflow_dispatch:
+
 permissions:
   contents: read
 

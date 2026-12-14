@@ -299,9 +299,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "ACC-002",
@@ -490,9 +497,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "ACC-003",
@@ -673,9 +687,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "AGM-001",
@@ -910,13 +931,20 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
         "historical_version_mapping_status": "NOT_VALIDATED",
         "canonical_engine_basis": "Section 81(1), Companies Act 1994 (Bangladesh)",
         "legacy_seed_basis": "Section 81, Companies Act 1994 (Bangladesh)",
         "migration_reconciliation_status": "ENGINE_AND_CURRENT_SEED_RECONCILED; HISTORICAL_SOURCE_CLAIM_RETAINED",
-        "legal_confirmation_status": "NOT_COUNSEL_APPROVED"
-      }
+        "legal_confirmation_status": "NOT_COUNSEL_APPROVED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "AGM-002",
@@ -1281,9 +1309,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "AGM-003",
@@ -1668,9 +1703,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "AGM-004",
@@ -2055,9 +2097,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "AGM-005",
@@ -2454,15 +2503,22 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
       },
       "excluded_provision_candidates": [
         {
           "provision": "89",
           "reason": "Section 89 concerns minutes; it is not the AGM quorum provision. Retain s.89 under AGM-006 only."
         }
-      ]
+      ],
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "AGM-006",
@@ -2636,9 +2692,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "AGM-007",
@@ -2845,8 +2908,12 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
       },
       "excluded_provision_candidates": [
         {
@@ -2856,7 +2923,10 @@
       ],
       "unresolved_items": [
         "Citation correction: section 130 is not supported for adjourned-meeting notice. Section 85(1)(a) is only a candidate; the operative Articles and adjournment-specific requirements must be reviewed."
-      ]
+      ],
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "AR-001",
@@ -3045,9 +3115,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "AR-002",
@@ -3317,15 +3394,22 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
       },
       "excluded_provision_candidates": [
         {
           "provision": "346",
           "reason": "Section 346 is the Registrar's defunct-company strike-off procedure, not the annual-return obligation. Annual return duty is s.36 read with Schedule X; strike-off process is separate and should be handled by ESC rules."
         }
-      ]
+      ],
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "AR-003",
@@ -3595,15 +3679,22 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
       },
       "excluded_provision_candidates": [
         {
           "provision": "346",
           "reason": "Section 346 is the Registrar's defunct-company strike-off procedure, not the annual-return obligation. Annual return duty is s.36 read with Schedule X; strike-off process is separate and should be handled by ESC rules."
         }
-      ]
+      ],
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "AR-004",
@@ -3761,9 +3852,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "AUD-001",
@@ -3949,9 +4047,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "AUD-002",
@@ -4162,9 +4267,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "AUD-003",
@@ -4379,9 +4491,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "AUD-004",
@@ -4550,9 +4669,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "AUD-005",
@@ -4719,9 +4845,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "BNK-001",
@@ -4859,9 +4992,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "BNK-002",
@@ -5027,9 +5167,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "BNK-003",
@@ -5167,9 +5314,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "BOD-001",
@@ -5358,9 +5512,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "BOD-002",
@@ -5560,9 +5721,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "BOD-003",
@@ -5762,9 +5930,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "BSEC-001",
@@ -6010,9 +6185,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "72ae5382fa965d5515a880727f56c9f06811bce8bebc30669cb8794abdf96ab9",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-794eff44a6487e87",
+        "source_capture_url": "https://sec.gov.bd/storage/laws/Gazette_Notification_on_Financial_Reporting_and_Disclosure_08.08.2018.pdf",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:22.248348+00:00"
+      },
+      "source_document_hash": "72ae5382fa965d5515a880727f56c9f06811bce8bebc30669cb8794abdf96ab9",
+      "source_hash_source_id": "SRC-794eff44a6487e87",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "BSEC-002",
@@ -6260,9 +6442,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "d57cc282ab771c1caa34883a8ebe737ac98ff66c06608fd44a03c766a2ed5ed4",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "BD_BSEC_CGC_2018",
+        "source_capture_url": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:51.090332+00:00"
+      },
+      "source_document_hash": "d57cc282ab771c1caa34883a8ebe737ac98ff66c06608fd44a03c766a2ed5ed4",
+      "source_hash_source_id": "BD_BSEC_CGC_2018",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "BSEC-003",
@@ -6518,9 +6707,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "d57cc282ab771c1caa34883a8ebe737ac98ff66c06608fd44a03c766a2ed5ed4",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "BD_BSEC_CGC_2018",
+        "source_capture_url": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:51.090332+00:00"
+      },
+      "source_document_hash": "d57cc282ab771c1caa34883a8ebe737ac98ff66c06608fd44a03c766a2ed5ed4",
+      "source_hash_source_id": "BD_BSEC_CGC_2018",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "BSEC-004",
@@ -6770,9 +6966,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "d57cc282ab771c1caa34883a8ebe737ac98ff66c06608fd44a03c766a2ed5ed4",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "BD_BSEC_CGC_2018",
+        "source_capture_url": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:51.090332+00:00"
+      },
+      "source_document_hash": "d57cc282ab771c1caa34883a8ebe737ac98ff66c06608fd44a03c766a2ed5ed4",
+      "source_hash_source_id": "BD_BSEC_CGC_2018",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "CAP-001",
@@ -7081,9 +7284,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "CAP-002",
@@ -7410,9 +7620,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "CAP-003",
@@ -7627,9 +7844,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "CAP-004",
@@ -7824,9 +8048,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "CHG-001",
@@ -8158,9 +8389,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "DEF-001",
@@ -8497,9 +8735,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "DEF-002",
@@ -8675,9 +8920,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "DIR-001",
@@ -8948,9 +9200,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "DIR-002",
@@ -9176,9 +9435,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "DIR-003",
@@ -9539,9 +9805,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "DIR-004",
@@ -9816,9 +10089,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "DIR-005",
@@ -9988,9 +10268,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "DIR-006",
@@ -10126,9 +10413,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "DIR-007",
@@ -10504,9 +10798,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "DIR-008",
@@ -10702,9 +11003,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "DIR-010",
@@ -10884,9 +11192,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "ESC-001",
@@ -11142,9 +11457,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "ESC-002",
@@ -11398,9 +11720,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "ESC-003",
@@ -11608,9 +11937,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "ESC-004",
@@ -11748,9 +12084,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "ESC-005",
@@ -11890,9 +12233,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "FX-001",
@@ -12151,13 +12501,14 @@
         "reviewer_decision_reference": null,
         "source_capture_sha256": "9f46f7b4e8786611b3a1fcfeaffd4dbc443e40b64e00b4b993790d139934de54",
         "historical_version_mapping_status": "NOT_VALIDATED",
-        "source_capture_status": "AUTHENTICATED_BY_PRODUCT_OWNER",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-218.html",
         "source_capture_bytes": 104856,
         "source_capture_content_type": "text/html;charset=UTF-16",
         "source_capture_retrieved_at_utc": "2026-12-11T12:01:04.638409+00:00",
         "source_capture_artifact_path": "artifacts/SRC-e047ceec82f33a01.html",
-        "source_capture_workflow_run_id": 48777592727
+        "source_capture_workflow_run_id": 48777592727,
+        "source_capture_source_id": "SRC-e047ceec82f33a01"
       },
       "rjsc_scope": {
         "scope_version": "RJSC_SCOPE_2026-11-24.1",
@@ -12174,7 +12525,10 @@
       "unresolved_items": [
         "RJSC SCOPE: FX-001 is explicitly OUT_OF_SCOPE under scope version RJSC_SCOPE_2026-11-24.1 (NON_RJSC_EXTERNAL_REGULATORY). It must not affect RJSC score, risk band, rescue triggers, release, persistence or decision hashing. The underlying external foreign-exchange duty is not waived; its exact conduct/provision remains unmapped because the seed rule is generic."
       ],
-      "additional_scope_note": " FX-001 is outside the RJSC product scope and must remain excluded from RJSC scoring, risk, rescue and release. The current primary byte capture is the official BDLaws consolidated text; the original 1947 Gazette has not been located."
+      "additional_scope_note": " FX-001 is outside the RJSC product scope and must remain excluded from RJSC scoring, risk, rescue and release. The current primary byte capture is the official BDLaws consolidated text; the original 1947 Gazette has not been located.",
+      "source_document_hash": "9f46f7b4e8786611b3a1fcfeaffd4dbc443e40b64e00b4b993790d139934de54",
+      "source_hash_source_id": "SRC-e047ceec82f33a01",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "INC-001",
@@ -12431,9 +12785,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "INC-003",
@@ -12681,9 +13042,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "INC-004",
@@ -12896,9 +13264,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "INC-005",
@@ -13093,9 +13468,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "23dd3f50cfe1ea67747fc933e890f55f0230d8b104dc3e8db63a000ae5eee59f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-8bfb709675d8b51b",
+        "source_capture_url": "https://www.bb.org.bd/mediaroom/circulars/fepd/mar042018fepd08e.pdf",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:42.883242+00:00"
+      },
+      "source_document_hash": "23dd3f50cfe1ea67747fc933e890f55f0230d8b104dc3e8db63a000ae5eee59f",
+      "source_hash_source_id": "SRC-8bfb709675d8b51b",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "INC-006",
@@ -13242,9 +13624,14 @@
         "reviewer_decision_reference": null,
         "source_capture_sha256": null,
         "historical_version_mapping_status": "NOT_VALIDATED",
-        "source_capture_status": "NOT_CAPTURED_IN_LATEST_2026-12-11_ARTIFACT"
+        "source_capture_status": "SOURCE_NOT_ARCHIVED",
+        "source_capture_source_id": null,
+        "source_capture_url": null
       },
-      "additional_scope_note": " The file previously labelled as the 21 May 2023 BIDA Procedure is actually the 2018 Economic Zones visa/work-permit guideline and must not be relied upon for INC-006. The 29 May 2023 DPP Gazette copy is the corrected primary source candidate."
+      "additional_scope_note": " The file previously labelled as the 21 May 2023 BIDA Procedure is actually the 2018 Economic Zones visa/work-permit guideline and must not be relied upon for INC-006. The 29 May 2023 DPP Gazette copy is the corrected primary source candidate.",
+      "source_document_hash": null,
+      "source_hash_source_id": null,
+      "source_hash_status": "SOURCE_NOT_ARCHIVED"
     },
     {
       "rule_id": "INC-007",
@@ -13578,9 +13965,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "LBR-001",
@@ -13983,9 +14377,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "f7ac2be5cec95e7648e77d1047cc7b844121691d3e7d3b23dadb4ca936001f4d",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-b93cacbb37271cae",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-952.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:15.467029+00:00"
+      },
+      "source_document_hash": "f7ac2be5cec95e7648e77d1047cc7b844121691d3e7d3b23dadb4ca936001f4d",
+      "source_hash_source_id": "SRC-b93cacbb37271cae",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "LBR-002",
@@ -14388,9 +14789,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "f7ac2be5cec95e7648e77d1047cc7b844121691d3e7d3b23dadb4ca936001f4d",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-b93cacbb37271cae",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-952.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:15.467029+00:00"
+      },
+      "source_document_hash": "f7ac2be5cec95e7648e77d1047cc7b844121691d3e7d3b23dadb4ca936001f4d",
+      "source_hash_source_id": "SRC-b93cacbb37271cae",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "LBR-003",
@@ -14564,9 +14972,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "f7ac2be5cec95e7648e77d1047cc7b844121691d3e7d3b23dadb4ca936001f4d",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-b93cacbb37271cae",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-952.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:15.467029+00:00"
+      },
+      "source_document_hash": "f7ac2be5cec95e7648e77d1047cc7b844121691d3e7d3b23dadb4ca936001f4d",
+      "source_hash_source_id": "SRC-b93cacbb37271cae",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "MEM-001",
@@ -14747,9 +15162,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "OFF-001",
@@ -14951,9 +15373,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "REG-001",
@@ -15134,9 +15563,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "REG-002",
@@ -15417,9 +15853,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "REG-003",
@@ -15641,9 +16084,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "SH-001",
@@ -15810,9 +16260,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "SH-002",
@@ -15979,9 +16436,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "SH-003",
@@ -16148,9 +16612,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "STR-001",
@@ -16364,9 +16835,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "STR-002",
@@ -16584,9 +17062,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "STR-003",
@@ -16792,9 +17277,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "TAX-001",
@@ -16967,9 +17459,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "323499e232db743602ec2f0ad904f927e084530a0fdc3b55f15b35055915ad3e",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-67c0507d721695c4",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-1429.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:09:55.643004+00:00"
+      },
+      "source_document_hash": "323499e232db743602ec2f0ad904f927e084530a0fdc3b55f15b35055915ad3e",
+      "source_hash_source_id": "SRC-67c0507d721695c4",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "TAX-002",
@@ -17219,9 +17718,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "d26d5bbb5b2e27119c011d58c91e330aaf7307247df297d59d63cb68eada6f5a",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-1f6cd87d2e789c4a",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-1106.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:09:43.453443+00:00"
+      },
+      "source_document_hash": "d26d5bbb5b2e27119c011d58c91e330aaf7307247df297d59d63cb68eada6f5a",
+      "source_hash_source_id": "SRC-1f6cd87d2e789c4a",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "TAX-003",
@@ -17393,9 +17899,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "323499e232db743602ec2f0ad904f927e084530a0fdc3b55f15b35055915ad3e",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-67c0507d721695c4",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-1429.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:09:55.643004+00:00"
+      },
+      "source_document_hash": "323499e232db743602ec2f0ad904f927e084530a0fdc3b55f15b35055915ad3e",
+      "source_hash_source_id": "SRC-67c0507d721695c4",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "TAX-004",
@@ -17615,9 +18128,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "323499e232db743602ec2f0ad904f927e084530a0fdc3b55f15b35055915ad3e",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-67c0507d721695c4",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-1429.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:09:55.643004+00:00"
+      },
+      "source_document_hash": "323499e232db743602ec2f0ad904f927e084530a0fdc3b55f15b35055915ad3e",
+      "source_hash_source_id": "SRC-67c0507d721695c4",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "TL-001",
@@ -17775,9 +18295,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "0af2b3047e734ffcddae12b081e128a4ef2131ea283d36a2ac71ea1f84d6804a",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-b82b72d0e1d0f1a4",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-1026.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:09:41.836658+00:00"
+      },
+      "source_document_hash": "0af2b3047e734ffcddae12b081e128a4ef2131ea283d36a2ac71ea1f84d6804a",
+      "source_hash_source_id": "SRC-b82b72d0e1d0f1a4",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "TL-002",
@@ -17935,9 +18462,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "0af2b3047e734ffcddae12b081e128a4ef2131ea283d36a2ac71ea1f84d6804a",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-b82b72d0e1d0f1a4",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-1026.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:09:41.836658+00:00"
+      },
+      "source_document_hash": "0af2b3047e734ffcddae12b081e128a4ef2131ea283d36a2ac71ea1f84d6804a",
+      "source_hash_source_id": "SRC-b82b72d0e1d0f1a4",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "TR-001",
@@ -18222,9 +18756,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "TR-002",
@@ -18466,7 +19007,7 @@
         "reviewer_decision_reference": null,
         "source_capture_sha256": "76fb0baa2122930c66d054da5a9d18c4e1b0a5cf47ff8f281c2618959b1a21eb",
         "historical_version_mapping_status": "NOT_VALIDATED",
-        "source_capture_status": "AUTHENTICATED_BY_PRODUCT_OWNER",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "source_capture_bytes": 915019,
         "source_capture_content_type": "application/pdf",
         "source_capture_retrieved_at_utc": "2026-12-11T12:02:54.695992+00:00",
@@ -18492,9 +19033,14 @@
             "required_disposition": "Qualified Bangladesh counsel must determine the correct cross-reference and operative schedule item for the relevant execution date, including the effect of the 2022 substitution, any later amendments, and the listed-company exemption.",
             "disposition": null
           }
-        ]
+        ],
+        "source_capture_source_id": "BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE",
+        "source_capture_url": "https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf"
       },
-      "additional_scope_note": " The BDLaws page is an official consolidated text, not the original 1899 Gazette. The Finance Act 2022 Gazette is a separate amendment source and does not substitute for the parent Act's original instrument history. Finance Act 2022 Gazette Schedule I Article 61(a) is the captured operative amendment text; section 29 of the BDLaws consolidated Stamp Act page still refers to No. 62(a) for share transfers. This apparent cross-reference discrepancy is unresolved and requires qualified counsel disposition before legal authorization."
+      "additional_scope_note": " The BDLaws page is an official consolidated text, not the original 1899 Gazette. The Finance Act 2022 Gazette is a separate amendment source and does not substitute for the parent Act's original instrument history. Finance Act 2022 Gazette Schedule I Article 61(a) is the captured operative amendment text; section 29 of the BDLaws consolidated Stamp Act page still refers to No. 62(a) for share transfers. This apparent cross-reference discrepancy is unresolved and requires qualified counsel disposition before legal authorization.",
+      "source_document_hash": "76fb0baa2122930c66d054da5a9d18c4e1b0a5cf47ff8f281c2618959b1a21eb",
+      "source_hash_source_id": "BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "TR-003",
@@ -18756,8 +19302,12 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
       },
       "excluded_amendment_candidates": [
         {
@@ -18765,7 +19315,10 @@
           "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
           "reason": "Original Gazette s.4 inserts new Companies Act s.38(3A); it does not amend the rule's cited s.38(4) or s.38(7) text. Retain only if a qualified reviewer identifies an indirect effect."
         }
-      ]
+      ],
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "TR-004",
@@ -19012,8 +19565,12 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
       },
       "excluded_amendment_candidates": [
         {
@@ -19021,7 +19578,10 @@
           "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
           "reason": "Original Gazette s.4 inserts new Companies Act s.38(3A); it does not amend the rule's cited s.38(4) or s.38(7) text. Retain only if a qualified reviewer identifies an indirect effect."
         }
-      ]
+      ],
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "TR-005",
@@ -19305,8 +19865,12 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
       },
       "excluded_amendment_candidates": [
         {
@@ -19314,7 +19878,10 @@
           "source_url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
           "reason": "Original Gazette s.4 inserts new Companies Act s.38(3A); it does not amend the rule's cited s.38(4) or s.38(7) text. Retain only if a qualified reviewer identifies an indirect effect."
         }
-      ]
+      ],
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "TR-006",
@@ -19508,9 +20075,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:10.704878+00:00"
+      },
+      "source_document_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash_source_id": "SRC-618b6f0bce839c6c",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "VAT-002",
@@ -19736,9 +20310,16 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "d26d5bbb5b2e27119c011d58c91e330aaf7307247df297d59d63cb68eada6f5a",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-1f6cd87d2e789c4a",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-1106.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:09:43.453443+00:00"
+      },
+      "source_document_hash": "d26d5bbb5b2e27119c011d58c91e330aaf7307247df297d59d63cb68eada6f5a",
+      "source_hash_source_id": "SRC-1f6cd87d2e789c4a",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "VAT-003",
@@ -19981,12 +20562,22 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
-      }
+        "source_capture_sha256": "d26d5bbb5b2e27119c011d58c91e330aaf7307247df297d59d63cb68eada6f5a",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_source_id": "SRC-1f6cd87d2e789c4a",
+        "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-1106.html",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:09:43.453443+00:00"
+      },
+      "source_document_hash": "d26d5bbb5b2e27119c011d58c91e330aaf7307247df297d59d63cb68eada6f5a",
+      "source_hash_source_id": "SRC-1f6cd87d2e789c4a",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     }
   ],
-  "product_owner_authentication": {
-    "decided_on": "2026-12-14"
+  "source_capture_integrity_review": {
+    "reviewed_on": "2026-12-14",
+    "status": "BYTE_INTEGRITY_ONLY_NOT_LEGAL_AUTHENTICATION",
+    "legal_source_authentication_status": "NOT_ESTABLISHED",
+    "approved_rules": 0
   }
 }
