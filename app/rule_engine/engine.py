@@ -4767,6 +4767,7 @@ class NLCRuleEngine:
             and f.rule_id in AUTHORIZED_BLACK_OVERRIDE_RULE_IDS
             and f.is_black_override
             and f.severity == Severity.BLACK
+            and f.eval_state == "VIOLATION"
         ]
         if critical:
             override = True
@@ -4800,11 +4801,14 @@ class NLCRuleEngine:
             max_flag_severity = Severity.GREEN
             for f in authorized_product_flags:
                 if (
-                    f.severity == Severity.RED
-                    or (
+                    f.eval_state == "VIOLATION"
+                    and (
+                        f.severity == Severity.RED
+                        or (
                         f.severity == Severity.BLACK
                         and f.rule_id in AUTHORIZED_BLACK_OVERRIDE_RULE_IDS
                         and f.is_black_override
+                        )
                     )
                 ):
                     if severity_rank[f.severity] > severity_rank.get(max_flag_severity, 0):
@@ -4917,10 +4921,10 @@ class NLCRuleEngine:
             revenue_tier=REVENUE_TIER_MAP[band],
             active_flag_count=len(active),
             coverage=coverage,
-            black_flag_count=sum(1 for f in authorized_product_flags if release_authorized and f.severity == Severity.BLACK),
-            red_flag_count=sum(1 for f in authorized_product_flags if release_authorized and f.severity == Severity.RED),
-            yellow_flag_count=sum(1 for f in authorized_product_flags if release_authorized and f.severity == Severity.YELLOW),
-            green_flag_count=sum(1 for f in authorized_product_flags if release_authorized and f.severity == Severity.GREEN),
+            black_flag_count=len([f for f in authorized_product_flags if release_authorized and f.severity == Severity.BLACK and f.eval_state == "VIOLATION"]),
+            red_flag_count=len([f for f in authorized_product_flags if release_authorized and f.severity == Severity.RED and f.eval_state == "VIOLATION"]),
+            yellow_flag_count=len([f for f in authorized_product_flags if release_authorized and f.severity == Severity.YELLOW and f.eval_state == "VIOLATION"]),
+            green_flag_count=len([f for f in authorized_product_flags if release_authorized and f.severity == Severity.GREEN and f.eval_state == "VIOLATION"]),
             bankruptcy_score=max(0, 5 - bnk_ded) if release_authorized else None,
             labour_score=max(0, 5 - lbr_ded) if release_authorized else None,
             bsec_score=max(0, 5 - bsec_ded) if release_authorized else None,
