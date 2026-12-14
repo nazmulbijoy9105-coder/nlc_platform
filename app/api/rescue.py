@@ -46,6 +46,7 @@ from app.compliance.fact_provenance import (
     coerce_company_profile_fact_value,
     fact_freshness_status,
     is_internal_profile_fact_key,
+    resolve_current_fact_versions,
     verified_document_fact_keys,
 )
 from app.services.company_service import CompanyService
@@ -259,26 +260,13 @@ async def create_rescue_plan(
         item.name for item in dataclass_fields(CompanyProfile)
         if not is_internal_profile_fact_key(item.name)
     } - {"company_id", "company_name"}
-    grouped_facts: dict[str, list[CompanyFact]] = {}
-    for fact in fact_rows:
-        grouped_facts.setdefault(fact.fact_key, []).append(fact)
-    current_facts: list[CompanyFact] = []
-    for fact_key, versions in grouped_facts.items():
-        superseded_ids = {
-            item.supersedes_fact_id
-            for item in versions if item.supersedes_fact_id is not None
-        }
-        tips = [item for item in versions if item.id not in superseded_ids]
-        if len(tips) != 1:
-            if fact_key not in profile_fields:
-                continue
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail=f"Company fact version chain for {fact_key} is ambiguous; rescue evaluation is withheld.",
-            )
-        latest = tips[0]
-        if latest.verification_status not in {"REJECTED", "SUPERSEDED"}:
-            current_facts.append(latest)
+    try:
+        current_facts, pending_fact_successors = resolve_current_fact_versions(fact_rows)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Company fact version chain is ambiguous; rescue evaluation is withheld: {exc}",
+        ) from exc
     used_facts = []
     for fact in current_facts:
         if fact.fact_key in profile_fields and fact.fact_key not in {
@@ -307,7 +295,7 @@ async def create_rescue_plan(
         )
     profile.verified_fact_context = {
         fact.fact_key: {
-            "document_id": fact.document_id,
+            "document_id": str(fact.document_id) if fact.document_id else None,
             "source_reference": fact.source_reference,
             "source_type": fact.source_type,
             "source_date": fact.source_date.isoformat() if fact.source_date else None,
@@ -315,11 +303,19 @@ async def create_rescue_plan(
             "trust_level": getattr(fact.trust_level, "value", fact.trust_level),
             "finding_disclosure": fact.to_fact_record().finding_disclosure,
             "verification_status": getattr(fact.verification_status, "value", fact.verification_status),
+            "effective_verification_status": getattr(
+                getattr(fact, "effective_verification_status", fact.verification_status),
+                "value",
+                getattr(fact, "effective_verification_status", fact.verification_status),
+            ),
+            "preserved_verified_hold": bool(
+                getattr(fact, "preserved_verified_hold", False)
+            ),
             "freshness_status": fact_freshness_status(
                 fact.fact_key, fact.observed_on, business_date_today()
             ),
             "observed_on": fact.observed_on.isoformat(),
-            "verified_by": fact.verified_by,
+            "verified_by": str(fact.verified_by) if fact.verified_by else None,
             "verified_at": fact.verified_at.isoformat() if fact.verified_at else None,
         }
         for fact in used_facts
@@ -646,18 +642,29 @@ async def update_rescue_step(
                 },
             )
 
-    # A verified court-order fact is an active legal hold for AGM rescue work.
-    # The engine currently has no independently adjudicated order-clearance
-    # path, so an action cannot clear this hold by changing a workflow step.
+    # Reuse the same version resolver as compliance evaluation. An unverified
+    # successor cannot erase a verified court-order ancestor from the action gate.
     if set(source_rule_ids).intersection({"AGM-001", "AGM-002"}):
-        held_order = await db.execute(
-            select(CompanyFact.id).where(
-                CompanyFact.company_id == plan.company_id,
-                CompanyFact.fact_key == "agm_court_order_evidence",
-                CompanyFact.verification_status == "VERIFIED",
-            ).limit(1)
-        )
-        if held_order.scalar_one_or_none() is not None:
+        fact_rows = list((await db.execute(
+            select(CompanyFact).where(CompanyFact.company_id == plan.company_id)
+        )).scalars().all())
+        try:
+            current_facts, _pending_successors = resolve_current_fact_versions(fact_rows)
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=f"AGM rescue action blocked by an ambiguous company-fact chain: {exc}",
+            ) from exc
+        held_order = next((
+            fact for fact in current_facts
+            if fact.fact_key == "agm_court_order_evidence"
+            and getattr(
+                getattr(fact, "effective_verification_status", fact.verification_status),
+                "value",
+                getattr(fact, "effective_verification_status", fact.verification_status),
+            ) == "VERIFIED"
+        ), None)
+        if held_order is not None:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail="AGM rescue action blocked by a verified court-order review hold.",
