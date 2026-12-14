@@ -619,6 +619,16 @@ class ComplianceService(BaseService[ComplianceFlag]):
             ZoneInfo("Asia/Dhaka")
         ).date()
 
+        # The registry is process-local, so every evaluation process (API or
+        # Celery) refreshes it from the signed public catalogue before use.
+        # A separate catalogue session preserves the caller's tenant RLS context.
+        from app.models.database import AsyncSessionLocal, set_catalog_context
+        from app.rule_engine.deadline_repository import load_deadline_registry
+
+        async with AsyncSessionLocal() as catalogue_session:
+            await set_catalog_context(catalogue_session)
+            await load_deadline_registry(catalogue_session, as_of=evaluation_date)
+
         # ── Step 1: Lock the company, then build the profile ───────
         # Serialize before reading any input: an evaluation or profile change
         # committed while this one waits is then visible to it, so stale output
