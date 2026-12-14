@@ -786,6 +786,14 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 "Persisted legal proposition loader unavailable; "
                 "all statutory findings remain unauthorized for this evaluation"
             )
+            # The failed SQL statement leaves PostgreSQL's transaction aborted.
+            # Roll back before any later catalogue/fact query, then reacquire the
+            # company serialization lock in the new transaction. The profile is
+            # explicitly marked below so candidate defaults remain non-authoritative.
+            await self.db.rollback()
+            await self.db.execute(
+                select(Company.id).where(Company.id == company_id).with_for_update()
+            )
             from canonical_architecture.legal_proposition import (
                 QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
             )
