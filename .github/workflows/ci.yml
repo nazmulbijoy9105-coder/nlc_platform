@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   lint:
@@ -759,7 +760,9 @@ jobs:
 
 
   neon-staging-fresh-install:
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feat/declarative-deadline-engine-20261211'
+    # Credentialed Neon rehearsals run only from trusted main via manual dispatch.
+    # Never execute pull-request code in a job that receives NEON_API_KEY.
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     needs: [unit-tests]
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -770,12 +773,12 @@ jobs:
       NEON_STAGING_ENDPOINT_ID: ep-bold-breeze-bizp2n9h
       NEON_BACKUP_BRANCH_ID: br-round-band-bito1z5x
       NEON_DEFAULT_BRANCH_ID: br-proud-mountain-bi1ccto3
-      NLC_EXPECTED_SOURCE_SHA: ${{ github.event.pull_request.head.sha }}
+      NLC_EXPECTED_SOURCE_SHA: ${{ github.sha }}
       PYTHONPATH: ${{ github.workspace }}
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.sha }}
 
       - uses: actions/setup-python@v6
         with:
