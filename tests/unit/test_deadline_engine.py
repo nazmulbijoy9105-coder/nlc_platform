@@ -549,3 +549,25 @@ def test_registry_allows_distinct_event_definitions_but_rejects_duplicate_identi
             [appointment, appointment], in_scope_deadline_rule_ids=["CAP-002"],
             require_complete=False,
         )
+
+
+
+def test_following_adjustment_uses_explicit_weekends_and_cited_holidays():
+    definition = DeadlineDefinition(
+        rule_id="CAP-002", form="FORM_XVIII", anchor_event="charge_creation_date",
+        deadline_days=1, statutory_section="Section 159(1)",
+        source_url="https://bdlaws.minlaw.gov.bd/act-788.html",
+        scope="RJSC_ONLY", definition_version="business-day-calendar",
+        enabled=True, source_sha256="a" * 64, adjustment="FOLLOWING",
+        holiday_calendar_version="BD-RJSC-2026-v1",
+        holiday_source_citation="Published Bangladesh holiday calendar, version v1",
+        holiday_dates=frozenset({date(2026, 1, 4)}),
+        holiday_dates_present=True, weekend_days=frozenset({4, 5}),
+    )
+    # 2 January is Friday, 3 January Saturday, and 4 January is a cited holiday.
+    assert deadline_due_date(definition, date(2026, 1, 1)) == date(2026, 1, 5)
+
+
+def test_trigger_day_inclusion_is_applied_to_calendar_day_period():
+    definition = replace(row(1), exclude_trigger_day=False)
+    assert deadline_due_date(definition, date(2026, 1, 1)) == date(2026, 1, 1)
