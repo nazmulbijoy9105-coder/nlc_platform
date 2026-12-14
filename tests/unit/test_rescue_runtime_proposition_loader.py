@@ -1,4 +1,12 @@
+import uuid
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, MagicMock
+
+import pytest
+from fastapi import HTTPException
+
+from app.api import rescue as rescue_api
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -31,16 +39,6 @@ def test_rescue_step_actions_recheck_approval_and_court_order_holds():
     step_update = body.index("rescue_svc.update_step(")
     assert company_lock < fact_read < step_update
     assert "Rescue action blocked by a verified court-order review hold." in body
-
-
-import uuid
-from types import SimpleNamespace
-from unittest.mock import AsyncMock, MagicMock
-
-import pytest
-from fastapi import HTTPException
-
-from app.api import rescue as rescue_api
 
 
 @pytest.mark.asyncio
