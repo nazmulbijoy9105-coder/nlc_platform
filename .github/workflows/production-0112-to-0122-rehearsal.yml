@@ -41,11 +41,11 @@ jobs:
       NEON_BACKUP_BRANCH_ID: br-round-band-bito1z5x
       NEON_DEFAULT_BRANCH_ID: br-proud-mountain-bi1ccto3
       PYTHONPATH: ${{ github.workspace }}
-      NLC_EXPECTED_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      NLC_EXPECTED_SOURCE_SHA: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ github.sha }}
 
       - uses: actions/setup-python@v6
         with:
