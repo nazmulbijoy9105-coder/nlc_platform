@@ -42,6 +42,13 @@ def upgrade() -> None:
                     hashtextextended(target.rule_id, 0)
                 );
             END LOOP;
+            -- This transaction-local marker is required by the database
+            -- compatibility trigger on evaluation-run persistence. Old
+            -- application binaries do not call this function and therefore
+            -- cannot commit an evaluation built without the locked snapshot.
+            PERFORM set_config(
+                'app.nlc_legal_proposition_runtime', '0146', true
+            );
         END;
         $function$
     """)
