@@ -77,8 +77,10 @@ class DeadlineDefinition:
             raise ValueError(f"unsupported deadline direction: {self.deadline_direction}")
         if self.counting_convention not in {"CALENDAR_DAYS", "CLEAR_DAYS"}:
             raise ValueError(f"unsupported counting convention: {self.counting_convention}")
-        if self.counting_convention == "CLEAR_DAYS" and self.deadline_direction != "BEFORE_EVENT":
-            raise ValueError("clear-day counting is valid only for pre-event deadlines")
+        if self.counting_convention == "CLEAR_DAYS" and (
+            self.deadline_direction != "BEFORE_EVENT" or not self.exclude_trigger_day
+        ):
+            raise ValueError("clear-day counting requires a pre-event deadline that excludes the trigger day")
         if self.rule_id in {"AGM-003", "AGM-004"} and (
             self.deadline_direction != "BEFORE_EVENT"
             or self.counting_convention != "CLEAR_DAYS"
