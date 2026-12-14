@@ -606,6 +606,63 @@ async def update_rescue_step(
     plan = await rescue_svc.get_by_id_or_404(plan_id)
     await ensure_staff_company_scope(plan.company_id, current_user, db, additional_staff_id=plan.assigned_staff_id)
     await _assert_rescue_entitlement(plan.company_id, current_user, db)
+
+    # Re-check persisted legal authority at action time. A plan created under
+    # an earlier approval must not remain actionable after expiry, revocation,
+    # source mismatch, or a newer unapproved proposition revision.
+    source_rule_ids = plan.source_rule_ids
+    if not isinstance(source_rule_ids, list) or not source_rule_ids:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Rescue action blocked: the plan has no verified statutory rule lineage.",
+        )
+    try:
+        from app.services.legal_proposition_runtime import load_runtime_legal_propositions
+        from canonical_architecture.legal_proposition import proposition_authorization_status
+
+        proposition_registry, reviewer_ids = await load_runtime_legal_propositions(db)
+    except Exception as exc:
+        logger.exception("Persisted legal approval register unavailable during rescue action")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Rescue action blocked because persisted legal approvals cannot be verified.",
+        ) from exc
+
+    for rule_id in source_rule_ids:
+        gate = proposition_authorization_status(
+            rule_id,
+            qualified_legal_reviewer_ids=reviewer_ids,
+            proposition_registry=proposition_registry,
+            require_persisted=True,
+        )
+        if gate.get("authorized") is not True:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={
+                    "message": "Rescue action blocked by an expired, revoked, mismatched, or unresolved legal approval.",
+                    "rule_id": rule_id,
+                    "legal_approval_status": gate.get("status"),
+                    "reason": gate.get("reason"),
+                },
+            )
+
+    # A verified court-order fact is an active legal hold for AGM rescue work.
+    # The engine currently has no independently adjudicated order-clearance
+    # path, so an action cannot clear this hold by changing a workflow step.
+    if set(source_rule_ids).intersection({"AGM-001", "AGM-002"}):
+        held_order = await db.execute(
+            select(CompanyFact.id).where(
+                CompanyFact.company_id == plan.company_id,
+                CompanyFact.fact_key == "agm_court_order_evidence",
+                CompanyFact.verification_status == "VERIFIED",
+            ).limit(1)
+        )
+        if held_order.scalar_one_or_none() is not None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="AGM rescue action blocked by a verified court-order review hold.",
+            )
+
     step = next((st for st in plan.steps if st.step_number == step_number), None)
     if step is None:
         raise HTTPException(status_code=404, detail="Rescue plan or step not found.")
