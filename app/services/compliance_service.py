@@ -22,17 +22,14 @@ from __future__ import annotations
 import hashlib
 import logging
 import uuid
-from pathlib import Path
-from fastapi.encoders import jsonable_encoder
+from collections.abc import Mapping
 from dataclasses import fields as dataclass_fields
 from datetime import UTC, date, datetime
-from typing import NamedTuple
-from zoneinfo import ZoneInfo
-from collections.abc import Mapping
-from fastapi.encoders import jsonable_encoder
-from dataclasses import fields as dataclass_fields
-from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any, NamedTuple
+from zoneinfo import ZoneInfo
+
+from fastapi.encoders import jsonable_encoder
 
 from sqlalchemy import and_, false, func, select, text, true, update
 
