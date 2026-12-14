@@ -94,6 +94,9 @@ async def load_deadline_registry(
         days = definition.deadline_days
         if days is None and stored_unit in {"DAY", "DAYS", "CLEAR_DAYS"}:
             days = definition.offset
+        holiday_dates = frozenset(
+            date.fromisoformat(str(item)) for item in (definition.holidays or [])
+        )
         definitions.append(
             DeadlineDefinition(
                 rule_id=definition.rule_id,
@@ -118,7 +121,9 @@ async def load_deadline_registry(
                 exclude_trigger_day=definition.exclude_trigger_day,
                 holiday_calendar_version=definition.holiday_calendar_version,
                 holiday_source_citation=definition.holiday_source_citation,
-                holiday_dates_present=bool(definition.holidays),
+                holiday_dates_present=bool(holiday_dates),
+                holiday_dates=holiday_dates,
+                weekend_days=frozenset(int(item) for item in (definition.weekend_days or [])),
                 holiday_data_hash=hashlib.sha256(
                     json.dumps(
                         definition.holidays,
