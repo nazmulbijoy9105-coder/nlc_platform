@@ -261,7 +261,7 @@ async def create_rescue_plan(
         if not is_internal_profile_fact_key(item.name)
     } - {"company_id", "company_name"}
     try:
-        current_facts, pending_fact_successors = resolve_current_fact_versions(fact_rows)
+        current_facts, _pending_fact_successors = resolve_current_fact_versions(fact_rows)
     except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
