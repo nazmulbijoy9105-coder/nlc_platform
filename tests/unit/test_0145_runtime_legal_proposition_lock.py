@@ -1,0 +1,18 @@
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+MIGRATION = ROOT / "alembic/versions/0145_lock_runtime_legal_proposition_revisions.py"
+
+
+def test_runtime_approval_revision_lock_migration_is_append_only_and_serialized():
+    source = MIGRATION.read_text(encoding="utf-8")
+    assert 'revision = "0145_lock_runtime_legal_proposition_revisions"' in source
+    assert 'down_revision = "0144_revoke_audit_role_rls_helpers"' in source
+    assert "nlc_lock_runtime_legal_propositions" in source
+    assert "pg_advisory_xact_lock_shared" in source
+    assert "pg_advisory_xact_lock(" in source
+    assert "SELECT rule_id" in source
+    assert "ORDER BY rule_id" in source
+    assert "legal_proposition_versions" not in source.split("def downgrade()", 1)[1]
+    assert "DROP TABLE" not in source
+    assert "DELETE FROM" not in source
