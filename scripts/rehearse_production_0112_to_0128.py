@@ -26,7 +26,7 @@ PROJECT_ID = "rapid-bonus-26545234"
 PARENT_BRANCH_ID = "br-divine-glade-aovapmi5"
 DATABASE = "neondb"
 START_REVISION = "0112_runtime_acl_and_alembic_rls"
-HEAD_REVISION = "0132_merge_legal_traceability_and_candidate_ledger"
+HEAD_REVISION = "0136_director_event_date_provenance"
 AGM_MIGRATION_REVISION = "0125_reconcile_agm001_statutory_basis"
 AGM_PRE_0125_REVISION = "0124_restore_85_rule_catalogue_parity"
 AGM_POST_0125_REVISION = "0125_reconcile_agm001_statutory_basis"
@@ -61,7 +61,7 @@ LEGACY_FINGERPRINTS = {
          "paid_up_capital_bdt > 0 AND form_iii_filed == False AND days_since_incorporation > 28"),
     },
 }
-REPORT = Path("artifacts/neon-production-0112-to-0132.json")
+REPORT = Path("artifacts/neon-production-0112-to-0136.json")
 
 
 

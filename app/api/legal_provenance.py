@@ -122,6 +122,27 @@ class DeadlineDefinitionCreate(BaseModel):
     holiday_calendar_version: str | None = Field(default=None, max_length=100)
     holiday_source_citation: str | None = Field(default=None, max_length=2000)
     holidays: list[date] = Field(default_factory=list, max_length=500)
+    form: str = Field(default="UNRESOLVED", min_length=1, max_length=40)
+    anchor_event: str = Field(default="UNRESOLVED", min_length=1, max_length=100)
+    deadline_days: int | None = Field(default=None, ge=0, le=36500)
+    deadline_direction: Literal["AFTER_EVENT", "BEFORE_EVENT"] = "AFTER_EVENT"
+    counting_convention: Literal["CALENDAR_DAYS", "CLEAR_DAYS"] = "CALENDAR_DAYS"
+    statutory_section: str | None = Field(default=None, max_length=160)
+    source_url: str | None = Field(default=None, max_length=2000)
+    scope: Literal["RJSC_PRIVATE_LTD", "RJSC_ONLY", "PARTIAL", "OUT_OF_SCOPE", "DISABLED"] = "DISABLED"
+
+    @model_validator(mode="after")
+    def validate_normalized_deadline(self):
+        if self.scope in {"RJSC_PRIVATE_LTD", "RJSC_ONLY"}:
+            if self.form == "UNRESOLVED" or self.anchor_event == "UNRESOLVED":
+                raise ValueError("RJSC deadline scope requires a resolved form and anchor_event")
+            if self.deadline_days is None and self.unit not in {"MONTHS", "YEARS"}:
+                raise ValueError("RJSC deadline scope requires a resolved deadline period")
+            if self.deadline_direction == "BEFORE_EVENT" and self.counting_convention != "CLEAR_DAYS":
+                raise ValueError("pre-event deadlines must use an explicit CLEAR_DAYS convention")
+            if self.counting_convention == "CLEAR_DAYS" and self.deadline_direction != "BEFORE_EVENT":
+                raise ValueError("CLEAR_DAYS is only valid for pre-event deadlines")
+        return self
 
     @field_validator("event_type")
     @classmethod
@@ -706,11 +727,50 @@ async def register_deadline_definition(
     ).scalar_one_or_none()
     if mapping is None:
         raise HTTPException(422, "A DEADLINE_BASIS source mapping is required")
+    source = (
+        await db.execute(select(LegalSource).where(LegalSource.id == mapping.source_id))
+    ).scalar_one_or_none()
+    if source is None:
+        raise HTTPException(409, "The deadline mapping references a missing source")
+    existing = (
+        await db.execute(
+            select(LegalDeadlineDefinition)
+            .where(
+                LegalDeadlineDefinition.rule_id == mapping.rule_id,
+                LegalDeadlineDefinition.source_id == mapping.source_id,
+                LegalDeadlineDefinition.mapping_id == mapping.id,
+                LegalDeadlineDefinition.event_type == body.event_type,
+                LegalDeadlineDefinition.effective_from == body.effective_from,
+                LegalDeadlineDefinition.effective_to == body.effective_to,
+                LegalDeadlineDefinition.title == body.title,
+            )
+            .limit(1)
+        )
+    ).scalar_one_or_none()
+    if existing is not None:
+        return {
+            "definition_id": str(existing.id),
+            "rule_id": existing.rule_id,
+            "release_state": "EXISTING_CANDIDATE_UNCHANGED",
+            "event_id": None,
+            "event_hash": None,
+        }
     definition = LegalDeadlineDefinition(
         rule_id=mapping.rule_id,
         source_id=mapping.source_id,
         mapping_id=mapping.id,
         event_type=body.event_type,
+        form=body.form,
+        anchor_event=body.anchor_event,
+        deadline_days=body.deadline_days,
+        deadline_direction=body.deadline_direction,
+        counting_convention=(
+            "CLEAR_DAYS" if body.unit == "CLEAR_DAYS" else body.counting_convention
+        ),
+        statutory_section=body.statutory_section or mapping.provision_citation,
+        source_url=body.source_url or source.official_url,
+        scope=body.scope,
+        enabled=False,
         title=body.title,
         trigger_fact_key=body.trigger_fact_key,
         period_label=body.period_label,
@@ -802,6 +862,47 @@ async def record_product_owner_decision(
     ).scalar_one_or_none()
     if source is None:
         raise HTTPException(404, "Source reference not found")
+
+    if body.release_scope == "DEADLINE" and body.decision == "APPROVED":
+        legal_rule = (
+            await db.execute(select(LegalRule).where(LegalRule.rule_id == body.rule_id))
+        ).scalar_one_or_none()
+        if legal_rule is None or legal_rule.verification_status != "VERIFIED":
+            raise HTTPException(
+                409,
+                "Deadline activation requires an independently VERIFIED legal rule; "
+                "product-owner approval alone cannot activate an unverified rule.",
+            )
+        if (
+            deadline_definition is None
+            or deadline_definition.scope not in {"RJSC_PRIVATE_LTD", "RJSC_ONLY"}
+            or deadline_definition.form in {None, "", "UNRESOLVED"}
+            or deadline_definition.anchor_event in {None, "", "UNRESOLVED"}
+            or (deadline_definition.deadline_days is None and deadline_definition.offset is None)
+            or not deadline_definition.statutory_section
+            or not deadline_definition.source_url
+            or not deadline_definition.source_url.startswith("https://")
+            or not source.artifact_sha256
+            or source.effective_from is None
+            or not mapping.provision_citation.strip()
+        ):
+            raise HTTPException(
+                409,
+                "Deadline activation is blocked: normalized definition, source hash, "
+                "operative source interval and provision mapping must all be complete.",
+            )
+        if (
+            deadline_definition.effective_to is not None
+            and source.effective_to is not None
+            and deadline_definition.effective_to > source.effective_to
+        ):
+            raise HTTPException(
+                409,
+                "Deadline activation is blocked because its effective interval exceeds the source interval.",
+            )
+        deadline_definition.enabled = True
+    elif deadline_definition is not None and body.decision == "REVOKED":
+        deadline_definition.enabled = False
 
     # A product-owner acceptance is the private-beta operational release
     # decision. It must snapshot the exact source identity and legal period.
@@ -1474,6 +1575,15 @@ async def list_deadline_definitions(
             "period_label": definition.period_label,
             "offset": definition.offset,
             "unit": definition.unit,
+            "form": definition.form,
+            "anchor_event": definition.anchor_event,
+            "deadline_days": definition.deadline_days,
+            "deadline_direction": definition.deadline_direction,
+            "counting_convention": definition.counting_convention,
+            "statutory_section": definition.statutory_section,
+            "source_url": definition.source_url,
+            "scope": definition.scope,
+            "enabled": definition.enabled,
             "adjustment": definition.adjustment,
             "effective_from": definition.effective_from.isoformat(),
             "effective_to": definition.effective_to.isoformat() if definition.effective_to else None,

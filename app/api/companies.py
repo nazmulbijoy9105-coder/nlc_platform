@@ -6,6 +6,7 @@ NEUM LEX COUNSEL
 import uuid
 from datetime import UTC, date, datetime
 from decimal import Decimal
+from typing import Any
 
 import structlog
 import app.rule_engine.engine as engine_module
@@ -40,7 +41,10 @@ from app.rule_engine.engine import (
 )
 from app.services.company_service import CompanyService
 from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
-from canonical_architecture.rjsc_scope import is_rjsc_rule_in_scope
+from canonical_architecture.rjsc_scope import (
+    RJSC_PARTIAL_RULE_IDS,
+    is_rjsc_rule_in_scope,
+)
 from app.services.domain_events import DomainEventType, publish_domain_event
 from app.services.compliance_service import ComplianceService
 from app.services.notification_service import ActivityService
@@ -294,6 +298,7 @@ class ComplianceSummaryResponse(BaseModel):
     engine_version: str | None = None
     ilrmf_version: str | None = None
     scoring_spec_version: str | None = None
+    informational_flags: list[dict[str, Any]] = Field(default_factory=list)
     score_label: str = "Screening score"
     screening_only: bool = True
     legal_advice: bool = False
@@ -328,6 +333,8 @@ class ScoreHistoryEntry(BaseModel):
     yellow_flags: int
     snapshot_date: str
     evaluation_status: str = "NOT_EVALUATED"
+    rule_registry_hash: str | None = None
+    deadline_table_hash: str | None = None
     score_label: str = "Historical screening score"
     screening_only: bool = True
     legal_advice: bool = False
@@ -431,6 +438,8 @@ def _score_history_to_response(item: dict) -> ScoreHistoryEntry:
         yellow_flags=item.get("yellow_flags", 0) if released else 0,
         snapshot_date=item["calculated_at"],
         evaluation_status=response_status,
+        rule_registry_hash=item.get("rule_registry_hash"),
+        deadline_table_hash=item.get("deadline_table_hash"),
     )
 
 
@@ -921,6 +930,26 @@ async def get_compliance(company_id: uuid.UUID, db: AsyncSession = Depends(get_d
         if score_is_current else "NOT_EVALUATED"
     )
     current_score = company.current_compliance_score if score_is_current else None
+    outcomes = (
+        evaluation_run.rule_outcomes_snapshot
+        if evaluation_run and isinstance(evaluation_run.rule_outcomes_snapshot, list)
+        else []
+    )
+    informational_flags = [
+        {
+            "rule_id": str(item.get("rule_id")),
+            "scope": "PARTIAL",
+            "evaluation_state": str(item.get("outcome_state") or "NOT_EVALUATED"),
+            "reason": item.get("applicability_reason") or "PARTIAL_SCOPE_NON_SCORING",
+            "description": (
+                "Partial-scope rule retained for information only; legal disposition is pending."
+            ),
+        }
+        for item in outcomes
+        if isinstance(item, dict)
+        and str(item.get("rule_id") or "") in RJSC_PARTIAL_RULE_IDS
+        and item.get("scope_class") == "PARTIAL"
+    ]
     return ComplianceSummaryResponse(
         company_id=str(company_id),
         company_name=company.company_name,
@@ -941,6 +970,7 @@ async def get_compliance(company_id: uuid.UUID, db: AsyncSession = Depends(get_d
         engine_version=evaluation_run.engine_version if evaluation_run else None,
         ilrmf_version=score_snapshot.get("ilrmf_version"),
         scoring_spec_version=score_snapshot.get("scoring_spec_version"),
+        informational_flags=informational_flags,
         disclaimer="Product risk indicator only — not legal advice and not a certification.",
     )
 
@@ -1154,6 +1184,8 @@ async def list_company_evaluation_runs(
                 "; ".join(score_withheld_reasons) if score_withheld_reasons else None
             ),
             "engine_version": run.engine_version,
+            "rule_registry_hash": run.rule_registry_hash,
+            "deadline_table_hash": run.deadline_table_hash,
             "rule_catalogue_count": run.rule_catalogue_count,
             "catalogue_count_matches_canonical": catalogue_count_matches_canonical,
             "rule_outcomes_count": len(outcomes) if isinstance(outcomes, list) else None,

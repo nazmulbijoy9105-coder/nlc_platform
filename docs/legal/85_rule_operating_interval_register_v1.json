@@ -763,6 +763,11 @@
     "independently_authenticated_issuers": 0,
     "source_artifact_sha256_captured": 0,
     "qualified_legal_reviewed_rules": 0,
+    "note": "Thirty Government Press/official-issuer primary-record anchors are located across Companies Act/Financial Reporting Act, BSEC, Bangladesh Bank, BIDA, local-government licensing schedules, current VAT instruments and Stamp Act share-transfer instruments. This is not qualified legal review or complete legal-text authentication.",
+    "located_primary_record_anchors": 30,
+    "amendment_candidate_entries": 73,
+    "rules_with_amendment_candidates": 26,
+    "rules_without_amendment_candidates": 59
     "note": "Twenty-seven Government Press/official-issuer primary-record anchors are located. Act 113 of 2026 now supersedes VAT Amendment Ordinance 38/2026 for VAT Act s.64 from 1-Oct-2026. This remains a research/evidence register, not qualified legal review or complete legal-text authentication.",
     "located_primary_record_anchors": 27,
     "amendment_candidate_entries": 76,

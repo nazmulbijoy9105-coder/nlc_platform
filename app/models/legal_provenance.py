@@ -64,6 +64,43 @@ class LegalRuleSourceMapping(Base):
 
 class LegalDeadlineDefinition(Base):
     __tablename__ = "legal_deadline_definitions"
+    __table_args__ = (
+        CheckConstraint(
+            "deadline_days IS NULL OR deadline_days >= 0",
+            name="ck_legal_deadline_days_nonnegative",
+        ),
+        CheckConstraint(
+            "deadline_direction IN ('AFTER_EVENT','BEFORE_EVENT')",
+            name="ck_legal_deadline_direction",
+        ),
+        CheckConstraint(
+            "counting_convention IN ('CALENDAR_DAYS','CLEAR_DAYS')",
+            name="ck_legal_deadline_counting_convention",
+        ),
+        CheckConstraint(
+            "rule_id NOT IN ('AGM-003','AGM-004') OR "
+            "(deadline_direction = 'BEFORE_EVENT' AND counting_convention = 'CLEAR_DAYS')",
+            name="ck_legal_deadline_agm_notice_clear_days",
+        ),
+        CheckConstraint(
+            "scope IN ('RJSC_PRIVATE_LTD','RJSC_ONLY','PARTIAL','OUT_OF_SCOPE','DISABLED')",
+            name="ck_legal_deadline_scope",
+        ),
+        CheckConstraint(
+            "NOT enabled OR (scope IN ('RJSC_PRIVATE_LTD','RJSC_ONLY') AND form IS NOT NULL "
+            "AND btrim(form) <> '' AND form <> 'UNRESOLVED' "
+            "AND anchor_event IS NOT NULL AND btrim(anchor_event) <> '' "
+            "AND anchor_event <> 'UNRESOLVED' AND offset >= 0 "
+            "AND unit IN ('DAY','DAYS','MONTH','MONTHS') "
+            "AND statutory_section IS NOT NULL AND btrim(statutory_section) <> '' "
+            "AND source_url IS NOT NULL AND source_url LIKE 'https://%' "
+            "AND adjustment = 'NONE' AND exclude_trigger_day IS TRUE "
+            "AND counting_convention IN ('CALENDAR_DAYS','CLEAR_DAYS') "
+            "AND (counting_convention <> 'CLEAR_DAYS' OR deadline_direction = 'BEFORE_EVENT') "
+            "AND holidays = '[]'::jsonb)",
+            name="ck_legal_deadline_enabled_complete",
+        ),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()")
@@ -79,6 +116,16 @@ class LegalDeadlineDefinition(Base):
         nullable=False,
     )
     event_type: Mapped[str] = mapped_column(String(50), nullable=False)
+    # Normalized deadline fields consumed by the single deterministic evaluator.
+    form: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    anchor_event: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    deadline_days: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    deadline_direction: Mapped[str] = mapped_column(String(20), nullable=False, server_default="AFTER_EVENT")
+    counting_convention: Mapped[str] = mapped_column(String(20), nullable=False, server_default="CALENDAR_DAYS")
+    statutory_section: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    source_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    scope: Mapped[str] = mapped_column(String(32), nullable=False, server_default="DISABLED")
+    enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
     title: Mapped[str] = mapped_column(String(300), nullable=False)
     trigger_fact_key: Mapped[str] = mapped_column(String(120), nullable=False)
     period_label: Mapped[str] = mapped_column(String(100), nullable=False)

@@ -1,14 +1,15 @@
 {
   "schema": "nlc.rule-assessment-scope",
   "schema_version": "1.0.0",
-  "scope_version": "RJSC_SCOPE_2026-11-24.1",
-  "effective_date": "2026-11-24",
+  "scope_version": "RJSC_SCOPE_2026-12-11.3",
+  "effective_date": "2026-12-11",
   "assessment_scope": "RJSC_ONLY",
   "jurisdiction": "Bangladesh",
   "source_registry": "canonical_architecture.statutory_rules.STATUTORY_RULE_REGISTRY",
   "expected_rule_count": 85,
   "classification_values": [
     "IN_SCOPE_RJSC",
+    "PARTIAL",
     "OUT_OF_SCOPE"
   ],
   "fail_closed_policy": "Any rule absent from this exact registry, with an unknown scope value, or with an identity/version mismatch is excluded from RJSC score, risk band, rescue, score hash inputs and release eligibility. Out-of-scope is not NOT_APPLICABLE and does not imply legal exemption.",
@@ -23,7 +24,8 @@
       "score_eligible": true,
       "risk_eligible": true,
       "rescue_eligible": true,
-      "release_eligible": true
+      "release_eligible": true,
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "ACC-002",
@@ -34,18 +36,20 @@
       "score_eligible": true,
       "risk_eligible": true,
       "rescue_eligible": true,
-      "release_eligible": true
+      "release_eligible": true,
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "ACC-003",
-      "scope_class": "IN_SCOPE_RJSC",
+      "scope_class": "PARTIAL",
       "boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
       "rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
-      "score_eligible": true,
-      "risk_eligible": true,
-      "rescue_eligible": true,
-      "release_eligible": true
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
+      "score_eligible": false,
+      "risk_eligible": false,
+      "rescue_eligible": false,
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "AGM-001",
@@ -56,7 +60,8 @@
       "score_eligible": true,
       "risk_eligible": true,
       "rescue_eligible": true,
-      "release_eligible": true
+      "release_eligible": true,
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "AGM-002",
@@ -67,7 +72,8 @@
       "score_eligible": true,
       "risk_eligible": true,
       "rescue_eligible": true,
-      "release_eligible": true
+      "release_eligible": true,
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "AGM-003",
@@ -78,7 +84,8 @@
       "score_eligible": true,
       "risk_eligible": true,
       "rescue_eligible": true,
-      "release_eligible": true
+      "release_eligible": true,
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "AGM-004",
@@ -89,40 +96,44 @@
       "score_eligible": true,
       "risk_eligible": true,
       "rescue_eligible": true,
-      "release_eligible": true
+      "release_eligible": true,
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "AGM-005",
-      "scope_class": "IN_SCOPE_RJSC",
+      "scope_class": "PARTIAL",
       "boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
       "rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
-      "score_eligible": true,
-      "risk_eligible": true,
-      "rescue_eligible": true,
-      "release_eligible": true
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
+      "score_eligible": false,
+      "risk_eligible": false,
+      "rescue_eligible": false,
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "AGM-006",
-      "scope_class": "IN_SCOPE_RJSC",
+      "scope_class": "PARTIAL",
       "boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
       "rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
-      "score_eligible": true,
-      "risk_eligible": true,
-      "rescue_eligible": true,
-      "release_eligible": true
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
+      "score_eligible": false,
+      "risk_eligible": false,
+      "rescue_eligible": false,
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "AGM-007",
-      "scope_class": "IN_SCOPE_RJSC",
+      "scope_class": "PARTIAL",
       "boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
       "rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
-      "score_eligible": true,
-      "risk_eligible": true,
-      "rescue_eligible": true,
-      "release_eligible": true
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
+      "score_eligible": false,
+      "risk_eligible": false,
+      "rescue_eligible": false,
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "AR-001",
@@ -133,7 +144,8 @@
       "score_eligible": true,
       "risk_eligible": true,
       "rescue_eligible": true,
-      "release_eligible": true
+      "release_eligible": true,
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "AR-002",
@@ -144,7 +156,8 @@
       "score_eligible": true,
       "risk_eligible": true,
       "rescue_eligible": true,
-      "release_eligible": true
+      "release_eligible": true,
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "AR-003",
@@ -155,7 +168,8 @@
       "score_eligible": true,
       "risk_eligible": true,
       "rescue_eligible": true,
-      "release_eligible": true
+      "release_eligible": true,
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "AR-004",
@@ -166,7 +180,8 @@
       "score_eligible": true,
       "risk_eligible": true,
       "rescue_eligible": true,
-      "release_eligible": true
+      "release_eligible": true,
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "AUD-001",
@@ -177,117 +192,128 @@
       "score_eligible": true,
       "risk_eligible": true,
       "rescue_eligible": true,
-      "release_eligible": true
+      "release_eligible": true,
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "AUD-002",
-      "scope_class": "IN_SCOPE_RJSC",
+      "scope_class": "PARTIAL",
       "boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
       "rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
-      "score_eligible": true,
-      "risk_eligible": true,
-      "rescue_eligible": true,
-      "release_eligible": true
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
+      "score_eligible": false,
+      "risk_eligible": false,
+      "rescue_eligible": false,
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "AUD-003",
-      "scope_class": "IN_SCOPE_RJSC",
+      "scope_class": "PARTIAL",
       "boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
       "rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
-      "score_eligible": true,
-      "risk_eligible": true,
-      "rescue_eligible": true,
-      "release_eligible": true
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
+      "score_eligible": false,
+      "risk_eligible": false,
+      "rescue_eligible": false,
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "AUD-004",
-      "scope_class": "IN_SCOPE_RJSC",
+      "scope_class": "PARTIAL",
       "boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
       "rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
-      "score_eligible": true,
-      "risk_eligible": true,
-      "rescue_eligible": true,
-      "release_eligible": true
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
+      "score_eligible": false,
+      "risk_eligible": false,
+      "rescue_eligible": false,
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "AUD-005",
-      "scope_class": "IN_SCOPE_RJSC",
+      "scope_class": "PARTIAL",
       "boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
       "rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
-      "score_eligible": true,
-      "risk_eligible": true,
-      "rescue_eligible": true,
-      "release_eligible": true
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
+      "score_eligible": false,
+      "risk_eligible": false,
+      "rescue_eligible": false,
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "BNK-001",
-      "scope_class": "OUT_OF_SCOPE",
+      "scope_class": "PARTIAL",
       "boundary": "NON_RJSC_EXTERNAL_REGULATORY",
       "rationale": "Banking/financial-regulator obligations outside RJSC assessment scope.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
       "score_eligible": false,
       "risk_eligible": false,
       "rescue_eligible": false,
-      "release_eligible": false
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "BNK-002",
-      "scope_class": "OUT_OF_SCOPE",
+      "scope_class": "PARTIAL",
       "boundary": "NON_RJSC_EXTERNAL_REGULATORY",
       "rationale": "Banking/financial-regulator obligations outside RJSC assessment scope.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
       "score_eligible": false,
       "risk_eligible": false,
       "rescue_eligible": false,
-      "release_eligible": false
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "BNK-003",
-      "scope_class": "OUT_OF_SCOPE",
+      "scope_class": "PARTIAL",
       "boundary": "NON_RJSC_EXTERNAL_REGULATORY",
       "rationale": "Banking/financial-regulator obligations outside RJSC assessment scope.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
       "score_eligible": false,
       "risk_eligible": false,
       "rescue_eligible": false,
-      "release_eligible": false
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "BOD-001",
-      "scope_class": "IN_SCOPE_RJSC",
+      "scope_class": "PARTIAL",
       "boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
       "rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
-      "score_eligible": true,
-      "risk_eligible": true,
-      "rescue_eligible": true,
-      "release_eligible": true
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
+      "score_eligible": false,
+      "risk_eligible": false,
+      "rescue_eligible": false,
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "BOD-002",
-      "scope_class": "IN_SCOPE_RJSC",
+      "scope_class": "PARTIAL",
       "boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
       "rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
-      "score_eligible": true,
-      "risk_eligible": true,
-      "rescue_eligible": true,
-      "release_eligible": true
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
+      "score_eligible": false,
+      "risk_eligible": false,
+      "rescue_eligible": false,
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "BOD-003",
-      "scope_class": "IN_SCOPE_RJSC",
+      "scope_class": "PARTIAL",
       "boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
       "rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
-      "score_eligible": true,
-      "risk_eligible": true,
-      "rescue_eligible": true,
-      "release_eligible": true
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
+      "score_eligible": false,
+      "risk_eligible": false,
+      "rescue_eligible": false,
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "BSEC-001",
@@ -298,7 +324,8 @@
       "score_eligible": false,
       "risk_eligible": false,
       "rescue_eligible": false,
-      "release_eligible": false
+      "release_eligible": false,
+      "scope": "DISABLED"
     },
     {
       "rule_id": "BSEC-002",
@@ -309,7 +336,8 @@
       "score_eligible": false,
       "risk_eligible": false,
       "rescue_eligible": false,
-      "release_eligible": false
+      "release_eligible": false,
+      "scope": "DISABLED"
     },
     {
       "rule_id": "BSEC-003",
@@ -320,7 +348,8 @@
       "score_eligible": false,
       "risk_eligible": false,
       "rescue_eligible": false,
-      "release_eligible": false
+      "release_eligible": false,
+      "scope": "DISABLED"
     },
     {
       "rule_id": "BSEC-004",
@@ -331,18 +360,20 @@
       "score_eligible": false,
       "risk_eligible": false,
       "rescue_eligible": false,
-      "release_eligible": false
+      "release_eligible": false,
+      "scope": "DISABLED"
     },
     {
       "rule_id": "CAP-001",
-      "scope_class": "IN_SCOPE_RJSC",
+      "scope_class": "PARTIAL",
       "boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
       "rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
-      "score_eligible": true,
-      "risk_eligible": true,
-      "rescue_eligible": true,
-      "release_eligible": true
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
+      "score_eligible": false,
+      "risk_eligible": false,
+      "rescue_eligible": false,
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "CAP-002",
@@ -353,18 +384,20 @@
       "score_eligible": true,
       "risk_eligible": true,
       "rescue_eligible": true,
-      "release_eligible": true
+      "release_eligible": true,
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "CAP-003",
-      "scope_class": "IN_SCOPE_RJSC",
+      "scope_class": "PARTIAL",
       "boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
       "rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
-      "score_eligible": true,
-      "risk_eligible": true,
-      "rescue_eligible": true,
-      "release_eligible": true
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
+      "score_eligible": false,
+      "risk_eligible": false,
+      "rescue_eligible": false,
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "CAP-004",
@@ -375,7 +408,8 @@
       "score_eligible": true,
       "risk_eligible": true,
       "rescue_eligible": true,
-      "release_eligible": true
+      "release_eligible": true,
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "CHG-001",
@@ -386,29 +420,32 @@
       "score_eligible": true,
       "risk_eligible": true,
       "rescue_eligible": true,
-      "release_eligible": true
+      "release_eligible": true,
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "DEF-001",
-      "scope_class": "IN_SCOPE_RJSC",
+      "scope_class": "PARTIAL",
       "boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
       "rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
-      "score_eligible": true,
-      "risk_eligible": true,
-      "rescue_eligible": true,
-      "release_eligible": true
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
+      "score_eligible": false,
+      "risk_eligible": false,
+      "rescue_eligible": false,
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "DEF-002",
-      "scope_class": "IN_SCOPE_RJSC",
+      "scope_class": "PARTIAL",
       "boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
       "rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
-      "score_eligible": true,
-      "risk_eligible": true,
-      "rescue_eligible": true,
-      "release_eligible": true
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
+      "score_eligible": false,
+      "risk_eligible": false,
+      "rescue_eligible": false,
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "DIR-001",
@@ -419,7 +456,8 @@
       "score_eligible": true,
       "risk_eligible": true,
       "rescue_eligible": true,
-      "release_eligible": true
+      "release_eligible": true,
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "DIR-002",
@@ -430,7 +468,8 @@
       "score_eligible": true,
       "risk_eligible": true,
       "rescue_eligible": true,
-      "release_eligible": true
+      "release_eligible": true,
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "DIR-003",
@@ -441,7 +480,8 @@
       "score_eligible": true,
       "risk_eligible": true,
       "rescue_eligible": true,
-      "release_eligible": true
+      "release_eligible": true,
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "DIR-004",
@@ -452,29 +492,32 @@
       "score_eligible": true,
       "risk_eligible": true,
       "rescue_eligible": true,
-      "release_eligible": true
+      "release_eligible": true,
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "DIR-005",
-      "scope_class": "IN_SCOPE_RJSC",
+      "scope_class": "PARTIAL",
       "boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
       "rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
-      "score_eligible": true,
-      "risk_eligible": true,
-      "rescue_eligible": true,
-      "release_eligible": true
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
+      "score_eligible": false,
+      "risk_eligible": false,
+      "rescue_eligible": false,
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "DIR-006",
-      "scope_class": "IN_SCOPE_RJSC",
+      "scope_class": "PARTIAL",
       "boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
       "rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
-      "score_eligible": true,
-      "risk_eligible": true,
-      "rescue_eligible": true,
-      "release_eligible": true
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
+      "score_eligible": false,
+      "risk_eligible": false,
+      "rescue_eligible": false,
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "DIR-007",
@@ -485,84 +528,92 @@
       "score_eligible": true,
       "risk_eligible": true,
       "rescue_eligible": true,
-      "release_eligible": true
+      "release_eligible": true,
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "DIR-008",
-      "scope_class": "IN_SCOPE_RJSC",
+      "scope_class": "PARTIAL",
       "boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
       "rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
-      "score_eligible": true,
-      "risk_eligible": true,
-      "rescue_eligible": true,
-      "release_eligible": true
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
+      "score_eligible": false,
+      "risk_eligible": false,
+      "rescue_eligible": false,
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "DIR-010",
-      "scope_class": "IN_SCOPE_RJSC",
+      "scope_class": "PARTIAL",
       "boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
       "rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
-      "score_eligible": true,
-      "risk_eligible": true,
-      "rescue_eligible": true,
-      "release_eligible": true
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
+      "score_eligible": false,
+      "risk_eligible": false,
+      "rescue_eligible": false,
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "ESC-001",
-      "scope_class": "OUT_OF_SCOPE",
+      "scope_class": "PARTIAL",
       "boundary": "NON_RJSC_EXTERNAL_REGULATORY",
       "rationale": "Internal escalation/control signal, not an independent RJSC statutory duty.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
       "score_eligible": false,
       "risk_eligible": false,
       "rescue_eligible": false,
-      "release_eligible": false
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "ESC-002",
-      "scope_class": "OUT_OF_SCOPE",
+      "scope_class": "PARTIAL",
       "boundary": "NON_RJSC_EXTERNAL_REGULATORY",
       "rationale": "Internal escalation/control signal, not an independent RJSC statutory duty.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
       "score_eligible": false,
       "risk_eligible": false,
       "rescue_eligible": false,
-      "release_eligible": false
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "ESC-003",
-      "scope_class": "OUT_OF_SCOPE",
+      "scope_class": "PARTIAL",
       "boundary": "NON_RJSC_EXTERNAL_REGULATORY",
       "rationale": "Internal escalation/control signal, not an independent RJSC statutory duty.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
       "score_eligible": false,
       "risk_eligible": false,
       "rescue_eligible": false,
-      "release_eligible": false
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "ESC-004",
-      "scope_class": "OUT_OF_SCOPE",
+      "scope_class": "PARTIAL",
       "boundary": "NON_RJSC_EXTERNAL_REGULATORY",
       "rationale": "Internal escalation/control signal, not an independent RJSC statutory duty.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
       "score_eligible": false,
       "risk_eligible": false,
       "rescue_eligible": false,
-      "release_eligible": false
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "ESC-005",
-      "scope_class": "OUT_OF_SCOPE",
+      "scope_class": "PARTIAL",
       "boundary": "NON_RJSC_EXTERNAL_REGULATORY",
       "rationale": "Internal escalation/control signal, not an independent RJSC statutory duty.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
       "score_eligible": false,
       "risk_eligible": false,
       "rescue_eligible": false,
-      "release_eligible": false
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "FX-001",
@@ -573,7 +624,8 @@
       "score_eligible": false,
       "risk_eligible": false,
       "rescue_eligible": false,
-      "release_eligible": false
+      "release_eligible": false,
+      "scope": "DISABLED"
     },
     {
       "rule_id": "INC-001",
@@ -584,7 +636,8 @@
       "score_eligible": true,
       "risk_eligible": true,
       "rescue_eligible": true,
-      "release_eligible": true
+      "release_eligible": true,
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "INC-003",
@@ -595,51 +648,56 @@
       "score_eligible": true,
       "risk_eligible": true,
       "rescue_eligible": true,
-      "release_eligible": true
+      "release_eligible": true,
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "INC-004",
-      "scope_class": "IN_SCOPE_RJSC",
+      "scope_class": "PARTIAL",
       "boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
       "rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
-      "score_eligible": true,
-      "risk_eligible": true,
-      "rescue_eligible": true,
-      "release_eligible": true
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
+      "score_eligible": false,
+      "risk_eligible": false,
+      "rescue_eligible": false,
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "INC-005",
-      "scope_class": "OUT_OF_SCOPE",
+      "scope_class": "PARTIAL",
       "boundary": "NON_RJSC_EXTERNAL_REGULATORY",
       "rationale": "Foreign-exchange/remittance and AD-bank evidence; not an RJSC-administered filing or registry obligation.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
       "score_eligible": false,
       "risk_eligible": false,
       "rescue_eligible": false,
-      "release_eligible": false
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "INC-006",
-      "scope_class": "OUT_OF_SCOPE",
+      "scope_class": "PARTIAL",
       "boundary": "NON_RJSC_EXTERNAL_REGULATORY",
       "rationale": "BIDA investment/work-permit screening; not an RJSC-administered filing or registry obligation.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
       "score_eligible": false,
       "risk_eligible": false,
       "rescue_eligible": false,
-      "release_eligible": false
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "INC-007",
-      "scope_class": "IN_SCOPE_RJSC",
+      "scope_class": "PARTIAL",
       "boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
       "rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
-      "score_eligible": true,
-      "risk_eligible": true,
-      "rescue_eligible": true,
-      "release_eligible": true
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
+      "score_eligible": false,
+      "risk_eligible": false,
+      "rescue_eligible": false,
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "LBR-001",
@@ -650,7 +708,8 @@
       "score_eligible": false,
       "risk_eligible": false,
       "rescue_eligible": false,
-      "release_eligible": false
+      "release_eligible": false,
+      "scope": "DISABLED"
     },
     {
       "rule_id": "LBR-002",
@@ -661,7 +720,8 @@
       "score_eligible": false,
       "risk_eligible": false,
       "rescue_eligible": false,
-      "release_eligible": false
+      "release_eligible": false,
+      "scope": "DISABLED"
     },
     {
       "rule_id": "LBR-003",
@@ -672,7 +732,8 @@
       "score_eligible": false,
       "risk_eligible": false,
       "rescue_eligible": false,
-      "release_eligible": false
+      "release_eligible": false,
+      "scope": "DISABLED"
     },
     {
       "rule_id": "MEM-001",
@@ -683,7 +744,8 @@
       "score_eligible": true,
       "risk_eligible": true,
       "rescue_eligible": true,
-      "release_eligible": true
+      "release_eligible": true,
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "OFF-001",
@@ -694,40 +756,44 @@
       "score_eligible": true,
       "risk_eligible": true,
       "rescue_eligible": true,
-      "release_eligible": true
+      "release_eligible": true,
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "REG-001",
-      "scope_class": "IN_SCOPE_RJSC",
+      "scope_class": "PARTIAL",
       "boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
       "rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
-      "score_eligible": true,
-      "risk_eligible": true,
-      "rescue_eligible": true,
-      "release_eligible": true
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
+      "score_eligible": false,
+      "risk_eligible": false,
+      "rescue_eligible": false,
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "REG-002",
-      "scope_class": "IN_SCOPE_RJSC",
+      "scope_class": "PARTIAL",
       "boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
       "rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
-      "score_eligible": true,
-      "risk_eligible": true,
-      "rescue_eligible": true,
-      "release_eligible": true
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
+      "score_eligible": false,
+      "risk_eligible": false,
+      "rescue_eligible": false,
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "REG-003",
-      "scope_class": "IN_SCOPE_RJSC",
+      "scope_class": "PARTIAL",
       "boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
       "rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
-      "score_eligible": true,
-      "risk_eligible": true,
-      "rescue_eligible": true,
-      "release_eligible": true
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
+      "score_eligible": false,
+      "risk_eligible": false,
+      "rescue_eligible": false,
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "SH-001",
@@ -738,18 +804,20 @@
       "score_eligible": true,
       "risk_eligible": true,
       "rescue_eligible": true,
-      "release_eligible": true
+      "release_eligible": true,
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "SH-002",
-      "scope_class": "IN_SCOPE_RJSC",
+      "scope_class": "PARTIAL",
       "boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
       "rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
-      "score_eligible": true,
-      "risk_eligible": true,
-      "rescue_eligible": true,
-      "release_eligible": true
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
+      "score_eligible": false,
+      "risk_eligible": false,
+      "rescue_eligible": false,
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "SH-003",
@@ -760,7 +828,8 @@
       "score_eligible": true,
       "risk_eligible": true,
       "rescue_eligible": true,
-      "release_eligible": true
+      "release_eligible": true,
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "STR-001",
@@ -771,7 +840,8 @@
       "score_eligible": true,
       "risk_eligible": true,
       "rescue_eligible": true,
-      "release_eligible": true
+      "release_eligible": true,
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "STR-002",
@@ -782,7 +852,8 @@
       "score_eligible": true,
       "risk_eligible": true,
       "rescue_eligible": true,
-      "release_eligible": true
+      "release_eligible": true,
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "STR-003",
@@ -793,7 +864,8 @@
       "score_eligible": true,
       "risk_eligible": true,
       "rescue_eligible": true,
-      "release_eligible": true
+      "release_eligible": true,
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "TAX-001",
@@ -804,7 +876,8 @@
       "score_eligible": false,
       "risk_eligible": false,
       "rescue_eligible": false,
-      "release_eligible": false
+      "release_eligible": false,
+      "scope": "DISABLED"
     },
     {
       "rule_id": "TAX-002",
@@ -815,7 +888,8 @@
       "score_eligible": false,
       "risk_eligible": false,
       "rescue_eligible": false,
-      "release_eligible": false
+      "release_eligible": false,
+      "scope": "DISABLED"
     },
     {
       "rule_id": "TAX-003",
@@ -826,7 +900,8 @@
       "score_eligible": false,
       "risk_eligible": false,
       "rescue_eligible": false,
-      "release_eligible": false
+      "release_eligible": false,
+      "scope": "DISABLED"
     },
     {
       "rule_id": "TAX-004",
@@ -837,7 +912,8 @@
       "score_eligible": false,
       "risk_eligible": false,
       "rescue_eligible": false,
-      "release_eligible": false
+      "release_eligible": false,
+      "scope": "DISABLED"
     },
     {
       "rule_id": "TL-001",
@@ -848,7 +924,8 @@
       "score_eligible": false,
       "risk_eligible": false,
       "rescue_eligible": false,
-      "release_eligible": false
+      "release_eligible": false,
+      "scope": "DISABLED"
     },
     {
       "rule_id": "TL-002",
@@ -859,73 +936,80 @@
       "score_eligible": false,
       "risk_eligible": false,
       "rescue_eligible": false,
-      "release_eligible": false
+      "release_eligible": false,
+      "scope": "DISABLED"
     },
     {
       "rule_id": "TR-001",
-      "scope_class": "IN_SCOPE_RJSC",
+      "scope_class": "PARTIAL",
       "boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
       "rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
-      "score_eligible": true,
-      "risk_eligible": true,
-      "rescue_eligible": true,
-      "release_eligible": true
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
+      "score_eligible": false,
+      "risk_eligible": false,
+      "rescue_eligible": false,
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "TR-002",
-      "scope_class": "IN_SCOPE_RJSC",
+      "scope_class": "PARTIAL",
       "boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
       "rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
-      "score_eligible": true,
-      "risk_eligible": true,
-      "rescue_eligible": true,
-      "release_eligible": true
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
+      "score_eligible": false,
+      "risk_eligible": false,
+      "rescue_eligible": false,
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "TR-003",
-      "scope_class": "IN_SCOPE_RJSC",
+      "scope_class": "PARTIAL",
       "boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
       "rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
-      "score_eligible": true,
-      "risk_eligible": true,
-      "rescue_eligible": true,
-      "release_eligible": true
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
+      "score_eligible": false,
+      "risk_eligible": false,
+      "rescue_eligible": false,
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "TR-004",
-      "scope_class": "IN_SCOPE_RJSC",
+      "scope_class": "PARTIAL",
       "boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
       "rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
-      "score_eligible": true,
-      "risk_eligible": true,
-      "rescue_eligible": true,
-      "release_eligible": true
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
+      "score_eligible": false,
+      "risk_eligible": false,
+      "rescue_eligible": false,
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "TR-005",
-      "scope_class": "IN_SCOPE_RJSC",
+      "scope_class": "PARTIAL",
       "boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
       "rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
-      "score_eligible": true,
-      "risk_eligible": true,
-      "rescue_eligible": true,
-      "release_eligible": true
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
+      "score_eligible": false,
+      "risk_eligible": false,
+      "rescue_eligible": false,
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "TR-006",
-      "scope_class": "IN_SCOPE_RJSC",
+      "scope_class": "PARTIAL",
       "boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
       "rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
-      "legal_review_status": "REQUIRES_INDEPENDENT_LEGAL_REVIEW",
-      "score_eligible": true,
-      "risk_eligible": true,
-      "rescue_eligible": true,
-      "release_eligible": true
+      "legal_review_status": "REQUIRES_COUNSEL_DISPOSITION",
+      "score_eligible": false,
+      "risk_eligible": false,
+      "rescue_eligible": false,
+      "release_eligible": false,
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "VAT-002",
@@ -936,7 +1020,8 @@
       "score_eligible": false,
       "risk_eligible": false,
       "rescue_eligible": false,
-      "release_eligible": false
+      "release_eligible": false,
+      "scope": "DISABLED"
     },
     {
       "rule_id": "VAT-003",
@@ -947,7 +1032,49 @@
       "score_eligible": false,
       "risk_eligible": false,
       "rescue_eligible": false,
-      "release_eligible": false
+      "release_eligible": false,
+      "scope": "DISABLED"
     }
-  ]
+  ],
+  "deadline_policy": {
+    "deadline_rule_ids": [
+      "ACC-001",
+      "ACC-002",
+      "AGM-001",
+      "AGM-002",
+      "AGM-003",
+      "AGM-004",
+      "AR-001",
+      "AR-002",
+      "AR-003",
+      "AR-004",
+      "AUD-001",
+      "CAP-002",
+      "CAP-004",
+      "CHG-001",
+      "DIR-001",
+      "DIR-002",
+      "DIR-003",
+      "DIR-004",
+      "DIR-007",
+      "INC-001",
+      "INC-003",
+      "OFF-001",
+      "SH-001",
+      "SH-003",
+      "STR-001",
+      "STR-002",
+      "STR-003"
+    ],
+    "no_deadline_rule_ids": [
+      "TR-001",
+      "MEM-001",
+      "REG-001",
+      "REG-002",
+      "REG-003",
+      "BOD-001",
+      "BOD-002",
+      "BOD-003"
+    ]
+  }
 }
