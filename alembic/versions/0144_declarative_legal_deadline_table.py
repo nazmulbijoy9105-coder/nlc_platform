@@ -20,6 +20,11 @@ def upgrade() -> None:
     op.add_column("legal_deadline_definitions", sa.Column("source_url", sa.Text(), nullable=True), schema="public")
     op.add_column("legal_deadline_definitions", sa.Column("scope", sa.String(32), nullable=False, server_default="DISABLED"), schema="public")
     op.add_column("legal_deadline_definitions", sa.Column("enabled", sa.Boolean(), nullable=False, server_default=sa.false()), schema="public")
+    op.add_column(
+        "legal_deadline_definitions",
+        sa.Column("weekend_days", sa.JSON(), nullable=False, server_default=sa.text("'[]'::json")),
+        schema="public",
+    )
     op.create_check_constraint(
         "ck_legal_deadline_days_nonnegative",
         "legal_deadline_definitions",
@@ -61,10 +66,15 @@ def upgrade() -> None:
         "AND unit IN ('DAY','DAYS','CLEAR_DAYS','MONTH','MONTHS') "
         "AND statutory_section IS NOT NULL AND btrim(statutory_section) <> '' "
         "AND source_url IS NOT NULL AND source_url LIKE 'https://%' "
-        "AND adjustment = 'NONE' AND exclude_trigger_day IS TRUE "
+        "AND adjustment IN ('NONE','FOLLOWING','PRECEDING') "
+        "AND (adjustment = 'NONE' OR (holiday_calendar_version IS NOT NULL "
+        "AND btrim(holiday_calendar_version) <> '' AND holiday_source_citation IS NOT NULL "
+        "AND btrim(holiday_source_citation) <> '' AND weekend_days <> '[]'::jsonb)) "
+        "AND (holidays = '[]'::jsonb OR (holiday_calendar_version IS NOT NULL "
+        "AND btrim(holiday_calendar_version) <> '' AND holiday_source_citation IS NOT NULL "
+        "AND btrim(holiday_source_citation) <> '')) "
         "AND counting_convention IN ('CALENDAR_DAYS','CLEAR_DAYS') "
-        "AND (counting_convention <> 'CLEAR_DAYS' OR deadline_direction = 'BEFORE_EVENT') "
-        "AND holidays = '[]'::jsonb)",
+        "AND (counting_convention <> 'CLEAR_DAYS' OR deadline_direction = 'BEFORE_EVENT'))",
         schema="public",
     )
     # Enforce rule/source provenance as one relational identity.
