@@ -1,6 +1,7 @@
 """Extend the existing source-linked legal deadline registry for rule evaluation."""
 from alembic import op
 import sqlalchemy as sa
+from sqlalchemy.dialects import postgresql
 
 revision = "0144_declarative_legal_deadline_table"
 down_revision = "0143_repair_agm001_migration_history"
@@ -22,7 +23,7 @@ def upgrade() -> None:
     op.add_column("legal_deadline_definitions", sa.Column("enabled", sa.Boolean(), nullable=False, server_default=sa.false()), schema="public")
     op.add_column(
         "legal_deadline_definitions",
-        sa.Column("weekend_days", sa.JSON(), nullable=False, server_default=sa.text("'[]'::json")),
+        sa.Column("weekend_days", postgresql.JSONB(), nullable=False, server_default=sa.text("'[]'::jsonb")),
         schema="public",
     )
     op.create_check_constraint(
