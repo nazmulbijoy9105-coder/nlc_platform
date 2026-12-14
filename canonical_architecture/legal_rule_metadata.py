@@ -67,6 +67,7 @@ class LegalSourceMetadata:
     source_record_ids: tuple[str, ...]
     source_revisions: tuple[LegalSourceRevision, ...]
     source_capture_status: str
+    source_capture_sha256: str | None
     operative_interval_status: str
     operative_interval_from: date | None
     operative_interval_to_exclusive: date | None
@@ -171,8 +172,10 @@ _EXPLICIT_TYPES: dict[str, str] = {
     "tax_return_filed_for_current_fy": "BOOLEAN", "vat_annual_return_filed_for_fy": "BOOLEAN",
     "share_transfer": "BOOLEAN", "is_active": "BOOLEAN", "has_black_override": "BOOLEAN",
     "company_type": "STRING", "authority": "STRING", "director_name": "STRING",
+    "articles_version_at_meeting": "STRING",
     "tin_number": "STRING", "rjsc_status": "STRING", "rjsc_registry_search_result": "STRING",
-    "register_location": "STRING", "disqualification_grounds": "JSON",
+    "register_location": "STRING", "register_at_approved_location": "BOOLEAN",
+    "disqualification_grounds": "JSON",
     "charges": "JSON", "share_transfers": "JSON", "director_changes": "JSON",
     "RJSC_form_version": "STRING", "agm_adjourned_without_notice": "BOOLEAN",
     "agm_extension_granted_until": "DATE", "agm_held_this_cycle": "BOOLEAN",
@@ -184,7 +187,8 @@ _EXPLICIT_TYPES: dict[str, str] = {
     "auditor_reappointed_at_agm": "BOOLEAN", "board_independent_director": "BOOLEAN",
     "board_meeting_notice_given": "BOOLEAN", "board_minutes_prepared": "BOOLEAN",
     "books_of_account_kept": "BOOLEAN", "bsec_listed": "BOOLEAN",
-    "business_commenced": "BOOLEAN", "capital_increase": "BOOLEAN",
+    "business_commenced": "BOOLEAN", "company_consent_given": "BOOLEAN",
+    "declaration_filed": "BOOLEAN", "capital_increase": "BOOLEAN",
     "capital_increase_resolution": "BOOLEAN", "capital_reduction": "BOOLEAN",
     "capital_reduction_pending": "BOOLEAN", "continuing_status": "STRING",
     "court_ordered_winding_up": "BOOLEAN", "departed_director_on_register": "BOOLEAN",
@@ -563,7 +567,7 @@ def _source_metadata(rule_id: str, rule: Any) -> LegalSourceMetadata:
         ) if part
     )
     candidate_provisions = interval.get("candidate_provisions") or source_validation.get("candidate_exact_provisions") or []
-    source_text_sha256 = (
+    source_capture_sha256 = (
         source_validation.get("source_capture_sha256")
         or next((a.artifact_sha256 for a in anchors if a.artifact_sha256), None)
     )
@@ -574,17 +578,18 @@ def _source_metadata(rule_id: str, rule: Any) -> LegalSourceMetadata:
     source_verification_rationale = str(source_approval.get("rationale") or "").strip() or None
     approved_hash = str(source_approval.get("source_text_sha256") or "").lower()
     approved_uri = str(source_approval.get("official_source_uri") or "")
-    hash_is_valid = bool(
-        source_text_sha256
-        and len(str(source_text_sha256)) == 64
-        and all(ch in "0123456789abcdef" for ch in str(source_text_sha256).lower())
+    capture_hash_is_valid = bool(
+        source_capture_sha256
+        and len(str(source_capture_sha256)) == 64
+        and all(ch in "0123456789abcdef" for ch in str(source_capture_sha256).lower())
     )
+    source_text_sha256 = None
     if source_approval_status == "VERIFIED":
         if (
             not source_uri
             or approved_uri != str(source_uri)
-            or not hash_is_valid
-            or approved_hash != str(source_text_sha256).lower()
+            or not capture_hash_is_valid
+            or approved_hash != str(source_capture_sha256).lower()
             or not source_verified_by
             or source_verified_at is None
             or not source_verification_rationale
@@ -594,8 +599,12 @@ def _source_metadata(rule_id: str, rule: Any) -> LegalSourceMetadata:
         if approved_provisions and approved_provisions != tuple(sorted(str(item) for item in candidate_provisions)):
             raise RuntimeError(f"Verified source provisions do not match the current candidate list for {rule_id}")
         source_status = "VERIFIED_PRIMARY_SOURCE"
+        source_text_sha256 = approved_hash
+        capture_status = "SOURCE_TEXT_HASH_LEGALLY_AUTHENTICATED"
     elif source_approval_status not in {"PENDING", "REJECTED", "REQUIRES_REVIEW"}:
         raise RuntimeError(f"Unsupported primary-source verification status for {rule_id}")
+    if source_capture_sha256 and source_approval_status != "VERIFIED":
+        capture_status = "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
 
     operative_interval = interval.get("operative_interval") or {}
     operative_interval_status = str(operative_interval.get("status") or "UNRESOLVED_RULE_SPECIFIC_INTERVAL")
@@ -637,6 +646,7 @@ def _source_metadata(rule_id: str, rule: Any) -> LegalSourceMetadata:
         source_record_ids=source_ids,
         source_revisions=tuple(revisions),
         source_capture_status=capture_status,
+        source_capture_sha256=(str(source_capture_sha256) if source_capture_sha256 else None),
         operative_interval_status=operative_interval_status,
         operative_interval_from=operative_interval_from,
         operative_interval_to_exclusive=operative_interval_to,

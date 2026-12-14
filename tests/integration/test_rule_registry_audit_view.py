@@ -71,12 +71,16 @@ async def test_ci_audit_role_can_read_full_catalogue_without_legal_verification_
                     )
                 )
             ).mappings().all()
+            # Both audit-schema reads must use the dedicated read-only audit
+            # connection. The ordinary application role intentionally has no
+            # USAGE privilege on schema audit.
+            verified_ids = (
+                await audit_db.execute(
+                    text("SELECT rule_id FROM audit.active_legal_rule_ids")
+                )
+            ).scalars().all()
     finally:
         await audit_engine.dispose()
-    verified_ids = (
-        await db.execute(text("SELECT rule_id FROM audit.active_legal_rule_ids"))
-    ).scalars().all()
-    await db.execute(text("RESET ROLE"))
 
     inventory = {row["rule_id"]: dict(row) for row in rows}
     active_ids = {row["rule_id"] for row in rows if row["is_active"] is True}

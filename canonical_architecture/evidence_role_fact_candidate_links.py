@@ -16,7 +16,7 @@ EVIDENCE_ROLE_FACT_CANDIDATE_LINKS: dict[tuple[str, str], dict[str, Any]] = {
         "rationale": "Candidate evidence for the Articles version operative at the adjourned meeting; confirm the version and any notice/adjournment clause before legal reliance.",
     },
     ("CAP-003", "COURT_ORDER"): {
-        "fact_keys": ["court_order_obtained"],
+        "fact_keys": ["capital_reduction_court_order_obtained"],
         "rationale": "Candidate evidence for whether a court order was obtained in the capital-reduction process; authenticate the order and its operative terms.",
     },
     ("DIR-008", "GENERAL_MEETING_CONSENT"): {
