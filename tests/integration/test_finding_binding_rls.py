@@ -6,9 +6,9 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
-from app.models.company import Company
+from app.models.company import Company, CompanyUserAccess
 from app.models.compliance import ComplianceEvaluationRun, ComplianceFlag
-from app.models.database import set_rls_context
+from app.models.database import set_admin_context, set_rls_context
 from app.models.enums import CompanyType, RevenueTier, RiskBand, SeverityLevel, FlagStatus
 from app.models.finding_evidence import ComplianceFindingBinding
 from app.rule_engine.canonical_identity import canonical_definition_json, canonical_definition_hash
@@ -206,6 +206,7 @@ async def test_unassigned_user_cannot_read_existing_finding_binding(db):
     # Create a second valid flag/run pair before switching to an unassigned
     # actor. This ensures the attempted INSERT cannot fail merely because of
     # a missing FK parent; the expected rejection is the tenant INSERT policy.
+    await set_admin_context(db)
     denied_company_id = uuid.uuid4()
     denied_flag_id = uuid.uuid4()
     denied_run_id = uuid.uuid4()
@@ -318,6 +319,17 @@ async def test_nonempty_evidence_manifest_matches_database_rows_at_commit(db):
         financial_year_end=date(2025, 12, 31),
     ))
     await db.flush()
+    db.add(CompanyUserAccess(
+        company_id=company_id,
+        user_id=user_id,
+        can_edit=True,
+        can_view_financials=True,
+        is_active=True,
+        granted_by=user_id,
+    ))
+    await db.flush()
+    # Company facts require an actor-attributed insert and explicit tenant access.
+    await set_rls_context(db, str(user_id))
 
     rule_result = await db.execute(
         text("SELECT rule_id FROM legal_rules ORDER BY rule_id LIMIT 1")
@@ -570,6 +582,18 @@ async def test_flag_evaluation_finding_and_evidence_rollback_atomically(db):
                 financial_year_end=date(2025, 12, 31),
             ))
             await db.flush()
+            db.add(CompanyUserAccess(
+                company_id=company_id,
+                user_id=user_id,
+                can_edit=True,
+                can_view_financials=True,
+                is_active=True,
+                granted_by=user_id,
+            ))
+            await db.flush()
+            # This USER_ASSERTED fact must be attributed to the signed actor
+            # and backed by explicit company edit membership under forced RLS.
+            await set_rls_context(db, str(user_id))
             db.add(ComplianceFlag(
                 id=flag_id,
                 company_id=company_id,

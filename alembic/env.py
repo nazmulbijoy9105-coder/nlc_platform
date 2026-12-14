@@ -721,6 +721,16 @@ def validate_production_migration_role(connection: Connection) -> None:
                 "nlc_migration_owner must own public.rescue_audit_log on an "
                 "already-migrated database. Reconcile object ownership first."
             )
+    if owns_rescue_audit_log is False:
+        raise RuntimeError(
+            "nlc_migration_owner does not own public.rescue_audit_log. "
+            "Reconcile object ownership before running migrations."
+        )
+    if owns_alembic_version is False:
+        raise RuntimeError(
+            "nlc_migration_owner must own public.alembic_version before "
+            "Alembic can safely maintain its revision table."
+        )
     if not can_create_in_database or not can_create_in_public:
         raise RuntimeError(
             "nlc_migration_owner lacks the reviewed CREATE privileges "

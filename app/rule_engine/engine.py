@@ -257,6 +257,7 @@ class CompanyProfile:
     # Structured CompanyFact payloads; unverified assertions are review-only.
     agm_court_order_evidence: dict[str, Any] | None = None
     agm_court_order_lawyer_decision: dict[str, Any] | None = None
+    articles_version_at_meeting: str | None = None
     last_agm_date: Optional[date] = None
     agm_extension_granted_until: date | None = None
     agm_extension_application_date: date | None = None
@@ -354,6 +355,8 @@ class CompanyProfile:
     minutes_book_agm_maintained: bool = False
     minutes_book_board_maintained: bool = False
     register_location: str = "registered_office"
+    # Independent evidence fact; never infer approval from register_location.
+    register_at_approved_location: bool | None = None
     capital_increase_date: Optional[date] = None
     capital_increase_resolution: bool | None = None
     capital_increase_special_resolution: bool = False
@@ -502,6 +505,8 @@ class CompanyProfile:
     board_approved: bool | None = None
     board_meeting_held: bool | None = None
     business_commenced: bool | None = None
+    company_consent_given: bool | None = None
+    declaration_filed: bool | None = None
     capital_increase: bool | None = None
     capital_increase_event_verified: bool | None = None
     capital_reduction: bool | None = None
@@ -1344,7 +1349,7 @@ class NLCRuleEngine:
                     severity=Severity.NOT_EVALUATED,
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description="Two directors are verified, but private-subsidiary status is unknown; Section 90(1) may require three.",
+                    description="Two directors are verified, but private-subsidiary status is unknown; the applicable minimum under Sections 90(1) and 90(2) cannot yet be determined.",
                     statutory_basis="Sections 90(1) and 90(2), Companies Act 1994 (Bangladesh)",
                     state=RuleState.UNKNOWN,
                     eval_state="UNKNOWN",
@@ -4611,6 +4616,7 @@ class NLCRuleEngine:
                 state=RuleState.REQUIRES_LAWYER_JUDGMENT,
                 eval_state="UNKNOWN",
                 detail={
+                    "candidate_state": RuleState.REQUIRES_LAWYER_JUDGMENT.value,
                     "reported_foreign_exchange_issue": True,
                     "verification_status": "UNVERIFIED_PROFILE_ASSERTION",
                     "required_evidence": [
