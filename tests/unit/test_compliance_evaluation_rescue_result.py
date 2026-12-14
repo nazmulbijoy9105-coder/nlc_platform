@@ -68,6 +68,13 @@ def evaluation(monkeypatch):
         "app.services.legal_proposition_runtime.acquire_runtime_legal_proposition_snapshot",
         AsyncMock(),
     )
+    from canonical_architecture.legal_proposition import (
+        QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
+    )
+    monkeypatch.setattr(
+        "app.services.legal_proposition_runtime.load_runtime_legal_propositions",
+        AsyncMock(return_value=(dict(QUALIFIED_LEGAL_PROPOSITION_REGISTRY), frozenset())),
+    )
     breakdown = SimpleNamespace(
         risk_band="GREEN", final_score=100, raw_total=100, category_deductions={},
         exposure_band="LOW", coverage={}, active_flag_count=0, black_flag_count=0,
@@ -237,4 +244,10 @@ async def test_approval_loader_failure_keeps_outer_tenant_transaction_and_fails_
     assert result["score"] is None
     evaluation.service.db.begin_nested.assert_called_once()
     evaluation.service.db.rollback.assert_not_called()
+    from app.services.legal_proposition_runtime import (
+        acquire_runtime_legal_proposition_snapshot,
+    )
+    acquire_runtime_legal_proposition_snapshot.assert_awaited_once_with(
+        evaluation.service.db
+    )
     evaluation.persist.assert_awaited_once()
