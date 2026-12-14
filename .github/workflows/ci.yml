@@ -786,7 +786,9 @@ jobs:
           cache: pip
 
       - name: Install runtime and focused test dependencies
-        run: python -m pip install --no-cache-dir --only-binary=:all: -r requirements-runtime.txt pytest==9.1.1 pytest-asyncio==1.4.0
+        run: >-
+          python -m pip install --no-cache-dir --only-binary=:all:
+          -r requirements-runtime.txt pytest==9.1.1 pytest-asyncio==1.4.0
 
       - name: Verify branch identity and apply exact-SHA fresh-install migration
         shell: bash
