@@ -198,3 +198,23 @@ async def test_expired_or_revoked_persisted_approval_is_not_authorized(expiry, r
         require_persisted=True,
     )
     assert gate["authorized"] is False
+
+@pytest.mark.asyncio
+async def test_source_hash_match_does_not_promote_legal_authentication():
+    row = _persisted_row()
+    row["authority"]["authentication_status"] = "UNVERIFIED"
+    session = _Session([{
+        "proposition": row,
+        "reviewer_qualification_verified": True,
+        "source_artifacts_verified": True,
+    }])
+    registry, reviewer_ids = await load_runtime_legal_propositions(session)
+    proposition = registry["AGM-001"]
+    assert proposition.authority.authentication_status == "UNVERIFIED"
+    gate = proposition_authorization_status(
+        "AGM-001",
+        qualified_legal_reviewer_ids=reviewer_ids,
+        proposition_registry=registry,
+        require_persisted=True,
+    )
+    assert gate["authorized"] is False
