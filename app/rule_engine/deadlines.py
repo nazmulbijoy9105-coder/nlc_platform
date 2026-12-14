@@ -90,7 +90,7 @@ class DeadlineDefinition:
             raise ValueError("weekend_days must contain weekday numbers from 0 to 6")
         if self.holiday_dates_present != bool(self.holiday_dates):
             raise ValueError("holiday_dates_present must match the supplied holiday dates")
-        if self.adjustment != "NONE" and (
+        if self.enabled and self.adjustment != "NONE" and (
             not self.holiday_calendar_version
             or not self.holiday_source_citation
             or not self.weekend_days
