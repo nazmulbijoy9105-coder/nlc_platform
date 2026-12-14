@@ -229,7 +229,7 @@ def test_product_owner_black_override_without_source_verification_is_withheld(mo
     assert result.black_flag_count == 0
     assert result.final_score is None
     assert result.raw_total is None
-    assert result.exposure_band == engine_module.ExposureBand.NOT_EVALUATED
+    assert result.exposure_band is None
     assert result.override_reason == "LEGAL_SCORE_RELEASE_GATE_CLOSED"
     assert result.risk_band == Severity.NOT_EVALUATED
 
@@ -982,7 +982,7 @@ def test_product_scoring_is_withheld_while_source_verification_remains_empty(mon
     assert score.final_score is None
     assert score.raw_total is None
     assert score.agm_score is None
-    assert score.exposure_band == engine_module.ExposureBand.NOT_EVALUATED
+    assert score.exposure_band is None
     assert score.override_reason == "LEGAL_SCORE_RELEASE_GATE_CLOSED"
     assert score.risk_band == Severity.NOT_EVALUATED
     assert score.override_applied is False
