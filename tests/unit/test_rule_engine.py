@@ -2025,3 +2025,47 @@ def test_legal_authorization_gate_covers_all_in_scope_rjsc_findings_not_only_sco
     assert "assess_proposition_application(" in gate
     assert 'application_assessment.get("status") == "READY_FOR_RULE_EVALUATION"' in gate
     assert '"CONFLICTED" if key in conflicted_fact_keys' in gate
+
+def test_unapproved_statutory_candidate_is_unknown_and_cannot_generate_rescue():
+    profile = engine_module.CompanyProfile(
+        company_id="unapproved-inc003",
+        company_name="Unapproved Candidate Ltd",
+        company_type="PRIVATE_LIMITED",
+        current_director_count=1,
+        directors_verified=True,
+        directors_verification_evidence_ref="rjsc://director-register",
+        directors_verified_at=date(2026, 12, 1),
+        directors_verified_by="reviewer-1",
+        verified_fact_keys=frozenset({"company_type", "current_director_count"}),
+    )
+    output = engine_module.NLCRuleEngine(today=date(2026, 12, 14)).evaluate(profile)
+    finding = next(flag for flag in output.flags if flag.rule_id == "INC-003")
+    assert finding.state == engine_module.RuleState.UNKNOWN
+    assert finding.eval_state == "UNKNOWN"
+    assert finding.severity == engine_module.Severity.NOT_EVALUATED
+    assert finding.score_impact == 0
+    assert finding.detail["legal_finding_disposition"] == "UNVERIFIED_CANDIDATE_NOT_A_BREACH"
+    assert output.rescue_sequence == []
+
+
+def test_legal_approval_loader_failure_marks_evaluation_unknown():
+    profile = engine_module.CompanyProfile(
+        company_id="approval-db-failure",
+        company_name="Approval DB Failure Ltd",
+        company_type="PRIVATE_LIMITED",
+        current_director_count=1,
+        directors_verified=True,
+        directors_verification_evidence_ref="rjsc://director-register",
+        directors_verified_at=date(2026, 12, 1),
+        directors_verified_by="reviewer-1",
+        verified_fact_keys=frozenset({"company_type", "current_director_count"}),
+        legal_proposition_load_failed=True,
+    )
+    output = engine_module.NLCRuleEngine(today=date(2026, 12, 14)).evaluate(profile)
+    finding = next(flag for flag in output.flags if flag.rule_id == "INC-003")
+    assert finding.state == engine_module.RuleState.UNKNOWN
+    assert finding.eval_state == "UNKNOWN"
+    assert finding.severity == engine_module.Severity.NOT_EVALUATED
+    assert finding.score_impact == 0
+    assert finding.detail["legal_validation_status"] == "LEGAL_APPROVAL_REGISTER_UNAVAILABLE"
+    assert output.rescue_sequence == []
