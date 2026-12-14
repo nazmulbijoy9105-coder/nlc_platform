@@ -28,6 +28,11 @@ def upgrade() -> None:
         DECLARE
             target record;
         BEGIN
+            -- Global revision/evaluation barrier is acquired before per-rule
+            -- locks by both readers and writers. This prevents a multi-rule
+            -- INSERT from taking exclusive locks in a different order than
+            -- the sorted shared-lock scan below.
+            PERFORM pg_advisory_xact_lock_shared(918273645);
             FOR target IN
                 SELECT rule_id
                   FROM public.legal_rules
@@ -58,6 +63,10 @@ def upgrade() -> None:
             parent_rule_id text;
             parent_revision integer;
         BEGIN
+            -- Take the same global barrier before any per-rule lock. Runtime
+            -- evaluations hold its shared form while acquiring sorted locks;
+            -- revision writers hold its exclusive form for the transaction.
+            PERFORM pg_advisory_xact_lock(918273645);
             PERFORM pg_advisory_xact_lock(
                 hashtextextended(NEW.rule_id, 0)
             );
