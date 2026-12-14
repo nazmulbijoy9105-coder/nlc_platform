@@ -51,6 +51,6 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     raise RuntimeError(
-        "0134 is forward-only: evaluation evidence hashes must remain attached "
+        "0145 is forward-only: evaluation evidence hashes must remain attached "
         "to historical score records."
     )
