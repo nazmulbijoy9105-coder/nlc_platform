@@ -262,6 +262,15 @@ def test_every_rule_fact_input_matches_the_runtime_company_profile_type() -> Non
                 "DEDICATED_TYPED_WORKFLOW" if expected == "JSON" else "COMPANY_FACT_LEDGER"
             )
 
+    maintained_registers = next(
+        item
+        for metadata in LEGAL_RULE_METADATA_REGISTRY.values()
+        for item in metadata.fact_inputs
+        if item.key == "maintained_registers"
+    )
+    assert maintained_registers.value_type == "JSON"
+    assert maintained_registers.input_channel == "DEDICATED_TYPED_WORKFLOW"
+
 
 def test_coverage_summary_confirms_all_85_rules_have_source_references() -> None:
     coverage = metadata_coverage_summary()
