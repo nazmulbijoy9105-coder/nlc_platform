@@ -12,6 +12,16 @@ depends_on = None
 
 
 def upgrade() -> None:
+    # Alembic runs each revision in its own transaction in this repository.
+    # Install the compatibility fence in THIS migration, atomically with the
+    # shared-lock function, so there is no 0145/0146 rolling-deploy gap.
+    op.execute("SET LOCAL lock_timeout = '30s'")
+    op.execute("""
+        LOCK TABLE public.compliance_evaluation_runs
+        IN ACCESS EXCLUSIVE MODE
+    """)
+    op.execute("SET LOCAL lock_timeout = '0'")
+
     # Runtime evaluation takes shared transaction-scoped advisory locks for
     # every catalogue rule before reading the latest proposition revisions.
     # The append-only insert trigger takes the matching exclusive lock before
@@ -47,7 +57,7 @@ def upgrade() -> None:
             -- application binaries do not call this function and therefore
             -- cannot commit an evaluation built without the locked snapshot.
             PERFORM set_config(
-                'app.nlc_legal_proposition_runtime', '0146', true
+                'app.nlc_legal_proposition_runtime', '0145', true
             );
         END;
         $function$
@@ -59,6 +69,35 @@ def upgrade() -> None:
     op.execute("""
         GRANT EXECUTE ON FUNCTION
             public.nlc_lock_runtime_legal_propositions() TO nlc_app_role
+    """)
+    # An old application process never calls the new lock function. Reject its
+    # immutable evaluation-run INSERT so the whole evaluation transaction
+    # (including any preceding flag, score-history and company writes) rolls back.
+    op.execute("""
+        CREATE FUNCTION public.nlc_require_runtime_legal_proposition_snapshot()
+        RETURNS trigger
+        LANGUAGE plpgsql
+        SET search_path = pg_catalog, public
+        AS $function$
+        BEGIN
+            IF current_setting(
+                'app.nlc_legal_proposition_runtime', true
+            ) IS DISTINCT FROM '0145' THEN
+                RAISE EXCEPTION
+                    'Evaluation persistence requires the locked legal-proposition runtime snapshot'
+                    USING
+                        ERRCODE = '55000',
+                        HINT = 'Upgrade the application instance before running compliance evaluations.';
+            END IF;
+            RETURN NEW;
+        END;
+        $function$
+    """)
+    op.execute("""
+        CREATE TRIGGER compliance_evaluation_runs_require_runtime_snapshot
+        BEFORE INSERT ON public.compliance_evaluation_runs
+        FOR EACH ROW
+        EXECUTE FUNCTION public.nlc_require_runtime_legal_proposition_snapshot()
     """)
     # Reviewer qualifications can be revoked and new source records can alter
     # the loader's source join. Serialize those mutations against runtime
@@ -131,6 +170,15 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    op.execute("""
+        DROP TRIGGER IF EXISTS
+            compliance_evaluation_runs_require_runtime_snapshot
+        ON public.compliance_evaluation_runs
+    """)
+    op.execute("""
+        DROP FUNCTION IF EXISTS
+            public.nlc_require_runtime_legal_proposition_snapshot()
+    """)
     # Restore the original lineage guard; no proposition rows are modified.
     op.execute("""
         DROP TRIGGER IF EXISTS legal_reviewer_qualification_runtime_authority_barrier
