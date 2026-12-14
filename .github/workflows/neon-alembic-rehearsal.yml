@@ -118,7 +118,7 @@ jobs:
           ENVIRONMENT=staging MIGRATION_DATABASE_URL="$MIGRATION_URL" python -m alembic upgrade head
           current=$(ENVIRONMENT=staging MIGRATION_DATABASE_URL="$MIGRATION_URL" python -m alembic current)
           echo "$current"
-          if ! grep -q "0135_auditor_appointment_info_received_date" <<<"$current"; then
+          if ! grep -q "0147_director_event_date_provenance" <<<"$current"; then
             echo "::error::Neon rehearsal did not reach the complete Alembic head 0135."
             exit 1
           fi
@@ -180,7 +180,7 @@ jobs:
             "parent_branch_id": "${NEON_PARENT_BRANCH_ID}",
             "temporary_branch_id": "${BRANCH_ID}",
             "source_sha": "${GITHUB_SHA}",
-            "alembic_head": "0135_auditor_appointment_info_received_date",
+            "alembic_head": "0147_director_event_date_provenance",
             "migration_login": "nlc_migration_user",
             "migration_owner": "nlc_migration_owner",
             "application_role": "nlc_app_role",
