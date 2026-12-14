@@ -17,7 +17,12 @@ def upgrade() -> None:
     # acquire the shared advisory barrier and cannot prove which persisted
     # revision it evaluated. Reject its evaluation transaction at the final
     # immutable-run write. PostgreSQL rolls back earlier flag/company writes
-    # in that same transaction as well.
+    # in that same transaction as well. Drain transactions already touching the
+    # immutable run table before installing the fence; new inserts then see it.
+    op.execute("""
+        LOCK TABLE public.compliance_evaluation_runs
+        IN ACCESS EXCLUSIVE MODE
+    """)
     op.execute("""
         CREATE FUNCTION public.nlc_require_runtime_legal_proposition_snapshot()
         RETURNS trigger
