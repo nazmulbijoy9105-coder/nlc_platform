@@ -362,16 +362,18 @@ async def create_rescue_plan(
             profile.legal_proposition_registry,
             profile.qualified_legal_reviewer_ids,
         ) = await load_runtime_legal_propositions(db)
-    except Exception:
+    except Exception as exc:
         logger.exception(
             "Persisted legal proposition loader unavailable for rescue; "
-            "statutory rescue findings remain unauthorized"
+            "rescue generation is blocked"
         )
-        from canonical_architecture.legal_proposition import (
-            QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
-        )
-        profile.legal_proposition_registry = QUALIFIED_LEGAL_PROPOSITION_REGISTRY
-        profile.qualified_legal_reviewer_ids = frozenset()
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=(
+                "Rescue generation is unavailable because persisted legal "
+                "approvals could not be loaded. No candidate-registry fallback is permitted."
+            ),
+        ) from exc
 
     engine = NLCRuleEngine()
     engine_output = engine.evaluate(profile)
