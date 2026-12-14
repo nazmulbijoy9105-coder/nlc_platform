@@ -576,6 +576,7 @@ class CompanyProfile:
     catalogue_identity_conflicts: Dict[str, Dict[str, Any]] = field(default_factory=dict, repr=False)
     legal_proposition_registry: Mapping[str, Any] = field(default_factory=dict, repr=False)
     qualified_legal_reviewer_ids: frozenset[str] = field(default_factory=frozenset)
+    legal_proposition_load_failed: bool = False
 
 @dataclass
 class ScoreBreakdown:
@@ -1222,6 +1223,15 @@ class NLCRuleEngine:
                     "candidate_eval_state": flag.eval_state,
                     "candidate_score_impact": flag.score_impact,
                 })
+            if getattr(company, "legal_proposition_load_failed", False):
+                # A database/permission/loader failure is an unavailable legal
+                # authority snapshot, not a candidate finding or breach.
+                flag.state = RuleState.UNKNOWN
+                flag.eval_state = "UNKNOWN"
+                flag.severity = Severity.NOT_EVALUATED
+                flag.score_impact = 0
+                detail["legal_validation_status"] = "LEGAL_APPROVAL_REGISTER_UNAVAILABLE"
+                detail["legal_approval_load_failed"] = True
             flag.detail = detail
 
         # Coverage is calculated in _calculate_score via _input_coverage(company)
@@ -4737,6 +4747,8 @@ class NLCRuleEngine:
                 and f.severity == Severity.BLACK
                 and f.state in (RuleState.NON_COMPLIANT, RuleState.VERIFIED_ABSENT)
                 and f.eval_state == "VIOLATION"
+                and isinstance(f.detail, dict)
+                and f.detail.get("statutory_finding_authorized") is True
             ]
         if critical:
             override = True
@@ -4781,6 +4793,8 @@ class NLCRuleEngine:
                     )
                     and f.state in (RuleState.NON_COMPLIANT, RuleState.VERIFIED_ABSENT)
                     and f.eval_state == "VIOLATION"
+                    and isinstance(f.detail, dict)
+                    and f.detail.get("statutory_finding_authorized") is True
                 ):
                     if severity_rank[f.severity] > severity_rank.get(max_flag_severity, 0):
                         max_flag_severity = f.severity
@@ -5075,6 +5089,8 @@ class NLCRuleEngine:
             and f.state in (RuleState.NON_COMPLIANT, RuleState.VERIFIED_ABSENT)
             and f.eval_state == "VIOLATION"
             and f.severity in (Severity.RED, Severity.BLACK)
+            and isinstance(f.detail, dict)
+            and f.detail.get("statutory_finding_authorized") is True
         ]
         if not actionable:
             return []
