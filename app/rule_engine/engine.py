@@ -1223,6 +1223,16 @@ class NLCRuleEngine:
                     "candidate_eval_state": flag.eval_state,
                     "candidate_score_impact": flag.score_impact,
                 })
+                # Preserve the evaluator's raw candidate only as audit detail.
+                # Without a current persisted legal approval, it is not a
+                # statutory breach, adverse state, or rescue trigger.
+                if flag.state in (RuleState.NON_COMPLIANT, RuleState.VERIFIED_ABSENT):
+                    flag.state = RuleState.UNKNOWN
+                    flag.eval_state = "UNKNOWN"
+                    flag.severity = Severity.NOT_EVALUATED
+                    flag.score_impact = 0
+                    flag.is_black_override = False
+                detail["legal_finding_disposition"] = "UNVERIFIED_CANDIDATE_NOT_A_BREACH"
             if getattr(company, "legal_proposition_load_failed", False):
                 # A database/permission/loader failure is an unavailable legal
                 # authority snapshot, not a candidate finding or breach.
