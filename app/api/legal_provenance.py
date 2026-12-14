@@ -771,14 +771,16 @@ async def register_deadline_definition(
                 LegalDeadlineDefinition.anchor_event == body.anchor_event,
                 LegalDeadlineDefinition.effective_from == body.effective_from,
                 LegalDeadlineDefinition.effective_to == body.effective_to,
-                LegalDeadlineDefinition.title == body.title,
             )
             .limit(1)
         )
     ).scalar_one_or_none()
     if existing is not None:
         same_payload = (
-            existing.form == body.form
+            existing.title == body.title
+            and existing.trigger_fact_key == body.trigger_fact_key
+            and existing.period_label == body.period_label
+            and existing.form == body.form
             and existing.deadline_days == body.deadline_days
             and existing.deadline_direction == body.deadline_direction
             and existing.counting_convention == (
