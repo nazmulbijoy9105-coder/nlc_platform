@@ -61,7 +61,7 @@ jobs:
             exit 1
           fi
 
-          branch_name="nlc-0147-fresh-install-rehearsal-$GITHUB_RUN_ID"
+          branch_name="nlc-0148-fresh-install-rehearsal-$GITHUB_RUN_ID"
           payload=$(jq -n --arg name "$branch_name" --arg parent "$NEON_PARENT_BRANCH_ID" \
             '{branch:{name:$name,parent_id:$parent},endpoints:[{type:"read_write"}]}')
           created=$(curl --silent --show-error --fail --request POST \
@@ -122,8 +122,8 @@ jobs:
           ENVIRONMENT=staging MIGRATION_DATABASE_URL="$MIGRATION_URL" python -m alembic upgrade head
           current=$(ENVIRONMENT=staging MIGRATION_DATABASE_URL="$MIGRATION_URL" python -m alembic current)
           echo "$current"
-          if ! grep -q "0147_director_event_date_provenance" <<<"$current"; then
-            echo "::error::Neon rehearsal did not reach the complete Alembic head 0147."
+          if ! grep -q "0148_merge_audit_deadlines" <<<"$current"; then
+            echo "::error::Neon rehearsal did not reach the complete Alembic head 0148."
             exit 1
           fi
 
@@ -184,7 +184,7 @@ jobs:
             "parent_branch_id": "${NEON_PARENT_BRANCH_ID}",
             "temporary_branch_id": "${BRANCH_ID}",
             "source_sha": "${GITHUB_SHA}",
-            "alembic_head": "0147_director_event_date_provenance",
+            "alembic_head": "0148_merge_audit_deadlines",
             "migration_login": "nlc_migration_user",
             "migration_owner": "nlc_migration_owner",
             "application_role": "nlc_app_role",
@@ -194,13 +194,13 @@ jobs:
             "status": "PASSED"
           }
           EOF
-          echo "Fresh-install Alembic head 0147 and database-role separation passed on a disposable child of the pinned staging branch."
+          echo "Fresh-install Alembic head 0148 and database-role separation passed on a disposable child of the pinned staging branch."
 
       - name: Upload Neon rehearsal parity report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: neon-fresh-install-0147-role-rehearsal
+          name: neon-fresh-install-0148-role-rehearsal
           path: artifacts/neon-fresh-install-role-rehearsal.json
           if-no-files-found: warn
       - name: Validate the isolated fresh-install rehearsal
