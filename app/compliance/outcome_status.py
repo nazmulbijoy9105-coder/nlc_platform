@@ -5,6 +5,8 @@ legal evaluation outcome. An open finding is not a positive compliance result.
 """
 from __future__ import annotations
 
+from typing import Any
+
 
 def _value(value) -> str:
     return str(getattr(value, "value", value) or "").strip().upper()
@@ -24,7 +26,7 @@ def _has_supporting_evidence(flag) -> bool:
     detail = getattr(flag, "detail", None)
     if not isinstance(detail, dict):
         return False
-    stack = [detail]
+    stack: list[Any] = [detail]
     evidence_keys = {"evidence_ref", "source_reference", "document_id", "evidence_id"}
     while stack:
         current = stack.pop()
