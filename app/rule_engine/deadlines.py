@@ -176,6 +176,7 @@ def evaluate(
     definitions: Iterable[DeadlineDefinition] | None = None,
     evaluation_timestamp: date | datetime | None = None,
     filing_absence_verified: bool = False,
+    event_type: str | None = None,
 ) -> DeadlineStatus:
     """Evaluate one rule using its persisted definition and an injected clock.
 
@@ -191,7 +192,7 @@ def evaluate(
         )
     active_definitions = _ACTIVE_DEFINITIONS if definitions is None else tuple(definitions)
     definition = _select_definition(
-        rule_id, event_date, active_definitions, event_type=None, timezone=timezone
+        rule_id, event_date, active_definitions, event_type=event_type, timezone=timezone
     )
     if definition is None:
         return DeadlineStatus.INSUFFICIENT_DATA
@@ -331,12 +332,15 @@ def deadline_due_date_for_rule(
     rule_id: str,
     event_date: date | datetime | None,
     *,
+    event_type: str | None = None,
     timezone: str = DEFAULT_TIMEZONE,
 ) -> date | None:
     """Return the due date from the active table snapshot; unresolved rows fail closed."""
     if event_date is None:
         return None
-    definition = get_deadline_definition(rule_id, event_date, timezone=timezone)
+    definition = get_deadline_definition(
+        rule_id, event_date, event_type=event_type, timezone=timezone
+    )
     if definition is None:
         return None
     if (
