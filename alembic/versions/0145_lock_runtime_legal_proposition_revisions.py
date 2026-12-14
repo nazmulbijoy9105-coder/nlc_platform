@@ -53,6 +53,33 @@ def upgrade() -> None:
         GRANT EXECUTE ON FUNCTION
             public.nlc_lock_runtime_legal_propositions() TO nlc_app_role
     """)
+    # Reviewer qualifications can be revoked and new source records can alter
+    # the loader's source join. Serialize those mutations against runtime
+    # snapshots using the same global barrier, before row-level writes begin.
+    op.execute("""
+        CREATE FUNCTION public.nlc_serialize_legal_authority_mutation()
+        RETURNS trigger
+        LANGUAGE plpgsql
+        SET search_path = pg_catalog, public
+        AS $function$
+        BEGIN
+            PERFORM pg_advisory_xact_lock(918273645);
+            RETURN NULL;
+        END;
+        $function$
+    """)
+    op.execute("""
+        CREATE TRIGGER legal_sources_runtime_authority_barrier
+        BEFORE INSERT OR UPDATE OR DELETE ON public.legal_sources
+        FOR EACH STATEMENT
+        EXECUTE FUNCTION public.nlc_serialize_legal_authority_mutation()
+    """)
+    op.execute("""
+        CREATE TRIGGER legal_reviewer_qualification_runtime_authority_barrier
+        BEFORE INSERT OR UPDATE OR DELETE ON public.legal_reviewer_qualification_registry
+        FOR EACH STATEMENT
+        EXECUTE FUNCTION public.nlc_serialize_legal_authority_mutation()
+    """)
     op.execute("""
         CREATE OR REPLACE FUNCTION public.nlc_validate_legal_proposition_lineage()
         RETURNS trigger
@@ -98,6 +125,17 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     # Restore the original lineage guard; no proposition rows are modified.
+    op.execute("""
+        DROP TRIGGER IF EXISTS legal_reviewer_qualification_runtime_authority_barrier
+        ON public.legal_reviewer_qualification_registry
+    """)
+    op.execute("""
+        DROP TRIGGER IF EXISTS legal_sources_runtime_authority_barrier
+        ON public.legal_sources
+    """)
+    op.execute("""
+        DROP FUNCTION IF EXISTS public.nlc_serialize_legal_authority_mutation()
+    """)
     op.execute("""
         CREATE OR REPLACE FUNCTION public.nlc_validate_legal_proposition_lineage()
         RETURNS trigger
