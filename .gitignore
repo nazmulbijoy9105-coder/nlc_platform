@@ -100,3 +100,6 @@ production_reconciliation.py
 tools/production_reconciliation.py
 _audit_out/
 *.audit.json
+
+# Local Netlify folder
+.netlify
