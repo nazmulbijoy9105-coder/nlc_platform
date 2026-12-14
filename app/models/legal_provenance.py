@@ -94,10 +94,15 @@ class LegalDeadlineDefinition(Base):
             "AND unit IN ('DAY','DAYS','MONTH','MONTHS') "
             "AND statutory_section IS NOT NULL AND btrim(statutory_section) <> '' "
             "AND source_url IS NOT NULL AND source_url LIKE 'https://%' "
-            "AND adjustment = 'NONE' AND exclude_trigger_day IS TRUE "
+            "AND adjustment IN ('NONE','FOLLOWING','PRECEDING') "
+            "AND (adjustment = 'NONE' OR (holiday_calendar_version IS NOT NULL "
+            "AND btrim(holiday_calendar_version) <> '' AND holiday_source_citation IS NOT NULL "
+            "AND btrim(holiday_source_citation) <> '' AND weekend_days <> '[]'::jsonb)) "
+            "AND (holidays = '[]'::jsonb OR (holiday_calendar_version IS NOT NULL "
+            "AND btrim(holiday_calendar_version) <> '' AND holiday_source_citation IS NOT NULL "
+            "AND btrim(holiday_source_citation) <> '')) "
             "AND counting_convention IN ('CALENDAR_DAYS','CLEAR_DAYS') "
-            "AND (counting_convention <> 'CLEAR_DAYS' OR deadline_direction = 'BEFORE_EVENT') "
-            "AND holidays = '[]'::jsonb)",
+            "AND (counting_convention <> 'CLEAR_DAYS' OR deadline_direction = 'BEFORE_EVENT'))",
             name="ck_legal_deadline_enabled_complete",
         ),
     )
@@ -138,6 +143,7 @@ class LegalDeadlineDefinition(Base):
     holiday_calendar_version: Mapped[str | None] = mapped_column(String(100), nullable=True)
     holiday_source_citation: Mapped[str | None] = mapped_column(Text, nullable=True)
     holidays: Mapped[list[Any]] = mapped_column(JSONB, nullable=False, server_default=text("'[]'::jsonb"))
+    weekend_days: Mapped[list[int]] = mapped_column(JSONB, nullable=False, server_default=text("'[]'::jsonb"))
     created_by: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("users.id", ondelete="RESTRICT"), nullable=False
     )
