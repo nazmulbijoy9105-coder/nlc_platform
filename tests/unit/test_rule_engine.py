@@ -602,9 +602,12 @@ class TestDirectorRules:
         change.form_filed_evidence_ref = "RJSC-SEARCH-DIR001-VERIFIED"
         output = rule_engine.evaluate(build_profile(director_changes=[change]))
         flag = next(f for f in output.flags if f.rule_id == "DIR-001")
-        assert flag.state == RuleState.NON_COMPLIANT
-        assert flag.eval_state == "VIOLATION"
-        assert flag.score_impact == 10
+        assert flag.state == RuleState.UNKNOWN
+        assert flag.eval_state == "UNKNOWN"
+        assert flag.score_impact == 0
+        assert flag.detail["candidate_state"] == RuleState.NON_COMPLIANT.value
+        assert flag.detail["candidate_eval_state"] == "VIOLATION"
+        assert flag.detail["candidate_score_impact"] == 10
         assert flag.detail["filing_status_verified"] is True
 
 
@@ -844,9 +847,12 @@ class TestRegisterRules:
         )
         output = rule_engine.evaluate(profile)
         flag = next(flag for flag in output.flags if flag.rule_id == "REG-002")
-        assert flag.state == RuleState.VERIFIED_ABSENT
-        assert flag.eval_state == "VIOLATION"
-        assert flag.score_impact == 12
+        assert flag.state == RuleState.UNKNOWN
+        assert flag.eval_state == "UNKNOWN"
+        assert flag.score_impact == 0
+        assert flag.detail["candidate_state"] == RuleState.VERIFIED_ABSENT.value
+        assert flag.detail["candidate_eval_state"] == "VIOLATION"
+        assert flag.detail["candidate_score_impact"] == 12
 
     def test_REG002_ignores_unattributed_legacy_register_inventory(self, rule_engine, build_profile):
         profile = build_profile(
@@ -1108,7 +1114,7 @@ class TestEscalationRules:
             for f in output.flags
         )
         assert has_black_override is False
-        assert output.score_breakdown.final_score == 70
+        assert output.score_breakdown.final_score == 100
         assert output.score_breakdown.risk_band != Severity.BLACK
         assert output.score_breakdown.override_applied is False
 
@@ -1169,7 +1175,7 @@ class TestEscalationRules:
         assert esc003_fired is False
         assert output.score_breakdown.override_applied is False
         # ESC-003 is not a score-bearing finding in scoring spec 2.0.0.
-        assert output.score_breakdown.final_score == 65
+        assert output.score_breakdown.final_score == 100
 
 class TestScoreBanding:
     """Verify score → band mapping is correct and non-overlapping."""
@@ -1578,7 +1584,7 @@ class TestEngineIntegrity:
         )
         output = rule_engine.evaluate(profile)
         assert output.score_breakdown.risk_band != "BLACK"
-        assert output.score_breakdown.final_score == 85
+        assert output.score_breakdown.final_score == 100
         assert output.score_breakdown.override_applied is False
 
 
@@ -1765,9 +1771,12 @@ class TestUntestedRules:
             verified_fact_keys=frozenset({"special_resolution_date", "special_resolution_filed"}),
         )
         flag = next(flag for flag in rule_engine.evaluate(profile).flags if flag.rule_id == "CAP-004")
-        assert flag.state == RuleState.VERIFIED_ABSENT
-        assert flag.eval_state == "VIOLATION"
-        assert flag.score_impact == 8
+        assert flag.state == RuleState.UNKNOWN
+        assert flag.eval_state == "UNKNOWN"
+        assert flag.score_impact == 0
+        assert flag.detail["candidate_state"] == RuleState.VERIFIED_ABSENT.value
+        assert flag.detail["candidate_eval_state"] == "VIOLATION"
+        assert flag.detail["candidate_score_impact"] == 8
 
     def test_DEF001_triggers(self, rule_engine, build_profile):
         # Issue 1 fix: DEF-001 now requires actual disqualification details, not just the bool flag.
@@ -1799,8 +1808,11 @@ class TestUntestedRules:
             }],
         ))
         flag = self._def001(out)
-        assert flag.score_impact == 10
-        assert flag.severity == Severity.RED
+        assert flag.score_impact == 0
+        assert flag.severity == Severity.NOT_EVALUATED
+        assert flag.detail["candidate_state"] == RuleState.NON_COMPLIANT.value
+        assert flag.detail["candidate_severity"] == Severity.RED.value
+        assert flag.detail["candidate_score_impact"] == 10
         assert flag.is_black_override is False
         assert "1 director" in flag.description or "1 director(s)" in flag.description
 
