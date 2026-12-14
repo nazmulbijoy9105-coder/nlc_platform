@@ -94,6 +94,8 @@ def test_unknown_never_enters_scoring_even_if_impact_was_supplied(monkeypatch):
 
 def test_product_allowlist_scores_confirmed_finding_after_source_verification(monkeypatch):
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "LEGAL_RELEASE_AUTHORIZED", True)
+    monkeypatch.setattr(engine_module, "SCORING_RELEASE_AUTHORIZED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001", "AUD-001"}))
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001", "AUD-001"}))
     flag = _finding(rule_id="AUD-001")
@@ -112,6 +114,8 @@ def test_product_allowlist_scores_confirmed_finding_after_source_verification(mo
 
 def test_product_allowlisted_rule_can_score_in_controlled_release_fixture(monkeypatch):
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "LEGAL_RELEASE_AUTHORIZED", True)
+    monkeypatch.setattr(engine_module, "SCORING_RELEASE_AUTHORIZED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
     flag = _finding()
@@ -179,6 +183,8 @@ def test_explicit_product_release_pause_still_withholds_score(monkeypatch):
 
 def test_product_release_requires_complete_rjsc_source_verification(monkeypatch):
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "LEGAL_RELEASE_AUTHORIZED", True)
+    monkeypatch.setattr(engine_module, "SCORING_RELEASE_AUTHORIZED", True)
     monkeypatch.setattr(
         engine_module, "PRODUCT_SCORING_RULE_IDS",
         frozenset({"AGM-001", "AUD-001"}),
