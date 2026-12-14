@@ -93,6 +93,23 @@ def test_85_rule_source_evidence_workpack_is_complete_as_an_inventory_and_fail_c
     assert missing_capture_ids == ["INC-006"]
     assert len(captured_rule_ids) == 84
 
+    # The archived Companies Act HTML is pinned to its checked-in SHA256SUMS.
+    checksum_text = (ROOT / "capture/companies_act_1994/SHA256SUMS.txt").read_text(
+        encoding="utf-8"
+    )
+    act_capture_hash = checksum_text.split()[0]
+    act_capture_rules = [
+        rule for rule in data["rules"]
+        if rule["source_validation"].get("source_capture_source_id")
+        == "SRC-618b6f0bce839c6c"
+    ]
+    assert len(act_capture_rules) == 66
+    for rule in act_capture_rules:
+        source = rule["source_validation"]
+        assert source["source_capture_sha256"] == act_capture_hash
+        assert rule["source_document_hash"] == act_capture_hash
+        assert source["source_capture_status"] == "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
+
     # The October 2026 Bangladesh Bank circular supersedes GFET-2018 Vol.1
     # except monthly reporting in Vol.2; the exact FX-001 mapping stays open.
     fx001 = next(item for item in data["rules"] if item["rule_id"] == "FX-001")
