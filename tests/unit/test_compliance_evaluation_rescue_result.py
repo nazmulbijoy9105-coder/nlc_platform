@@ -1,4 +1,4 @@
-"""Evaluation results expose rescue workflows independently of score release."""
+"""Evaluation results expose rescue actions only after release and authorization."""
 
 import ast
 from datetime import UTC, datetime
@@ -182,7 +182,8 @@ def test_persisted_rescue_outcome_and_public_sequence_contract():
                       if isinstance(node, ast.Return) and isinstance(node.value, ast.Dict)]
     assert any(
         isinstance(key, ast.Constant) and key.value == "rescue_sequence"
-        and ast.unparse(value) == "list(output.rescue_sequence or [])"
+        and ast.unparse(value).startswith("list(output.rescue_sequence or []) if score_is_released")
+        and "ACTIVE_PLAN_RETAINED" in ast.unparse(value)
         for returned in returned_dicts
         for key, value in zip(returned.keys, returned.values, strict=True)
     )
