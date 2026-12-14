@@ -227,8 +227,41 @@ def test_product_owner_black_override_without_source_verification_is_withheld(mo
     assert engine_module.legal_score_is_released() is False
     assert result.override_applied is False
     assert result.black_flag_count == 0
-    assert result.final_score == 100
+    assert result.final_score is None
+    assert result.raw_total is None
+    assert result.exposure_band == engine_module.ExposureBand.NOT_EVALUATED
+    assert result.override_reason == "LEGAL_SCORE_RELEASE_GATE_CLOSED"
     assert result.risk_band == Severity.NOT_EVALUATED
+
+
+
+def test_lifecycle_stage_ignores_unverified_or_unauthorized_severity_flags():
+    engine = NLCRuleEngine()
+    profile = _profile(agm_count=1)
+    engine._flags = [ComplianceFlag(
+        rule_id="AGM-001",
+        flag_code="UNVERIFIED_RED",
+        severity=Severity.RED,
+        score_impact=0,
+        revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+        description="Unverified test allegation.",
+        statutory_basis="Test only.",
+        state=RuleState.UNKNOWN,
+        eval_state="UNKNOWN",
+    ), ComplianceFlag(
+        rule_id="INC-003",
+        flag_code="UNAUTHORIZED_BLACK",
+        severity=Severity.BLACK,
+        score_impact=0,
+        revenue_tier=RevenueTier.CORPORATE_RESCUE,
+        description="Unauthorized test allegation.",
+        statutory_basis="Test only.",
+        state=RuleState.NON_COMPLIANT,
+        eval_state="VIOLATION",
+        is_black_override=True,
+        detail={"statutory_finding_authorized": False},
+    )]
+    assert engine._determine_lifecycle_stage(profile) == engine_module.LifecycleStage.ANNUAL_COMPLIANCE_CYCLE
 
 
 def test_source_verified_product_authorized_black_override_is_honoured(monkeypatch):
@@ -946,7 +979,11 @@ def test_product_scoring_is_withheld_while_source_verification_remains_empty(mon
         }),
     )
     score = NLCRuleEngine()._calculate_score([], profile)
-    assert score.final_score == 100
+    assert score.final_score is None
+    assert score.raw_total is None
+    assert score.agm_score is None
+    assert score.exposure_band == engine_module.ExposureBand.NOT_EVALUATED
+    assert score.override_reason == "LEGAL_SCORE_RELEASE_GATE_CLOSED"
     assert score.risk_band == Severity.NOT_EVALUATED
     assert score.override_applied is False
 
