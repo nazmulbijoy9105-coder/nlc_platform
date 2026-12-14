@@ -216,6 +216,7 @@ async def test_approval_loader_failure_keeps_outer_tenant_transaction_and_fails_
         AsyncMock(side_effect=RuntimeError("approval register unavailable")),
     )
     monkeypatch.setattr("app.rule_engine.engine.LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr("app.rule_engine.engine.legal_score_is_released", lambda: True)
     # The fake engine output represents the fail-closed result expected from
     # the real engine when legal_proposition_load_failed is set.
     evaluation.engine.evaluate.return_value.score_breakdown.risk_band = "NOT_EVALUATED"
