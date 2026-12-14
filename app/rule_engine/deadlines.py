@@ -210,7 +210,8 @@ def evaluate(
         )
     active_definitions = _ACTIVE_DEFINITIONS if definitions is None else tuple(definitions)
     definition = _select_definition(
-        rule_id, event_date, active_definitions, event_type=event_type, timezone=timezone
+        rule_id, event_date, active_definitions, event_type=event_type,
+        timezone=timezone, enabled_only=True,
     )
     if definition is None:
         return DeadlineStatus.INSUFFICIENT_DATA
@@ -293,10 +294,13 @@ def _select_definition(
     *,
     event_type: str | None,
     timezone: str,
+    enabled_only: bool = False,
 ) -> DeadlineDefinition | None:
     matches = [
         row for row in definitions
-        if row.rule_id == rule_id and _definition_applies(row, event_date, event_type, timezone)
+        if row.rule_id == rule_id
+        and (not enabled_only or (row.enabled and row.scope in {"RJSC_PRIVATE_LTD", "RJSC_ONLY"}))
+        and _definition_applies(row, event_date, event_type, timezone)
     ]
     # Ambiguous overlapping legal versions or event identities must not be guessed.
     return matches[0] if len(matches) == 1 else None
@@ -348,7 +352,7 @@ def get_deadline_definition(
         return rows[0] if len(rows) == 1 else None
     return _select_definition(
         rule_id, event_date, _ACTIVE_DEFINITIONS,
-        event_type=event_type, timezone=timezone,
+        event_type=event_type, timezone=timezone, enabled_only=False,
     )
 
 
