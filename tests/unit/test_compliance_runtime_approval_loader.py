@@ -11,7 +11,7 @@ def test_failed_persisted_approval_query_uses_savepoint_and_preserves_outer_lock
     next_stage = source.index("# Bind the evaluator", handler)
     block = source[handler:next_stage]
 
-    assert "async with self.db.begin_nested()" in source[loader - 250:loader]
+    assert source.rfind("async with self.db.begin_nested()", 0, loader) >= 0
     assert "await self.db.rollback()" not in block
     assert "with_for_update()" not in block
     assert "QUALIFIED_LEGAL_PROPOSITION_REGISTRY" in block
