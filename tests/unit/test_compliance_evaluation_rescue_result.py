@@ -145,7 +145,7 @@ async def test_release_switch_does_not_bypass_unresolved_applicability_and_expos
 
 def test_persisted_rescue_outcome_and_public_sequence_contract():
     source = Path(__file__).resolve().parents[2] / "app/services/compliance_service.py"
-    tree = ast.parse(source.read_text())
+    tree = ast.parse(source.read_text(encoding="utf-8"))
     service = next(node for node in tree.body if isinstance(node, ast.ClassDef)
                    and node.name == "ComplianceService")
     methods = {node.name: node for node in service.body
