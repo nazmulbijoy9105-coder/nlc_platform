@@ -170,9 +170,9 @@ def test_product_release_scores_only_source_verified_product_findings(monkeypatc
 
 
 def test_verified_director_minimum_violation_emits_one_candidate_black_override(monkeypatch, build_profile):
-    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
-    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"INC-003"}))
-    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"INC-003"}))
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset())
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset())
     # This test exercises candidate generation only: explicit product-owner
     # override authority is intentionally absent.
     monkeypatch.setattr(engine_module, "AUTHORIZED_BLACK_OVERRIDE_RULE_IDS", frozenset())
@@ -201,9 +201,9 @@ def test_verified_director_minimum_violation_emits_one_candidate_black_override(
 
 
 def test_product_owner_black_override_is_withheld_without_source_verification(monkeypatch):
-    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset())
-    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"INC-003"}))
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset())
     flag = _engine_flag(rule_id="INC-003", severity=Severity.BLACK, black=True)
 
     result = NLCRuleEngine(today=date(2026, 11, 5))._calculate_score(
@@ -215,7 +215,7 @@ def test_product_owner_black_override_is_withheld_without_source_verification(mo
     assert engine_module.AUTHORIZED_BLACK_OVERRIDE_RULE_IDS == frozenset({"INC-003"})
     assert result.override_applied is False
     assert result.black_flag_count == 0
-    assert result.final_score == 100
+    assert result.final_score is None
     assert result.risk_band == Severity.NOT_EVALUATED
 
 
