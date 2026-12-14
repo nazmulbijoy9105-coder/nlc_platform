@@ -366,8 +366,9 @@ def deadline_due_date_for_rule(
     """Return the due date from the active table snapshot; unresolved rows fail closed."""
     if event_date is None:
         return None
-    definition = get_deadline_definition(
-        rule_id, event_date, event_type=event_type, timezone=timezone
+    definition = _select_definition(
+        rule_id, event_date, _ACTIVE_DEFINITIONS,
+        event_type=event_type, timezone=timezone, enabled_only=True,
     )
     if definition is None:
         return None
