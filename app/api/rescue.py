@@ -603,6 +603,16 @@ async def update_rescue_step(
     await ensure_staff_company_scope(plan.company_id, current_user, db, additional_staff_id=plan.assigned_staff_id)
     await _assert_rescue_entitlement(plan.company_id, current_user, db)
 
+    # Serialize the action against company-fact writers and compliance
+    # evaluation. The company row is the shared tenant-level lock: acquire it
+    # before loading legal approvals or court-order facts, so a verified hold
+    # cannot commit between the hold check and the rescue-step update.
+    company_lock = await db.execute(
+        select(Company.id).where(Company.id == plan.company_id).with_for_update()
+    )
+    if company_lock.scalar_one_or_none() is None:
+        raise HTTPException(status_code=404, detail="Company not found.")
+
     # Re-check persisted legal authority at action time. A plan created under
     # an earlier approval must not remain actionable after expiry, revocation,
     # source mismatch, or a newer unapproved proposition revision.
