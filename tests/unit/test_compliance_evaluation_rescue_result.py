@@ -67,6 +67,7 @@ def evaluation(monkeypatch):
             rule_id: {"status": "APPLICABLE", "basis": "TEST_CONTRACT_STUB"}
             for rule_id in rule_ids
         },
+    )
     db.execute = AsyncMock(
         side_effect=[MagicMock(), facts_result, proposition_result, catalogue_result]
     )
