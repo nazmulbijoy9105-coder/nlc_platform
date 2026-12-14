@@ -18,5 +18,5 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     raise RuntimeError(
-        "0135 is forward-only: preserve captured appointment-information receipt dates."
+        "0146 is forward-only: preserve captured appointment-information receipt dates."
     )
