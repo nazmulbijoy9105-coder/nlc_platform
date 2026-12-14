@@ -17,14 +17,6 @@ from datetime import date, timedelta
 from enum import Enum
 from typing import Any, Dict, List, Mapping, Optional
 
-from app.compliance.fact_provenance import business_date_today
-from app.rule_engine.deadlines import (
-    DeadlineStatus,
-    deadline_due_date_for_rule,
-    evaluate as evaluate_deadline,
-    get_deadline_definition,
-)
-
 from canonical_architecture.rjsc_scope import (
     RJSC_IN_SCOPE_RULE_IDS,
     assert_rjsc_scope_parity,
@@ -33,12 +25,19 @@ from canonical_architecture.rjsc_scope import (
     is_rjsc_rule_in_scope,
     rjsc_scope_identity,
 )
-
 from canonical_architecture.scoring_spec import (
     CATEGORY_CAPS,
     SCORING_SPEC_VERSION,
     category_deductions_from_flags,
     score_from_category_deductions,
+)
+
+from app.compliance.fact_provenance import business_date_today
+from app.rule_engine.deadlines import (
+    DeadlineStatus,
+    deadline_due_date_for_rule,
+    evaluate as evaluate_deadline,
+    get_deadline_definition,
 )
 
 # Legacy F3 constants retained for source/test compatibility only.
@@ -3498,7 +3497,7 @@ class NLCRuleEngine:
                 statutory_basis="Section 77, Companies Act 1994 (Bangladesh)",
                 state=RuleState.UNKNOWN,
                 eval_state="UNKNOWN",
-                detail={"delay_days_reported": delay, "deadline": deadline.isoformat(), "form": "Form VIII", "anchor_event": resolution_definition.anchor_event if resolution_definition else None},
+                detail={"delay_days_reported": delay, "deadline": deadline.isoformat(), "form": "Form VI"},
             ))
 
     # ───────────────────────────────────────────────────────────────────

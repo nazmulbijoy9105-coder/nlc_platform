@@ -11,17 +11,15 @@ import json
 import re
 from typing import Any
 
-from sqlalchemy import select
-
-from app.models.compliance import ComplianceEvaluationRun
-from app.compliance.rule_outcome_ledger import hash_rule_outcomes_snapshot
-
 from canonical_architecture.rjsc_scope import (
     RJSC_RULE_SCOPE,
     RJSC_SCOPE_VERSION,
-    is_rjsc_rule_in_scope,
 )
 from canonical_architecture.scoring_spec import SCORING_SPEC_VERSION
+from sqlalchemy import select
+
+from app.compliance.rule_outcome_ledger import hash_rule_outcomes_snapshot
+from app.models.compliance import ComplianceEvaluationRun
 
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 _UNMAPPED_SOURCE = "ENGINE_FINDING_WITHOUT_ACTIVE_CATALOGUE_RULE"
