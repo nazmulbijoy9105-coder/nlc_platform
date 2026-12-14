@@ -793,6 +793,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 QUALIFIED_LEGAL_PROPOSITION_REGISTRY
             )
             profile.qualified_legal_reviewer_ids = frozenset()
+            profile.legal_proposition_load_failed = True
 
         # Bind the evaluator to the exact active/inactive catalogue snapshot
         # used for this run. Engine logic remains deployed Python; DB metadata
