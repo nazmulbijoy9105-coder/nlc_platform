@@ -772,18 +772,26 @@ class ComplianceService(BaseService[ComplianceFlag]):
         # independently verified reviewer register for this evaluation. The
         # module-level registry remains candidate-only and cannot authorize.
         from app.services.legal_proposition_runtime import (
+            acquire_runtime_legal_proposition_snapshot,
             load_runtime_legal_propositions,
         )
+        # Acquire the DB barrier and compatibility marker before the SAVEPOINT.
+        # A pre-upgrade process never calls this function; the database rejects
+        # its immutable evaluation-run INSERT, rolling back all its result writes.
+        # Keep the lock outside the SAVEPOINT so a failed proposition SELECT can
+        # still be recorded as a fail-closed NOT_EVALUATED run.
+        await acquire_runtime_legal_proposition_snapshot(self.db)
         try:
-            # Isolate an unavailable/malformed approval query in a SAVEPOINT.
-            # Rolling back the outer transaction would clear the tenant RLS
-            # identity and release the company row lock, allowing stale profile
-            # and fact inputs to be persisted after a second lock acquisition.
+            # Isolate an unavailable/malformed approval SELECT in a SAVEPOINT.
+            # The outer transaction retains tenant RLS context, the company row
+            # lock, the proposition barrier and the database compatibility marker.
             async with self.db.begin_nested():
                 (
                     profile.legal_proposition_registry,
                     profile.qualified_legal_reviewer_ids,
-                ) = await load_runtime_legal_propositions(self.db)
+                ) = await load_runtime_legal_propositions(
+                    self.db, lock_acquired=True
+                )
         except Exception:
             # A missing migration, permission failure or malformed database
             # response must never fall back to an older approved revision.
