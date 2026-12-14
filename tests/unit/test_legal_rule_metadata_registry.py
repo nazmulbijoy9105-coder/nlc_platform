@@ -240,7 +240,7 @@ def test_every_rule_fact_input_matches_the_runtime_company_profile_type() -> Non
         for item in metadata.fact_inputs:
             annotation = profile_types[item.key]
             args = get_args(annotation) or (annotation,)
-            origins = {get_origin(arg) for arg in args}
+            origins = {get_origin(arg) for arg in args} | {get_origin(annotation)}
             if bool in args:
                 expected = "BOOLEAN"
             elif date in args:
