@@ -12,9 +12,7 @@ import os
 import secrets
 import sys
 import time
-from contextlib import redirect_stdout
 from datetime import datetime, timezone
-from io import StringIO
 from pathlib import Path
 
 from alembic import command as alembic_command
@@ -196,6 +194,18 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str]:
     return migration_password, audit_password
 
 
+async def _current_alembic_heads(owner_url: str) -> list[str]:
+    dsn, args = _connect_args(owner_url)
+    connection = await asyncpg.connect(dsn, **args)
+    try:
+        rows = await connection.fetch(
+            "SELECT version_num FROM public.alembic_version ORDER BY version_num"
+        )
+        return [str(row["version_num"]) for row in rows]
+    finally:
+        await connection.close()
+
+
 async def _check_database(url: str) -> dict:
     dsn, args = _connect_args(url)
     connection = await asyncpg.connect(dsn, **args)
@@ -298,13 +308,12 @@ def main() -> None:
             os.chdir(ROOT)
             alembic_config = Config(str(ROOT / "alembic.ini"))
             alembic_command.upgrade(alembic_config, "head")
-            current_output = StringIO()
-            with redirect_stdout(current_output):
-                alembic_command.current(alembic_config)
-            current = current_output.getvalue()
-            print(current)
-            if EXPECTED_HEAD not in current:
-                raise RuntimeError(f"Fresh Neon install did not reach {EXPECTED_HEAD}.")
+            current_heads = asyncio.run(_current_alembic_heads(owner_url))
+            report["alembic_heads"] = current_heads
+            if current_heads != [EXPECTED_HEAD]:
+                raise RuntimeError(
+                    f"Fresh Neon install reached {current_heads!r}, expected only {EXPECTED_HEAD}."
+                )
 
             os.environ["DATABASE_URL"] = audit_url
             sys.argv = [

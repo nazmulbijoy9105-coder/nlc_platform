@@ -55,5 +55,6 @@ def test_neon_rehearsal_uses_fixed_in_process_migration_and_audit_calls():
         encoding="utf-8"
     )
     assert "alembic_command.upgrade(alembic_config, \"head\")" in script
+    assert "_current_alembic_heads(owner_url)" in script
     assert "audit_rule_parity.main()" in script
     assert "subprocess" not in script
