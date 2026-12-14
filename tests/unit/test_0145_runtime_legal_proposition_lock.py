@@ -11,6 +11,8 @@ def test_runtime_approval_revision_lock_migration_is_append_only_and_serialized(
     assert "nlc_lock_runtime_legal_propositions" in source
     assert "pg_advisory_xact_lock_shared" in source
     assert "pg_advisory_xact_lock(" in source
+    assert source.count("pg_advisory_xact_lock_shared(918273645)") == 1
+    assert source.count("pg_advisory_xact_lock(918273645)") == 1
     assert "SELECT rule_id" in source
     assert "ORDER BY rule_id" in source
     assert "DROP FUNCTION IF EXISTS public.nlc_lock_runtime_legal_propositions()" in source
