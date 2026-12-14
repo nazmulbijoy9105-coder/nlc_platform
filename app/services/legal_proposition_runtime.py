@@ -125,6 +125,12 @@ async def load_runtime_legal_propositions(
     """
     registry = dict(QUALIFIED_LEGAL_PROPOSITION_REGISTRY)
     reviewer_ids: set[str] = set()
+    # Hold a shared transaction lock across the complete evaluation/rescue
+    # persistence path. The proposition INSERT trigger takes the matching
+    # exclusive lock, so a newer unapproved revision cannot race this snapshot.
+    await session.execute(
+        text("SELECT public.nlc_lock_runtime_legal_propositions()")
+    )
     result = await session.execute(
         text(
             "SELECT proposition, reviewer_qualification_verified, "
