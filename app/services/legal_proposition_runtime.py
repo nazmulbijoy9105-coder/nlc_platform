@@ -68,9 +68,11 @@ def _build_proposition(
         official_uri=authority_data.get("official_uri"),
         source_record_ids=tuple(str(x) for x in authority_data.get("source_record_ids", [])),
         source_sha256=authority_data.get("source_sha256"),
-        authentication_status=(
-            "VERIFIED_PRIMARY_SOURCE" if source_verified
-            else str(authority_data.get("authentication_status") or "UNVERIFIED")
+        # A matching SHA-256 and source-record join prove byte integrity and
+        # provenance only. They do not authenticate the instrument or its legal
+        # authority; that status must come from the separately adjudicated record.
+        authentication_status=str(
+            authority_data.get("authentication_status") or "UNVERIFIED"
         ),
     )
     temporal = TemporalQualification(
