@@ -72,11 +72,6 @@ async def load_deadline_registry(
             LegalRuleSourceMapping.rule_id == LegalDeadlineDefinition.rule_id,
             LegalRuleSourceMapping.source_id == LegalDeadlineDefinition.source_id,
             LegalDeadlineDefinition.rule_id.in_(in_scope_deadline_ids),
-            LegalDeadlineDefinition.effective_from <= as_of,
-            or_(
-                LegalDeadlineDefinition.effective_to.is_(None),
-                LegalDeadlineDefinition.effective_to > as_of,
-            ),
         )
         .order_by(
             LegalDeadlineDefinition.rule_id,
@@ -87,6 +82,11 @@ async def load_deadline_registry(
 
     definitions: list[DeadlineDefinition] = []
     for definition, source, mapping in result.all():
+        if mapping.rule_id != definition.rule_id or mapping.source_id != definition.source_id:
+            raise RuntimeError(
+                f"deadline provenance mismatch for definition {definition.id}: "
+                "mapping rule/source does not match deadline rule/source"
+            )
         unit = (definition.unit or "DAY").upper()
         days = definition.deadline_days
         if days is None and unit in {"DAY", "DAYS"}:
@@ -94,6 +94,11 @@ async def load_deadline_registry(
         definitions.append(
             DeadlineDefinition(
                 rule_id=definition.rule_id,
+                event_type=definition.event_type or "",
+                effective_from=definition.effective_from,
+                effective_to=definition.effective_to,
+                source_effective_from=source.effective_from,
+                source_effective_to=source.effective_to,
                 form=definition.form or "UNRESOLVED",
                 anchor_event=definition.anchor_event or "UNRESOLVED",
                 deadline_days=days,
@@ -134,6 +139,7 @@ async def load_deadline_registry(
     validate_deadline_registry(
         definitions,
         in_scope_deadline_rule_ids=in_scope_deadline_ids,
+        require_complete=False,
     )
     configure_deadline_registry(definitions)
     return tuple(definitions)
