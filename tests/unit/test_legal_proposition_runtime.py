@@ -219,3 +219,13 @@ async def test_source_hash_match_does_not_promote_legal_authentication():
         require_persisted=True,
     )
     assert gate["authorized"] is False
+
+def test_empty_persisted_registry_does_not_fall_back_to_candidate_registry():
+    gate = proposition_authorization_status(
+        "AGM-001",
+        proposition_registry={},
+        require_persisted=True,
+    )
+    assert gate["authorized"] is False
+    assert gate["status"] == "MISSING_PROPOSITION"
+    assert gate["reason"] == "RULE_HAS_NO_CANONICAL_LEGAL_PROPOSITION"
