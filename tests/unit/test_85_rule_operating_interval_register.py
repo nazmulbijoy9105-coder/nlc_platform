@@ -269,6 +269,7 @@ def test_vat_amendment_act_113_is_the_located_current_s64_source() -> None:
         and "Act No. 113 of 2026" in item
         and "Original-byte SHA-256 is pending acquisition" in item
         for item in vat["unresolved_items"]
+    )
     act113 = next(
         item for item in vat["amendment_candidates"]
         if item["primary_record_id"] == "BD_VAT_AMENDMENT_ACT_113_2026"
