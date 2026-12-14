@@ -1,7 +1,10 @@
 """Behavioral PostgreSQL checks for runtime legal-authority serialization."""
 
+import uuid
+
 import pytest
 from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.database import set_admin_context
@@ -72,3 +75,39 @@ async def test_source_and_reviewer_mutation_triggers_share_runtime_barrier(db):
             {"table": table, "trigger": trigger},
         )
         assert result.scalar_one() is True
+
+
+@pytest.mark.asyncio
+async def test_legacy_evaluation_insert_is_rejected_and_locked_runtime_insert_is_allowed(
+    db, db_company,
+):
+    async def insert_evaluation_run():
+        await db.execute(
+            text(
+                "INSERT INTO public.compliance_evaluation_runs "
+                "(id, company_id, score, risk_band, calculated_at, engine_version, "
+                "score_hash, evaluation_status, trigger_source, active_flags_count, "
+                "black_flags_count, flags_snapshot) "
+                "VALUES (:id, :company_id, NULL, 'NOT_EVALUATED', now(), "
+                "'compatibility-test', :score_hash, 'NOT_RELEASED', 'TEST', 0, 0, "
+                "'[]'::jsonb)"
+            ),
+            {
+                "id": uuid.uuid4(),
+                "company_id": db_company.id,
+                "score_hash": "a" * 64,
+            },
+        )
+
+    # This is the old-binary path: no snapshot-lock function was called.
+    with pytest.raises(DBAPIError):
+        async with db.begin_nested():
+            await insert_evaluation_run()
+
+    # This is the upgraded path: the database lock function sets the marker
+    # consumed by the BEFORE INSERT compatibility trigger.
+    async with db.begin_nested():
+        await db.execute(
+            text("SELECT public.nlc_lock_runtime_legal_propositions()")
+        )
+        await insert_evaluation_run()
