@@ -64,6 +64,10 @@ def evaluation(monkeypatch):
             self.build_company_profile = build_profile
 
     monkeypatch.setattr("app.services.company_service.CompanyService", FakeCompanyService)
+    monkeypatch.setattr(
+        "app.services.legal_proposition_runtime.acquire_runtime_legal_proposition_snapshot",
+        AsyncMock(),
+    )
     breakdown = SimpleNamespace(
         risk_band="GREEN", final_score=100, raw_total=100, category_deductions={},
         exposure_band="LOW", coverage={}, active_flag_count=0, black_flag_count=0,
