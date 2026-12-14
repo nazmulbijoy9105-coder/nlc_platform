@@ -937,7 +937,10 @@ class CompanyService(BaseService[Company]):
                 event_date_verified=event_date_verified,
                 event_date_evidence_ref=event_date_evidence_ref,
                 form_filed=d.form_xii_filed if form_xii_verified else None,
-                form_filed_date=d.form_xii_filed_date if form_xii_verified else None,
+                form_filed_date=(
+                    d.appointment_filed_date if event_type == "appointment"
+                    else d.departure_filed_date
+                ) if form_xii_verified else None,
                 form_type="XII",
                 form_filed_verified=form_xii_verified,
                 form_filed_evidence_ref=d.form_xii_evidence_ref if form_xii_verified else None,
