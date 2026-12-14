@@ -87,14 +87,25 @@ def _populate_workpack_rule(rule: dict, source_id: str | None, src: dict | None)
     # hash is not proof that its source ID, URL, status or authority mirror is current.
 
     if src is None:
-        # Unresolved: INC-006 path
-        rule["source_document_hash"]     = None
-        rule["source_hash_source_id"]    = None
-        rule["source_hash_status"]       = UNRESOLVED
-        sv["source_capture_sha256"]      = None
-        sv["source_capture_status"]      = UNRESOLVED
-        sv["source_capture_source_id"]   = None
-        sv["source_url_mismatch"]        = False
+        # Unresolved: INC-006 path. Clear every capture-derived field so a
+        # removed mapping cannot leave stale bytes, timestamps, URL mismatch
+        # details, or source identity visible as current provenance.
+        rule["source_document_hash"] = None
+        rule["source_hash_source_id"] = None
+        rule["source_hash_status"] = UNRESOLVED
+        for key in (
+            "source_capture_sha256",
+            "source_capture_url",
+            "source_capture_bytes",
+            "source_capture_content_type",
+            "source_capture_retrieved_at_utc",
+            "source_capture_source_id",
+        ):
+            sv.pop(key, None)
+        sv["source_capture_status"] = UNRESOLVED
+        sv["source_url_mismatch"] = False
+        sv.pop("source_url_declared", None)
+        sv.pop("source_url_captured", None)
         return "unresolved"
 
     h = src["sha256"]
@@ -116,15 +127,33 @@ def _populate_workpack_rule(rule: dict, source_id: str | None, src: dict | None)
     if sv["source_url_mismatch"]:
         sv["source_url_declared"] = declared
         sv["source_url_captured"] = captured
+    else:
+        # A corrected URL mapping must not retain the prior mismatch details.
+        sv.pop("source_url_declared", None)
+        sv.pop("source_url_captured", None)
 
     return "joined"
 
 
 def _populate_authority_rule(ar: dict, source_id: str | None, src: dict | None) -> None:
     if src is None:
-        ar["source_hash"]           = None
+        ar["source_hash"] = None
         ar["source_hash_source_id"] = None
-        ar["source_hash_status"]    = UNRESOLVED
+        ar["source_hash_status"] = UNRESOLVED
+        # Clear nested authority-register mirrors as well as the top-level
+        # fields; unresolved sources must not retain apparently current hashes.
+        source_refs = ar.get("source_references")
+        if isinstance(source_refs, dict):
+            for key in (
+                "source_capture_sha256",
+                "source_capture_url",
+                "source_capture_bytes",
+                "source_capture_content_type",
+                "source_capture_retrieved_at_utc",
+                "source_capture_source_id",
+            ):
+                source_refs.pop(key, None)
+            source_refs["source_capture_status"] = UNRESOLVED
         return
     ar["source_hash"]           = src["sha256"]
     ar["source_hash_source_id"] = source_id
