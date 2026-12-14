@@ -72,7 +72,6 @@ class ExposureBand(str, Enum):
     MODERATE = "MODERATE"
     HIGH = "HIGH"
     SEVERE = "SEVERE"
-    NOT_EVALUATED = "NOT_EVALUATED"
 
 class RuleType(str, Enum):
     DEADLINE = "DEADLINE"
@@ -595,7 +594,7 @@ class ScoreBreakdown:
     override_applied: bool
     override_reason: Optional[str]
     risk_band: Severity
-    exposure_band: ExposureBand
+    exposure_band: ExposureBand | None
     revenue_tier: RevenueTier
     active_flag_count: int
     coverage: float
@@ -4826,7 +4825,7 @@ class NLCRuleEngine:
             # A publication hold must never be presented as LOW exposure.
             exposure = ExposureBand.SEVERE
         elif band == Severity.NOT_EVALUATED:
-            exposure = ExposureBand.NOT_EVALUATED
+            exposure = None
         elif band in (Severity.GREEN, Severity.YELLOW):
             exposure = ExposureBand.LOW
         elif band == Severity.RED:
