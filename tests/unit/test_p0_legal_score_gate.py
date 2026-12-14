@@ -39,7 +39,7 @@ def test_rule_outside_product_scoring_allowlist_cannot_force_zero(monkeypatch):
     )
     assert result.override_applied is False
     assert result.black_flag_count == 0
-    assert result.final_score == 100
+    assert result.final_score is None
     assert result.risk_band == Severity.NOT_EVALUATED
 
 
@@ -120,7 +120,7 @@ def test_release_switch_without_product_rules_does_not_release_a_score(monkeypat
         [_engine_flag()], CompanyProfile(company_id="x", company_name="Test")
     )
     assert engine_module.legal_score_is_released() is False
-    assert result.final_score == 100  # non-authoritative arithmetic placeholder
+    assert result.final_score is None  # closed release gate publishes no score
     assert result.risk_band == Severity.NOT_EVALUATED
     assert result.override_applied is False
     assert _applied_score_impacts([_engine_flag()]) == [
@@ -189,12 +189,15 @@ def test_verified_director_minimum_violation_emits_one_candidate_black_override(
     director_findings = [flag for flag in output.flags if flag.rule_id == "INC-003"]
 
     assert len(director_findings) == 1
-    assert director_findings[0].is_black_override is True
-    assert director_findings[0].state == RuleState.NON_COMPLIANT
-    assert director_findings[0].eval_state == "VIOLATION"
+    # Verified director facts do not authorize an unapproved legal proposition.
+    assert director_findings[0].is_black_override is False
+    assert director_findings[0].state == RuleState.UNKNOWN
+    assert director_findings[0].eval_state == "UNKNOWN"
+    assert director_findings[0].severity == Severity.NOT_EVALUATED
+    assert director_findings[0].score_impact == 0
     assert output.score_breakdown.override_applied is False
-    assert output.score_breakdown.final_score > 0
-    assert output.score_breakdown.risk_band != Severity.BLACK
+    assert output.score_breakdown.final_score is None
+    assert output.score_breakdown.risk_band == Severity.NOT_EVALUATED
 
 
 def test_product_owner_black_override_is_withheld_without_source_verification(monkeypatch):
