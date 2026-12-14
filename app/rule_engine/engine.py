@@ -1131,9 +1131,13 @@ class NLCRuleEngine:
 
         # The per-evaluation DB snapshot is authoritative. The module registry
         # is retained only as an unauthorized candidate fallback.
+        persisted_registry_snapshot = getattr(
+            company, "legal_proposition_registry", None
+        )
         proposition_registry = (
-            getattr(company, "legal_proposition_registry", None)
-            or QUALIFIED_LEGAL_PROPOSITION_REGISTRY
+            persisted_registry_snapshot
+            if persisted_registry_snapshot is not None
+            else QUALIFIED_LEGAL_PROPOSITION_REGISTRY
         )
         qualified_reviewer_ids: frozenset[str] = getattr(
             company, "qualified_legal_reviewer_ids", frozenset()
