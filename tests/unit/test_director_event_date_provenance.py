@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def test_director_event_dates_have_independent_provenance_columns():
     model = (ROOT / "app/models/people.py").read_text(encoding="utf-8")
     migration = (
-        ROOT / "alembic/versions/0136_director_event_date_provenance.py"
+        ROOT / "alembic/versions/0147_director_event_date_provenance.py"
     ).read_text(encoding="utf-8")
 
     for prefix in ("appointment", "departure"):
