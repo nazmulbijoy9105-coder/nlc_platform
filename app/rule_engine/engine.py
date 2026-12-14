@@ -4748,19 +4748,22 @@ class NLCRuleEngine:
         override = False
         reason = None if release_authorized else "LEGAL_SCORE_RELEASE_GATE_CLOSED"
         final: int | None = raw if release_authorized else None
-        critical = []
-        if release_authorized:
-            critical = [
-                f for f in active
-                if f.rule_id in PRODUCT_SCORING_RULE_IDS
-                and f.rule_id in AUTHORIZED_BLACK_OVERRIDE_RULE_IDS
-                and f.is_black_override
-                and f.severity == Severity.BLACK
-                and f.state in (RuleState.NON_COMPLIANT, RuleState.VERIFIED_ABSENT)
-                and f.eval_state == "VIOLATION"
-                and isinstance(f.detail, dict)
-                and f.detail.get("statutory_finding_authorized") is True
-            ]
+        authorized_product_flags = [
+            f for f in active
+            if is_rjsc_rule_in_scope(f.rule_id)
+            and f.rule_id in PRODUCT_SCORING_RULE_IDS
+            and f.state in (RuleState.NON_COMPLIANT, RuleState.VERIFIED_ABSENT)
+            and f.eval_state == "VIOLATION"
+            and isinstance(f.detail, dict)
+            and f.detail.get("statutory_finding_authorized") is True
+        ]
+        critical = [
+            f for f in authorized_product_flags
+            if release_authorized
+            and f.rule_id in AUTHORIZED_BLACK_OVERRIDE_RULE_IDS
+            and f.is_black_override
+            and f.severity == Severity.BLACK
+        ]
         if critical:
             override = True
             reason = f"BLACK: {', '.join(f.rule_id for f in critical)}"
@@ -4791,21 +4794,14 @@ class NLCRuleEngine:
         if release_authorized and not critical:
             severity_rank = {Severity.GREEN: 0, Severity.YELLOW: 1, Severity.RED: 2, Severity.BLACK: 3}
             max_flag_severity = Severity.GREEN
-            for f in active:
+            for f in authorized_product_flags:
                 if (
-                    f.rule_id in PRODUCT_SCORING_RULE_IDS
-                    and (
-                        f.severity == Severity.RED
-                        or (
-                            f.severity == Severity.BLACK
-                            and f.rule_id in AUTHORIZED_BLACK_OVERRIDE_RULE_IDS
-                            and f.is_black_override
-                        )
+                    f.severity == Severity.RED
+                    or (
+                        f.severity == Severity.BLACK
+                        and f.rule_id in AUTHORIZED_BLACK_OVERRIDE_RULE_IDS
+                        and f.is_black_override
                     )
-                    and f.state in (RuleState.NON_COMPLIANT, RuleState.VERIFIED_ABSENT)
-                    and f.eval_state == "VIOLATION"
-                    and isinstance(f.detail, dict)
-                    and f.detail.get("statutory_finding_authorized") is True
                 ):
                     if severity_rank[f.severity] > severity_rank.get(max_flag_severity, 0):
                         max_flag_severity = f.severity
@@ -4917,10 +4913,10 @@ class NLCRuleEngine:
             revenue_tier=REVENUE_TIER_MAP[band],
             active_flag_count=len(active),
             coverage=coverage,
-            black_flag_count=len([f for f in active if legal_score_is_released() and f.rule_id in PRODUCT_SCORING_RULE_IDS and f.severity == Severity.BLACK and f.state in (RuleState.NON_COMPLIANT, RuleState.VERIFIED_ABSENT) and f.eval_state == "VIOLATION"]),
-            red_flag_count=len([f for f in active if legal_score_is_released() and f.rule_id in PRODUCT_SCORING_RULE_IDS and f.severity == Severity.RED and f.state in (RuleState.NON_COMPLIANT, RuleState.VERIFIED_ABSENT) and f.eval_state == "VIOLATION"]),
-            yellow_flag_count=len([f for f in active if legal_score_is_released() and f.rule_id in PRODUCT_SCORING_RULE_IDS and f.severity == Severity.YELLOW and f.state in (RuleState.NON_COMPLIANT, RuleState.VERIFIED_ABSENT) and f.eval_state == "VIOLATION"]),
-            green_flag_count=len([f for f in active if legal_score_is_released() and f.rule_id in PRODUCT_SCORING_RULE_IDS and f.severity == Severity.GREEN and f.state in (RuleState.NON_COMPLIANT, RuleState.VERIFIED_ABSENT) and f.eval_state == "VIOLATION"]),
+            black_flag_count=sum(1 for f in authorized_product_flags if release_authorized and f.severity == Severity.BLACK),
+            red_flag_count=sum(1 for f in authorized_product_flags if release_authorized and f.severity == Severity.RED),
+            yellow_flag_count=sum(1 for f in authorized_product_flags if release_authorized and f.severity == Severity.YELLOW),
+            green_flag_count=sum(1 for f in authorized_product_flags if release_authorized and f.severity == Severity.GREEN),
             bankruptcy_score=max(0, 5 - bnk_ded) if release_authorized else None,
             labour_score=max(0, 5 - lbr_ded) if release_authorized else None,
             bsec_score=max(0, 5 - bsec_ded) if release_authorized else None,
