@@ -128,6 +128,13 @@ async def test_verified_persisted_revision_carries_database_proof_markers():
     assert proposition.adjudication["_runtime_reviewer_qualification_verified"] is True
     assert proposition.adjudication["_runtime_source_artifacts_verified"] is True
     assert reviewer_ids == frozenset({"reviewer-1"})
+    gate = proposition_authorization_status(
+        "AGM-001",
+        qualified_legal_reviewer_ids=reviewer_ids,
+        proposition_registry=registry,
+        require_persisted=True,
+    )
+    assert gate["authorized"] is True
 
 
 @pytest.mark.asyncio
