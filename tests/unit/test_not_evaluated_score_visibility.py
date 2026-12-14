@@ -256,6 +256,8 @@ def test_product_switch_alone_cannot_publish_unverified_score(monkeypatch):
 
 
 def test_released_flag_reports_rule_specific_source_verification(monkeypatch):
+    monkeypatch.setattr(engine_module, "LEGAL_RELEASE_AUTHORIZED", True)
+    monkeypatch.setattr(engine_module, "SCORING_RELEASE_AUTHORIZED", True)
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", {"AGM-001"})
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", {"AGM-001"})
@@ -282,6 +284,8 @@ def test_released_flag_reports_rule_specific_source_verification(monkeypatch):
 
 
 def test_out_of_scope_unverified_product_rule_does_not_block_rjsc_score(monkeypatch):
+    monkeypatch.setattr(engine_module, "LEGAL_RELEASE_AUTHORIZED", True)
+    monkeypatch.setattr(engine_module, "SCORING_RELEASE_AUTHORIZED", True)
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(
         engine_module, "PRODUCT_SCORING_RULE_IDS", {"AGM-001", "TAX-001"}
