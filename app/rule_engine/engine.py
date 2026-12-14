@@ -495,6 +495,8 @@ class CompanyProfile:
     board_approved: bool | None = None
     board_meeting_held: bool | None = None
     business_commenced: bool | None = None
+    company_consent_given: bool | None = None
+    declaration_filed: bool | None = None
     capital_increase: bool | None = None
     capital_increase_event_verified: bool | None = None
     capital_reduction: bool | None = None
