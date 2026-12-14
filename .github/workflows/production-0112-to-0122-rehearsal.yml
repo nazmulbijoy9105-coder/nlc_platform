@@ -1,24 +1,6 @@
 name: NLC Neon staging fresh install and release-gate rehearsal
 
 on:
-  pull_request:
-    branches: [main]
-    types: [opened, synchronize, reopened]
-    paths:
-      - "alembic/**"
-      - "alembic.ini"
-      - "app/models/**"
-      - "app/rule_engine/**"
-      - "app/services/company_service.py"
-      - "app/services/compliance_service.py"
-      - "app/compliance/**"
-      - "canonical_architecture/**"
-      - "scripts/rehearse_neon_staging_fresh_install.py"
-      - "tests/unit/**"
-      - ".github/workflows/production-0112-to-0122-rehearsal.yml"
-name: Legacy production snapshot migration rehearsal (manual)
-
-on:
   workflow_dispatch:
 
 permissions:
@@ -30,7 +12,8 @@ concurrency:
 
 jobs:
   fresh-install:
-    if: github.event.pull_request.head.ref != 'feat/declarative-deadline-engine-20261211'
+    # Credentialed staging rehearsal is manual and only trusted main-branch code may run.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
