@@ -4213,6 +4213,7 @@ class NLCRuleEngine:
                 state=RuleState.REQUIRES_LAWYER_JUDGMENT,
                 eval_state="UNKNOWN",
                 detail={
+                    "candidate_state": RuleState.REQUIRES_LAWYER_JUDGMENT.value,
                     "reported_foreign_exchange_issue": True,
                     "verification_status": "UNVERIFIED_PROFILE_ASSERTION",
                     "required_evidence": [

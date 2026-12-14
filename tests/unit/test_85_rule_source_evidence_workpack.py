@@ -50,9 +50,11 @@ def test_85_rule_source_evidence_workpack_is_complete_as_an_inventory_and_fail_c
         assert source["reviewed_at"] is None
         assert source["reviewer_decision_reference"] is None
         assert (
-        source.get("source_capture_sha256") is not None
-        or source.get("source_capture_status") == "SOURCE_NOT_ARCHIVED"
-    )
+            source.get("source_capture_sha256") is not None
+            or source.get("source_capture_status") == "SOURCE_NOT_ARCHIVED"
+        )
+        if source.get("source_capture_sha256"):
+            assert source["source_capture_status"] == "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
         assert source["historical_version_mapping_status"] == "NOT_VALIDATED"
         assert rule["statutory_chain"]["primary_instrument"]
         assert rule["statutory_chain"]["operative_interval"]["status"] == (

@@ -1,0 +1,306 @@
+#!/usr/bin/env python3
+"""Fresh-install NLC on a disposable child of the pinned nlc_platform2 staging branch.
+
+The parent branch is read-only. All role bootstrap, extensions, migrations and
+parity checks run on a temporary child that is deleted in the finally block.
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import os
+import secrets
+import subprocess
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+
+import asyncpg
+from sqlalchemy.engine import make_url
+
+from app.db_url import prepare_asyncpg_connection
+
+PROJECT_ID = "winter-river-11333171"
+PARENT_BRANCH_ID = "br-sweet-grass-bi0r2b5e"
+PARENT_BRANCH_NAME = "nlc-staging"
+EXPECTED_HEAD = "0143_repair_agm001_migration_history"
+ROOT = Path(__file__).resolve().parents[1]
+REPORT = ROOT / "artifacts" / "neon-staging-fresh-install-rehearsal.json"
+API_ROOT = f"https://console.neon.tech/api/v2/projects/{PROJECT_ID}"
+
+
+def _request(method: str, url: str, payload: dict | None = None) -> dict:
+    token = os.environ.get("NEON_API_KEY", "").strip()
+    if not token:
+        raise RuntimeError("NEON_API_KEY is required; no Neon request was made.")
+    body = json.dumps(payload).encode() if payload is not None else None
+    request = Request(
+        url,
+        data=body,
+        method=method,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        },
+    )
+    try:
+        with urlopen(request, timeout=45) as response:
+            raw = response.read()
+    except (HTTPError, URLError, TimeoutError) as exc:
+        raise RuntimeError(f"Neon API {method} request failed: {type(exc).__name__}") from exc
+    return json.loads(raw.decode("utf-8")) if raw else {}
+
+
+def _connection_uri(branch_id: str, endpoint_id: str, role_name: str) -> str:
+    query = urlencode({
+        "branch_id": branch_id,
+        "endpoint_id": endpoint_id,
+        "database_name": "neondb",
+        "role_name": role_name,
+        "pooled": "false",
+    })
+    result = _request("GET", f"{API_ROOT}/connection_uri?{query}")
+    uri = str(result.get("uri") or "")
+    if not uri.startswith("postgresql://"):
+        raise RuntimeError(f"Neon did not return a PostgreSQL URI for role {role_name}.")
+    return uri
+
+
+def _connect_args(raw: str) -> tuple[str, dict]:
+    normalized, args = prepare_asyncpg_connection(raw, require_tls=True)
+    dsn = make_url(normalized).set(drivername="postgresql").render_as_string(
+        hide_password=False
+    )
+    return dsn, args
+
+
+async def _bootstrap_roles(owner_url: str) -> None:
+    dsn, args = _connect_args(owner_url)
+    connection = await asyncpg.connect(dsn, **args)
+    try:
+        await connection.execute(
+            """
+            DO $roles$
+            BEGIN
+                IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'nlc_migration_owner') THEN
+                    CREATE ROLE nlc_migration_owner NOLOGIN;
+                END IF;
+                IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'nlc_app_role') THEN
+                    CREATE ROLE nlc_app_role NOLOGIN;
+                END IF;
+            END
+            $roles$;
+            """
+        )
+        await connection.execute(
+            """
+            ALTER ROLE nlc_migration_owner
+                NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE
+                NOINHERIT NOREPLICATION BYPASSRLS;
+            ALTER ROLE nlc_app_role
+                NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE
+                NOINHERIT NOREPLICATION NOBYPASSRLS;
+            ALTER ROLE nlc_migration_user
+                LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE
+                NOINHERIT NOREPLICATION NOBYPASSRLS;
+            ALTER ROLE nlc_ci_audit_role
+                LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE
+                NOINHERIT NOREPLICATION NOBYPASSRLS;
+            REVOKE nlc_migration_owner FROM nlc_migration_user;
+            GRANT nlc_migration_owner TO nlc_migration_user
+                WITH ADMIN FALSE, INHERIT FALSE, SET TRUE;
+            GRANT CONNECT, CREATE ON DATABASE neondb TO nlc_migration_owner;
+            GRANT USAGE, CREATE ON SCHEMA public TO nlc_migration_owner;
+            CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+            CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+            """
+        )
+        identity = await connection.fetchrow(
+            """
+            SELECT
+                (SELECT rolsuper OR rolbypassrls FROM pg_roles
+                  WHERE rolname = 'nlc_migration_user') AS migration_login_privileged,
+                (SELECT rolbypassrls FROM pg_roles
+                  WHERE rolname = 'nlc_migration_owner') AS owner_bypasses_rls,
+                (SELECT rolcanlogin FROM pg_roles
+                  WHERE rolname = 'nlc_migration_owner') AS owner_can_login,
+                (SELECT rolbypassrls FROM pg_roles
+                  WHERE rolname = 'nlc_ci_audit_role') AS audit_bypasses_rls,
+                (SELECT rolbypassrls FROM pg_roles
+                  WHERE rolname = 'nlc_app_role') AS app_bypasses_rls
+            """
+        )
+        actual = dict(identity)
+        expected = {
+            "migration_login_privileged": False,
+            "owner_bypasses_rls": True,
+            "owner_can_login": False,
+            "audit_bypasses_rls": False,
+            "app_bypasses_rls": False,
+        }
+        if actual != expected:
+            raise RuntimeError(f"Neon role bootstrap contract mismatch: {actual!r}")
+    finally:
+        await connection.close()
+
+
+async def _check_database(url: str) -> dict:
+    dsn, args = _connect_args(url)
+    connection = await asyncpg.connect(dsn, **args)
+    try:
+        row = await connection.fetchrow(
+            "SELECT current_user AS current_role, session_user AS login_role, "
+            "current_setting('server_version_num')::int AS server_version"
+        )
+        return dict(row)
+    finally:
+        await connection.close()
+
+
+def _run(command: list[str], env: dict[str, str]) -> str:
+    result = subprocess.run(
+        command,
+        cwd=ROOT,
+        env=env,
+        check=True,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+    )
+    print(result.stdout)
+    return result.stdout
+
+
+def _write_report(report: dict) -> None:
+    REPORT.parent.mkdir(parents=True, exist_ok=True)
+    REPORT.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def main() -> None:
+    if os.environ.get("NEON_PROJECT_ID") != PROJECT_ID:
+        raise RuntimeError("NEON_PROJECT_ID does not match the pinned nlc_platform2 project.")
+    if os.environ.get("NEON_PARENT_BRANCH_ID") != PARENT_BRANCH_ID:
+        raise RuntimeError("NEON_PARENT_BRANCH_ID does not match the pinned nlc-staging branch.")
+
+    parent = _request("GET", f"{API_ROOT}/branches/{PARENT_BRANCH_ID}").get("branch", {})
+    if (
+        parent.get("id") != PARENT_BRANCH_ID
+        or parent.get("name") != PARENT_BRANCH_NAME
+        or parent.get("default") is not False
+    ):
+        raise RuntimeError("Refusing rehearsal: Neon parent is not the pinned non-default nlc-staging branch.")
+
+    run_tag = os.environ.get("GITHUB_RUN_ID") or str(int(time.time()))
+    branch_name = f"nlc-fresh-install-{run_tag}-{secrets.token_hex(3)}"
+    created = _request(
+        "POST",
+        f"{API_ROOT}/branches",
+        {
+            "branch": {"name": branch_name, "parent_id": PARENT_BRANCH_ID},
+            "endpoints": [{"type": "read_write"}],
+        },
+    )
+    branch_id = str((created.get("branch") or {}).get("id") or "")
+    endpoints = created.get("endpoints") or []
+    endpoint_id = str(endpoints[0].get("id") or "") if endpoints else ""
+    report = {
+        "status": "RUNNING",
+        "project_id": PROJECT_ID,
+        "parent_branch_id": PARENT_BRANCH_ID,
+        "parent_branch_name": PARENT_BRANCH_NAME,
+        "temporary_branch_id": branch_id or None,
+        "temporary_branch_name": branch_name,
+        "expected_alembic_head": EXPECTED_HEAD,
+        "legal_release_authorized": False,
+        "scoring_release_authorized": False,
+        "started_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+    try:
+        if not branch_id or not endpoint_id:
+            raise RuntimeError("Neon did not return a disposable branch and read-write endpoint.")
+        ready = False
+        for _ in range(40):
+            state = _request("GET", f"{API_ROOT}/branches/{branch_id}").get("branch", {})
+            if state.get("current_state") == "ready":
+                ready = True
+                break
+            time.sleep(3)
+        if not ready:
+            raise RuntimeError("Disposable Neon child branch did not become ready.")
+
+        owner_url = _connection_uri(branch_id, endpoint_id, "neondb_owner")
+        role_list = _request("GET", f"{API_ROOT}/branches/{branch_id}/roles")
+        existing = {str(item.get("name")) for item in role_list.get("roles", [])}
+        for role_name in ("nlc_migration_user", "nlc_ci_audit_role"):
+            if role_name not in existing:
+                _request(
+                    "POST",
+                    f"{API_ROOT}/branches/{branch_id}/roles",
+                    {"role": {"name": role_name}},
+                )
+
+        asyncio.run(_bootstrap_roles(owner_url))
+        migration_url = _connection_uri(branch_id, endpoint_id, "nlc_migration_user")
+        audit_url = _connection_uri(branch_id, endpoint_id, "nlc_ci_audit_role")
+        report["migration_identity"] = asyncio.run(_check_database(migration_url))
+        report["audit_identity"] = asyncio.run(_check_database(audit_url))
+        if report["migration_identity"]["login_role"] != "nlc_migration_user":
+            raise RuntimeError("Migration URI did not authenticate as nlc_migration_user.")
+        if report["audit_identity"]["login_role"] != "nlc_ci_audit_role":
+            raise RuntimeError("Audit URI did not authenticate as nlc_ci_audit_role.")
+
+        migration_env = os.environ.copy()
+        migration_env.pop("DATABASE_URL", None)
+        migration_env["MIGRATION_DATABASE_URL"] = migration_url
+        migration_env["ENVIRONMENT"] = "production"
+        migration_env["PYTHONPATH"] = str(ROOT)
+        _run([sys.executable, "-m", "alembic", "upgrade", "head"], migration_env)
+        current = _run([sys.executable, "-m", "alembic", "current"], migration_env)
+        if EXPECTED_HEAD not in current:
+            raise RuntimeError(f"Fresh Neon install did not reach {EXPECTED_HEAD}.")
+
+        audit_env = os.environ.copy()
+        audit_env["DATABASE_URL"] = audit_url
+        audit_env["PYTHONPATH"] = str(ROOT)
+        report_path = ROOT / "artifacts" / "neon-staging-rule-parity.json"
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+        _run(
+            [
+                sys.executable,
+                "tools/audit_rule_parity.py",
+                "--no-api",
+                "--report-json",
+                str(report_path),
+            ],
+            audit_env,
+        )
+        report["rule_parity_report"] = str(report_path.relative_to(ROOT))
+        report["status"] = "PASS"
+    except Exception as exc:
+        report["status"] = "FAIL"
+        report["error"] = f"{type(exc).__name__}: {exc}"
+        raise
+    finally:
+        report["finished_at_utc"] = datetime.now(timezone.utc).isoformat()
+        try:
+            if branch_id:
+                _request("DELETE", f"{API_ROOT}/branches/{branch_id}")
+                report["temporary_branch_deleted"] = True
+        except Exception as cleanup_exc:
+            report["temporary_branch_deleted"] = False
+            report["cleanup_error"] = type(cleanup_exc).__name__
+            report["status"] = "FAIL"
+        _write_report(report)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as exc:
+        print(f"NEON STAGING REHEARSAL FAILED: {exc}", file=sys.stderr)
+        raise

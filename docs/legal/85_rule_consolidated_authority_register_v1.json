@@ -372,7 +372,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "ACC-002",
@@ -639,7 +639,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "ACC-003",
@@ -901,7 +901,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "AGM-001",
@@ -1211,7 +1211,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "AGM-002",
@@ -1632,7 +1632,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "AGM-003",
@@ -2044,7 +2044,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "AGM-004",
@@ -2456,7 +2456,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "AGM-005",
@@ -2917,7 +2917,7 @@
       ],
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "AGM-006",
@@ -3175,7 +3175,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "AGM-007",
@@ -3473,7 +3473,7 @@
       ],
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "AR-001",
@@ -3746,7 +3746,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "AR-002",
@@ -4021,7 +4021,7 @@
       ],
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "AR-003",
@@ -4296,7 +4296,7 @@
       ],
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "AR-004",
@@ -4544,7 +4544,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "AUD-001",
@@ -4804,7 +4804,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "AUD-002",
@@ -5096,7 +5096,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "AUD-003",
@@ -5394,7 +5394,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "AUD-004",
@@ -5651,7 +5651,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "AUD-005",
@@ -5905,7 +5905,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "BNK-001",
@@ -6113,7 +6113,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "BNK-002",
@@ -6340,7 +6340,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "BNK-003",
@@ -6548,7 +6548,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "BOD-001",
@@ -6815,7 +6815,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "BOD-002",
@@ -7083,7 +7083,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "BOD-003",
@@ -7351,7 +7351,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "BSEC-001",
@@ -7601,7 +7601,7 @@
       },
       "source_hash": "72ae5382fa965d5515a880727f56c9f06811bce8bebc30669cb8794abdf96ab9",
       "source_hash_source_id": "SRC-794eff44a6487e87",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "BSEC-002",
@@ -7855,7 +7855,7 @@
       },
       "source_hash": "d57cc282ab771c1caa34883a8ebe737ac98ff66c06608fd44a03c766a2ed5ed4",
       "source_hash_source_id": "BD_BSEC_CGC_2018",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "BSEC-003",
@@ -8115,7 +8115,7 @@
       },
       "source_hash": "d57cc282ab771c1caa34883a8ebe737ac98ff66c06608fd44a03c766a2ed5ed4",
       "source_hash_source_id": "BD_BSEC_CGC_2018",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "BSEC-004",
@@ -8371,7 +8371,7 @@
       },
       "source_hash": "d57cc282ab771c1caa34883a8ebe737ac98ff66c06608fd44a03c766a2ed5ed4",
       "source_hash_source_id": "BD_BSEC_CGC_2018",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "CAP-001",
@@ -8732,7 +8732,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "CAP-002",
@@ -9106,7 +9106,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "CAP-003",
@@ -9397,7 +9397,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "CAP-004",
@@ -9669,7 +9669,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "CHG-001",
@@ -10043,7 +10043,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "DEF-001",
@@ -10432,7 +10432,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "DEF-002",
@@ -10692,7 +10692,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "DIR-001",
@@ -11029,7 +11029,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "DIR-002",
@@ -11331,7 +11331,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "DIR-003",
@@ -11743,7 +11743,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "DIR-004",
@@ -12082,7 +12082,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "DIR-005",
@@ -12331,7 +12331,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "DIR-006",
@@ -12560,7 +12560,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "DIR-007",
@@ -12988,7 +12988,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "DIR-008",
@@ -13265,7 +13265,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "DIR-010",
@@ -13526,7 +13526,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "ESC-001",
@@ -13823,7 +13823,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "ESC-002",
@@ -14125,7 +14125,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "ESC-003",
@@ -14396,7 +14396,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "ESC-004",
@@ -14604,7 +14604,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "ESC-005",
@@ -14815,7 +14815,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "FX-001",
@@ -15075,7 +15075,7 @@
       ],
       "source_hash": "9f46f7b4e8786611b3a1fcfeaffd4dbc443e40b64e00b4b993790d139934de54",
       "source_hash_source_id": "SRC-e047ceec82f33a01",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "INC-001",
@@ -15401,7 +15401,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "INC-003",
@@ -15719,7 +15719,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "INC-004",
@@ -16008,7 +16008,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "INC-005",
@@ -16231,7 +16231,7 @@
       },
       "source_hash": "23dd3f50cfe1ea67747fc933e890f55f0230d8b104dc3e8db63a000ae5eee59f",
       "source_hash_source_id": "SRC-8bfb709675d8b51b",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "INC-006",
@@ -16822,7 +16822,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "LBR-001",
@@ -17230,7 +17230,7 @@
       },
       "source_hash": "f7ac2be5cec95e7648e77d1047cc7b844121691d3e7d3b23dadb4ca936001f4d",
       "source_hash_source_id": "SRC-b93cacbb37271cae",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "LBR-002",
@@ -17638,7 +17638,7 @@
       },
       "source_hash": "f7ac2be5cec95e7648e77d1047cc7b844121691d3e7d3b23dadb4ca936001f4d",
       "source_hash_source_id": "SRC-b93cacbb37271cae",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "LBR-003",
@@ -17844,7 +17844,7 @@
       },
       "source_hash": "f7ac2be5cec95e7648e77d1047cc7b844121691d3e7d3b23dadb4ca936001f4d",
       "source_hash_source_id": "SRC-b93cacbb37271cae",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "MEM-001",
@@ -18106,7 +18106,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "OFF-001",
@@ -18386,7 +18386,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "REG-001",
@@ -18648,7 +18648,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "REG-002",
@@ -18989,7 +18989,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "REG-003",
@@ -19283,7 +19283,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "SH-001",
@@ -19537,7 +19537,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "SH-002",
@@ -19791,7 +19791,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "SH-003",
@@ -20045,7 +20045,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "STR-001",
@@ -20336,7 +20336,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "STR-002",
@@ -20633,7 +20633,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "STR-003",
@@ -20919,7 +20919,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "TAX-001",
@@ -21137,7 +21137,7 @@
       },
       "source_hash": "323499e232db743602ec2f0ad904f927e084530a0fdc3b55f15b35055915ad3e",
       "source_hash_source_id": "SRC-67c0507d721695c4",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "TAX-002",
@@ -21400,7 +21400,7 @@
       },
       "source_hash": "d26d5bbb5b2e27119c011d58c91e330aaf7307247df297d59d63cb68eada6f5a",
       "source_hash_source_id": "SRC-1f6cd87d2e789c4a",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "TAX-003",
@@ -21618,7 +21618,7 @@
       },
       "source_hash": "323499e232db743602ec2f0ad904f927e084530a0fdc3b55f15b35055915ad3e",
       "source_hash_source_id": "SRC-67c0507d721695c4",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "TAX-004",
@@ -21880,7 +21880,7 @@
       },
       "source_hash": "323499e232db743602ec2f0ad904f927e084530a0fdc3b55f15b35055915ad3e",
       "source_hash_source_id": "SRC-67c0507d721695c4",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "TL-001",
@@ -22075,7 +22075,7 @@
       },
       "source_hash": "0af2b3047e734ffcddae12b081e128a4ef2131ea283d36a2ac71ea1f84d6804a",
       "source_hash_source_id": "SRC-b82b72d0e1d0f1a4",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "TL-002",
@@ -22270,7 +22270,7 @@
       },
       "source_hash": "0af2b3047e734ffcddae12b081e128a4ef2131ea283d36a2ac71ea1f84d6804a",
       "source_hash_source_id": "SRC-b82b72d0e1d0f1a4",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "TR-001",
@@ -22616,7 +22616,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "TR-002",
@@ -22991,7 +22991,7 @@
       },
       "source_hash": "76fb0baa2122930c66d054da5a9d18c4e1b0a5cf47ff8f281c2618959b1a21eb",
       "source_hash_source_id": "BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "TR-003",
@@ -23315,7 +23315,7 @@
       ],
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "TR-004",
@@ -23640,7 +23640,7 @@
       ],
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "TR-005",
@@ -23983,7 +23983,7 @@
       ],
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "TR-006",
@@ -24261,7 +24261,7 @@
       },
       "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "VAT-002",
@@ -24503,7 +24503,7 @@
       },
       "source_hash": "d26d5bbb5b2e27119c011d58c91e330aaf7307247df297d59d63cb68eada6f5a",
       "source_hash_source_id": "SRC-1f6cd87d2e789c4a",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "VAT-003",
@@ -24757,7 +24757,7 @@
       },
       "source_hash": "d26d5bbb5b2e27119c011d58c91e330aaf7307247df297d59d63cb68eada6f5a",
       "source_hash_source_id": "SRC-1f6cd87d2e789c4a",
-      "source_hash_status": "AUTHENTICATED_BY_PRODUCT_OWNER"
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     }
   ],
   "scope_boundary": {
@@ -24804,7 +24804,10 @@
     "reviewer_decision_timing": "A reasoned event-scoped decision must be recorded before the next affected score publication; absent a configured deadline or decision, keep the outcome withheld.",
     "status": "30_DAY_FACT_FRESHNESS_POLICY_PRESENT; PUBLICATION_TIMING_REQUIRES_ACCEPTANCE_TEST"
   },
-  "product_owner_authentication": {
-    "decided_on": "2026-12-14"
+  "source_capture_integrity_review": {
+    "reviewed_on": "2026-12-14",
+    "status": "BYTE_INTEGRITY_ONLY_NOT_LEGAL_AUTHENTICATION",
+    "legal_source_authentication_status": "NOT_ESTABLISHED",
+    "approved_rules": 0
   }
 }
