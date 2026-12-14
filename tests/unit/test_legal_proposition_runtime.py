@@ -52,6 +52,7 @@ def _persisted_row(*, validation_state="VALIDATED"):
             "reviewer_qualification_source_sha256": "b" * 64,
             "amendment_chain_status": "COMPLETE",
             "rationale": "Synthetic test fixture.",
+            "expires_at": "2099-12-31T23:59:59+00:00",
         },
         "temporal_versions": [{
             "version_id": "v1",
@@ -163,6 +164,33 @@ async def test_persisted_contradictory_evidence_survives_loader_and_blocks_autho
     registry, reviewer_ids = await load_runtime_legal_propositions(session)
     proposition = registry["AGM-001"]
     assert proposition.contradictory_evidence[0].polarity == "CONTRADICTS"
+    gate = proposition_authorization_status(
+        "AGM-001",
+        qualified_legal_reviewer_ids=reviewer_ids,
+        proposition_registry=registry,
+        require_persisted=True,
+    )
+    assert gate["authorized"] is False
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("expiry", "revoked_at"),
+    [
+        ("2000-01-01T00:00:00+00:00", None),
+        ("2099-12-31T23:59:59+00:00", "2026-12-02T00:00:00+00:00"),
+    ],
+    ids=["expired-approval", "revoked-approval"],
+)
+async def test_expired_or_revoked_persisted_approval_is_not_authorized(expiry, revoked_at):
+    row = _persisted_row()
+    row["adjudication"]["expires_at"] = expiry
+    row["adjudication"]["revoked_at"] = revoked_at
+    session = _Session([{
+        "proposition": row,
+        "reviewer_qualification_verified": True,
+        "source_artifacts_verified": True,
+    }])
+    registry, reviewer_ids = await load_runtime_legal_propositions(session)
     gate = proposition_authorization_status(
         "AGM-001",
         qualified_legal_reviewer_ids=reviewer_ids,
