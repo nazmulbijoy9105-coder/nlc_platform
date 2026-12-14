@@ -344,6 +344,8 @@ class CompanyProfile:
     minutes_book_agm_maintained: bool = False
     minutes_book_board_maintained: bool = False
     register_location: str = "registered_office"
+    # Independent evidence fact; never infer approval from register_location.
+    register_at_approved_location: bool | None = None
     capital_increase_date: Optional[date] = None
     capital_increase_resolution: bool | None = None
     capital_increase_special_resolution: bool = False

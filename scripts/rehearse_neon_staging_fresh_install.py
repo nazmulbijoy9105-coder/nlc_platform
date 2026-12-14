@@ -27,7 +27,7 @@ from app.db_url import prepare_asyncpg_connection
 PROJECT_ID = "winter-river-11333171"
 PARENT_BRANCH_ID = "br-sweet-grass-bi0r2b5e"
 PARENT_BRANCH_NAME = "nlc-staging"
-EXPECTED_HEAD = "0143_repair_agm001_migration_history"
+EXPECTED_HEAD = "0144_revoke_audit_role_rls_helpers"
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "artifacts" / "neon-staging-fresh-install-rehearsal.json"
 API_ROOT = f"https://console.neon.tech/api/v2/projects/{PROJECT_ID}"

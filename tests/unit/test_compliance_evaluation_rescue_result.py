@@ -47,9 +47,13 @@ def evaluation(monkeypatch):
     db = MagicMock()
     facts_result = MagicMock()
     facts_result.scalars.return_value.all.return_value = []
+    proposition_result = MagicMock()
+    proposition_result.mappings.return_value.all.return_value = []
     catalogue_result = MagicMock()
     catalogue_result.scalars.return_value.all.return_value = _catalogue_rows()
-    db.execute = AsyncMock(side_effect=[MagicMock(), facts_result, catalogue_result])
+    db.execute = AsyncMock(
+        side_effect=[MagicMock(), facts_result, proposition_result, catalogue_result]
+    )
     build_profile = AsyncMock(return_value={
         "company_id": str(company_id), "company_name": "Rescue Company",
     })

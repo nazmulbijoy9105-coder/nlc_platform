@@ -592,16 +592,16 @@ def _source_metadata(rule_id: str, rule: Any) -> LegalSourceMetadata:
             or not source_verification_rationale
         ):
             raise RuntimeError(f"Invalid primary-source verification record for {rule_id}")
-        source_text_sha256 = approved_hash
-        capture_status = "SOURCE_TEXT_HASH_LEGALLY_AUTHENTICATED"
-    elif source_capture_sha256:
-        capture_status = "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
         approved_provisions = tuple(sorted(str(item) for item in source_approval.get("candidate_provisions", [])))
         if approved_provisions and approved_provisions != tuple(sorted(str(item) for item in candidate_provisions)):
             raise RuntimeError(f"Verified source provisions do not match the current candidate list for {rule_id}")
         source_status = "VERIFIED_PRIMARY_SOURCE"
+        source_text_sha256 = approved_hash
+        capture_status = "SOURCE_TEXT_HASH_LEGALLY_AUTHENTICATED"
     elif source_approval_status not in {"PENDING", "REJECTED", "REQUIRES_REVIEW"}:
         raise RuntimeError(f"Unsupported primary-source verification status for {rule_id}")
+    if source_capture_sha256 and source_approval_status != "VERIFIED":
+        capture_status = "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
 
     operative_interval = interval.get("operative_interval") or {}
     operative_interval_status = str(operative_interval.get("status") or "UNRESOLVED_RULE_SPECIFIC_INTERVAL")
