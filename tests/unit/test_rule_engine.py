@@ -1830,8 +1830,11 @@ class TestUntestedRules:
             ],
         ))
         flag = self._def001(out)
-        assert flag.score_impact == 10
-        assert flag.severity == Severity.RED
+        assert flag.score_impact == 0
+        assert flag.severity == Severity.NOT_EVALUATED
+        assert flag.detail["candidate_state"] == RuleState.NON_COMPLIANT.value
+        assert flag.detail["candidate_severity"] == Severity.RED.value
+        assert flag.detail["candidate_score_impact"] == 10
         assert flag.is_black_override is False
         assert "2 director" in flag.description
 
