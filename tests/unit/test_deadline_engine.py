@@ -1,3 +1,4 @@
+import asyncio
 from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
 
@@ -6,9 +7,14 @@ import pytest
 from app.rule_engine.deadlines import (
     DeadlineDefinition,
     DeadlineStatus,
-    deadline_table_hash,
+    active_deadline_table_hash,
+    configure_deadline_registry,
     deadline_due_date,
+    deadline_due_date_for_rule,
+    deadline_table_hash,
     evaluate,
+    get_deadline_definition,
+    use_deadline_registry,
     validate_deadline_registry,
 )
 
@@ -81,6 +87,40 @@ def test_deadline_hash_is_order_independent_and_content_sensitive():
     )
     assert deadline_table_hash([first, second]) == deadline_table_hash([second, first])
     assert deadline_table_hash([first]) != deadline_table_hash([row(22)])
+
+
+@pytest.mark.asyncio
+async def test_deadline_registry_bindings_are_isolated_between_tasks():
+    event = date(2026, 1, 1)
+    filed = event + timedelta(days=22)
+    startup, first, second = row(30), row(21), row(28)
+    configure_deadline_registry((startup,))
+
+    async def read_snapshot(definition, expected_status):
+        with use_deadline_registry((definition,)):
+            await asyncio.sleep(0)  # Both contexts are bound before either reads.
+            assert get_deadline_definition("CAP-002") == definition
+            assert get_deadline_definition("CAP-002", event) == definition
+            assert deadline_due_date_for_rule("CAP-002", event) == deadline_due_date(
+                definition, event,
+            )
+            assert evaluate("CAP-002", event, filed) == expected_status
+            assert active_deadline_table_hash() == deadline_table_hash((definition,))
+            with pytest.raises(RuntimeError, match="reset the binding"):
+                with use_deadline_registry(()):
+                    assert get_deadline_definition("CAP-002") is None
+                    assert evaluate("CAP-002", event, filed, definitions=(startup,)) == (
+                        DeadlineStatus.COMPLIANT
+                    )
+                    raise RuntimeError("reset the binding")
+            assert get_deadline_definition("CAP-002", event) == definition
+        assert get_deadline_definition("CAP-002", event) == startup
+
+    await asyncio.gather(
+        read_snapshot(first, DeadlineStatus.VIOLATION),
+        read_snapshot(second, DeadlineStatus.COMPLIANT),
+    )
+    assert active_deadline_table_hash() == deadline_table_hash((startup,))
 
 
 

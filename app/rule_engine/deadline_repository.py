@@ -26,12 +26,14 @@ async def load_deadline_registry(
     session: AsyncSession,
     *,
     as_of: date,
+    install: bool = True,
 ) -> tuple[DeadlineDefinition, ...]:
     """Load the active-period deadline rows and fail if an in-scope deadline is absent.
 
     The legal deadline table remains authoritative. A missing normalized period,
     disabled scope, unresolved counting convention or unverified holiday policy
     causes evaluation to return INSUFFICIENT_DATA; missing rows fail startup.
+    Pass install=False to load a snapshot without changing the process default.
     """
     active_result = await session.execute(
         select(LegalRule.rule_id).where(LegalRule.is_active.is_(True))
@@ -152,5 +154,7 @@ async def load_deadline_registry(
         in_scope_deadline_rule_ids=in_scope_deadline_ids,
         require_complete=False,
     )
-    configure_deadline_registry(definitions)
-    return tuple(definitions)
+    snapshot = tuple(definitions)
+    if install:
+        configure_deadline_registry(snapshot)
+    return snapshot

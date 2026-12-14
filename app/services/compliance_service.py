@@ -45,7 +45,7 @@ from app.compliance.fact_provenance import (
     verified_authoritative_fact_keys,
 )
 from app.models.rules import LegalRule
-from app.rule_engine.deadlines import active_deadline_table_hash
+from app.rule_engine.deadlines import deadline_table_hash, use_deadline_registry
 from app.compliance.fact_provenance import coerce_company_profile_fact_value
 from app.compliance.outcome_status import derive_compliance_outcome
 from app.compliance.evaluation_integrity import (
@@ -616,15 +616,17 @@ class ComplianceService(BaseService[ComplianceFlag]):
             ZoneInfo("Asia/Dhaka")
         ).date()
 
-        # The registry is process-local, so every evaluation process (API or
-        # Celery) refreshes it from the signed public catalogue before use.
-        # A separate catalogue session preserves the caller's tenant RLS context.
+        # Capture deadline definitions for this run without replacing the
+        # startup default. A separate catalogue session preserves tenant RLS.
         from app.models.database import AsyncSessionLocal, set_catalog_context
         from app.rule_engine.deadline_repository import load_deadline_registry
 
         async with AsyncSessionLocal() as catalogue_session:
             await set_catalog_context(catalogue_session)
-            await load_deadline_registry(catalogue_session, as_of=evaluation_date)
+            deadline_definitions = await load_deadline_registry(
+                catalogue_session, as_of=evaluation_date, install=False,
+            )
+        deadline_registry_hash = deadline_table_hash(deadline_definitions)
 
         # ── Step 1: Lock the company, then build the profile ───────
         # Serialize before reading any input: an evaluation or profile change
@@ -864,7 +866,8 @@ class ComplianceService(BaseService[ComplianceFlag]):
         # Explicit injection supports deterministic tests and controlled
         # evaluation runs. Production callers retain the canonical engine.
         engine = rule_engine if rule_engine is not None else get_rule_engine()
-        output = engine.evaluate(profile, today=evaluation_date)
+        with use_deadline_registry(deadline_definitions):
+            output = engine.evaluate(profile, today=evaluation_date)
         from canonical_architecture.rjsc_scope import filter_rjsc_items
         output.flags = filter_rjsc_items(output.flags)
 
@@ -970,17 +973,18 @@ class ComplianceService(BaseService[ComplianceFlag]):
         # out-of-scope obligation cannot contribute a deduction or rescue step.
         if not_applicable_rule_ids or applicability_unresolved_rule_ids:
             scoped_applicability_flags = filter_rjsc_items(output.flags)
-            output.score_breakdown = engine._calculate_score(
-                scoped_applicability_flags, profile
-            )
-            output.rescue_sequence = engine._generate_rescue_sequence(
-                profile, scoped_applicability_flags, output.score_breakdown
-            )
-            output.rescue_dispositions = engine._build_rescue_dispositions(
-                scoped_applicability_flags,
-                output.score_breakdown,
-                output.rescue_sequence,
-            )
+            with use_deadline_registry(deadline_definitions):
+                output.score_breakdown = engine._calculate_score(
+                    scoped_applicability_flags, profile
+                )
+                output.rescue_sequence = engine._generate_rescue_sequence(
+                    profile, scoped_applicability_flags, output.score_breakdown
+                )
+                output.rescue_dispositions = engine._build_rescue_dispositions(
+                    scoped_applicability_flags,
+                    output.score_breakdown,
+                    output.rescue_sequence,
+                )
 
         fact_provenance_snapshot.append({
             "record_type": "RULE_APPLICABILITY_AUDIT",
@@ -1036,6 +1040,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
             applicability_results=applicability_results,
             catalogue_snapshot=catalogue_rows,
             catalogue_identity_conflicts=catalogue_identity_conflicts,
+            deadline_registry_hash=deadline_registry_hash,
             evaluation_timestamp=evaluation_timestamp,
             evaluation_date=evaluation_date,
         )
@@ -1337,6 +1342,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
         applicability_results: dict[str, dict] | None = None,
         catalogue_snapshot: list[LegalRule] | None = None,
         catalogue_identity_conflicts: dict[str, dict] | None = None,
+        deadline_registry_hash: str,
         evaluation_timestamp: datetime,
         evaluation_date: date,
     ) -> tuple[ComplianceEvaluationRun, RescueWorkflowOutcome]:
@@ -1551,7 +1557,6 @@ class ComplianceService(BaseService[ComplianceFlag]):
             )
         )
         rule_registry_hash = hashlib.sha256(registry_material).hexdigest()
-        deadline_registry_hash = active_deadline_table_hash()
 
         # ── Score snapshot (monthly, append-only, tamper-evident) ──
         snapshot_month = today.replace(day=1)

@@ -9,21 +9,41 @@ from __future__ import annotations
 import calendar
 import hashlib
 import json
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from enum import StrEnum
-from typing import Iterable
+from typing import Iterable, Iterator
 from zoneinfo import ZoneInfo
 
 
 DEFAULT_TIMEZONE = "Asia/Dhaka"
 _ACTIVE_DEFINITIONS: tuple["DeadlineDefinition", ...] = ()
+_EVALUATION_DEFINITIONS: ContextVar[tuple["DeadlineDefinition", ...] | None] = ContextVar(
+    "evaluation_deadline_definitions", default=None
+)
 
 
 def configure_deadline_registry(definitions: Iterable["DeadlineDefinition"]) -> None:
     """Install an immutable process-wide snapshot loaded from PostgreSQL at startup."""
     global _ACTIVE_DEFINITIONS
     _ACTIVE_DEFINITIONS = tuple(definitions)
+
+
+@contextmanager
+def use_deadline_registry(definitions: Iterable["DeadlineDefinition"]) -> Iterator[None]:
+    """Pin deadline reads in this context without changing the process default."""
+    token = _EVALUATION_DEFINITIONS.set(tuple(definitions))
+    try:
+        yield
+    finally:
+        _EVALUATION_DEFINITIONS.reset(token)
+
+
+def _current_deadline_definitions() -> tuple["DeadlineDefinition", ...]:
+    snapshot = _EVALUATION_DEFINITIONS.get()
+    return _ACTIVE_DEFINITIONS if snapshot is None else snapshot
 
 
 class DeadlineStatus(StrEnum):
@@ -212,7 +232,7 @@ def evaluate(
         raise ValueError(
             f"{rule_id} is classified as a no-deadline rule; deadline evaluation is prohibited"
         )
-    active_definitions = _ACTIVE_DEFINITIONS if definitions is None else tuple(definitions)
+    active_definitions = _current_deadline_definitions() if definitions is None else tuple(definitions)
     definition = _select_definition(
         rule_id, event_date, active_definitions, event_type=event_type,
         timezone=timezone, enabled_only=True,
@@ -351,11 +371,12 @@ def get_deadline_definition(
     timezone: str = DEFAULT_TIMEZONE,
 ) -> DeadlineDefinition | None:
     """Return the sole definition applicable to this event date and event type."""
+    definitions = _current_deadline_definitions()
     if event_date is None:
-        rows = [row for row in _ACTIVE_DEFINITIONS if row.rule_id == rule_id]
+        rows = [row for row in definitions if row.rule_id == rule_id]
         return rows[0] if len(rows) == 1 else None
     return _select_definition(
-        rule_id, event_date, _ACTIVE_DEFINITIONS,
+        rule_id, event_date, definitions,
         event_type=event_type, timezone=timezone, enabled_only=False,
     )
 
@@ -371,7 +392,7 @@ def deadline_due_date_for_rule(
     if event_date is None:
         return None
     definition = _select_definition(
-        rule_id, event_date, _ACTIVE_DEFINITIONS,
+        rule_id, event_date, _current_deadline_definitions(),
         event_type=event_type, timezone=timezone, enabled_only=True,
     )
     if definition is None:
@@ -396,7 +417,7 @@ def deadline_due_date_for_rule(
 
 def active_deadline_table_hash() -> str:
     """Hash the exact immutable deadline snapshot currently used by evaluation."""
-    return deadline_table_hash(_ACTIVE_DEFINITIONS)
+    return deadline_table_hash(_current_deadline_definitions())
 
 
 def deadline_table_hash(definitions: Iterable[DeadlineDefinition]) -> str:
