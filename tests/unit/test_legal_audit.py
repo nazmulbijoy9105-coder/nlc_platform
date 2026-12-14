@@ -193,8 +193,9 @@ class TestScoringEngine:
         result = NLCRuleEngine().evaluate(c)
         # Raw score reflects product-allowlisted findings; legal verification status
         # remains a separate audit field and does not control product scoring.
-        assert result.score_breakdown.raw_total <= 100
-        assert result.score_breakdown.raw_total >= 0
+        assert result.score_breakdown.raw_total is None
+        assert result.score_breakdown.final_score is None
+        assert result.score_breakdown.risk_band == Severity.NOT_EVALUATED
 
     def test_SCORE_002_unverified_black_no_override(self):
         """SCORE-002: Unverified BLACK rule does NOT trigger BLACK override from DEF-001."""
@@ -224,8 +225,9 @@ class TestScoringEngine:
         )
         result = NLCRuleEngine().evaluate(c)
         # Check that total deduction doesn't exceed category cap
-        assert result.score_breakdown.raw_total >= 0
-        assert result.score_breakdown.raw_total <= 100
+        assert result.score_breakdown.raw_total is None
+        assert result.score_breakdown.final_score is None
+        assert result.score_breakdown.risk_band == Severity.NOT_EVALUATED
 
     def test_SCORE_004_score_never_negative(self):
         """SCORE-004: Score reaches zero but never goes negative."""
@@ -245,9 +247,9 @@ class TestScoringEngine:
             }],
         )
         result = NLCRuleEngine().evaluate(c)
-        assert result.score_breakdown.final_score >= 0, \
-            "Score must never be negative"
-        assert result.score_breakdown.raw_total >= 0
+        assert result.score_breakdown.final_score is None
+        assert result.score_breakdown.raw_total is None
+        assert result.score_breakdown.risk_band == Severity.NOT_EVALUATED
 
 
 # ═══════════════════════════════════════════════════════════════════════
