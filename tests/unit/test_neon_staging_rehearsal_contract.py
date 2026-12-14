@@ -19,9 +19,10 @@ def test_neon_rehearsal_is_pinned_to_non_default_nlc_platform2_staging():
     assert 'PARENT_BRANCH_NAME = "nlc-staging"' in script
     assert 'EXPECTED_HEAD = "0144_revoke_audit_role_rls_helpers"' in script
     assert 'parent.get("default") is not False' in script
-    assert 'migration_env.pop("DATABASE_URL", None)' in script
-    assert 'migration_env["MIGRATION_DATABASE_URL"] = migration_url' in script
-    assert 'audit_env["DATABASE_URL"] = audit_url' in script
+    assert 'os.environ.pop("DATABASE_URL", None)' in script
+    assert 'os.environ.pop("APP_DATABASE_URL", None)' in script
+    assert 'os.environ["MIGRATION_DATABASE_URL"] = migration_url' in script
+    assert 'os.environ["DATABASE_URL"] = audit_url' in script
     assert '"legal_release_authorized": False' in script
     assert '"scoring_release_authorized": False' in script
 

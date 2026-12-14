@@ -12,6 +12,7 @@ from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
 from scripts.seed_rules import ILRMF_RULES
 
 from app.rule_engine import CompanyProfile
+from app.rule_engine.engine import PRODUCT_SCORING_RULE_IDS, RJSC_IN_SCOPE_RULE_IDS
 from app.services.compliance_service import ComplianceService, RescueWorkflowOutcome
 
 
@@ -125,11 +126,11 @@ async def test_closed_score_release_exposes_rescue_workflow(evaluation, monkeypa
 @pytest.mark.asyncio
 async def test_open_score_release_also_exposes_rescue_sequence(evaluation, monkeypatch):
     monkeypatch.setattr("app.rule_engine.engine.LEGAL_SCORE_RELEASED", True)
+    # Unit-test-only simulation of a complete authorised product release.
+    # This does not change production release flags or persist legal approvals.
     monkeypatch.setattr(
-        "app.rule_engine.engine.PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}),
-    )
-    monkeypatch.setattr(
-        "app.rule_engine.engine.VERIFIED_RULE_IDS", frozenset({"AGM-001"}),
+        "app.rule_engine.engine.VERIFIED_RULE_IDS",
+        frozenset(PRODUCT_SCORING_RULE_IDS.intersection(RJSC_IN_SCOPE_RULE_IDS)),
     )
 
     result = await evaluation.service.evaluate_company(
