@@ -145,6 +145,10 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str]:
                     AS migration_has_neon_superuser,
                 (SELECT rolbypassrls FROM pg_roles
                   WHERE rolname = 'nlc_migration_owner') AS owner_bypasses_rls,
+                (SELECT rolsuper FROM pg_roles
+                  WHERE rolname = 'nlc_migration_owner') AS owner_is_superuser,
+                pg_has_role('nlc_migration_owner', 'neon_superuser', 'MEMBER')
+                    AS owner_has_neon_superuser,
                 (SELECT rolcanlogin FROM pg_roles
                   WHERE rolname = 'nlc_migration_owner') AS owner_can_login,
                 (SELECT rolbypassrls FROM pg_roles
@@ -162,6 +166,8 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str]:
             "migration_login_privileged": False,
             "migration_has_neon_superuser": False,
             "owner_bypasses_rls": True,
+            "owner_is_superuser": False,
+            "owner_has_neon_superuser": False,
             "owner_can_login": False,
             "audit_bypasses_rls": False,
             "audit_has_neon_superuser": False,
