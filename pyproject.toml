@@ -179,5 +179,5 @@ exclude = [
 ]
 
 [[tool.mypy.overrides]]
-module = ["celery.*", "redbeat.*", "boto3.*", "botocore.*", "pyotp.*"]
+module = ["boto3.*", "pyotp.*"]
 ignore_missing_imports = true

@@ -101,6 +101,84 @@ async def test_0125_persists_complete_agm001_before_image_and_version():
              WHERE rule_id = 'AGM-001'
                AND migration_revision = '0128_agm001_calendar_month_definition'
             """
+async def test_0125_persists_complete_agm001_before_image_and_version(migration_db):
+    history_rows = (
+        await migration_db.execute(
+            text(
+                """
+                SELECT version, change_reason, changed_by, actor_type,
+                       migration_revision, previous_definition
+                  FROM public.legal_rule_versions
+                 WHERE rule_id = 'AGM-001'
+                   AND migration_revision = :revision
+                """
+            ),
+            {"revision": MIGRATION_REVISION},
+        )
+    ).mappings().all()
+
+    assert len(history_rows) == 1
+    history = history_rows[0]
+    before = _json_object(history["previous_definition"])
+
+    current = _json_object(
+        (
+            await migration_db.execute(
+                text(
+                    """
+                    SELECT to_jsonb(rule) AS row_json
+                      FROM public.legal_rules AS rule
+                     WHERE rule.rule_id = 'AGM-001'
+                    """
+                )
+            )
+        ).scalar_one()
+    )
+
+    assert history["actor_type"] == "MIGRATION"
+    assert history["changed_by"] is None
+    assert history["migration_revision"] == MIGRATION_REVISION
+    assert history["change_reason"]
+    assert set(before) == BEFORE_IMAGE_FIELDS
+    assert before["rule_id"] == "AGM-001"
+    assert before["statutory_basis"] == LEGACY_BASIS
+    assert before["rule_name"] == "First AGM Default"
+    assert before["rule_type"] == "DEADLINE"
+    assert before["description"] == (
+        "First AGM not held within 18 months (548 days) of incorporation. "
+        "Section 81 is mandatory; no waiver for private companies. "
+        "Default counts from day after deadline."
+    )
+    assert before["rule_condition"] == {
+        "check_fn": "check_agm_001",
+        "data_points": ["incorporation_date", "first_agm_held", "agm_count"],
+        "trigger": "first_agm_held == False AND days_since_incorporation > 548",
+    }
+    assert before["is_active"] is True
+    assert before["rule_version"] == history["version"]
+
+    for field in sorted(BEFORE_IMAGE_FIELDS - MIGRATION_MUTATED_FIELDS):
+        assert before[field] == current[field], field
+
+    # 0125 records the pre-migration version; its current catalogue version
+    # is one increment later. 0128 then records that complete intermediate
+    # row and advances the catalogue version a second time.
+    version_parts = str(history["version"]).split(".")
+    assert all(part.isdigit() for part in version_parts)
+    version_parts[-1] = str(int(version_parts[-1]) + 1)
+    version_after_0125 = ".".join(version_parts)
+
+    history_0128_rows = (
+        await migration_db.execute(
+            text(
+                """
+                SELECT version, change_reason, changed_by, actor_type,
+                       migration_revision, previous_definition
+                  FROM public.legal_rule_versions
+                 WHERE rule_id = 'AGM-001'
+                   AND migration_revision = '0128_agm001_calendar_month_definition'
+                """
+            )
         )
         assert len(history_0128_rows) == 1
         history_0128 = history_0128_rows[0]

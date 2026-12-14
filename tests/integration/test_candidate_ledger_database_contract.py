@@ -1,8 +1,9 @@
 """PostgreSQL checks for the canonical candidate-ledger serialization contract."""
 
+import re
+
 import pytest
 from sqlalchemy import text
-
 
 pytestmark = pytest.mark.integration
 
@@ -59,3 +60,14 @@ async def test_postgres_keeps_invalid_evaluator_bindings_without_resolved_revisi
     assert "revision_id IS NULL" in definition
     assert "revision_number IS NULL" in definition
     assert "definition_hash IS NULL" in definition
+    # PostgreSQL pg_get_constraintdef includes explicit ::text casts and
+    # redundant parentheses. Compare the semantic expression, not its
+    # server-version-specific pretty-printing.
+    normalized = re.sub(r"::[a-z_ ]+", "", definition, flags=re.IGNORECASE)
+    normalized = re.sub(r"[()]+", "", normalized).lower()
+    normalized = " ".join(normalized.split())
+    normalized_eq = re.sub(r"\s*(<>|=)\s*", r" \1 ", normalized)
+    assert "resolution_status = 'resolved'" in normalized_eq
+    assert "resolution_status <> 'resolved'" in normalized_eq
+    assert "revision_id is null" in normalized_eq
+    assert "revision_number is null" in normalized_eq

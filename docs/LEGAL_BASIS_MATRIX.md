@@ -139,7 +139,7 @@ These are primary/official source entry points used for this limited correction 
 - Companies Act 1994 (official BDLaws): https://bdlaws.minlaw.gov.bd/act-print-788.html
 - Companies Act 1994, section 85 (official BDLaws): https://bdlaws.minlaw.gov.bd/act-print-788/section-print-32909.html
 - Companies Act 1994, section 172 (official BDLaws): https://bdlaws.minlaw.gov.bd/act-788/act-part-print-355.html
-- BSEC Corporate Governance Code, Gazette notification dated 3 June 2018 (official BSEC PDF): https://www.sec.gov.bd/slaws/Corporate_Governance_Code_10.06.2018.pdf
+- BSEC Corporate Governance Code, Gazette notification dated 3 June 2018 (official BSEC PDF): https://www.sec.gov.bd/storage/laws/Corporate_Governance_Code_10.06.2018.pdf
 - Income Tax Act 2023 and Finance Act 2026 (official BDLaws): https://bdlaws.minlaw.gov.bd/act-print-1725.html
 - VAT Amendment Act 2026, Act No. 77 of 2026 (official BDLaws): https://bdlaws.minlaw.gov.bd/act-print-1706.html
 - VAT Amendment Ordinance 2026, Ordinance No. 38 of 2026, section 64 substitution (official BDLaws): https://bdlaws.minlaw.gov.bd/act-1742/section-59742.html

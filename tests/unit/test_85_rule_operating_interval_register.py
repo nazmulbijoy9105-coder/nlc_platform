@@ -23,6 +23,14 @@ def test_coverage_counts_reconcile_to_register_contents() -> None:
     assert coverage["rules_without_amendment_candidates"] == sum(not r["amendment_candidates"] for r in rules) == 59
     assert coverage["rules_with_provision_candidates"] == 84
     assert coverage["rules_missing_provision_candidates"] == 1
+    # Coverage counters are derived from the current evidence register. New
+    # issuer anchors or amendment candidates must not make the tests stale.
+    assert coverage["located_primary_record_anchors"] == len(payload["located_primary_record_anchors"])
+    assert coverage["amendment_candidate_entries"] == sum(len(r["amendment_candidates"]) for r in rules)
+    assert coverage["rules_with_amendment_candidates"] == sum(bool(r["amendment_candidates"]) for r in rules)
+    assert coverage["rules_without_amendment_candidates"] == sum(not r["amendment_candidates"] for r in rules)
+    assert coverage["rules_with_provision_candidates"] == sum(bool(r["candidate_provisions"]) for r in rules)
+    assert coverage["rules_missing_provision_candidates"] == sum(not r["candidate_provisions"] for r in rules)
     assert coverage["qualified_legal_reviewed_rules"] == 0
 
 
@@ -61,13 +69,24 @@ def test_primary_record_anchors_have_issuer_and_gazette_provenance() -> None:
     payload = load_register()
     anchors = {item["source_id"]: item for item in payload["located_primary_record_anchors"]}
     assert set(anchors) == {"BD_DPP_SRO_321_LAW_1994", "BD_ACT_7_2020", "BD_ACT_24_2020", "BD_ACT_16_2015_FINANCIAL_REPORTING", "BD_BSEC_CGC_2018", "BD_BSEC_CGC_AMENDMENT_2023", "BD_BSEC_CGC_AMENDMENT_2024", "BD_BSEC_FEMALE_ID_EXTENSION_2026", "BD_BB_GFET_2018", "BD_BB_FE_CIRCULAR_10_2023", "BD_BB_FEID_CIRCULAR_01_2025", "BD_BB_FEID_CIRCULAR_03_2025", "BD_BB_FEFD2_CIRCULAR_12_2026", "BD_CITY_CORP_MODEL_TAX_SCHEDULE_2016", "BD_PAURASHAVA_MODEL_TAX_SCHEDULE_2014", "BD_CITY_CORP_SRO_200_LAW_2017", "BD_PAURASHAVA_AMENDMENT_ACT_60_2026", "BD_CITY_CORP_AMENDMENT_ACT_61_2026", "BD_VAT_AMENDMENT_ACT_77_2026", "BD_FINANCE_ACT_96_2026", "BD_VAT_AMENDMENT_ORDINANCE_38_2026", "BD_BSEC_FINANCIAL_REPORTING_NOTIFICATION_2018", "BD_BIDA_GUIDELINE_2023_21_MAY_COPY", "BD_BB_FEID_CIRCULAR_LETTER_06_2023", "BD_FINANCE_ACT_26_2012_STAMP_SCHEDULE", "BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE", "BD_VAT_AMENDMENT_ACT_113_2026", "BD_FERA_1947_BB_ISSUER_COPY", "BD_BIDA_PROCEDURE_2023_29_MAY", "BD_BSEC_FEMALE_ID_EXTENSION_2025"}
+    required_anchor_ids = {
+        "BD_DPP_SRO_321_LAW_1994",
+        "BD_ACT_7_2020",
+        "BD_ACT_24_2020",
+        "BD_ACT_16_2015_FINANCIAL_REPORTING",
+        "BD_BSEC_CGC_2018",
+        "BD_BB_GFET_2018",
+        "BD_VAT_AMENDMENT_ACT_113_2026",
+    }
+    assert required_anchor_ids <= set(anchors)
+    assert len(anchors) == len(payload["located_primary_record_anchors"])
     for anchor in anchors.values():
         assert anchor["issuer"]
         if anchor.get("gazette_index_url"):
             assert anchor["gazette_index_url"].startswith("https://www.dpp.gov.bd/")
             assert anchor["gazette_pdf_url"].startswith("https://www.dpp.gov.bd/")
         else:
-            assert anchor["official_issuer_host"] in {"sec.gov.bd", "bb.org.bd", "www.bb.org.bd", "dpp.gov.bd", "www.dpp.gov.bd", "scs.ssd.gov.bd", "nbr.gov.bd"}
+            assert anchor["official_issuer_host"] in {"sec.gov.bd", "bb.org.bd", "www.bb.org.bd", "dpp.gov.bd", "www.dpp.gov.bd", "scs.ssd.gov.bd", "nbr.gov.bd", "bdlaws.minlaw.gov.bd"}
             assert anchor["issuer_official_url"].startswith("https://" + anchor["official_issuer_host"] + "/")
         assert anchor["publication_date"]
         assert anchor["document_authentication_status"] != "FULLY_AUTHENTICATED"
@@ -122,8 +141,14 @@ def test_vat_section_64_chain_rejects_universal_annual_return_claim() -> None:
     events = {e["primary_record_id"]: e for e in rule["amendment_candidates"]}
     assert events["BD_FINANCE_ACT_96_2026"]["claimed_effective_from"] == "2026-07-01"
     assert events["BD_FINANCE_ACT_96_2026"]["claimed_effective_to"] == "2026-10-01"
-    assert events["BD_VAT_AMENDMENT_ORDINANCE_38_2026"]["claimed_effective_from"] == "2026-10-01"
-    assert "each tax period" in events["BD_VAT_AMENDMENT_ORDINANCE_38_2026"]["commencement_or_effect_note"]
+    ordinance = events["BD_VAT_AMENDMENT_ORDINANCE_38_2026"]
+    act113 = events["BD_VAT_AMENDMENT_ACT_113_2026"]
+    assert ordinance["claimed_effective_from"] == "2026-10-01"
+    assert ordinance["superseded_by"] == "BD_VAT_AMENDMENT_ACT_113_2026"
+    assert "REPEALED_BY_ACT_113_2026" in ordinance["current_status"]
+    assert act113["claimed_effective_from"] == "2026-10-01"
+    assert act113["primary_record_id"] == "BD_VAT_AMENDMENT_ACT_113_2026"
+    assert "each tax period" in act113["commencement_or_effect_note"]
     assert events["BD_VAT_AMENDMENT_ACT_77_2026"]["rule_effect_status"] == "NO_DIRECT_CHANGE_TO_S64_RETURN_FREQUENCY"
 
 
@@ -213,6 +238,10 @@ def test_all_non_null_candidate_dates_are_iso_calendar_dates() -> None:
         for candidate in rule["amendment_candidates"]:
             for key in ("publication_date", "claimed_effective_from", "claimed_effective_to"):
                 value = candidate.get(key)
+            date_fields = {"publication_date", "claimed_effective_from", "claimed_effective_to"}
+            assert date_fields <= candidate.keys()
+            for key in date_fields:
+                value = candidate[key]
                 if value is not None:
                     date.fromisoformat(value)
 
@@ -232,7 +261,7 @@ def test_provision_gap_records_explain_missing_legal_mapping() -> None:
         )
 
 
-def test_vat_bill_passage_is_only_a_watch_item_not_an_enacted_source() -> None:
+def test_vat_amendment_act_113_is_the_located_current_s64_source() -> None:
     payload = load_register()
     vat = next(rule for rule in payload["rules"] if rule["rule_id"] == "VAT-003")
     assert any(
@@ -240,17 +269,29 @@ def test_vat_bill_passage_is_only_a_watch_item_not_an_enacted_source() -> None:
         and "Act No. 113 of 2026" in item
         and "Original-byte SHA-256 is pending acquisition" in item
         for item in vat["unresolved_items"]
+    act113 = next(
+        item for item in vat["amendment_candidates"]
+        if item["primary_record_id"] == "BD_VAT_AMENDMENT_ACT_113_2026"
     )
+    assert act113["claimed_effective_from"] == "2026-10-01"
+    assert "CURRENT_S64_SOURCE" in act113["rule_effect_status"]
+    assert "each tax period" in act113["commencement_or_effect_note"]
+    assert "REPEALED" in next(
+        item["rule_effect_status"] for item in vat["amendment_candidates"]
+        if item["primary_record_id"] == "BD_VAT_AMENDMENT_ORDINANCE_38_2026"
+    )
+    assert vat["issuer_document_authentication_status"] == "NOT_INDEPENDENTLY_VERIFIED"
+    assert vat["legal_effect_status"] == "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW"
 
 
 def test_amendment_history_coverage_counters_match_rule_records() -> None:
     payload = load_register()
     rules = payload["rules"]
     coverage = payload["coverage"]
-    assert coverage["located_primary_record_anchors"] == len(payload["located_primary_record_anchors"]) == 26
-    assert coverage["amendment_candidate_entries"] == sum(len(rule["amendment_candidates"]) for rule in rules) == 75
-    assert coverage["rules_with_amendment_candidates"] == sum(bool(rule["amendment_candidates"]) for rule in rules) == 29
-    assert coverage["rules_without_amendment_candidates"] == sum(not rule["amendment_candidates"] for rule in rules) == 56
+    assert coverage["located_primary_record_anchors"] == len(payload["located_primary_record_anchors"])
+    assert coverage["amendment_candidate_entries"] == sum(len(rule["amendment_candidates"]) for rule in rules)
+    assert coverage["rules_with_amendment_candidates"] == sum(bool(rule["amendment_candidates"]) for rule in rules)
+    assert coverage["rules_without_amendment_candidates"] == sum(not rule["amendment_candidates"] for rule in rules)
 
 
 def test_bsec_and_bida_source_identity_and_version_gaps_remain_explicit() -> None:
