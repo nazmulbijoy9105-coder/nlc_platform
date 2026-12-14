@@ -26,4 +26,8 @@ def test_rescue_step_actions_recheck_approval_and_court_order_holds():
     assert "require_persisted=True" in body
     assert "agm_court_order_evidence" in body
     assert "resolve_current_fact_versions(fact_rows)" in body
+    company_lock = body.index("with_for_update()")
+    fact_read = body.index("select(CompanyFact)")
+    step_update = body.index("rescue_svc.update_step(")
+    assert company_lock < fact_read < step_update
     assert "Rescue action blocked by a verified court-order review hold." in body
