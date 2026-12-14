@@ -775,24 +775,24 @@ class ComplianceService(BaseService[ComplianceFlag]):
             load_runtime_legal_propositions,
         )
         try:
-            (
-                profile.legal_proposition_registry,
-                profile.qualified_legal_reviewer_ids,
-            ) = await load_runtime_legal_propositions(self.db)
+            # Isolate an unavailable/malformed approval query in a SAVEPOINT.
+            # Rolling back the outer transaction would clear the tenant RLS
+            # identity and release the company row lock, allowing stale profile
+            # and fact inputs to be persisted after a second lock acquisition.
+            async with self.db.begin_nested():
+                (
+                    profile.legal_proposition_registry,
+                    profile.qualified_legal_reviewer_ids,
+                ) = await load_runtime_legal_propositions(self.db)
         except Exception:
             # A missing migration, permission failure or malformed database
             # response must never fall back to an older approved revision.
+            # The nested transaction rolls back only the failed loader query;
+            # the outer transaction retains tenant RLS context and the company
+            # serialization lock acquired before profile/fact reads.
             logger.exception(
                 "Persisted legal proposition loader unavailable; "
                 "all statutory findings remain unauthorized for this evaluation"
-            )
-            # The failed SQL statement leaves PostgreSQL's transaction aborted.
-            # Roll back before any later catalogue/fact query, then reacquire the
-            # company serialization lock in the new transaction. The profile is
-            # explicitly marked below so candidate defaults remain non-authoritative.
-            await self.db.rollback()
-            await self.db.execute(
-                select(Company.id).where(Company.id == company_id).with_for_update()
             )
             from canonical_architecture.legal_proposition import (
                 QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
