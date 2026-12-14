@@ -2,7 +2,7 @@
 
 NEUM LEX COUNSEL — Database Migration
 Revision:  0148_merge_audit_deadlines
-Previous:  0144_revoke_audit_role_rls_helpers, 0147_director_event_date_provenance
+Previous:  0145_lock_runtime_legal_proposition_revisions, 0147_director_event_date_provenance
 Created:   2026-12-14 17:14:19.204602+06:00
 
 Release Governance Protocol (Part III §7):
@@ -23,7 +23,7 @@ import sqlalchemy as sa
 
 # ── Revision identifiers ──────────────────────────────────────────────
 revision: str = '0148_merge_audit_deadlines'
-down_revision: Union[str, None] = ('0144_revoke_audit_role_rls_helpers', '0147_director_event_date_provenance')
+down_revision: Union[str, None] = ('0145_lock_runtime_legal_proposition_revisions', '0147_director_event_date_provenance')
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
