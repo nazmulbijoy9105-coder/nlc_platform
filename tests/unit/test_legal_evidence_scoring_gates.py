@@ -261,7 +261,10 @@ def test_lifecycle_stage_ignores_unverified_or_unauthorized_severity_flags():
         is_black_override=True,
         detail={"statutory_finding_authorized": False},
     )]
-    assert engine._determine_lifecycle_stage(profile) == engine_module.LifecycleStage.ANNUAL_COMPLIANCE_CYCLE
+    assert (
+        engine._determine_lifecycle_stage(profile)
+        == engine_module.LifecycleStage.ANNUAL_COMPLIANCE_CYCLE
+    )
 
 
 def test_source_verified_product_authorized_black_override_is_honoured(monkeypatch):
