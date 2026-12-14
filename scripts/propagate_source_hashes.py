@@ -52,6 +52,9 @@ def _source_index(hash_register: dict) -> dict[str, dict]:
     for rec in hash_register.get("sources", []) or []:
         sid = rec.get("source_id")
         if sid and rec.get("sha256"):
+            previous = idx.get(sid)
+            if previous is not None and previous != rec:
+                raise ValueError(f"Conflicting source records share source_id: {sid}")
             idx[sid] = rec
     # related_sources are not referenced by any rule per the diagnostic
     for rec in hash_register.get("related_sources", []) or []:
@@ -67,6 +70,11 @@ def _rule_to_source(hash_register: dict) -> dict[str, str]:
         if isinstance(row, (list, tuple)) and len(row) == 2:
             rid, sid = row[0], row[1]
             if rid and sid:
+                previous = out.get(rid)
+                if previous is not None and previous != sid:
+                    raise ValueError(
+                        f"Conflicting source mappings for rule {rid}: {previous} vs {sid}"
+                    )
                 out[rid] = sid
     return out
 
@@ -75,9 +83,8 @@ def _populate_workpack_rule(rule: dict, source_id: str | None, src: dict | None)
     """Write the 4 required fields + URL mismatch flag. Returns 'joined'/'unresolved'/'skipped'."""
     sv = rule.setdefault("source_validation", {})
 
-    # Idempotent: both top-level and nested already set
-    if rule.get("source_document_hash") and sv.get("source_capture_sha256"):
-        return "skipped"
+    # Always reconcile from the authoritative capture register. A populated
+    # hash is not proof that its source ID, URL, status or authority mirror is current.
 
     if src is None:
         # Unresolved: INC-006 path
