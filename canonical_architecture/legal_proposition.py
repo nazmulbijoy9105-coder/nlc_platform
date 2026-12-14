@@ -415,7 +415,11 @@ def proposition_authorization_status(
     """
     if qualified_legal_reviewer_ids is None:
         qualified_legal_reviewer_ids = qualified_counsel_ids
-    registry = proposition_registry or QUALIFIED_LEGAL_PROPOSITION_REGISTRY
+    registry = (
+        proposition_registry
+        if proposition_registry is not None
+        else QUALIFIED_LEGAL_PROPOSITION_REGISTRY
+    )
     proposition = registry.get(rule_id)
     if proposition is None:
         return {
