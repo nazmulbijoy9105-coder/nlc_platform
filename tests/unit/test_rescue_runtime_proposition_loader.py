@@ -12,4 +12,4 @@ def test_rescue_evaluation_loads_persisted_legal_approvals_before_engine():
     assert loader < engine
     assert "profile.legal_proposition_registry" in source
     assert "profile.qualified_legal_reviewer_ids" in source
-    assert "statutory rescue findings remain unauthorized" in source
+    assert "No candidate-registry fallback is permitted." in source
