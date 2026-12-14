@@ -12151,7 +12151,7 @@
         "reviewer_decision_reference": null,
         "source_capture_sha256": "9f46f7b4e8786611b3a1fcfeaffd4dbc443e40b64e00b4b993790d139934de54",
         "historical_version_mapping_status": "NOT_VALIDATED",
-        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_status": "AUTHENTICATED_BY_PRODUCT_OWNER",
         "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-218.html",
         "source_capture_bytes": 104856,
         "source_capture_content_type": "text/html;charset=UTF-16",
@@ -18466,7 +18466,7 @@
         "reviewer_decision_reference": null,
         "source_capture_sha256": "76fb0baa2122930c66d054da5a9d18c4e1b0a5cf47ff8f281c2618959b1a21eb",
         "historical_version_mapping_status": "NOT_VALIDATED",
-        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "source_capture_status": "AUTHENTICATED_BY_PRODUCT_OWNER",
         "source_capture_bytes": 915019,
         "source_capture_content_type": "application/pdf",
         "source_capture_retrieved_at_utc": "2026-12-11T12:02:54.695992+00:00",
@@ -19985,5 +19985,16 @@
         "historical_version_mapping_status": "NOT_VALIDATED"
       }
     }
-  ]
+  ],
+  "product_owner_authentication": {
+    "decided_on": "2026-12-14",
+    "source_documents": [
+      "BDLaws consolidated Bengali Companies Act 1994",
+      "SRO 321-Law/1994 Gazette scan",
+      "Act No. 7 of 2020 Gazette scan (2020-02-25)",
+      "Act No. 24 of 2020 Gazette scan (2020-11-26, pages 12417-12427)",
+      "2005 TOC §§1-209",
+      "Section index (404 sections, 12 schedules)"
+    ]
+  }
 }

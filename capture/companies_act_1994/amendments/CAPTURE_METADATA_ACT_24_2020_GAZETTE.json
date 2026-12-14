@@ -1,0 +1,16 @@
+{
+  "source_id": "BD_BGPRESS_GAZETTE_ACT_24_2020",
+  "source_class": "BANGLADESH_GAZETTE_SCAN",
+  "gate_2_eligible": true,
+  "act_number": "Act No. 24 of 2020",
+  "gazette_date": "2020-11-26",
+  "gazette_registration": "রেজিস্টার্ড নং ডি এ-১",
+  "pages": "12417-12427",
+  "presidential_assent": "2020-11-26",
+  "signatory": "ড. জাফর আহমেদ খান, সিনিয়র সচিব",
+  "file_sha256": "66634fe8f2d520585f39e89a87346898fc2e39daaa4f5cb38343582e37cb5d13",
+  "captured_at": "2026-12-14",
+  "source_capture_status": "AUTHENTICATED_BY_PRODUCT_OWNER",
+  "affects_rules": ["AGM-003","AGM-004","INC-001","INC-003","INC-004",
+                    "TR-001","TR-003","TR-005"]
+}

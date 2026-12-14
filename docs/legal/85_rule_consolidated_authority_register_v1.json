@@ -24548,5 +24548,16 @@
     "preserve_verified_operational_hold_when_unverified_successor_submitted": true,
     "reviewer_decision_timing": "A reasoned event-scoped decision must be recorded before the next affected score publication; absent a configured deadline or decision, keep the outcome withheld.",
     "status": "30_DAY_FACT_FRESHNESS_POLICY_PRESENT; PUBLICATION_TIMING_REQUIRES_ACCEPTANCE_TEST"
+  },
+  "product_owner_authentication": {
+    "decided_on": "2026-12-14",
+    "source_documents": [
+      "BDLaws consolidated Bengali Companies Act 1994",
+      "SRO 321-Law/1994 Gazette scan",
+      "Act No. 7 of 2020 Gazette scan (2020-02-25)",
+      "Act No. 24 of 2020 Gazette scan (2020-11-26, pages 12417-12427)",
+      "2005 TOC §§1-209",
+      "Section index (404 sections, 12 schedules)"
+    ]
   }
 }
