@@ -72,6 +72,7 @@ class ExposureBand(str, Enum):
     MODERATE = "MODERATE"
     HIGH = "HIGH"
     SEVERE = "SEVERE"
+    NOT_EVALUATED = "NOT_EVALUATED"
 
 class RuleType(str, Enum):
     DEADLINE = "DEADLINE"
@@ -580,16 +581,16 @@ class CompanyProfile:
 
 @dataclass
 class ScoreBreakdown:
-    agm_score: int
-    audit_score: int
-    return_score: int
-    director_score: int
-    shareholding_score: int
-    capital_score: int
-    office_score: int
-    register_score: int
-    tax_score: int
-    raw_total: int
+    agm_score: int | None
+    audit_score: int | None
+    return_score: int | None
+    director_score: int | None
+    shareholding_score: int | None
+    capital_score: int | None
+    office_score: int | None
+    register_score: int | None
+    tax_score: int | None
+    raw_total: int | None
     final_score: int | None
     override_applied: bool
     override_reason: Optional[str]
@@ -4744,11 +4745,12 @@ class NLCRuleEngine:
         esc_ded = deductions["ESC"]
         raw = self._score_from_deductions(deductions)
         
+        release_authorized = legal_score_is_released()
         override = False
-        reason = None
-        final: int | None = raw if legal_score_is_released() else 100
+        reason = None if release_authorized else "LEGAL_SCORE_RELEASE_GATE_CLOSED"
+        final: int | None = raw if release_authorized else None
         critical = []
-        if legal_score_is_released():
+        if release_authorized:
             critical = [
                 f for f in active
                 if f.rule_id in PRODUCT_SCORING_RULE_IDS
@@ -4771,7 +4773,7 @@ class NLCRuleEngine:
         # product-allowlisted findings may still elevate the final risk band below.
         score_band = (
             Severity(self._score_to_band(final, force_black=bool(critical), coverage=coverage))
-            if legal_score_is_released() and final is not None
+            if release_authorized and final is not None
             else Severity.NOT_EVALUATED
         )
 
@@ -4787,7 +4789,7 @@ class NLCRuleEngine:
 
         # Band = worst of (score-based band, highest active flag severity)
         # Prevents false GREEN when a RED-severity rule fires (BLACK handled above)'t override
-        if legal_score_is_released() and not critical:
+        if release_authorized and not critical:
             severity_rank = {Severity.GREEN: 0, Severity.YELLOW: 1, Severity.RED: 2, Severity.BLACK: 3}
             max_flag_severity = Severity.GREEN
             for f in active:
@@ -4823,7 +4825,9 @@ class NLCRuleEngine:
         if court_order_review_pending:
             # A publication hold must never be presented as LOW exposure.
             exposure = ExposureBand.SEVERE
-        elif band == Severity.NOT_EVALUATED or band in (Severity.GREEN, Severity.YELLOW):
+        elif band == Severity.NOT_EVALUATED:
+            exposure = ExposureBand.NOT_EVALUATED
+        elif band in (Severity.GREEN, Severity.YELLOW):
             exposure = ExposureBand.LOW
         elif band == Severity.RED:
             exposure = ExposureBand.HIGH
@@ -4896,16 +4900,16 @@ class NLCRuleEngine:
         score_hash = hashlib.sha256(hash_str.encode("utf-8")).hexdigest()
 
         return ScoreBreakdown(
-            agm_score=max(0, 20 - agm_ded),
-            audit_score=max(0, 20 - aud_ded),
-            return_score=max(0, 20 - ret_ded),
-            director_score=max(0, 10 - dir_ded),
-            shareholding_score=max(0, 10 - shr_ded),
-            capital_score=max(0, 5 - cap_ded),
-            office_score=max(0, 5 - off_ded),
-            register_score=max(0, 5 - reg_ded),
-            tax_score=max(0, 5 - tax_ded),
-            raw_total=raw,
+            agm_score=max(0, 20 - agm_ded) if release_authorized else None,
+            audit_score=max(0, 20 - aud_ded) if release_authorized else None,
+            return_score=max(0, 20 - ret_ded) if release_authorized else None,
+            director_score=max(0, 10 - dir_ded) if release_authorized else None,
+            shareholding_score=max(0, 10 - shr_ded) if release_authorized else None,
+            capital_score=max(0, 5 - cap_ded) if release_authorized else None,
+            office_score=max(0, 5 - off_ded) if release_authorized else None,
+            register_score=max(0, 5 - reg_ded) if release_authorized else None,
+            tax_score=max(0, 5 - tax_ded) if release_authorized else None,
+            raw_total=raw if release_authorized else None,
             final_score=final,
             override_applied=override,
             override_reason=reason,
@@ -4918,11 +4922,11 @@ class NLCRuleEngine:
             red_flag_count=len([f for f in active if legal_score_is_released() and f.rule_id in PRODUCT_SCORING_RULE_IDS and f.severity == Severity.RED and f.state in (RuleState.NON_COMPLIANT, RuleState.VERIFIED_ABSENT) and f.eval_state == "VIOLATION"]),
             yellow_flag_count=len([f for f in active if legal_score_is_released() and f.rule_id in PRODUCT_SCORING_RULE_IDS and f.severity == Severity.YELLOW and f.state in (RuleState.NON_COMPLIANT, RuleState.VERIFIED_ABSENT) and f.eval_state == "VIOLATION"]),
             green_flag_count=len([f for f in active if legal_score_is_released() and f.rule_id in PRODUCT_SCORING_RULE_IDS and f.severity == Severity.GREEN and f.state in (RuleState.NON_COMPLIANT, RuleState.VERIFIED_ABSENT) and f.eval_state == "VIOLATION"]),
-            bankruptcy_score=max(0, 5 - bnk_ded),
-            labour_score=max(0, 5 - lbr_ded),
-            bsec_score=max(0, 5 - bsec_ded),
-            fx_score=max(0, 5 - fx_ded),
-            escalation_score=max(0, 5 - esc_ded),
+            bankruptcy_score=max(0, 5 - bnk_ded) if release_authorized else None,
+            labour_score=max(0, 5 - lbr_ded) if release_authorized else None,
+            bsec_score=max(0, 5 - bsec_ded) if release_authorized else None,
+            fx_score=max(0, 5 - fx_ded) if release_authorized else None,
+            escalation_score=max(0, 5 - esc_ded) if release_authorized else None,
             score_hash=score_hash,
             category_deductions=deductions,
             coverage_basis="WEIGHTED_PROFILE_INPUT_COMPLETENESS",
@@ -5224,8 +5228,24 @@ class NLCRuleEngine:
     def _determine_lifecycle_stage(self, c: CompanyProfile) -> LifecycleStage:
         if c.on_rjsc_strike_off_list or c.is_dormant:
             return LifecycleStage.DORMANT_STRIKE_OFF
-        has_black = any(f.severity == Severity.BLACK and not f.resolved for f in self._flags)
-        has_red = any(f.severity == Severity.RED and not f.resolved for f in self._flags)
+        confirmed_flags = [
+            f for f in self._flags
+            if is_rjsc_rule_in_scope(f.rule_id)
+            and f.rule_id in PRODUCT_SCORING_RULE_IDS
+            and not f.resolved
+            and f.conditional_applies
+            and f.state in (RuleState.NON_COMPLIANT, RuleState.VERIFIED_ABSENT)
+            and f.eval_state == "VIOLATION"
+            and isinstance(f.detail, dict)
+            and f.detail.get("statutory_finding_authorized") is True
+        ]
+        has_black = any(
+            f.severity == Severity.BLACK
+            and f.is_black_override
+            and f.rule_id in AUTHORIZED_BLACK_OVERRIDE_RULE_IDS
+            for f in confirmed_flags
+        )
+        has_red = any(f.severity == Severity.RED for f in confirmed_flags)
 
         if has_black:
             return LifecycleStage.STATUTORY_DEFAULT
@@ -5336,7 +5356,6 @@ class NLCRuleEngine:
         else:
             if c.last_agm_date is None:
                 return 0
-            deadline = self._subsequent_agm_deadline(c)
             deadline = self._subsequent_agm_deadline(c)
         if deadline is None:
             return 0
