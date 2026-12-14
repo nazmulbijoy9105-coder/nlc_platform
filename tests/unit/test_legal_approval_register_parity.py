@@ -123,5 +123,5 @@ def test_unverified_candidate_remains_non_authoritative_without_counsel_gate(mon
     assert finding.severity == Severity.NOT_EVALUATED
     assert finding.score_impact == 0
     assert output.score_breakdown.category_deductions.get("AUD", 0) == 0
-    assert output.score_breakdown.final_score == 100
+    assert output.score_breakdown.final_score is None
     assert output.rescue_sequence == []
