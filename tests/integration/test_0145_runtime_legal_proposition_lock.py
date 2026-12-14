@@ -13,7 +13,10 @@ pytestmark = pytest.mark.integration
 async def test_runtime_snapshot_holds_shared_barrier_against_writer(test_engine):
     async with test_engine.connect() as reader_connection:
         await reader_connection.begin()
-        reader = AsyncSession(bind=reader_connection, expire_on_commit=False)
+        reader = AsyncSession(
+            bind=reader_connection, expire_on_commit=False,
+            join_transaction_mode="control_fully",
+        )
         try:
             await set_admin_context(reader)
             await reader.execute(
@@ -22,7 +25,10 @@ async def test_runtime_snapshot_holds_shared_barrier_against_writer(test_engine)
 
             async with test_engine.connect() as writer_connection:
                 await writer_connection.begin()
-                writer = AsyncSession(bind=writer_connection, expire_on_commit=False)
+                writer = AsyncSession(
+                    bind=writer_connection, expire_on_commit=False,
+                    join_transaction_mode="control_fully",
+                )
                 try:
                     await set_admin_context(writer)
                     can_write = await writer.scalar(
@@ -30,19 +36,19 @@ async def test_runtime_snapshot_holds_shared_barrier_against_writer(test_engine)
                     )
                     assert can_write is False
 
-                    await reader_connection.commit()
+                    await reader.commit()
 
                     can_write_after_reader_finishes = await writer.scalar(
                         text("SELECT pg_try_advisory_xact_lock(918273645)")
                     )
                     assert can_write_after_reader_finishes is True
                 finally:
+                    await writer.rollback()
                     await writer.close()
-                    await writer_connection.rollback()
         finally:
             await reader.close()
-            if reader_connection.in_transaction():
-                await reader_connection.rollback()
+            if reader.in_transaction():
+                await reader.rollback()
 
 
 @pytest.mark.asyncio
