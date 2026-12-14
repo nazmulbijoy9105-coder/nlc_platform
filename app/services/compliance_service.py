@@ -1161,11 +1161,19 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 "override_applied": output.score_breakdown.override_applied if score_is_released else False,
                 "override_reason": output.score_breakdown.override_reason if score_is_released else None,
             },
-            # rescue_required is the score-derived need; the statutory-action
-            # workflow is authorized independently, so its sequence and status
-            # are reported whether or not scoring is released.
+            # Rescue actions are not exposed from provisional or unauthorized
+            # evaluations. Preserve the workflow outcome separately so blocked,
+            # unentitled, and failed attempts remain observable without publishing
+            # actionable remediation steps.
             "rescue_required": bool(score_is_released and _is_rescue_required(output)),
-            "rescue_sequence": list(output.rescue_sequence or []),
+            "rescue_sequence": (
+                list(output.rescue_sequence or [])
+                if (
+                    score_is_released
+                    and rescue_workflow.status in {"PLAN_CREATED", "ACTIVE_PLAN_RETAINED"}
+                )
+                else []
+            ),
             "rescue_workflow_status": rescue_workflow.status,
             "rescue_workflow_note": rescue_workflow.note,
             "engine_version":  output.engine_version,
@@ -1806,7 +1814,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
             "updated_at":               now,
         }
         rescue_workflow = RescueWorkflowOutcome("NOT_APPLICABLE")
-        if rescue_required or bool(getattr(output, "rescue_sequence", None)):
+        if rescue_required:
             if rescue_required:
                 company_svc_update["rescue_triggered_at"] = now
             
