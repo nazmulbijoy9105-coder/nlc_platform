@@ -10,11 +10,15 @@ import asyncio
 import json
 import os
 import secrets
-import subprocess
 import sys
 import time
+from contextlib import redirect_stdout
 from datetime import datetime, timezone
+from io import StringIO
 from pathlib import Path
+
+from alembic import command as alembic_command
+from alembic.config import Config
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -23,6 +27,7 @@ import asyncpg
 from sqlalchemy.engine import make_url
 
 from app.db_url import prepare_asyncpg_connection
+from tools import audit_rule_parity
 
 PROJECT_ID = "winter-river-11333171"
 PARENT_BRANCH_ID = "br-sweet-grass-bi0r2b5e"
@@ -279,56 +284,49 @@ def main() -> None:
         if report["audit_identity"]["login_role"] != "nlc_ci_audit_role":
             raise RuntimeError("Audit URI did not authenticate as nlc_ci_audit_role.")
 
-        migration_env = os.environ.copy()
-        migration_env.pop("DATABASE_URL", None)
-        migration_env["MIGRATION_DATABASE_URL"] = migration_url
-        migration_env["ENVIRONMENT"] = "production"
-        migration_env["PYTHONPATH"] = str(ROOT)
-        upgrade = subprocess.run(
-            ["python", "-m", "alembic", "upgrade", "head"],
-            cwd=ROOT,
-            env=migration_env,
-            check=True,
-            text=True,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-        )
-        print(upgrade.stdout)
-        current_result = subprocess.run(
-            ["python", "-m", "alembic", "current"],
-            cwd=ROOT,
-            env=migration_env,
-            check=True,
-            text=True,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-        )
-        current = current_result.stdout
-        print(current)
-        if EXPECTED_HEAD not in current:
-            raise RuntimeError(f"Fresh Neon install did not reach {EXPECTED_HEAD}.")
+        previous_env = {
+            key: os.environ.get(key)
+            for key in ("DATABASE_URL", "APP_DATABASE_URL", "MIGRATION_DATABASE_URL", "ENVIRONMENT")
+        }
+        previous_argv = sys.argv[:]
+        previous_cwd = Path.cwd()
+        try:
+            os.environ.pop("DATABASE_URL", None)
+            os.environ.pop("APP_DATABASE_URL", None)
+            os.environ["MIGRATION_DATABASE_URL"] = migration_url
+            os.environ["ENVIRONMENT"] = "production"
+            os.chdir(ROOT)
+            alembic_config = Config(str(ROOT / "alembic.ini"))
+            alembic_command.upgrade(alembic_config, "head")
+            current_output = StringIO()
+            with redirect_stdout(current_output):
+                alembic_command.current(alembic_config)
+            current = current_output.getvalue()
+            print(current)
+            if EXPECTED_HEAD not in current:
+                raise RuntimeError(f"Fresh Neon install did not reach {EXPECTED_HEAD}.")
 
-        audit_env = os.environ.copy()
-        audit_env["DATABASE_URL"] = audit_url
-        audit_env["PYTHONPATH"] = str(ROOT)
-        report_path = ROOT / "artifacts" / "neon-staging-rule-parity.json"
-        report_path.parent.mkdir(parents=True, exist_ok=True)
-        audit = subprocess.run(
-            [
-                "python",
-                "tools/audit_rule_parity.py",
+            os.environ["DATABASE_URL"] = audit_url
+            sys.argv = [
+                "audit_rule_parity.py",
                 "--no-api",
                 "--report-json",
                 "artifacts/neon-staging-rule-parity.json",
-            ],
-            cwd=ROOT,
-            env=audit_env,
-            check=True,
-            text=True,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-        )
-        print(audit.stdout)
+            ]
+            audit_exit_code = audit_rule_parity.main()
+            if audit_exit_code != 0:
+                raise RuntimeError(
+                    f"Read-only Neon rule parity audit failed with exit code {audit_exit_code}."
+                )
+        finally:
+            os.chdir(previous_cwd)
+            sys.argv = previous_argv
+            for key, value in previous_env.items():
+                if value is None:
+                    os.environ.pop(key, None)
+                else:
+                    os.environ[key] = value
+        report_path = ROOT / "artifacts" / "neon-staging-rule-parity.json"
         report["rule_parity_report"] = str(report_path.relative_to(ROOT))
         report["status"] = "PASS"
     except Exception as exc:

@@ -48,3 +48,12 @@ def test_neon_roles_are_sql_created_without_neon_superuser_membership():
     assert 'migration_url = owner_parts.set(' in script
     assert 'audit_url = owner_parts.set(' in script
     assert 'f"{API_ROOT}/branches/{branch_id}/roles"' not in script
+
+
+def test_neon_rehearsal_uses_fixed_in_process_migration_and_audit_calls():
+    script = (ROOT / "scripts/rehearse_neon_staging_fresh_install.py").read_text(
+        encoding="utf-8"
+    )
+    assert "alembic_command.upgrade(alembic_config, \"head\")" in script
+    assert "audit_rule_parity.main()" in script
+    assert "subprocess" not in script
