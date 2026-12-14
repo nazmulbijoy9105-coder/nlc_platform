@@ -13,6 +13,6 @@ def test_runtime_approval_revision_lock_migration_is_append_only_and_serialized(
     assert "pg_advisory_xact_lock(" in source
     assert "SELECT rule_id" in source
     assert "ORDER BY rule_id" in source
-    assert "legal_proposition_versions" not in source.split("def downgrade()", 1)[1]
+    assert "DROP FUNCTION IF EXISTS public.nlc_lock_runtime_legal_propositions()" in source
     assert "DROP TABLE" not in source
     assert "DELETE FROM" not in source
