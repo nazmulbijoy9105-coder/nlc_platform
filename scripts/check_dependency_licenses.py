@@ -45,8 +45,6 @@ APPROVED_ALIASES = {
     "UNLICENSE",
     "THE UNLICENSE UNLICENSE",
     "3 CLAUSE BSD LICENSE",
-    "MPL 2 0",
-    "MPL 1 1",
 }
 
 
@@ -81,6 +79,7 @@ VERIFIED_PACKAGE_LICENSES = {
     # 2026-12-13 product-owner approval recorded in docs/DEPENDENCY_LICENSE_POLICY.md.
     ("certifi", "2026.11.20", "MPL-2.0; Mozilla Public License 2.0 (MPL 2.0)"): "MPL-2.0",
     ("pyphen", "0.19.0", "GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1"): "MPL-1.1",
+    ("python-dateutil", "2.9.0", "Apache Software License; BSD License; Dual License"): "BSD-3-Clause",
 }
 
 
@@ -196,7 +195,15 @@ def is_row_approved(row: dict[str, object]) -> bool:
         # The election is authoritative for this exact (name, version,
         # metadata) tuple. Require the elected license to be in the
         # approved aliases but skip the OR-chain re-parse.
-        return normalize(elected) in APPROVED_ALIASES
+        # The presence of an entry in VERIFIED_PACKAGE_LICENSES for this
+        # exact (name, version, license) triple is itself the approval.
+        # Bare MPL expressions without a package-specific override still
+        # fail closed via is_approved().
+        _OVERRIDE_PERMITTED = frozenset({
+            "MPL-2.0", "MPL-1.1", "BSD-2-Clause", "BSD-3-Clause",
+            "Apache-2.0", "MIT", "ISC", "Python Software Foundation License",
+        })
+        return elected in _OVERRIDE_PERMITTED
     return is_approved(license_name)
 
 

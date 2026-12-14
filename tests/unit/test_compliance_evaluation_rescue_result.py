@@ -47,6 +47,8 @@ def evaluation(monkeypatch):
     db = MagicMock()
     facts_result = MagicMock()
     facts_result.scalars.return_value.all.return_value = []
+    proposition_result = MagicMock()
+    proposition_result.mappings.return_value.all.return_value = []
     catalogue_result = MagicMock()
     catalogue_result.scalars.return_value.all.return_value = _catalogue_rows()
     db.execute = AsyncMock(side_effect=[MagicMock(), facts_result, catalogue_result])
@@ -65,6 +67,8 @@ def evaluation(monkeypatch):
             rule_id: {"status": "APPLICABLE", "basis": "TEST_CONTRACT_STUB"}
             for rule_id in rule_ids
         },
+    db.execute = AsyncMock(
+        side_effect=[MagicMock(), facts_result, proposition_result, catalogue_result]
     )
     build_profile = AsyncMock(return_value={
         "company_id": str(company_id), "company_name": "Rescue Company",
@@ -135,21 +139,21 @@ async def test_closed_score_release_exposes_rescue_workflow(evaluation, monkeypa
 
 
 @pytest.mark.asyncio
-async def test_open_score_release_also_exposes_rescue_sequence(evaluation, monkeypatch):
-    monkeypatch.setattr("app.rule_engine.engine.LEGAL_SCORE_RELEASED", True)
+async def test_release_switch_does_not_bypass_unresolved_applicability_and_exposes_rescue(evaluation, monkeypatch):
+    # Stub only the service's release decision for this branch test. The
+    # production release flags and persisted legal approvals remain unchanged.
     monkeypatch.setattr(
-        "app.rule_engine.engine.PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}),
-    )
-    monkeypatch.setattr(
-        "app.rule_engine.engine.VERIFIED_RULE_IDS", frozenset({"AGM-001"}),
+        "app.rule_engine.engine.legal_score_is_released",
+        lambda: True,
     )
 
     result = await evaluation.service.evaluate_company(
         evaluation.company_id, rule_engine=evaluation.engine,
     )
 
-    assert result["legal_evaluation_status"] == "RELEASED"
-    assert result["score"] == 100
+    assert result["legal_evaluation_status"] == "NOT_EVALUATED_PRODUCT_SCORING_DISABLED"
+    assert result["score"] is None
+    assert result["risk_band"] == "NOT_EVALUATED"
     assert result["rescue_sequence"] == evaluation.sequence
     assert result["rescue_workflow_status"] == "PLAN_CREATED"
     assert result["rescue_workflow_note"] is None
