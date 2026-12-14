@@ -1327,7 +1327,7 @@ class NLCRuleEngine:
                     severity=Severity.NOT_EVALUATED,
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description="Two directors are verified, but private-subsidiary status is unknown; Section 90(1) may require three.",
+                    description="Two directors are verified, but private-subsidiary status is unknown; the applicable minimum under Sections 90(1) and 90(2) cannot yet be determined.",
                     statutory_basis="Sections 90(1) and 90(2), Companies Act 1994 (Bangladesh)",
                     state=RuleState.UNKNOWN,
                     eval_state="UNKNOWN",
