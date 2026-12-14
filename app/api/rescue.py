@@ -667,7 +667,7 @@ async def update_rescue_step(
         if held_order is not None:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail="AGM rescue action blocked by a verified court-order review hold.",
+                detail="Rescue action blocked by a verified court-order review hold.",
             )
 
     step = next((st for st in plan.steps if st.step_number == step_number), None)
