@@ -26,7 +26,7 @@ PROJECT_ID = os.environ["NLC_EXPECTED_NEON_PROJECT_ID"]
 BRANCH_ID = os.environ["NLC_EXPECTED_NEON_BRANCH_ID"]
 DEFAULT_BRANCH_ID = os.environ["NLC_DEFAULT_NEON_BRANCH_ID"]
 DATABASE = "neondb"
-EXPECTED_HEAD = "0136_director_event_date_provenance"
+EXPECTED_HEAD = "0147_director_event_date_provenance"
 EXPECTED_RULE_COUNT = 85
 
 
