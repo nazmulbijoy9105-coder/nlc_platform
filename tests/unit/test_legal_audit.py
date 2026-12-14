@@ -94,13 +94,13 @@ class TestDirectorDisqualification:
         result = NLCRuleEngine().evaluate(c)
         flag = _flag_by_id(result, "DEF-001")
         assert flag is not None, "DEF-001 should fire with verified ground"
-        assert flag.severity == Severity.RED
-        assert flag.state == RuleState.NON_COMPLIANT
-        assert flag.eval_state == "VIOLATION"
+        assert flag.severity == Severity.NOT_EVALUATED
+        assert flag.state == RuleState.UNKNOWN
+        assert flag.eval_state == "UNKNOWN"
         assert flag.detail["candidate_severity"] == Severity.RED.value
         assert flag.detail["legal_validation_status"] == "PENDING_SOURCE_VERIFICATION_AND_OWNER_DISPOSITION"
         assert flag.is_black_override is False
-        assert flag.score_impact > 0
+        assert flag.score_impact == 0
         # P0 FIX: No "5 years" claim
         assert "5 years" not in (flag.description or "").lower()
         assert "Section 94" in (flag.statutory_basis or "")
