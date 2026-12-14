@@ -248,6 +248,7 @@ class CompanyProfile:
     # Structured CompanyFact payloads; unverified assertions are review-only.
     agm_court_order_evidence: dict[str, Any] | None = None
     agm_court_order_lawyer_decision: dict[str, Any] | None = None
+    articles_version_at_meeting: str | None = None
     last_agm_date: Optional[date] = None
     agm_extension_granted_until: date | None = None
     agm_extension_application_date: date | None = None

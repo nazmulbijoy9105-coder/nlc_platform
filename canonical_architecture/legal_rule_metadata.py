@@ -172,6 +172,7 @@ _EXPLICIT_TYPES: dict[str, str] = {
     "tax_return_filed_for_current_fy": "BOOLEAN", "vat_annual_return_filed_for_fy": "BOOLEAN",
     "share_transfer": "BOOLEAN", "is_active": "BOOLEAN", "has_black_override": "BOOLEAN",
     "company_type": "STRING", "authority": "STRING", "director_name": "STRING",
+    "articles_version_at_meeting": "STRING",
     "tin_number": "STRING", "rjsc_status": "STRING", "rjsc_registry_search_result": "STRING",
     "register_location": "STRING", "register_at_approved_location": "BOOLEAN",
     "disqualification_grounds": "JSON",

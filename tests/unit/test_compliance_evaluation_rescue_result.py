@@ -123,7 +123,7 @@ async def test_closed_score_release_exposes_rescue_workflow(evaluation, monkeypa
 
 
 @pytest.mark.asyncio
-async def test_open_score_release_also_exposes_rescue_sequence(evaluation, monkeypatch):
+async def test_release_switch_does_not_bypass_unresolved_applicability_and_exposes_rescue(evaluation, monkeypatch):
     # Stub only the service's release decision for this branch test. The
     # production release flags and persisted legal approvals remain unchanged.
     monkeypatch.setattr(
@@ -135,8 +135,9 @@ async def test_open_score_release_also_exposes_rescue_sequence(evaluation, monke
         evaluation.company_id, rule_engine=evaluation.engine,
     )
 
-    assert result["legal_evaluation_status"] == "RELEASED"
-    assert result["score"] == 100
+    assert result["legal_evaluation_status"] == "NOT_EVALUATED_PRODUCT_SCORING_DISABLED"
+    assert result["score"] is None
+    assert result["risk_band"] == "NOT_EVALUATED"
     assert result["rescue_sequence"] == evaluation.sequence
     assert result["rescue_workflow_status"] == "PLAN_CREATED"
     assert result["rescue_workflow_note"] is None
