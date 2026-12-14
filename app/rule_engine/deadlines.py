@@ -69,8 +69,10 @@ class DeadlineDefinition:
             raise ValueError("deadline_days cannot be negative")
         if self.scope not in {"RJSC_PRIVATE_LTD", "RJSC_ONLY", "PARTIAL", "OUT_OF_SCOPE", "DISABLED"}:
             raise ValueError(f"unsupported deadline scope: {self.scope}")
-        if self.deadline_unit.upper() not in {"DAY", "DAYS", "MONTH", "MONTHS"}:
+        if self.deadline_unit.upper() not in {"DAY", "DAYS", "MONTH", "MONTHS", "YEAR", "YEARS"}:
             raise ValueError(f"unsupported deadline unit: {self.deadline_unit}")
+        if self.enabled and self.deadline_unit.upper() in {"YEAR", "YEARS"}:
+            raise ValueError("year-based deadlines are not enabled until the evaluator supports them")
         if self.deadline_direction not in {"AFTER_EVENT", "BEFORE_EVENT"}:
             raise ValueError(f"unsupported deadline direction: {self.deadline_direction}")
         if self.counting_convention not in {"CALENDAR_DAYS", "CLEAR_DAYS"}:
