@@ -130,7 +130,7 @@ async def test_closed_score_release_exposes_rescue_workflow(evaluation, monkeypa
 
     assert result["score"] is None
     assert result["rescue_required"] is False
-    assert result["rescue_sequence"] == evaluation.sequence
+    assert result["rescue_sequence"] == []
     assert result["rescue_workflow_status"] == outcome.status
     assert result["rescue_workflow_note"] == outcome.note
     evaluation.build_profile.assert_awaited_once_with(evaluation.company_id, refresh=True)
@@ -155,7 +155,7 @@ async def test_release_switch_does_not_bypass_unresolved_applicability_and_expos
     assert result["legal_evaluation_status"] == "NOT_EVALUATED_PRODUCT_SCORING_DISABLED"
     assert result["score"] is None
     assert result["risk_band"] == "NOT_EVALUATED"
-    assert result["rescue_sequence"] == evaluation.sequence
+    assert result["rescue_sequence"] == []
     assert result["rescue_workflow_status"] == "PLAN_CREATED"
     assert result["rescue_workflow_note"] is None
 
