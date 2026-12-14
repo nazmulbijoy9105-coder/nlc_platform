@@ -299,8 +299,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -490,8 +491,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -673,8 +675,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -910,12 +913,13 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
         "historical_version_mapping_status": "NOT_VALIDATED",
         "canonical_engine_basis": "Section 81(1), Companies Act 1994 (Bangladesh)",
         "legacy_seed_basis": "Section 81, Companies Act 1994 (Bangladesh)",
         "migration_reconciliation_status": "ENGINE_AND_CURRENT_SEED_RECONCILED; HISTORICAL_SOURCE_CLAIM_RETAINED",
-        "legal_confirmation_status": "NOT_COUNSEL_APPROVED"
+        "legal_confirmation_status": "NOT_COUNSEL_APPROVED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -1281,8 +1285,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -1668,8 +1673,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -2055,8 +2061,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -2454,8 +2461,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       },
       "excluded_provision_candidates": [
         {
@@ -2636,8 +2644,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -2845,8 +2854,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       },
       "excluded_provision_candidates": [
         {
@@ -3045,8 +3055,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -3317,8 +3328,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       },
       "excluded_provision_candidates": [
         {
@@ -3595,8 +3607,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       },
       "excluded_provision_candidates": [
         {
@@ -3761,8 +3774,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -3949,8 +3963,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -4162,8 +4177,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -4379,8 +4395,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -4550,8 +4567,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -4719,8 +4737,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -4859,8 +4878,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -5027,8 +5047,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -5167,8 +5188,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -5358,8 +5380,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -5560,8 +5583,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -5762,8 +5786,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -6011,7 +6036,8 @@
         "reviewed_at": null,
         "reviewer_decision_reference": null,
         "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "SOURCE_NOT_ARCHIVED"
       }
     },
     {
@@ -6261,7 +6287,8 @@
         "reviewed_at": null,
         "reviewer_decision_reference": null,
         "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "SOURCE_NOT_ARCHIVED"
       }
     },
     {
@@ -6519,7 +6546,8 @@
         "reviewed_at": null,
         "reviewer_decision_reference": null,
         "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "SOURCE_NOT_ARCHIVED"
       }
     },
     {
@@ -6771,7 +6799,8 @@
         "reviewed_at": null,
         "reviewer_decision_reference": null,
         "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "SOURCE_NOT_ARCHIVED"
       }
     },
     {
@@ -7081,8 +7110,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -7410,8 +7440,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -7627,8 +7658,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -7824,8 +7856,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -8158,8 +8191,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -8497,8 +8531,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -8675,8 +8710,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -8948,8 +8984,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -9176,8 +9213,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -9539,8 +9577,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -9816,8 +9855,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -9988,8 +10028,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -10126,8 +10167,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -10504,8 +10546,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -10702,8 +10745,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -10884,8 +10928,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -11142,8 +11187,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -11398,8 +11444,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -11608,8 +11655,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -11748,8 +11796,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -11890,8 +11939,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -12149,7 +12199,7 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": "9f46f7b4e8786611b3a1fcfeaffd4dbc443e40b64e00b4b993790d139934de54",
+        "source_capture_sha256": null,
         "historical_version_mapping_status": "NOT_VALIDATED",
         "source_capture_status": "AUTHENTICATED_BY_PRODUCT_OWNER",
         "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-218.html",
@@ -12157,7 +12207,8 @@
         "source_capture_content_type": "text/html;charset=UTF-16",
         "source_capture_retrieved_at_utc": "2026-12-11T12:01:04.638409+00:00",
         "source_capture_artifact_path": "artifacts/SRC-e047ceec82f33a01.html",
-        "source_capture_workflow_run_id": 48777592727
+        "source_capture_workflow_run_id": 48777592727,
+        "capture_status": "SOURCE_NOT_ARCHIVED"
       },
       "rjsc_scope": {
         "scope_version": "RJSC_SCOPE_2026-11-24.1",
@@ -12431,8 +12482,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -12681,8 +12733,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -12896,8 +12949,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -13094,7 +13148,8 @@
         "reviewed_at": null,
         "reviewer_decision_reference": null,
         "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "SOURCE_NOT_ARCHIVED"
       }
     },
     {
@@ -13242,7 +13297,8 @@
         "reviewer_decision_reference": null,
         "source_capture_sha256": null,
         "historical_version_mapping_status": "NOT_VALIDATED",
-        "source_capture_status": "NOT_CAPTURED_IN_LATEST_2026-12-11_ARTIFACT"
+        "source_capture_status": "NOT_CAPTURED_IN_LATEST_2026-12-11_ARTIFACT",
+        "capture_status": "SOURCE_NOT_ARCHIVED"
       },
       "additional_scope_note": " The file previously labelled as the 21 May 2023 BIDA Procedure is actually the 2018 Economic Zones visa/work-permit guideline and must not be relied upon for INC-006. The 29 May 2023 DPP Gazette copy is the corrected primary source candidate."
     },
@@ -13578,8 +13634,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -13984,7 +14041,8 @@
         "reviewed_at": null,
         "reviewer_decision_reference": null,
         "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "SOURCE_NOT_ARCHIVED"
       }
     },
     {
@@ -14389,7 +14447,8 @@
         "reviewed_at": null,
         "reviewer_decision_reference": null,
         "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "SOURCE_NOT_ARCHIVED"
       }
     },
     {
@@ -14565,7 +14624,8 @@
         "reviewed_at": null,
         "reviewer_decision_reference": null,
         "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "SOURCE_NOT_ARCHIVED"
       }
     },
     {
@@ -14747,8 +14807,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -14951,8 +15012,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -15134,8 +15196,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -15417,8 +15480,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -15641,8 +15705,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -15810,8 +15875,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -15979,8 +16045,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -16148,8 +16215,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -16364,8 +16432,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -16584,8 +16653,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -16792,8 +16862,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -16968,7 +17039,8 @@
         "reviewed_at": null,
         "reviewer_decision_reference": null,
         "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "SOURCE_NOT_ARCHIVED"
       }
     },
     {
@@ -17220,7 +17292,8 @@
         "reviewed_at": null,
         "reviewer_decision_reference": null,
         "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "SOURCE_NOT_ARCHIVED"
       }
     },
     {
@@ -17394,7 +17467,8 @@
         "reviewed_at": null,
         "reviewer_decision_reference": null,
         "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "SOURCE_NOT_ARCHIVED"
       }
     },
     {
@@ -17616,7 +17690,8 @@
         "reviewed_at": null,
         "reviewer_decision_reference": null,
         "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "SOURCE_NOT_ARCHIVED"
       }
     },
     {
@@ -17776,7 +17851,8 @@
         "reviewed_at": null,
         "reviewer_decision_reference": null,
         "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "SOURCE_NOT_ARCHIVED"
       }
     },
     {
@@ -17936,7 +18012,8 @@
         "reviewed_at": null,
         "reviewer_decision_reference": null,
         "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "SOURCE_NOT_ARCHIVED"
       }
     },
     {
@@ -18222,8 +18299,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -18464,7 +18542,7 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": "76fb0baa2122930c66d054da5a9d18c4e1b0a5cf47ff8f281c2618959b1a21eb",
+        "source_capture_sha256": null,
         "historical_version_mapping_status": "NOT_VALIDATED",
         "source_capture_status": "AUTHENTICATED_BY_PRODUCT_OWNER",
         "source_capture_bytes": 915019,
@@ -18492,7 +18570,8 @@
             "required_disposition": "Qualified Bangladesh counsel must determine the correct cross-reference and operative schedule item for the relevant execution date, including the effect of the 2022 substitution, any later amendments, and the listed-company exemption.",
             "disposition": null
           }
-        ]
+        ],
+        "capture_status": "SOURCE_NOT_ARCHIVED"
       },
       "additional_scope_note": " The BDLaws page is an official consolidated text, not the original 1899 Gazette. The Finance Act 2022 Gazette is a separate amendment source and does not substitute for the parent Act's original instrument history. Finance Act 2022 Gazette Schedule I Article 61(a) is the captured operative amendment text; section 29 of the BDLaws consolidated Stamp Act page still refers to No. 62(a) for share transfers. This apparent cross-reference discrepancy is unresolved and requires qualified counsel disposition before legal authorization."
     },
@@ -18756,8 +18835,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       },
       "excluded_amendment_candidates": [
         {
@@ -19012,8 +19092,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       },
       "excluded_amendment_candidates": [
         {
@@ -19305,8 +19386,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       },
       "excluded_amendment_candidates": [
         {
@@ -19508,8 +19590,9 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "source_capture_sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "PRIMARY_SOURCE_CAPTURE_HASHED"
       }
     },
     {
@@ -19737,7 +19820,8 @@
         "reviewed_at": null,
         "reviewer_decision_reference": null,
         "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "SOURCE_NOT_ARCHIVED"
       }
     },
     {
@@ -19982,7 +20066,8 @@
         "reviewed_at": null,
         "reviewer_decision_reference": null,
         "source_capture_sha256": null,
-        "historical_version_mapping_status": "NOT_VALIDATED"
+        "historical_version_mapping_status": "NOT_VALIDATED",
+        "capture_status": "SOURCE_NOT_ARCHIVED"
       }
     }
   ],
