@@ -1543,7 +1543,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
             sb = output.score_breakdown
             # Use the engine's validated override count; a BLACK label alone
             # is not authority to trigger BLACK override semantics.
-            black_flags = sb.black_flag_count if legal_score_is_released() else 0
+            black_flags = sb.black_flag_count if score_for_current is not None else 0
             snapshot = ComplianceScoreHistory(
                 id=uuid.uuid4(),
                 company_id=company_id,
@@ -1558,7 +1558,9 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 shareholding_score=sb.shareholding_score if score_for_current is not None else None,
                 active_flags_count=len(persistable_flags),
                 black_flags_count=black_flags,
-                override_applied=sb.override_applied,
+                override_applied=(
+                    sb.override_applied if score_for_current is not None else False
+                ),
                 score_hash=score_hash,
                 engine_version=engine_version,
                 trigger_source=trigger_source,
