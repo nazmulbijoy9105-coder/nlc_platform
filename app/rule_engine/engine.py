@@ -4748,9 +4748,35 @@ class NLCRuleEngine:
         esc_ded = deductions["ESC"]
         raw = self._score_from_deductions(deductions)
         
-        release_authorized = legal_score_is_released()
+        # A globally enabled score switch is necessary but not sufficient:
+        # any active adverse product-rule candidate whose persisted legal
+        # approval snapshot is missing, expired, revoked, or unavailable keeps
+        # the whole score withheld. Otherwise UNKNOWN findings could coexist
+        # with a misleading perfect/placeholder score.
+        approval_snapshot_complete = not any(
+            is_rjsc_rule_in_scope(f.rule_id)
+            and f.rule_id in PRODUCT_SCORING_RULE_IDS
+            and isinstance(f.detail, dict)
+            and f.detail.get("candidate_state") in {
+                RuleState.NON_COMPLIANT.value,
+                RuleState.VERIFIED_ABSENT.value,
+            }
+            and f.detail.get("statutory_finding_authorized") is not True
+            for f in active
+        )
+        release_authorized = bool(
+            legal_score_is_released()
+            and approval_snapshot_complete
+            and not getattr(company, "legal_proposition_load_failed", False)
+        )
         override = False
-        reason = None if release_authorized else "LEGAL_SCORE_RELEASE_GATE_CLOSED"
+        reason = (
+            None
+            if release_authorized
+            else "LEGAL_APPROVAL_SNAPSHOT_INCOMPLETE"
+            if legal_score_is_released()
+            else "LEGAL_SCORE_RELEASE_GATE_CLOSED"
+        )
         final: int | None = raw if release_authorized else None
         authorized_product_flags = [
             f for f in active
