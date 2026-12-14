@@ -122,6 +122,7 @@ class DeadlineDefinitionCreate(BaseModel):
     holiday_calendar_version: str | None = Field(default=None, max_length=100)
     holiday_source_citation: str | None = Field(default=None, max_length=2000)
     holidays: list[date] = Field(default_factory=list, max_length=500)
+    weekend_days: list[int] = Field(default_factory=list, max_length=7)
     form: str = Field(default="UNRESOLVED", min_length=1, max_length=40)
     anchor_event: str = Field(default="UNRESOLVED", min_length=1, max_length=100)
     deadline_days: int | None = Field(default=None, ge=0, le=36500)
@@ -131,9 +132,26 @@ class DeadlineDefinitionCreate(BaseModel):
     source_url: str | None = Field(default=None, max_length=2000)
     scope: Literal["RJSC_PRIVATE_LTD", "RJSC_ONLY", "PARTIAL", "OUT_OF_SCOPE", "DISABLED"] = "DISABLED"
 
+    @field_validator("weekend_days")
+    @classmethod
+    def validate_weekend_days(cls, value: list[int]) -> list[int]:
+        if len(value) != len(set(value)) or any(day < 0 or day > 6 for day in value):
+            raise ValueError("weekend_days must contain unique weekday numbers from 0 to 6")
+        return value
+
     @model_validator(mode="after")
     def validate_normalized_deadline(self):
+        if self.adjustment != "NONE" and (
+            not self.holiday_calendar_version
+            or not self.holiday_source_citation
+            or not self.weekend_days
+        ):
+            raise ValueError("business-day adjustment requires a cited holiday calendar and explicit weekend_days")
+        if self.holidays and not (self.holiday_calendar_version and self.holiday_source_citation):
+            raise ValueError("holiday dates require a versioned calendar and source citation")
         if self.scope in {"RJSC_PRIVATE_LTD", "RJSC_ONLY"}:
+            if self.unit == "YEARS":
+                raise ValueError("YEARS is not supported by the deterministic deadline evaluator")
             if self.form == "UNRESOLVED" or self.anchor_event == "UNRESOLVED":
                 raise ValueError("RJSC deadline scope requires a resolved form and anchor_event")
             if self.deadline_days is None and self.unit not in {"MONTHS", "YEARS"}:
@@ -783,6 +801,7 @@ async def register_deadline_definition(
         holiday_calendar_version=body.holiday_calendar_version,
         holiday_source_citation=body.holiday_source_citation,
         holidays=[item.isoformat() for item in body.holidays],
+        weekend_days=body.weekend_days,
         created_by=current_user.id,
     )
     db.add(definition)
@@ -882,9 +901,22 @@ async def record_product_owner_decision(
             or not deadline_definition.statutory_section
             or not deadline_definition.source_url
             or not deadline_definition.source_url.startswith("https://")
+            or deadline_definition.source_url != source.official_url
             or not source.artifact_sha256
+            or len(source.artifact_sha256) != 64
             or source.effective_from is None
+            or deadline_definition.effective_from < source.effective_from
             or not mapping.provision_citation.strip()
+            or deadline_definition.adjustment not in {"NONE", "FOLLOWING", "PRECEDING"}
+            or (deadline_definition.adjustment != "NONE" and (
+                not deadline_definition.holiday_calendar_version
+                or not deadline_definition.holiday_source_citation
+                or not deadline_definition.weekend_days
+            ))
+            or (deadline_definition.holidays and not (
+                deadline_definition.holiday_calendar_version
+                and deadline_definition.holiday_source_citation
+            ))
         ):
             raise HTTPException(
                 409,
@@ -1584,6 +1616,10 @@ async def list_deadline_definitions(
             "source_url": definition.source_url,
             "scope": definition.scope,
             "enabled": definition.enabled,
+            "weekend_days": definition.weekend_days,
+            "holidays": definition.holidays,
+            "holiday_calendar_version": definition.holiday_calendar_version,
+            "holiday_source_citation": definition.holiday_source_citation,
             "adjustment": definition.adjustment,
             "effective_from": definition.effective_from.isoformat(),
             "effective_to": definition.effective_to.isoformat() if definition.effective_to else None,
