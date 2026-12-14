@@ -1708,7 +1708,7 @@ class NLCRuleEngine:
                         "and any applicable extension before taking action."
                     ),
                     statutory_basis=deadline_definition.statutory_section,
-                    state=RuleState.VIOLATION,
+                    state=RuleState.NON_COMPLIANT,
                     eval_state="VIOLATION",
                     detail={
                         "form": deadline_definition.form,
@@ -1903,13 +1903,18 @@ class NLCRuleEngine:
         interval_deadline = deadline_due_date_for_rule("AGM-002", preceding_agm_date)
         if interval_deadline is None:
             return None
+        first_agm_deadline = (
+            deadline_due_date_for_rule("AGM-001", c.incorporation_date)
+            if c.incorporation_date is not None
+            else None
+        )
         first_agm_in_incorporation_year = (
             c.agm_count == 1
             and c.incorporation_date is not None
             and "incorporation_date" in verified_keys
             and preceding_agm_date.year == c.incorporation_date.year
-            and deadline_due_date_for_rule("AGM-001", c.incorporation_date) is not None
-            and preceding_agm_date <= deadline_due_date_for_rule("AGM-001", c.incorporation_date)
+            and first_agm_deadline is not None
+            and preceding_agm_date <= first_agm_deadline
         )
         if first_agm_in_incorporation_year and c.incorporation_date is not None:
             calendar_year_deadline = date(c.incorporation_date.year + 2, 12, 31)
@@ -2161,7 +2166,7 @@ class NLCRuleEngine:
                             statutory_basis="Section 81(1), Companies Act 1994 (Bangladesh)",
                             state=RuleState.UNKNOWN, eval_state="UNKNOWN",
                         ))
-                    elif self.today > deadline:
+                    elif self.today > deadline and deadline_definition is not None:
                         delay = (self.today - deadline).days
                         severity = Severity.BLACK if delay > 365 else Severity.RED
                         period_value = (
