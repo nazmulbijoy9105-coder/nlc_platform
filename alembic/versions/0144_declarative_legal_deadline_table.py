@@ -122,6 +122,6 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     raise RuntimeError(
-        "0133 is forward-only: deadline registry structure is append-only; "
+        "0144 is forward-only: deadline registry structure is append-only; "
         "retire or supersede definitions rather than removing deadline metadata."
     )
