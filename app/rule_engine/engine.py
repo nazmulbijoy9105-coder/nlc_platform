@@ -2933,6 +2933,28 @@ class NLCRuleEngine:
                         state=RuleState.REQUIRES_LAWYER_JUDGMENT,
                         eval_state="UNKNOWN",
                     ))
+            elif (
+                change.form_filed is False
+                and change.form_filed_verified
+                and bool(change.form_filed_evidence_ref)
+                and director_deadline_status == DeadlineStatus.INSUFFICIENT_DATA
+            ):
+                self._add_flag(ComplianceFlag(
+                    rule_id=deadline_rule_id or "DIR-001",
+                    flag_code="DIRECTOR_FORM_XII_DEADLINE_NOT_EVALUATED",
+                    severity=Severity.NOT_EVALUATED,
+                    score_impact=0,
+                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                    description=(
+                        "Form XII non-filing is evidenced, but no unique activated "
+                        "deadline definition applies to this event and date. No "
+                        "statutory default or adverse conclusion is inferred."
+                    ),
+                    statutory_basis="Section 115(2), Companies Act 1994 (Bangladesh)",
+                    detail={"director_id": change.director_id, "event_date": change.event_date.isoformat(), "deadline_status": "INSUFFICIENT_DATA"},
+                    state=RuleState.UNKNOWN,
+                    eval_state="UNKNOWN",
+                ))
 
             # Section 93(2) consent is a distinct filing from Form XII. Do not
             # infer it from form_filed; require its own verified status.
@@ -3589,6 +3611,35 @@ class NLCRuleEngine:
                             state=RuleState.NON_COMPLIANT,
                             eval_state="VIOLATION",
                         ))
+                    elif registration_status == DeadlineStatus.INSUFFICIENT_DATA:
+                        self._add_flag(ComplianceFlag(
+                            rule_id="CAP-002",
+                            flag_code="CHARGE_REGISTRATION_DEADLINE_NOT_EVALUATED",
+                            severity=Severity.NOT_EVALUATED,
+                            score_impact=0,
+                            revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                            description="Verified Form XVIII non-filing is recorded, but no unique activated deadline definition applies to the charge creation date. No default period or breach is inferred.",
+                            statutory_basis="Section 159(1), Companies Act 1994 (Bangladesh)",
+                            detail={"charge_id": charge.charge_id, "creation_date": charge.creation_date.isoformat(), "deadline_status": "INSUFFICIENT_DATA"},
+                            state=RuleState.UNKNOWN,
+                            eval_state="UNKNOWN",
+                        ))
+                elif (
+                    charge.form_xviii_filed is False
+                    and registration_status == DeadlineStatus.INSUFFICIENT_DATA
+                ):
+                    self._add_flag(ComplianceFlag(
+                        rule_id="CAP-002",
+                        flag_code="CHARGE_REGISTRATION_DEADLINE_NOT_EVALUATED",
+                        severity=Severity.NOT_EVALUATED,
+                        score_impact=0,
+                        revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                        description="Verified Form XVIII non-filing is recorded, but no activated source-effective deadline definition is available. No default period or breach is inferred.",
+                        statutory_basis="Section 159(1), Companies Act 1994 (Bangladesh)",
+                        detail={"charge_id": charge.charge_id, "creation_date": charge.creation_date.isoformat(), "deadline_status": "INSUFFICIENT_DATA"},
+                        state=RuleState.UNKNOWN,
+                        eval_state="UNKNOWN",
+                    ))
                 elif (
                     charge.form_xviii_filed is True
                     and charge.form_xviii_filed_date is not None
@@ -3756,6 +3807,19 @@ class NLCRuleEngine:
                             },
                             state=RuleState.NON_COMPLIANT,
                             eval_state="VIOLATION",
+                        ))
+                    elif satisfaction_status == DeadlineStatus.INSUFFICIENT_DATA:
+                        self._add_flag(ComplianceFlag(
+                            rule_id="CHG-001",
+                            flag_code="CHARGE_SATISFACTION_DEADLINE_NOT_EVALUATED",
+                            severity=Severity.NOT_EVALUATED,
+                            score_impact=0,
+                            revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                            description="Verified Form XXVIII non-filing is recorded, but no unique activated deadline definition applies to the satisfaction date. No default period or breach is inferred.",
+                            statutory_basis="Section 172(1), read with Section 159, Companies Act 1994 (Bangladesh)",
+                            detail={"charge_id": charge.charge_id, "satisfaction_date": charge.satisfaction_date.isoformat(), "deadline_status": "INSUFFICIENT_DATA"},
+                            state=RuleState.UNKNOWN,
+                            eval_state="UNKNOWN",
                         ))
 
         if c.capital_reduction_pending and c.capital_reduction_court_order_obtained is False:
