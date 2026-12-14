@@ -106,8 +106,10 @@ async def test_latest_database_candidate_overrides_candidate_registry_and_blocks
         "source_artifacts_verified": False,
     }])
     registry, reviewer_ids = await load_runtime_legal_propositions(session)
-    assert "nlc_lock_runtime_legal_propositions" in session.sql[0]
-    assert "nlc_get_runtime_legal_propositions" in session.sql[1]
+    assert "SET LOCAL lock_timeout = '5s'" in session.sql[0]
+    assert "nlc_lock_runtime_legal_propositions" in session.sql[1]
+    assert "SET LOCAL lock_timeout = '0'" in session.sql[2]
+    assert "nlc_get_runtime_legal_propositions" in session.sql[3]
     assert registry["AGM-001"].revision == 2
     assert registry["AGM-001"].validation_state == "CANDIDATE"
     assert reviewer_ids == frozenset()
