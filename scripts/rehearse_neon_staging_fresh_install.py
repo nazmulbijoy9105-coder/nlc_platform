@@ -162,20 +162,6 @@ async def _check_database(url: str) -> dict:
         await connection.close()
 
 
-def _run(command: list[str], env: dict[str, str]) -> str:
-    result = subprocess.run(
-        command,
-        cwd=ROOT,
-        env=env,
-        check=True,
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-    )
-    print(result.stdout)
-    return result.stdout
-
-
 def _write_report(report: dict) -> None:
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     REPORT.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -259,8 +245,27 @@ def main() -> None:
         migration_env["MIGRATION_DATABASE_URL"] = migration_url
         migration_env["ENVIRONMENT"] = "production"
         migration_env["PYTHONPATH"] = str(ROOT)
-        _run([sys.executable, "-m", "alembic", "upgrade", "head"], migration_env)
-        current = _run([sys.executable, "-m", "alembic", "current"], migration_env)
+        upgrade = subprocess.run(
+            ["python", "-m", "alembic", "upgrade", "head"],
+            cwd=ROOT,
+            env=migration_env,
+            check=True,
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+        )
+        print(upgrade.stdout)
+        current_result = subprocess.run(
+            ["python", "-m", "alembic", "current"],
+            cwd=ROOT,
+            env=migration_env,
+            check=True,
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+        )
+        current = current_result.stdout
+        print(current)
         if EXPECTED_HEAD not in current:
             raise RuntimeError(f"Fresh Neon install did not reach {EXPECTED_HEAD}.")
 
@@ -269,16 +274,22 @@ def main() -> None:
         audit_env["PYTHONPATH"] = str(ROOT)
         report_path = ROOT / "artifacts" / "neon-staging-rule-parity.json"
         report_path.parent.mkdir(parents=True, exist_ok=True)
-        _run(
+        audit = subprocess.run(
             [
-                sys.executable,
+                "python",
                 "tools/audit_rule_parity.py",
                 "--no-api",
                 "--report-json",
-                str(report_path),
+                "artifacts/neon-staging-rule-parity.json",
             ],
-            audit_env,
+            cwd=ROOT,
+            env=audit_env,
+            check=True,
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
         )
+        print(audit.stdout)
         report["rule_parity_report"] = str(report_path.relative_to(ROOT))
         report["status"] = "PASS"
     except Exception as exc:
