@@ -59,6 +59,8 @@ class DeadlineDefinition:
     effective_to: date | None = None
     source_effective_from: date | None = None
     source_effective_to: date | None = None
+    holiday_dates: frozenset[date] = frozenset()
+    weekend_days: frozenset[int] = frozenset()
 
     def __post_init__(self) -> None:
         if not self.rule_id.strip():
@@ -82,8 +84,18 @@ class DeadlineDefinition:
             raise ValueError("AGM notice rules require pre-event clear-day counting")
         if self.deadline_value is not None and self.deadline_value < 0:
             raise ValueError("deadline_value cannot be negative")
-        if not self.adjustment.strip():
-            raise ValueError("deadline adjustment policy must be explicit")
+        if self.adjustment not in {"NONE", "FOLLOWING", "PRECEDING"}:
+            raise ValueError(f"unsupported deadline adjustment: {self.adjustment}")
+        if any(day < 0 or day > 6 for day in self.weekend_days):
+            raise ValueError("weekend_days must contain weekday numbers from 0 to 6")
+        if self.holiday_dates_present != bool(self.holiday_dates):
+            raise ValueError("holiday_dates_present must match the supplied holiday dates")
+        if self.adjustment != "NONE" and (
+            not self.holiday_calendar_version
+            or not self.holiday_source_citation
+            or not self.weekend_days
+        ):
+            raise ValueError("business-day adjustment requires a cited holiday calendar and explicit weekend days")
         if not self.form.strip() or not self.anchor_event.strip():
             raise ValueError("form and anchor_event are required")
         if not self.statutory_section.strip() or not self.source_url.strip():
@@ -111,12 +123,7 @@ class DeadlineDefinition:
             raise ValueError("enabled deadline definitions require an HTTPS source URL")
         if self.enabled and self.source_sha256 is None:
             raise ValueError("enabled deadline definitions require a source SHA-256")
-        if self.enabled and (
-            self.adjustment != "NONE"
-            or self.exclude_trigger_day is not True
-            or self.holiday_dates_present
-        ):
-            raise ValueError("enabled deadlines require counsel-resolved calendar counting and holiday policy")
+
 
 
 def _local_date(value: date | datetime, timezone: str) -> date:
@@ -142,12 +149,8 @@ def deadline_due_date(
     *,
     timezone: str = DEFAULT_TIMEZONE,
 ) -> date:
-    if (
-        definition.adjustment != "NONE"
-        or definition.exclude_trigger_day is not True
-        or definition.holiday_dates_present
-    ):
-        raise ValueError("deadline calendar/holiday adjustment is unresolved")
+    if definition.holiday_dates_present and not definition.holiday_dates:
+        raise ValueError("holiday calendar is marked present but no dates were loaded")
     value = definition.deadline_value
     if value is None:
         value = definition.deadline_days
@@ -155,16 +158,31 @@ def deadline_due_date(
         raise ValueError("deadline period is unresolved for this definition")
     local_event = _local_date(event_date, timezone)
     if definition.deadline_direction == "AFTER_EVENT":
-        signed_value = value
+        signed_value = value if definition.exclude_trigger_day else max(0, value - 1)
     else:
-        # Clear days exclude both the notice/filing day and the event day.
-        signed_value = -(value + (1 if definition.counting_convention == "CLEAR_DAYS" else 0))
+        # CLEAR_DAYS excludes both the notice/filing day and the event day.
+        days_before = value + (1 if definition.counting_convention == "CLEAR_DAYS" else 0)
+        if not definition.exclude_trigger_day:
+            days_before = max(0, days_before - 1)
+        signed_value = -days_before
     unit = definition.deadline_unit.upper()
     if unit in {"DAY", "DAYS"}:
-        return local_event + timedelta(days=signed_value)
-    if unit in {"MONTH", "MONTHS"}:
-        return _add_calendar_months(local_event, signed_value)
-    raise ValueError(f"unsupported deadline unit: {definition.deadline_unit}")
+        due = local_event + timedelta(days=signed_value)
+    elif unit in {"MONTH", "MONTHS"}:
+        due = _add_calendar_months(local_event, signed_value)
+    else:
+        raise ValueError(f"unsupported deadline unit: {definition.deadline_unit}")
+
+    if definition.adjustment == "NONE":
+        return due
+    if not definition.weekend_days or not definition.holiday_calendar_version or not definition.holiday_source_citation:
+        raise ValueError("business-day adjustment lacks a complete cited calendar")
+    step = 1 if definition.adjustment == "FOLLOWING" else -1
+    for _ in range(370):
+        if due.weekday() not in definition.weekend_days and due not in definition.holiday_dates:
+            return due
+        due += timedelta(days=step)
+    raise ValueError("business-day adjustment exceeded the supported search horizon")
 
 
 def evaluate(
@@ -200,15 +218,21 @@ def evaluate(
         not definition.enabled
         or definition.scope not in {"RJSC_PRIVATE_LTD", "RJSC_ONLY"}
         or (definition.deadline_value is None and definition.deadline_days is None)
-        or definition.adjustment != "NONE"
-        or definition.exclude_trigger_day is not True
-        or definition.holiday_dates_present
+        or (definition.holiday_dates_present and not definition.holiday_dates)
+        or (definition.adjustment != "NONE" and (
+            not definition.weekend_days
+            or not definition.holiday_calendar_version
+            or not definition.holiday_source_citation
+        ))
     ):
         return DeadlineStatus.INSUFFICIENT_DATA
     if event_date is None:
         return DeadlineStatus.INSUFFICIENT_DATA
 
-    due = deadline_due_date(definition, event_date, timezone=timezone)
+    try:
+        due = deadline_due_date(definition, event_date, timezone=timezone)
+    except ValueError:
+        return DeadlineStatus.INSUFFICIENT_DATA
     event_local = _local_date(event_date, timezone)
     if filed_date is not None:
         filed = _local_date(filed_date, timezone)
@@ -352,7 +376,10 @@ def deadline_due_date_for_rule(
         or definition.holiday_dates_present
     ):
         return None
-    return deadline_due_date(definition, event_date, timezone=timezone)
+    try:
+        return deadline_due_date(definition, event_date, timezone=timezone)
+    except ValueError:
+        return None
 
 
 def active_deadline_table_hash() -> str:
@@ -383,6 +410,8 @@ def deadline_table_hash(definitions: Iterable[DeadlineDefinition]) -> str:
             "holiday_source_citation": row.holiday_source_citation,
             "holiday_dates_present": row.holiday_dates_present,
             "holiday_data_hash": row.holiday_data_hash,
+            "holiday_dates": sorted(item.isoformat() for item in row.holiday_dates),
+            "weekend_days": sorted(row.weekend_days),
             "event_type": row.event_type,
             "effective_from": row.effective_from.isoformat() if row.effective_from else None,
             "effective_to": row.effective_to.isoformat() if row.effective_to else None,
