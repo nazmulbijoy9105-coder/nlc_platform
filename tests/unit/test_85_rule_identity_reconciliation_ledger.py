@@ -93,7 +93,7 @@ def test_follow_up_preserves_each_definition_and_leaves_identity_unresolved():
             # anchor. Do not rewrite historical evidence to match today's text.
             expected_main_definition = {
                 **expected_main_definition,
-                "statutory_basis": "Section 89, Companies Act 1994 (Bangladesh)",
+                "statutory_basis": "Section 89(1), Companies Act 1994 (Bangladesh)",
             }
         assert _stable(_with_lowercase_trigger_booleans(row["main_definition"])) == _stable(
             _with_lowercase_trigger_booleans(expected_main_definition)

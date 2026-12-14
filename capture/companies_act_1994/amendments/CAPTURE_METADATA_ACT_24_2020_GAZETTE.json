@@ -11,6 +11,5 @@
   "file_sha256": "66634fe8f2d520585f39e89a87346898fc2e39daaa4f5cb38343582e37cb5d13",
   "captured_at": "2026-12-14",
   "source_capture_status": "AUTHENTICATED_BY_PRODUCT_OWNER",
-  "affects_rules": ["AGM-003","AGM-004","INC-001","INC-003","INC-004",
-                    "TR-001","TR-003","TR-005"]
+  "affects_rules": ["AGM-003","AGM-004","INC-001","INC-003","INC-004","TR-001","TR-003","TR-005"]
 }
