@@ -149,5 +149,3 @@ async def test_0125_persists_complete_agm001_before_image_and_version(migration_
         "data_points": ["agm_history_verified", "incorporation_date", "agm_count"],
     }
     assert current["is_active"] is True
-    finally:
-        await connection.close()
