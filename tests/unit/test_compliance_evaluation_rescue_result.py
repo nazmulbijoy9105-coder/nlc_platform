@@ -69,7 +69,7 @@ def evaluation(monkeypatch):
         },
     )
     db.execute = AsyncMock(
-        side_effect=[MagicMock(), facts_result, proposition_result, catalogue_result]
+        side_effect=[MagicMock(), facts_result, MagicMock(), proposition_result, catalogue_result]
     )
     build_profile = AsyncMock(return_value={
         "company_id": str(company_id), "company_name": "Rescue Company",
