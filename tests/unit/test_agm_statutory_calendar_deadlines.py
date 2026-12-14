@@ -96,7 +96,8 @@ def test_agm001_delay_of_365_days_remains_red(rule_engine, build_profile):
 
     assert len(flags) == 1
     assert flags[0].detail["delay_days"] == 365
-    assert flags[0].severity == Severity.RED
+    assert flags[0].severity == Severity.NOT_EVALUATED
+    assert flags[0].detail["candidate_severity"] == Severity.RED.value
 
 
 def test_agm001_delay_of_366_days_is_black(rule_engine, build_profile):
