@@ -79,10 +79,14 @@ PROTECTION_ANCHORS: dict[str, tuple[str, int]] = {
     "eligible_scoring_flags_gate": (r"def _eligible_scoring_flags\(", 14),
     # F-29: ESC-003 trigger requires a confirmed violation.
     "esc003_trigger_gate": (r"has_black_override\s*=\s*any\(", 14),
+    # _calculate_score's local flag set is independently confirmed.
+    "calculate_score_authorized_flags_gate": (r"authorized_product_flags\s*=\s*\[", 14),
     # F-29: the final-score BLACK override requires a confirmed violation.
     "score_black_override_gate": (r"critical\s*=\s*\[", 14),
     # 39b4b9d severity floor: band elevation requires a confirmed violation.
     "band_severity_floor_gate": (r"max_flag_severity\s*=\s*Severity\.GREEN", 16),
+    # Lifecycle classification also requires confirmed violations.
+    "lifecycle_confirmed_flags_gate": (r"confirmed_flags\s*=\s*\[", 14),
     # F-3: rescue steps originate only from confirmed violations.
     "rescue_actionable_gate": (r"actionable\s*=\s*\[", 14),
 }
