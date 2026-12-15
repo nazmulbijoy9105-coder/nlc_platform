@@ -779,6 +779,8 @@ async def test_runtime_snapshot_serializes_reviewer_and_source_mutations(db, mig
                 "SET verification_status = verification_status WHERE false",
                 "UPDATE public.legal_sources "
                 "SET artifact_uri = artifact_uri WHERE false",
+                "TRUNCATE TABLE public.legal_reviewer_qualification_registry",
+                "TRUNCATE TABLE public.legal_sources",
             )
             for statement in mutation_statements:
                 writer_tx = await writer.begin()
