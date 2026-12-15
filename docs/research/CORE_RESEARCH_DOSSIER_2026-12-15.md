@@ -269,3 +269,15 @@ The first amendment pass inspected the full Act 7/2020 and Act 24/2020 Gazette P
 The current source review identifies direct amendment candidates for AGM-003 (Acts 7 and 24 of 2020) and ACC-002 (FRA 2015). For the other pilot provisions, no direct amendment was identified in those three instruments, but that is not an exhaustive negative amendment-history finding. The full date-bounded DPP Gazette search, original Companies Act promulgation Gazette capture, historical Schedule X verification and independent counsel review remain outstanding.
 
 **Gate status remains:** source-byte capture PASS for the 51 registered URLs; 12-case legal-source completeness NOT PASSED; legal gold labels NOT FROZEN; real factual corpus NOT ACQUIRED; B0/B1/P1/C1 NOT EXECUTED.
+
+
+## 15. Casebook errata and evidence-bundle v2 (15 Dec 2026)
+
+The pilot casebook now includes a dated errata section correcting s.81 first/subsequent AGM branches, s.85 Act 7 versus Act 24 amendment attribution, the full s.183 accounting-period/audit/14-day inspection dependencies, the s.36 first-list and annual-return requirements, PIE qualification under s.190(1A), and the OPC scope boundary.
+
+New companion evidence schema:
+- `docs/research/BD_12_CASE_EVIDENCE_BUNDLE_SPEC_v2.csv`
+
+This v2 specification replaces the earlier narrower evidence list for research planning. It requires company-type proof and event-date inputs, expands ACC-001 to include accounting period, overseas business/interests, Registrar extension, audit/report and 14-day inspection evidence, expands AR-001 to include the first 18-month list and member/share-transfer snapshot, separates company and auditor notification duties under s.210, and explicitly excludes OPCs from the ordinary private-company pilot unless separately adjudicated.
+
+**Evidence acquisition status is unchanged:** all 12 bundles are still NOT_ACQUIRED as real company records; synthetic fixtures remain synthetic only. The schema is an intake specification, not populated evidence.
