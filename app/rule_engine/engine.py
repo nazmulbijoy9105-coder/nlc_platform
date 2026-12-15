@@ -241,6 +241,9 @@ class CompanyProfile:
     company_id: str
     company_name: str
     company_type: str = "PRIVATE_LIMITED"
+    # Section 36(1) applies to companies having share capital; this is a
+    # verified applicability fact, not inferred from the PRIVATE_LIMITED label.
+    has_share_capital: bool | None = None
     incorporation_date: date | None = None
     financial_year_end: Optional[date] = field(default=None)
     agm_count: int | None = None
@@ -2620,6 +2623,34 @@ class NLCRuleEngine:
         # Section 36(1)–(3): annual list/summary is tied to the first or only
         # ordinary general meeting in the calendar year. last_agm_date is not
         # a safe substitute: it may be a later meeting or a prior-year event.
+        verified = set(getattr(c, "verified_fact_keys", ()) or ())
+        share_capital_verified = (
+            "has_share_capital" in verified
+            and self._fact_has_evidence_context(c, "has_share_capital")
+        )
+        if c.has_share_capital is False and share_capital_verified:
+            return
+        if c.has_share_capital is not True or not share_capital_verified:
+            self._add_flag(ComplianceFlag(
+                rule_id="AR-001",
+                flag_code="ANNUAL_LIST_APPLICABILITY_UNRESOLVED",
+                severity=Severity.NOT_EVALUATED,
+                score_impact=0,
+                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                description=(
+                    "Section 36(1) applies to companies having share capital. "
+                    "The company's share-capital status is not independently "
+                    "verified; no annual-list default is inferred."
+                ),
+                statutory_basis="Section 36(1)–(3), Companies Act 1994 (Bangladesh)",
+                state=RuleState.UNKNOWN,
+                eval_state="UNKNOWN",
+                detail={
+                    "reported_has_share_capital": c.has_share_capital,
+                    "share_capital_fact_verified": share_capital_verified,
+                },
+            ))
+            return
         anchor_date = c.annual_list_anchor_date
         if anchor_date is None:
             self._add_flag(ComplianceFlag(
@@ -2643,6 +2674,17 @@ class NLCRuleEngine:
                     ),
                     "annual_list_anchor_verified": c.annual_list_anchor_verified,
                     "annual_list_anchor_evidence_ref": c.annual_list_anchor_evidence_ref,
+                    "section36_first_list_18_month_deadline_candidate": (
+                        self._add_months(c.incorporation_date, 18).isoformat()
+                        if (
+                            c.incorporation_date is not None
+                            and "incorporation_date" in verified
+                        ) else None
+                    ),
+                    "section36_first_list_candidate_only": True,
+                    "section36_first_list_status": (
+                        "REQUIRES_SEPARATE_FIRST_RETURN_FILING_EVIDENCE"
+                    ),
                 },
             ))
         if anchor_date is not None:
@@ -2709,7 +2751,15 @@ class NLCRuleEngine:
                         "form": "Schedule X",
                         "deadline_period_value": period_value,
                         "deadline_period_unit": period_unit,
-                        "anchor_event": "annual_list_anchor_date",
+                        "anchor_event": "first_or_only_ordinary_general_meeting_in_calendar_year",
+                        "section36_first_list_18_month_deadline_candidate": (
+                            self._add_months(c.incorporation_date, 18).isoformat()
+                            if (
+                                c.incorporation_date is not None
+                                and "incorporation_date" in verified
+                            ) else None
+                        ),
+                        "section36_first_list_candidate_only": True,
                         "evidence_ref": c.annual_list_filing_status_evidence_ref,
                         "verified_at": str(c.annual_list_filing_status_verified_at),
                         "verified_by": c.annual_list_filing_status_verified_by,
