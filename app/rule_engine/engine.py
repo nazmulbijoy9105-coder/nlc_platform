@@ -2807,118 +2807,118 @@ class NLCRuleEngine:
                     eval_state="UNKNOWN",
                 ))
 
-    if c.unfiled_returns_count is not None and c.unfiled_returns_count >= 2:
-        self._add_flag(ComplianceFlag(
-            rule_id="AR-002",
-            flag_code="ANNUAL_RETURN_BACKLOG_REVIEW_REQUIRED",
-            severity=Severity.NOT_EVALUATED,
-            score_impact=0,
-            revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-            description=(
-                f"{c.unfiled_returns_count} annual returns are reported outstanding. "
-                "This is an internal review signal only; backlog alone does not "
-                "establish Registrar strike-off, dissolution or director liability."
-            ),
-            statutory_basis=(
-                "Section 36 and Schedule X (annual-return duty); Section 346 "
-                "governs a separate Registrar strike-off procedure."
-            ),
-            state=RuleState.REQUIRES_LAWYER_JUDGMENT,
-            eval_state="UNKNOWN",
-            is_black_override=False,
-            escalation_pending=True,
-            detail={"unfiled_count": c.unfiled_returns_count},
-        ))
-
-    if c.unfiled_returns_count is not None and c.unfiled_returns_count >= 3:
-        self._add_flag(ComplianceFlag(
-            rule_id="AR-003",
-            flag_code="ANNUAL_RETURN_BACKLOG_REVIEW_REQUIRED",
-            severity=Severity.NOT_EVALUATED,
-            score_impact=0,
-            revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-            description=(
-                f"{c.unfiled_returns_count} annual returns are reported outstanding. "
-                "A three-year backlog does not itself prove that RJSC has begun "
-                "Section 346 proceedings, that the company is dissolved, or that "
-                "a director has incurred a separate penalty."
-            ),
-            statutory_basis=(
-                "Section 36 and Schedule X (annual-return duty); Section 346 "
-                "requires separate Registrar grounds and statutory notice steps."
-            ),
-            state=RuleState.REQUIRES_LAWYER_JUDGMENT,
-            eval_state="UNKNOWN",
-            is_black_override=False,
-            escalation_pending=True,
-            detail={"unfiled_count": c.unfiled_returns_count},
-        ))
-
-    if c.annual_return_filed and c.annual_return_content_complete is False:
-        verified = set(getattr(c, "verified_fact_keys", ()) or ())
-        filing_status_verified = "annual_return_filed" in verified
-        content_verified = "annual_return_content_complete" in verified
-        missing = [
-            label
-            for field_name, label in (
-                ("schedule_x_attached", "Schedule X"),
-                ("balance_sheet_attached", "Balance Sheet"),
-                ("profit_loss_attached", "P&L Account"),
-                ("directors_list_attached", "Directors List"),
-                ("shareholders_list_attached", "Shareholders List"),
-            )
-            if field_name in verified and getattr(c, field_name, None) is False
-        ]
-        same_filing_evidence = self._facts_share_evidence_context(
-            c, "annual_return_filed", "annual_return_content_complete"
-        )
-        if filing_status_verified and content_verified and same_filing_evidence:
+        if c.unfiled_returns_count is not None and c.unfiled_returns_count >= 2:
             self._add_flag(ComplianceFlag(
-                rule_id="AR-004",
-                flag_code="ANNUAL_RETURN_VERIFIED_INCOMPLETE",
-                severity=Severity.YELLOW,
-                score_impact=8,
-                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                description=(
-                    "Authenticated RJSC filing evidence and a verified content "
-                    "fact establish that the annual list/return is incomplete "
-                    "under Section 36 and Schedule X."
-                ),
-                statutory_basis="Section 36, Schedule X, Companies Act 1994 (Bangladesh)",
-                state=RuleState.NON_COMPLIANT,
-                eval_state="VIOLATION",
-                detail={
-                    "missing": missing,
-                    "verified_fact_keys": sorted(
-                        verified.intersection({
-                            "annual_return_content_complete",
-                            "schedule_x_attached",
-                            "balance_sheet_attached",
-                            "profit_loss_attached",
-                            "directors_list_attached",
-                            "shareholders_list_attached",
-                        })
-                    ),
-                    "filing_status_fact_verified": True,
-                },
-            ))
-        else:
-            self._add_flag(ComplianceFlag(
-                rule_id="AR-004",
-                flag_code="ANNUAL_RETURN_CONTENT_REQUIRES_VERIFICATION",
+                rule_id="AR-002",
+                flag_code="ANNUAL_RETURN_BACKLOG_REVIEW_REQUIRED",
                 severity=Severity.NOT_EVALUATED,
                 score_impact=0,
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                 description=(
-                    "The profile reports incomplete annual-return content, but "
-                    "the filing receipt and content checklist are not both "
-                    "verified. This is an evidence-review prompt, not a breach."
+                    f"{c.unfiled_returns_count} annual returns are reported outstanding. "
+                    "This is an internal review signal only; backlog alone does not "
+                    "establish Registrar strike-off, dissolution or director liability."
                 ),
-                statutory_basis="Section 36, Schedule X, Companies Act 1994 (Bangladesh)",
-                state=RuleState.UNKNOWN,
+                statutory_basis=(
+                    "Section 36 and Schedule X (annual-return duty); Section 346 "
+                    "governs a separate Registrar strike-off procedure."
+                ),
+                state=RuleState.REQUIRES_LAWYER_JUDGMENT,
                 eval_state="UNKNOWN",
-                detail={"reported_missing": missing},
+                is_black_override=False,
+                escalation_pending=True,
+                detail={"unfiled_count": c.unfiled_returns_count},
             ))
+
+        if c.unfiled_returns_count is not None and c.unfiled_returns_count >= 3:
+            self._add_flag(ComplianceFlag(
+                rule_id="AR-003",
+                flag_code="ANNUAL_RETURN_BACKLOG_REVIEW_REQUIRED",
+                severity=Severity.NOT_EVALUATED,
+                score_impact=0,
+                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                description=(
+                    f"{c.unfiled_returns_count} annual returns are reported outstanding. "
+                    "A three-year backlog does not itself prove that RJSC has begun "
+                    "Section 346 proceedings, that the company is dissolved, or that "
+                    "a director has incurred a separate penalty."
+                ),
+                statutory_basis=(
+                    "Section 36 and Schedule X (annual-return duty); Section 346 "
+                    "requires separate Registrar grounds and statutory notice steps."
+                ),
+                state=RuleState.REQUIRES_LAWYER_JUDGMENT,
+                eval_state="UNKNOWN",
+                is_black_override=False,
+                escalation_pending=True,
+                detail={"unfiled_count": c.unfiled_returns_count},
+            ))
+
+        if c.annual_return_filed and c.annual_return_content_complete is False:
+            verified = set(getattr(c, "verified_fact_keys", ()) or ())
+            filing_status_verified = "annual_return_filed" in verified
+            content_verified = "annual_return_content_complete" in verified
+            missing = [
+                label
+                for field_name, label in (
+                    ("schedule_x_attached", "Schedule X"),
+                    ("balance_sheet_attached", "Balance Sheet"),
+                    ("profit_loss_attached", "P&L Account"),
+                    ("directors_list_attached", "Directors List"),
+                    ("shareholders_list_attached", "Shareholders List"),
+                )
+                if field_name in verified and getattr(c, field_name, None) is False
+            ]
+            same_filing_evidence = self._facts_share_evidence_context(
+                c, "annual_return_filed", "annual_return_content_complete"
+            )
+            if filing_status_verified and content_verified and same_filing_evidence:
+                self._add_flag(ComplianceFlag(
+                    rule_id="AR-004",
+                    flag_code="ANNUAL_RETURN_VERIFIED_INCOMPLETE",
+                    severity=Severity.YELLOW,
+                    score_impact=8,
+                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                    description=(
+                        "Authenticated RJSC filing evidence and a verified content "
+                        "fact establish that the annual list/return is incomplete "
+                        "under Section 36 and Schedule X."
+                    ),
+                    statutory_basis="Section 36, Schedule X, Companies Act 1994 (Bangladesh)",
+                    state=RuleState.NON_COMPLIANT,
+                    eval_state="VIOLATION",
+                    detail={
+                        "missing": missing,
+                        "verified_fact_keys": sorted(
+                            verified.intersection({
+                                "annual_return_content_complete",
+                                "schedule_x_attached",
+                                "balance_sheet_attached",
+                                "profit_loss_attached",
+                                "directors_list_attached",
+                                "shareholders_list_attached",
+                            })
+                        ),
+                        "filing_status_fact_verified": True,
+                    },
+                ))
+            else:
+                self._add_flag(ComplianceFlag(
+                    rule_id="AR-004",
+                    flag_code="ANNUAL_RETURN_CONTENT_REQUIRES_VERIFICATION",
+                    severity=Severity.NOT_EVALUATED,
+                    score_impact=0,
+                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                    description=(
+                        "The profile reports incomplete annual-return content, but "
+                        "the filing receipt and content checklist are not both "
+                        "verified. This is an evidence-review prompt, not a breach."
+                    ),
+                    statutory_basis="Section 36, Schedule X, Companies Act 1994 (Bangladesh)",
+                    state=RuleState.UNKNOWN,
+                    eval_state="UNKNOWN",
+                    detail={"reported_missing": missing},
+                ))
 
 # ───────────────────────────────────────────────────────────────────
 # MODULE 4: DIRECTORS
