@@ -290,6 +290,10 @@ def evaluate(
     return DeadlineStatus.INSUFFICIENT_DATA
 
 
+def _matches_event_type(definition: DeadlineDefinition, event_type: str | None) -> bool:
+    return event_type is None or not definition.event_type or definition.event_type == event_type
+
+
 def _definition_applies(
     definition: DeadlineDefinition,
     event_date: date | datetime | None,
@@ -308,7 +312,7 @@ def _definition_applies(
         # Effective-to is inclusive: the recorded final effective date remains covered.
         if end is not None and local_event > end:
             return False
-    return event_type is None or not definition.event_type or definition.event_type == event_type
+    return _matches_event_type(definition, event_type)
 
 
 def _select_definition(
@@ -373,7 +377,12 @@ def get_deadline_definition(
     """Return the sole definition applicable to this event date and event type."""
     definitions = _current_deadline_definitions()
     if event_date is None:
-        rows = [row for row in definitions if row.rule_id == rule_id]
+        # A caller discovering the anchor cannot yet filter by date, but may
+        # already know the registered event type. Do not guess between anchors.
+        rows = [
+            row for row in definitions
+            if row.rule_id == rule_id and _matches_event_type(row, event_type)
+        ]
         return rows[0] if len(rows) == 1 else None
     return _select_definition(
         rule_id, event_date, definitions,

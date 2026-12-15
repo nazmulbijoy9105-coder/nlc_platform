@@ -1,0 +1,101 @@
+"""Synthetic registry regressions for canonical engine deadline event selection."""
+
+from dataclasses import replace
+from datetime import date
+
+import pytest
+
+from app.models.enums import CalendarEventType
+from app.rule_engine.deadlines import DeadlineDefinition, use_deadline_registry
+from app.rule_engine.engine import CompanyProfile, DirectorChange, NLCRuleEngine
+
+
+def _definition(rule_id: str, event_type: CalendarEventType, days: int) -> DeadlineDefinition:
+    director = rule_id in {"DIR-001", "DIR-002"}
+    return DeadlineDefinition(
+        rule_id=rule_id,
+        event_type=event_type.value,
+        form="FORM_XII" if director else "AUDITOR_APPOINTMENT",
+        anchor_event={
+            "DIR-001": "director_appointment_date",
+            "DIR-002": "director_cessation_date",
+            "AUD-001": "incorporation_date",
+        }[rule_id],
+        deadline_days=days,
+        statutory_section="Synthetic source-linked period",
+        source_url="https://example.invalid/test-only-deadline",
+        scope="RJSC_PRIVATE_LTD",
+        definition_version=f"synthetic-{event_type}-{days}",
+        enabled=True,
+        source_sha256="a" * 64,
+        effective_from=date(2025, 1, 1),
+    )
+
+
+@pytest.mark.parametrize(
+    ("rule_id", "change_type"), [("DIR-001", "appointment"), ("DIR-002", "resignation")]
+)
+@pytest.mark.parametrize("match_count", [0, 1, 2])
+def test_form_xii_filters_registered_event_type_and_rejects_ambiguity(rule_id, change_type, match_count):
+    matching = _definition(rule_id, CalendarEventType.FORM_XII, 14)
+    unrelated = _definition(rule_id, CalendarEventType.OTHER, 60)
+    candidate = replace(matching, deadline_days=21, definition_version="synthetic-overlap")
+    engine = NLCRuleEngine(today=date(2026, 2, 1))
+    engine._catalogue_binding_required = False
+    company = CompanyProfile(
+        company_id="synthetic-director-company",
+        company_name="Synthetic director company",
+        director_changes=[DirectorChange(
+            director_id="synthetic-director",
+            event_type=change_type,
+            event_date=date(2026, 1, 1),
+            event_date_verified=True,
+            event_date_evidence_ref="evidence://test/director-event",
+            form_filed=False,
+            form_filed_verified=True,
+            form_filed_evidence_ref="evidence://test/register-check",
+        )],
+    )
+
+    with use_deadline_registry((unrelated, *(matching, candidate)[:match_count])):
+        engine._run_director_rules(company)
+
+    [flag] = [flag for flag in engine._flags if flag.rule_id == rule_id]
+    if match_count == 1:
+        assert flag.eval_state == "VIOLATION"
+        assert flag.detail["deadline"] == "2026-01-15"
+        assert flag.detail["delay"] == 17
+        assert flag.detail["deadline_period_value"] == 14
+        assert flag.detail["anchor_event"] == matching.anchor_event
+    else:
+        assert flag.flag_code == "DIRECTOR_FORM_XII_DEADLINE_NOT_EVALUATED"
+        assert flag.detail["deadline_status"] == "INSUFFICIENT_DATA"
+        assert flag.eval_state == "UNKNOWN"
+        assert flag.score_impact == 0
+
+
+def test_auditor_anchor_lookup_uses_event_type_before_the_date_is_known():
+    appointment = _definition("AUD-001", CalendarEventType.AUDITOR_APPOINTMENT, 14)
+    unrelated = replace(
+        _definition("AUD-001", CalendarEventType.OTHER, 60),
+        anchor_event="appointment_info_received_date",
+    )
+    engine = NLCRuleEngine(today=date(2026, 2, 1))
+    engine._catalogue_binding_required = False
+    company = CompanyProfile(
+        company_id="synthetic-auditor-company",
+        company_name="Synthetic auditor company",
+        incorporation_date=date(2026, 1, 1),
+        first_auditor_appointed=True,
+        first_auditor_appointment_date=date(2026, 1, 20),
+        verified_fact_keys=frozenset({"incorporation_date", "first_auditor_appointment_date"}),
+    )
+
+    with use_deadline_registry((unrelated, appointment)):
+        engine._run_auditor_rules(company)
+
+    [flag] = [flag for flag in engine._flags if flag.rule_id == "AUD-001"]
+    assert flag.flag_code == "FIRST_AUDITOR_APPOINTED_LATE"
+    assert flag.detail["anchor_event"] == "incorporation_date"
+    assert flag.detail["deadline_date"] == "2026-01-15"
+    assert flag.detail["delay_days"] == 5

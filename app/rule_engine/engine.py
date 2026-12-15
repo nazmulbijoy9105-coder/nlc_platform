@@ -33,6 +33,7 @@ from canonical_architecture.scoring_spec import (
 )
 
 from app.compliance.fact_provenance import business_date_today
+from app.models.enums import CalendarEventType
 from app.rule_engine.deadlines import (
     DeadlineStatus,
     deadline_due_date_for_rule,
@@ -1665,7 +1666,8 @@ class NLCRuleEngine:
                 eval_state="UNKNOWN",
             ))
 
-        deadline_definition = get_deadline_definition("AUD-001")
+        event_type = CalendarEventType.AUDITOR_APPOINTMENT
+        deadline_definition = get_deadline_definition("AUD-001", event_type=event_type)
         if deadline_definition is None:
             add_aud001_unknown(
                 "AUDITOR_DEADLINE_UNRESOLVED",
@@ -1713,9 +1715,10 @@ class NLCRuleEngine:
                 c.first_auditor_appointment_date if appointment_date_verified else None,
                 evaluation_timestamp=self.today,
                 filing_absence_verified=absence_verified,
+                event_type=event_type,
             )
             if status == DeadlineStatus.VIOLATION:
-                due = deadline_due_date_for_rule("AUD-001", deadline_event_date)
+                due = deadline_due_date_for_rule("AUD-001", deadline_event_date, event_type=event_type)
                 delay = (self.today - due).days if not appointment_date_verified and due else (
                     (c.first_auditor_appointment_date - due).days
                     if due and c.first_auditor_appointment_date else 0
@@ -1927,11 +1930,15 @@ class NLCRuleEngine:
             # never a safe substitute for the latest event.
             return None
 
-        interval_deadline = deadline_due_date_for_rule("AGM-002", preceding_agm_date)
+        interval_deadline = deadline_due_date_for_rule(
+            "AGM-002", preceding_agm_date, event_type=CalendarEventType.SUBSEQUENT_AGM
+        )
         if interval_deadline is None:
             return None
         first_agm_deadline = (
-            deadline_due_date_for_rule("AGM-001", c.incorporation_date)
+            deadline_due_date_for_rule(
+                "AGM-001", c.incorporation_date, event_type=CalendarEventType.FIRST_AGM
+            )
             if c.incorporation_date is not None
             else None
         )
@@ -2175,7 +2182,10 @@ class NLCRuleEngine:
                         state=RuleState.UNKNOWN, eval_state="UNKNOWN",
                     ))
                 else:
-                    deadline_definition = get_deadline_definition("AGM-001", c.incorporation_date)
+                    event_type = CalendarEventType.FIRST_AGM
+                    deadline_definition = get_deadline_definition(
+                        "AGM-001", c.incorporation_date, event_type=event_type
+                    )
                     deadline_event_date = (
                         c.incorporation_date
                         if deadline_definition is not None
@@ -2183,7 +2193,9 @@ class NLCRuleEngine:
                         and "incorporation_date" in verified_keys
                         else None
                     )
-                    deadline = deadline_due_date_for_rule("AGM-001", deadline_event_date)
+                    deadline = deadline_due_date_for_rule(
+                        "AGM-001", deadline_event_date, event_type=event_type
+                    )
                     if deadline is None:
                         self._add_flag(ComplianceFlag(
                             rule_id="AGM-001", flag_code="FIRST_AGM_DEADLINE_UNRESOLVED",
@@ -2702,8 +2714,9 @@ class NLCRuleEngine:
                 and c.annual_list_anchor_verified is True
                 and bool(c.annual_list_anchor_evidence_ref)
             )
-            deadline = deadline_due_date_for_rule("AR-001", anchor_date)
-            deadline_definition = get_deadline_definition("AR-001", anchor_date)
+            event_type = CalendarEventType.ANNUAL_RETURN
+            deadline = deadline_due_date_for_rule("AR-001", anchor_date, event_type=event_type)
+            deadline_definition = get_deadline_definition("AR-001", anchor_date, event_type=event_type)
             period_value = (
                 deadline_definition.deadline_value
                 if deadline_definition and deadline_definition.deadline_value is not None
@@ -2963,6 +2976,7 @@ class NLCRuleEngine:
                         else None
                     ),
                     evaluation_timestamp=self.today,
+                    event_type=CalendarEventType.FORM_XII,
                     filing_absence_verified=(
                         change.form_filed is False
                         and change.form_filed_verified
@@ -3011,13 +3025,17 @@ class NLCRuleEngine:
                     rule_id = "DIR-001"
                     flag_code = "FORM_XII_CHANGE_REQUIRES_REVIEW"
 
-                director_deadline = deadline_due_date_for_rule(rule_id, change.event_date)
+                director_deadline = deadline_due_date_for_rule(
+                    rule_id, change.event_date, event_type=CalendarEventType.FORM_XII
+                )
                 filing_or_assessment_date = getattr(change, "form_filed_date", None) or self.today
                 days_overdue = (
                     max(0, (filing_or_assessment_date - director_deadline).days)
                     if director_deadline is not None else 0
                 )
-                director_definition = get_deadline_definition(rule_id, change.event_date)
+                director_definition = get_deadline_definition(
+                    rule_id, change.event_date, event_type=CalendarEventType.FORM_XII
+                )
                 period_value = (
                     director_definition.deadline_value
                     if director_definition and director_definition.deadline_value is not None
@@ -5037,11 +5055,12 @@ class NLCRuleEngine:
                 and c.accounts_financial_year == self.today.year
             ):
                 if c.agm_count == 0 and c.incorporation_date is not None:
+                    event_type = CalendarEventType.FIRST_AGM
                     first_agm_definition = get_deadline_definition(
-                        "AGM-001", c.incorporation_date
+                        "AGM-001", c.incorporation_date, event_type=event_type
                     )
                     trigger_date = (
-                        deadline_due_date_for_rule("AGM-001", c.incorporation_date)
+                        deadline_due_date_for_rule("AGM-001", c.incorporation_date, event_type=event_type)
                         if first_agm_definition is not None
                         and first_agm_definition.anchor_event == "incorporation_date"
                         and "incorporation_date" in verified
@@ -6049,7 +6068,9 @@ class NLCRuleEngine:
         if c.agm_count == 0:
             if c.incorporation_date is None:
                 return 0
-            deadline: date | None = deadline_due_date_for_rule("AGM-001", c.incorporation_date)
+            deadline: date | None = deadline_due_date_for_rule(
+                "AGM-001", c.incorporation_date, event_type=CalendarEventType.FIRST_AGM
+            )
         else:
             if c.last_agm_date is None:
                 return 0
