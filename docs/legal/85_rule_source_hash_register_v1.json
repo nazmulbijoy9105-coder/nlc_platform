@@ -129,7 +129,7 @@
     },
     {
       "source_id": "BD_BIDA_PROCEDURE_2023_29_MAY",
-      "title": "Bangladesh Investment Development Authority (BIDA) Procedure 2023 — Gazette copy dated 29 May 2023",
+      "title": "BIDA Procedure 2023 — underlying circular dated 29 May 2023; Bangladesh Gazette publication 7 September 2023",
       "url": "https://www.dpp.gov.bd/upload_file/gazettes/50274_17214.pdf",
       "sha256": "42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c",
       "bytes": 457812,
@@ -144,7 +144,12 @@
       "workflow_run_id": "49389944414",
       "workflow_artifact_id": 16808673544,
       "workflow_artifact_name": "85-rule-source-capture-49d651e4de4eec9bf71559f419df08255a6e5c62",
-      "archive_member_path": "85-rule-source-capture/artifacts/BD_BIDA_PROCEDURE_2023_29_MAY.pdf"
+      "archive_member_path": "85-rule-source-capture/artifacts/BD_BIDA_PROCEDURE_2023_29_MAY.pdf",
+      "instrument_date": "2023-05-29",
+      "gazette_publication_date": "2023-09-07",
+      "commencement_clause_reference": "Paragraph 2 states that the Procedure comes into force from the date of issue; claimed effect remains unvalidated.",
+      "claimed_effective_from": "2023-05-29",
+      "claimed_effect_status": "UNVALIDATED_TEXTUAL_CLAIM"
     }
   ],
   "rules": [
