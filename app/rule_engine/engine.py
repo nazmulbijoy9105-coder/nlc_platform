@@ -5052,12 +5052,11 @@ class NLCRuleEngine:
                 score_impact=0,
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                 description=(
-                    "The company profile reports that financial statements were not "
-                    "filed. No authenticated RJSC filing search, filing receipt or "
-                    "registry-unavailability record is bound to this field. Verify "
-                    "the Section 190 filing obligation, the applicable AGM/last due "
-                    "date, the filing receipt and any correction or extension before "
-                    "determining a default."
+                    "The company profile contains a financial-statement filing status. "
+                    "Section 190 timing depends on the date the accounts were laid "
+                    "before the AGM, or, if no AGM was held for the relevant year, "
+                    "the last lawful date on which it should have been held. The "
+                    "calculated date is a review candidate only; no default is inferred."
                 ),
                 statutory_basis="Section 190, Companies Act 1994 (Bangladesh)",
                 state=RuleState.UNKNOWN,
