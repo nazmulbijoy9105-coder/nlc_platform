@@ -48,6 +48,8 @@ def test_85_rule_evidence_reconciliation_keeps_coverage_dimensions_separate():
     assert amendment["rules_without_amendment_candidates"] == 56
 
     assert report["operative_intervals"]["resolved_rule_specific_intervals"] == 0
+    assert not any("INC-006" in item for item in report["reconciliation_constraints"])
+
     assert report["release"] == {
         "legal_release_authorized": False,
         "scoring_release_authorized": False,
