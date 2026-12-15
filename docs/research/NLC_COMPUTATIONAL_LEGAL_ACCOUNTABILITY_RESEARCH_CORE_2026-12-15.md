@@ -778,10 +778,25 @@ But the present legal-data state is not sufficient to claim an 85-rule validated
 - 0 complete fact-to-evidence mappings;
 - 0 approved rules;
 - 0 resolved rule-specific operative intervals;
-- 84/85 primary-source byte mappings, not legal approvals;
+- 82/85 primary-source hash mappings in the 2026-12-11 hash-application report, not legal approvals (FX-001, INC-006 and TR-002 lack hashes);
 - 78/85 candidate exact-provision mappings, not confirmed legal anchors.
 
-**Next gate:** complete and independently review the first five Bangladesh rule dossiers (AGM-001, AGM-003, AR-001, ACC-001 and ACC-002), including source chain, temporal interval, company applicability, evidence manifest, exceptions, reviewer disposition and backend test mapping. Only after that should the 30-case comparative pilot be frozen.
+**Next gate:** the first five working source/evidence dossiers have now been created at [NLC Five-Rule Source and Evidence Dossiers](NLC_FIVE_RULE_SOURCE_EVIDENCE_DOSSIERS_2026-12-15.md). They are not independently counsel-reviewed. Before freezing the 30-case comparative pilot, resolve the high-priority gaps recorded there: AGM-003 historical 14/21-day versioning; AR-001 section 36 first/only-general-meeting trigger and first 18-month list; ACC-002 section 190 no-AGM alternative trigger; and affirmative evidence requirements for negative facts.
+
+
+## 18. Source archive unpacked and five-rule dossier results — 2026-12-15
+
+The GitHub Actions source-capture artifact (ID `16519203795`, workflow run [48777592727](https://github.com/nazmulbijoy9105-coder/nlc_platform/actions/runs/48777592727)) was downloaded and unpacked. The ZIP was 21,586,094 bytes and contained 52 entries (34,713,825 uncompressed bytes). SHA-256 was recomputed for the selected source files and matched the acquisition manifest.
+
+The five-rule working dossiers are in [NLC_FIVE_RULE_SOURCE_EVIDENCE_DOSSIERS_2026-12-15.md](NLC_FIVE_RULE_SOURCE_EVIDENCE_DOSSIERS_2026-12-15.md). Key findings:
+
+- AGM-003: Act 24/2020 changed section 85(1)(a) from 14 to 21 days effective 26-Nov-2020. The inspected engine uses a static 21-day constant; historical event evaluation needs temporal version selection.
+- AR-001: section 36 applies to share-capital companies; it requires a first annual list within 18 months of incorporation and then at least annually. Section 36(3) refers to 21 days after the first general meeting of the year or the only general meeting, not invariably the last AGM date. The inspected engine uses `last_agm_date + 21 days`.
+- ACC-002: section 190(1) has an alternative deadline trigger when no AGM is held. The seed expression based on `days_since_agm > 30` is incomplete for that branch; the runtime engine currently withholds a final conclusion pending authenticated RJSC evidence.
+- ACC-001 and ACC-002 must remain separate: presentation at AGM under s.183 versus filing with Registrar under s.190. Section 183(3) adds audit/report requirements; section 190(1A) adds a separate PIE/FRC condition.
+- The five selected rules remain unresolved and score-ineligible. Hash matches establish file integrity only.
+
+**Coverage correction:** the 2026-12-11 `hash_application_report.json` reports 82/85 rules with primary-source hashes; FX-001, INC-006 and TR-002 are missing. Do not repeat the older 84/85 figure as hash coverage. The consolidated authority register separately preserves a discrepancy between 78/85 candidate exact-provision mappings in the pinned workpack and a later 84/85 blocker-register claim; these are different metrics.
 
 ---
 **Document control:** This file is a consolidated research index and working protocol. It does not replace the linked source artifacts, statutory texts, reviewer decisions, test reports or original captured files. Reconcile it against the active repository branch before each research release.
