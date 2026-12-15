@@ -234,9 +234,11 @@ def test_production_rehearsal_active_catalogue_guard_names_0125():
     assert '"0124 requires exactly 85 active catalogue rows "' not in source
 
 
-def test_production_parity_audit_is_pinned_to_the_repository_head():
-    assert PRODUCTION_AUDIT_EXPECTED_REVISION == EXPECTED_HEAD_REVISION
+def test_production_parity_audit_remains_pinned_to_its_0132_release_checkpoint():
+    # This audit is deliberately a historical production checkpoint; the
+    # restored-branch rehearsal separately upgrades to the current graph head.
     assert PRODUCTION_AUDIT_EXPECTED_REVISION == "0132_merge_legal_traceability_and_candidate_ledger"
+    assert PRODUCTION_AUDIT_EXPECTED_REVISION != EXPECTED_HEAD_REVISION
 
 
 def test_production_rehearsal_requires_exact_0112_baseline_and_rejects_resume():
