@@ -12,8 +12,8 @@ must be sourced from verified DB records — no AI involvement.
 from __future__ import annotations
 
 import uuid
-from typing import Any
 from datetime import UTC, date, datetime
+from typing import Any
 
 from sqlalchemy import func, or_, select, text, update
 from sqlalchemy.orm import selectinload
