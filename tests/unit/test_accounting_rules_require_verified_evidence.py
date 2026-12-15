@@ -67,3 +67,49 @@ def test_acc003_profile_boolean_does_not_prove_books_not_kept():
         "ACC-003",
         "BOOKS_OF_ACCOUNT_STATUS_REQUIRES_VERIFICATION",
     )
+
+
+def test_acc001_review_contract_keeps_audit_and_board_reports_separate():
+    output = _evaluate(
+        agm_held_this_cycle=True,
+        financial_statements_presented=False,
+    )
+    finding = next(flag for flag in output.flags if flag.rule_id == "ACC-001")
+    assert "AUDITOR_REPORT_ATTACHED_OR_REFERENCED_AND_READ_AT_GENERAL_MEETING" in (
+        finding.detail["required_evidence"]
+    )
+    assert "BOARD_REPORT_ATTACHED_TO_BALANCE_SHEET" in finding.detail["required_evidence"]
+    assert finding.state is RuleState.UNKNOWN
+    assert finding.score_impact == 0
+
+
+def test_acc002_no_agm_uses_separate_section190_alternative_trigger():
+    output = _evaluate(
+        agm_held_this_cycle=False,
+        agm_count=None,
+        agm_history_verified=False,
+        financial_statements_filed=False,
+    )
+    finding = next(flag for flag in output.flags if flag.rule_id == "ACC-002")
+    assert finding.detail["section_190_trigger_kind"] == (
+        "UNRESOLVED_AGM_OR_LAYING_EVENT"
+    )
+    assert finding.detail["section_190_trigger_date"] is None
+    assert finding.detail["section_190_deadline_candidate"] is None
+    assert finding.state is RuleState.UNKNOWN
+    assert finding.score_impact == 0
+
+
+def test_acc002_held_agm_does_not_substitute_meeting_date_for_accounts_laid_date():
+    output = _evaluate(
+        agm_held_this_cycle=True,
+        last_agm_date=date(2026, 3, 31),
+        financial_statements_laid_date=None,
+        financial_statements_filed=False,
+    )
+    finding = next(flag for flag in output.flags if flag.rule_id == "ACC-002")
+    assert finding.detail["section_190_trigger_kind"] == "DATE_ACCOUNTS_LAID_BEFORE_AGM"
+    assert finding.detail["section_190_trigger_date"] is None
+    assert finding.detail["section_190_deadline_candidate"] is None
+    assert finding.state is RuleState.UNKNOWN
+    assert finding.score_impact == 0
