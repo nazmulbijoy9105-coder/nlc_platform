@@ -224,3 +224,14 @@ The casebook deliberately flags potential overbreadth or mapping defects: s.183 
 
 The official RJSC FAQ supports the 21-day Schedule X filing description and 30-day accounts filing description, while the official BDLaws text supports the distinct statutory propositions for ss.181, 183, 190 and 159. These materials are source starting points; they do not substitute for the full amendment/commencement audit and counsel adjudication.
 
+
+
+## 12. Primary-source, adjudication, evidence and benchmark execution pack (15 Dec 2026)
+
+The expanded v2 research workpaper is `docs/research/BD_12_CASE_PRIMARY_SOURCE_ADJUDICATION_EVIDENCE_PACK_v2.md`. It contains the source-authentication register, 12 independent legal adjudication sheets, case-specific evidence requirements, reviewer protocol and execution gates. Companion files:
+
+- `docs/research/BD_12_CASE_EVIDENCE_BUNDLE_SPEC_v1.csv` — 12 case-specific factual evidence specifications and five fixture types per case; specifications only, no real evidence bytes.
+- `docs/research/BD_12_CASE_BENCHMARK_EXECUTION_LEDGER_v1.csv` — 240 planned condition/fixture rows (12 cases × 5 fixture types × B0/B1/P1/C1), all NOT_RUN.
+- `docs/research/BD_12_CASE_BENCHMARK_RESULTS_v1.md` — metric definitions and explicit NOT_COMPUTABLE result until signed gold labels and outputs exist.
+
+**Integrity update:** official BDLaws and DPP records located for the Companies Act and selected amendment instruments. This is not complete Gazette-level authentication for all 12 provisions. The shared captured source hash is not 12 independent authentications. The v2 pack corrects and separates Act 7 of 2020 from Act 24 of 2020: Act 24 s.5(a) substitutes 21 days for 14 days in s.85(1)(a); Act 7 separately changes other s.85 clauses. No substantive gold decisions are frozen; all 12 remain GOLD_REVIEW pending independent legal/factual adjudication. Benchmark is NOT EXECUTED; all four headline metrics are NOT COMPUTABLE, not zero.
