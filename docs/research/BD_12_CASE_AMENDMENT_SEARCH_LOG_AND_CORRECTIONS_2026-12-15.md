@@ -172,3 +172,14 @@ ACC-002 must contain two separately adjudicated legal propositions:
 2. Companies Act s.190(1A), read with FRA ss.2(8), 40 and s.62(b) of the FRA: PIE-specific FRC-standards condition for filing.
 
 The second proposition does not change the first proposition's deadline. The pilot must not freeze an ACC-002 gold label until the PIE route, operative thresholds, final workforce rule (if relevant), and company-period facts are adjudicated. If no real PIE company is available, a synthetic boundary case may test the rule logic but must be labelled as synthetic, not as an observed company outcome.
+### 6.5 Official Legislative Division Gazette verification — SRO 35, 36 and 291
+
+The official Legislative Division 2023 SRO register has now been searched and the primary Gazette PDFs opened:
+
+- SRO 34-Ain/2023, dated 08-Feb-2023, revenue Tk 50 crore; official DPP PDF: https://www.dpp.gov.bd/upload_file/gazettes/47829_74988.pdf.
+- SRO 35-Ain/2023, dated 08-Feb-2023, assets Tk 30 crore; official Legislative Division Gazette PDF: https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-legislativediv/2024/12/2a691fffc1b343289e09581107d8fa42.pdf.
+- SRO 36-Ain/2023, dated 08-Feb-2023, liabilities excluding shareholders' equity Tk 10 crore; official Legislative Division Gazette PDF: https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-legislativediv/2024/12/36a73b90080f44268ac5190e528b5426.pdf.
+- The SRO 04/SRO 34 discrepancy is resolved: the official SRO register lists SRO 04-Ain/2023 dated 03-Jan-2023 as an unrelated Home Affairs instrument; the FRC revenue threshold is SRO 34-Ain/2023. The ICAB-hosted SRO 04 label is a secondary-source misidentification.
+- SRO 223-Ain/2023 is the proposed draft (dated 12-Jul-2023, Gazette publication 26-Jul-2023). SRO 291-Ain/2023 is the final minimum-workforce regulation (dated 19-Oct-2023, Gazette publication 23-Oct-2023), official Gazette PDF: https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-legislativediv/2024/12/6b58fbfa0e4445979d64ab02ba3248ff.pdf. It fixes minimum workforce at 50 and defines workforce broadly to include permanent, temporary, casual, contractual and outsourced paid/profit-sharing persons. It permits FRC to demand employment/payroll/accounting material, scrutinise it and list the entity as PIE.
+
+These official PDFs were viewed but exact binary files and SHA-256 hashes have not yet been committed to the research branch. The source register must not mark binary capture/hash complete until that is done. The legal issue of whether FRC listing is constitutive or evidentiary/administrative confirmation requires counsel review.
