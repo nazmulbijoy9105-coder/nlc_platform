@@ -56,6 +56,19 @@ def _finding(
     )
 
 
+def _stub_persisted_approvals(monkeypatch, rule_ids: set[str]) -> None:
+    import canonical_architecture.legal_proposition as legal_proposition
+
+    monkeypatch.setattr(
+        legal_proposition,
+        "proposition_authorization_status",
+        lambda rule_id, **kwargs: {
+            "authorized": kwargs.get("require_persisted") is True
+            and rule_id in rule_ids
+        },
+    )
+
+
 def test_source_hash_and_verified_facts_without_persisted_approval_remain_unknown(monkeypatch):
     # Source integrity and fact evidence do not substitute for a current,
     # persisted legal approval. The in-process candidate registry is not authority.
@@ -99,6 +112,7 @@ def test_product_allowlist_scores_confirmed_finding_after_source_verification(mo
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001", "AUD-001"}))
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001", "AUD-001"}))
+    _stub_persisted_approvals(monkeypatch, {"AGM-001", "AUD-001"})
     flag = _finding(rule_id="AUD-001")
     engine = NLCRuleEngine(today=TODAY)
 
@@ -129,6 +143,7 @@ def test_product_allowlisted_black_fact_can_activate_authorized_override(monkeyp
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001", "INC-003"}))
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001", "INC-003"}))
+    _stub_persisted_approvals(monkeypatch, {"AGM-001", "INC-003"})
     monkeypatch.setattr(engine_module, "legal_score_is_released", lambda: True)
     black = _finding(
         rule_id="INC-003",
