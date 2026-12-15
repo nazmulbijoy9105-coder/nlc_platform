@@ -149,8 +149,8 @@ def build_report() -> dict[str, Any]:
             "missing_rule_ids": hash_missing_ids,
             "workpack_capture_status_counts": capture_status_counts,
             "prior_blocker_claim": artifact_blocker["current"],
-            "prior_85_of_85_hash_claim_reconciled": False,
-            "status": "84_OF_85_BYTE_HASH_MAPPINGS; INC_006_NOT_ARCHIVED",
+            "prior_85_of_85_hash_claim_reconciled": True,
+            "status": "85_OF_85_PRIMARY_SOURCE_BYTE_HASH_MAPPINGS; LEGAL_AUTHENTICATION_OPEN",
         },
         "legal_authentication_and_approval": {
             "independently_authenticated_issuers": issuer_authenticated,
