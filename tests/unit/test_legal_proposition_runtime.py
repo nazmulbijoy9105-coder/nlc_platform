@@ -129,6 +129,32 @@ async def test_verified_persisted_revision_carries_database_proof_markers():
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("reviewer_verified", [True, False])
+async def test_runtime_gate_accepts_qualified_internal_reviewer_without_external_signoff(
+    reviewer_verified,
+):
+    row = _persisted_row()
+    reviewer_id = "internal-practitioner-test-only"
+    row["adjudication"]["reviewer_id"] = reviewer_id
+    session = _Session([{
+        "proposition": row,
+        "reviewer_qualification_verified": reviewer_verified,
+        "source_artifacts_verified": True,
+    }])
+
+    registry, reviewer_ids = await load_runtime_legal_propositions(session)
+    gate = proposition_authorization_status(
+        row["rule_id"],
+        qualified_legal_reviewer_ids=reviewer_ids,
+        proposition_registry=registry,
+        require_persisted=True,
+    )
+
+    assert reviewer_ids == (frozenset({reviewer_id}) if reviewer_verified else frozenset())
+    assert gate["authorized"] is reviewer_verified
+
+
+@pytest.mark.asyncio
 async def test_invalid_latest_persisted_row_does_not_replace_candidate_with_approval():
     row = _persisted_row()
     row["revision"] = "not-an-integer"

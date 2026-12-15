@@ -1,7 +1,7 @@
 """Evaluation results expose rescue workflows independently of score release."""
 
 import ast
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
@@ -11,6 +11,7 @@ import pytest
 from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
 from scripts.seed_rules import ILRMF_RULES
 
+from app.models.company_fact import CompanyFact
 from app.rule_engine import CompanyProfile
 from app.services.compliance_service import ComplianceService, RescueWorkflowOutcome
 
@@ -110,7 +111,28 @@ def evaluation(monkeypatch):
     return SimpleNamespace(
         service=ComplianceService(db), company_id=company_id, engine=engine,
         persist=persist, run=run, sequence=sequence, build_profile=build_profile,
+        facts_result=facts_result,
     )
+
+
+@pytest.mark.asyncio
+async def test_verified_fact_context_uses_boolean_when_no_hold_is_preserved(evaluation):
+    evaluation.facts_result.scalars.return_value.all.return_value = [
+        CompanyFact(
+            id=uuid4(), company_id=evaluation.company_id,
+            fact_key="incorporation_date", fact_value="2020-01-01",
+            trust_level="USER_ASSERTED", verification_status="UNVERIFIED",
+            asserted_by=uuid4(), observed_on=date(2020, 1, 1),
+        )
+    ]
+
+    await evaluation.service.evaluate_company(evaluation.company_id, rule_engine=evaluation.engine)
+
+    profile = evaluation.engine.evaluate.call_args.args[0]
+    assert profile.verified_fact_context["incorporation_date"]["preserved_verified_hold"] is False
+    snapshot = evaluation.persist.await_args.kwargs["fact_provenance_snapshot"]
+    fact = next(item for item in snapshot if item.get("fact_key") == "incorporation_date")
+    assert fact["preserved_verified_hold"] is False
 
 
 @pytest.mark.asyncio

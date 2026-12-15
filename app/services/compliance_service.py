@@ -743,9 +743,9 @@ class ComplianceService(BaseService[ComplianceFlag]):
                     "value",
                     getattr(fact, "effective_verification_status", fact.verification_status),
                 ),
-                "preserved_verified_hold": str(bool(
+                "preserved_verified_hold": bool(
                     getattr(fact, "preserved_verified_hold", False)
-                )),
+                ),
                 "freshness_status": fact_freshness_status(fact.fact_key, fact.observed_on, evaluation_date),
                 "observed_on": fact.observed_on.isoformat(),
                 "verified_by": str(fact.verified_by) if fact.verified_by else None,
