@@ -17,9 +17,16 @@ from typing import Any
 HEX64 = re.compile(r"^[0-9a-fA-F]{64}$")
 
 
-def _required(obj: dict[str, Any], keys: tuple[str, ...], label: str, errors: list[str]) -> None:
+def _required(
+    obj: dict[str, Any],
+    keys: tuple[str, ...],
+    label: str,
+    errors: list[str],
+    nullable: tuple[str, ...] = (),
+) -> None:
+    """Require key presence; permit explicit null only for declared nullable fields."""
     for key in keys:
-        if key not in obj or obj[key] is None or obj[key] == "":
+        if key not in obj or obj[key] == "" or (obj[key] is None and key not in nullable):
             errors.append(f"{label}: missing required field {key}")
 
 
@@ -37,7 +44,8 @@ def validate_legal_proposition(item: dict[str, Any]) -> list[str]:
     if source.get("issuer_authentication") == "VERIFIED" and not source.get("sha256"):
         errors.append(f"{label}: verified source requires a captured SHA-256")
     period = item.get("operative_period", {})
-    _required(period, ("valid_from", "valid_to", "temporal_status"), label + ".period", errors)
+    _required(period, ("valid_from", "valid_to", "temporal_status"), label + ".period", errors,
+              nullable=("valid_from", "valid_to"))
     for field in ("valid_from", "valid_to"):
         value = period.get(field)
         if value is not None:
@@ -55,7 +63,8 @@ def validate_legal_proposition(item: dict[str, Any]) -> list[str]:
         "conflicts": ("status", "conflict_ids"),
         "review": ("reviewer_role", "status", "decision_ref"),
     }.items():
-        _required(item.get(name, {}), keys, label + "." + name, errors)
+        _required(item.get(name, {}), keys, label + "." + name, errors,
+                  nullable=("decision_ref",) if name == "review" else ())
     return errors
 
 
