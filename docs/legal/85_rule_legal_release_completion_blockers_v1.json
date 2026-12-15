@@ -26,14 +26,14 @@
     {
       "id": "SOURCE_AUTHENTICATION",
       "required": "Issuer competence and original artifact authenticated for every relied-upon source",
-      "current": "0/85 independently authenticated issuers and 0/85 qualified legal approvals. Current byte-capture metadata covers 84/85 rule mappings, but byte integrity, official URL presence and source capture do not establish issuer competence, original Gazette authenticity, promulgation, signature, legal effect or rule-specific applicability.",
+      "current": "0/85 independently authenticated issuers and 0/85 qualified legal approvals. All 85 rule rows now have primary-source byte-hash mappings, but every captured source remains BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED. The DPP Gazette BIDA Procedure 2023 copy for INC-006 was captured; this does not establish issuer competence, Gazette authenticity, promulgation, legal effect, current validity, applicability or complete amendment history.",
       "status": "OPEN",
       "completion_evidence": "Original primary-source artifact, issuer/signature or promulgation verification, Gazette metadata, page-image comparison, legal authority, scope, correction/supersession review and authorised product-owner disposition. Independent counsel review is optional."
     },
     {
       "id": "ARTIFACT_INTEGRITY",
       "required": "SHA-256 of original downloaded bytes for each relied-upon artifact",
-      "current": "The current source-hash register contains 84/85 rule-to-source SHA-256 mappings across 10 unique primary-source byte artifacts; INC-006 remains without captured primary-source bytes. The older 85/85 / 11-artifact statement is not supported by the current hash register. Shared hashes reflect rules using the same captured source artifact. Hash coverage does not establish authentication or amendment-chain completeness.",
+      "current": "The current 2026-12-14 acquisition artifact maps 85/85 rule rows to 11 unique primary-source byte artifacts. INC-006 now maps to the DPP Gazette BIDA Procedure 2023 copy (457,812 bytes; SHA-256 42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c). One separate BIDA-hosted mirror URL failed SSL acquisition; the official DPP Gazette copy was captured. The capture artifact is GitHub Actions artifact 16808673544 with 90-day retention; a durable repository copy remains outstanding. Hash coverage is byte integrity only, not legal authentication, amendment completeness or operative-effect approval.",
       "status": "OPEN",
       "completion_evidence": "Preserved original/issuer-source bytes, SHA-256 computed from exact downloaded bytes, retrieval timestamp, URL, content type, byte length, artifact custody and source identity. Primary-source hash coverage is 85/85 in the dedicated hash register; amendment-source chain hashes and legal authenticity remain separate checks. GitHub Actions workflow write permission must be enabled or the generated register updates must be applied by an authorised writer."
     },
