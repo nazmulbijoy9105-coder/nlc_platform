@@ -16,6 +16,10 @@ def test_runtime_approval_revision_lock_migration_is_append_only_and_serialized(
     assert "nlc_serialize_legal_authority_mutation" in source
     assert "legal_sources_runtime_authority_barrier" in source
     assert "legal_reviewer_qualification_runtime_authority_barrier" in source
+    assert "legal_sources_runtime_authority_truncate_barrier" in source
+    assert "legal_reviewer_qualification_runtime_authority_truncate_barrier" in source
+    assert "BEFORE TRUNCATE ON public.legal_sources" in source
+    assert "BEFORE TRUNCATE ON public.legal_reviewer_qualification_registry" in source
     assert "SELECT rule_id" in source
     assert "ORDER BY rule_id" in source
     assert "previous_lock_timeout := current_setting('lock_timeout')" in source
