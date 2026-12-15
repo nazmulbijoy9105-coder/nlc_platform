@@ -2006,6 +2006,7 @@ class NLCRuleEngine:
         # A potentially relevant court order is evidence, never an automatic
         # extension, waiver, compliance result, or score uplift. The two
         # structured payloads arrive through the normal CompanyFact pipeline.
+        verified_keys = set(getattr(c, "verified_fact_keys", ()) or ())
         if c.agm_court_order_evidence is not None:
             from app.compliance.agm_court_order import agm_court_order_scoring_guard
 
@@ -2018,7 +2019,6 @@ class NLCRuleEngine:
             order_details = (
                 order_evidence if isinstance(order_evidence, dict) else {}
             )
-            verified_keys = set(getattr(c, "verified_fact_keys", ()) or ())
             order_fact_context = (
                 getattr(c, "verified_fact_context", {}) or {}
             ).get("agm_court_order_evidence", {})

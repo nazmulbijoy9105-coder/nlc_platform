@@ -8,6 +8,7 @@ from app.rule_engine.deadlines import (
     get_deadline_definition,
     use_deadline_registry,
 )
+from app.rule_engine.engine import CompanyProfile, NLCRuleEngine
 
 
 def _notice_version(
@@ -100,3 +101,30 @@ def test_agm003_overlapping_historical_versions_are_not_guessed():
     with use_deadline_registry((first, second)):
         assert get_deadline_definition("AGM-003", date(2021, 1, 1)) is None
         assert deadline_due_date_for_rule("AGM-003", date(2021, 1, 1)) is None
+
+
+def test_agm_notice_checks_verified_facts_without_court_order():
+    definition = _notice_version(
+        effective_from=date(2020, 11, 26),
+        effective_to=None,
+        days=21,
+        source_url="https://example.invalid/test-only-notice",
+    )
+    engine = NLCRuleEngine(today=date(2026, 5, 15))
+    engine._catalogue_binding_required = False
+    company = CompanyProfile(
+        company_id="agm-without-order",
+        company_name="AGM notice test",
+        agm_scheduled_date=date(2026, 5, 31),
+        notice_sent_date=date(2026, 5, 14),
+        short_notice_consent_obtained=True,
+        short_notice_consent_verified=True,
+        short_notice_consent_evidence_ref="evidence://test/consent",
+    )
+    with use_deadline_registry((definition,)):
+        engine._run_agm_rules(company)
+
+    notice_flags = [flag for flag in engine._flags if flag.rule_id == "AGM-003"]
+    assert [flag.flag_code for flag in notice_flags] == ["AGM_NOTICE_DATES_REQUIRES_VERIFICATION"]
+    assert notice_flags[0].eval_state == "UNKNOWN"
+    assert notice_flags[0].score_impact == 0
