@@ -71,7 +71,7 @@ Full row-level fields, source IDs, byte hashes, factual predicates and statuses 
 ### 3. AGM-003 — AGM Notice Defective — Insufficient Days
 
 - **Candidate basis:** Section 85, Companies Act 1994 (Bangladesh); candidate provision(s): 85(1)(a).
-- **Research question:** Section 85(1)(a) current text states at least 21 days' written notice. Act No. 24 of 2020, section 5(1)(a), substituted 21 days for 14 days and took effect immediately on 26 November 2020.
+- **Research question:** Section 85(1)(a) current text states at least 21 days' written notice. Act No. 24 of 2020, section 5(a), substituted 21 days for 14 days in section 85(1)(a). The separate Companies (Amendment) Act 2020, Act No. 7 of 2020, also amended other parts of section 85; do not conflate the instruments. The precise operative date must be confirmed from the full Gazette/commencement clause for each event-date analysis.
 - **Known risk:** Historical cases before and after 26-Nov-2020 require separate rule versions. Short-notice written consent and accidental failure to notify a member are statutory qualifications; absence of upload alone is not proof of non-service.
 - **Facts required by current workpack:** agm_scheduled, notice_sent_date, agm_date, short_notice_consent_obtained, short_notice_consent_verified, short_notice_consent_evidence_ref.
 - **Candidate evidence roles:** AGM_MINUTES, NOTICE_SENT_PROOF, NOTICE_DEFECTIVE, AGM_NOTICE_MINUTES_ATTENDANCE_REGISTER_AND_ARTICLES, UNDERLYING_EVENT_RECORD_AND_TIMESTAMP, RULE_SPECIFIC_PRIMARY_EVIDENCE_REQUIRED, WRITTEN_SHORT_NOTICE_CONSENT_AND_AGM_NOTICE_SERVICE_PROOF.
