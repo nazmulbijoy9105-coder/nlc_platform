@@ -363,27 +363,33 @@ def test_scope_registry_produces_exactly_one_outcome_for_each_of_85_rule_ids():
     from canonical_architecture.rjsc_scope import (
         RJSC_IN_SCOPE_RULE_IDS,
         RJSC_OUT_OF_SCOPE_RULE_IDS,
+        RJSC_PARTIAL_RULE_IDS,
         RJSC_RULE_SCOPE,
+        RJSC_SCOPE_VERSION,
     )
     from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
 
     active_rjsc_rules = [
-        SimpleNamespace(
-            rule_id=rule_id,
-            rule_version="2.3",
-            statutory_basis=STATUTORY_RULE_REGISTRY[rule_id].law,
-            verification_status="PENDING",
-            verified_by=None,
-            verified_at=None,
-        )
+        _rule(rule_id, statutory_basis=STATUTORY_RULE_REGISTRY[rule_id].law)
         for rule_id in sorted(RJSC_IN_SCOPE_RULE_IDS)
     ]
     outcomes = build_rule_outcomes_snapshot(active_rjsc_rules, [])
 
     assert len(outcomes) == len(RJSC_RULE_SCOPE) == 85
-    assert {row["rule_id"] for row in outcomes} == set(RJSC_RULE_SCOPE)
-    assert sum(row["scope_class"] == "IN_SCOPE_RJSC" for row in outcomes) == 59
-    assert sum(row["scope_class"] == "OUT_OF_SCOPE" for row in outcomes) == 26
-    assert {
-        row["rule_id"] for row in outcomes if row["scope_class"] == "OUT_OF_SCOPE"
-    } == set(RJSC_OUT_OF_SCOPE_RULE_IDS)
+    by_id = {row["rule_id"]: row for row in outcomes}
+    assert len(by_id) == len(outcomes)
+    assert set(by_id) == set(STATUTORY_RULE_REGISTRY)
+    assert {row["scope_version"] for row in outcomes} == {RJSC_SCOPE_VERSION}
+
+    for scope, ids, count, state, source in (
+        ("IN_SCOPE_RJSC", RJSC_IN_SCOPE_RULE_IDS, 28, "NOT_EVALUATED",
+         "NO_FINDING_EMITTED_NOT_PROOF_OF_COMPLIANCE"),
+        ("PARTIAL", RJSC_PARTIAL_RULE_IDS, 41, "NOT_EVALUATED", "PARTIAL_INFORMATION_ONLY"),
+        ("OUT_OF_SCOPE", RJSC_OUT_OF_SCOPE_RULE_IDS, 16, "OUT_OF_SCOPE", "OUT_OF_SCOPE"),
+    ):
+        scoped_rows = [row for row in outcomes if row["scope_class"] == scope]
+        assert len(scoped_rows) == count
+        assert {row["rule_id"] for row in scoped_rows} == ids
+        assert {row["outcome_state"] for row in scoped_rows} == {state}
+        assert {row["assessment_source"] for row in scoped_rows} == {source}
+        assert all(row["findings"] == [] for row in scoped_rows)
