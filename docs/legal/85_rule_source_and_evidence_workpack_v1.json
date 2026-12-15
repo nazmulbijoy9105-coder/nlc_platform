@@ -13490,17 +13490,20 @@
       "recorded_statutory_basis": "BIDA Guidelines for permission to establish foreign commercial offices and issue work permits in Bangladesh (2023); exact operative clause/version and current amendments require verification",
       "statutory_chain": {
         "primary_instrument": {
-          "title": "Bangladesh Investment Development Authority (BIDA) Procedure 2023 — Gazette copy dated 29 May 2023",
+          "title": "BIDA Procedure 2023 — underlying circular dated 29 May 2023; Bangladesh Gazette publication 7 September 2023",
           "url": "https://www.dpp.gov.bd/upload_file/gazettes/50274_17214.pdf",
           "date": "2023-05-29",
           "note": "The DPP Gazette URL is identified. The latest acquisition artifact did not capture these bytes; source hash remains pending.",
           "publication_date": "2023-09-07",
           "effective_from": null,
           "effective_to": null,
-          "status": "OFFICIAL_DPP_GAZETTE_LOCATED; ORIGINAL_BYTES_RECAPTURE_REQUIRED; LEGAL_EFFECT_AND_SCOPE_REVIEW_REQUIRED",
+          "status": "OFFICIAL_DPP_GAZETTE_BYTES_CAPTURED; CLAIMED_2023-05-29_COMMENCEMENT_NOT_LEGALLY_VALIDATED; SCOPE_AND_AMENDMENT_HISTORY_REVIEW_REQUIRED",
           "source_id": "BD_BIDA_PROCEDURE_2023_29_MAY",
           "official_primary_record_id": "BD_BIDA_PROCEDURE_2023_29_MAY",
-          "gazette_date": "2023-09-07"
+          "gazette_date": "2023-09-07",
+          "claimed_effective_from": "2023-05-29",
+          "claimed_effect_status": "UNVALIDATED_TEXTUAL_CLAIM",
+          "commencement_clause_reference": "Paragraph 2; procedure states it comes into force from date of issue."
         },
         "provision_candidates": [],
         "amendment_events": [],
@@ -13634,7 +13637,9 @@
         "source_capture_url": "https://www.dpp.gov.bd/upload_file/gazettes/50274_17214.pdf",
         "source_capture_bytes": 457812,
         "source_capture_content_type": "application/pdf",
-        "source_capture_retrieved_at_utc": "2026-12-14T21:00:56.865793+00:00"
+        "source_capture_retrieved_at_utc": "2026-12-14T21:00:56.865793+00:00",
+        "claimed_commencement_or_effective_from": "2023-05-29",
+        "claimed_commencement_clause_reference": "Paragraph 2"
       },
       "additional_scope_note": " The file previously labelled as the 21 May 2023 BIDA Procedure is actually the 2018 Economic Zones visa/work-permit guideline and must not be relied upon for INC-006. The 29 May 2023 DPP Gazette copy is the corrected primary source candidate.",
       "source_document_hash": "42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c",
