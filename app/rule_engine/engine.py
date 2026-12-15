@@ -280,6 +280,11 @@ class CompanyProfile:
     financial_statements_filed_date: date | None = None
     financial_statements_filed_date_verified: bool = False
     financial_statements_filed_date_evidence_ref: str | None = None
+    financial_statements_financial_year: int | None = None
+    accounts_financial_year: int | None = None
+    accounts_agm_held: bool | None = None
+    accounts_agm_held_verified: bool = False
+    accounts_agm_date: date | None = None
     agm_extension_granted_until: date | None = None
     agm_extension_application_date: date | None = None
     agm_extension_verified: bool = False
@@ -4944,7 +4949,7 @@ class NLCRuleEngine:
         Keep each rule visible without converting an unverified assertion into
         a red finding or score deduction.
         """
-        if c.agm_held_this_cycle is True and c.financial_statements_presented is False:
+        if c.accounts_agm_held is True and c.financial_statements_presented is False:
             self._add_flag(ComplianceFlag(
                 rule_id="ACC-001",
                 flag_code="FINANCIAL_STATEMENTS_PRESENTATION_REQUIRES_VERIFICATION",
@@ -4962,7 +4967,8 @@ class NLCRuleEngine:
                 state=RuleState.UNKNOWN,
                 eval_state="UNKNOWN",
                 detail={
-                    "reported_agm_held": True,
+                    "reported_agm_held_for_accounts_financial_year": c.accounts_agm_held,
+                    "accounts_financial_year": c.accounts_financial_year,
                     "reported_financial_statements_presented": False,
                     "verification_status": "UNVERIFIED_PROFILE_ASSERTION",
                     "required_evidence": [
@@ -4994,7 +5000,11 @@ class NLCRuleEngine:
                 "financial_statements_filed" in verified
                 and self._fact_has_evidence_context(c, "financial_statements_filed")
             )
-            if c.agm_held_this_cycle is True:
+            if (
+                c.accounts_agm_held is True
+                and c.accounts_agm_held_verified is True
+                and c.financial_statements_financial_year == c.accounts_financial_year
+            ):
                 trigger_date = (
                     c.financial_statements_laid_date
                     if (
@@ -5007,7 +5017,12 @@ class NLCRuleEngine:
                     else None
                 )
                 trigger_kind = "DATE_ACCOUNTS_LAID_BEFORE_AGM"
-            elif c.agm_held_this_cycle is False and self._agm_history_is_verified(c):
+            elif (
+                c.accounts_agm_held is False
+                and c.accounts_agm_held_verified is True
+                and self._agm_history_is_verified(c)
+                and c.accounts_financial_year == self.today.year
+            ):
                 if c.agm_count == 0 and c.incorporation_date is not None:
                     first_agm_definition = get_deadline_definition(
                         "AGM-001", c.incorporation_date
@@ -5026,7 +5041,12 @@ class NLCRuleEngine:
                 trigger_kind = "LAST_LAWFUL_DATE_AGM_SHOULD_HAVE_BEEN_HELD"
             else:
                 trigger_date = None
-                trigger_kind = "UNRESOLVED_AGM_OR_LAYING_EVENT"
+                trigger_kind = (
+                    "HISTORICAL_FINANCIAL_YEAR_REQUIRES_YEAR_SPECIFIC_AGM_DUE_DATE"
+                    if c.accounts_financial_year is not None
+                    and c.accounts_financial_year != self.today.year
+                    else "UNRESOLVED_AGM_OR_LAYING_EVENT"
+                )
             candidate_deadline = (
                 trigger_date + timedelta(days=30) if trigger_date is not None else None
             )
