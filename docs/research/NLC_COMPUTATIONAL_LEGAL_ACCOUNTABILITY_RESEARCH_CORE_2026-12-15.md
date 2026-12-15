@@ -264,6 +264,62 @@ Do not silently resolve these by selecting the newest file or the largest candid
 9. **Schedule I / Articles:** company-specific registered Articles can displace or qualify model regulations. Do not apply one universal AGM quorum or governance rule without the relevant Articles and company facts.
 10. **Companies Rules 2009:** the master matrix reports that a complete authoritative consolidated text and amendment chain were not located in the reviewed source set. Rules-level completeness remains open.
 
+## 6.7 M27.1 / M27.2 bounded-dependency research track
+
+PR #492 is a separate open research branch: https://github.com/nazmulbijoy9105-coder/nlc_platform/pull/492  
+Branch: `research/m27-2-bounded-dependency-completeness`  
+Inspected head: `7f20dfe094d8effbaedc5560a3d03b4254af659f`
+
+Specification: https://github.com/nazmulbijoy9105-coder/nlc_platform/blob/research/m27-2-bounded-dependency-completeness/docs/research/M27_2_BOUNDED_DEPENDENCY_COMPLETENESS.md  
+Reference code: https://github.com/nazmulbijoy9105-coder/nlc_platform/blob/research/m27-2-bounded-dependency-completeness/app/rule_engine/accountability.py
+
+This research track is directly relevant but is not part of PR #518 by assumption and is not production-integrated.
+
+### M27.1: dependency inventory integrity
+
+M27.1 binds a dependency inventory to a scope, artifact reference/digest and reviewer attestation; reconciles declared and extracted IDs; and rejects duplicate IDs, invalid dates and unverified trust-boundary assertions.
+
+**Limitation:** exact reconciliation of a declared list does not prove that the list contains every legally material dependency. An empty or incomplete inventory can be perfectly reconciled.
+
+### M27.2: bounded dependency completeness
+
+M27.2 separates six propositions:
+1. Artifact integrity.
+2. Extraction integrity.
+3. Inventory reconciliation.
+4. Scope coverage.
+5. Reviewed legal-completeness judgement.
+6. Legal correctness of each proposition and its application.
+
+Only the first three are principally addressed by M27.1. M27.2 requires a versioned scope, documented source universe and search protocol, source inclusion/exclusion reasons, amendment/commencement/repeal/transitional checks, unresolved-source treatment, and an authorised reviewer attestation bound to the exact scope, corpus and dependency-manifest digests.
+
+Proposed statuses: NOT_ASSESSED, INCOMPLETE, INDETERMINATE, BOUNDED_COMPLETE_PENDING_REVIEW and BOUNDED_COMPLETE_REVIEWED. Only the final status may satisfy the dependency-completeness gate, and only for the reviewed scope and period. An empty dependency list requires documented coverage and a reasoned zero-material-dependency conclusion.
+
+The specification defines 20 adversarial cases, including omitted amendments, unavailable sources, unjustified exclusions, unresolved commencement, conditional dependencies, scope changes, stale review periods, mismatched digests, invalid reviewer authority, undisclosed conflicts, reviewer disagreement, source conflicts and correction-impact tracking.
+
+### Reference implementation status
+
+The PR #492 branch contains `app/rule_engine/accountability.py` with bounded-scope, source-coverage, candidate-disposition, inventory and review-provenance structures. The module describes itself as a pure reference/shadow contract; it is not wired into production scoring and does not itself retrieve source artifacts, recompute hashes, authenticate professional credentials, prove source-universe coverage, persist immutable events or integrate with live APIs.
+
+The M27.2 specification's opening status says "not yet implemented", while a later section describes the M27.2.1 reference-contract implementation. Treat this as a documentation status inconsistency. Code exists on the PR branch, but legal validation, trusted ingestion, persistence, production integration and empirical benchmark execution remain unestablished.
+
+### PR #492 exact-head CI snapshot
+
+At head `7f20dfe094d8effbaedc5560a3d03b4254af659f`:
+- Legal engine assurance, tenant isolation, security closure, CodeQL, secret scan, Alembic single-head, worker health and API contract smoke passed.
+- General CI failed on `tests/unit/test_canonical_integrity.py::test_counsel_docket_covers_all_85_rules_and_matches_unverified_candidates`, due to an expected LBR-001 candidate-text mismatch with the counsel docket.
+- Dependency-license policy failed for `certifi==2026.11.20` (MPL-2.0) and `pyphen==0.19.0` (GPL/LGPL/MPL alternatives).
+
+Therefore PR #492 was not green at the inspected head. These are not legal-validation failures, but they block a claim that the branch passed all required CI.
+
+### M27.2 empirical metrics
+
+The specification proposes material-dependency recall, omitted-material-dependency rate, unsupported definitive-output rate, correct withholding, false withholding, unresolved-conflict detection, correction-impact recall, and reviewer disagreement/adjudication rate.
+
+**Research implication:** bounded completeness is a candidate separate gate between inventory reconciliation and legal-basis approval. It must be tested against frozen, independently adjudicated cases; a passing unit test cannot prove legal completeness.
+
+---
+
 ## 7. Bangladesh legal-source acquisition plan
 
 ### 7.1 Source hierarchy
