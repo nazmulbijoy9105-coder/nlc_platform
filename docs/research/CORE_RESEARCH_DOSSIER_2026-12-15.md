@@ -247,3 +247,25 @@ The 12 rule-specific operative intervals remain unresolved. Amendment candidates
 
 
 **Source acquisition run found:** GitHub Actions run #485 (`49598119235`) on mainline source branch completed successfully on 15-Dec-2026. Its 22,237,250-byte artifact `85-rule-source-capture-49b671d9cd64059e5e7e754cd963129d2dc94fff` has digest `sha256:83f4ea182a89848b51cc3a3042e6b49c14a10704d720691aa156d8b2ff90d7eb` and expires 15-Mar-2027. The workflow's success gate requires 0 failed URLs, 0 missing source URLs and 85/85 primary-source hashes. This is a captured Actions artifact, not yet an unpacked/committed per-instrument source archive; export its manifest and reconcile per-file hashes before case-level source authentication. [Open run and download artifact](https://github.com/nazmulbijoy9105-coder/nlc_platform/actions/runs/49598119235).
+
+
+## 14. Targeted amendment search and material corrections (15 Dec 2026)
+
+The source acquisition artifact has now been downloaded, unpacked and checked: 51/51 registered source files match the manifest's byte counts and SHA-256 values. This remains byte-integrity verification, not issuer authentication or legal completeness.
+
+New research records:
+- `docs/research/BD_12_CASE_GAZETTE_CAPTURE_RECONCILIATION_2026-12-15.md`
+- `docs/research/BD_12_CASE_AMENDMENT_CANDIDATE_MATRIX_v1.csv`
+- `docs/research/BD_12_CASE_AMENDMENT_SEARCH_LOG_AND_CORRECTIONS_2026-12-15.md`
+
+The first amendment pass inspected the full Act 7/2020 and Act 24/2020 Gazette PDFs and the FRA 2015 Gazette. Act 7/2020 s.8 removes seal wording in Companies Act s.85(2)(ch); it is not the 21-day AGM notice amendment. Act 24/2020 s.5(a) substitutes 21 for 14 days in s.85(1)(a), effective immediately on 26-Nov-2020, and s.5(b)-(c) adds further notice/business requirements. FRA 2015 s.62(b) inserts s.190(1A) for public-interest entities.
+
+**Material correction to ACC-001:** the s.183 case cannot be modelled as presentation at AGM alone. The case pack must include the accounting-period rules in s.183(2) (first/subsequent AGM; nine months or twelve months for companies with business/interests outside Bangladesh; Registrar extension up to three months on timely application), audit/report requirements, and the 14-day pre-AGM inspection requirement in s.183(6).
+
+**Material correction to AR-001:** s.36 includes the first annual list within 18 months after incorporation, annual recurrence thereafter, member/share-transfer snapshot fields, and the 21-day completion/filing duty after the first or only AGM. The 21-day rule must not be misattributed to s.190.
+
+**Material applicability issue:** Act 24/2020 created an OPC regime. New s.392চ provides an OPC-specific directors' meeting rule (at least one in each half-year), and s.392ট applies ss.159–175 to OPCs with necessary adaptations. The pilot must explicitly exclude OPCs or adjudicate them on a separate legal path; do not silently apply ordinary-company s.96 or s.159 logic to an OPC.
+
+The current source review identifies direct amendment candidates for AGM-003 (Acts 7 and 24 of 2020) and ACC-002 (FRA 2015). For the other pilot provisions, no direct amendment was identified in those three instruments, but that is not an exhaustive negative amendment-history finding. The full date-bounded DPP Gazette search, original Companies Act promulgation Gazette capture, historical Schedule X verification and independent counsel review remain outstanding.
+
+**Gate status remains:** source-byte capture PASS for the 51 registered URLs; 12-case legal-source completeness NOT PASSED; legal gold labels NOT FROZEN; real factual corpus NOT ACQUIRED; B0/B1/P1/C1 NOT EXECUTED.
