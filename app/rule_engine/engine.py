@@ -2652,217 +2652,217 @@ class NLCRuleEngine:
         )
         deadline = deadline_due_date_for_rule("AR-001", anchor_date)
         deadline_definition = get_deadline_definition("AR-001", anchor_date)
-            period_value = (
-                deadline_definition.deadline_value
-                if deadline_definition and deadline_definition.deadline_value is not None
-                else deadline_definition.deadline_days if deadline_definition else None
-            )
-            period_unit = (
-                "calendar months"
-                if deadline_definition and deadline_definition.deadline_unit in {"MONTH", "MONTHS"}
-                else "calendar days"
-            )
-            if deadline is None:
-                self._add_flag(ComplianceFlag(
-                    rule_id="AR-001",
-                    flag_code="ANNUAL_RETURN_DEADLINE_UNRESOLVED",
-                    severity=Severity.NOT_EVALUATED,
-                    score_impact=0,
-                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description="The source-linked Schedule X deadline definition is unavailable or not enabled; annual-return timeliness is not evaluated.",
-                    statutory_basis="Section 36(1)–(3), Companies Act 1994 (Bangladesh)",
-                    state=RuleState.UNKNOWN,
-                    eval_state="UNKNOWN",
-                ))
-            elif not filing_status_verified:
-                self._add_flag(ComplianceFlag(
-                    rule_id="AR-001",
-                    flag_code="ANNUAL_RETURN_FILING_STATUS_UNVERIFIED",
-                    severity=Severity.NOT_EVALUATED,
-                    score_impact=0,
-                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description="Annual-return filing status has not been verified against an authenticated RJSC filing record; no default is inferred.",
-                    statutory_basis="Section 36 (Schedule X), Companies Act 1994 (Bangladesh)",
-                    state=RuleState.UNKNOWN,
-                    eval_state="UNKNOWN",
-                    detail={"annual_list_anchor_date": str(anchor_date), "deadline": str(deadline)},
-                ))
-            elif c.annual_return_filed is False and self.today > deadline:
-                delay = (self.today - deadline).days
-                severity = Severity.RED if delay > 90 else Severity.YELLOW
-                self._add_flag(ComplianceFlag(
-                    rule_id="AR-001",
-                    flag_code="ANNUAL_RETURN_DEFAULT",
-                    severity=severity,
-                    score_impact=self._graduated_ar_deduction(delay),
-                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description=f"Authenticated RJSC evidence confirms Schedule X (Annual Return) was not filed within the source-linked {period_value} {period_unit} after the AGM. Overdue by {delay} days.",
-                    statutory_basis="Section 36 (Schedule X), Companies Act 1994 (Bangladesh)",
-                    detail={
-                        "delay_days": delay,
-                        "statutory_deadline": deadline.isoformat(),
-                        "form": "Schedule X",
-                        "deadline_period_value": period_value,
-                        "deadline_period_unit": period_unit,
-                        "anchor_event": "annual_list_anchor_date",
-                        "evidence_ref": c.annual_return_filing_status_evidence_ref,
-                        "verified_at": str(c.annual_return_filing_status_verified_at),
-                        "verified_by": c.annual_return_filing_status_verified_by,
-                    },
-                ))
-            elif (
-                c.annual_return_filed is True
-                and c.annual_return_filed_date is not None
-                and c.annual_return_filed_date > deadline
-            ):
-                delay = (c.annual_return_filed_date - deadline).days
-                severity = Severity.RED if delay > 90 else Severity.YELLOW
-                self._add_flag(ComplianceFlag(
-                    rule_id="AR-001",
-                    flag_code="ANNUAL_RETURN_FILED_LATE",
-                    severity=severity,
-                    score_impact=self._graduated_ar_deduction(delay),
-                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description=f"Authenticated RJSC evidence confirms Schedule X (Annual Return) was filed {delay} days after the source-linked {period_value} {period_unit} AGM deadline.",
-                    statutory_basis="Section 36 (Schedule X), Companies Act 1994 (Bangladesh)",
-                    detail={
-                        "delay_days": delay,
-                        "filed_date": str(c.annual_return_filed_date),
-                        "deadline": str(deadline),
-                        "evidence_ref": c.annual_return_filing_status_evidence_ref,
-                        "verified_at": str(c.annual_return_filing_status_verified_at),
-                        "verified_by": c.annual_return_filing_status_verified_by,
-                    },
-                ))
-            elif c.annual_return_filed is None:
-                self._add_flag(ComplianceFlag(
-                    rule_id="AR-001",
-                    flag_code="ANNUAL_RETURN_FILING_STATUS_CONTRADICTORY",
-                    severity=Severity.NOT_EVALUATED,
-                    score_impact=0,
-                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description="RJSC filing-status verification is recorded but the filed/not-filed result is missing.",
-                    statutory_basis="Section 36 (Schedule X), Companies Act 1994 (Bangladesh)",
-                    state=RuleState.CONTRADICTORY,
-                    eval_state="UNKNOWN",
-                ))
-
-        if c.unfiled_returns_count is not None and c.unfiled_returns_count >= 2:
+        period_value = (
+            deadline_definition.deadline_value
+            if deadline_definition and deadline_definition.deadline_value is not None
+            else deadline_definition.deadline_days if deadline_definition else None
+        )
+        period_unit = (
+            "calendar months"
+            if deadline_definition and deadline_definition.deadline_unit in {"MONTH", "MONTHS"}
+            else "calendar days"
+        )
+        if deadline is None:
             self._add_flag(ComplianceFlag(
-                rule_id="AR-002",
-                flag_code="ANNUAL_RETURN_BACKLOG_REVIEW_REQUIRED",
+                rule_id="AR-001",
+                flag_code="ANNUAL_RETURN_DEADLINE_UNRESOLVED",
+                severity=Severity.NOT_EVALUATED,
+                score_impact=0,
+                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                description="The source-linked Schedule X deadline definition is unavailable or not enabled; annual-return timeliness is not evaluated.",
+                statutory_basis="Section 36(1)–(3), Companies Act 1994 (Bangladesh)",
+                state=RuleState.UNKNOWN,
+                eval_state="UNKNOWN",
+            ))
+        elif not filing_status_verified:
+            self._add_flag(ComplianceFlag(
+                rule_id="AR-001",
+                flag_code="ANNUAL_RETURN_FILING_STATUS_UNVERIFIED",
+                severity=Severity.NOT_EVALUATED,
+                score_impact=0,
+                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                description="Annual-return filing status has not been verified against an authenticated RJSC filing record; no default is inferred.",
+                statutory_basis="Section 36 (Schedule X), Companies Act 1994 (Bangladesh)",
+                state=RuleState.UNKNOWN,
+                eval_state="UNKNOWN",
+                detail={"annual_list_anchor_date": str(anchor_date), "deadline": str(deadline)},
+            ))
+        elif c.annual_return_filed is False and self.today > deadline:
+            delay = (self.today - deadline).days
+            severity = Severity.RED if delay > 90 else Severity.YELLOW
+            self._add_flag(ComplianceFlag(
+                rule_id="AR-001",
+                flag_code="ANNUAL_RETURN_DEFAULT",
+                severity=severity,
+                score_impact=self._graduated_ar_deduction(delay),
+                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                description=f"Authenticated RJSC evidence confirms Schedule X (Annual Return) was not filed within the source-linked {period_value} {period_unit} after the AGM. Overdue by {delay} days.",
+                statutory_basis="Section 36 (Schedule X), Companies Act 1994 (Bangladesh)",
+                detail={
+                    "delay_days": delay,
+                    "statutory_deadline": deadline.isoformat(),
+                    "form": "Schedule X",
+                    "deadline_period_value": period_value,
+                    "deadline_period_unit": period_unit,
+                    "anchor_event": "annual_list_anchor_date",
+                    "evidence_ref": c.annual_return_filing_status_evidence_ref,
+                    "verified_at": str(c.annual_return_filing_status_verified_at),
+                    "verified_by": c.annual_return_filing_status_verified_by,
+                },
+            ))
+        elif (
+            c.annual_return_filed is True
+            and c.annual_return_filed_date is not None
+            and c.annual_return_filed_date > deadline
+        ):
+            delay = (c.annual_return_filed_date - deadline).days
+            severity = Severity.RED if delay > 90 else Severity.YELLOW
+            self._add_flag(ComplianceFlag(
+                rule_id="AR-001",
+                flag_code="ANNUAL_RETURN_FILED_LATE",
+                severity=severity,
+                score_impact=self._graduated_ar_deduction(delay),
+                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                description=f"Authenticated RJSC evidence confirms Schedule X (Annual Return) was filed {delay} days after the source-linked {period_value} {period_unit} AGM deadline.",
+                statutory_basis="Section 36 (Schedule X), Companies Act 1994 (Bangladesh)",
+                detail={
+                    "delay_days": delay,
+                    "filed_date": str(c.annual_return_filed_date),
+                    "deadline": str(deadline),
+                    "evidence_ref": c.annual_return_filing_status_evidence_ref,
+                    "verified_at": str(c.annual_return_filing_status_verified_at),
+                    "verified_by": c.annual_return_filing_status_verified_by,
+                },
+            ))
+        elif c.annual_return_filed is None:
+            self._add_flag(ComplianceFlag(
+                rule_id="AR-001",
+                flag_code="ANNUAL_RETURN_FILING_STATUS_CONTRADICTORY",
+                severity=Severity.NOT_EVALUATED,
+                score_impact=0,
+                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                description="RJSC filing-status verification is recorded but the filed/not-filed result is missing.",
+                statutory_basis="Section 36 (Schedule X), Companies Act 1994 (Bangladesh)",
+                state=RuleState.CONTRADICTORY,
+                eval_state="UNKNOWN",
+            ))
+
+    if c.unfiled_returns_count is not None and c.unfiled_returns_count >= 2:
+        self._add_flag(ComplianceFlag(
+            rule_id="AR-002",
+            flag_code="ANNUAL_RETURN_BACKLOG_REVIEW_REQUIRED",
+            severity=Severity.NOT_EVALUATED,
+            score_impact=0,
+            revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+            description=(
+                f"{c.unfiled_returns_count} annual returns are reported outstanding. "
+                "This is an internal review signal only; backlog alone does not "
+                "establish Registrar strike-off, dissolution or director liability."
+            ),
+            statutory_basis=(
+                "Section 36 and Schedule X (annual-return duty); Section 346 "
+                "governs a separate Registrar strike-off procedure."
+            ),
+            state=RuleState.REQUIRES_LAWYER_JUDGMENT,
+            eval_state="UNKNOWN",
+            is_black_override=False,
+            escalation_pending=True,
+            detail={"unfiled_count": c.unfiled_returns_count},
+        ))
+
+    if c.unfiled_returns_count is not None and c.unfiled_returns_count >= 3:
+        self._add_flag(ComplianceFlag(
+            rule_id="AR-003",
+            flag_code="ANNUAL_RETURN_BACKLOG_REVIEW_REQUIRED",
+            severity=Severity.NOT_EVALUATED,
+            score_impact=0,
+            revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+            description=(
+                f"{c.unfiled_returns_count} annual returns are reported outstanding. "
+                "A three-year backlog does not itself prove that RJSC has begun "
+                "Section 346 proceedings, that the company is dissolved, or that "
+                "a director has incurred a separate penalty."
+            ),
+            statutory_basis=(
+                "Section 36 and Schedule X (annual-return duty); Section 346 "
+                "requires separate Registrar grounds and statutory notice steps."
+            ),
+            state=RuleState.REQUIRES_LAWYER_JUDGMENT,
+            eval_state="UNKNOWN",
+            is_black_override=False,
+            escalation_pending=True,
+            detail={"unfiled_count": c.unfiled_returns_count},
+        ))
+
+    if c.annual_return_filed and c.annual_return_content_complete is False:
+        verified = set(getattr(c, "verified_fact_keys", ()) or ())
+        filing_status_verified = "annual_return_filed" in verified
+        content_verified = "annual_return_content_complete" in verified
+        missing = [
+            label
+            for field_name, label in (
+                ("schedule_x_attached", "Schedule X"),
+                ("balance_sheet_attached", "Balance Sheet"),
+                ("profit_loss_attached", "P&L Account"),
+                ("directors_list_attached", "Directors List"),
+                ("shareholders_list_attached", "Shareholders List"),
+            )
+            if field_name in verified and getattr(c, field_name, None) is False
+        ]
+        same_filing_evidence = self._facts_share_evidence_context(
+            c, "annual_return_filed", "annual_return_content_complete"
+        )
+        if filing_status_verified and content_verified and same_filing_evidence:
+            self._add_flag(ComplianceFlag(
+                rule_id="AR-004",
+                flag_code="ANNUAL_RETURN_VERIFIED_INCOMPLETE",
+                severity=Severity.YELLOW,
+                score_impact=8,
+                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                description=(
+                    "Authenticated RJSC filing evidence and a verified content "
+                    "fact establish that the annual list/return is incomplete "
+                    "under Section 36 and Schedule X."
+                ),
+                statutory_basis="Section 36, Schedule X, Companies Act 1994 (Bangladesh)",
+                state=RuleState.NON_COMPLIANT,
+                eval_state="VIOLATION",
+                detail={
+                    "missing": missing,
+                    "verified_fact_keys": sorted(
+                        verified.intersection({
+                            "annual_return_content_complete",
+                            "schedule_x_attached",
+                            "balance_sheet_attached",
+                            "profit_loss_attached",
+                            "directors_list_attached",
+                            "shareholders_list_attached",
+                        })
+                    ),
+                    "filing_status_fact_verified": True,
+                },
+            ))
+        else:
+            self._add_flag(ComplianceFlag(
+                rule_id="AR-004",
+                flag_code="ANNUAL_RETURN_CONTENT_REQUIRES_VERIFICATION",
                 severity=Severity.NOT_EVALUATED,
                 score_impact=0,
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                 description=(
-                    f"{c.unfiled_returns_count} annual returns are reported outstanding. "
-                    "This is an internal review signal only; backlog alone does not "
-                    "establish Registrar strike-off, dissolution or director liability."
+                    "The profile reports incomplete annual-return content, but "
+                    "the filing receipt and content checklist are not both "
+                    "verified. This is an evidence-review prompt, not a breach."
                 ),
-                statutory_basis=(
-                    "Section 36 and Schedule X (annual-return duty); Section 346 "
-                    "governs a separate Registrar strike-off procedure."
-                ),
-                state=RuleState.REQUIRES_LAWYER_JUDGMENT,
+                statutory_basis="Section 36, Schedule X, Companies Act 1994 (Bangladesh)",
+                state=RuleState.UNKNOWN,
                 eval_state="UNKNOWN",
-                is_black_override=False,
-                escalation_pending=True,
-                detail={"unfiled_count": c.unfiled_returns_count},
+                detail={"reported_missing": missing},
             ))
 
-        if c.unfiled_returns_count is not None and c.unfiled_returns_count >= 3:
-            self._add_flag(ComplianceFlag(
-                rule_id="AR-003",
-                flag_code="ANNUAL_RETURN_BACKLOG_REVIEW_REQUIRED",
-                severity=Severity.NOT_EVALUATED,
-                score_impact=0,
-                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                description=(
-                    f"{c.unfiled_returns_count} annual returns are reported outstanding. "
-                    "A three-year backlog does not itself prove that RJSC has begun "
-                    "Section 346 proceedings, that the company is dissolved, or that "
-                    "a director has incurred a separate penalty."
-                ),
-                statutory_basis=(
-                    "Section 36 and Schedule X (annual-return duty); Section 346 "
-                    "requires separate Registrar grounds and statutory notice steps."
-                ),
-                state=RuleState.REQUIRES_LAWYER_JUDGMENT,
-                eval_state="UNKNOWN",
-                is_black_override=False,
-                escalation_pending=True,
-                detail={"unfiled_count": c.unfiled_returns_count},
-            ))
-
-        if c.annual_return_filed and c.annual_return_content_complete is False:
-            verified = set(getattr(c, "verified_fact_keys", ()) or ())
-            filing_status_verified = "annual_return_filed" in verified
-            content_verified = "annual_return_content_complete" in verified
-            missing = [
-                label
-                for field_name, label in (
-                    ("schedule_x_attached", "Schedule X"),
-                    ("balance_sheet_attached", "Balance Sheet"),
-                    ("profit_loss_attached", "P&L Account"),
-                    ("directors_list_attached", "Directors List"),
-                    ("shareholders_list_attached", "Shareholders List"),
-                )
-                if field_name in verified and getattr(c, field_name, None) is False
-            ]
-            same_filing_evidence = self._facts_share_evidence_context(
-                c, "annual_return_filed", "annual_return_content_complete"
-            )
-            if filing_status_verified and content_verified and same_filing_evidence:
-                self._add_flag(ComplianceFlag(
-                    rule_id="AR-004",
-                    flag_code="ANNUAL_RETURN_VERIFIED_INCOMPLETE",
-                    severity=Severity.YELLOW,
-                    score_impact=8,
-                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description=(
-                        "Authenticated RJSC filing evidence and a verified content "
-                        "fact establish that the annual list/return is incomplete "
-                        "under Section 36 and Schedule X."
-                    ),
-                    statutory_basis="Section 36, Schedule X, Companies Act 1994 (Bangladesh)",
-                    state=RuleState.NON_COMPLIANT,
-                    eval_state="VIOLATION",
-                    detail={
-                        "missing": missing,
-                        "verified_fact_keys": sorted(
-                            verified.intersection({
-                                "annual_return_content_complete",
-                                "schedule_x_attached",
-                                "balance_sheet_attached",
-                                "profit_loss_attached",
-                                "directors_list_attached",
-                                "shareholders_list_attached",
-                            })
-                        ),
-                        "filing_status_fact_verified": True,
-                    },
-                ))
-            else:
-                self._add_flag(ComplianceFlag(
-                    rule_id="AR-004",
-                    flag_code="ANNUAL_RETURN_CONTENT_REQUIRES_VERIFICATION",
-                    severity=Severity.NOT_EVALUATED,
-                    score_impact=0,
-                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description=(
-                        "The profile reports incomplete annual-return content, but "
-                        "the filing receipt and content checklist are not both "
-                        "verified. This is an evidence-review prompt, not a breach."
-                    ),
-                    statutory_basis="Section 36, Schedule X, Companies Act 1994 (Bangladesh)",
-                    state=RuleState.UNKNOWN,
-                    eval_state="UNKNOWN",
-                    detail={"reported_missing": missing},
-                ))
-
-    # ───────────────────────────────────────────────────────────────────
-    # MODULE 4: DIRECTORS
-    # ───────────────────────────────────────────────────────────────────
+# ───────────────────────────────────────────────────────────────────
+# MODULE 4: DIRECTORS
+# ───────────────────────────────────────────────────────────────────
     def _run_director_rules(self, c: CompanyProfile) -> None:
         for change in c.director_changes:
             deadline_rule_id = (
