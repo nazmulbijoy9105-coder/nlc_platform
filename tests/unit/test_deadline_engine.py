@@ -228,11 +228,14 @@ def test_deadline_table_hash_binds_direction_and_holiday_payload():
     assert deadline_table_hash([base]) != deadline_table_hash([holiday])
 
 
-def test_enabled_deadline_requires_explicit_trigger_day_and_holiday_policy():
-    with pytest.raises(ValueError, match="calendar/holiday"):
+def test_deadline_rejects_unsupported_adjustment():
+    with pytest.raises(ValueError, match="^unsupported deadline adjustment: NEXT_BUSINESS_DAY$"):
         replace(row(), adjustment="NEXT_BUSINESS_DAY")
-    with pytest.raises(ValueError, match="calendar/holiday"):
-        replace(row(), exclude_trigger_day=False)
+
+
+def test_enabled_business_day_adjustment_requires_cited_calendar():
+    with pytest.raises(ValueError, match="requires a cited holiday calendar"):
+        replace(row(), adjustment="FOLLOWING")
 
 
 def rule_definition(rule_id: str, days: int, form: str, anchor: str, direction: str = "AFTER_EVENT"):
@@ -559,6 +562,21 @@ def test_definition_and_source_effective_to_dates_are_inclusive():
     ) == DeadlineStatus.INSUFFICIENT_DATA
 
 
+def test_same_event_versions_fail_closed_only_on_shared_inclusive_boundary():
+    old = replace(
+        row(2), event_type="OTHER", effective_from=date(2026, 1, 1),
+        source_effective_to=date(2026, 1, 10), definition_version="synthetic-old",
+    )
+    new = replace(
+        row(3), event_type="OTHER", effective_from=date(2026, 1, 10),
+        definition_version="synthetic-new",
+    )
+    with use_deadline_registry((old, new)):
+        assert deadline_due_date_for_rule("CAP-002", date(2026, 1, 9), event_type="OTHER") == date(2026, 1, 11)
+        assert deadline_due_date_for_rule("CAP-002", date(2026, 1, 10), event_type="OTHER") is None
+        assert deadline_due_date_for_rule("CAP-002", date(2026, 1, 11), event_type="OTHER") == date(2026, 1, 14)
+
+
 def test_multiple_event_definitions_are_selected_by_explicit_event_type():
     appointment = replace(row(14), event_type="APPOINTMENT", definition_version="appointment")
     cessation = replace(row(21), event_type="CESSATION", definition_version="cessation")
@@ -608,6 +626,15 @@ def test_following_adjustment_uses_explicit_weekends_and_cited_holidays():
     assert deadline_due_date(definition, date(2026, 1, 1)) == date(2026, 1, 5)
 
 
-def test_trigger_day_inclusion_is_applied_to_calendar_day_period():
-    definition = replace(row(1), exclude_trigger_day=False)
-    assert deadline_due_date(definition, date(2026, 1, 1)) == date(2026, 1, 1)
+@pytest.mark.parametrize(
+    ("exclude_trigger_day", "due_date"),
+    [(False, date(2026, 1, 1)), (True, date(2026, 1, 2))],
+)
+def test_trigger_day_counting_changes_the_calendar_day_filing_boundary(exclude_trigger_day, due_date):
+    definition = replace(row(1), exclude_trigger_day=exclude_trigger_day)
+    event = date(2026, 1, 1)
+    assert deadline_due_date(definition, event) == due_date
+    assert evaluate("CAP-002", event, due_date, definitions=[definition]) == DeadlineStatus.COMPLIANT
+    assert evaluate(
+        "CAP-002", event, due_date + timedelta(days=1), definitions=[definition],
+    ) == DeadlineStatus.VIOLATION
