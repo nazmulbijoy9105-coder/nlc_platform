@@ -263,6 +263,12 @@ class CompanyProfile:
     annual_list_anchor_date: date | None = None
     annual_list_anchor_verified: bool = False
     annual_list_anchor_evidence_ref: str | None = None
+    annual_list_filed: bool | None = None
+    annual_list_filed_date: date | None = None
+    annual_list_filing_status_verified: bool = False
+    annual_list_filing_status_evidence_ref: str | None = None
+    annual_list_filing_status_verified_at: date | None = None
+    annual_list_filing_status_verified_by: str | None = None
     # Sections 183/190 event dates are distinct: the accounts are laid at
     # the AGM, then the 30-day Registrar clock starts from that laying date.
     financial_statements_laid_date: date | None = None
@@ -2642,13 +2648,12 @@ class NLCRuleEngine:
         if anchor_date is not None:
             verified = set(getattr(c, "verified_fact_keys", ()) or ())
             filing_status_verified = (
-                c.annual_return_filing_status_verified is True
-                and bool(c.annual_return_filing_status_evidence_ref)
-                and c.annual_return_filing_status_verified_at is not None
-                and bool(c.annual_return_filing_status_verified_by)
+                c.annual_list_filing_status_verified is True
+                and bool(c.annual_list_filing_status_evidence_ref)
+                and c.annual_list_filing_status_verified_at is not None
+                and bool(c.annual_list_filing_status_verified_by)
                 and c.annual_list_anchor_verified is True
                 and bool(c.annual_list_anchor_evidence_ref)
-                and {"annual_list_anchor_date", "annual_return_filed"}.issubset(verified)
             )
             deadline = deadline_due_date_for_rule("AR-001", anchor_date)
             deadline_definition = get_deadline_definition("AR-001", anchor_date)
@@ -2687,7 +2692,7 @@ class NLCRuleEngine:
                     eval_state="UNKNOWN",
                     detail={"annual_list_anchor_date": str(anchor_date), "deadline": str(deadline)},
                 ))
-            elif c.annual_return_filed is False and self.today > deadline:
+            elif c.annual_list_filed is False and self.today > deadline:
                 delay = (self.today - deadline).days
                 severity = Severity.RED if delay > 90 else Severity.YELLOW
                 self._add_flag(ComplianceFlag(
@@ -2705,9 +2710,9 @@ class NLCRuleEngine:
                         "deadline_period_value": period_value,
                         "deadline_period_unit": period_unit,
                         "anchor_event": "annual_list_anchor_date",
-                        "evidence_ref": c.annual_return_filing_status_evidence_ref,
-                        "verified_at": str(c.annual_return_filing_status_verified_at),
-                        "verified_by": c.annual_return_filing_status_verified_by,
+                        "evidence_ref": c.annual_list_filing_status_evidence_ref,
+                        "verified_at": str(c.annual_list_filing_status_verified_at),
+                        "verified_by": c.annual_list_filing_status_verified_by,
                     },
                 ))
             elif (
@@ -2715,7 +2720,7 @@ class NLCRuleEngine:
                 and c.annual_return_filed_date is not None
                 and c.annual_return_filed_date > deadline
             ):
-                delay = (c.annual_return_filed_date - deadline).days
+                delay = (c.annual_list_filed_date - deadline).days
                 severity = Severity.RED if delay > 90 else Severity.YELLOW
                 self._add_flag(ComplianceFlag(
                     rule_id="AR-001",
@@ -2727,14 +2732,14 @@ class NLCRuleEngine:
                     statutory_basis="Section 36 (Schedule X), Companies Act 1994 (Bangladesh)",
                     detail={
                         "delay_days": delay,
-                        "filed_date": str(c.annual_return_filed_date),
+                        "filed_date": str(c.annual_list_filed_date),
                         "deadline": str(deadline),
                         "evidence_ref": c.annual_return_filing_status_evidence_ref,
                         "verified_at": str(c.annual_return_filing_status_verified_at),
                         "verified_by": c.annual_return_filing_status_verified_by,
                     },
                 ))
-            elif c.annual_return_filed is None:
+            elif c.annual_list_filed is None:
                 self._add_flag(ComplianceFlag(
                     rule_id="AR-001",
                     flag_code="ANNUAL_RETURN_FILING_STATUS_CONTRADICTORY",
