@@ -5000,10 +5000,18 @@ class NLCRuleEngine:
                 "financial_statements_filed" in verified
                 and self._fact_has_evidence_context(c, "financial_statements_filed")
             )
+            accounts_period_verified = (
+                c.financial_statements_financial_year is not None
+                and c.financial_statements_financial_year == c.accounts_financial_year
+                and "financial_statements_financial_year" in verified
+                and self._fact_has_evidence_context(
+                    c, "financial_statements_financial_year"
+                )
+            )
             if (
                 c.accounts_agm_held is True
                 and c.accounts_agm_held_verified is True
-                and c.financial_statements_financial_year == c.accounts_financial_year
+                and accounts_period_verified
             ):
                 trigger_date = (
                     c.financial_statements_laid_date
@@ -5020,6 +5028,7 @@ class NLCRuleEngine:
             elif (
                 c.accounts_agm_held is False
                 and c.accounts_agm_held_verified is True
+                and accounts_period_verified
                 and self._agm_history_is_verified(c)
                 and c.accounts_financial_year == self.today.year
             ):
@@ -5042,10 +5051,14 @@ class NLCRuleEngine:
             else:
                 trigger_date = None
                 trigger_kind = (
-                    "HISTORICAL_FINANCIAL_YEAR_REQUIRES_YEAR_SPECIFIC_AGM_DUE_DATE"
-                    if c.accounts_financial_year is not None
-                    and c.accounts_financial_year != self.today.year
-                    else "UNRESOLVED_AGM_OR_LAYING_EVENT"
+                    "ACCOUNTS_FINANCIAL_YEAR_UNRESOLVED"
+                    if not accounts_period_verified
+                    else (
+                        "HISTORICAL_FINANCIAL_YEAR_REQUIRES_YEAR_SPECIFIC_AGM_DUE_DATE"
+                        if c.accounts_financial_year is not None
+                        and c.accounts_financial_year != self.today.year
+                        else "UNRESOLVED_AGM_OR_LAYING_EVENT"
+                    )
                 )
             candidate_deadline = (
                 trigger_date + timedelta(days=30) if trigger_date is not None else None
