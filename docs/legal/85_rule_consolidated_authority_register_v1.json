@@ -16273,11 +16273,11 @@
           "title": "BIDA Procedure 2023 — underlying circular dated 29 May 2023; Bangladesh Gazette publication 7 September 2023",
           "url": "https://www.dpp.gov.bd/upload_file/gazettes/50274_17214.pdf",
           "date": "2023-05-29",
-          "note": "Official resource index identifies the guideline; exact downloadable instrument/version and Gazette locator still need pinning.",
+          "note": "The official DPP Gazette PDF dated 7 September 2023 contains the BIDA Procedure circular dated 29 May 2023. Captured bytes are recorded in workflow artifact 16808673544 and the source-hash register. The exact provision applicable to the NLC INC-006 trigger, current legal effect and amendment history remain unresolved.",
           "publication_date": "2023-09-07",
           "effective_from": null,
           "effective_to": null,
-          "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
+          "status": "OFFICIAL_GAZETTE_RECORD_LOCATED; RULE_MAPPING_AND_OPERATIVE_EFFECT_OPEN",
           "claimed_effective_from": "2023-05-29",
           "claimed_effect_status": "UNVALIDATED_TEXTUAL_CLAIM"
         },
@@ -16298,7 +16298,15 @@
           "primary_source_url": "https://www.dpp.gov.bd/upload_file/gazettes/50274_17214.pdf",
           "operative_interval_status": "NOT_VALIDATED",
           "legal_review_status": "NOT_VALIDATED",
-          "historical_version_mapping_status": "NOT_VALIDATED"
+          "historical_version_mapping_status": "NOT_VALIDATED",
+          "gazette_publication_verified": true,
+          "gazette_publication_date": "2023-09-07",
+          "instrument_circular_date": "2023-05-29",
+          "located_provision_leads": [
+            "6.5.2.3",
+            "Appendix 4, Part (গ), item 13"
+          ],
+          "rule_to_provision_mapping_status": "NOT_CONFIRMED"
         },
         "legacy_59_row": null
       },
