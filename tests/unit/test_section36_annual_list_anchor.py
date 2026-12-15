@@ -10,6 +10,7 @@ def test_ar001_does_not_substitute_last_agm_for_first_or_only_ordinary_meeting()
         company_id="section36-anchor-test",
         company_name="Section 36 Anchor Test Ltd",
         company_type="PRIVATE_LIMITED",
+        has_share_capital=True,
         agm_count=2,
         agm_history_verified=True,
         agm_history_evidence_ref="agm-history://verified",
@@ -17,6 +18,13 @@ def test_ar001_does_not_substitute_last_agm_for_first_or_only_ordinary_meeting()
         agm_history_verified_by="reviewer-1",
         last_agm_date=date(2025, 12, 15),
         annual_list_anchor_date=None,
+        verified_fact_keys=frozenset({"has_share_capital"}),
+        verified_fact_context={
+            "has_share_capital": {
+                "verification_status": "VERIFIED",
+                "source_reference": "incorporation-document://share-capital",
+            }
+        },
     )
     output = NLCRuleEngine(today=date(2026, 12, 15)).evaluate(profile)
     findings = [flag for flag in output.flags if flag.rule_id == "AR-001"]
@@ -35,10 +43,17 @@ def test_ar001_requires_verified_first_or_only_ordinary_meeting_anchor():
         company_id="section36-unverified-anchor-test",
         company_name="Section 36 Unverified Anchor Ltd",
         company_type="PRIVATE_LIMITED",
+        has_share_capital=True,
         annual_list_anchor_date=date(2026, 4, 15),
         annual_list_anchor_verified=False,
         annual_list_anchor_evidence_ref=None,
-        verified_fact_keys=frozenset(),
+        verified_fact_keys=frozenset({"has_share_capital"}),
+        verified_fact_context={
+            "has_share_capital": {
+                "verification_status": "VERIFIED",
+                "source_reference": "incorporation-document://share-capital",
+            }
+        },
     )
     output = NLCRuleEngine(today=date(2026, 12, 15)).evaluate(profile)
     finding = next(flag for flag in output.flags if flag.rule_id == "AR-001")
