@@ -281,3 +281,12 @@ New companion evidence schema:
 This v2 specification replaces the earlier narrower evidence list for research planning. It requires company-type proof and event-date inputs, expands ACC-001 to include accounting period, overseas business/interests, Registrar extension, audit/report and 14-day inspection evidence, expands AR-001 to include the first 18-month list and member/share-transfer snapshot, separates company and auditor notification duties under s.210, and explicitly excludes OPCs from the ordinary private-company pilot unless separately adjudicated.
 
 **Evidence acquisition status is unchanged:** all 12 bundles are still NOT_ACQUIRED as real company records; synthetic fixtures remain synthetic only. The schema is an intake specification, not populated evidence.
+
+
+## 16. Adjudication workpack v2.1 update
+
+The 12-sheet adjudication/evidence workpack now has a dated v2.1 addendum incorporating the verified Actions artifact, inspected Act 7/2020 and Act 24/2020 Gazette texts, FRA 2015 PIE overlay, corrected s.81/s.183/s.36 requirements, OPC exclusion, and expanded v2 evidence intake schema:
+
+- `docs/research/BD_12_CASE_PRIMARY_SOURCE_ADJUDICATION_EVIDENCE_PACK_v2.md`
+
+The 12 sheets remain draft counsel-review workpapers. No independent legal reviewer signatures, factual authenticity determinations, frozen gold labels or benchmark runs exist.
