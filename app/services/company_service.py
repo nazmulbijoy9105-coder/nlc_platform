@@ -265,8 +265,19 @@ def _agm_history_summary(active_agms, history_marker_verified: bool) -> dict:
         max((row.agm_date for row in verified_held_agms), default=None)
         if history_verified else None
     )
+    # Section 36 uses the first or only ordinary general meeting in each
+    # calendar year. Preserve the event's own evidence rather than substituting
+    # last_verified_agm_date or an accounting financial-year label.
+    annual_list_meetings_by_calendar_year: dict[int, object] = {}
+    if history_verified:
+        for row in verified_held_agms:
+            year = row.agm_date.year
+            existing = annual_list_meetings_by_calendar_year.get(year)
+            if existing is None or row.agm_date < existing.agm_date:
+                annual_list_meetings_by_calendar_year[year] = row
     return {
         "annual_agms": annual_agms,
+        "annual_list_meetings_by_calendar_year": annual_list_meetings_by_calendar_year,
         "agm_history_verified": history_verified,
         "agm_count": len(verified_held_agms) if history_verified else None,
         "last_agm_date": last_verified_agm_date,
@@ -853,6 +864,9 @@ class CompanyService(BaseService[Company]):
         first_agm_date_verified_at = agm_history["first_agm_date_verified_at"]
         first_agm_date_verified_by = agm_history["first_agm_date_verified_by"]
         annual_agms = agm_history["annual_agms"]
+        annual_list_anchor_row = agm_history[
+            "annual_list_meetings_by_calendar_year"
+        ].get(assessment_date.year)
         latest_financial_year = max((row.financial_year for row in annual_agms), default=None)
         latest_year_rows = [
             row for row in annual_agms if row.financial_year == latest_financial_year
@@ -1068,6 +1082,16 @@ class CompanyService(BaseService[Company]):
             # AGM State
             "agm_count": agm_count,
             "last_agm_date": last_verified_agm_date,
+            "annual_list_anchor_date": (
+                annual_list_anchor_row.agm_date if annual_list_anchor_row else None
+            ),
+            "annual_list_anchor_verified": bool(
+                agm_history_verified and annual_list_anchor_row is not None
+            ),
+            "annual_list_anchor_evidence_ref": (
+                annual_list_anchor_row.agm_held_evidence_ref
+                if annual_list_anchor_row else None
+            ),
             "agm_history_verified": agm_history_verified,
             "agm_history_evidence_ref": company.agm_history_evidence_ref if agm_history_verified else None,
             "agm_history_verified_at": (
