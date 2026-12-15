@@ -1,0 +1,34 @@
+name: Research synthetic fixture checks
+
+on:
+  push:
+    branches:
+      - research/dual-gate-accountability-dossier-20261215
+    paths:
+      - "research_tools/synthetic_company_gate_check.py"
+      - "docs/research/BD_SYNTHETIC_COMPANY_DELTA_COMPONENTS_v1.json"
+      - ".github/workflows/research-synthetic-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-fixture-integrity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout research branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/dual-gate-accountability-dossier-20261215
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate JSON syntax
+        run: python -m json.tool docs/research/BD_SYNTHETIC_COMPANY_DELTA_COMPONENTS_v1.json > /dev/null
+      - name: Compile checker
+        run: python -m py_compile research_tools/synthetic_company_gate_check.py
+      - name: Run synthetic-only and abstention checks
+        run: python research_tools/synthetic_company_gate_check.py
