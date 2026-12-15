@@ -48,10 +48,11 @@ The official consolidated text reviewed for this sheet states:
 | s.183(3) | Audit, auditor's report attachment/reference, reading at meeting and member inspection | An audit report alone does not prove presentation at the AGM |
 | s.183(4) | Maximum financial-year/accounting-period duration, subject to Registrar special permission | Does not replace the distinct nine-/twelve-month end-date test in s.183(2) |
 | s.183(5) | Director's reasonable-steps responsibility and penalty provision | Does not identify the responsible director or prove absence of reasonable steps without evidence |
-| s.183(6) | Pre-meeting inspection availability at registered office for at least 14 days | Does not prove actual member inspection or actual presentation at the AGM |
+| s.183(6) | Pre-meeting inspection availability at registered office for at least 14 days | Does not prove actual member inspection, circulation to entitled recipients or actual presentation at the AGM |
 | s.184 | Required directors' report accompanying every balance sheet laid before a general meeting; report contents and signature | Does not replace the s.183 presentation, audit or inspection requirements |
 | s.185(1)–(7) | Statutory form/content, permitted exceptions/variations, disclosures and responsibility provisions; s.185(2A)–(2B) adds the PIE-specific FRC-standard/listed-auditor-report and Registrar-acceptance overlay | Does not itself prove that the correct statements were presented at the relevant AGM; PIE status must be independently established |
-| s.189 | Board approval and prescribed authentication/signatures before audit submission and issue/publication | Does not prove that signed statements were laid before the AGM |
+| s.189 | Board approval before authentication/submission to auditors; prescribed authentication/signatures; issue/publication requirements | Does not prove that signed statements were laid before the AGM |
+| s.191(1) | Separate advance circulation of the accounts and legally required accompanying documents to the specified entitled recipients at least 14 days before the meeting | Does not prove registered-office availability under s.183(6) or actual laying before the AGM |
 | s.210 | Auditor appointment/continuity provisions where the validity or timing of the audit engagement is disputed | Does not establish that the particular statements were actually audited or that the report was presented |
 
 Official consolidated Act starting point: https://bdlaws.minlaw.gov.bd/act-print-788.html
@@ -97,12 +98,22 @@ Official consolidated Act starting point: https://bdlaws.minlaw.gov.bd/act-print
 
 ### ACC-001-L6 — Pre-meeting inspection under s.183(6)
 
+- Keep this obligation distinct from the separate advance-circulation duty in s.191(1).
+
 - A copy of the balance sheet, relevant account and directors' report must be available at the registered office for inspection by members and other persons legally entitled to inspect for at least 14 days before the general meeting.
 - Evidence must address both the document set and the place/time of availability.
 - Dispatch of AGM notice, an email attachment to one member, or upload to a customer portal does not by itself prove that the statutory registered-office inspection obligation was met.
 - Whether a legally authorised electronic-access arrangement can satisfy the statutory registered-office requirement is not resolved by this sheet; obtain counsel's view and any applicable authority/Articles.
 
-### ACC-001-L7 — PIE-specific financial-statement presentation under s.185(2A)–(2B)
+### ACC-001-L7 — Advance circulation under s.191(1)
+
+- The official consolidated Companies Act text separately requires copies of the balance sheet, profit-and-loss or income-and-expenditure account, auditor's report and other legally required accompanying documents to be sent free of charge to the specified entitled recipients at least 14 days before the AGM.
+- Determine the precise recipient class, documents, exceptions and any applicable amendments from the operative s.191 text and Articles; do not assume that a registered-office inspection log proves dispatch.
+- Dispatch evidence, recipient list, exact attachment/version, date, delivery channel, returned mail/bounce, address history and custodian records should be retained.
+- A failure to prove dispatch is not automatically proof that dispatch did not occur; define the record universe and search completeness.
+- s.191 circulation is not cured merely by s.183(6) registered-office availability, and neither is cured by subsequent s.190 filing.
+
+### ACC-001-L8 — PIE-specific financial-statement presentation under s.185(2A)–(2B)
 
 - The official consolidated s.185 text includes subsections (2A) and (2B), with a footnote stating that they were inserted by Financial Reporting Act 2015 s.62(a).
 - Section 185(2A) applies to a company established as a PIE under FRA s.2(8) and requires the prescribed FRC-standard financial statements, listed auditor's report and necessary documents to be presented.
@@ -111,7 +122,7 @@ Official consolidated Act starting point: https://bdlaws.minlaw.gov.bd/act-print
 - Keep this s.185 presentation/annual-report acceptance condition distinct from s.190(1A)'s filing condition. The PIE routes, temporal thresholds and evidence requirements should reuse the ACC-002 PIE source analysis rather than be reinvented or silently copied as a final label.
 - Evidence: route-specific PIE status evidence; applicable FRC standards; statements and required documents; listed auditor status/identity at the relevant date; auditor report; annual report presentation and RJSC acceptance/rejection records.
 
-### ACC-001-L8 — Director responsibility under s.183(5)
+### ACC-001-L9 — Director responsibility under s.183(5)
 
 - The statutory language refers to a director failing to take all reasonable steps to comply.
 - Do not attribute a violation to every director automatically.
@@ -129,8 +140,9 @@ Official consolidated Act starting point: https://bdlaws.minlaw.gov.bd/act-print
 7. **Audit:** auditor appointment and consent; eligibility where challenged; engagement/acceptance; audit report in original form; report date; period covered; qualifications/adverse opinions; evidence it was attached or referred to at the foot of the statements; evidence it was read at the AGM.
 8. **Directors' report:** complete report, period, required s.184 disclosures, signatures/authority and any appendices.
 9. **Inspection:** dated copy set; registered-office location evidence; inspection log/register; custodian declaration; access dates covering at least 14 days before the meeting; evidence of any refusal, closure or access restriction; contemporaneous correspondence.
-10. **PIE overlay, if applicable:** FRA s.2(8) route evidence and operative threshold/workforce instruments; relevant FRC standards under FRA s.40; listed auditor identity/status and appointment; PIE financial statements and required documents; annual report and RJSC acceptance/rejection record. Reuse the source-version analysis in ACC-002 but adjudicate ACC-001's distinct presentation requirements.
-11. **Contradictions and integrity:** original bytes, SHA-256, issuer/custodian, acquisition method/time, certification status, chain of custody, version relationship, metadata, completeness, contradictory records and reviewer disposition.
+10. **Advance circulation under s.191(1):** the statutory recipient list, exact accounts/audit report/directors' report and other required attachments sent, dispatch date and channel, proof of dispatch/delivery, returned mail/bounce, address history and any exception relied upon. Keep this separate from s.183(6) office availability.
+11. **PIE overlay, if applicable:** FRA s.2(8) route evidence and operative threshold/workforce instruments; relevant FRC standards under FRA s.40; listed auditor identity/status and appointment; PIE financial statements and required documents; annual report and RJSC acceptance/rejection record. Reuse the source-version analysis in ACC-002 but adjudicate ACC-001's distinct presentation requirements.
+12. **Contradictions and integrity:** original bytes, SHA-256, issuer/custodian, acquisition method/time, certification status, chain of custody, version relationship, metadata, completeness, contradictory records and reviewer disposition.
 
 **Negative-evidence rule:** no upload, no inspection log, or missing AGM minutes is not by itself proof that presentation or inspection did not occur. A negative finding requires a defined record universe, a sufficiently complete search, identified custodians, search scope/date and corroborating evidence. Preserve both affirmative and negative evidence.
 
@@ -158,6 +170,8 @@ At minimum, the factual test bundle must distinguish:
 18. PIE status is unresolved; withhold the PIE-specific conclusion rather than assuming either PIE or non-PIE.
 19. PIE company presents accounts with a non-listed auditor's report; distinguish the s.185(2A)–(2B) presentation/Registrar acceptance issue from the s.183 audit/presentation propositions.
 20. PIE company presents an FRC-standard report pack but the annual report is not accepted by RJSC; distinguish substantive preparation, presentation and Registrar acceptance.
+21. Documents are available at the registered office for 14 days but not circulated to the s.191(1) recipient class; do not treat s.183(6) as curing s.191(1).
+22. Documents are circulated under s.191(1) but not available at the registered office for 14 days; do not treat circulation as curing s.183(6).
 
 These are proposed challenge vectors, not executed benchmark results.
 
@@ -217,6 +231,8 @@ These are proposed challenge vectors, not executed benchmark results.
 - Official BDLaws Companies Act 1994, consolidated Act: https://bdlaws.minlaw.gov.bd/act-print-788.html
 - Official BDLaws Companies Act 1994, s.185 (including PIE subsections and FRA 2015 insertion footnote): https://bdlaws.minlaw.gov.bd/act-print-788/section-print-33574.html
 - Official BDLaws Companies Act 1994, s.189: https://bdlaws.minlaw.gov.bd/act-print-788/section-print-33578.html
+- Official BDLaws Companies Act 1994, full consolidated text (s.191): https://bdlaws.minlaw.gov.bd/act-print-788.html
+- Controlled ten-evidence/twelve-scenario protocol: docs/research/ACC001_CONTROLLED_EVIDENCE_AND_BENCHMARK_PROTOCOL_v1.md
 - Official BDLaws Companies Act 1994, s.190 (separate ACC-002 filing duty): https://bdlaws.minlaw.gov.bd/act-print-788/section-print-33579.html
 - Financial Reporting Act 2015, official BDLaws: https://bdlaws.minlaw.gov.bd/act-print-1169.html
 - ICAB, *Corporate Laws and Practices* (2021), secondary explanatory material only; not a substitute for the Act: https://www.icab.org.bd/icabadmin/uploads/ckeditor/6665Corporate%20Laws%20Manual%20Final%202021.pdf
