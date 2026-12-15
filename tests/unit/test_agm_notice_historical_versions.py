@@ -10,7 +10,15 @@ from app.rule_engine.deadlines import (
 )
 
 
-def _notice_version(\n    *, effective_from: date, effective_to: date | None, days: int, source_url: str,\n):
+def _notice_version(
+    *,
+    effective_from: date,
+    effective_to: date | None,
+    days: int,
+    source_url: str,
+) -> DeadlineDefinition:
+    # Synthetic test fixtures exercise date selection only. They do not
+    # authenticate or release either legal version.
     return DeadlineDefinition(
         rule_id="AGM-003",
         form="AGM_NOTICE",
@@ -37,11 +45,13 @@ def test_agm003_selects_fourteen_day_version_before_2020_amendment():
         effective_from=date(1994, 12, 1),
         effective_to=date(2020, 11, 25),
         days=14,
+        source_url="https://bdlaws.minlaw.gov.bd/act-print-788.html",
     )
     current = _notice_version(
         effective_from=date(2020, 11, 26),
         effective_to=None,
         days=21,
+        source_url="https://bdlaws.minlaw.gov.bd/act-print-1353.html",
     )
     with use_deadline_registry((old, current)):
         selected = get_deadline_definition("AGM-003", date(2020, 11, 25))
@@ -57,11 +67,13 @@ def test_agm003_selects_twenty_one_day_version_from_2020_amendment_date():
         effective_from=date(1994, 12, 1),
         effective_to=date(2020, 11, 25),
         days=14,
+        source_url="https://bdlaws.minlaw.gov.bd/act-print-788.html",
     )
     current = _notice_version(
         effective_from=date(2020, 11, 26),
         effective_to=None,
         days=21,
+        source_url="https://bdlaws.minlaw.gov.bd/act-print-1353.html",
     )
     with use_deadline_registry((old, current)):
         selected = get_deadline_definition("AGM-003", date(2020, 11, 26))
@@ -77,11 +89,13 @@ def test_agm003_overlapping_historical_versions_are_not_guessed():
         effective_from=date(1994, 12, 1),
         effective_to=None,
         days=14,
+        source_url="https://bdlaws.minlaw.gov.bd/act-print-788.html",
     )
     second = _notice_version(
         effective_from=date(2020, 11, 26),
         effective_to=None,
         days=21,
+        source_url="https://bdlaws.minlaw.gov.bd/act-print-1353.html",
     )
     with use_deadline_registry((first, second)):
         assert get_deadline_definition("AGM-003", date(2021, 1, 1)) is None
