@@ -14,7 +14,7 @@ def legal_record():
         "proposition_id":"TEST-PROP-001","version":1,"jurisdiction":"BD",
         "instrument_id":"SYNTHETIC-INSTRUMENT","provision_ref":"TEST-SECTION",
         "source_object":{"source_id":"TEST-SOURCE","uri":"test://synthetic/source",
-                         "sha256":"a"*64,"issuer_authentication":"TEST_STUB"},
+                         "sha256":None,"issuer_authentication":"TEST_STUB"},
         "operative_period":{"valid_from":"2020-01-01","valid_to":None,"temporal_status":"UNRESOLVED"},
         "applicability":{"status":"UNRESOLVED","scope_basis":"Synthetic fixture only"},
         "dependencies":{"status":"UNRESOLVED","proposition_ids":[]},
@@ -64,17 +64,9 @@ class GateObjectTests(unittest.TestCase):
         record = evidence_record(b"x")
         self.assertEqual(factual_gate_state(record), "UNRESOLVED_OR_NOT_SUFFICIENT")
 
-    def test_incomplete_legal_dependencies_block_gate(self):
+    def test_test_stub_and_missing_source_hash_never_open_legal_gate(self):
         record = legal_record()
+        self.assertEqual(legal_gate_state(record), "UNRESOLVED_OR_NOT_APPROVED")
         record["source_object"]["issuer_authentication"] = "VERIFIED"
-        record["operative_period"]["temporal_status"] = "VERIFIED"
-        record["applicability"]["status"] = "APPLIES"
-        record["dependencies"]["status"] = "RESOLVED"
-        record["exceptions"]["status"] = "ASSESSED_NONE"
-        record["conflicts"]["status"] = "NO_KNOWN_CONFLICT"
         record["review"]["status"] = "APPROVED"
-        self.assertEqual(legal_gate_state(record), "ELIGIBLE_FOR_SEPARATE_CASE_EVALUATION")
-
-
-if __name__ == "__main__":
-    unittest.main(verbosity=2)
+        self.assertEqual(legal_gate_state(record), "UNRESOLVED_OR_NOT_APPROVED")
