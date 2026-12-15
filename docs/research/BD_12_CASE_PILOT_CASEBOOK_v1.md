@@ -258,3 +258,52 @@ If any of these cannot be completed, retain the case as `UNRESOLVED_NOT_IN_GOLD_
 
 ---
 **Document control:** Candidate research material only. Re-fetch all source records and verify current law before legal reliance, empirical scoring or publication.
+
+
+## 8. Errata and legal-scope update — 15 December 2026
+
+This section supersedes any earlier statement in this casebook that is inconsistent with the following corrections. The casebook remains a candidate case-selection document, not legal approval.
+
+### 8.1 Entity scope
+
+For this pilot, select **ordinary private limited companies only**. Exclude One Person Companies (OPCs) unless a separate OPC case pathway is expressly designed and adjudicated. Record documentary proof of company type for each case. Act 24/2020 introduced OPC-specific provisions: s.392চ provides an OPC directors' meeting rule of at least one meeting in each half-year; s.392ট applies ss.159–175 to OPCs with necessary adaptations. Do not apply ordinary-company s.96 or s.159 logic to an OPC without resolving these special provisions.
+
+### 8.2 AGM-001 and AGM-002 — corrected s.81 rule
+
+- First AGM: may be held within 18 months of incorporation; if held within that period, no other AGM is required in the incorporation year or the following year.
+- Subsequent AGMs: one in each English calendar year and no more than 15 months between successive AGMs.
+- Registrar extension: for a subsequent AGM, application must be made within 30 days after the prescribed date; the extension is limited to the earlier of 90 days or 31 December of the relevant calendar year. The first-AGM case is excluded from this extension route.
+
+The earlier text describing the first-AGM period as merely a “repository seed claim” is superseded. These are the current BDLaws consolidated-text provisions; event-date historical versions and any actual Registrar order still require verification.
+
+### 8.3 AGM-003 — corrected amendment chain
+
+- Act 7/2020 s.8 removes seal-related wording in Companies Act s.85(2)(ch); it is not the source of the 21-day notice period.
+- Act 24/2020 s.5(a) substitutes 21 days for 14 days in s.85(1)(a), effective immediately on 26-Nov-2020 under s.1(2).
+- Act 24/2020 s.5(b)-(c) also changes s.85(1)(b) and adds provisions concerning special business at extraordinary general meetings, supporting-document inspection and shareholder agenda proposals.
+
+The 21-day notice boundary is therefore 26-Nov-2020, not an unresolved commencement date.
+
+### 8.4 ACC-001 — corrected s.183 scope
+
+The earlier summary is incomplete if it tests only whether accounts were presented. The case must account for:
+- s.183(1): presentation of accounts at each AGM;
+- s.183(2): first-AGM and subsequent-AGM accounting periods; ordinarily nine months before the AGM, or twelve months where the company has business/interests outside Bangladesh; Registrar extension up to three months on timely application;
+- s.183(3)-(5): audit/report and director responsibilities; and
+- s.183(6): accounts, auditor's report and directors' report open for inspection at the registered office for at least 14 days before the general meeting.
+
+The factual bundle must capture financial year-end, accounting period, overseas business/interests, any Registrar extension, signed accounts, auditor's report, directors' report, inspection availability, AGM notice and minutes/presentation evidence. Section 183 presentation is distinct from section 190 filing.
+
+### 8.5 AR-001 — corrected s.36 scope
+
+Section 36 includes the first annual list within 18 months after incorporation, annual recurrence thereafter, prescribed member/share-transfer snapshot particulars, and completion of the list/summary within 21 days after the first or only general meeting of the year, with the prescribed extract and certification filed in the same period. Verify Schedule X version and company share-capital applicability. Do not anchor the 21-day return deadline to s.190.
+
+### 8.6 ACC-002 — PIE qualification
+
+FRA 2015 s.62(b) inserts Companies Act s.190(1A) for a company established as a public-interest entity under FRA s.2(8). The overlay requires the relevant FRC standards under FRA s.40. Prove PIE status and temporal applicability for the tested company; do not apply it to every private limited company.
+
+### 8.7 Source and benchmark status
+
+The targeted amendment search has inspected the full Gazette PDFs for Act 7/2020 and Act 24/2020 and the FRA 2015 Act. It has not completed a year-bounded Gazette search for every pilot provision from 1994 to each relevant event date. For provisions where no direct amendment appeared in those three instruments, record “no direct amendment identified in instruments reviewed” rather than “never amended.”
+
+No independent counsel gold labels are frozen. No real company evidence corpus has been acquired. Synthetic fixtures remain test-only. B0/B1/P1/C1 remains NOT EXECUTED.
