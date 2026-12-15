@@ -152,22 +152,29 @@ PR #486 was merged as a pure reference contract, but its own description says it
 
 ### 6.2 PR #518 CI snapshot
 
-At inspection, the following checks were reported completed successfully:
+At the first status inspection, several checks were still running. A subsequent exact-head check/log inspection updated that picture:
+
+Completed successfully:
 - Security closure structure;
 - API contract smoke;
 - Dependency license policy;
 - SBOM;
 - Secret scan;
-- Worker health.
-
-The following were still in progress:
+- Worker health;
 - Tenant isolation (PostgreSQL RLS);
-- Legal engine assurance;
 - Alembic single head;
-- General CI;
 - CodeQL SAST.
 
-This is a point-in-time CI observation, not a final check result. Recheck exact-head GitHub Actions before any release or manuscript statement about passing tests.
+Failed:
+- Legal engine assurance (run 49534340086). The failing job chain includes `legal-rule-catalogue-parity` and `legal-engine-p0`.
+- The concrete failing test is `tests/unit/test_85_rule_authority_register.py::test_source_snapshot_discrepancy_prevents_legal_completeness`. It expected `source_reconciliation.discrepancy_status == "UNRESOLVED"`, but the current authority register now records `RECONCILED_COUNTING_BASIS_LEGAL_MAPPING_OPEN`.
+- The register's reconciliation says the counting discrepancy is resolved as a counting-basis issue (78/85 exact candidate mappings; VAT-003 excluded as non-mappable), while legal mapping remains open. The test expectation appears stale relative to the updated register semantics. This is a likely test/contract mismatch, not proof that legal mapping is complete.
+- The dependent `legal-engine-p0` job failed because the catalogue result was failure; scope, provenance and publication sub-results succeeded.
+
+Still running at the latest check:
+- General CI (run 49534340389).
+
+The exact CI snapshot is time-sensitive. Do not claim PR #518 is green, merge-ready in the sense of passing all required checks, or production-released until the failing test/contract is reconciled and all required checks pass on the final head.
 
 ### 6.3 Architecture and implementation evidence
 
