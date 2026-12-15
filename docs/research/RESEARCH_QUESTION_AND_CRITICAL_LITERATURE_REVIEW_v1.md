@@ -21,7 +21,7 @@ The unit of analysis is the frozen rule–company-fact–evaluation-date case, n
 
 ### Primary research question
 
-**RQ1.** In Bangladesh corporate-law compliance cases, does an explicit dual-gate authorisation mechanism—requiring independently sufficient legal authority and factual evidence before an adverse compliance conclusion can affect a disposition or score—reduce unsupported definitive/adverse conclusions compared with citation-only and provenance-only baselines, without producing an unacceptable increase in false withholding?
+**RQ1.** In Bangladesh corporate-law compliance cases, does an operational mechanism that separately evaluates legal-basis sufficiency and factual-evidence sufficiency, represents ordered legal dependencies, and blocks adverse score release when either gate is unresolved reduce unsupported adverse dispositions compared with (i) citation-only and provenance-only baselines and (ii) a faithful implementation of Gupta's regulatory evidentiary-closure audit protocol, without producing an unacceptable increase in false withholding?
 
 This is the central question. It is falsifiable and connects the mechanism to a consequential output rather than citation quality alone.
 
@@ -73,23 +73,24 @@ The NLC paper must go beyond citation correctness as the sole outcome. A citatio
 
 ### 3.5 Closest prior work: regulatory evidentiary closure (Gupta, 2026)
 
-**This paper materially narrows the defensible novelty claim and must be addressed directly.**
+**Full-text audit completed 16 December 2026. This is the closest conceptual prior art and materially narrows the defensible novelty claim.**
 
-Gupta's *Regulatory evidentiary closure as a formal framework for citation faithfulness in large language models* (published 20 November 2026) defines a conclusion-relative standard: source support for an atomic claim does not establish that the cited source set covers all material elements required for a regulated conclusion. It formalises source existence, domain-indexed claim support and coverage of material elements; provides a reviewer-facing audit protocol; and expressly includes exception and scope checks and abstention where closure fails.
+Gupta's *Regulatory evidentiary closure as a formal framework for citation faithfulness in large language models* (published 20 November 2026) defines a conclusion-relative standard: source support for an atomic claim does not establish that the cited source set covers all material elements required for a regulated conclusion. It formalises source existence, domain-indexed claim support and closure as relations over an authorised corpus, cited source set, generated claims, material elements and regulated conclusion. Its nine-step reviewer protocol includes source authority, claim support, material-element mapping, exception/scope checks, coverage, abstention/qualification and reviewer signoff.
 
-This is conceptually close to the NLC dual-gate thesis. The NLC paper must not claim to be the first framework to distinguish citation support from conclusion-level sufficiency, the first to require coverage of material elements, or the first to propose abstention and an audit record for regulated conclusions.
+The full text expressly covers authority hierarchy, applicability, exceptions, effective dates, evidentiary hierarchy and burden of proof as aspects of domain-indexed support. It also discusses correction-worthy failure conditions and preserves a reviewer-facing audit record. Therefore, NLC cannot claim that it is first to require conclusion-relative sufficiency, source authority checks, exception/scope review, temporal review, material-element coverage, abstention or audit signoff.
 
-Gupta also identifies important limitations: the framework is theoretical and has not been validated through inter-rater studies, time-to-audit benchmarking, field deployment or comparison with expert review; it requires domain-specific implementation; and its material elements are unordered, so dependencies between elements can cause a positive coverage result even when a prerequisite is unsatisfied. The article expressly identifies dependency modelling as future work.
+The article also states that the framework is theoretical and has not been validated through inter-rater agreement studies, time-to-audit benchmarking, field deployment or comparison with expert regulatory review. Its most consequential reliability issue is the expert-defined material-element set: defensible alternative decompositions can change closure verdicts, and the paper calls for inter-rater agreement, comparison with authoritative element structures and verdict-sensitivity measurement.
 
-The defensible NLC research opportunity is a domain-specific operational and empirical extension, not a competing abstract definition of closure:
-1. separately assess legal-authority sufficiency and factual-evidence sufficiency, rather than treating all material elements as one undifferentiated coverage set;
-2. model legally ordered dependencies, event-date source versions, commencement/effective periods, company-type applicability and exceptions in Bangladesh corporate law;
-3. connect gate states to an actual controlled consequence—whether an adverse compliance disposition or score may be released;
-4. preserve unresolved legal interpretation, conflicting evidence and reviewer authorisation as explicit states;
-5. test the mechanism through independent adjudication and controlled B0/B1/P1/C1 comparison, including correct withholding and false withholding;
-6. test source/evidence correction impact while preserving historical decisions.
+The NLC research must therefore treat Gupta's framework as a direct conceptual comparator, not merely a neighbouring citation. A faithful implementation of its nine-step protocol should be added as a comparator condition (REC-1) if it can be operationalised without distorting the published method. If implementation is not feasible, conduct a structured protocol-level comparison and state the limitation. Do not label a simplified checklist as Gupta's implementation.
 
-These are proposed differences to be implemented and evaluated, not assumed advantages. The paper should include a direct comparison table against Gupta's framework and revise its contribution claim if full-text review or later work shows closer overlap.
+The remaining candidate contribution is narrower and must be tested:
+1. **Two distinct gate objects:** a legal-basis gate and a factual-evidence gate, with separate states, failure reasons and reviewer responsibilities. This distinction is a proposed operational decomposition; Gupta's domain-indexed support and material-element coverage may already subsume much of it, so the paper must show a concrete difference rather than merely rename categories.
+2. **Ordered legal dependencies:** model prerequisite relations between propositions (for example, a legal trigger depending on entity status, event date, commencement, exception and prior procedural event), rather than only checking unordered coverage of material elements. Test whether order-sensitive dependency validation detects cases that a flat coverage matrix would pass incorrectly.
+3. **Consequential authorisation control:** connect the gate outcome to an actual adverse disposition/score-release control in a corporate compliance engine, with a verifiable state transition and no adverse score deduction when either gate is unresolved. Gupta's protocol recommends withholding/qualification, but does not empirically test an integrated score-release mechanism.
+4. **Temporal legal implementation:** apply Bangladesh source-version selection, commencement, amendments, company-type applicability and Gazette authority to real statutory issue families.
+5. **Empirical reliability:** measure element-mapping disagreement, dependency recall, correct withholding, false withholding, unsupported adverse dispositions, reviewer time and correction-impact recall against frozen Bangladesh cases.
+
+These are candidate contributions, not established novelty. If REC-1 and P1 produce indistinguishable results, or if the NLC architecture merely re-labels Gupta's material elements, the claimed contribution must be reduced accordingly.
 
 ### 3.6 Legal reasoning challenges and evidence standards
 
@@ -154,8 +155,10 @@ A judgment-only packet may be unsuitable for a factual-compliance score benchmar
 ### Conditions
 - B0: citation-only baseline.
 - B1: provenance and source-version baseline.
+- REC-1: faithful reviewer-facing implementation of Gupta's nine-step regulatory evidentiary-closure protocol, if it can be operationalised without material alteration; otherwise protocol-level comparison only.
 - P1: dual-gate, dependency-aware and correction-preserving mechanism.
 - C1: qualified Bangladesh legal practitioner using the same packet and output schema, blinded to other arms.
+- Record whether REC-1 and P1 are genuinely distinct in implementation. If not, do not claim a distinct architecture or incremental advantage.
 - External systems: ARCCS only if reproducibly executable on identical input; DataLex as a demonstrative Rules-as-Code comparison where the same legal rule can be implemented; LegalGraph and LegalRuleML as architecture/representation comparisons unless executable artefacts are obtained.
 
 ### Primary metric
