@@ -247,6 +247,10 @@ def test_production_rehearsal_requires_exact_0112_baseline_and_rejects_resume():
     )
     assert 'START_REVISION = "0112_runtime_acl_and_alembic_rls"' in source
     assert 'HEAD_REVISION = "0132_merge_legal_traceability_and_candidate_ledger"' in source
+    assert "ScriptDirectory.from_config(config).get_heads()" not in source
+    assert "heads = script.get_heads()" in source
+    assert "if len(heads) != 1:" in source
+    assert "HEAD_REVISION not in reachable_revisions" in source
     assert 'HEAD_REVISION = "0132_merge_legal_traceability_and_candidate_ledger"' in source
     assert "Fresh disposable rehearsal must start at exactly" in source
     assert "if revisions != [START_REVISION]:" in source
