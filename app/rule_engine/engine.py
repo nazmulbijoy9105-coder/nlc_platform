@@ -2938,19 +2938,22 @@ class NLCRuleEngine:
 # ───────────────────────────────────────────────────────────────────
     def _run_director_rules(self, c: CompanyProfile) -> None:
         for change in c.director_changes:
-            deadline_rule_id = (
-                "DIR-001" if change.event_type == "appointment"
-                else "DIR-002" if change.event_type in ("resignation", "removal", "death")
-                else None
-            )
+            is_appointment = change.event_type == "appointment"
+            is_cessation = change.event_type in ("resignation", "removal", "death")
+            has_form_xii_event = is_appointment or is_cessation
+            # Keep both assignments literal for the static catalogue audits.
+            if is_cessation:
+                rule_id = "DIR-002"
+            else:
+                rule_id = "DIR-001"
             if (
                 change.event_date is None
                 or not change.event_date_verified
                 or not change.event_date_evidence_ref
             ):
-                if deadline_rule_id is not None:
+                if has_form_xii_event:
                     self._add_flag(ComplianceFlag(
-                        rule_id=deadline_rule_id,
+                        rule_id=rule_id,
                         flag_code="DIRECTOR_EVENT_DATE_INSUFFICIENT_DATA",
                         severity=Severity.NOT_EVALUATED,
                         score_impact=0,
@@ -2968,7 +2971,7 @@ class NLCRuleEngine:
             delay = (self.today - change.event_date).days
             director_deadline_status = (
                 evaluate_deadline(
-                    deadline_rule_id,
+                    rule_id,
                     change.event_date,
                     (
                         change.form_filed_date
@@ -2983,7 +2986,7 @@ class NLCRuleEngine:
                         and bool(change.form_filed_evidence_ref)
                     ),
                 )
-                if deadline_rule_id is not None
+                if has_form_xii_event
                 else DeadlineStatus.INSUFFICIENT_DATA
             )
 
@@ -2993,7 +2996,7 @@ class NLCRuleEngine:
                 or not change.form_filed_evidence_ref
             ):
                 self._add_flag(ComplianceFlag(
-                    rule_id=deadline_rule_id or "DIR-001",
+                    rule_id=rule_id,
                     flag_code="DIRECTOR_FORM_XII_STATUS_UNKNOWN",
                     severity=Severity.NOT_EVALUATED,
                     score_impact=0,
@@ -3015,14 +3018,11 @@ class NLCRuleEngine:
                 and bool(change.form_filed_evidence_ref)
                 and director_deadline_status == DeadlineStatus.VIOLATION
             ):
-                if change.event_type == "appointment":
-                    rule_id = "DIR-001"
+                if is_appointment:
                     flag_code = "FORM_XII_APPOINTMENT_REQUIRES_REVIEW"
-                elif change.event_type in ("resignation", "removal", "death"):
-                    rule_id = "DIR-002"
+                elif is_cessation:
                     flag_code = "FORM_XII_CESSATION_REQUIRES_REVIEW"
                 else:
-                    rule_id = "DIR-001"
                     flag_code = "FORM_XII_CHANGE_REQUIRES_REVIEW"
 
                 director_deadline = deadline_due_date_for_rule(
@@ -3100,7 +3100,7 @@ class NLCRuleEngine:
                         eval_state="UNKNOWN",
                     ))
 
-                if change.event_type in ("resignation", "removal", "death"):
+                if is_cessation:
                     self._add_flag(ComplianceFlag(
                         rule_id="DIR-004",
                         flag_code="DIRECTOR_CESSATION_LEGAL_EFFECT_REVIEW",
@@ -3125,7 +3125,7 @@ class NLCRuleEngine:
                 and director_deadline_status == DeadlineStatus.INSUFFICIENT_DATA
             ):
                 self._add_flag(ComplianceFlag(
-                    rule_id=deadline_rule_id or "DIR-001",
+                    rule_id=rule_id,
                     flag_code="DIRECTOR_FORM_XII_DEADLINE_NOT_EVALUATED",
                     severity=Severity.NOT_EVALUATED,
                     score_impact=0,

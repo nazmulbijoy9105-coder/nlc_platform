@@ -74,6 +74,60 @@ def test_form_xii_filters_registered_event_type_and_rejects_ambiguity(rule_id, c
         assert flag.score_impact == 0
 
 
+@pytest.mark.parametrize(
+    ("event_type", "rule_id"),
+    [
+        ("appointment", "DIR-001"),
+        ("resignation", "DIR-002"),
+        ("removal", "DIR-002"),
+        ("death", "DIR-002"),
+        ("other", "DIR-001"),
+    ],
+)
+@pytest.mark.parametrize(
+    ("has_event_date", "has_filing_status", "flag_code"),
+    [
+        (False, True, "DIRECTOR_EVENT_DATE_INSUFFICIENT_DATA"),
+        (True, False, "DIRECTOR_FORM_XII_STATUS_UNKNOWN"),
+        (True, True, "DIRECTOR_FORM_XII_DEADLINE_NOT_EVALUATED"),
+    ],
+)
+def test_form_xii_unknown_outcomes_keep_the_event_rule_id(
+    event_type, rule_id, has_event_date, has_filing_status, flag_code
+):
+    engine = NLCRuleEngine(today=date(2026, 2, 1))
+    engine._catalogue_binding_required = False
+    company = CompanyProfile(
+        company_id="synthetic-director-company",
+        company_name="Synthetic director company",
+        director_changes=[
+            DirectorChange(
+                director_id="synthetic-director",
+                event_type=event_type,
+                event_date=date(2026, 1, 1) if has_event_date else None,
+                event_date_verified=has_event_date,
+                event_date_evidence_ref="evidence://test/director-event" if has_event_date else None,
+                form_filed=False if has_filing_status else None,
+                form_filed_verified=has_filing_status,
+                form_filed_evidence_ref="evidence://test/register-check" if has_filing_status else None,
+            ),
+        ],
+    )
+
+    with use_deadline_registry(()):
+        engine._run_director_rules(company)
+
+    flags = [flag for flag in engine._flags if flag.rule_id in {"DIR-001", "DIR-002"}]
+    if event_type == "other" and not has_event_date:
+        assert not flags
+    else:
+        [flag] = flags
+        assert flag.rule_id == rule_id
+        assert flag.flag_code == flag_code
+        assert flag.eval_state == "UNKNOWN"
+        assert flag.score_impact == 0
+
+
 def test_auditor_anchor_lookup_uses_event_type_before_the_date_is_known():
     appointment = _definition("AUD-001", CalendarEventType.AUDITOR_APPOINTMENT, 14)
     unrelated = replace(
