@@ -18,6 +18,9 @@ def test_runtime_approval_revision_lock_migration_is_append_only_and_serialized(
     assert "legal_reviewer_qualification_runtime_authority_barrier" in source
     assert "SELECT rule_id" in source
     assert "ORDER BY rule_id" in source
+    assert "previous_lock_timeout := current_setting('lock_timeout')" in source
+    assert "set_config('lock_timeout', '5s', true)" in source
+    assert "set_config('lock_timeout', previous_lock_timeout, true)" in source
     assert "DROP FUNCTION IF EXISTS public.nlc_lock_runtime_legal_propositions()" in source
     assert "DROP TABLE" not in source
     assert "DELETE FROM" not in source
