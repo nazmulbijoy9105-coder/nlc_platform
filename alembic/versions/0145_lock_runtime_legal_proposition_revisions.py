@@ -1,4 +1,4 @@
-"""Serialize runtime legal evaluations against proposition revision inserts.
+"""Serialize runtime legal evaluations against mutable legal authority records.
 
 Revision ID: 0145_lock_runtime_legal_proposition_revisions
 Revises: 0144_revoke_audit_role_rls_helpers
@@ -108,9 +108,9 @@ def upgrade() -> None:
         FOR EACH ROW
         EXECUTE FUNCTION public.nlc_require_runtime_legal_proposition_snapshot()
     """)
-    # Reviewer qualifications can be revoked and new source records can alter
-    # the loader's source join. Serialize those mutations against runtime
-    # snapshots using the same global barrier, before row-level writes begin.
+    # Reviewer qualifications can be revoked and source records can change,
+    # be deleted, or be truncated. Serialize every such mutation against runtime
+    # snapshots using the same global barrier before row-level writes begin.
     op.execute("""
         CREATE FUNCTION public.nlc_serialize_legal_authority_mutation()
         RETURNS trigger
