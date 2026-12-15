@@ -778,7 +778,7 @@ But the present legal-data state is not sufficient to claim an 85-rule validated
 - 0 complete fact-to-evidence mappings;
 - 0 approved rules;
 - 0 resolved rule-specific operative intervals;
-- 82/85 primary-source hash mappings in the 2026-12-11 hash-application report, not legal approvals (FX-001, INC-006 and TR-002 lack hashes);
+- 84/85 rule-to-source SHA-256 mappings in the current 2026-12-14 source-hash register (10 unique primary-source artifacts; INC-006 missing), not legal approvals. The older 2026-12-11 archive-local hash-application report records 82/85 for that earlier snapshot (FX-001, INC-006 and TR-002 missing);
 - 78/85 candidate exact-provision mappings, not confirmed legal anchors.
 
 **Next gate:** the first five working source/evidence dossiers have now been created at [NLC Five-Rule Source and Evidence Dossiers](NLC_FIVE_RULE_SOURCE_EVIDENCE_DOSSIERS_2026-12-15.md). They are not independently counsel-reviewed. Before freezing the 30-case comparative pilot, resolve the high-priority gaps recorded there: AGM-003 historical 14/21-day versioning; AR-001 section 36 first/only-general-meeting trigger and first 18-month list; ACC-002 section 190 no-AGM alternative trigger; and affirmative evidence requirements for negative facts.
@@ -796,7 +796,7 @@ The five-rule working dossiers are in [NLC_FIVE_RULE_SOURCE_EVIDENCE_DOSSIERS_20
 - ACC-001 and ACC-002 must remain separate: presentation at AGM under s.183 versus filing with Registrar under s.190. Section 183(3) adds audit/report requirements; section 190(1A) adds a separate PIE/FRC condition.
 - The five selected rules remain unresolved and score-ineligible. Hash matches establish file integrity only.
 
-**Coverage correction:** the 2026-12-11 `hash_application_report.json` reports 82/85 rules with primary-source hashes; FX-001, INC-006 and TR-002 are missing. Do not repeat the older 84/85 figure as hash coverage. The consolidated authority register separately preserves a discrepancy between 78/85 candidate exact-provision mappings in the pinned workpack and a later 84/85 blocker-register claim; these are different metrics.
+**Coverage reconciliation:** the 11-Dec archive-local `hash_application_report.json` reports 82/85 for that snapshot. The latest dedicated 14-Dec `85_rule_source_hash_register_v1.json` reports 84/85 rule-to-source SHA-256 mappings across 10 unique primary-source artifacts, with INC-006 missing; it also records a refreshed Companies Act capture (SHA-256 `6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89`). Separately, the 15-Dec authority register reconciles the exact candidate-provision count to 78/85; the prior 84/85 provision-mapping claim is not reproducible. Keep the source-hash and exact-provision metrics distinct.
 
 ---
 **Document control:** This file is a consolidated research index and working protocol. It does not replace the linked source artifacts, statutory texts, reviewer decisions, test reports or original captured files. Reconcile it against the active repository branch before each research release.
