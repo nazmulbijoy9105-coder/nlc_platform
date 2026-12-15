@@ -130,8 +130,20 @@ def upgrade() -> None:
         EXECUTE FUNCTION public.nlc_serialize_legal_authority_mutation()
     """)
     op.execute("""
+        CREATE TRIGGER legal_sources_runtime_authority_truncate_barrier
+        BEFORE TRUNCATE ON public.legal_sources
+        FOR EACH STATEMENT
+        EXECUTE FUNCTION public.nlc_serialize_legal_authority_mutation()
+    """)
+    op.execute("""
         CREATE TRIGGER legal_reviewer_qualification_runtime_authority_barrier
         BEFORE INSERT OR UPDATE OR DELETE ON public.legal_reviewer_qualification_registry
+        FOR EACH STATEMENT
+        EXECUTE FUNCTION public.nlc_serialize_legal_authority_mutation()
+    """)
+    op.execute("""
+        CREATE TRIGGER legal_reviewer_qualification_runtime_authority_truncate_barrier
+        BEFORE TRUNCATE ON public.legal_reviewer_qualification_registry
         FOR EACH STATEMENT
         EXECUTE FUNCTION public.nlc_serialize_legal_authority_mutation()
     """)
@@ -190,8 +202,16 @@ def downgrade() -> None:
     """)
     # Restore the original lineage guard; no proposition rows are modified.
     op.execute("""
+        DROP TRIGGER IF EXISTS legal_reviewer_qualification_runtime_authority_truncate_barrier
+        ON public.legal_reviewer_qualification_registry
+    """)
+    op.execute("""
         DROP TRIGGER IF EXISTS legal_reviewer_qualification_runtime_authority_barrier
         ON public.legal_reviewer_qualification_registry
+    """)
+    op.execute("""
+        DROP TRIGGER IF EXISTS legal_sources_runtime_authority_truncate_barrier
+        ON public.legal_sources
     """)
     op.execute("""
         DROP TRIGGER IF EXISTS legal_sources_runtime_authority_barrier
