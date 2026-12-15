@@ -13493,11 +13493,11 @@
           "title": "BIDA Procedure 2023 — underlying circular dated 29 May 2023; Bangladesh Gazette publication 7 September 2023",
           "url": "https://www.dpp.gov.bd/upload_file/gazettes/50274_17214.pdf",
           "date": "2023-05-29",
-          "note": "The DPP Gazette URL is identified. The latest acquisition artifact did not capture these bytes; source hash remains pending.",
+          "note": "The 7 September 2023 DPP Gazette PDF is captured in workflow artifact 16808673544 and mapped by exact byte hash in the source-hash register. The Gazette identifies the underlying BIDA circular as dated 29 May 2023. Paragraph 2 states commencement from the date of issue. This proves the published text and captured bytes, not current legal effect, completeness of amendments, or that a specific clause matches the NLC trigger.",
           "publication_date": "2023-09-07",
           "effective_from": null,
           "effective_to": null,
-          "status": "OFFICIAL_DPP_GAZETTE_BYTES_CAPTURED; CLAIMED_2023-05-29_COMMENCEMENT_NOT_LEGALLY_VALIDATED; SCOPE_AND_AMENDMENT_HISTORY_REVIEW_REQUIRED",
+          "status": "OFFICIAL_DPP_GAZETTE_RECORD_LOCATED_AND_BYTES_CAPTURED; RULE_TO_PROVISION_MAPPING_AND_CURRENT_EFFECT_UNVALIDATED",
           "source_id": "BD_BIDA_PROCEDURE_2023_29_MAY",
           "official_primary_record_id": "BD_BIDA_PROCEDURE_2023_29_MAY",
           "gazette_date": "2023-09-07",
@@ -13515,7 +13515,20 @@
           "reason": "Requires clause-level review of every amendment, commencement, savings, transition, repeal and corrigendum."
         },
         "identity_status": "UNRESOLVED",
-        "additional_scope_note": "BIDA official resource index lists the 2023 guideline, but exact document bytes, version, clauses, issue date and amendment/withdrawal history have not yet been pinned."
+        "additional_scope_note": "BIDA official resource index lists the 2023 guideline, but exact document bytes, version, clauses, issue date and amendment/withdrawal history have not yet been pinned.",
+        "located_provision_leads": [
+          {
+            "reference": "6.5.2.3",
+            "description": "For approved offices within the section 6.5 permission framework, minimum USD 50,000 (or equivalent foreign currency) inward remittance through a banking channel within two months after permission for working capital, initial establishment and operating costs; the text also specifies an additional 5% of that amount per month of inward-remittance delay.",
+            "mapping_status": "LOCATED_TEXT_LEAD_NOT_CONFIRMED_AS_INC-006_MAPPING"
+          },
+          {
+            "reference": "Appendix 4, Part (গ), item 13",
+            "description": "For B1 visa recommendation, foreign/joint-investment established companies are asked for a minimum USD 50,000 capital encashment certificate/proof.",
+            "mapping_status": "LOCATED_TEXT_LEAD_NOT_CONFIRMED_AS_INC-006_MAPPING"
+          }
+        ],
+        "rule_to_instrument_mapping_status": "UNRESOLVED_TRIGGER_AND_APPLICABILITY_MISMATCH_REVIEW_REQUIRED"
       },
       "applicability": {
         "company_type_candidates": [],
@@ -13599,9 +13612,9 @@
       "current_canonical_source_claim": {
         "law": "BIDA Guidelines for permission to establish foreign commercial offices and issue work permits in Bangladesh (2023); exact operative clause/version and current amendments require verification",
         "provision": "UNVERIFIED CANDIDATE — BIDA Guidelines for permission to establish foreign commercial offices and issue work permits in Bangladesh (2023); exact operative clause/version and current amendments require verification",
-        "requirement": "Reported initial-establishment remittance below the USD 50,000 reference amount is an internal screening prompt only. Verify the current BIDA guideline, applicant category, date, exceptions and supporting bank evidence. No statutory breach or work-permit refusal is inferred. CONDITIONAL: foreign-shareholder and BIDA-registered cases only.",
+        "requirement": "The DPP Gazette Procedure 2023 contains two USD 50,000-related provisions: clause 6.5.2.3 for approved offices under the section 6.5 permission framework, and Appendix 4, Part (গ), item 13 for B1 visa recommendation. The exact match to this NLC rule's foreign-shareholder / BIDA-registration / remittance trigger is unresolved. Treat the existing threshold as an internal review prompt only; do not infer a statutory breach or work-permit refusal.",
         "source_path": "canonical_architecture/statutory_rules.py",
-        "verification_status": "UNVERIFIED_CANDIDATE_NOT_LEGAL_APPROVAL"
+        "verification_status": "PRIMARY_GAZETTE_TEXT_LOCATED_RULE_TO_PROVISION_AND_SCOPE_MAPPING_UNRESOLVED"
       },
       "seed_rule_claim": {
         "statutory_basis": "BIDA Guidelines for permission to establish foreign commercial offices and issue work permits in Bangladesh (2023); exact operative clause/version and current amendments require verification",
@@ -13639,9 +13652,18 @@
         "source_capture_content_type": "application/pdf",
         "source_capture_retrieved_at_utc": "2026-12-14T21:00:56.865793+00:00",
         "claimed_commencement_or_effective_from": "2023-05-29",
-        "claimed_commencement_clause_reference": "Paragraph 2"
+        "claimed_commencement_clause_reference": "Paragraph 2",
+        "gazette_publication_verified": true,
+        "gazette_publication_date": "2023-09-07",
+        "instrument_circular_date": "2023-05-29",
+        "located_provision_leads": [
+          "6.5.2.3",
+          "Appendix 4, Part (গ), item 13"
+        ],
+        "rule_to_provision_mapping_status": "NOT_CONFIRMED",
+        "current_effect_status": "NOT_VALIDATED"
       },
-      "additional_scope_note": " The file previously labelled as the 21 May 2023 BIDA Procedure is actually the 2018 Economic Zones visa/work-permit guideline and must not be relied upon for INC-006. The 29 May 2023 DPP Gazette copy is the corrected primary source candidate.",
+      "additional_scope_note": "DPP Gazette PDF bytes are captured in workflow artifact 16808673544 and mapped in the source-hash register. The instrument contains USD 50,000-related text at 6.5.2.3 and Appendix 4, Part (গ), item 13, but their fit with the NLC trigger and RJSC-private-limited product scope is not established. Keep this rule out of scoring and do not infer a breach from the seed threshold.",
       "source_document_hash": "42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c",
       "source_hash_source_id": "BD_BIDA_PROCEDURE_2023_29_MAY",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
