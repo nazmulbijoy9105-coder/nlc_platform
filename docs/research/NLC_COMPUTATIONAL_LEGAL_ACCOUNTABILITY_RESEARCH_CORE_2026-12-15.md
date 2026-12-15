@@ -366,6 +366,19 @@ Specific source observations to test:
 - Section 81 includes an interval rule between AGMs and an application to Court route. A valid Court order and its terms must be represented.
 - Section 190 must not be used as the statutory anchor for annual-return filing intervals. The NLC legal work has previously identified section 36 and Schedule X as the annual-return anchor candidate; verify the exact Schedule X text and any relevant rules/procedure before approval.
 
+### 7.3.1 Existing captured-source artifact
+
+The repository's 11 December source-acquisition workflow produced a GitHub Actions artifact:
+- Workflow run: https://github.com/nazmulbijoy9105-coder/nlc_platform/actions/runs/48777592727
+- Artifact ID: `16519203795`
+- Artifact name: `85-rule-source-capture-869218b8e4ed2e68214e97028236f01d58c9b6ed`
+- Recorded size: 21,586,094 bytes.
+- Artifact archive endpoint: https://api.github.com/repos/nazmulbijoy9105-coder/nlc_platform/actions/artifacts/16519203795/zip
+
+The source hash register reports 54 unique candidate source URLs, 48 captured URLs and 6 failed/rejected URLs in that acquisition run. It records 48 captured artifact hashes recomputed and verified. Later post-capture reconciliation maps 84/85 rule identities to primary-source bytes; INC-006 remains missing.
+
+This is a source-material acquisition artifact, not a legal approval package. Check artifact expiry and access permissions before relying on it. Preserve the downloaded ZIP and manifest unchanged, extract working copies separately, and verify each digest against the manifest. The original artifact is not a tracked source file in this research branch.
+
 ### 7.4 Required source-capture fields
 
 For every source artifact:
