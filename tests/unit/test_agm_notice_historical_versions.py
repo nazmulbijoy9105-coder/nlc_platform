@@ -10,14 +10,14 @@ from app.rule_engine.deadlines import (
 )
 
 
-def _notice_version(*, effective_from: date, effective_to: date | None, days: int):
+def _notice_version(\n    *, effective_from: date, effective_to: date | None, days: int, source_url: str,\n):
     return DeadlineDefinition(
         rule_id="AGM-003",
         form="AGM_NOTICE",
         anchor_event="agm_date",
         deadline_days=days,
         statutory_section="Section 85(1)(a), Companies Act 1994 (Bangladesh)",
-        source_url="https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+        source_url=source_url,
         scope="RJSC_PRIVATE_LTD",
         definition_version=f"section85-notice-{days}-days",
         enabled=True,
