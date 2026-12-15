@@ -66,9 +66,8 @@ def build_report() -> dict[str, Any]:
         workpack["coverage"]["rules_without_candidate_exact_provisions"]
     )
     missing_exact_ids = sorted(
-        rule_id
-        for rule_id, row in workpack_by_id.items()
-        if not (row.get("source_validation") or {}).get("candidate_exact_provisions")
+        str(rule_id)
+        for rule_id in workpack["coverage"]["rules_without_candidate_exact_provision_ids"]
     )
     authority_missing_candidate_ids = sorted(
         rule_id for rule_id in canonical_ids if rule_id not in raw_candidate_ids
@@ -80,6 +79,7 @@ def build_report() -> dict[str, Any]:
         reported_exact_count != 78
         or missing_exact_count != 7
         or len(missing_exact_ids) != missing_exact_count
+        or not set(missing_exact_ids).issubset(workpack_by_id)
     ):
         raise ValueError("The current workpack exact-provision reconciliation changed")
     if non_mappable_candidate_ids != ["VAT-003"]:
