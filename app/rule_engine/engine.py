@@ -2640,7 +2640,7 @@ class NLCRuleEngine:
                 },
             ))
         if anchor_date is not None:
-                verified = set(getattr(c, "verified_fact_keys", ()) or ())
+            verified = set(getattr(c, "verified_fact_keys", ()) or ())
             filing_status_verified = (
                 c.annual_return_filing_status_verified is True
                 and bool(c.annual_return_filing_status_evidence_ref)
