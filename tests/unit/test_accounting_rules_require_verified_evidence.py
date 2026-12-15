@@ -31,9 +31,21 @@ def _assert_review_only(output, rule_id: str, expected_flag_code: str) -> None:
     assert finding.score_impact == 0
 
 
+def _financial_year_fact():
+    return {
+        "verified_fact_keys": frozenset({"financial_statements_financial_year"}),
+        "verified_fact_context": {
+            "financial_statements_financial_year": {
+                "source_reference": "accounts://fy-2026",
+            }
+        },
+    }
+
+
 def test_acc001_profile_boolean_does_not_prove_financial_statements_omitted():
     output = _evaluate(
-        agm_held_this_cycle=True,
+        accounts_agm_held=True,
+        accounts_agm_held_verified=True,
         financial_statements_presented=False,
     )
     _assert_review_only(
@@ -45,20 +57,16 @@ def test_acc001_profile_boolean_does_not_prove_financial_statements_omitted():
 
 def test_acc002_profile_boolean_does_not_prove_rjsc_non_filing():
     output = _evaluate(
-        agm_held_this_cycle=True,
+        accounts_agm_held=True,
+        accounts_agm_held_verified=True,
+        accounts_financial_year=2026,
+        financial_statements_financial_year=2026,
+        **_financial_year_fact(),
         agm_history_verified=True,
         agm_history_evidence_ref="AGM-HISTORY-ASSERTED",
         agm_history_verified_at=date(2026, 11, 1),
         agm_history_verified_by="reviewer-1",
         last_agm_date=date(2026, 3, 31),
-        accounts_financial_year=2026,
-        financial_statements_financial_year=2026,
-        verified_fact_keys=frozenset({"financial_statements_financial_year"}),
-        verified_fact_context={
-            "financial_statements_financial_year": {
-                "source_reference": "accounts://fy-2026",
-            }
-        },
         financial_statements_filed=False,
     )
     _assert_review_only(
@@ -79,7 +87,8 @@ def test_acc003_profile_boolean_does_not_prove_books_not_kept():
 
 def test_acc001_review_contract_keeps_audit_and_board_reports_separate():
     output = _evaluate(
-        agm_held_this_cycle=True,
+        accounts_agm_held=True,
+        accounts_agm_held_verified=True,
         financial_statements_presented=False,
     )
     finding = next(flag for flag in output.flags if flag.rule_id == "ACC-001")
@@ -97,7 +106,11 @@ def test_acc001_review_contract_keeps_audit_and_board_reports_separate():
 
 def test_acc002_no_agm_uses_separate_section190_alternative_trigger():
     output = _evaluate(
-        agm_held_this_cycle=False,
+        accounts_agm_held=False,
+        accounts_agm_held_verified=True,
+        accounts_financial_year=2026,
+        financial_statements_financial_year=2026,
+        **_financial_year_fact(),
         agm_count=None,
         agm_history_verified=False,
         financial_statements_filed=False,
@@ -114,7 +127,11 @@ def test_acc002_no_agm_uses_separate_section190_alternative_trigger():
 
 def test_acc002_held_agm_does_not_substitute_meeting_date_for_accounts_laid_date():
     output = _evaluate(
-        agm_held_this_cycle=True,
+        accounts_agm_held=True,
+        accounts_agm_held_verified=True,
+        accounts_financial_year=2026,
+        financial_statements_financial_year=2026,
+        **_financial_year_fact(),
         last_agm_date=date(2026, 3, 31),
         financial_statements_laid_date=None,
         financial_statements_filed=False,
@@ -141,7 +158,10 @@ def test_acc002_uses_verified_accounts_laid_date_and_marks_late_filing_as_candid
         )
     }
     output = _evaluate(
-        agm_held_this_cycle=True,
+        accounts_agm_held=True,
+        accounts_agm_held_verified=True,
+        accounts_financial_year=2026,
+        financial_statements_financial_year=2026,
         financial_statements_filed=True,
         financial_statements_laid_date=date(2026, 3, 31),
         financial_statements_laid_date_verified=True,
