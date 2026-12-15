@@ -206,3 +206,21 @@ Until then, the defensible output is a research protocol and implementation audi
 
 ---
 **Document control:** This dossier records a research snapshot. Re-fetch repository branches, PR heads, workflow runs and source registers before relying on it in a manuscript or making a release decision.
+
+
+## 11. First Bangladesh empirical pilot artifacts (15 December 2026)
+
+The first 12-case pilot has been assembled as candidate research material, not as a legally approved benchmark:
+
+- `docs/research/BD_12_CASE_SOURCE_MATRIX_v1.csv` — 12 rule rows, candidate anchors, source IDs and hashes, required facts, candidate evidence roles, source status, operative-interval status and mapping risks.
+- `docs/research/BD_12_CASE_PILOT_CASEBOOK_v1.md` — selection rationale, case-specific legal/evidential questions, source-verification priorities and known mapping risks.
+- `docs/research/BD_12_CASE_BENCHMARK_PROTOCOL_v1.md` — B0/B1/P1/C1 comparison, gold-standard adjudication, labels, metrics, correction-impact experiment and stopping rules.
+
+The 12 cases are AGM-001, AGM-002, AGM-003, ACC-001, ACC-002, ACC-003, AR-001, AUD-001, BOD-001, OFF-001, CAP-002 and REG-001.
+
+**Important source-integrity finding:** all 12 rule rows map to the same captured Companies Act consolidated-text artifact and SHA-256. This is byte-integrity evidence for one shared artifact, not 12 independently authenticated section extracts. The source hash register marks the artifact BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED. All 12 rule-specific operative intervals remain unresolved and none is approved for scoring.
+
+The casebook deliberately flags potential overbreadth or mapping defects: s.183 presentation versus s.190 filing; s.36/Schedule X annual return versus accounts filing; s.159 category-limited charge registration; s.34 register-of-members scope; s.181 composite accounting-book duties; s.96 dual meeting-frequency wording; s.77 subsection precision; and s.85's 26-Nov-2020 amendment boundary.
+
+The official RJSC FAQ supports the 21-day Schedule X filing description and 30-day accounts filing description, while the official BDLaws text supports the distinct statutory propositions for ss.181, 183, 190 and 159. These materials are source starting points; they do not substitute for the full amendment/commencement audit and counsel adjudication.
+
