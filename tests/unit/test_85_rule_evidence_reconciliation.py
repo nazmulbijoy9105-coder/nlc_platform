@@ -25,13 +25,14 @@ def test_85_rule_evidence_reconciliation_keeps_coverage_dimensions_separate():
     assert provision["prior_84_of_85_claim_reconciled"] is False
 
     integrity = report["source_byte_integrity"]
-    assert integrity["rule_source_hash_mappings"] == 84
-    assert integrity["missing_rule_ids"] == ["INC-006"]
-    assert integrity["unique_primary_source_artifacts"] == 10
-    assert integrity["prior_85_of_85_hash_claim_reconciled"] is False
+    assert integrity["rule_source_hash_mappings"] == 85
+    assert integrity["missing_rule_ids"] == []
+    assert integrity["unique_primary_source_artifacts"] == 11
+    assert integrity["prior_85_of_85_hash_claim_reconciled"] is True
+    assert integrity["related_source_url_failures"] == 1
+    assert integrity["workflow_artifact_id"] == 16808673544
     assert integrity["workpack_capture_status_counts"] == {
-        "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED": 84,
-        "SOURCE_NOT_ARCHIVED": 1,
+        "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED": 85,
     }
 
     authentication = report["legal_authentication_and_approval"]
