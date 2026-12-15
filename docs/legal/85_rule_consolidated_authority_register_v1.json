@@ -16277,7 +16277,7 @@
           "publication_date": "2023-09-07",
           "effective_from": null,
           "effective_to": null,
-          "status": "OFFICIAL_GAZETTE_RECORD_LOCATED; RULE_MAPPING_AND_OPERATIVE_EFFECT_OPEN",
+          "status": "OFFICIAL_DPP_GAZETTE_BYTES_CAPTURED; POST_2026_CONTINUITY_AND_RULE_MAPPING_UNRESOLVED",
           "claimed_effective_from": "2023-05-29",
           "claimed_effect_status": "UNVALIDATED_TEXTUAL_CLAIM"
         },
@@ -16306,9 +16306,39 @@
             "6.5.2.3",
             "Appendix 4, Part (গ), item 13"
           ],
-          "rule_to_provision_mapping_status": "NOT_CONFIRMED"
+          "rule_to_provision_mapping_status": "NOT_CONFIRMED",
+          "current_effect_status": "UNRESOLVED_AFTER_INVEST_BANGLADESH_ACT_2026",
+          "post_2026_transition_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
+          "post_2026_transition_question": "Invest Bangladesh Act 2026 ss.64-66 repeals BIDA Act 2016 and dissolves BIDA; whether the 29-May-2023 administrative Procedure continues is unresolved."
         },
-        "legacy_59_row": null
+        "legacy_59_row": null,
+        "subsequent_law_and_transition_candidates": [
+          {
+            "source_id": "BD_INVEST_BANGLADESH_ACT_104_2026",
+            "title": "Invest Bangladesh Act, 2026 (Act No. 104 of 2026)",
+            "url": "https://bdlaws.minlaw.gov.bd/act-print-1733.html",
+            "publication_date": "2026-07-16",
+            "commencement_date": "2026-08-20",
+            "commencement_instrument": "S.R.O. No. 307-Law/2026",
+            "relevant_provisions": [
+              "ss.64(1)-(2)",
+              "ss.65(1)-(2)",
+              "ss.66(1)-(2)"
+            ],
+            "status": "OFFICIAL_BDLAWS_TEXT_LOCATED; ORIGINAL_PDF_BYTES_NOT_CAPTURED",
+            "legal_effect_question": "Whether the 29-May-2023 BIDA Procedure, as an administrative procedure/guideline, continued after BIDA Act repeal is unresolved."
+          },
+          {
+            "source_id": "BD_SRO_307_LAW_2026",
+            "title": "S.R.O. No. 307-Law/2026 — commencement of Invest Bangladesh Act 2026",
+            "url": "https://www.dpp.gov.bd/bgpress/bangla/index.php/document/extraordinary_gazettes_monthly/2026-08-02",
+            "publication_date": "2026-08-20",
+            "relevant_provisions": [
+              "Invest Bangladesh Act 2026 s.1(2)"
+            ],
+            "status": "OFFICIAL_DPP_INDEX_AND_BDLAWS_COMMENCEMENT_FOOTNOTE_LOCATED; PDF_BYTES_NOT_CAPTURED"
+          }
+        ]
       },
       "applicability": {
         "manifest_scope": {
