@@ -388,6 +388,10 @@
               ]
             }
           }
+        },
+        "test_payload_utf8": {
+          "type": "string",
+          "description": "Synthetic bytes only; required by the research validator for TEST_STUB evidence."
         }
       }
     },
