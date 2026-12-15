@@ -889,6 +889,20 @@ class CompanyService(BaseService[Company]):
         # ── Audit State ───────────────────────────────────────────
         audits_sorted = sorted(company.audits, key=lambda a: a.financial_year, reverse=True)
         latest_audit = audits_sorted[0] if audits_sorted else None
+        accounts_agm_rows = [
+            row for row in annual_agms
+            if latest_audit is not None
+            and row.financial_year == latest_audit.financial_year
+        ]
+        accounts_agm_row = accounts_agm_rows[0] if len(accounts_agm_rows) == 1 else None
+        accounts_agm_verified = bool(
+            agm_history_verified
+            and accounts_agm_row is not None
+            and accounts_agm_row.agm_held_verified is True
+            and accounts_agm_row.agm_held_evidence_ref
+            and accounts_agm_row.agm_held_verified_at is not None
+            and accounts_agm_row.agm_held_verified_by is not None
+        )
 
         agm_profile_evidence = _agm_profile_evidence(latest_agm, company.company_type)
 
@@ -1157,6 +1171,18 @@ class CompanyService(BaseService[Company]):
             "agm_held_this_cycle": (
                 current_cycle_agm.agm_held
                 if current_cycle_verified and current_cycle_agm is not None
+                else None
+            ),
+            "accounts_financial_year": (
+                latest_audit.financial_year if latest_audit is not None else None
+            ),
+            "accounts_agm_held": (
+                accounts_agm_row.agm_held if accounts_agm_verified else None
+            ),
+            "accounts_agm_held_verified": accounts_agm_verified,
+            "accounts_agm_date": (
+                accounts_agm_row.agm_date
+                if accounts_agm_verified and accounts_agm_row.agm_held is True
                 else None
             ),
             "agm_minutes_prepared":       agm_profile_evidence["agm_minutes_prepared"],
