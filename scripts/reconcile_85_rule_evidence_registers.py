@@ -200,7 +200,6 @@ def build_report() -> dict[str, Any]:
             "Do not treat a candidate amendment list as an exhaustive amendment history.",
             "Do not infer an operative interval from the base instrument commencement date.",
             "Do not resolve VAT-003's annual-return proposition by retaining section 64 without a valid rule-to-provision analysis.",
-            "Do not assign INC-006 a source hash until the correct BIDA Procedure 2023 primary instrument is captured.",
             "Do not change legal or scoring release flags as a consequence of this reconciliation.",
         ],
     }
