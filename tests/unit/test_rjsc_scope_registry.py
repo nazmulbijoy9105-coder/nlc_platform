@@ -105,7 +105,10 @@ def test_injecting_any_out_of_scope_rule_cannot_change_any_engine_rjsc_decision(
     # vacuously at 100 == 100.
     import canonical_architecture.legal_proposition as _lp_module
 
-    _admitted_for_scope_test = frozenset({"AGM-001", rule_id})
+    _admitted_for_scope_test = frozenset(
+        engine_module.PRODUCT_SCORING_RULE_IDS.intersection(RJSC_IN_SCOPE_RULE_IDS)
+        | {"AGM-001"}
+    )
     _real_proposition_gate = _lp_module.proposition_authorization_status
     _real_temporal = _lp_module.temporal_resolution_for_company_evaluation
     _real_application = _lp_module.assess_proposition_application
