@@ -1,0 +1,424 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/nlc/research/dual-gate-object-contract-v1.schema.json",
+  "title": "Research-only dual-gate object contract",
+  "type": "object",
+  "required": [
+    "contract_version",
+    "classification",
+    "legal_propositions",
+    "evidence_objects",
+    "case_links"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "1.0"
+    },
+    "classification": {
+      "const": "RESEARCH_FIXTURE_ONLY"
+    },
+    "legal_propositions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/legalProposition"
+      }
+    },
+    "evidence_objects": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evidenceObject"
+      }
+    },
+    "case_links": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/caseLink"
+      }
+    }
+  },
+  "$defs": {
+    "legalProposition": {
+      "type": "object",
+      "required": [
+        "proposition_id",
+        "version",
+        "jurisdiction",
+        "instrument_id",
+        "provision_ref",
+        "source_object",
+        "operative_period",
+        "applicability",
+        "dependencies",
+        "exceptions",
+        "conflicts",
+        "review"
+      ],
+      "properties": {
+        "proposition_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "jurisdiction": {
+          "const": "BD"
+        },
+        "instrument_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provision_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_object": {
+          "type": "object",
+          "required": [
+            "source_id",
+            "uri",
+            "sha256",
+            "issuer_authentication"
+          ],
+          "properties": {
+            "source_id": {
+              "type": "string"
+            },
+            "uri": {
+              "type": "string"
+            },
+            "sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[a-fA-F0-9]{64}$"
+            },
+            "issuer_authentication": {
+              "enum": [
+                "UNVERIFIED",
+                "VERIFIED",
+                "REJECTED",
+                "TEST_STUB"
+              ]
+            }
+          }
+        },
+        "operative_period": {
+          "type": "object",
+          "required": [
+            "valid_from",
+            "valid_to",
+            "temporal_status"
+          ],
+          "properties": {
+            "valid_from": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date"
+            },
+            "valid_to": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date"
+            },
+            "temporal_status": {
+              "enum": [
+                "UNRESOLVED",
+                "VERIFIED",
+                "NOT_APPLICABLE"
+              ]
+            }
+          }
+        },
+        "applicability": {
+          "type": "object",
+          "required": [
+            "status",
+            "scope_basis"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "UNRESOLVED",
+                "APPLIES",
+                "DOES_NOT_APPLY"
+              ]
+            },
+            "scope_basis": {
+              "type": "string"
+            }
+          }
+        },
+        "dependencies": {
+          "type": "object",
+          "required": [
+            "status",
+            "proposition_ids"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "UNRESOLVED",
+                "RESOLVED"
+              ]
+            },
+            "proposition_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "exceptions": {
+          "type": "object",
+          "required": [
+            "status",
+            "assessment"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "UNRESOLVED",
+                "ASSESSED_NONE",
+                "ASSESSED_PRESENT"
+              ]
+            },
+            "assessment": {
+              "type": "string"
+            }
+          }
+        },
+        "conflicts": {
+          "type": "object",
+          "required": [
+            "status",
+            "conflict_ids"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "UNRESOLVED",
+                "RESOLVED",
+                "NO_KNOWN_CONFLICT"
+              ]
+            },
+            "conflict_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "review": {
+          "type": "object",
+          "required": [
+            "reviewer_role",
+            "status",
+            "decision_ref"
+          ],
+          "properties": {
+            "reviewer_role": {
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "NOT_REVIEWED",
+                "PENDING",
+                "APPROVED",
+                "REJECTED",
+                "TEST_APPROVED"
+              ]
+            },
+            "decision_ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "evidenceObject": {
+      "type": "object",
+      "required": [
+        "evidence_id",
+        "version",
+        "predicate_id",
+        "media_type",
+        "byte_length",
+        "sha256",
+        "origin",
+        "acquired_at",
+        "custody_events",
+        "authentication",
+        "temporal_relevance",
+        "contradiction_state",
+        "review"
+      ],
+      "properties": {
+        "evidence_id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "predicate_id": {
+          "type": "string"
+        },
+        "media_type": {
+          "type": "string"
+        },
+        "byte_length": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "origin": {
+          "type": "object",
+          "required": [
+            "issuer",
+            "source_uri",
+            "acquisition_method"
+          ],
+          "properties": {
+            "issuer": {
+              "type": "string"
+            },
+            "source_uri": {
+              "type": "string"
+            },
+            "acquisition_method": {
+              "type": "string"
+            }
+          }
+        },
+        "acquired_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "custody_events": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "actor",
+              "event",
+              "at",
+              "integrity_ref"
+            ],
+            "properties": {
+              "actor": {
+                "type": "string"
+              },
+              "event": {
+                "type": "string"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "integrity_ref": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "authentication": {
+          "enum": [
+            "NOT_ASSESSED",
+            "VERIFIED",
+            "REJECTED",
+            "TEST_STUB"
+          ]
+        },
+        "temporal_relevance": {
+          "enum": [
+            "UNASSESSED",
+            "RELEVANT",
+            "IRRELEVANT",
+            "UNRESOLVED"
+          ]
+        },
+        "contradiction_state": {
+          "enum": [
+            "UNASSESSED",
+            "NONE_IDENTIFIED",
+            "RESOLVED",
+            "UNRESOLVED"
+          ]
+        },
+        "review": {
+          "type": "object",
+          "required": [
+            "reviewer_role",
+            "status",
+            "decision_ref"
+          ],
+          "properties": {
+            "reviewer_role": {
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "NOT_REVIEWED",
+                "PENDING",
+                "SUFFICIENT",
+                "INSUFFICIENT",
+                "TEST_SUFFICIENT"
+              ]
+            },
+            "decision_ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "caseLink": {
+      "type": "object",
+      "required": [
+        "case_id",
+        "proposition_ids",
+        "evidence_ids",
+        "predicate_id"
+      ],
+      "properties": {
+        "case_id": {
+          "type": "string"
+        },
+        "proposition_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "predicate_id": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
