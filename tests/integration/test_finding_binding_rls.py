@@ -763,7 +763,7 @@ async def test_legal_proposition_versions_require_persisted_temporal_mapping_fie
 
 @pytest.mark.asyncio
 async def test_runtime_snapshot_serializes_reviewer_and_source_mutations(db, migration_db):
-    """A live runtime snapshot must block qualification revocation and source edits."""
+    """A live snapshot must block INSERT/UPDATE/DELETE/TRUNCATE authority mutations."""
     runtime_engine = db.bind.engine
     migration_engine = migration_db.bind.engine
 
