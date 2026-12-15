@@ -54,7 +54,7 @@
       "predicate_id": "TEST-PREDICATE",
       "media_type": "text/plain",
       "byte_length": 25,
-      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "sha256": "1a6f0533956479fb92cb4ac2e67e6c7229f9bc709aaa313b88446aa23b104093",
       "origin": {
         "issuer": "Synthetic generator",
         "source_uri": "test://synthetic/evidence",
@@ -76,7 +76,8 @@
         "reviewer_role": "TEST_REVIEWER",
         "status": "PENDING",
         "decision_ref": null
-      }
+      },
+      "test_payload_utf8": "synthetic-only test bytes"
     }
   ],
   "case_links": [
