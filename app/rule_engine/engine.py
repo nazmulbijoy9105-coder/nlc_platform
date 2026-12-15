@@ -4988,7 +4988,7 @@ class NLCRuleEngine:
         # automatically on the AGM date). If no AGM occurred, it starts from
         # the last date on which the AGM should have been held under the Act.
         # A profile boolean or missing RJSC upload is never proof of non-filing.
-        if c.financial_statements_filed is False:
+        if c.financial_statements_filed is False or c.financial_statements_filed is True:
             verified = set(getattr(c, "verified_fact_keys", ()) or ())
             filing_status_verified = (
                 "financial_statements_filed" in verified
@@ -5030,6 +5030,21 @@ class NLCRuleEngine:
             candidate_deadline = (
                 trigger_date + timedelta(days=30) if trigger_date is not None else None
             )
+            filed_date_verified = (
+                c.financial_statements_filed is True
+                and c.financial_statements_filed_date is not None
+                and c.financial_statements_filed_date_verified is True
+                and bool(c.financial_statements_filed_date_evidence_ref)
+                and "financial_statements_filed_date" in verified
+                and self._fact_has_evidence_context(
+                    c, "financial_statements_filed_date"
+                )
+            )
+            potentially_late = bool(
+                filed_date_verified
+                and candidate_deadline is not None
+                and c.financial_statements_filed_date > candidate_deadline
+            )
             self._add_flag(ComplianceFlag(
                 rule_id="ACC-002",
                 flag_code="FINANCIAL_STATEMENTS_FILING_REQUIRES_VERIFICATION",
@@ -5048,8 +5063,14 @@ class NLCRuleEngine:
                 state=RuleState.UNKNOWN,
                 eval_state="UNKNOWN",
                 detail={
-                    "reported_financial_statements_filed": False,
+                    "reported_financial_statements_filed": c.financial_statements_filed,
                     "filing_status_verified": filing_status_verified,
+                    "filing_date_verified": filed_date_verified,
+                    "reported_filed_date": (
+                        c.financial_statements_filed_date.isoformat()
+                        if c.financial_statements_filed_date else None
+                    ),
+                    "potential_late_filing_candidate": potentially_late,
                     "agm_history_verified": self._agm_history_is_verified(c),
                     "section_190_trigger_kind": trigger_kind,
                     "section_190_trigger_date": (
@@ -5062,8 +5083,9 @@ class NLCRuleEngine:
                     "verification_status": "UNVERIFIED_PROFILE_ASSERTION",
                     "required_evidence": [
                         "AUTHENTICATED_RJSC_FILING_SEARCH_OR_RESPONSE",
-                        "FILING_RECEIPT_OR_ACKNOWLEDGEMENT",
+                        "FILING_RECEIPT_OR_ACKNOWLEDGEMENT_WITH_REGISTRAR_DATE",
                         "DATE_ACCOUNTS_WERE_LAID_BEFORE_AGM_OR_STATUTORY_LAST_AGM_DATE",
+                        "VERIFIED_FINANCIAL_STATEMENTS_FILING_DATE_IF_FILED",
                         "VALID_AGM_EXTENSION_OR_COURT_ORDER_IF_ANY",
                     ],
                 },
