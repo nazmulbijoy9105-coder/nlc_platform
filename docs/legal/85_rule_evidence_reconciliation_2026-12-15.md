@@ -10,8 +10,8 @@
 | Canonical rule rows | 85/85 | Every register contains the canonical rule IDs. |
 | Candidate exact-provision mappings | 78/85 | Seven rules remain unmapped or non-mappable. |
 | Raw non-empty provision candidate arrays | 79/85 | One populated candidate is not counted as an exact mapping. |
-| Rule-to-source byte hashes | 84/85 | INC-006 has no current primary-source byte capture. |
-| Unique primary-source byte artifacts | 10 | Shared source artifacts can support multiple rule rows. |
+| Rule-to-source byte hashes | 85/85 | All 85 rules now map to captured primary-source bytes across 11 artifacts. |
+| Unique primary-source byte artifacts | 11 | Shared source artifacts can support multiple rule rows. |
 | Independently authenticated issuers | 0/85 | Byte capture and a source URL do not authenticate an issuer or instrument. |
 | Qualified legal approvals | 0/85 | No rule has a completed legal disposition. |
 | Final rule-specific operative intervals | 0/85 | Provisional dates are not final legal intervals. |
@@ -35,11 +35,11 @@ The older blocker snapshot's 84/85 claim is not reproducible from the current pe
 
 ## Source-byte integrity reconciliation
 
-The current source-hash register maps 84/85 rule rows to 10 unique primary-source byte artifacts. INC-006 remains unarchived. The older blocker snapshot's 85/85 and 11-artifact statement is not supported by the current hash register.
+The 2026-12-14 acquisition artifact now maps 85/85 rule rows to 11 unique primary-source byte artifacts. INC-006 is mapped to the DPP Gazette copy of the BIDA Procedure 2023 (457,812 bytes; SHA-256 `42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c`). The acquisition manifest reports 49/50 unique recorded source URLs captured: the DPP Gazette primary record was captured, while a separate BIDA-hosted mirror URL failed with an SSL handshake error. The workflow artifact is retained for 90 days; a permanent repository copy remains outstanding.
 
-The 84 captured rows are explicitly marked BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED. This proves neither the identity/competence of the issuer nor Gazette authenticity, promulgation, legal effect, current validity, or amendment completeness.
+All 85 captured rows are explicitly marked BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED. This proves neither the identity/competence of the issuer nor Gazette authenticity, promulgation, legal effect, current validity, or amendment completeness.
 
-The missing INC-006 source must be the correct BIDA Procedure 2023 primary instrument. The previously captured 2018 Economic Zones visa/work-permit guideline is not a substitute.
+The captured INC-006 primary record is the DPP Gazette BIDA Procedure 2023. The separate 21-May BIDA-hosted mirror and the older 2018 Economic Zones guideline are not substitutes for that Gazette record.
 
 ## Amendment and operative-period position
 
