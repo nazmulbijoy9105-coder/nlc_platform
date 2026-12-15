@@ -4919,10 +4919,17 @@ class NLCRuleEngine:
                         "AUTHENTICATED_AGM_MINUTES",
                         "AUDITED_BALANCE_SHEET_AND_PROFIT_AND_LOSS_OR_INCOME_EXPENDITURE_ACCOUNT",
                         "AUDITOR_REPORT_ATTACHED_OR_REFERENCED_AND_READ_AT_GENERAL_MEETING",
-                        "BOARD_REPORT_ATTACHED_TO_BALANCE_SHEET",
+                        "BALANCE_SHEET_ACCOUNTS_AND_DIRECTORS_REPORT_KEPT_FOR_MEMBER_INSPECTION_AT_LEAST_14_DAYS_BEFORE_AGM",
                         "MEMBER_COPY_OR_INSPECTION_EVIDENCE_FOR_SECTION_183_REQUIREMENTS",
                         "MEETING_ADJOURNMENT_OR_CORRECTION_RECORD_IF_ANY",
                     ],
+                    "related_but_distinct_obligations": {
+                        "section_184_board_report": (
+                            "Board report content and attachment are a separate "
+                            "statutory obligation; do not merge a Section 184 "
+                            "defect into the Section 183 presentation finding."
+                        )
+                    },
                 },
             ))
 
