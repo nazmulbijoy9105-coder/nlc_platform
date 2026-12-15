@@ -2358,7 +2358,40 @@ class NLCRuleEngine:
                     c, "agm_scheduled_date", "notice_sent_date"
                 )
             )
-            if c.notice_sent_date > self.today or not notice_facts_verified:
+            if notice_definition is None or notice_deadline is None:
+                self._add_flag(ComplianceFlag(
+                    rule_id="AGM-003",
+                    flag_code="AGM_NOTICE_HISTORICAL_VERSION_UNRESOLVED",
+                    severity=Severity.NOT_EVALUATED,
+                    score_impact=0,
+                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                    description=(
+                        "No unique enabled Section 85(1)(a) notice definition covers "
+                        "this AGM event date. The historical notice period is not "
+                        "substituted from the current rule version."
+                    ),
+                    statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh)",
+                    state=RuleState.UNKNOWN,
+                    eval_state="UNKNOWN",
+                    detail={
+                        "agm_event_date": c.agm_scheduled_date.isoformat(),
+                        "notice_sent_date": c.notice_sent_date.isoformat(),
+                        "historical_version_required": True,
+                        "selected_definition_version": (
+                            notice_definition.definition_version
+                            if notice_definition is not None else None
+                        ),
+                        "selected_effective_from": (
+                            notice_definition.effective_from.isoformat()
+                            if notice_definition and notice_definition.effective_from else None
+                        ),
+                        "selected_effective_to": (
+                            notice_definition.effective_to.isoformat()
+                            if notice_definition and notice_definition.effective_to else None
+                        ),
+                    },
+                ))
+            elif c.notice_sent_date > self.today or not notice_facts_verified:
                 self._add_flag(ComplianceFlag(
                     rule_id="AGM-003",
                     flag_code="AGM_NOTICE_DATES_REQUIRES_VERIFICATION",
@@ -2366,7 +2399,7 @@ class NLCRuleEngine:
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description="AGM date and notice dispatch date are not both verified from the same documentary event, or the notice date is future-dated; no notice defect is determined.",
-                    statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
+                    statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh)",
                     state=RuleState.UNKNOWN,
                     eval_state="UNKNOWN",
                 ))
@@ -2396,7 +2429,7 @@ class NLCRuleEngine:
                             f"notice period is {required_days} {period_label}, but written "
                             "consent from all members entitled to attend and vote has not been verified."
                         ),
-                        statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
+                        statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh)",
                         state=RuleState.UNKNOWN,
                         eval_state="UNKNOWN",
                         detail={
@@ -2405,7 +2438,16 @@ class NLCRuleEngine:
                             "required_days": required_days,
                             "counting_convention": notice_definition.counting_convention if notice_definition else None,
                             "deadline": notice_deadline.isoformat(),
-                            "form": notice_definition.form if notice_definition else "UNRESOLVED",
+                            "form": notice_definition.form,
+                            "definition_version": notice_definition.definition_version,
+                            "effective_from": (
+                                notice_definition.effective_from.isoformat()
+                                if notice_definition.effective_from else None
+                            ),
+                            "effective_to": (
+                                notice_definition.effective_to.isoformat()
+                                if notice_definition.effective_to else None
+                            ),
                         },
                     ))
                 elif c.short_notice_consent_obtained is False:
@@ -2420,14 +2462,23 @@ class NLCRuleEngine:
                             f"source-linked {required_days}-day notice requirement; "
                             "written short-notice consent is verified absent."
                         ),
-                        statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
+                        statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh)",
                         detail={
                             "notice_days_elapsed": notice_days,
                             "counted_days": clear_days,
                             "required_days": required_days,
                             "counting_convention": notice_definition.counting_convention if notice_definition else None,
                             "deadline": notice_deadline.isoformat(),
-                            "form": notice_definition.form if notice_definition else "UNRESOLVED",
+                            "form": notice_definition.form,
+                            "definition_version": notice_definition.definition_version,
+                            "effective_from": (
+                                notice_definition.effective_from.isoformat()
+                                if notice_definition.effective_from else None
+                            ),
+                            "effective_to": (
+                                notice_definition.effective_to.isoformat()
+                                if notice_definition.effective_to else None
+                            ),
                             "short_notice_consent": False,
                         },
                     ))
@@ -4861,17 +4912,62 @@ class NLCRuleEngine:
                     "verification_status": "UNVERIFIED_PROFILE_ASSERTION",
                     "required_evidence": [
                         "AUTHENTICATED_AGM_MINUTES",
-                        "AUDITED_FINANCIAL_STATEMENTS",
+                        "AUDITED_BALANCE_SHEET_AND_PROFIT_AND_LOSS_OR_INCOME_EXPENDITURE_ACCOUNT",
+                        "AUDITOR_REPORT_ATTACHED_OR_REFERENCED_AND_READ_AT_GENERAL_MEETING",
+                        "BOARD_REPORT_ATTACHED_TO_BALANCE_SHEET",
+                        "MEMBER_COPY_OR_INSPECTION_EVIDENCE_FOR_SECTION_183_REQUIREMENTS",
                         "MEETING_ADJOURNMENT_OR_CORRECTION_RECORD_IF_ANY",
                     ],
                 },
             ))
 
-        # The tracker records a candidate Section 190 period, but the current
-        # profile's filing boolean has no
-        # independent RJSC search/receipt provenance, so it cannot establish
-        # non-filing even when AGM history itself is verified.
+        # Section 190(1) has two distinct event anchors. If an AGM occurred,
+        # the 30-day period starts when the accounts were laid before it (not
+        # automatically on the AGM date). If no AGM occurred, it starts from
+        # the last date on which the AGM should have been held under the Act.
+        # A profile boolean or missing RJSC upload is never proof of non-filing.
         if c.financial_statements_filed is False:
+            verified = set(getattr(c, "verified_fact_keys", ()) or ())
+            filing_status_verified = (
+                "financial_statements_filed" in verified
+                and self._fact_has_evidence_context(c, "financial_statements_filed")
+            )
+            if c.agm_held_this_cycle is True:
+                trigger_date = (
+                    c.financial_statements_laid_date
+                    if (
+                        c.financial_statements_laid_date is not None
+                        and c.financial_statements_laid_date_verified is True
+                        and bool(c.financial_statements_laid_date_evidence_ref)
+                        and "financial_statements_laid_date" in verified
+                        and self._fact_has_evidence_context(c, "financial_statements_laid_date")
+                    )
+                    else None
+                )
+                trigger_kind = "DATE_ACCOUNTS_LAID_BEFORE_AGM"
+            elif c.agm_held_this_cycle is False and self._agm_history_is_verified(c):
+                if c.agm_count == 0 and c.incorporation_date is not None:
+                    first_agm_definition = get_deadline_definition(
+                        "AGM-001", c.incorporation_date
+                    )
+                    trigger_date = (
+                        deadline_due_date_for_rule("AGM-001", c.incorporation_date)
+                        if first_agm_definition is not None
+                        and first_agm_definition.anchor_event == "incorporation_date"
+                        and "incorporation_date" in verified
+                        else None
+                    )
+                elif c.agm_count is not None and c.agm_count > 0:
+                    trigger_date = self._subsequent_agm_deadline(c)
+                else:
+                    trigger_date = None
+                trigger_kind = "LAST_LAWFUL_DATE_AGM_SHOULD_HAVE_BEEN_HELD"
+            else:
+                trigger_date = None
+                trigger_kind = "UNRESOLVED_AGM_OR_LAYING_EVENT"
+            candidate_deadline = (
+                trigger_date + timedelta(days=30) if trigger_date is not None else None
+            )
             self._add_flag(ComplianceFlag(
                 rule_id="ACC-002",
                 flag_code="FINANCIAL_STATEMENTS_FILING_REQUIRES_VERIFICATION",
@@ -4891,13 +4987,22 @@ class NLCRuleEngine:
                 eval_state="UNKNOWN",
                 detail={
                     "reported_financial_statements_filed": False,
+                    "filing_status_verified": filing_status_verified,
                     "agm_history_verified": self._agm_history_is_verified(c),
+                    "section_190_trigger_kind": trigger_kind,
+                    "section_190_trigger_date": (
+                        trigger_date.isoformat() if trigger_date else None
+                    ),
+                    "section_190_deadline_candidate": (
+                        candidate_deadline.isoformat() if candidate_deadline else None
+                    ),
+                    "section_190_deadline_candidate_only": True,
                     "verification_status": "UNVERIFIED_PROFILE_ASSERTION",
                     "required_evidence": [
                         "AUTHENTICATED_RJSC_FILING_SEARCH_OR_RESPONSE",
                         "FILING_RECEIPT_OR_ACKNOWLEDGEMENT",
-                        "AGM_OR_STATUTORY_DUE_DATE_EVIDENCE",
-                        "EXTENSION_OR_COURT_ORDER_IF_ANY",
+                        "DATE_ACCOUNTS_WERE_LAID_BEFORE_AGM_OR_STATUTORY_LAST_AGM_DATE",
+                        "VALID_AGM_EXTENSION_OR_COURT_ORDER_IF_ANY",
                     ],
                 },
             ))
