@@ -903,6 +903,43 @@ def legal_score_is_released() -> bool:
     )
 
 
+def _persisted_product_approval_snapshot_complete(company: CompanyProfile) -> bool:
+    """Require current persisted legal approval for every in-scope product rule.
+
+    The static VERIFIED_RULE_IDS allowlist is necessary but cannot substitute
+    for the database snapshot loaded for this evaluation. This prevents a clean
+    profile with no adverse findings from receiving a score when persisted
+    legal approvals are missing, stale, revoked or unavailable.
+    """
+    required_rule_ids = frozenset(
+        PRODUCT_SCORING_RULE_IDS.intersection(RJSC_IN_SCOPE_RULE_IDS)
+    )
+    if not required_rule_ids:
+        return False
+
+    try:
+        from canonical_architecture.legal_proposition import (
+            proposition_authorization_status,
+        )
+
+        proposition_registry = getattr(company, "legal_proposition_registry", None)
+        reviewer_ids = frozenset(
+            getattr(company, "qualified_legal_reviewer_ids", frozenset()) or ()
+        )
+        return all(
+            proposition_authorization_status(
+                rule_id,
+                qualified_legal_reviewer_ids=reviewer_ids,
+                proposition_registry=proposition_registry,
+                require_persisted=True,
+            ).get("authorized") is True
+            for rule_id in sorted(required_rule_ids)
+        )
+    except Exception:
+        # Approval snapshot errors are a release denial, never a candidate fallback.
+        return False
+
+
 def rescue_registry_integrity_failure(referenced_rule_ids) -> bool:
     """Return whether production registry integrity blocks rescue authorization.
 
@@ -4748,12 +4785,13 @@ class NLCRuleEngine:
         esc_ded = deductions["ESC"]
         raw = self._score_from_deductions(deductions)
         
-        # A globally enabled score switch is necessary but not sufficient:
-        # any active adverse product-rule candidate whose persisted legal
-        # approval snapshot is missing, expired, revoked, or unavailable keeps
-        # the whole score withheld. Otherwise UNKNOWN findings could coexist
-        # with a misleading perfect/placeholder score.
-        approval_snapshot_complete = not any(
+        # A clean profile is not a shortcut around legal approval. Every
+        # in-scope product rule must have a current persisted approval in this
+        # evaluation snapshot, even when the engine emitted no adverse finding.
+        persisted_snapshot_complete = _persisted_product_approval_snapshot_complete(
+            company
+        )
+        adverse_candidate_snapshot_complete = not any(
             is_rjsc_rule_in_scope(f.rule_id)
             and f.rule_id in PRODUCT_SCORING_RULE_IDS
             and isinstance(f.detail, dict)
@@ -4763,6 +4801,9 @@ class NLCRuleEngine:
             }
             and f.detail.get("statutory_finding_authorized") is not True
             for f in active
+        )
+        approval_snapshot_complete = (
+            persisted_snapshot_complete and adverse_candidate_snapshot_complete
         )
         release_authorized = bool(
             legal_score_is_released()
