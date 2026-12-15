@@ -17,6 +17,7 @@ from pathlib import Path
 
 from alembic import command as alembic_command
 from alembic.config import Config
+from alembic.script import ScriptDirectory
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -30,7 +31,6 @@ from tools import audit_rule_parity
 PROJECT_ID = "winter-river-11333171"
 PARENT_BRANCH_ID = "br-sweet-grass-bi0r2b5e"
 PARENT_BRANCH_NAME = "nlc-staging"
-EXPECTED_HEAD = "0145_lock_runtime_legal_proposition_revisions"
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "artifacts" / "neon-staging-fresh-install-rehearsal.json"
 API_ROOT = f"https://console.neon.tech/api/v2/projects/{PROJECT_ID}"
@@ -258,7 +258,7 @@ def main() -> None:
         "parent_branch_name": PARENT_BRANCH_NAME,
         "temporary_branch_id": branch_id or None,
         "temporary_branch_name": branch_name,
-        "expected_alembic_head": EXPECTED_HEAD,
+        "expected_alembic_heads": None,
         "legal_release_authorized": False,
         "scoring_release_authorized": False,
         "started_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -307,12 +307,18 @@ def main() -> None:
             os.environ["ENVIRONMENT"] = "production"
             os.chdir(ROOT)
             alembic_config = Config(str(ROOT / "alembic.ini"))
+            repository_heads = ScriptDirectory.from_config(alembic_config).get_heads()
+            if len(repository_heads) != 1:
+                raise RuntimeError(
+                    f"Repository migration graph must have exactly one head; found {repository_heads!r}."
+                )
+            report["expected_alembic_heads"] = repository_heads
             alembic_command.upgrade(alembic_config, "head")
             current_heads = asyncio.run(_current_alembic_heads(owner_url))
             report["alembic_heads"] = current_heads
-            if current_heads != [EXPECTED_HEAD]:
+            if current_heads != repository_heads:
                 raise RuntimeError(
-                    f"Fresh Neon install reached {current_heads!r}, expected only {EXPECTED_HEAD}."
+                    f"Fresh Neon install reached {current_heads!r}, repository graph expects {repository_heads!r}."
                 )
 
             os.environ["DATABASE_URL"] = audit_url
