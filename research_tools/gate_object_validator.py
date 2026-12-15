@@ -31,9 +31,11 @@ def validate_legal_proposition(item: dict[str, Any]) -> list[str]:
                      "applicability", "dependencies", "exceptions", "conflicts", "review"),
               label, errors)
     source = item.get("source_object", {})
-    _required(source, ("source_id", "uri", "sha256", "issuer_authentication"), label + ".source", errors)
+    _required(source, ("source_id", "uri", "issuer_authentication"), label + ".source", errors)
     if source.get("sha256") is not None and not HEX64.fullmatch(str(source["sha256"])):
         errors.append(f"{label}: source sha256 must be 64 hex characters or null")
+    if source.get("issuer_authentication") == "VERIFIED" and not source.get("sha256"):
+        errors.append(f"{label}: verified source requires a captured SHA-256")
     period = item.get("operative_period", {})
     _required(period, ("valid_from", "valid_to", "temporal_status"), label + ".period", errors)
     for field in ("valid_from", "valid_to"):
@@ -127,6 +129,8 @@ def legal_gate_state(item: dict[str, Any]) -> str:
     period = item.get("operative_period", {})
     gates = (
         source.get("issuer_authentication") == "VERIFIED",
+        bool(HEX64.fullmatch(str(source.get("sha256", "")))),
+        not str(source.get("uri", "")).startswith("test://"),
         period.get("temporal_status") == "VERIFIED",
         item.get("applicability", {}).get("status") in ("APPLIES", "DOES_NOT_APPLY"),
         item.get("dependencies", {}).get("status") == "RESOLVED",
