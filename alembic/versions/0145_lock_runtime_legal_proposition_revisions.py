@@ -37,7 +37,14 @@ def upgrade() -> None:
         AS $function$
         DECLARE
             target record;
+            previous_lock_timeout text;
         BEGIN
+            -- Enforce a deadline inside the database function as well as in
+            -- the Python caller. Direct callers and maintenance paths must
+            -- not wait indefinitely for a revision writer.
+            previous_lock_timeout := current_setting('lock_timeout');
+            PERFORM set_config('lock_timeout', '5s', true);
+
             -- Global revision/evaluation barrier is acquired before per-rule
             -- locks by both readers and writers. This prevents a multi-rule
             -- INSERT from taking exclusive locks in a different order than
@@ -59,6 +66,8 @@ def upgrade() -> None:
             PERFORM set_config(
                 'app.nlc_legal_proposition_runtime', '0145', true
             );
+            -- Restore the caller's setting after every required lock is held.
+            PERFORM set_config('lock_timeout', previous_lock_timeout, true);
         END;
         $function$
     """)
