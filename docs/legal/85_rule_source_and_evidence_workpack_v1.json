@@ -52,6 +52,15 @@
     "rules_with_fact_inventory": 85,
     "rules_with_candidate_exact_provisions": 78,
     "rules_without_candidate_exact_provisions": 7,
+    "rules_without_candidate_exact_provision_ids": [
+      "FX-001",
+      "INC-005",
+      "INC-006",
+      "TL-001",
+      "TL-002",
+      "TR-002",
+      "VAT-003"
+    ],
     "bsec_candidate_anchors_synchronised": 4,
     "rules_with_primary_source_hash": 85,
     "rules_without_primary_source_hash": 0,
