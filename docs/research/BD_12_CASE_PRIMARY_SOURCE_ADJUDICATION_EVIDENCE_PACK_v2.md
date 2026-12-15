@@ -226,3 +226,53 @@ Do not report these as 0%. There are no gold labels or condition outputs, so num
 - [RJSC FAQ](https://ebrs.roc.gov.bd/public/faqs); [official Schedule X form](https://roc.gov.bd/sites/default/files/files/roc.portal.gov.bd/forms/6ad39f2f_1cd0_4910_acce_7f477f3def68/RJSC_Schedule%20X.pdf)
 
 **Patch boundary:** research documentation and test schemas only. No production code, migrations, secrets, deployment configuration, scoring flags, or customer records changed.
+
+
+## 13. v2.1 source-capture and legal-scope update — 15 December 2026
+
+This dated addendum supersedes earlier statements in this pack about the source-capture run and the specific s.81, s.183, s.36 and OPC issues. It does not convert any draft sheet into a counsel-approved adjudication.
+
+### 13.1 Source bytes now acquired and verified
+
+GitHub Actions run #485 artifact `85-rule-source-capture-49b671d9cd64059e5e7e754cd963129d2dc94fff` (artifact ID 16908855302) was downloaded. The ZIP digest matches GitHub's artifact digest. The manifest contains 51 source URL records; all 51 artifact files exist and match manifest byte counts and SHA-256 values. The original Gazette PDFs for SRO 321-Law/1994, Act 7/2020, Act 24/2020 and FRA 2015 are present in the artifact. They are not yet permanently archived as individual binary files in this research branch.
+
+See:
+- `BD_12_CASE_GAZETTE_CAPTURE_RECONCILIATION_2026-12-15.md`
+- `BD_12_CASE_SOURCE_VERSION_LEDGER_v1.csv`
+- `BD_12_CASE_AMENDMENT_SEARCH_LOG_AND_CORRECTIONS_2026-12-15.md`
+- `BD_12_CASE_AMENDMENT_CANDIDATE_MATRIX_v1.csv`
+
+### 13.2 Amendment results from instruments inspected
+
+- Act 7/2020 s.8 changes seal-related wording in Companies Act s.85(2)(ch); it is not the 21-day notice amendment.
+- Act 24/2020 s.5(a) changes s.85(1)(a) from 14 to 21 days, effective immediately on 26-Nov-2020. Act 24 s.5(b)-(c) also modifies notice/business provisions.
+- FRA 2015 s.62(b) inserts Companies Act s.190(1A) for PIEs, subject to FRA s.2(8) status and FRC standards under s.40.
+- No direct amendments to the other selected pilot sections were identified in these three instruments. This is not an exhaustive negative amendment-history finding.
+
+### 13.3 Required corrections to individual case sheets
+
+- **AGM-001:** first AGM within 18 months; if held within that period, no other AGM required in incorporation year or following year. The first-AGM branch is not subject to the subsequent-AGM extension.
+- **AGM-002:** calendar-year and 15-month tests are cumulative. Subsequent AGM extension requires application within 30 days after prescribed date and is capped at the earlier of 90 days or 31 December of the relevant year.
+- **AGM-003:** distinguish Act 7 seal amendment from Act 24 21-day notice amendment. Include notice/service, member population, short-notice consent denominator, meeting business and supporting-document inspection.
+- **ACC-001:** expand s.183 beyond presentation. Include first/subsequent accounting-period rules, 9-/12-month periods, Registrar extension up to three months, audit/report obligations and 14-day pre-AGM inspection under s.183(6).
+- **ACC-002:** retain s.190(1) 30-day filing trigger and add PIE-only s.190(1A) condition. Prove actual AGM presentation date or statutory no-AGM fallback date.
+- **AR-001:** include first annual list within 18 months, annual recurrence, prescribed member/share-transfer snapshot and 21-day completion/filing after first/only AGM.
+- **BOD-001/CAP-002:** exclude OPCs from this ordinary private-company pilot unless separately adjudicated. Act 24 added OPC-specific s.392চ meeting rule and s.392ট adaptation of ss.159–175.
+- **AUD-001:** preserve distinction between board appointment of first auditor under s.210(6), company notice to auditor under s.210(1), and auditor's own notice to Registrar under s.210(2).
+
+### 13.4 Revised factual bundle specification
+
+Use `BD_12_CASE_EVIDENCE_BUNDLE_SPEC_v2.csv` for the current evidence intake schema. It requires entity-type proof and event-date inputs and adds the above material dependencies. It remains a specification only: no real company-specific evidence has been acquired.
+
+### 13.5 Status remains blocked
+
+- Source bytes: PASS for 51/51 records already registered.
+- Full 12-case amendment/commencement completeness: NOT PASSED.
+- Original Companies Act 1994 promulgation Gazette permanently archived in research branch: NOT YET.
+- Counsel adjudication: NOT SIGNED.
+- Gold-standard labels: NOT FROZEN.
+- Real factual evidence: NOT ACQUIRED.
+- B0/B1/P1/C1 execution: NOT RUN.
+- Metrics: NOT COMPUTABLE.
+
+The 12 independent sheets remain review workpapers. Two qualified Bangladesh counsel must independently assess each legal proposition and its dependencies, and evidence reviewers must separately assess each factual bundle. Unresolved disagreements remain unresolved; no software or researcher label substitutes for counsel adjudication.
