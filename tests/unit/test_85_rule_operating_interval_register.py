@@ -105,14 +105,42 @@ def test_stamp_duty_share_transfer_schedule_history_and_instrument_types() -> No
 def test_bida_usd_50000_requirement_is_conditional_and_version_sensitive() -> None:
     payload = load_register()
     rule = next(r for r in payload["rules"] if r["rule_id"] == "INC-006")
-    assert len(rule["candidate_provisions"]) == 3
-    assert rule["rule_claim_assessment"]["status"] == "CONDITIONAL_ADMINISTRATIVE_APPLICATION_REQUIREMENT; NOT_GENERAL_COMPANY_STATUTORY_MINIMUM"
+    assert len(rule["candidate_provisions"]) == 2
+    assert rule["candidate_provisions"] == [
+        "BIDA Procedure 2023, paragraph 6.5.2.3",
+        "BIDA Procedure 2023, Appendix 4, Part (গ), item 13",
+    ]
+    assert "NOT_GENERAL_COMPANY_STATUTORY_MINIMUM" in rule["rule_claim_assessment"]["status"]
+    assert "POST_2026_CONTINUITY_UNRESOLVED" in rule["rule_claim_assessment"]["status"]
     assert "not a universal minimum capital rule" in rule["rule_claim_assessment"]["assessment"]
-    update = [e for e in rule["amendment_candidates"] if "29-May-2023" in e["instrument_title"]]
-    assert len(update) == 1
-    assert update[0]["claimed_effective_from"] is None
-    assert update[0]["source_claim_status"] == "UPDATED_VERSION_REFERENCE_CONFIRMED_BY_BB; ORIGINAL_BIDA_PDF_NOT_RETRIEVED"
-
+    earlier = next(
+        e for e in rule["amendment_candidates"]
+        if e["primary_record_id"] == "BD_BIDA_GUIDELINE_2023_21_MAY_COPY"
+    )
+    assert earlier["source_claim_status"].startswith("SIGNED_BIDA_COPY_LOCATED")
+    assert "NOT_ASSUMED_CURRENT" in earlier["rule_effect_status"]
+    updated = next(
+        e for e in rule["amendment_candidates"]
+        if e["primary_record_id"] == "BD_BIDA_PROCEDURE_2023_29_MAY"
+    )
+    assert updated["publication_date"] == "2023-09-07"
+    assert updated["claimed_effective_from"] == "2023-05-29"
+    assert updated["source_claim_status"].startswith("OFFICIAL_DPP_GAZETTE_BYTES_CAPTURED")
+    assert updated["official_text_url"].startswith("https://www.dpp.gov.bd/")
+    successor = next(
+        e for e in rule["amendment_candidates"]
+        if e["primary_record_id"] == "BD_INVEST_BANGLADESH_ACT_104_2026"
+    )
+    assert successor["claimed_effective_from"] == "2026-08-20"
+    assert "s.66(1)" in successor["commencement_or_effect_note"]
+    assert "continuity" in successor["commencement_or_effect_note"].lower()
+    assert successor["source_claim_status"].startswith("OFFICIAL_BDLAWS_TEXT_LOCATED")
+    sro = next(
+        e for e in rule["amendment_candidates"]
+        if e["primary_record_id"] == "BD_SRO_307_LAW_2026"
+    )
+    assert sro["claimed_effective_from"] == "2026-08-20"
+    assert sro["source_claim_status"].startswith("OFFICIAL_DPP_INDEX_ENTRY_LOCATED")
 
 def test_bsec_quarterly_reporting_uses_financial_reporting_condition_4_not_cgc_condition_8() -> None:
     payload = load_register()
