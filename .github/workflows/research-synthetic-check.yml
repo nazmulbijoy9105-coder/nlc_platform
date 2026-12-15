@@ -9,6 +9,8 @@ on:
       - "research_tools/dual_gate_decision_contract.py"
       - "research_tools/gate_object_validator.py"
       - "research_tools/test_gate_object_validator.py"
+      - "research_tools/correction_impact.py"
+      - "research_tools/test_correction_impact.py"
       - ".github/schemas/dual-gate-object-contract-v1.schema.json"
       - "docs/research/DUAL_GATE_OBJECT_TEST_FIXTURES_v1.json"
       - "docs/research/BD_SYNTHETIC_COMPANY_DELTA_COMPONENTS_v1.json"
@@ -43,3 +45,7 @@ jobs:
         run: python research_tools/gate_object_validator.py
       - name: Run object contract unit tests
         run: python research_tools/test_gate_object_validator.py
+      - name: Compile correction impact planner and tests
+        run: python -m py_compile research_tools/correction_impact.py research_tools/test_correction_impact.py
+      - name: Run correction impact tests
+        run: python research_tools/test_correction_impact.py
