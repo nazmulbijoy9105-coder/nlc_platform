@@ -16270,14 +16270,16 @@
       },
       "authority": {
         "primary_instrument": {
-          "title": "BIDA Guidelines for foreign commercial offices and work permits (2023)",
+          "title": "BIDA Procedure 2023 — underlying circular dated 29 May 2023; Bangladesh Gazette publication 7 September 2023",
           "url": "https://www.dpp.gov.bd/upload_file/gazettes/50274_17214.pdf",
-          "date": "2023",
+          "date": "2023-05-29",
           "note": "Official resource index identifies the guideline; exact downloadable instrument/version and Gazette locator still need pinning.",
-          "publication_date": "2023",
+          "publication_date": "2023-09-07",
           "effective_from": null,
           "effective_to": null,
-          "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
+          "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED",
+          "claimed_effective_from": "2023-05-29",
+          "claimed_effect_status": "UNVALIDATED_TEXTUAL_CLAIM"
         },
         "candidate_provisions": [],
         "amendment_events": [],
