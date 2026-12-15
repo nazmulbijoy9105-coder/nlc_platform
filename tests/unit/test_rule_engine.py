@@ -1114,7 +1114,10 @@ class TestEscalationRules:
             for f in output.flags
         )
         assert has_black_override is False
-        assert output.score_breakdown.final_score == 100
+        # The legacy switch alone cannot publish a score without a persisted,
+        # current legal-approval snapshot. The BLACK-override assertion above
+        # remains meaningful while the public score is withheld.
+        assert output.score_breakdown.final_score is None
         assert output.score_breakdown.risk_band != Severity.BLACK
         assert output.score_breakdown.override_applied is False
 
@@ -1174,8 +1177,9 @@ class TestEscalationRules:
         esc003_fired = any(f.rule_id == "ESC-003" for f in output.flags)
         assert esc003_fired is False
         assert output.score_breakdown.override_applied is False
-        # ESC-003 is not a score-bearing finding in scoring spec 2.0.0.
-        assert output.score_breakdown.final_score == 100
+        # No persisted legal-approval snapshot is supplied by this unit fixture.
+        # The legacy switch cannot turn that candidate evaluation into a score.
+        assert output.score_breakdown.final_score is None
 
 class TestScoreBanding:
     """Verify score → band mapping is correct and non-overlapping."""
@@ -1224,9 +1228,12 @@ class TestScoreBanding:
         output = rule_engine.evaluate(compliant_profile)
         assert output.score_breakdown.final_score <= 100
 
-    def test_score_never_below_zero(self, rule_engine, black_band_profile):
+    def test_score_is_withheld_without_persisted_legal_authority(
+        self, rule_engine, black_band_profile
+    ):
         output = rule_engine.evaluate(black_band_profile)
-        assert output.score_breakdown.final_score >= 0
+        assert output.score_breakdown.final_score is None
+        assert output.score_breakdown.risk_band != Severity.BLACK
 
     def test_black_override_forces_score_below_29(self, rule_engine, build_profile):
         """Any BLACK override rule must force final_score ≤ 29."""
@@ -1584,7 +1591,8 @@ class TestEngineIntegrity:
         )
         output = rule_engine.evaluate(profile)
         assert output.score_breakdown.risk_band != "BLACK"
-        assert output.score_breakdown.final_score == 100
+        # This isolated engine fixture has no persisted legal proposition snapshot.
+        assert output.score_breakdown.final_score is None
         assert output.score_breakdown.override_applied is False
 
 
