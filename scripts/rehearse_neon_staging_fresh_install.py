@@ -113,17 +113,17 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str]:
         await connection.execute(
             f"""
             ALTER ROLE nlc_migration_owner
-                NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE
+                NOLOGIN NOCREATEDB NOCREATEROLE
                 NOINHERIT NOREPLICATION BYPASSRLS;
             ALTER ROLE nlc_app_role
-                NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE
+                NOLOGIN NOCREATEDB NOCREATEROLE
                 NOINHERIT NOREPLICATION NOBYPASSRLS;
             ALTER ROLE nlc_migration_user
-                LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE
+                LOGIN NOCREATEDB NOCREATEROLE
                 NOINHERIT NOREPLICATION NOBYPASSRLS
                 PASSWORD '{migration_password}';
             ALTER ROLE nlc_ci_audit_role
-                LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE
+                LOGIN NOCREATEDB NOCREATEROLE
                 NOINHERIT NOREPLICATION NOBYPASSRLS
                 PASSWORD '{audit_password}';
             REVOKE neon_superuser FROM nlc_migration_owner;
