@@ -99,7 +99,11 @@ def validate_bundle(bundle: dict[str, Any]) -> list[str]:
     for item in propositions:
         errors.extend(validate_legal_proposition(item))
     for item in evidence:
-        errors.extend(validate_evidence_object(item))
+        payload = item.get("test_payload_utf8")
+        payload_bytes = payload.encode("utf-8") if isinstance(payload, str) else None
+        if item.get("authentication") == "TEST_STUB" and payload_bytes is None:
+            errors.append(f"evidence object {item.get('evidence_id')}: TEST_STUB requires explicit synthetic test payload")
+        errors.extend(validate_evidence_object(item, payload_bytes))
     proposition_ids = [x.get("proposition_id") for x in propositions]
     evidence_ids = [x.get("evidence_id") for x in evidence]
     if len(proposition_ids) != len(set(proposition_ids)):
