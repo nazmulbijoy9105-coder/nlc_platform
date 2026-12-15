@@ -1,0 +1,50 @@
+"""Regression tests for the Section 36 annual-list event anchor."""
+
+from datetime import date
+
+from app.rule_engine.engine import CompanyProfile, NLCRuleEngine, RuleState, Severity
+
+
+def test_ar001_does_not_substitute_last_agm_for_first_or_only_ordinary_meeting():
+    profile = CompanyProfile(
+        company_id="section36-anchor-test",
+        company_name="Section 36 Anchor Test Ltd",
+        company_type="PRIVATE_LIMITED",
+        agm_count=2,
+        agm_history_verified=True,
+        agm_history_evidence_ref="agm-history://verified",
+        agm_history_verified_at=date(2026, 12, 1),
+        agm_history_verified_by="reviewer-1",
+        last_agm_date=date(2025, 12, 15),
+        annual_list_anchor_date=None,
+    )
+    output = NLCRuleEngine(today=date(2026, 12, 15)).evaluate(profile)
+    findings = [flag for flag in output.flags if flag.rule_id == "AR-001"]
+
+    assert len(findings) == 1
+    finding = findings[0]
+    assert finding.flag_code == "ANNUAL_LIST_ANCHOR_UNRESOLVED"
+    assert finding.state is RuleState.UNKNOWN
+    assert finding.severity is Severity.NOT_EVALUATED
+    assert finding.score_impact == 0
+    assert finding.detail["last_agm_date_not_used_as_proxy"] == "2025-12-15"
+
+
+def test_ar001_requires_verified_first_or_only_ordinary_meeting_anchor():
+    profile = CompanyProfile(
+        company_id="section36-unverified-anchor-test",
+        company_name="Section 36 Unverified Anchor Ltd",
+        company_type="PRIVATE_LIMITED",
+        annual_list_anchor_date=date(2026, 4, 15),
+        annual_list_anchor_verified=False,
+        annual_list_anchor_evidence_ref=None,
+        verified_fact_keys=frozenset(),
+    )
+    output = NLCRuleEngine(today=date(2026, 12, 15)).evaluate(profile)
+    finding = next(flag for flag in output.flags if flag.rule_id == "AR-001")
+
+    assert finding.flag_code == "ANNUAL_RETURN_FILING_STATUS_UNVERIFIED" or (
+        finding.flag_code == "ANNUAL_RETURN_DEADLINE_UNRESOLVED"
+    )
+    assert finding.state is RuleState.UNKNOWN
+    assert finding.score_impact == 0
