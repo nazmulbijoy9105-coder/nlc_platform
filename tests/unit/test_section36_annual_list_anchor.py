@@ -11,6 +11,7 @@ def test_ar001_does_not_substitute_last_agm_for_first_or_only_ordinary_meeting()
         company_name="Section 36 Anchor Test Ltd",
         company_type="PRIVATE_LIMITED",
         has_share_capital=True,
+        incorporation_date=date(2025, 1, 15),
         agm_count=2,
         agm_history_verified=True,
         agm_history_evidence_ref="agm-history://verified",
@@ -18,12 +19,16 @@ def test_ar001_does_not_substitute_last_agm_for_first_or_only_ordinary_meeting()
         agm_history_verified_by="reviewer-1",
         last_agm_date=date(2025, 12, 15),
         annual_list_anchor_date=None,
-        verified_fact_keys=frozenset({"has_share_capital"}),
+        verified_fact_keys=frozenset({"has_share_capital", "incorporation_date"}),
         verified_fact_context={
             "has_share_capital": {
                 "verification_status": "VERIFIED",
-                "source_reference": "incorporation-document://share-capital",
-            }
+                "source_reference": "incorporation-document://company",
+            },
+            "incorporation_date": {
+                "verification_status": "VERIFIED",
+                "source_reference": "incorporation-document://company",
+            },
         },
     )
     output = NLCRuleEngine(today=date(2026, 12, 15)).evaluate(profile)
@@ -36,6 +41,10 @@ def test_ar001_does_not_substitute_last_agm_for_first_or_only_ordinary_meeting()
     assert finding.severity is Severity.NOT_EVALUATED
     assert finding.score_impact == 0
     assert finding.detail["last_agm_date_not_used_as_proxy"] == "2025-12-15"
+    assert finding.detail["section36_first_list_18_month_deadline_candidate"] == (
+        "2026-07-15"
+    )
+    assert finding.detail["section36_first_list_candidate_only"] is True
 
 
 def test_ar001_requires_verified_first_or_only_ordinary_meeting_anchor():
