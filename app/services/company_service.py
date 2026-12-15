@@ -897,6 +897,14 @@ class CompanyService(BaseService[Company]):
             company.annual_returns, key=lambda r: r.financial_year, reverse=True
         )
         latest_return = returns_sorted[0] if returns_sorted else None
+        annual_list_return = next(
+            (
+                row for row in company.annual_returns
+                if annual_list_anchor_row is not None
+                and row.financial_year == annual_list_anchor_row.financial_year
+            ),
+            None,
+        )
         unfiled_returns = len([r for r in company.annual_returns if r.is_default])
 
         # ── Director Changes ──────────────────────────────────────
@@ -1092,6 +1100,35 @@ class CompanyService(BaseService[Company]):
             "annual_list_anchor_evidence_ref": (
                 annual_list_anchor_row.agm_held_evidence_ref
                 if annual_list_anchor_row else None
+            ),
+            "annual_list_filed": (
+                annual_list_return.filed_date is not None
+                if annual_list_return is not None else None
+            ),
+            "annual_list_filed_date": (
+                annual_list_return.filed_date if annual_list_return is not None else None
+            ),
+            "annual_list_filing_status_verified": bool(
+                annual_list_return is not None
+                and annual_list_return.filing_status_verified
+                and annual_list_return.filing_status_evidence_ref
+                and annual_list_return.filing_status_verified_at
+                and annual_list_return.filing_status_verified_by
+            ),
+            "annual_list_filing_status_evidence_ref": (
+                annual_list_return.filing_status_evidence_ref
+                if annual_list_return is not None
+                and annual_list_return.filing_status_verified else None
+            ),
+            "annual_list_filing_status_verified_at": (
+                annual_list_return.filing_status_verified_at.date()
+                if annual_list_return is not None
+                and annual_list_return.filing_status_verified_at else None
+            ),
+            "annual_list_filing_status_verified_by": (
+                str(annual_list_return.filing_status_verified_by)
+                if annual_list_return is not None
+                and annual_list_return.filing_status_verified_by else None
             ),
             "agm_history_verified": agm_history_verified,
             "agm_history_evidence_ref": company.agm_history_evidence_ref if agm_history_verified else None,
