@@ -129,51 +129,30 @@ Official consolidated Act starting point: https://bdlaws.minlaw.gov.bd/act-print
 - Identify the director(s), role, relevant period, knowledge/control, steps taken, delegation, board records and any reasonable explanation.
 - The company-level compliance proposition and the director-specific offence/penalty proposition must be kept separate.
 
-## E. Required factual-evidence bundle
+## E. Ten required factual-evidence bundles
 
-1. **Identity and scope:** certificate of incorporation; certified RJSC extract; company type; confirmation not an OPC; Articles effective during the period; registered-office address and any change history.
-2. **AGM event:** complete AGM chronology; notice and agenda; member list; service evidence; attendance/quorum; signed minutes; resolutions; adjournment/reconvening records; proof of the actual meeting date.
-3. **Accounting period:** prior accounts and closing date; incorporation date for first AGM; current statements' period start/end; financial-year-end approvals; overseas business/interests evidence if the twelve-month route is asserted.
-4. **Registrar relief:** original application, receipt/time stamp, grounds, relevant statutory period, written Registrar order, date and exact scope; distinguish s.81 AGM extension from s.183(2) accounting-period extension and s.183(4) special permission.
-5. **Accounts:** final balance sheet and profit-and-loss/income-and-expenditure account; version history; preparation records; trial balance/ledger linkage where relevant; board papers and approval minutes.
-6. **Authentication:** signatures required under s.189; signatory identity and office; board approval record; any explanation permitted by s.189 where the usual director-signature complement was unavailable in Bangladesh.
-7. **Audit:** auditor appointment and consent; eligibility where challenged; engagement/acceptance; audit report in original form; report date; period covered; qualifications/adverse opinions; evidence it was attached or referred to at the foot of the statements; evidence it was read at the AGM.
-8. **Directors' report:** complete report, period, required s.184 disclosures, signatures/authority and any appendices.
-9. **Inspection:** dated copy set; registered-office location evidence; inspection log/register; custodian declaration; access dates covering at least 14 days before the meeting; evidence of any refusal, closure or access restriction; contemporaneous correspondence.
-10. **Advance circulation under s.191(1):** the statutory recipient list, exact accounts/audit report/directors' report and other required attachments sent, dispatch date and channel, proof of dispatch/delivery, returned mail/bounce, address history and any exception relied upon. Keep this separate from s.183(6) office availability.
-11. **PIE overlay, if applicable:** FRA s.2(8) route evidence and operative threshold/workforce instruments; relevant FRC standards under FRA s.40; listed auditor identity/status and appointment; PIE financial statements and required documents; annual report and RJSC acceptance/rejection record. Reuse the source-version analysis in ACC-002 but adjudicate ACC-001's distinct presentation requirements.
-12. **Contradictions and integrity:** original bytes, SHA-256, issuer/custodian, acquisition method/time, certification status, chain of custody, version relationship, metadata, completeness, contradictory records and reviewer disposition.
+The controlled evidence protocol defines exactly ten bundles. The list below is the adjudication-sheet summary; the separate protocol supplies the detailed minimum fields and validation rules.
 
-**Negative-evidence rule:** no upload, no inspection log, or missing AGM minutes is not by itself proof that presentation or inspection did not occur. A negative finding requires a defined record universe, a sufficiently complete search, identified custodians, search scope/date and corroborating evidence. Preserve both affirmative and negative evidence.
+1. **Entity identity, company class and constitution:** incorporation certificate; RJSC extract; company type; OPC exclusion; Articles and amendments; registered-office history; separate PIE screening for every FRA s.2(8) route.
+2. **AGM event and chronology:** first/subsequent AGM branch; AGM date; notice, agenda, recipients, service, member register, attendance, quorum, proxies, minutes, resolutions, adjournments and any s.81 extension.
+3. **Accounting-period lineage:** incorporation date or prior accounts closing date; current period start/end; financial-year end; board records; evidence supporting any claimed overseas business/interests route.
+4. **Registrar relief and permissions:** original applications, timestamps, grounds, written orders and exact scope; separately classify s.81 AGM extension, s.183(2) extension and s.183(4) special permission.
+5. **Final financial statements and version lineage:** balance sheet and profit-and-loss/income-and-expenditure account; notes/schedules; period; draft/final history; matching versions sent to board, auditor, members and AGM.
+6. **Board approval and s.189 authentication:** approval chronology; exact board resolution; signatory identity and capacity; required signatures; any s.189(2) Bangladesh-absence explanation.
+7. **Audit and auditor authority:** appointment/consent; auditor eligibility; PIE enlisted status where relevant; engagement; final signed report for the exact statements and period; qualifications; attachment/reference and report-reading evidence.
+8. **Directors' report and required accompanying documents:** complete report; s.184 disclosures; annexures; response to audit qualifications/adverse remarks; applicable Schedule XI and s.185 exemption/order evidence.
+9. **Separate circulation and office inspection:** s.191(1) recipient list, exact documents/version and dispatch at least 14 days before AGM; separately, s.183(6) registered-office availability for at least 14 days, custodian and access/refusal records.
+10. **AGM presentation, contradictions and integrity:** evidence the exact statements were laid before the AGM and auditor report read; member objections; contradictory copies; original bytes, SHA-256, source/custodian, acquisition method/time, chain of custody and defined search universe for negative-evidence claims.
 
-## F. Counterexample and challenge set
+**Integrity rule:** a hash proves byte identity after capture, not issuer authenticity or truth. Missing customer uploads, missing inspection logs or absent minutes are not automatically proof of non-performance. Assess s.183(6) office availability and s.191(1) circulation independently. A later s.190 filing does not prove s.183 presentation, report reading or s.191 circulation. Legal and factual gate labels remain separate.
 
-At minimum, the factual test bundle must distinguish:
+## F. Twelve controlled benchmark scenarios
 
-1. Accounts prepared and audited but not laid before the AGM.
-2. Accounts laid before the AGM but accounting-period end date falls outside the applicable nine-/twelve-month window.
-3. Accounts period exceeds 15 months with no special permission.
-4. Accounts period exceeds 15 but not 18 months with authenticated Registrar special permission.
-5. Subsequent AGM where foreign business/interests are disputed and the nine- versus twelve-month route changes the result.
-6. s.183(2) extension application submitted after the relevant period expired.
-7. Timely s.183(2) application but no Registrar grant.
-8. AGM extension under s.81 confused with accounting-period extension under s.183(2).
-9. Auditor report exists but covers a different period or is not attached/referred to as required.
-10. Directors' report missing or materially incomplete under s.184.
-11. Statements and reports were not available at the registered office for the full 14-day period.
-12. Documents were available for inspection but there is no proof any member actually inspected them; distinguish availability from use.
-13. Presentation evidenced by minutes but the minutes conflict with signed accounts/version metadata.
-14. Accounts were filed with RJSC under s.190 but presentation at AGM is not independently established.
-15. Missing customer upload with complete company secretary/custodian records showing the documents were available and presented; this must defeat a naive missing-file adverse inference.
-16. Conflicting board approval/signature evidence; preserve unresolved state rather than selecting a convenient copy.
-17. Company is a private limited company but meets a FRA s.2(8) PIE route; ordinary non-PIE s.185 assumptions must not be applied.
-18. PIE status is unresolved; withhold the PIE-specific conclusion rather than assuming either PIE or non-PIE.
-19. PIE company presents accounts with a non-listed auditor's report; distinguish the s.185(2A)–(2B) presentation/Registrar acceptance issue from the s.183 audit/presentation propositions.
-20. PIE company presents an FRC-standard report pack but the annual report is not accepted by RJSC; distinguish substantive preparation, presentation and Registrar acceptance.
-21. Documents are available at the registered office for 14 days but not circulated to the s.191(1) recipient class; do not treat s.183(6) as curing s.191(1).
-22. Documents are circulated under s.191(1) but not available at the registered office for 14 days; do not treat circulation as curing s.183(6).
+The twelve controlled scenarios, their fixed fictional baseline, single-variable changes, provisional expected system behaviours and known limitations are specified in:
 
-These are proposed challenge vectors, not executed benchmark results.
+`docs/research/ACC001_CONTROLLED_EVIDENCE_AND_BENCHMARK_PROTOCOL_v1.md`
+
+That protocol is the canonical scenario register. The scenarios are design fixtures only; they are not executed, independently adjudicated or gold-labelled. In particular, the overseas-business/interests route and date-computation conventions remain subject to counsel review. The controlled set separately tests s.183(6) registered-office inspection, s.191(1) advance circulation and the PIE overlay under s.185(2A)–(2B).
 
 ## G. Fail-closed decision states
 
