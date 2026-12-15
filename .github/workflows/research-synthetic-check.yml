@@ -7,6 +7,10 @@ on:
     paths:
       - "research_tools/synthetic_company_gate_check.py"
       - "research_tools/dual_gate_decision_contract.py"
+      - "research_tools/gate_object_validator.py"
+      - "research_tools/test_gate_object_validator.py"
+      - ".github/schemas/dual-gate-object-contract-v1.schema.json"
+      - "docs/research/DUAL_GATE_OBJECT_TEST_FIXTURES_v1.json"
       - "docs/research/BD_SYNTHETIC_COMPANY_DELTA_COMPONENTS_v1.json"
       - ".github/workflows/research-synthetic-check.yml"
   workflow_dispatch:
@@ -35,3 +39,7 @@ jobs:
         run: python research_tools/synthetic_company_gate_check.py
       - name: Run abstract dual-gate positive and negative controls
         run: python research_tools/dual_gate_decision_contract.py
+      - name: Run object contract validator
+        run: python research_tools/gate_object_validator.py
+      - name: Run object contract unit tests
+        run: python research_tools/test_gate_object_validator.py
