@@ -27,9 +27,9 @@ Whether an AGM was validly convened in compliance with s.85(1), including the or
 
 ### LP-AGM003-1 — ordinary notice period and temporal version
 
-For an AGM called on or after 26-Nov-2020, s.85(1)(a), as amended by Act 24 of 2020, requires not less than 21 days' written notice. Before that amendment's commencement, the former statutory text used 14 days. The relevant version must be selected by the legally relevant meeting/notice event and the amendment's commencement rule, not by the date a document was uploaded or assessed.
+For a notice/AGM event on or after 26-Nov-2020, s.85(1)(a), as amended by Act 24 of 2020, requires not less than 21 days' written notice. Act 24 is dated 26-Nov-2020; its s.1(2) provides immediate effect, as recorded in the existing source-version ledger. Before that date, the former statutory text used 14 days. The relevant version must be selected using the legally relevant notice/meeting event, not the date a document was uploaded or assessed.
 
-**Dependency:** exact amendment commencement/effective date must be verified from the Act and Gazette before freezing a pre/post-commencement case. The Act is dated 26-Nov-2020; the source checked here does not alone establish every possible publication/commencement nuance.
+**Temporal control:** the 26-Nov-2020 immediate-effect rule is recorded in the original Act source entry in the research source-version ledger. Confirm the original Gazette binary/hash and exact language in the final source packet before gold-label freeze.
 
 ### LP-AGM003-2 — shorter notice for AGM
 
@@ -47,8 +47,7 @@ Accidental omission to give notice to, or non-receipt by, an individual member d
 
 ## 4. Material unresolved questions for counsel
 
-1. Confirm the precise commencement/publication rule and effective date for Act 24 of 2020 before adjudicating a meeting notice that straddles 26-Nov-2020.
-2. Confirm the statutory computation of the 21-day period, including treatment of the service day and meeting day, and whether the Articles impose a longer or more specific requirement consistent with the Act.
+1. Confirm the statutory computation of the 21-day period, including treatment of the service day and meeting day, and whether the Articles impose a longer or more specific requirement consistent with the Act.
 3. Confirm the full Schedule I service requirements and any legally valid electronic-service pathway applicable to the particular company and date.
 4. Determine how to treat a member whose voting entitlement, address or membership changed between notice dispatch and meeting date.
 5. Distinguish an accidental individual omission/non-receipt from deliberate, repeated or systematic failure.
@@ -104,7 +103,7 @@ These are proposed synthetic vectors, not real company findings and not yet adju
 - Amendment instrument text: VIEWED
 - Original Gazette binary capture and SHA-256: PENDING
 - Schedule I service analysis: PENDING
-- Exact commencement/effective-date verification: PENDING
+- Act 24/2020 immediate effect from 26-Nov-2020: RECORDED IN SOURCE LEDGER; original Gazette byte/hash reconciliation remains a source-authentication task
 - Articles-specific analysis: PENDING
 - Company factual bundle: NOT_RECEIVED
 - Independent legal reviewer: NOT_APPOINTED
