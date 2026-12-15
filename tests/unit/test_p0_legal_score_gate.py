@@ -32,6 +32,46 @@ def _engine_flag(rule_id="AUD-003", severity=Severity.BLACK, black=True):
     )
 
 
+def test_clean_score_requires_current_persisted_approval_for_every_in_scope_rule(monkeypatch):
+    import canonical_architecture.legal_proposition as legal_proposition
+    from canonical_architecture.legal_proposition import QUALIFIED_LEGAL_PROPOSITION_REGISTRY
+
+    product_ids = frozenset({"AGM-001", "AGM-002", "INC-006"})
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", product_ids)
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", product_ids)
+
+    profile = CompanyProfile(
+        company_id="persisted-release-gate",
+        company_name="Persisted Release Gate Ltd",
+        legal_proposition_registry=QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
+        qualified_legal_reviewer_ids=frozenset({"reviewer-test"}),
+    )
+    calls = []
+
+    def _gate(rule_id, **kwargs):
+        calls.append((rule_id, kwargs.get("require_persisted")))
+        return {"authorized": rule_id == "AGM-001"}
+
+    monkeypatch.setattr(legal_proposition, "proposition_authorization_status", _gate)
+    withheld = NLCRuleEngine(today=date(2026, 11, 5))._calculate_score([], profile)
+    assert calls == [("AGM-001", True), ("AGM-002", True)]
+    assert withheld.final_score is None
+    assert withheld.risk_band == Severity.NOT_EVALUATED
+    assert withheld.override_reason == "LEGAL_APPROVAL_SNAPSHOT_INCOMPLETE"
+
+    approved_calls = []
+
+    def _all_approved(rule_id, **kwargs):
+        approved_calls.append((rule_id, kwargs.get("require_persisted")))
+        return {"authorized": kwargs.get("require_persisted") is True}
+
+    monkeypatch.setattr(legal_proposition, "proposition_authorization_status", _all_approved)
+    released = NLCRuleEngine(today=date(2026, 11, 5))._calculate_score([], profile)
+    assert approved_calls == [("AGM-001", True), ("AGM-002", True)]
+    assert released.final_score == 100
+
+
 def test_rule_outside_product_scoring_allowlist_cannot_force_zero(monkeypatch):
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset())
     result = NLCRuleEngine(today=date(2026, 11, 5))._calculate_score(
@@ -43,6 +83,16 @@ def test_rule_outside_product_scoring_allowlist_cannot_force_zero(monkeypatch):
     assert result.risk_band == Severity.NOT_EVALUATED
 
 
+def _stub_persisted_rule_approvals(monkeypatch, authorized_rule_ids):
+    import canonical_architecture.legal_proposition as legal_proposition
+
+    monkeypatch.setattr(
+        legal_proposition,
+        "proposition_authorization_status",
+        lambda rule_id, **_kwargs: {"authorized": rule_id in authorized_rule_ids},
+    )
+
+
 def test_product_allowlisted_black_override_requires_explicit_override_authorisation(monkeypatch):
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AUD-003"}))
     monkeypatch.setattr(
@@ -50,8 +100,13 @@ def test_product_allowlisted_black_override_requires_explicit_override_authorisa
     )
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AUD-003"}))
+    _stub_persisted_rule_approvals(monkeypatch, {"AUD-003"})
     result = NLCRuleEngine(today=date(2026, 11, 5))._calculate_score(
-        [_engine_flag()], CompanyProfile(company_id="x", company_name="Test")
+        [_engine_flag()],
+        CompanyProfile(
+            company_id="x", company_name="Test",
+            legal_proposition_registry={"AUD-003": object()},
+        ),
     )
     assert result.override_applied is True
     assert result.black_flag_count == 1
@@ -156,9 +211,13 @@ def test_product_release_scores_only_source_verified_product_findings(monkeypatc
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AUD-003"}))
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AUD-003"}))
+    _stub_persisted_rule_approvals(monkeypatch, {"AUD-003"})
     result = NLCRuleEngine(today=date(2026, 11, 5))._calculate_score(
         [_engine_flag(severity=Severity.RED, black=False)],
-        CompanyProfile(company_id="x", company_name="Test"),
+        CompanyProfile(
+            company_id="x", company_name="Test",
+            legal_proposition_registry={"AUD-003": object()},
+        ),
     )
     assert engine_module.legal_score_is_released() is True
     assert engine_module.VERIFIED_RULE_IDS == frozenset({"AUD-003"})
