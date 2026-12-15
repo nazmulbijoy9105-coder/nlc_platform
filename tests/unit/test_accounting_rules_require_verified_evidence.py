@@ -117,3 +117,36 @@ def test_acc002_held_agm_does_not_substitute_meeting_date_for_accounts_laid_date
     assert finding.detail["section_190_deadline_candidate"] is None
     assert finding.state is RuleState.UNKNOWN
     assert finding.score_impact == 0
+
+
+def test_acc002_uses_verified_accounts_laid_date_and_marks_late_filing_as_candidate():
+    evidence = {
+        key: {
+            "verification_status": "VERIFIED",
+            "source_reference": f"document://{key}",
+        }
+        for key in (
+            "financial_statements_filed",
+            "financial_statements_laid_date",
+            "financial_statements_filed_date",
+        )
+    }
+    output = _evaluate(
+        agm_held_this_cycle=True,
+        financial_statements_filed=True,
+        financial_statements_laid_date=date(2026, 3, 31),
+        financial_statements_laid_date_verified=True,
+        financial_statements_laid_date_evidence_ref="agm-minutes://2026",
+        financial_statements_filed_date=date(2026, 5, 15),
+        financial_statements_filed_date_verified=True,
+        financial_statements_filed_date_evidence_ref="rjsc-receipt://2026",
+        verified_fact_keys=frozenset(evidence),
+        verified_fact_context=evidence,
+    )
+    finding = next(flag for flag in output.flags if flag.rule_id == "ACC-002")
+    assert finding.detail["section_190_trigger_kind"] == "DATE_ACCOUNTS_LAID_BEFORE_AGM"
+    assert finding.detail["section_190_trigger_date"] == "2026-03-31"
+    assert finding.detail["section_190_deadline_candidate"] == "2026-04-30"
+    assert finding.detail["potential_late_filing_candidate"] is True
+    assert finding.state is RuleState.UNKNOWN
+    assert finding.score_impact == 0
