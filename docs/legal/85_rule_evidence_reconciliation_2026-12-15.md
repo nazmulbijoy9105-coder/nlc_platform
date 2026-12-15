@@ -56,7 +56,7 @@ python scripts/reconcile_85_rule_evidence_registers.py
 pytest -q tests/unit/test_85_rule_evidence_reconciliation.py
 ```
 
-The reconciliation test checks exact rule-ID parity, the 78/85 versus raw-candidate distinction, the 84/85 hash mapping, the unresolved INC-006 source, the 0/85 authentication and interval states, the 85 open amendment histories, and closed release flags. It fails when the source registers drift from these recorded facts; it does not turn the evidence into legal approval.
+The reconciliation test checks exact rule-ID parity, the 78/85 versus raw-candidate distinction, the 85/85 source-byte hash mapping, the byte-integrity-only status of captured source artifacts, the 0/85 authentication and interval states, the 85 open amendment histories, and closed release flags. INC-006 remains in the canonical inventory for traceability but is explicitly OUT_OF_SCOPE for the RJSC product and is excluded from scoring, risk, rescue and release. It fails when the source registers drift from these recorded facts; it does not turn the evidence into legal approval.
 
 ## Release controls
 
