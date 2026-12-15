@@ -35,7 +35,7 @@ The older blocker snapshot's 84/85 claim is not reproducible from the current pe
 
 ## Source-byte integrity reconciliation
 
-The 2026-12-14 acquisition artifact now maps 85/85 rule rows to 11 unique primary-source byte artifacts. INC-006 is mapped to the DPP Gazette copy of the BIDA Procedure 2023 (457,812 bytes; SHA-256 `42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c`). The acquisition manifest reports 49/50 unique recorded source URLs captured: the DPP Gazette primary record was captured, while a separate BIDA-hosted mirror URL failed with an SSL handshake error. The workflow artifact is retained for 90 days; a permanent repository copy remains outstanding.
+The 2026-12-14 acquisition artifact now maps 85/85 rule rows to 11 unique primary-source byte artifacts. INC-006 is mapped to the DPP Gazette copy of the BIDA Procedure 2023 (underlying circular dated 29 May 2023; Gazette publication 7 September 2023; paragraph 2 claims commencement on issue, still unvalidated; 457,812 bytes; SHA-256 `42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c`). The acquisition manifest reports 49/50 unique recorded source URLs captured: the DPP Gazette primary record was captured, while a separate BIDA-hosted mirror URL failed with an SSL handshake error. The workflow artifact is retained for 90 days; a permanent repository copy remains outstanding.
 
 All 85 captured rows are explicitly marked BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED. This proves neither the identity/competence of the issuer nor Gazette authenticity, promulgation, legal effect, current validity, or amendment completeness.
 
