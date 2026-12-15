@@ -76,7 +76,7 @@ Absence of evidence of PIE status is not proof of non-PIE status. The screen mus
 2. Do not state that s.190(1A) changes the 30-day deadline. It does not.
 3. Do not state that every private company is covered or excluded. Screen status and thresholds by reporting period.
 4. Add 2020 SRO 179 and later 2023 threshold instruments to the source-version ledger as separate, time-bounded instruments.
-5. Treat the SRO 04/SRO 34 discrepancy and the final employee-count rule as unresolved source-authentication tasks.
+5. Resolve the SRO 04/SRO 34 secondary-source discrepancy. The final minimum-workforce regulation is now identified as SRO 291/2023; the earlier SRO 223/2023 document was a draft.
 6. Do not freeze ACC-002 legal gold labels until PIE route logic and any relevant FRC standards instrument are adjudicated.
 
 ## 6. Source hierarchy and limitations
