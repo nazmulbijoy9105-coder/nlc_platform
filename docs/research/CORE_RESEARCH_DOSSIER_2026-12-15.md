@@ -17,21 +17,29 @@ The system must preserve unresolved states rather than convert uncertainty into 
 
 NLC is an implementation/evaluation case study. Its architecture is evidence for what has been built; it is not proof that its legal propositions are correct or that the system is production-authorised.
 
-## 2. Research questions
+## 2. Research questions (refined 16 December 2026)
 
-- **RQ1:** Does a dual-gate accountability mechanism reduce unsupported definitive or adverse compliance conclusions compared with citation-only and provenance-only baselines?
-- **RQ2:** Does explicit dependency, applicability and temporal reasoning improve detection of omitted material legal sources, exceptions, conflicts and event-date errors?
-- **RQ3:** What is the trade-off between correct withholding and false withholding?
-- **RQ4:** Can source or proposition corrections identify affected historical outputs without silently rewriting the original decision record?
-- **RQ5:** How do system-assisted results compare with general AI-assisted professional review under a common frozen case pack and review protocol?
+**Primary RQ1:** In Bangladesh corporate-law compliance cases, does an explicit dual-gate authorisation mechanism—requiring independently sufficient legal authority and factual evidence before an adverse compliance conclusion can affect a disposition or score—reduce unsupported definitive/adverse conclusions compared with citation-only and provenance-only baselines, without producing an unacceptable increase in false withholding?
+
+**Secondary RQ2:** To what extent does explicit source-version, effective-date, applicability, dependency and exception modelling improve detection of material legal omissions and event-date errors compared with citation-only and provenance-only configurations?
+
+**Secondary RQ3:** What is the trade-off between correct withholding when the legal or factual gate is unresolved and false withholding where the available record is sufficient to support a conclusion?
+
+**Secondary RQ4:** When a source, proposition, applicability determination or evidence item is corrected, can the mechanism identify affected historical outputs, preserve the original decision record and generate a traceable reassessment without silently rewriting prior results?
+
+**Human comparator question:** How do B0/B1/P1 results compare with qualified Bangladesh legal-practitioner review under the same frozen case packet, output schema and review constraints, and where do reviewer disagreements remain?
+
+The previous five-question formulation is superseded. Product comparisons are experimental/comparative methods, not standalone research questions.
 
 ## 3. Provisional contribution and literature gap
 
-The contribution must not be framed as the first system to provide traceability, evidence, abstention, human review, dependency-aware retrieval, or legal-rule formalisation. Those capabilities already appear in the comparator literature.
+The contribution must not be framed as the first system to provide traceability, evidence, abstention, human review, dependency-aware retrieval, conclusion-relative evidence sufficiency or legal-rule formalisation. These capabilities are already present in the comparator literature.
 
-The potentially defensible contribution is narrower: **a pre-authorisation decision contract for adverse statutory compliance conclusions**, in which legal authority sufficiency and factual-evidence sufficiency are separately assessed, unresolved dependencies and conflicts remain visible, and the authorisation state controls whether a conclusion may affect a compliance disposition or score. The proposed empirical contribution is a controlled Bangladesh corporate-law comparison of citation, provenance and dependency-aware configurations, including the cost of false withholding and the effect of later corrections.
+**Critical prior-art update (16 December 2026):** Gupta (2026), “Regulatory evidentiary closure as a formal framework for citation faithfulness in large language models,” directly formalises conclusion-relative source/evidence coverage, material elements, exception/scope checks and abstention. The paper also identifies the need for empirical validation and the limitation that its material elements are unordered. The NLC study must acknowledge this work as the closest conceptual prior art and must not claim firstness for conclusion-relative sufficiency or evidentiary closure.
 
-This gap is provisional. A systematic literature search and full-text review may reveal closer prior work. Do not make a priority or novelty claim until that review is complete.
+The potentially defensible contribution is a **Bangladesh corporate-law operational and empirical test** of a separately assessed legal-authority gate and factual-evidence gate, legally ordered dependencies, source-version/event-date and company-applicability controls, and a stateful authorisation consequence governing adverse compliance dispositions or score release. The study also tests correct versus false withholding and correction-impact preservation. These are hypotheses to test, not established advantages.
+
+The targeted critical literature review, refined questions and revised two-track benchmark design are recorded in `docs/research/RESEARCH_QUESTION_AND_CRITICAL_LITERATURE_REVIEW_v1.md`. The full systematic search and independent validation remain incomplete.
 
 ## 4. Comparator map
 
