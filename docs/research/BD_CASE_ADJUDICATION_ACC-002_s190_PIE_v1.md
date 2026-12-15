@@ -39,11 +39,11 @@ Source: https://bdlaws.minlaw.gov.bd/act-print-1169.html
 |---|---|---|---|
 | SRO 179/FRC/FRM/Notification/2020-01 | Official DPP original PDF opened; local binary/hash not yet archived | Revenue Tk 5 crore; assets Tk 3 crore; liabilities excluding equity Tk 1 crore | Instrument dated 11-Mar-2020; DPP Gazette publication 06-Jul-2020 |
 | SRO 34-Ain/2023 | Official DPP original PDF opened and text inspected | Annual revenue Tk 50 crore | Instrument dated 08-Feb-2023; Gazette publication 16-Feb-2023; immediate effect |
-| SRO 35-Ain/2023 | Professional/chamber Gazette reproduction only; DPP original not yet located | Total assets Tk 30 crore | Reported Gazette publication 16-Feb-2023; authentication pending |
-| SRO 36-Ain/2023 | Professional-body Gazette reproduction only; DPP original not yet located | Total liabilities excluding shareholders' equity Tk 10 crore | Reported Gazette publication 16-Feb-2023; authentication pending |
+| SRO 35-Ain/2023 | Official Legislative Division SRO register and Gazette PDF inspected | Total assets Tk 30 crore | Instrument dated 08-Feb-2023; Gazette publication 16-Feb-2023; immediate effect; exact bytes/hash not yet archived |
+| SRO 36-Ain/2023 | Official Legislative Division SRO register and Gazette PDF inspected | Total liabilities excluding shareholders' equity Tk 10 crore | Instrument dated 08-Feb-2023; Gazette publication 16-Feb-2023; immediate effect; exact bytes/hash not yet archived |
 | SRO 223-Ain/2023 | Official Gazette draft/proposal, dated 12-Jul-2023 and published 26-Jul-2023 | Proposed minimum-workforce regulation | Draft only; not operative final text |\n| SRO 291-Ain/2023 | Official Legislative Division SRO register and final Gazette PDF inspected | Minimum workforce 50 persons; workforce includes permanent, temporary, casual, contractual and outsourced paid/profit-sharing persons; FRC may demand records, scrutinize and list the entity as PIE | Final regulation dated 19-Oct-2023; Gazette publication 23-Oct-2023; archive/hash exact bytes and counsel review still pending |
 
-**SRO-number conflict:** an ICAB-hosted reproduction labels a revenue-threshold extract SRO 04-Ain/2023, while the official DPP PDF inspected is SRO 34-Ain/2023 and states Tk 50 crore. The DPP source should control the presently evidenced SRO 34 claim; the SRO 04 reference remains an unresolved discrepancy and must not be silently merged.
+**SRO-number discrepancy resolved:** an ICAB-hosted reproduction labels a revenue-threshold extract SRO 04-Ain/2023. The official Legislative Division register shows SRO 04-Ain/2023 dated 03-Jan-2023 is an unrelated Home Affairs instrument, while SRO 34-Ain/2023 dated 08-Feb-2023 is the FRC revenue-threshold instrument. The official DPP SRO 34 PDF states Tk 50 crore. Record the ICAB label as a secondary-source error, not an alternative operative instrument.
 
 **Threshold interpretation:** FRA s.2(8)(a)(vi) uses the verb 'exceeds'. The threshold is therefore not safely represented as `>=` without counsel confirming the Bangla legal effect. For benchmark construction, use strict `>` as the provisional literal reading, with equality as a boundary test requiring counsel approval.
 
@@ -90,9 +90,9 @@ Source: https://bdlaws.minlaw.gov.bd/act-print-1169.html
 ## G. Unresolved items before gold-standard freeze
 
 1. Obtain and hash the exact DPP SRO 179 PDF and DPP SRO 34 PDF in the repository.
-2. Obtain official DPP originals for SRO 35 and SRO 36; verify wording and statutory clause references.
+2. Archive/hash the official Legislative Division Gazette PDFs for SRO 35 and SRO 36; their official register entries and PDFs have been inspected and their statutory clause references identified.
 3. Archive/hash SRO 291-Ain/2023 final regulation and adjudicate its operative date, employee-count measurement period, included workforce categories and FRC listing process; retain SRO 223 as draft history.
-4. Resolve the SRO 04 versus SRO 34 secondary-source discrepancy.
+4. Preserve the resolved source-quality discrepancy: the ICAB reproduction mislabels the revenue instrument SRO 04; official sources identify SRO 34.
 5. Confirm whether the 2023 threshold instruments supersede/replace all relevant 2020 thresholds for periods after their immediate effective date; preserve any transitional/saving effects if present.
 6. Counsel must confirm strict threshold comparisons, period measurement, employee count basis, and how the combined 'any two' criteria operate.
 7. No real-company facts or evidence have yet been supplied for this case. Do not invent a company outcome.
