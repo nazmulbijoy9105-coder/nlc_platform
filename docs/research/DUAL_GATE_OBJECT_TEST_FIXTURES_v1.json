@@ -16,7 +16,7 @@
       "source_object": {
         "source_id": "TEST-SOURCE",
         "uri": "test://synthetic/source",
-        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sha256": null,
         "issuer_authentication": "TEST_STUB"
       },
       "operative_period": {
