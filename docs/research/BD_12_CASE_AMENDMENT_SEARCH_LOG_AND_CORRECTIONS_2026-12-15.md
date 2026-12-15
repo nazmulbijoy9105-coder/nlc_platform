@@ -157,7 +157,7 @@ An additional source pass materially refined ACC-002. The earlier note that FRA 
 
 - SRO 35-Ain/2023 is reported to set total assets at Tk 30 crore; SRO 36-Ain/2023 is reported to set liabilities excluding shareholders' equity at Tk 10 crore. Current evidence is a professional/chamber Gazette reproduction, not yet a matched DPP-hosted original binary. Keep publisher authentication open.
 - An ICAB-hosted extract labels the revenue threshold instrument SRO 04-Ain/2023, while the DPP-hosted original located in this pass is SRO 34-Ain/2023 and expressly sets the Tk 50 crore annual-revenue threshold. This is a source-citation discrepancy. Use the DPP original as the primary source for SRO 34; preserve the conflicting SRO 04 reference in the search log until its provenance and legal subject are resolved. Do not silently normalize it.
-- SRO 223-Ain/2023 was located as a 26-Jul-2023 proposed minimum-workforce rule inviting comments. It is not proof that a final rule setting 50 employees is operative. Final rule and any amendments remain unlocated.
+- SRO 223-Ain/2023 is the draft/proposal dated 12-Jul-2023 and published 26-Jul-2023. The final regulation is SRO 291-Ain/2023, dated 19-Oct-2023 and published 23-Oct-2023. The official Legislative Division register and final Gazette PDF have been inspected. The final regulation sets minimum workforce at 50 persons and empowers FRC to demand employment/payroll records, scrutinise them and list the entity as a PIE.
 
 ### 6.3 PIE decision logic required for ACC-002
 
