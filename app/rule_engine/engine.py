@@ -258,6 +258,19 @@ class CompanyProfile:
     agm_court_order_lawyer_decision: dict[str, Any] | None = None
     articles_version_at_meeting: str | None = None
     last_agm_date: Optional[date] = None
+    # Section 36(3): the first or only ordinary general meeting in the
+    # calendar year, not simply the most recent AGM across all years.
+    annual_list_anchor_date: date | None = None
+    annual_list_anchor_verified: bool = False
+    annual_list_anchor_evidence_ref: str | None = None
+    # Sections 183/190 event dates are distinct: the accounts are laid at
+    # the AGM, then the 30-day Registrar clock starts from that laying date.
+    financial_statements_laid_date: date | None = None
+    financial_statements_laid_date_verified: bool = False
+    financial_statements_laid_date_evidence_ref: str | None = None
+    financial_statements_filed_date: date | None = None
+    financial_statements_filed_date_verified: bool = False
+    financial_statements_filed_date_evidence_ref: str | None = None
     agm_extension_granted_until: date | None = None
     agm_extension_application_date: date | None = None
     agm_extension_verified: bool = False
@@ -2547,17 +2560,47 @@ class NLCRuleEngine:
     # MODULE 3: ANNUAL RETURNS
     # ───────────────────────────────────────────────────────────────────
     def _run_annual_return_rules(self, c: CompanyProfile) -> None:
-        if c.last_agm_date:
-            verified = set(getattr(c, "verified_fact_keys", ()) or ())
-            filing_status_verified = (
-                c.annual_return_filing_status_verified is True
-                and bool(c.annual_return_filing_status_evidence_ref)
-                and c.annual_return_filing_status_verified_at is not None
-                and bool(c.annual_return_filing_status_verified_by)
-                and {"last_agm_date", "annual_return_filed"}.issubset(verified)
-            )
-            deadline = deadline_due_date_for_rule("AR-001", c.last_agm_date)
-            deadline_definition = get_deadline_definition("AR-001", c.last_agm_date)
+        # Section 36(1)–(3): annual list/summary is tied to the first or only
+        # ordinary general meeting in the calendar year. last_agm_date is not
+        # a safe substitute: it may be a later meeting or a prior-year event.
+        anchor_date = c.annual_list_anchor_date
+        if anchor_date is None:
+            self._add_flag(ComplianceFlag(
+                rule_id="AR-001",
+                flag_code="ANNUAL_LIST_ANCHOR_UNRESOLVED",
+                severity=Severity.NOT_EVALUATED,
+                score_impact=0,
+                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                description=(
+                    "Section 36 annual-list timing cannot be evaluated without the "
+                    "verified date of the first or only ordinary general meeting "
+                    "in the relevant calendar year. The most recent AGM date is "
+                    "not substituted."
+                ),
+                statutory_basis="Section 36(1)–(3), Companies Act 1994 (Bangladesh)",
+                state=RuleState.UNKNOWN,
+                eval_state="UNKNOWN",
+                detail={
+                    "last_agm_date_not_used_as_proxy": (
+                        c.last_agm_date.isoformat() if c.last_agm_date else None
+                    ),
+                    "annual_list_anchor_verified": c.annual_list_anchor_verified,
+                    "annual_list_anchor_evidence_ref": c.annual_list_anchor_evidence_ref,
+                },
+            ))
+            return
+        verified = set(getattr(c, "verified_fact_keys", ()) or ())
+        filing_status_verified = (
+            c.annual_return_filing_status_verified is True
+            and bool(c.annual_return_filing_status_evidence_ref)
+            and c.annual_return_filing_status_verified_at is not None
+            and bool(c.annual_return_filing_status_verified_by)
+            and c.annual_list_anchor_verified is True
+            and bool(c.annual_list_anchor_evidence_ref)
+            and {"annual_list_anchor_date", "annual_return_filed"}.issubset(verified)
+        )
+        deadline = deadline_due_date_for_rule("AR-001", anchor_date)
+        deadline_definition = get_deadline_definition("AR-001", anchor_date)
             period_value = (
                 deadline_definition.deadline_value
                 if deadline_definition and deadline_definition.deadline_value is not None
@@ -2576,7 +2619,7 @@ class NLCRuleEngine:
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description="The source-linked Schedule X deadline definition is unavailable or not enabled; annual-return timeliness is not evaluated.",
-                    statutory_basis="Section 36 (Schedule X), Companies Act 1994 (Bangladesh)",
+                    statutory_basis="Section 36(1)–(3), Companies Act 1994 (Bangladesh)",
                     state=RuleState.UNKNOWN,
                     eval_state="UNKNOWN",
                 ))
@@ -2591,7 +2634,7 @@ class NLCRuleEngine:
                     statutory_basis="Section 36 (Schedule X), Companies Act 1994 (Bangladesh)",
                     state=RuleState.UNKNOWN,
                     eval_state="UNKNOWN",
-                    detail={"agm_date": str(c.last_agm_date), "deadline": str(deadline)},
+                    detail={"annual_list_anchor_date": str(anchor_date), "deadline": str(deadline)},
                 ))
             elif c.annual_return_filed is False and self.today > deadline:
                 delay = (self.today - deadline).days
@@ -2610,7 +2653,7 @@ class NLCRuleEngine:
                         "form": "Schedule X",
                         "deadline_period_value": period_value,
                         "deadline_period_unit": period_unit,
-                        "anchor_event": "last_agm_date",
+                        "anchor_event": "annual_list_anchor_date",
                         "evidence_ref": c.annual_return_filing_status_evidence_ref,
                         "verified_at": str(c.annual_return_filing_status_verified_at),
                         "verified_by": c.annual_return_filing_status_verified_by,
