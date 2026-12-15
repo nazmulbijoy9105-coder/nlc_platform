@@ -11,10 +11,24 @@ The repo contains more primary-source material than the earlier research pack re
 - Captured consolidated Companies Act 1994 HTML: present at `capture/companies_act_1994/act-print-788.html`.
 - Original Act 24/2020 Gazette PDF: present at `capture/companies_act_1994/amendments/Act-24-2020-Gazette.pdf` (205,042 bytes; companion metadata says SHA-256 `66634fe8f2d520585f39e89a87346898fc2e39daaa4f5cb38343582e37cb5d13`, captured 2026-12-14, product-owner authenticated status).
 - Act 7/2020: original 3-page DPP Gazette PDF successfully opened from the official DPP host (https://www.dpp.gov.bd/upload_file/gazettes/35520_31945.pdf); metadata file is present, but PDF is not archived in the repository capture tree. DPP Gazette page confirms 25-Feb-2020; s.1(2) immediate effect and s.8 changes s.85(2)(ch) seal wording.
-- SRO 321-Law/1994: official DPP one-page PDF URL recorded and PDF is viewable through the official source; no binary in the repository capture tree and no SHA-256.
+- SRO 321-Law/1994: official DPP one-page PDF URL recorded and PDF is viewable through the official source; no binary in the repository capture tree; source-acquisition artifact run #485 successfully fetched all recorded source URLs and hashed 85/85 rule rows, but per-file mapping must be exported from its manifest.
 - Financial Reporting Act 2015: official DPP Gazette PDF URL recorded in the interval register; no binary in the repository capture tree and no SHA-256.
 - No original Companies Act 1994 promulgation Gazette PDF was located in the capture tree. The captured BDLaws consolidated HTML is a cross-check/source snapshot, not the original 1994 Gazette.
 - No real company factual evidence bundles were found. Repository evidence models and unit tests provide synthetic fixtures and candidate evidence categories only.
+
+
+
+## 1A. Existing GitHub Actions source-acquisition run (verified 15-Dec-2026)
+
+The repository already ran its `85-rule issuer source acquisition` workflow successfully:
+
+- Workflow run: [run #485](https://github.com/nazmulbijoy9105-coder/nlc_platform/actions/runs/49598119235)
+- Head branch: `fix/consolidated-source-neon-staging-20261214`; head commit `e60aab59a8904fc22ba92e7a97cd9611190fda85`.
+- Job `acquire-official-source-bytes`: completed successfully. The source acquisition, hash-application, 85/85 completeness gate and artifact-retention steps all report success.
+- Artifact: `85-rule-source-capture-49b671d9cd64059e5e7e754cd963129d2dc94fff`; 22,237,250 bytes; artifact digest `sha256:83f4ea182a89848b51cc3a3042e6b49c14a10704d720691aa156d8b2ff90d7eb`; expires 15-Mar-2027.
+- The workflow's final gate requires 0 failed/rejected source URLs, 0 rule rows missing source URLs and 85/85 primary-source hashes. The successful run therefore establishes that all **recorded** source candidates in that run's interval register were fetched and hashed.
+
+**Important limitation:** this is a downloadable Actions artifact, not a committed source directory on the Git branch. The artifact has not been unpacked and each file has not been individually inspected in this conversation. Its manifest and per-file SHA-256 values must be exported into the research branch and reconciled against the source-version ledger before declaring any particular instrument individually authenticated. The artifact covers recorded URL candidates; it does not prove the register itself is complete or that a source is legally authentic/operative.
 
 ## 1. Primary source inventory
 
