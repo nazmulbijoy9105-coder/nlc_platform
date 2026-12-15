@@ -13528,7 +13528,34 @@
             "mapping_status": "LOCATED_TEXT_LEAD_NOT_CONFIRMED_AS_INC-006_MAPPING"
           }
         ],
-        "rule_to_instrument_mapping_status": "UNRESOLVED_TRIGGER_AND_APPLICABILITY_MISMATCH_REVIEW_REQUIRED"
+        "rule_to_instrument_mapping_status": "UNRESOLVED_TRIGGER_AND_APPLICABILITY_MISMATCH_REVIEW_REQUIRED",
+        "subsequent_law_and_transition_candidates": [
+          {
+            "source_id": "BD_INVEST_BANGLADESH_ACT_104_2026",
+            "title": "Invest Bangladesh Act, 2026 (Act No. 104 of 2026)",
+            "url": "https://bdlaws.minlaw.gov.bd/act-print-1733.html",
+            "publication_date": "2026-07-16",
+            "commencement_date": "2026-08-20",
+            "commencement_instrument": "S.R.O. No. 307-Law/2026",
+            "relevant_provisions": [
+              "ss.64(1)-(2)",
+              "ss.65(1)-(2)",
+              "ss.66(1)-(2)"
+            ],
+            "status": "OFFICIAL_BDLAWS_TEXT_LOCATED; ORIGINAL_PDF_BYTES_NOT_CAPTURED",
+            "legal_effect_question": "Whether the 29-May-2023 BIDA Procedure, as an administrative procedure/guideline, continued after BIDA Act repeal is unresolved."
+          },
+          {
+            "source_id": "BD_SRO_307_LAW_2026",
+            "title": "S.R.O. No. 307-Law/2026 — commencement of Invest Bangladesh Act 2026",
+            "url": "https://www.dpp.gov.bd/bgpress/bangla/index.php/document/extraordinary_gazettes_monthly/2026-08-02",
+            "publication_date": "2026-08-20",
+            "relevant_provisions": [
+              "Invest Bangladesh Act 2026 s.1(2)"
+            ],
+            "status": "OFFICIAL_DPP_INDEX_AND_BDLAWS_COMMENCEMENT_FOOTNOTE_LOCATED; PDF_BYTES_NOT_CAPTURED"
+          }
+        ]
       },
       "applicability": {
         "company_type_candidates": [],
@@ -13661,9 +13688,11 @@
           "Appendix 4, Part (গ), item 13"
         ],
         "rule_to_provision_mapping_status": "NOT_CONFIRMED",
-        "current_effect_status": "NOT_VALIDATED"
+        "current_effect_status": "UNRESOLVED_AFTER_INVEST_BANGLADESH_ACT_2026",
+        "post_2026_transition_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
+        "post_2026_transition_question": "Invest Bangladesh Act 2026 ss.64-66: old BIDA rules/regulations are saved subject to consistency; treatment of the 29-May-2023 administrative Procedure is not resolved by the located text alone."
       },
-      "additional_scope_note": "DPP Gazette PDF bytes are captured in workflow artifact 16808673544 and mapped in the source-hash register. The instrument contains USD 50,000-related text at 6.5.2.3 and Appendix 4, Part (গ), item 13, but their fit with the NLC trigger and RJSC-private-limited product scope is not established. Keep this rule out of scoring and do not infer a breach from the seed threshold.",
+      "additional_scope_note": "DPP Gazette PDF bytes are captured in workflow artifact 16808673544 and mapped in the source-hash register. The instrument contains USD 50,000-related text at 6.5.2.3 and Appendix 4, Part (গ), item 13, but their fit with the NLC trigger and RJSC-private-limited product scope is not established. Keep this rule out of scoring and do not infer a breach from the seed threshold. Invest Bangladesh Act 2026 came into force on 20-Aug-2026 and repealed the BIDA Act 2016/dissolved BIDA. The continuity of this 2023 administrative Procedure under ss.64-66 is unresolved. Do not assume current applicability.",
       "source_document_hash": "42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c",
       "source_hash_source_id": "BD_BIDA_PROCEDURE_2023_29_MAY",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
