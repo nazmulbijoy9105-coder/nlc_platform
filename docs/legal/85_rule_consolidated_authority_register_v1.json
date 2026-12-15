@@ -102,9 +102,34 @@
       "VAT-003"
     ],
     "blocker_register_provision_mapping_claim": "84/85 provision candidates; FX-001 remains unmapped",
-    "discrepancy": "The pinned workpack reports 78/85 candidate provision mappings (7 missing); the 2026-12-09 blocker register reports 84/85 (FX-001 missing). These source records are not silently reconciled. Refresh/reconcile the underlying workpack before legal completeness is asserted.",
-    "discrepancy_status": "UNRESOLVED",
-    "discrepancy_resolved": false
+    "discrepancy": "Reconciled on 2026-12-15 as a counting-basis discrepancy, not as legal completion. The authority register contains 79 non-empty raw candidate-provision arrays; VAT-003 is not counted as an exact rule mapping because the workpack records that VAT Act section 64 concerns tax-period returns and conflicts with the rule's annual-return proposition. The current workpack therefore reports 78/85 candidate exact-provision mappings and seven unresolved/non-mappable rules. The blocker register's 84/85 claim is not reproducible from the current workpack and must not be used as an exact-mapping count. No candidate has been promoted to a confirmed provision.",
+    "discrepancy_status": "RECONCILED_COUNTING_BASIS_LEGAL_MAPPING_OPEN",
+    "discrepancy_resolved": true,
+    "raw_authority_candidate_provision_rule_count": 79,
+    "non_mappable_raw_candidate_rule_ids": [
+      "VAT-003"
+    ],
+    "authority_rules_without_raw_candidate_provisions": [
+      "FX-001",
+      "INC-005",
+      "INC-006",
+      "TL-001",
+      "TL-002",
+      "TR-002"
+    ],
+    "source_hash_register_rule_mapping_count": 84,
+    "source_hash_register_missing_rule_ids": [
+      "INC-006"
+    ],
+    "prior_blocker_hash_claim": "85/85 rule hashes; 11 unique primary-source byte artifacts",
+    "current_hash_register_claim": "84/85 rule-to-source SHA-256 mappings; 10 unique primary-source byte artifacts; INC-006 has no captured primary-source bytes",
+    "hash_claim_discrepancy_status": "RECONCILED_TO_CURRENT_HASH_REGISTER_NOT_LEGAL_AUTHENTICATION",
+    "legal_authentication_status": "NOT_ESTABLISHED",
+    "independently_authenticated_issuers": 0,
+    "approved_rules": 0,
+    "resolved_rule_specific_operative_intervals": 0,
+    "non_exhaustive_amendment_histories": 85,
+    "reconciliation_as_of": "2026-12-15"
   },
   "rules": [
     {
