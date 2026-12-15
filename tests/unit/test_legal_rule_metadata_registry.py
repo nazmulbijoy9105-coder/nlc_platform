@@ -242,7 +242,9 @@ def test_every_rule_fact_input_matches_the_runtime_company_profile_type() -> Non
             args = get_args(annotation) or (annotation,)
             origins = {get_origin(arg) for arg in args}
             container_origins = {list, dict, set, tuple}
-            if bool in args:
+            if get_origin(annotation) in container_origins or origins.intersection(container_origins):
+                expected = "JSON"
+            elif bool in args:
                 expected = "BOOLEAN"
             elif date in args:
                 expected = "DATE"
@@ -252,8 +254,6 @@ def test_every_rule_fact_input_matches_the_runtime_company_profile_type() -> Non
                 expected = "DECIMAL"
             elif str in args:
                 expected = "STRING"
-            elif get_origin(annotation) in container_origins or origins.intersection(container_origins):
-                expected = "JSON"
             else:
                 raise AssertionError(f"Unclassified CompanyProfile annotation for {item.key}: {annotation}")
             assert item.value_type == expected, (metadata.rule_id, item.key, annotation, item.value_type)
