@@ -235,3 +235,12 @@ The expanded v2 research workpaper is `docs/research/BD_12_CASE_PRIMARY_SOURCE_A
 - `docs/research/BD_12_CASE_BENCHMARK_RESULTS_v1.md` — metric definitions and explicit NOT_COMPUTABLE result until signed gold labels and outputs exist.
 
 **Integrity update:** official BDLaws and DPP records located for the Companies Act and selected amendment instruments. This is not complete Gazette-level authentication for all 12 provisions. The shared captured source hash is not 12 independent authentications. The v2 pack corrects and separates Act 7 of 2020 from Act 24 of 2020: Act 24 s.5(a) substitutes 21 days for 14 days in s.85(1)(a); Act 7 separately changes other s.85 clauses. No substantive gold decisions are frozen; all 12 remain GOLD_REVIEW pending independent legal/factual adjudication. Benchmark is NOT EXECUTED; all four headline metrics are NOT COMPUTABLE, not zero.
+
+
+## 13. Existing-repository primary-source and factual-fixture audit (15 Dec 2026)
+
+The main-branch audit is recorded in `docs/research/BD_12_CASE_REPOSITORY_PRIMARY_SOURCE_AUDIT_2026-12-15.md`. The version ledger is `docs/research/BD_12_CASE_SOURCE_VERSION_LEDGER_v1.csv`. The 60-case synthetic fixture set is `docs/research/BD_12_CASE_SYNTHETIC_FACTUAL_FIXTURES_v1.json`.
+
+Key findings: the main repo contains the Act 24/2020 Gazette PDF and a captured consolidated Companies Act HTML file; Act 7/2020 metadata exists but its PDF is absent; SRO 321-Law/1994 and Financial Reporting Act 2015 Gazette PDFs are URL-located but absent from the capture tree. The Companies Act HTML SHA in `capture/companies_act_1994/SHA256SUMS.txt` differs from the 14-Dec source-hash register for the same URL/byte size and requires exact-byte reconciliation. No real company evidence for the 12 cases was found. The new 60 fixtures are expressly synthetic test data, not empirical observations or gold labels.
+
+The 12 rule-specific operative intervals remain unresolved. Amendment candidates are recorded for AGM-003 (Acts 7 and 24 of 2020, with distinct clause effects) and ACC-002 (Financial Reporting Act 2015 s.62(b), PIE-only s.190(1A)); the other selected rule rows have no candidate amendments in the current interval register, which is not proof of no amendments.
