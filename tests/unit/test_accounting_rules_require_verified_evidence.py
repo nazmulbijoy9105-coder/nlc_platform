@@ -51,6 +51,14 @@ def test_acc002_profile_boolean_does_not_prove_rjsc_non_filing():
         agm_history_verified_at=date(2026, 11, 1),
         agm_history_verified_by="reviewer-1",
         last_agm_date=date(2026, 3, 31),
+        accounts_financial_year=2026,
+        financial_statements_financial_year=2026,
+        verified_fact_keys=frozenset({"financial_statements_financial_year"}),
+        verified_fact_context={
+            "financial_statements_financial_year": {
+                "source_reference": "accounts://fy-2026",
+            }
+        },
         financial_statements_filed=False,
     )
     _assert_review_only(
@@ -129,6 +137,7 @@ def test_acc002_uses_verified_accounts_laid_date_and_marks_late_filing_as_candid
             "financial_statements_filed",
             "financial_statements_laid_date",
             "financial_statements_filed_date",
+            "financial_statements_financial_year",
         )
     }
     output = _evaluate(
