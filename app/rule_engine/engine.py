@@ -4949,7 +4949,11 @@ class NLCRuleEngine:
         Keep each rule visible without converting an unverified assertion into
         a red finding or score deduction.
         """
-        if c.accounts_agm_held is True and c.financial_statements_presented is False:
+        if (
+            c.accounts_agm_held is True
+            and c.accounts_agm_held_verified is True
+            and c.financial_statements_presented is False
+        ):
             self._add_flag(ComplianceFlag(
                 rule_id="ACC-001",
                 flag_code="FINANCIAL_STATEMENTS_PRESENTATION_REQUIRES_VERIFICATION",
