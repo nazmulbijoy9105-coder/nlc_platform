@@ -317,3 +317,39 @@ def test_tr002_share_transfer_stamp_duty_is_instrument_specific() -> None:
     assert events["BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE"]["claimed_effective_from"] == "2022-07-01"
     assert rule["operative_interval"]["from"] is None
     assert any(item.startswith("SOURCE CORRECTION:") and "Finance Act 2022" in item for item in rule["unresolved_items"])
+
+
+def test_agm003_records_historical_section85_notice_version_candidate():
+    rule = next(r for r in load_register()["rules"] if r["rule_id"] == "AGM-003")
+    assert rule["candidate_provisions"] == ["85(1)(a)"]
+    amendment = next(
+        item for item in rule["amendment_candidates"]
+        if item["primary_record_id"] == "BD_ACT_24_2020"
+    )
+    assert amendment["amendment_clause_reference"].endswith("section 5")
+    assert amendment["publication_date"] == "2020-11-26"
+    assert amendment["gazette_artifact_url"].endswith("37932_40268.pdf")
+    assert rule["operative_interval"]["from"] is None
+    assert rule["legal_effect_status"] == "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW"
+
+
+def test_ar001_records_share_capital_and_both_section36_time_requirements():
+    rule = next(r for r in load_register()["rules"] if r["rule_id"] == "AR-001")
+    assert {"36(1)", "36(3)"}.issubset(rule["candidate_provisions"])
+    implementation = rule["engine_implementation_status"]
+    assert implementation["applicability"] == "verified_company_having_share_capital"
+    assert implementation["trigger"] == "first_or_only_ordinary_general_meeting_in_calendar_year"
+    assert "18 months" in implementation["periods"][0]["candidate"]
+    assert "21 days" in implementation["periods"][1]["candidate"]
+
+
+def test_acc001_and_acc002_keep_presentation_and_filing_events_separate():
+    rules = {r["rule_id"]: r for r in load_register()["rules"]}
+    acc1 = rules["ACC-001"]
+    acc2 = rules["ACC-002"]
+    assert {"183(1)", "183(3)", "183(6)"}.issubset(acc1["candidate_provisions"])
+    assert "s.184" in acc1["engine_implementation_status"]["related_but_distinct"]
+    assert {"190(1)", "190(2)"}.issubset(acc2["candidate_provisions"])
+    assert "laid before" in acc2["engine_implementation_status"]["first_trigger"]
+    assert "last day" in acc2["engine_implementation_status"]["alternative_trigger"]
+    assert acc2["operative_interval"]["from"] is None
