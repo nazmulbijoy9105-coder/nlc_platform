@@ -150,6 +150,10 @@ def build_report() -> dict[str, Any]:
             "workpack_capture_status_counts": capture_status_counts,
             "prior_blocker_claim": artifact_blocker["current"],
             "prior_85_of_85_hash_claim_reconciled": True,
+            "related_source_url_failures": int(
+                hashes.get("latest_capture", {}).get("failed_or_rejected_source_urls", 0)
+            ),
+            "workflow_artifact_id": hashes.get("latest_capture", {}).get("artifact_id"),
             "status": "85_OF_85_PRIMARY_SOURCE_BYTE_HASH_MAPPINGS; LEGAL_AUTHENTICATION_OPEN",
         },
         "legal_authentication_and_approval": {
