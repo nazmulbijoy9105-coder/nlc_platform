@@ -6,13 +6,13 @@
 **Artifact:** `85-rule-source-capture-869218b8e4ed2e68214e97028236f01d58c9b6ed` (artifact ID `16519203795`)  
 **Artifact download:** [GitHub Actions artifact endpoint](https://api.github.com/repos/nazmulbijoy9105-coder/nlc_platform/actions/artifacts/16519203795/zip)
 
-> **Status:** Research working paper, not a legal opinion, counsel approval, authenticated Gazette collection, or production release authorization. The source archive was downloaded and unpacked in this research session. Hash checks below establish byte integrity against the archive manifest only. They do not establish issuer authenticity, legal effect, amendment completeness, legal correctness, or factual proof.
+> **Status:** Research working paper, not a legal opinion, counsel approval, authenticated Gazette collection, or production release authorization. The 11 December source archive was downloaded and unpacked in this research session. Hash checks of its selected source files establish byte integrity against that archive manifest only. The later repository hash register dated 14 December reports 84/85 rule-to-source hash mappings and a refreshed Companies Act capture; that is a separate, later snapshot. Neither hash snapshot establishes issuer authenticity, legal effect, amendment completeness, legal correctness, or factual proof.
 
 ## 1. Executive findings
 
 The five dossiers were selected to test distinct legal-accountability transitions: a statutory deadline (AGM-001), a notice/exception rule with a material amendment (AGM-003), a recurring return with a non-obvious statutory trigger (AR-001), an event-based presentation obligation (ACC-001), and a filing deadline with an alternative trigger and an additional public-interest-entity condition (ACC-002).
 
-The archive contains 52 files. Its acquisition manifest reports 85 canonical rules, 54 unique source URLs, 48 captured URLs, 6 failed or rejected URLs, and 3 rules with missing source URL candidates. The separate hash-application report records primary-source hashes for **82/85** rules; missing hashes are FX-001, INC-006 and TR-002. These are distinct measures and must not be collapsed into a single “source coverage” percentage.
+The 11 December archive contains 52 entries. Its acquisition manifest reports 85 canonical rules, 54 unique source URLs, 48 captured URLs, 6 failed or rejected URLs, and 3 rules with missing source URL candidates. Its own `hash_application_report.json` records primary-source hashes for **82/85** rules (FX-001, INC-006 and TR-002 missing in that snapshot). The later dedicated repository hash register dated 14 December records **84/85** rule-to-source SHA-256 mappings across 10 unique primary-source artifacts, with INC-006 the sole missing rule. The 14 December register records a refreshed Companies Act 1994 capture at `capture/companies_act_1994/act-print-788.html`, SHA-256 `6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89`. These are different snapshots and must not be conflated.
 
 For each selected rule, the relevant captured source bytes were checked against the SHA-256 values in the acquisition manifest. The selected rules have captured source hashes, but the consolidated register still marks them unresolved, the source status as bytes captured but not legally authenticated, and the operative interval as unresolved. The workpack records `legal_review: REVIEW_REQUIRED`, `product_decision: NOT_REVIEWED`, and `score_eligible: false` for all five.
 
@@ -46,15 +46,15 @@ The archive was unpacked to a working research directory and the five rule famil
 | Unique recorded source URLs | 54 | Distinct candidate URLs in acquisition manifest |
 | Captured source URLs | 48 | URL captures marked successful |
 | Failed/rejected URLs | 6 | Candidate URLs not captured successfully |
-| Rules with primary-source hash | 82/85 | Rule IDs mapped to at least one recorded primary-source hash |
-| Rules missing primary-source hash | 3/85 | FX-001, INC-006, TR-002 |
+| 11-Dec archive hash-application report | 82/85 | Archive snapshot; FX-001, INC-006 and TR-002 missing in that snapshot |
+| 14-Dec dedicated source-hash register | 84/85 | Later repository snapshot; 10 unique primary-source byte artifacts; INC-006 missing |
 | Candidate exact provision mappings in the consolidated authority register | 78/85 | Candidate provision mappings, not confirmed anchors |
 | Independently authenticated issuers | 0 | No independent issuer authentication recorded |
 | Complete fact-to-evidence mappings | 0 | No rule has a complete, verified fact-to-evidence chain |
 | Approved legal rules | 0 | No rule has qualified legal approval |
 | Resolved operative intervals | 0 | No rule-specific interval is marked resolved |
 
-**Do not reuse the older “84/85 source hashes” statement.** The archive’s `hash_application_report.json` says 82/85 rules have primary-source hashes. The consolidated authority register also preserves an unresolved discrepancy between the pinned workpack’s 78/85 candidate exact provisions and a later blocker-register claim of 84/85; that is a separate provision-mapping reconciliation issue.
+**Do not conflate source-hash coverage with legal mapping coverage.** The current 14-Dec source-hash register reports 84/85 rule-to-source byte mappings. Separately, the 15-Dec consolidated authority register reconciles the workpack’s exact candidate-provision count to 78/85; the earlier 84/85 provision-mapping claim is not reproducible. Hash coverage and exact legal-anchor mapping are different metrics.
 
 ## 3. Dossier A — AGM-001: First AGM Default
 
