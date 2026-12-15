@@ -1,0 +1,208 @@
+# Core Research Dossier — Dual-Gate Accountability for Computational Compliance
+**Snapshot date:** 15 December 2026  
+**Status:** Research working document; not a validated manuscript, legal opinion, or production-release approval.  
+**Repository:** nazmulbijoy9105-coder/nlc_platform  
+**Research branch:** research/dual-gate-accountability-dossier-20261215
+
+## 1. Working title and thesis
+
+**Working title:** Authorising Computational Compliance Conclusions: A Dual-Gate Accountability Framework for Bangladesh Corporate Law.
+
+**Central thesis:** A computational system should not authorise an adverse statutory compliance conclusion merely because it can identify a potentially relevant provision and a potentially adverse fact. The conclusion requires two independently supported substantive gates:
+
+1. **Legal-basis sufficiency:** an identified and authenticated legal authority; the correct operative version for the relevant date; established applicability; resolved material dependencies, exceptions and conflicts; and a reasoned, authorised legal disposition.
+2. **Factual-evidence sufficiency:** an established factual predicate; evidence fit for that predicate; a traceable issuer and collection/verification method; temporal relevance; and assessment of contradictory or missing evidence.
+
+The system must preserve unresolved states rather than convert uncertainty into compliance, breach, or a score. Institutional authorisation and technical execution remain separate controls over the two substantive gates.
+
+NLC is an implementation/evaluation case study. Its architecture is evidence for what has been built; it is not proof that its legal propositions are correct or that the system is production-authorised.
+
+## 2. Research questions
+
+- **RQ1:** Does a dual-gate accountability mechanism reduce unsupported definitive or adverse compliance conclusions compared with citation-only and provenance-only baselines?
+- **RQ2:** Does explicit dependency, applicability and temporal reasoning improve detection of omitted material legal sources, exceptions, conflicts and event-date errors?
+- **RQ3:** What is the trade-off between correct withholding and false withholding?
+- **RQ4:** Can source or proposition corrections identify affected historical outputs without silently rewriting the original decision record?
+- **RQ5:** How do system-assisted results compare with general AI-assisted professional review under a common frozen case pack and review protocol?
+
+## 3. Provisional contribution and literature gap
+
+The contribution must not be framed as the first system to provide traceability, evidence, abstention, human review, dependency-aware retrieval, or legal-rule formalisation. Those capabilities already appear in the comparator literature.
+
+The potentially defensible contribution is narrower: **a pre-authorisation decision contract for adverse statutory compliance conclusions**, in which legal authority sufficiency and factual-evidence sufficiency are separately assessed, unresolved dependencies and conflicts remain visible, and the authorisation state controls whether a conclusion may affect a compliance disposition or score. The proposed empirical contribution is a controlled Bangladesh corporate-law comparison of citation, provenance and dependency-aware configurations, including the cost of false withholding and the effect of later corrections.
+
+This gap is provisional. A systematic literature search and full-text review may reveal closer prior work. Do not make a priority or novelty claim until that review is complete.
+
+## 4. Comparator map
+
+| Comparator | What it contributes | What it does not establish for this study | NLC research distinction to test |
+|---|---|---|---|
+| **LegalGraph (Ogleznev & Pen, 2026)** | Expert semantic annotation, jurisdiction-sensitive ontology, graph representation, dependency-aware retrieval, source and interpretative provenance; proposes layered retrieval/representation/reasoning/outcome evaluation. | The article expressly does not claim empirical superiority of graph-grounded reasoning over text-only alternatives. It also states that institutional accountability—who may decide, review and answer—cannot be settled by a representation layer. | Study the authorisation of an adverse compliance conclusion after legal and factual sufficiency checks, not merely the representation or retrieval of normative structure. Avoid claiming that dependency-aware representation itself is novel. |
+| **ARCCS (Filandrianos et al., EMNLP 2026)** | Agentic, regulation-agnostic requirement extraction and document checking; traceable requirements, evidence quotes, confidence scores and explanations; outcomes include COMPLIANT, NON_COMPLIANT, INSUFFICIENT_INFORMATION and HUMAN_REQUIRED. Reports 98.8% violation-detection accuracy on an EU procurement benchmark and up to 96.67% legal/evidential consistency in its GDPR evaluation. | These reported results are benchmark-specific and are not directly comparable with NLC's Bangladesh company-law setting. A confidence threshold or human-required label is not equivalent, without further evidence, to a legally authorised source-and-evidence gate. | NLC's question concerns persistent, versioned statutory authority, operative intervals, rule applicability, company facts and the release consequences of unresolved legal authority. Treat ARCCS as a close comparator, not a straw man. |
+| **DataLex / AustLII** | Rule-based legal reasoning and Rules-as-Code environment; legal advisory, regulatory compliance and decision-support applications; published work addresses transparency, traceability, source links and accountability in Rules as Code. | It is an application platform and approach, not a controlled benchmark of NLC's exact dual-gate authorisation problem. | Compare governance and explanation mechanisms, while acknowledging DataLex's established traceability and public-domain explainability work. |
+| **LegalRuleML (OASIS)** | A formal interchange/representation standard for legal norms, including deontic operators, defeasibility, temporal management, jurisdiction, multiple semantic annotations and authorial/provenance tracking. | It is a standard, not a deployed compliance SaaS or an empirical demonstration of fact-evidence authentication and score-release authorisation. | Treat it as a possible representational/interoperability reference, not as a competing product. Map NLC propositions to relevant concepts where useful. |
+| **General AI-assisted professional review** | Flexible reasoning and drafting with professional verification; empirical studies document accuracy variability and hallucination risks in legal tasks and tools. | Human review alone does not guarantee a complete source universe, reproducible dependency coverage or a preserved correction trail. | Compare under identical source packs, facts, time limits, reviewer instructions and outcome labels. Measure reviewer disagreement and time, not just final accuracy. |
+
+### Key literature and standards
+
+1. Ogleznev, V. & Pen, S. (2026), “From statutory text to structured legal knowledge: manual annotation and graph-based representation for accountable LLM reasoning,” *Frontiers in Artificial Intelligence* 9:1988863. DOI: https://doi.org/10.3389/frai.2026.1988863
+2. Filandrianos, G., Menezes, J. S., Zerva, C. & Gianola, A. (2026), “ARCCS: An Automated Regulatory Compliance Checking System,” *Proceedings of EMNLP 2026: System Demonstrations*, pp. 109–119. DOI: https://doi.org/10.18653/2026.emnlp-demos.10
+3. Mowbray, A., Greenleaf, G. & Chung, P. (2019), *AustLII's DataLex Developer's Manual*. SSRN: https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3408555
+4. “Explainable AI (XAI) in Rules as Code (RaC): The DataLex approach,” *Computer Law & Security Review* 48 (2023), 105771. DOI: https://doi.org/10.1016/j.clsr.2022.105771
+5. OASIS, *LegalRuleML Core Specification Version 1.0*, 30 August 2021: https://docs.oasis-open.org/legalruleml/legalruleml-core-spec/v1.0/legalruleml-core-spec-v1.0.html
+6. Magesh, V. et al. (2025), “Hallucination-Free? Assessing the Reliability of Leading AI Legal Research Tools,” *Journal of Empirical Legal Studies* 22, 216–242. DOI: https://doi.org/10.1111/jels.12413
+7. “The digital transformation of jurisprudence: an evaluation of ChatGPT-4's applicability to solve cases in business law,” *Artificial Intelligence and Law* (2024). DOI: https://doi.org/10.1007/s10506-024-09406-w
+
+## 5. Empirical design
+
+### 5.1 Unit of analysis
+
+The unit is a **frozen rule–company-fact–evaluation-date case**, not a rule ID alone. Each case must specify the legal question, entity type, triggering event, relevant date, factual assumptions, evidence bundle, source cut-off and expected decision state.
+
+### 5.2 Conditions
+
+- **B0 — Citation baseline:** rule evaluation with a statutory citation/source link, without a complete provenance or dependency gate.
+- **B1 — Provenance baseline:** source identity, version/provenance metadata and traceable evidence references, but without the full bounded-dependency and dual-gate authorisation contract.
+- **P1 — Proposed mechanism:** bounded source coverage, dependency and temporal assessment, separate legal-basis and factual-evidence sufficiency, contradiction handling, unresolved states and controlled authorisation.
+- **C1 — General AI-assisted professional review:** a general-purpose AI system used by a qualified Bangladesh legal reviewer under the same frozen materials, instructions and time budget.
+
+B0/B1/P1 should be implemented as controlled ablations on the same NLC case inputs where technically possible. C1 is a separately administered comparator. ARCCS may be described and, if a fair adapter is feasible, evaluated as an additional external system; do not imply it has already been run on the Bangladesh cases.
+
+### 5.3 Gold-standard construction
+
+- Freeze the legal question, source universe, source cut-off, case facts and expected output labels before system execution.
+- Have qualified Bangladesh legal reviewers independently adjudicate source authority, operative interval, applicability, material dependencies, exceptions and legal interpretation.
+- Have evidence reviewers assess factual predicate, evidence type, issuer, authenticity/verification, freshness, contradiction and sufficiency.
+- Retain independent reviewer disagreement and reasons. Do not silently collapse disagreement into one label.
+- Keep technical correctness, legal correctness and institutional authorisation as separate dimensions.
+- Exclude a case from the scored gold-standard set if the source package cannot be authenticated or the legal issue cannot be adjudicated. Record it as unresolved rather than inventing a gold answer.
+
+### 5.4 Outcomes and metrics
+
+**Primary outcome**
+- Unsupported definitive/adverse conclusion rate: definitive or adverse outputs lacking one or both required substantive gates.
+
+**Secondary outcomes**
+- Material dependency recall.
+- Omitted-material-dependency rate.
+- Exact legal-anchor and operative-version accuracy.
+- Applicability and exception recall.
+- Evidence sufficiency precision/recall.
+- Contradiction detection rate.
+- Correct withholding rate.
+- False-withholding rate.
+- Unresolved-conflict detection rate.
+- Correction-impact recall, with historical output preservation.
+- Reviewer disagreement/adjudication rate.
+- Reviewer time and review burden.
+
+Report numerators, denominators, case-level errors and confidence intervals where sample size permits. Do not treat unit-test success, hash coverage or PR merge as legal correctness.
+
+### 5.5 Falsifiability
+
+The thesis is weakened if P1 does not reduce unsupported definitive/adverse outputs or omitted material dependencies compared with B0/B1; if the reduction is achieved only by excessive false withholding; if independent reviewers cannot reproduce the gate dispositions; or if a material omitted dependency passes the purported completeness gate. A passing software test suite is not proof of legal completeness.
+
+## 6. Current NLC repository evidence (15 December 2026 snapshot)
+
+### 6.1 Source/evidence reconciliation
+
+The open PR #518 branch contains a dated reconciliation document and updated registers. The current recorded figures are:
+
+- 85/85 canonical rule rows.
+- 78/85 candidate exact-provision mappings; seven are unresolved/non-mappable: FX-001, INC-005, INC-006, TL-001, TL-002, TR-002 and VAT-003.
+- 79 raw non-empty candidate-provision arrays; VAT-003 is not counted as an exact mapping because the recorded annual-return proposition conflicts with the tax-period structure attributed to VAT Act section 64.
+- 85/85 rule-to-source SHA-256 mappings across 11 captured primary-source byte artifacts.
+- 49/50 unique recorded source URLs captured; one related BIDA-hosted mirror URL failed SSL acquisition. The DPP Gazette copy for INC-006 was separately captured.
+- 0/85 independently authenticated issuers; 0/85 qualified legal approvals; 0/85 final rule-specific operative intervals; 85/85 amendment histories remain OPEN_NOT_EXHAUSTIVE.
+- 0/85 complete fact-to-evidence mappings in the workpack; 292 fact records have candidate evidence contracts.
+- All 85 legal-review states are REVIEW_REQUIRED; all 85 product decisions are NOT_REVIEWED; no rule is score eligible.
+- In the consolidated authority register, canonical_rule_uuid and source_namespace are null and alias resolution is UNRESOLVED for all 85 rows. This is a separate identity-resolution gap; a source hash does not resolve rule identity.
+
+**Interpretation:** the 85/85 hash result is byte-integrity coverage only. It does not authenticate the issuer, prove Gazette authenticity or legal effect, establish amendment completeness, determine the operative interval, prove applicability, or approve a proposition.
+
+### 6.2 Relevant code and migration evidence
+
+- Migrations 0134–0136 introduce versioned qualified legal propositions, temporal provision-selection audit and proposition temporal mapping.
+- The proposition model separates authority, applicability, conditions, dependencies, temporal qualification, exceptions, interpretive uncertainty, supporting evidence, contradictory evidence and adjudication.
+- The repository documentation states that event-date mappings remain NOT_ADJUDICATED for all 85 rules and that the runtime mechanism does not itself complete the underlying legal chains.
+- Open PR #518 adds migration 0145 to serialize runtime evaluation against proposition revisions using transaction-scoped advisory locks and a database compatibility trigger. It also updates the runtime loader so a later unapproved revision blocks fallback to an older approved revision.
+- PR #518's source-hash handling expressly separates byte integrity from legal authentication.
+
+These are implementation facts on a pull-request branch, not proof of deployment or production integration.
+
+### 6.3 Pull-request review snapshot
+
+- **#518 — open:** consolidated source/Neon staging and fail-closed runtime changes. The PR is not merged. Workflow runs queried for commit 5ea0b25d2c8f273a9e487f498fa41ae1a9944f29 returned the status ACTION_REQUIRED; do not describe those checks as passing. The blocker register also says earlier tests failed and the newer head needs exact-SHA CI rerun.
+- **#517 — merged:** consolidated replacement for overlapping #515/#516 source-capture work. It explicitly states that no production migration, deployment or legal/scoring release was performed.
+- **#515 — still open:** appears to be a stale overlapping source-capture PR after #517's consolidation. Do not merge it independently without reconciling its diff against #517/#518.
+- **#492 — open:** bounded dependency completeness research/contract work. The branch document contains a research specification and M27.2.1 reference-contract implementation section, but its opening status still says “not yet implemented or independently validated.” The PR summary describes implementation; reconcile this documentation-status inconsistency. At commit 7f20dfe094d8effbaedc5560a3d03b4254af659f, CI and dependency-license-policy checks failed; other listed checks succeeded.
+- **#487 — open:** scope-bound dependency completeness reference contract. Its own description correctly states that digest/reviewer verification booleans are trust-boundary outputs; the module does not retrieve artifacts, recompute hashes, authenticate credentials, prove legal completeness, persist data or integrate live scoring.
+- **#490 — open:** per-rule 85-rule legal-mapping closure ledger. Its stated purpose is to report blockers, not to approve legal mappings or enable scoring.
+- Other open PRs include #512, #513, #500, #506, #501 and several older release/CI branches. Their presence is not evidence of merge or deployment. Review dependencies and exact branch heads before merging overlapping work.
+
+## 7. Critical limitations and integrity controls
+
+1. Do not describe 85/85 captured hashes as 85/85 authenticated legal sources.
+2. Do not describe 78/85 candidate mappings as confirmed legal mappings.
+3. Do not infer legal approval from a test pass, a migration, a PR merge, a source URL or a hash.
+4. Do not claim the dual-gate contract is wired into production unless runtime/API/scoring paths and deployment evidence prove it.
+5. Do not claim empirical superiority until the frozen B0/B1/P1/C1 cases have been run and independently adjudicated.
+6. Preserve unresolved legal interpretation, dissent, missing sources and unavailable evidence.
+7. Keep research artifacts separate from production scoring, migration and deployment authorisation.
+
+## 8. 30-day research execution sequence
+
+**Days 1–5 — Freeze the research protocol**
+- Reconcile open PRs and select a stable research snapshot.
+- Freeze definitions for B0/B1/P1/C1, output labels, metrics and exclusions.
+- Build the source-universe register and case-selection criteria.
+
+**Days 6–12 — Build the verified Bangladesh case pack**
+- Select a small, doctrinally varied pilot from the 85-rule catalogue only where primary sources and operative versions can be verified.
+- Complete source, amendment, commencement, applicability, dependency and evidence records.
+- Obtain independent legal review; keep unresolved cases out of the definitive gold-standard set.
+
+**Days 13–18 — Adjudicate and freeze cases**
+- Create rule–fact–date case records.
+- Independently label legal sufficiency, factual sufficiency, conflicts and expected output status.
+- Record reviewer disagreement and adjudication.
+
+**Days 19–24 — Execute the comparison**
+- Run B0/B1/P1 on identical frozen cases.
+- Run C1 with a controlled reviewer protocol.
+- Capture all outputs, system versions, prompts, source snapshots, logs and deviations.
+
+**Days 25–30 — Analyse and draft**
+- Calculate the pre-registered metrics.
+- Inspect all false definitive outputs and false withholdings.
+- Draft methods, results and limitations from actual observations only.
+- Prepare a submission-ready manuscript; publication acceptance is outside the 30-day control window.
+
+## 9. Immediate research gates
+
+The research is not ready to claim an empirical result until all of these are satisfied:
+
+- **Source gate:** an authenticated, versioned primary-source package for each scored case.
+- **Identity gate:** stable rule/proposition identity and explicit source-to-proposition mapping.
+- **Legal gate:** adjudicated operative interval, applicability, material dependencies, exceptions and conflicts.
+- **Evidence gate:** verified fact-to-evidence protocol and contradiction handling.
+- **Benchmark gate:** frozen cases and independent gold-standard review.
+- **Execution gate:** reproducible B0/B1/P1/C1 runs and preserved raw outputs.
+- **Analysis gate:** pre-specified metrics, denominators and case-level error review.
+
+Until then, the defensible output is a research protocol and implementation audit—not a claim that the proposed framework has been empirically validated.
+
+## 10. Primary repository records
+
+- PR #518: https://github.com/nazmulbijoy9105-coder/nlc_platform/pull/518
+- PR #517: https://github.com/nazmulbijoy9105-coder/nlc_platform/pull/517
+- PR #515: https://github.com/nazmulbijoy9105-coder/nlc_platform/pull/515
+- PR #492: https://github.com/nazmulbijoy9105-coder/nlc_platform/pull/492
+- PR #487: https://github.com/nazmulbijoy9105-coder/nlc_platform/pull/487
+- PR #490: https://github.com/nazmulbijoy9105-coder/nlc_platform/pull/490
+- Versioned proposition design: https://github.com/nazmulbijoy9105-coder/nlc_platform/blob/main/docs/VERSIONED_QUALIFIED_LEGAL_PROPOSITIONS.md
+- 15 December reconciliation: https://github.com/nazmulbijoy9105-coder/nlc_platform/blob/fix/consolidated-source-neon-staging-20261214/docs/legal/85_rule_evidence_reconciliation_2026-12-15.md
+- Release blockers: https://github.com/nazmulbijoy9105-coder/nlc_platform/blob/fix/consolidated-source-neon-staging-20261214/docs/legal/85_rule_legal_release_completion_blockers_v1.json
+
+---
+**Document control:** This dossier records a research snapshot. Re-fetch repository branches, PR heads, workflow runs and source registers before relying on it in a manuscript or making a release decision.
