@@ -1,0 +1,97 @@
+# Repository primary-source and factual-bundle audit — 15 December 2026
+
+**Repository:** `nazmulbijoy9105-coder/nlc_platform`  
+**Audited branch:** `main` for source/code inventory; research files are committed separately on `research/dual-gate-accountability-dossier-20261215`.  
+**Purpose:** determine what primary instruments, captured bytes, source-version metadata and factual evidence already exist before acquiring duplicates.
+
+## Executive result
+
+The repo contains more primary-source material than the earlier research pack reflected, but it does **not** contain a complete original-Gazette archive or actual company evidence for the 12 pilot cases.
+
+- Captured consolidated Companies Act 1994 HTML: present at `capture/companies_act_1994/act-print-788.html`.
+- Original Act 24/2020 Gazette PDF: present at `capture/companies_act_1994/amendments/Act-24-2020-Gazette.pdf` (205,042 bytes; companion metadata says SHA-256 `66634fe8f2d520585f39e89a87346898fc2e39daaa4f5cb38343582e37cb5d13`, captured 2026-12-14, product-owner authenticated status).
+- Act 7/2020: metadata file present, but no PDF in the capture tree; official BDLaws-hosted Gazette PDF and DPP index URLs are recorded.
+- SRO 321-Law/1994: official DPP one-page PDF URL recorded and PDF is viewable through the official source; no binary in the repository capture tree and no SHA-256.
+- Financial Reporting Act 2015: official DPP Gazette PDF URL recorded in the interval register; no binary in the repository capture tree and no SHA-256.
+- No original Companies Act 1994 promulgation Gazette PDF was located in the capture tree. The captured BDLaws consolidated HTML is a cross-check/source snapshot, not the original 1994 Gazette.
+- No real company factual evidence bundles were found. Repository evidence models and unit tests provide synthetic fixtures and candidate evidence categories only.
+
+## 1. Primary source inventory
+
+| Instrument/source | Repo location / locator | Status | Integrity/version finding |
+|---|---|---|---|
+| Companies Act 1994 consolidated Bangla text | `capture/companies_act_1994/act-print-788.html`; official URL https://bdlaws.minlaw.gov.bd/act-print-788.html | Captured HTML, not original promulgation Gazette | `capture/companies_act_1994/SHA256SUMS.txt` says SHA-256 `6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89`; the 14-Dec source-hash register lists `c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f` for same URL and 2,030,544 bytes. **Mismatch: must reconcile exact bytes/snapshot.** |
+| SRO 321-Law/1994 commencement | DPP index https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03; PDF https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf | Official original one-page scan URL located; not stored in repo | DPP index says 10-Nov-1994, p.5033; repo visual review says printed Gazette page date 14-Nov-1994; BDLaws s.1 footnote says SRO dated 10-Nov and commencement 1-Dec-1994. Preserve index-vs-page date discrepancy. PDF OCR is garbled; page-image/manual or certified-copy comparison required. |
+| Companies (Amendment) Act 2020, Act 7 | Official DPP index https://www.dpp.gov.bd/bgpress/index.php/document/get_extraordinary/35520; BDLaws-hosted Gazette PDF https://bdlaws.minlaw.gov.bd/upload/act/2020-10-28-11-09-18-Act-No-7-of-2020.pdf; repo metadata `capture/companies_act_1994/amendments/CAPTURE_METADATA_ACT_7_2020_GAZETTE.json` | Gazette text and official index located; metadata says product-owner authenticated; PDF absent from repo capture tree | Act dated 25-Feb-2020; s.1(2) immediate effect. s.8 changes s.85(2)(ch) seal wording; it is not the 14-to-21-day notice amendment. Metadata lacks a PDF SHA-256. |
+| Companies (Second Amendment) Act 2020, Act 24 | Repo binary `capture/companies_act_1994/amendments/Act-24-2020-Gazette.pdf`; DPP index https://www.dpp.gov.bd/bgpress/index.php/document/get_extraordinary/37932; official DPP PDF https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf | Original 11-page Gazette binary is in repo; official index identifies 26-Nov-2020, pp.12417–12427 | Companion metadata says 205,042? The repo tree reports 205,042 bytes; metadata's SHA-256 is `66634fe8f2d520585f39e89a87346898fc2e39daaa4f5cb38343582e37cb5d13`. Recompute from the exact committed PDF bytes before relying on the metadata. s.1(2) immediate effect; s.5 amends s.85(1), including notice period. |
+| Financial Reporting Act 2015, Act 16 | Interval register source ID `BD_ACT_16_2015_FINANCIAL_REPORTING`; DPP index https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/2015-09-01; PDF https://www.dpp.gov.bd/upload_file/gazettes/14042_23447.pdf | Official index and Gazette PDF locator present; binary absent from repo capture tree | Act dated 9-Sep-2015; s.1(2) immediate effect; s.62(b) inserts Companies Act s.190(1A) for public-interest entities. No local binary SHA. |
+| SRO 177-Law/95 English text notice | Secondary English reproduction notes “Published by Notification No. SRO 177-law dated 1-10-95” | Discovery lead only | Do not confuse publication of an English reproduction with the Act's commencement. Official commencement for Companies Act s.1 is tied to SRO 321-Law/1994 and 1-Dec-1994. Obtain/inspect original SRO 177 only if the legal question concerns the English publication/translation's status. |
+
+### Critical source-version correction
+
+There are at least two distinct Companies Act consolidated HTML snapshots in the repository's records. The committed `capture/companies_act_1994/SHA256SUMS.txt` hash and the 14-Dec source-hash-register hash differ despite identical byte count. Do not pick one by recency or propagate either into the 12 case rows until the exact artifact bytes, retrieval metadata and content version are compared. A SHA-256 proves byte identity, not official legal authenticity.
+
+## 2. Twelve-case source/amendment coverage
+
+All 12 cases use the Companies Act 1994 as the candidate principal statute. The 9-Dec operating-interval register still marks every one of these rule-specific operative intervals `UNRESOLVED_RULE_SPECIFIC_INTERVAL`; most rows have no amendment candidates recorded. “No candidate listed” is **not** evidence that no amendment occurred.
+
+| Case | Candidate section | Additional amendment/instrument lead already in repo | Current gap |
+|---|---|---|---|
+| AGM-001 | s.81 first AGM | SRO 321 commencement only | No amendment candidates in interval register; complete s.81 history and original Gazette chain not closed; confirm proviso and calendar arithmetic |
+| AGM-002 | s.81 subsequent AGM | SRO 321 commencement only | Same; separately adjudicate annual-calendar-year, 15-month and Registrar extension |
+| AGM-003 | s.85(1)(a) notice | Act 7/2020 s.8 affects s.85(2)(ch) only; Act 24/2020 s.5 amends s.85(1) | Act 24 PDF exists in repo; exact s.5(a) clause and event-date transition to be checked; Act 7 PDF missing locally |
+| ACC-001 | s.183 presentation | SRO 321 commencement only | No amendment candidate recorded; check all historical amending Acts and s.183 subclauses |
+| ACC-002 | s.190 filing | Financial Reporting Act 2015 s.62(b) inserts s.190(1A) for PIEs | Obtain original Act 16 Gazette PDF; screen PIE scope and any later s.190 changes; 30-day trigger is presentation, with no-AGM fallback |
+| ACC-003 | s.181 books | SRO 321 commencement only | No amendment candidate recorded; verify complete s.181 history and each composite duty |
+| AR-001 | s.36 + Schedule X | SRO 321 commencement only; RJSC FAQ/form are procedural sources | No amendment candidate recorded; authenticate Schedule X versions and any delegated filing rules/changes |
+| AUD-001 | s.210(6) first auditor | SRO 321 commencement only | No amendment candidate recorded; obtain authoritative full subsection and check any amendment; separate appointment from notification |
+| BOD-001 | s.96 board meetings | SRO 321 commencement only | No amendment candidate recorded; complete s.96 amendment history and any company-class exceptions |
+| OFF-001 | s.77 office notice | SRO 321 commencement only | No amendment candidate recorded; exact notice subsection, trigger, current prescribed form and delegated procedural changes unresolved |
+| CAP-002 | s.159 charge registration | SRO 321 commencement only | No amendment candidate recorded; verify all registrable charge categories, exceptions, extensions and any changes |
+| REG-001 | s.34 register of members | SRO 321 commencement only | No amendment candidate recorded; exact register contents, inspection and amendment history unresolved |
+
+**Known cross-case instrument effects:** Act 24/2020 is material to AGM-003's s.85(1)(a) notice proposition. Act 7/2020 also touches s.85 but changes seal wording in s.85(2)(ch), not the notice-day period. Financial Reporting Act 2015 affects ACC-002 via s.190(1A) only for a company qualifying as a PIE; do not apply that overlay to every private company.
+
+## 3. What factual evidence already exists in the repo?
+
+### Actual evidence: none for the 12 company cases
+
+The audited paths contain no permissioned company-specific incorporation certificates, AGM minutes, member registers, notices, courier logs, signed accounts, RJSC receipts, ledgers, auditor appointments, board minutes, office-change filings, charge instruments or register-of-members snapshots for the 12 cases.
+
+### Reusable test evidence / candidate mappings
+
+- `canonical_architecture/evidence_model.py`: candidate document types for AGM, RJSC filings, accounts, books, board minutes, Form VI, Form XVIII and register entries. It is a mapping registry, not proof that evidence exists.
+- `canonical_architecture/applicability_model.py`: candidate facts and company-scope conditions; comments explicitly say mappings are not legally verified.
+- `tests/unit/test_agm001_deadline_boundaries.py` and `tests/unit/test_agm_statutory_calendar_deadlines.py`: synthetic date vectors, including 31-Jan-2024 → 31-Jul-2025 and deadline+1 day; missing/unknown AGM history tests.
+- `tests/unit/test_agm_notice_evidence_gating.py`: synthetic member-roster, notice delivery, written-consent and accidental-omission scenarios.
+- `tests/unit/test_accounting_rules_require_verified_evidence.py`: explicit test that raw profile booleans for presentation, filing and books do not prove breach.
+- `tests/unit/test_company_charge_profile_mapping.py`: synthetic charge event and provenance completeness tests.
+- `tests/unit/test_company_fact_provenance_model.py`: synthetic document-backed and reference-backed facts; uploaded document remains UNVERIFIED until reviewer, timestamp and evidence reference are present.
+- `tests/unit/test_legal_evidence_scoring_gates.py`: synthetic test-only release monkeypatches; must never be treated as production legal approval or empirical observations.
+
+## 4. Newly assembled synthetic factual bundles
+
+Companion file: `BD_12_CASE_SYNTHETIC_FACTUAL_FIXTURES_v1.json`.
+
+It contains 12 case packs × 5 scenario fixtures = 60 fixtures:
+- sufficient positive;
+- sufficient adverse;
+- missing material evidence;
+- contradictory evidence;
+- corrected source/fact requiring reassessment.
+
+Each simulated evidence item is explicitly marked `SYNTHETIC_FIXTURE_ONLY`, `bytes_present=false`, `sha256=null`. Expected outputs are `TEST_EXPECTED_*`, never gold labels. The data is useful for testing input contracts, missingness, contradiction handling and correction propagation, but it is **not a real Bangladesh company dataset** and cannot support empirical accuracy claims.
+
+## 5. Acquisition priority / next source work
+
+1. Reconcile the two Companies Act HTML hashes using exact bytes and capture timestamps; do not overwrite either.
+2. Download and archive SRO 321-Law/1994 original DPP PDF; manually inspect image, compare index date (10-Nov) against printed Gazette date (14-Nov), and retain both observations.
+3. Add the Act 7/2020 original Gazette PDF to the capture directory; metadata exists but PDF and SHA are missing.
+4. Verify/recompute Act 24/2020 PDF SHA-256 from the exact committed binary; compare against metadata hash.
+5. Download and archive Financial Reporting Act 2015 Act 16 Gazette PDF; inspect s.62 and immediate-commencement clause.
+6. For each of the 12 sections, run a Gazette-level search for amendments, substitutions, repeals, corrigenda, delegated rules and saving/transition clauses. Do not infer “no amendments” from an empty candidate array.
+7. Populate real evidence only from a permissioned de-identified case corpus or certified issuer/company records. If none can be obtained, label the empirical study a synthetic technical evaluation, not an empirical study of company compliance outcomes.
+
+## 6. Research and production boundary
+
+This audit and fixture pack are research-only. No production rules, score states, release flags, migrations, deployments, customer records or company data are changed.
