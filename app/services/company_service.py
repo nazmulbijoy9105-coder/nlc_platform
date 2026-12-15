@@ -12,6 +12,7 @@ must be sourced from verified DB records — no AI involvement.
 from __future__ import annotations
 
 import uuid
+from typing import Any
 from datetime import UTC, date, datetime
 
 from sqlalchemy import func, or_, select, text, update
@@ -268,7 +269,7 @@ def _agm_history_summary(active_agms, history_marker_verified: bool) -> dict:
     # Section 36 uses the first or only ordinary general meeting in each
     # calendar year. Preserve the event's own evidence rather than substituting
     # last_verified_agm_date or an accounting financial-year label.
-    annual_list_meetings_by_calendar_year: dict[int, object] = {}
+    annual_list_meetings_by_calendar_year: dict[int, Any] = {}
     if history_verified:
         for row in verified_held_agms:
             year = row.agm_date.year
