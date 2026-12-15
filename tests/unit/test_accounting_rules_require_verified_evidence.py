@@ -78,7 +78,11 @@ def test_acc001_review_contract_keeps_audit_and_board_reports_separate():
     assert "AUDITOR_REPORT_ATTACHED_OR_REFERENCED_AND_READ_AT_GENERAL_MEETING" in (
         finding.detail["required_evidence"]
     )
-    assert "BOARD_REPORT_ATTACHED_TO_BALANCE_SHEET" in finding.detail["required_evidence"]
+    assert (
+        "BALANCE_SHEET_ACCOUNTS_AND_DIRECTORS_REPORT_KEPT_FOR_MEMBER_INSPECTION_AT_LEAST_14_DAYS_BEFORE_AGM"
+        in finding.detail["required_evidence"]
+    )
+    assert "section_184_board_report" in finding.detail["related_but_distinct_obligations"]
     assert finding.state is RuleState.UNKNOWN
     assert finding.score_impact == 0
 
