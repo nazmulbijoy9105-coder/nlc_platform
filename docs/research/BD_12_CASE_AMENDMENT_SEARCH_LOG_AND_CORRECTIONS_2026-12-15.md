@@ -142,3 +142,33 @@ Therefore, the pilot must either (a) explicitly exclude OPCs and verify each cas
 7. Acquire permissioned de-identified factual records; synthetic fixtures remain test-only.
 
 **Gate:** targeted amendment review has identified material temporal and applicability constraints, but the 12-case legal-source completeness gate remains NOT PASSED.
+
+## 6. Additional PIE-source reconciliation — 16-Dec-2026
+
+An additional source pass materially refined ACC-002. The earlier note that FRA s.62(b) inserts a PIE-only s.190(1A) overlay was directionally correct but insufficiently specific. The exact inserted provision is a condition on filing PIE financial statements: the statements must have been prepared following FRC standards under FRA s.40. It does not replace or amend the 30-day filing trigger in Companies Act s.190(1).
+
+### 6.1 Official Gazette sources newly inspected
+
+- Financial Reporting Act 2015 original DPP Gazette PDF: https://www.dpp.gov.bd/upload_file/gazettes/14042_23447.pdf. The official PDF is 31 pages. At Gazette pages 7055–7056 (PDF page 26–27), s.62(a) inserts Companies Act s.185(2A)–(2B), s.62(b) inserts s.190(1A), and s.62(c)–(d) amend ss.212 and 220. The s.190(1A) text makes FRC s.40 standards compliance a PIE financial-statement filing condition.
+- FRC SRO 179/2020 official DPP index: https://www.dpp.gov.bd/bgpress/index.php/document/get_extraordinary/36269; official one-page Gazette PDF: https://www.dpp.gov.bd/upload_file/gazettes/36269_13623.pdf. DPP index publication date is 6-Jul-2020; instrument date is 11-Mar-2020. It sets annual revenue at Tk 5 crore and the combined size thresholds at assets Tk 3 crore and liabilities excluding shareholders' equity Tk 1 crore.
+- FRC SRO 34-Ain/2023 official DPP-hosted one-page Gazette PDF: https://www.dpp.gov.bd/upload_file/gazettes/47829_74988.pdf. The PDF body identifies Gazette publication 16-Feb-2023, instrument date 8-Feb-2023, revenue threshold Tk 50 crore, and immediate effect. The cited statutory subclause is visible in Bengali encoded OCR but should be confirmed by image/manual transcription before final legal mapping.
+
+### 6.2 Later threshold instruments and unresolved authentication
+
+- SRO 35-Ain/2023 is reported to set total assets at Tk 30 crore; SRO 36-Ain/2023 is reported to set liabilities excluding shareholders' equity at Tk 10 crore. Current evidence is a professional/chamber Gazette reproduction, not yet a matched DPP-hosted original binary. Keep publisher authentication open.
+- An ICAB-hosted extract labels the revenue threshold instrument SRO 04-Ain/2023, while the DPP-hosted original located in this pass is SRO 34-Ain/2023 and expressly sets the Tk 50 crore annual-revenue threshold. This is a source-citation discrepancy. Use the DPP original as the primary source for SRO 34; preserve the conflicting SRO 04 reference in the search log until its provenance and legal subject are resolved. Do not silently normalize it.
+- SRO 223-Ain/2023 was located as a 26-Jul-2023 proposed minimum-workforce rule inviting comments. It is not proof that a final rule setting 50 employees is operative. Final rule and any amendments remain unlocated.
+
+### 6.3 PIE decision logic required for ACC-002
+
+FRA s.2(8) requires separate status routes and threshold routes. At minimum, screen statutory categories, prior-year annual revenue, and the combined employee/assets/liabilities route using the exact statutory 'any two' wording and operative rules. A company can qualify as a PIE even if it is an ordinary private limited company. Conversely, private-company status alone does not establish PIE status.
+
+Required facts include the relevant preceding financial year's revenue, total assets, total liabilities excluding shareholders' equity, employee headcount and basis/date, sector/status licences, securities-reporting obligations and other statutory inclusion categories. Each route must be recorded as SATISFIED, NOT_SATISFIED_ON_SUFFICIENT_EVIDENCE, or UNRESOLVED. Missing evidence must not be converted into non-PIE status.
+
+### 6.4 Research correction
+
+ACC-002 must contain two separately adjudicated legal propositions:
+1. Companies Act s.190(1): filing duty and 30-day trigger (AGM presentation date or statutory no-AGM fallback).
+2. Companies Act s.190(1A), read with FRA ss.2(8), 40 and s.62(b) of the FRA: PIE-specific FRC-standards condition for filing.
+
+The second proposition does not change the first proposition's deadline. The pilot must not freeze an ACC-002 gold label until the PIE route, operative thresholds, final workforce rule (if relevant), and company-period facts are adjudicated. If no real PIE company is available, a synthetic boundary case may test the rule logic but must be labelled as synthetic, not as an observed company outcome.
