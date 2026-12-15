@@ -6,6 +6,7 @@ on:
       - research/dual-gate-accountability-dossier-20261215
     paths:
       - "research_tools/synthetic_company_gate_check.py"
+      - "research_tools/dual_gate_decision_contract.py"
       - "docs/research/BD_SYNTHETIC_COMPANY_DELTA_COMPONENTS_v1.json"
       - ".github/workflows/research-synthetic-check.yml"
   workflow_dispatch:
@@ -32,3 +33,5 @@ jobs:
         run: python -m py_compile research_tools/synthetic_company_gate_check.py
       - name: Run synthetic-only and abstention checks
         run: python research_tools/synthetic_company_gate_check.py
+      - name: Run abstract dual-gate positive and negative controls
+        run: python research_tools/dual_gate_decision_contract.py
