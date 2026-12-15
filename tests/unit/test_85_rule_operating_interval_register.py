@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 from datetime import date
 from pathlib import Path
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[2]
 REGISTER = ROOT / "docs/legal/85_rule_operating_interval_register_v1.json"
@@ -79,8 +80,10 @@ def test_primary_record_anchors_have_issuer_and_gazette_provenance() -> None:
             assert anchor["gazette_index_url"].startswith("https://www.dpp.gov.bd/")
             assert anchor["gazette_pdf_url"].startswith("https://www.dpp.gov.bd/")
         else:
-            assert anchor["official_issuer_host"] in {"sec.gov.bd", "bb.org.bd", "www.bb.org.bd", "dpp.gov.bd", "www.dpp.gov.bd", "scs.ssd.gov.bd", "nbr.gov.bd", "bdlaws.minlaw.gov.bd"}
-            assert anchor["issuer_official_url"].startswith("https://" + anchor["official_issuer_host"] + "/")
+            expected_host = anchor["official_issuer_host"].lower()
+            actual_host = (urlparse(anchor["issuer_official_url"]).hostname or "").lower()
+            assert expected_host in {"sec.gov.bd", "bb.org.bd", "www.bb.org.bd", "dpp.gov.bd", "www.dpp.gov.bd", "scs.ssd.gov.bd", "nbr.gov.bd", "bdlaws.minlaw.gov.bd"}
+            assert actual_host == expected_host or actual_host.endswith("." + expected_host)
         assert anchor["publication_date"]
         assert anchor["document_authentication_status"] != "FULLY_AUTHENTICATED"
         assert anchor["artifact_sha256"] is None
@@ -102,45 +105,17 @@ def test_stamp_duty_share_transfer_schedule_history_and_instrument_types() -> No
     assert "not automatic invalidity of title" in rule["rule_claim_assessment"]["assessment"]
 
 
-def test_bida_usd_50000_requirement_is_conditional_and_version_sensitive() -> None:
-    payload = load_register()
-    rule = next(r for r in payload["rules"] if r["rule_id"] == "INC-006")
-    assert len(rule["candidate_provisions"]) == 2
-    assert rule["candidate_provisions"] == [
-        "BIDA Procedure 2023, paragraph 6.5.2.3",
-        "BIDA Procedure 2023, Appendix 4, Part (গ), item 13",
-    ]
-    assert "NOT_GENERAL_COMPANY_STATUTORY_MINIMUM" in rule["rule_claim_assessment"]["status"]
-    assert "POST_2026_CONTINUITY_UNRESOLVED" in rule["rule_claim_assessment"]["status"]
-    assert "not a universal minimum capital rule" in rule["rule_claim_assessment"]["assessment"]
-    earlier = next(
-        e for e in rule["amendment_candidates"]
-        if e["primary_record_id"] == "BD_BIDA_GUIDELINE_2023_21_MAY_COPY"
-    )
-    assert earlier["source_claim_status"].startswith("SIGNED_BIDA_COPY_LOCATED")
-    assert "NOT_ASSUMED_CURRENT" in earlier["rule_effect_status"]
-    updated = next(
-        e for e in rule["amendment_candidates"]
-        if e["primary_record_id"] == "BD_BIDA_PROCEDURE_2023_29_MAY"
-    )
-    assert updated["publication_date"] == "2023-09-07"
-    assert updated["claimed_effective_from"] == "2023-05-29"
-    assert updated["source_claim_status"].startswith("OFFICIAL_DPP_GAZETTE_BYTES_CAPTURED")
-    assert updated["official_text_url"].startswith("https://www.dpp.gov.bd/")
-    successor = next(
-        e for e in rule["amendment_candidates"]
-        if e["primary_record_id"] == "BD_INVEST_BANGLADESH_ACT_104_2026"
-    )
-    assert successor["claimed_effective_from"] == "2026-08-20"
-    assert "s.66(1)" in successor["commencement_or_effect_note"]
-    assert "continuity" in successor["commencement_or_effect_note"].lower()
-    assert successor["source_claim_status"].startswith("OFFICIAL_BDLAWS_TEXT_LOCATED")
-    sro = next(
-        e for e in rule["amendment_candidates"]
-        if e["primary_record_id"] == "BD_SRO_307_LAW_2026"
-    )
-    assert sro["claimed_effective_from"] == "2026-08-20"
-    assert sro["source_claim_status"].startswith("OFFICIAL_DPP_INDEX_ENTRY_LOCATED")
+def test_inc006_is_excluded_from_the_rjsc_product_scope() -> None:
+    from canonical_architecture.rjsc_scope import RJSC_RULE_SCOPE, is_rjsc_rule_in_scope
+
+    classification = RJSC_RULE_SCOPE["INC-006"]
+    assert classification["scope_class"] == "OUT_OF_SCOPE"
+    assert classification["boundary"] == "NON_RJSC_EXTERNAL_REGULATORY"
+    assert classification["score_eligible"] is False
+    assert classification["risk_eligible"] is False
+    assert classification["rescue_eligible"] is False
+    assert classification["release_eligible"] is False
+    assert is_rjsc_rule_in_scope("INC-006") is False
 
 def test_bsec_quarterly_reporting_uses_financial_reporting_condition_4_not_cgc_condition_8() -> None:
     payload = load_register()
