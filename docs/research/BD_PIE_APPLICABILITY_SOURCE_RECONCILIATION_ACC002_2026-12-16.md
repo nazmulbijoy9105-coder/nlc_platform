@@ -35,8 +35,8 @@ Search results and professional-body reproductions identify later instruments pu
 
 - SRO 34-Ain/2023: annual revenue threshold Tk 50 crore. An official DPP-hosted PDF result is discoverable at https://www.dpp.gov.bd/upload_file/gazettes/47829_74988.pdf. The extracted text identifies Gazette publication 16 February 2023, notification date 8 February 2023, and immediate effect. Its cited FRA clause numbering must be checked against the Act before final mapping.
 - SRO 35-Ain/2023: total assets threshold Tk 30 crore. A Gazette reproduction is available from the Metropolitan Chamber of Commerce and Industry: https://mccibd.org/wp-content/uploads/2023/07/8.-%E0%A6%AE%E0%A7%8B%E0%A6%9F-%E0%A6%AA%E0%A6%B0%E0%A6%BF%E0%A6%B8%E0%A6%AE%E0%A7%8D%E0%A6%AA%E0%A6%A6%E0%A7%87%E0%A6%B0-%E0%A6%AD%E0%A6%BF%E0%A6%A4%E0%A7%8D%E0%A6%A4%E0%A6%BF%E0%A6%A4%E0%A7%87-%E0%A6%9C%E0%A6%A8%E0%A6%B8%E0%A7%8D%E0%A6%AC%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%A5-%E0%A6%B8%E0%A6%82%E0%A6%B8%E0%A7%8D%E0%A6%A5%E0%A6%BE%E0%Aর-%E0%A6%B8%E0%Aং%E0%Aজ্ঞ%E0%A6%BE-%E0%A6%B8%E0%Aং%E0%Aক্র%E0%Aান্ত-%E0%Aপ্র%E0%Aজ্ঞ%E0%Aাপন.pdf. Obtain matching DPP-hosted original before marking publisher authentication complete.
-- SRO 36-Ain/2023: liabilities excluding shareholders' equity threshold Tk 10 crore. A professional-body Gazette extract reports this threshold, but the exact official DPP PDF must be obtained and checked before treating the instrument as fully authenticated.
-- Search results also expose an SRO 04-Ain/2023 extract stating Tk 50 crore revenue, with a different clause citation from the SRO 34 extract. This discrepancy is unresolved. Do not merge, silently correct, or choose between SRO 04 and SRO 34 based only on search snippets or third-party reproductions.
+- SRO 36-Ain/2023: official Legislative Division SRO register lists the instrument dated 08-Feb-2023; official Gazette PDF: https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-legislativediv/2024/12/36a73b90080f44268ac5190e528b5426.pdf. It sets total liabilities excluding shareholders' equity at Tk 10 crore and takes immediate effect.
+- A third-party ICAB-hosted extract incorrectly labels the Tk 50 crore revenue notification as SRO 04-Ain/2023. The official Legislative Division 2023 SRO register shows SRO 04-Ain/2023 dated 03-Jan-2023 concerned an unrelated Home Affairs firing-range matter, while SRO 34-Ain/2023 dated 08-Feb-2023 is the FRC revenue threshold. The discrepancy is therefore resolved in favour of official SRO 34; preserve the third-party mislabel as a source-quality example, not as an unresolved legal alternative.
 - SRO 223-Ain/2023 was a proposed draft regulation dated 12-Jul-2023 and published 26-Jul-2023. The final regulation is SRO 291-Ain/2023, dated 19-Oct-2023 and published 23-Oct-2023. Its official Gazette PDF sets minimum workforce at 50 persons; defines workforce to include permanent, temporary, casual, contractual and outsourced persons who are employed and paid or profit-sharing; and authorises FRC to demand employment/payroll/accounting records, scrutinise them and list an entity as a PIE. Official Legislative Division SRO register: https://legislativediv.gov.bd/pages/static-pages/6940329835ce18e1c055f091; final Gazette PDF: https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-legislativediv/2024/12/6b58fbfa0e4445979d64ab02ba3248ff.pdf.
 
 ## 3. Important statutory logic
@@ -81,7 +81,7 @@ Absence of evidence of PIE status is not proof of non-PIE status. The screen mus
 
 ## 6. Source hierarchy and limitations
 
-Primary sources located and inspected: original DPP FRA 2015 Gazette; official DPP index and original DPP PDF for SRO 179/2020; official DPP-hosted PDF result for SRO 34/2023. Other 2023 SRO extracts are from professional-body/chamber reproductions and remain provisional pending matching DPP originals.
+Primary sources located and inspected: original DPP FRA 2015 Gazette; official DPP index and original DPP PDF for SRO 179/2020; official DPP PDF for SRO 34/2023; official Legislative Division SRO register and Gazette PDFs for SRO 35/36/2023; official Legislative Division register and final Gazette PDF for SRO 291/2023.
 
 FRC/IFRS and professional-body materials are useful explanatory cross-checks, not substitutes for the Gazette. A checksum establishes byte identity, not publisher authenticity, legal effect, or correct interpretation.
 
@@ -95,5 +95,5 @@ ACC-002 is not ready for a frozen gold-standard label. Keep the case's filing-du
 - DPP SRO 179/2020 index: https://www.dpp.gov.bd/bgpress/index.php/document/get_extraordinary/36269
 - DPP SRO 179/2020 PDF: https://www.dpp.gov.bd/upload_file/gazettes/36269_13623.pdf
 - DPP SRO 34/2023 PDF result: https://www.dpp.gov.bd/upload_file/gazettes/47829_74988.pdf
-- DPP SRO 223/2023 proposed minimum-workforce rules: https://www.icab.org.bd/icabadmin/uploads/ckeditor/7878Att-7_PIE%20circular%20extract%20as%20per%20FRA%20Act%202015.pdf
+- Official Legislative Division SRO register (2023 SRO 34–36): https://legislativediv.gov.bd/pages/static-pages/694032ec35ce18e1c0564509
 - FRC explanatory framework: https://frc.gov.bd/sites/default/files/files/frc.portal.gov.bd/page/ddeeb757_6498_45b2_b6d8_517f464e7d2f/2023-09-05-04-01-17d6f404c495dcfcd793d973da393bba.pdf
