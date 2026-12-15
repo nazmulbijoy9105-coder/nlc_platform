@@ -4,10 +4,10 @@ Revision ID: 0084_install_legal_rule_version_guard
 Revises: 0083_merge_all_release_heads
 
 Historical rule corrections run on independent Alembic branches. Install the
-version-snapshot trigger only after those branches are joined. The database
-owner remains the only trusted migration principal allowed to bypass the
-application-level SUPER_ADMIN snapshot requirement; the runtime role must
-never own the database.
+version-snapshot trigger only after those branches are joined. The controlled nlc_migration_user / nlc_migration_owner pair is the production
+migration principal allowed to bypass the application-level SUPER_ADMIN
+snapshot requirement. A direct database-owner session is accepted only for
+disposable integration databases; the runtime role must never own the database.
 """
 from alembic import op
 import sqlalchemy as sa
@@ -53,6 +53,11 @@ def upgrade() -> None:
         raise RuntimeError(
             "Legal-rule guard migration requires nlc_migration_user with "
             "nlc_migration_owner active through its SET-only membership"
+    if not migration_principal_is_trusted:
+        raise RuntimeError(
+            "Legal-rule guard migration requires nlc_migration_user with "
+            "nlc_migration_owner active through its SET-only membership, "
+            "or a direct database-owner session confined to disposable tests"
         )
 
     op.execute("""
@@ -69,6 +74,10 @@ def upgrade() -> None:
             -- login/owner pair are trusted migration principals. The runtime
             -- role is not a member of nlc_migration_owner and cannot bypass
             -- the SUPER_ADMIN snapshot requirement.
+            -- The dedicated migration login may bypass the interactive
+            -- SUPER_ADMIN snapshot requirement only through its SET-only
+            -- membership in the non-login migration-owner role. Direct
+            -- database-owner sessions remain available for disposable tests.
             IF pg_has_role(session_user, 'pg_database_owner', 'USAGE')
                OR (
                    session_user = 'nlc_migration_user'

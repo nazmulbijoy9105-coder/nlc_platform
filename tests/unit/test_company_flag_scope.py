@@ -3,6 +3,7 @@ from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
+import app.rule_engine.engine as engine_module
 
 from app.api.companies import _filter_rjsc_active_flags, _flag_to_response
 from canonical_architecture.rjsc_scope import RJSC_OUT_OF_SCOPE_RULE_IDS
@@ -46,7 +47,7 @@ def test_out_of_scope_flag_cannot_be_serialized_as_score_eligible(monkeypatch, r
 
     monkeypatch.setattr(companies, "_legal_score_is_released", lambda: True)
     monkeypatch.setattr(companies, "SCORE_DEDUCTION_RULE_IDS", frozenset({rule_id}))
-    monkeypatch.setattr(companies, "VERIFIED_RULE_IDS", frozenset({rule_id}))
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({rule_id}))
     monkeypatch.setattr(companies, "AUTHORIZED_BLACK_OVERRIDE_RULE_IDS", frozenset())
     flag = SimpleNamespace(
         id=uuid4(),

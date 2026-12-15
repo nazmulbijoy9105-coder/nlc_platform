@@ -107,6 +107,14 @@ async def test_generate_rescue_plan_passes_engagement_id_to_create(monkeypatch):
     flag.eval_state = "VIOLATION"
     flag.severity = "RED"
     flag.score_impact = 10
+    flag.detail = {
+        "statutory_finding_authorized": True,
+        "legal_temporal_resolution": {
+            "status": "SELECTED",
+            "event_date_verification_status": "VERIFIED",
+            "unresolved_temporal_issues": [],
+        },
+    }
 
     engine_output = MagicMock()
     engine_output.company_id = company_id
@@ -142,6 +150,7 @@ async def test_generate_rescue_plan_persists_score_independently_when_product_sc
 
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
 
     company_id = uuid.uuid4()
     created_plan = MagicMock()
@@ -170,6 +179,14 @@ async def test_generate_rescue_plan_persists_score_independently_when_product_sc
     flag.eval_state = "VIOLATION"
     flag.severity = "RED"
     flag.score_impact = 10
+    flag.detail = {
+        "statutory_finding_authorized": True,
+        "legal_temporal_resolution": {
+            "status": "SELECTED",
+            "event_date_verification_status": "VERIFIED",
+            "unresolved_temporal_issues": [],
+        },
+    }
 
     engine_output = MagicMock()
     engine_output.company_id = company_id
@@ -208,6 +225,7 @@ async def test_generate_rescue_plan_stores_score_only_when_evaluation_released_i
 
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
     assert engine_module.legal_score_is_released() is True
 
     company_id = uuid.uuid4()
@@ -237,6 +255,14 @@ async def test_generate_rescue_plan_stores_score_only_when_evaluation_released_i
     flag.eval_state = "VIOLATION"
     flag.severity = "RED"
     flag.score_impact = 10
+    flag.detail = {
+        "statutory_finding_authorized": True,
+        "legal_temporal_resolution": {
+            "status": "SELECTED",
+            "event_date_verification_status": "VERIFIED",
+            "unresolved_temporal_issues": [],
+        },
+    }
 
     engine_output = MagicMock()
     engine_output.company_id = company_id

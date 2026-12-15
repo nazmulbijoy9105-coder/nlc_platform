@@ -94,6 +94,42 @@ def test_identity_resolution_does_not_imply_legal_approval_or_attribution():
     assert _resolution().approval_state == "REVIEW_REQUIRED"
 
 
+def test_invalid_evaluator_metadata_is_persisted_as_non_resolved_without_revision_links():
+    invalid = RuleResolution(
+        status="INVALID_EVALUATOR_METADATA",
+        source_namespace="engine-build:abc",
+        historical_rule_id="AGM-001",
+        effective_date=date(2026, 1, 1),
+        canonical_rule_id="00000000-0000-0000-0000-000000000001",
+        revision_id="00000000-0000-0000-0000-000000000003",
+        revision_number=1,
+        definition_hash="a" * 64,
+        evaluator_artifact_hash="not-a-valid-digest",
+    )
+
+    binding = _build(resolution=invalid)["binding"]
+
+    assert binding["resolution_status"] == "INVALID_EVALUATOR_METADATA"
+    assert binding["canonical_rule_id"] is None
+    assert binding["alias_id"] is None
+    assert binding["revision_id"] is None
+    assert binding["revision_number"] is None
+    assert binding["definition_hash"] is None
+    assert binding["evaluator_artifact_hash"] is None
+
+
+def test_unresolved_resolution_rejects_malformed_evaluator_digest_unless_quarantined():
+    unresolved_with_bad_digest = RuleResolution(
+        status="UNRESOLVED",
+        source_namespace="engine-build:abc",
+        historical_rule_id="AGM-001",
+        effective_date=date(2026, 1, 1),
+        evaluator_artifact_hash="not-a-valid-digest",
+    )
+    with pytest.raises(ValueError, match="lowercase SHA-256 digest"):
+        _build(resolution=unresolved_with_bad_digest)
+
+
 def test_unresolved_legacy_identifier_is_preserved_without_canonical_assignment():
     binding = _build(resolution=_resolution("UNRESOLVED"))["binding"]
     assert binding["historical_rule_id"] == "AGM-001"
@@ -264,3 +300,74 @@ def test_persistence_rejects_historical_attribution_shortcut():
     with pytest.raises(ValueError, match="historical attribution"):
         import asyncio
         asyncio.run(persist_finding_binding(session, result))
+
+
+def test_verified_source_reference_fact_can_complete_finding_without_document() -> None:
+    reference_fact = _fact(
+        trust_level="AUTHORIZED_REFERENCE_BACKED",
+        source_reference="RJSC:FORM-XII:2026-001",
+        source_type="RJSC_PORTAL",
+        source_date="2026-11-30",
+        source_issuer="Registrar of Joint Stock Companies and Firms",
+        document_id=None,
+        document_sha256=None,
+        authorized_uploader_id=None,
+        uploaded_at=None,
+    )
+    result = _build(facts=[reference_fact], required_fact_keys=["agm_held"])
+    evidence = result["evidence"][0]
+
+    assert result["binding"]["evidence_status"] == "COMPLETE"
+    assert evidence["trust_level"] == "AUTHORIZED_REFERENCE_BACKED"
+    assert evidence["source_type"] == "RJSC_PORTAL"
+    assert evidence["source_date"] == "2026-11-30"
+    assert evidence["source_issuer"] == "Registrar of Joint Stock Companies and Firms"
+    assert evidence["document_id"] is None
+    assert evidence["document_sha256"] is None
+
+
+def test_reference_backed_finding_rejects_missing_source_metadata() -> None:
+    reference_fact = _fact(
+        trust_level="AUTHORIZED_REFERENCE_BACKED",
+        source_reference="RJSC:FORM-XII:2026-001",
+        source_type=None,
+        source_date=None,
+        source_issuer=None,
+        document_id=None,
+        document_sha256=None,
+        authorized_uploader_id=None,
+        uploaded_at=None,
+    )
+    with pytest.raises(ValueError, match="requires source type, reference, date and issuer"):
+        _build(facts=[reference_fact], required_fact_keys=["agm_held"])
+
+
+@pytest.mark.asyncio
+async def test_reference_source_date_is_persisted_as_database_date_value() -> None:
+    session = MagicMock()
+    session.flush = AsyncMock()
+    session.add = MagicMock()
+    session.add_all = MagicMock()
+    result = _build(
+        facts=[
+            _fact(
+                trust_level="AUTHORIZED_REFERENCE_BACKED",
+                source_reference="RJSC:FORM-XII:2026-001",
+                source_type="RJSC_PORTAL",
+                source_date="2026-11-30",
+                source_issuer="RJSC",
+                document_id=None,
+                document_sha256=None,
+                authorized_uploader_id=None,
+                uploaded_at=None,
+            )
+        ],
+        required_fact_keys=["agm_held"],
+    )
+
+    await persist_finding_binding(session, result)
+
+    evidence_row = session.add_all.call_args.args[0][0]
+    assert evidence_row.source_date == date(2026, 11, 30)
+    assert evidence_row.source_type == "RJSC_PORTAL"
+    assert evidence_row.document_id is None

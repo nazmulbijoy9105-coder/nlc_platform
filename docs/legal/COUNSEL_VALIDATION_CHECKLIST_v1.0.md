@@ -1,6 +1,6 @@
 # Senior Counsel Validation Checklist — NLC Bangladesh Companies Law
 
-Status: Mandatory review instrument; all fields initially pending.
+Status: All fields initially pending. Rule-specific review by a qualified Bangladesh legal practitioner (internal or external) is mandatory before legal verification eligibility. Independent external-counsel engagement is optional, not a separate product-release gate. Authoritative source evidence and a separate authorised product-owner disposition are also required.
 
 ## Rule-by-rule review
 - [ ] Obtain official consolidated statute and every amending Act/Ordinance/SRO/Gazette through review date.
@@ -26,7 +26,15 @@ Status: Mandatory review instrument; all fields initially pending.
 - VALIDATED: source, interpretation, applicability and evidence predicates approved.
 - REJECTED: do not activate; preserve rejection rationale and history.
 
-## Signature
-Counsel: ____________________  Enrolment/chamber: ____________________
-Date: _______________________  Signature: ____________________________
-Rule IDs covered: ____________________  Next review: __________________
+## Required product-owner disposition and qualified legal reviewer record
+
+Product owner (required): ____________________  Role: ____________________
+Review date: _______________________  Recorded review disposition reference: ____________________________
+Rule IDs and exact scope covered: ____________________  Next review: __________________
+
+Qualified Bangladesh legal reviewer (internal or external; required for every rule before legal verification eligibility): ____________________
+Qualification / Bar enrolment: ____________________  Date: ____________________
+Reviewer identity / qualification verification: ____________________  Written reasoning reference: ____________________
+
+Independent external counsel (optional, if separately engaged): ____________________
+Enrolment/chamber: ____________________  Review date / record reference: ____________________

@@ -98,7 +98,7 @@ class TestDirectorDisqualification:
         assert flag.state == RuleState.NON_COMPLIANT
         assert flag.eval_state == "VIOLATION"
         assert flag.detail["candidate_severity"] == Severity.RED.value
-        assert flag.detail["legal_validation_status"] == "PENDING_COUNSEL_APPROVAL"
+        assert flag.detail["legal_validation_status"] == "PENDING_SOURCE_VERIFICATION_AND_OWNER_DISPOSITION"
         assert flag.is_black_override is False
         assert flag.score_impact > 0
         # P0 FIX: No "5 years" claim

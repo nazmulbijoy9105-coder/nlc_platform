@@ -59,7 +59,8 @@ def is_notification_eligible(
         return False
     if is_rule_notification_type(normalized_type):
         # Product scoring release is not authority to send statutory/legal alerts.
-        # Rule-linked notifications require independent counsel approval.
+        # Rule-linked notifications require source verification and an authorised
+        # product-owner legal disposition; external counsel review is optional.
         from app.rule_engine.engine import VERIFIED_RULE_IDS
         return normalized_type in PRODUCT_SCORING_RULE_IDS and normalized_type in VERIFIED_RULE_IDS
     if normalized_type in GENERIC_LEGAL_ALERT_TYPES:
@@ -137,7 +138,7 @@ class NotificationService(BaseService[Notification]):
         _process_flag_notifications stub implementation.
         """
         # A product-risk score is not authority to send a statutory/legal
-        # alert. Require both product release and independent counsel approval.
+        # alert. Require the product release predicate, verified rules, and authorised product-owner legal disposition.
         from app.rule_engine.engine import (
             PRODUCT_SCORING_RULE_IDS,
             VERIFIED_RULE_IDS,

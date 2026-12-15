@@ -26,7 +26,7 @@ from app.services.base import BaseService
 from app.services.score_invalidation import invalidate_company_score
 
 
-def _agm_profile_evidence(latest_agm) -> dict:
+def _agm_profile_evidence(latest_agm, company_type=None) -> dict:
     """Expose AGM facts only when the underlying evidence and reviewer are verified."""
     empty = {
         "agm_held_this_cycle": None,
@@ -65,17 +65,16 @@ def _agm_profile_evidence(latest_agm) -> dict:
         and getattr(latest_agm, "members_present_verified_at", None) is not None
         and getattr(latest_agm, "members_present_verified_by", None) is not None
     )
-    quorum_basis_verified = (
+    # The reviewer must explicitly verify the current Articles. A verified
+    # numeric quorum is used as written. A verified source review with a NULL
+    # quorum means the Articles were inspected and are silent; only then may
+    # Section 85(2)(b)'s statutory default be calculated. Missing Articles
+    # evidence or an unverified member register never means "silent".
+    quorum_source_reviewed = (
         getattr(latest_agm, "quorum_required_verified", False) is True
         and bool(getattr(latest_agm, "quorum_evidence_ref", None))
         and getattr(latest_agm, "quorum_verified_at", None) is not None
         and getattr(latest_agm, "quorum_verified_by", None) is not None
-        and getattr(latest_agm, "quorum_required", None) is not None
-    )
-    quorum_result_verified = (
-        held_verified and latest_agm.agm_held is True
-        and attendance_verified and quorum_basis_verified
-        and getattr(latest_agm, "quorum_met", None) is not None
     )
     auditor_reappointment_verified = (
         getattr(latest_agm, "auditor_reappointment_verified", False) is True
@@ -93,6 +92,22 @@ def _agm_profile_evidence(latest_agm) -> dict:
         and getattr(latest_agm, "entitled_members_count", None) is not None
         and latest_agm.entitled_members_count >= 1
     )
+    company_type_value = getattr(company_type, "value", company_type)
+    quorum_required = getattr(latest_agm, "quorum_required", None)
+    if quorum_source_reviewed and quorum_required is None:
+        if company_type_value == "PRIVATE_LIMITED" and roster_verified:
+            quorum_required = 2 if latest_agm.entitled_members_count <= 6 else 3
+        elif company_type_value == "PUBLIC_LIMITED":
+            quorum_required = 5
+    quorum_basis_verified = quorum_source_reviewed and quorum_required is not None
+    quorum_result_verified = (
+        held_verified
+        and latest_agm.agm_held is True
+        and attendance_verified
+        and quorum_basis_verified
+        and getattr(latest_agm, "quorum_met", None) is not None
+    )
+
     recipients_complete = (
         roster_verified
         and len(notice_rows) == latest_agm.entitled_members_count
@@ -170,7 +185,7 @@ def _agm_profile_evidence(latest_agm) -> dict:
         "members_present_at_agm": getattr(latest_agm, "members_present", None) if attendance_verified else None,
         "agm_attendance_verified": attendance_verified,
         "agm_attendance_evidence_ref": getattr(latest_agm, "members_present_evidence_ref", None),
-        "agm_quorum_required": getattr(latest_agm, "quorum_required", None) if quorum_basis_verified else None,
+        "agm_quorum_required": quorum_required if quorum_basis_verified else None,
         "agm_quorum_basis_verified": quorum_basis_verified,
         "agm_quorum_evidence_ref": getattr(latest_agm, "quorum_evidence_ref", None),
         "agm_quorum_met": getattr(latest_agm, "quorum_met", None) if quorum_result_verified else None,
@@ -194,18 +209,25 @@ def _agm_profile_evidence(latest_agm) -> dict:
 
 def _agm_history_summary(active_agms, history_marker_verified: bool) -> dict:
     """Summarize verified annual AGM history; extraordinary meetings are excluded."""
-    active_rows = list(active_agms)
-    known_types = {"ANNUAL", "FIRST", "EXTRAORDINARY"}
-    unknown_type_present = any(getattr(row, "agm_type", None) not in known_types for row in active_rows)
+    recognized_types = {"ANNUAL", "FIRST", "EXTRAORDINARY"}
+    all_types_recognized = all(
+        getattr(row, "agm_type", "ANNUAL") in recognized_types
+        for row in active_agms
+    )
     annual_agms = [
-        row for row in active_rows
+        row for row in active_agms
         if getattr(row, "agm_type", "ANNUAL") in {"ANNUAL", "FIRST"}
     ]
-    financial_years = [getattr(row, "financial_year", None) for row in annual_agms]
-    duplicate_financial_year = (
-        len([year for year in financial_years if year is not None])
-        != len(set(year for year in financial_years if year is not None))
-    )
+    # Legacy/in-memory callers may not expose the persisted financial_year
+    # attribute. Compare every available cycle key without raising; ORM rows
+    # always carry the non-null database field, while duplicate persisted
+    # years still invalidate the history.
+    financial_years = [
+        getattr(row, "financial_year", None)
+        for row in annual_agms
+        if getattr(row, "financial_year", None) is not None
+    ]
+    has_duplicate_annual_cycles = len(financial_years) != len(set(financial_years))
     all_cycle_statuses_verified = all(
         getattr(row, "agm_held_verified", False) is True
         and bool(getattr(row, "agm_held_evidence_ref", None))
@@ -217,9 +239,14 @@ def _agm_history_summary(active_agms, history_marker_verified: bool) -> dict:
         )
         for row in annual_agms
     )
+    # Unknown types and duplicate annual financial-year rows make the
+    # history ambiguous. Do not silently discard them or count duplicates as
+    # separate meetings.
     history_verified = (
-        history_marker_verified and all_cycle_statuses_verified
-        and not unknown_type_present and not duplicate_financial_year
+        history_marker_verified
+        and all_cycle_statuses_verified
+        and all_types_recognized
+        and not has_duplicate_annual_cycles
     )
     verified_held_agms = [
         row for row in annual_agms
@@ -843,7 +870,7 @@ class CompanyService(BaseService[Company]):
         audits_sorted = sorted(company.audits, key=lambda a: a.financial_year, reverse=True)
         latest_audit = audits_sorted[0] if audits_sorted else None
 
-        agm_profile_evidence = _agm_profile_evidence(latest_agm)
+        agm_profile_evidence = _agm_profile_evidence(latest_agm, company.company_type)
 
         # ── Annual Return State ───────────────────────────────────
         returns_sorted = sorted(

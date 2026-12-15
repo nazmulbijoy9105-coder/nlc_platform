@@ -18,7 +18,7 @@ Canonical identity is not the same as:
 - a particular legal revision;
 - an evaluator implementation or Python function;
 - a product scoring approval; or
-- independent counsel verification.
+- qualified legal review and product-owner disposition.
 
 One identity represents one legally distinct obligation. A statutory amendment may create a new revision of that obligation; a genuinely distinct duty receives a different identity. A split or merger requires an explicit, approved, append-only identity decision.
 
@@ -34,7 +34,7 @@ The following repository artifacts were inspected at the baseline above:
 - `tools/audit_rule_parity.py`: compares engine, seed, database and API rule identifiers and selected metadata fields.
 - `docs/audits/ILRMF_85_RULE_MASTER_RECONCILIATION_2026-11-15.md`: reports 85 seed IDs, 86 database inventory rows, 85 canonical seed IDs present, and one extra database-only `INC-002`.
 - `docs/release/PRODUCTION_RULE_METADATA_AUDIT_2026-11-12.md` and its CSV artifacts: 269 active metadata mismatches across 85 IDs, plus the historical identity difference; the separate disposition file is not a canonical identity approval.
-- `docs/legal/legal_approval_register.yaml`: all 85 entries remain `REVIEW_REQUIRED`; independent counsel approval is not established.
+- `docs/legal/legal_approval_register.yaml`: all 85 entries remain `REVIEW_REQUIRED`; qualified legal review and product-owner disposition are not yet recorded.
 
 A read-only Neon audit transaction was run on project `rapid-bonus-26545234`, branch `br-purple-fog-aodj8s04`, database `neondb`, as `nlc_ci_audit_role`. The transaction explicitly set `READ ONLY`. The role has SELECT access to the audit inventory view, not to `public.compliance_flags`; therefore historical finding-level attribution was not inspected and must not be inferred.
 
@@ -329,3 +329,28 @@ Migration 0116 now installs `trg_legal_rule_revision_no_overlap` on `legal_rule_
 ### 9.10 Signed read-only canonical registry access — PR #349
 
 Migration `0117_canonical_registry_runtime_read` proposes the first runtime read contract for the three canonical registry tables. It preserves ENABLE + FORCE RLS, grants `SELECT` only to `nlc_app_role`, and requires a valid signed user principal or the trusted `ADMIN`/`CATALOG` service principal. It does not grant write access or access to `nlc_ci_audit_role` or PUBLIC. No canonical identities, aliases, or revisions are seeded. The migration and PostgreSQL privilege/policy tests are under CI review in PR #349; it has not been applied to production or the restored Neon branch.
+
+
+
+## Current release-policy addendum — 9 December 2026
+
+This document preserves the architecture and migration decisions recorded on
+16 November 2026. References above to independent Bangladesh counsel approval
+describe that historical baseline and must not be read as the current NLC
+product-release policy.
+
+Under the current policy, a separate independent external-counsel sign-off is
+not a mandatory product-release gate. The legal score remains fail-closed
+until every RJSC-scoped product rule has authenticated primary-source
+evidence, a supported operative interval, rule-specific applicability
+analysis, traceable qualified-review evidence, and an authorised
+product-owner legal disposition. A qualified Bangladesh legal practitioner
+must review a rule where its disposition is marked
+`REQUIRES_LAWYER_JUDGMENT`; that reviewer may be internal or external.
+Independent external counsel may be engaged optionally, but is not a separate
+approval authority required for every rule.
+
+This addendum does not validate any of the 85 rules, approve an identity
+mapping, create an effective date, or populate `VERIFIED_RULE_IDS`.
+The current legal approval register remains `REVIEW_REQUIRED` for all 85
+rules until the required rule-specific evidence and dispositions are recorded.

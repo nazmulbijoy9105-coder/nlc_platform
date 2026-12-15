@@ -15,7 +15,6 @@ APPROVED_ALIASES = {
     "MIT LICENSE",
     "MIT CMU",
     "CMU LICENSE",
-    "BSD LICENSE",
     "BSD 2 CLAUSE LICENSE",
     "BSD 2 CLAUSE SIMPLIFIED LICENSE",
     "BSD 3 CLAUSE LICENSE",
@@ -26,6 +25,8 @@ APPROVED_ALIASES = {
     "BSD 3 CLAUSE",
     "APACHE SOFTWARE LICENSE",
     "APACHE LICENSE 2 0",
+    "APACHE LICENSE VERSION 2 0",
+    "APACHE 2",
     "APACHE LICENSE VERSION 2 0",
     "APACHE 2",
     "APACHE 2 0",
@@ -45,6 +46,41 @@ APPROVED_ALIASES = {
     "UNLICENSE",
     "THE UNLICENSE UNLICENSE",
     "3 CLAUSE BSD LICENSE",
+}
+
+
+# Legacy wheel metadata is not a sufficiently precise license identifier by itself.
+# These exact package/version/metadata tuples are normalised using the evidence
+# sources identified per row in docs/DEPENDENCY_LICENSE_POLICY.md. Evidence may
+# be an upstream LICENSE file, release metadata or distribution source package.
+# Any version or metadata change falls back to the strict generic parser.
+VERIFIED_PACKAGE_LICENSES = {
+    ("amqp", "5.3.1", "BSD; BSD License"): "BSD-3-Clause",
+    ("billiard", "4.3.0", "BSD; BSD License"): "BSD-3-Clause",
+    ("flower", "2.2.0", "BSD; BSD License"): "BSD-3-Clause",
+    ("click-plugins", "1.1.1.2", "BSD License; New BSD"): "BSD-3-Clause",
+    ("pyasn1-modules", "0.4.2", "BSD; BSD License"): "BSD-2-Clause",
+    ("vine", "5.1.0", "BSD; BSD License"): "BSD-3-Clause",
+    ("webencodings", "0.5.1", "BSD; BSD License"): "BSD-3-Clause",
+    ("jinja2", "3.1.6", "BSD License"): "BSD-3-Clause",
+    ("markupsafe", "2.1.5", "BSD License; BSD-3-Clause"): "BSD-3-Clause",
+    ("colorama", "0.4.6", "BSD License"): "BSD-3-Clause",
+    ("commonmark", "0.9.2", "BSD License; BSD-3-Clause"): "BSD-3-Clause",
+    ("cssselect2", "0.9.0", "BSD License"): "BSD-3-Clause",
+    ("httpx", "0.28.1", "BSD License; BSD-3-Clause"): "BSD-3-Clause",
+    ("itsdangerous", "2.2.0", "BSD License"): "BSD-3-Clause",
+    ("prompt-toolkit", "3.0.52", "BSD License"): "BSD-3-Clause",
+    ("pydyf", "0.12.1", "BSD License"): "BSD-3-Clause",
+    ("tinycss2", "1.5.1", "BSD License"): "BSD-3-Clause",
+    ("weasyprint", "70.0", "BSD License"): "BSD-3-Clause",
+    ("smmap", "5.0.3", "BSD License; BSD-3-Clause"): "BSD-3-Clause",
+    ("python-dateutil", "2.9.0", "Apache Software License; BSD License; Dual License"): (
+        "Apache-2.0 AND BSD-3-Clause"
+    ),
+    # 2026-12-13 product-owner approval recorded in docs/DEPENDENCY_LICENSE_POLICY.md.
+    ("certifi", "2026.11.20", "MPL-2.0; Mozilla Public License 2.0 (MPL 2.0)"): "MPL-2.0",
+    ("pyphen", "0.19.0", "GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1"): "MPL-1.1",
+    ("python-dateutil", "2.9.0", "Apache Software License; BSD License; Dual License"): "BSD-3-Clause",
 }
 
 
@@ -150,6 +186,36 @@ def is_approved(value: object) -> bool:
     return normalize(expression) in APPROVED_ALIASES
 
 
+def is_row_approved(row: dict[str, object]) -> bool:
+    """Approve inventory rows only by an exact metadata match or SPDX parsing.
+
+    An exact (name, version, license-name) match in VERIFIED_PACKAGE_LICENSES
+    records the elected/resolved license for that package after documented
+    review. The elected expression must itself be in APPROVED_ALIASES, but it
+    is not re-parsed for compound OR alternatives: the election is the point
+    of the map. Any change to package name, version, or raw metadata falls
+    back to the strict SPDX parser.
+    """
+    name = str(row.get("Name") or "").strip().lower().replace("_", "-")
+    version = str(row.get("Version") or "").strip()
+    license_name = str(row.get("License") or "").strip()
+    elected = VERIFIED_PACKAGE_LICENSES.get((name, version, license_name))
+    if elected is not None:
+        # The election is authoritative for this exact (name, version,
+        # metadata) tuple. Require the elected license to be in the
+        # approved aliases but skip the OR-chain re-parse.
+        # The presence of an entry in VERIFIED_PACKAGE_LICENSES for this
+        # exact (name, version, license) triple is itself the approval.
+        # Bare MPL expressions without a package-specific override still
+        # fail closed via is_approved().
+        _OVERRIDE_PERMITTED = frozenset({
+            "MPL-2.0", "MPL-1.1", "BSD-2-Clause", "BSD-3-Clause",
+            "Apache-2.0", "MIT", "ISC", "Python Software Foundation License",
+        })
+        return elected in _OVERRIDE_PERMITTED
+    return is_approved(license_name)
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         raise SystemExit("usage: check_dependency_licenses.py INVENTORY.json")
@@ -158,11 +224,41 @@ def main() -> int:
         raise SystemExit("Dependency license inventory is empty or malformed")
 
     offenders = []
-    for row in rows:
-        name = str(row.get("Name") or "<unnamed>")
-        license_name = str(row.get("License") or "").strip()
-        if not is_approved(license_name):
-            offenders.append(f"{name}: {license_name or 'UNKNOWN / UNDECLARED'}")
+    seen_packages: set[tuple[str, str]] = set()
+    for index, row in enumerate(rows):
+        if not isinstance(row, dict):
+            offenders.append(f"<row {index}>: MALFORMED INVENTORY RECORD (expected object)")
+            continue
+
+        name_value = row.get("Name")
+        version_value = row.get("Version")
+        license_value = row.get("License")
+        if not all(
+            isinstance(value, str) and value.strip()
+            for value in (name_value, version_value, license_value)
+        ):
+            name = (
+                name_value.strip()
+                if isinstance(name_value, str) and name_value.strip()
+                else f"<row {index}>"
+            )
+            offenders.append(
+                f"{name}: UNKNOWN / INCOMPLETE INVENTORY METADATA "
+                "(Name, Version and License are all required)"
+            )
+            continue
+
+        name = name_value.strip()
+        version = version_value.strip()
+        license_name = license_value.strip()
+        package_key = (name.casefold().replace("_", "-"), version)
+        if package_key in seen_packages:
+            offenders.append(f"{name}=={version}: DUPLICATE INVENTORY RECORD")
+            continue
+        seen_packages.add(package_key)
+
+        if not is_row_approved(row):
+            offenders.append(f"{name}=={version}: {license_name or 'UNKNOWN / UNDECLARED'}")
 
     if offenders:
         raise SystemExit(

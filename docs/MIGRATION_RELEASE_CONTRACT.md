@@ -37,9 +37,12 @@ Before rehearsal, independently establish the current target facts using authori
 
 The rehearsal must create a uniquely named disposable child of the approved backup branch and verify the returned branch's parent, non-default status, and read-write endpoint ownership before obtaining connection URIs or executing SQL. A project ID or branch ID supplied by configuration is not, by itself, proof of target identity.
 
-For the currently supported historical rehearsal, the expected path is exactly:
+For the currently supported historical rehearsal, the expected graph starts at `0112_runtime_acl_and_alembic_rls` and reaches `0128_agm001_calendar_month_definition`, then follows two reviewed branches:
 
-`0112_runtime_acl_and_alembic_rls → … → 0128_agm001_calendar_month_definition`.
+- Legal traceability: `0129_legal_rule_traceability`.
+- Candidate ledger and fail-closed finding binding: `0129_canonical_rule_revision_candidate_ledger → 0130_inc001_quarantine_parity_view → 0131_finding_binding_invalid_evaluator_status`.
+
+The branches join only at `0132_merge_legal_traceability_and_candidate_ledger`, which must be the sole final head. The duplicate numeric prefix `0129` is intentional: the revision IDs are distinct and their parentage, not their filenames or numeric prefixes, defines the graph. The rehearsal must run both branches and the merge; it must not select one branch or accept a one-head graph before the merge revision is applied.
 
 The rehearsal must assert that the newly created child begins at exactly `0112_runtime_acl_and_alembic_rls`. Any other revision set fails closed; do not silently resume from an intermediate revision or accept an already-upgraded branch as proof of the complete path. If a different baseline is to be supported, add a separately named and reviewed baseline contract and rehearsal.
 

@@ -32,9 +32,9 @@ def _models():
         definition_json=DEFINITION,
         definition_hash=canonical_definition_hash(DEFINITION),
         approval_state="REVIEW_REQUIRED",
-        evaluator_name=None,
-        evaluator_version=None,
-        evaluator_artifact_hash=None,
+        evaluator_name="nlc-statutory-evaluator",
+        evaluator_version="2.0.0",
+        evaluator_artifact_hash="a" * 64,
     )
     return alias, identity, revision
 

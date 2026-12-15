@@ -52,13 +52,32 @@ def _profile_with_order(*, verified=True, decision=None, affected_event="FIRST_A
 
 
 def _run_agm(profile):
+    # Exercise the same public catalogue-binding initialization as production.
+    # The test fixture supplies the exact active AGM catalogue identities; it
+    # must not disable binding or hand-populate private engine state.
+    profile.catalogue_binding_required = True
+    profile.catalogue_rule_versions = {
+        f"AGM-{number:03d}": "2.8" for number in range(1, 8)
+    }
+    profile.catalogue_rule_active = {
+        f"AGM-{number:03d}": True for number in range(1, 8)
+    }
+    profile.catalogue_rule_bases = {
+        "AGM-001": "Section 81(1), Companies Act 1994 (Bangladesh)",
+        "AGM-002": "Section 81(1), Companies Act 1994 (Bangladesh)",
+        "AGM-003": "Section 85(1)(a), Companies Act 1994 (Bangladesh)",
+        "AGM-004": "Section 85(1)(a), Companies Act 1994 (Bangladesh)",
+        "AGM-005": "Section 85(2)(b), Companies Act 1994 (Bangladesh), read with the Articles",
+        "AGM-006": "Section 89(1), Companies Act 1994 (Bangladesh)",
+        "AGM-007": "Companies Act 1994, Section 85 and the company Articles; exact adjournment provision requires legal mapping",
+    }
     engine = NLCRuleEngine(today=date(2026, 11, 27))
-    engine._flags = []
-    engine._rule_versions = {}
-    engine._rule_active = {}
-    engine._rule_bases = {}
-    engine._catalogue_binding_required = False
-    engine._run_agm_rules(profile)
+    engine.evaluate(profile)
+    engine._flags = [flag for flag in engine._flags if flag.rule_id.startswith("AGM-")]
+    assert all(
+        "rule_catalogue_binding" not in (flag.detail or {})
+        for flag in engine._flags
+    )
     return engine
 
 
@@ -70,9 +89,9 @@ def test_verified_court_order_routes_first_agm_to_review_and_blocks_default_scor
     flag = engine._flags[0]
     assert flag.rule_id == "AGM-001"
     assert flag.flag_code == "AGM_COURT_ORDER_REQUIRES_REVIEW"
-    assert flag.state is RuleState.REQUIRES_LAWYER_JUDGMENT
+    assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
     assert flag.eval_state == "UNKNOWN"
-    assert flag.severity is Severity.NOT_EVALUATED
+    assert flag.severity == Severity.NOT_EVALUATED
     assert flag.score_impact == 0
     assert flag.is_black_override is False
     assert flag.detail["court_order_review"]["automatic_clearance"] is False
@@ -83,7 +102,7 @@ def test_verified_court_order_routes_first_agm_to_review_and_blocks_default_scor
     score = engine._calculate_score(engine._flags, profile)
     assert score.final_score is None
     # Neither a numeric value nor a published risk band survives pending review.
-    assert score.risk_band is Severity.NOT_EVALUATED
+    assert score.risk_band == Severity.NOT_EVALUATED
 
 
 def test_unverified_company_fact_cannot_authenticate_court_order():
@@ -94,7 +113,7 @@ def test_unverified_company_fact_cannot_authenticate_court_order():
         item for item in engine._flags
         if item.flag_code == "AGM_COURT_ORDER_REQUIRES_REVIEW"
     )
-    assert review_flag.state is RuleState.UNKNOWN
+    assert review_flag.state == RuleState.UNKNOWN
     assert review_flag.detail["court_order_review"]["evidence_verified"] is False
     assert review_flag.score_impact == 0
     assert review_flag.is_black_override is False
@@ -124,9 +143,9 @@ def test_scoped_lawyer_decision_still_withholds_scoring_until_rule_logic_is_impl
     engine = _run_agm(profile)
 
     flag = engine._flags[0]
-    assert flag.state is RuleState.REQUIRES_LAWYER_JUDGMENT
+    assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
     assert flag.eval_state == "UNKNOWN"
-    assert flag.severity is Severity.NOT_EVALUATED
+    assert flag.severity == Severity.NOT_EVALUATED
     assert flag.score_impact == 0
     assert flag.is_black_override is False
     assert flag.detail["court_order_review"]["state"] == "REQUIRES_LAWYER_JUDGMENT"
@@ -207,9 +226,9 @@ def test_malformed_non_object_order_fact_fails_closed_in_engine():
         if item.flag_code == "AGM_COURT_ORDER_REQUIRES_REVIEW"
     )
     assert review_flag.rule_id == "AGM-001"
-    assert review_flag.state is RuleState.UNKNOWN
+    assert review_flag.state == RuleState.UNKNOWN
     assert review_flag.eval_state == "UNKNOWN"
-    assert review_flag.severity is Severity.NOT_EVALUATED
+    assert review_flag.severity == Severity.NOT_EVALUATED
     assert review_flag.score_impact == 0
     assert review_flag.is_black_override is False
     assert review_flag.detail["court_order_review"]["reason"].startswith(
@@ -271,4 +290,4 @@ def test_stale_previously_verified_order_still_withholds_numeric_score(monkeypat
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     score = engine._calculate_score(engine._flags, profile)
     assert score.final_score is None
-    assert score.risk_band is Severity.NOT_EVALUATED
+    assert score.risk_band == Severity.NOT_EVALUATED

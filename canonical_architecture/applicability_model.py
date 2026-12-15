@@ -154,7 +154,7 @@ APPLICABILITY_REGISTRY: dict[str, ApplicabilityRule] = {
         "void against liquidator and creditors."
     ),
     "CAP-003": ApplicabilityRule(
-        "CAP-003", ("ALL",), ("capital_reduction",), ("court_order_obtained",),
+        "CAP-003", ("ALL",), ("capital_reduction",), ("capital_reduction_court_order_obtained",),
         "S59: Capital reduction requires Court confirmation. "
         "Exception: Court order obtained."
     ),

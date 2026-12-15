@@ -3,7 +3,7 @@
 
 This checks that selected runtime rule IDs cite the current candidate section
 anchors recorded in the maintained legal-basis inventory. It is a technical
-consistency check, NOT independent legal verification or counsel approval.
+consistency check, NOT qualified legal review or authorised product-owner disposition.
 Run: python tools/legal_citation_audit.py (exit 1 = anchor mismatch)
 Scans runtime declarations in app/ and canonical_architecture/.
 Historical migrations and tool fixtures are excluded.
@@ -77,7 +77,7 @@ EXPECTED = {
     "ESC-005": ["Sections 195 and 197"],
 }
 # These rule families are outside the Companies Act anchor audit. They remain
-# subject to their own primary-source and counsel review; SKIP is not PASS.
+# subject to their own primary-source and qualified legal review; SKIP is not PASS.
 OUT_OF_SCOPE = {
     "INC-005": "foreign investment / Bangladesh Bank requirements",
     "INC-006": "BIDA / foreign investment requirements",
@@ -183,6 +183,17 @@ def main():
                     hit = [f for f in FORBIDDEN_TEXT if f.lower() in blob.lower()]
                     print("FAIL  %-9s forbidden citation %s at %s" % (rid, hit, loc)); fails += 1
                     continue
+                # INC-003 has a deliberately indeterminate declaration when
+                # company type is unverified. It may cite the general Section 90
+                # basis, but must not be forced to assert both subsection thresholds.
+                # Threshold-evaluating INC-003 declarations remain subject to the
+                # exact subsection anchor in EXPECTED above.
+                if rid == "INC-003" and 'flag_code="DIRECTOR_MINIMUM_COMPANY_TYPE_UNKNOWN"' in blob:
+                    if "Section 90" in blob:
+                        print("REVIEW %-9s company type unknown; general Section 90 anchor only at %s" % (rid, loc)); scopes += 1
+                    else:
+                        print("FAIL  %-9s unknown-type declaration missing general Section 90 anchor at %s" % (rid, loc)); fails += 1
+                    continue
                 if any(c in blob for c in EXPECTED[rid]):
                     print("PASS  %-9s citation OK  [%s]" % (rid, loc)); passes += 1
                 else:
@@ -205,10 +216,10 @@ def main():
         print(("PASS  " if token in eng else "WARN  ") + "[F] %s %s" % (token, "" if token in eng else "- " + note))
         if token not in eng: warns += 1
     print("=" * 78)
-    print(" REVIEW / OUT OF SCOPE: %d (source and counsel review remain open)" % scopes)
+    print(" REVIEW / OUT OF SCOPE: %d (source verification and qualified legal review remain open)" % scopes)
     print(" VERDICT: %d FAIL / %d UNMAPPED / %d CANDIDATE-ANCHOR MATCH" % (fails, warns, passes))
-    print(" LEGAL STATUS: candidate-anchor consistency is not source authentication or counsel approval.")
-    print(" VERIFIED_RULE_IDS and the independent counsel register remain fail-closed.")
+    print(" LEGAL STATUS: candidate-anchor consistency is not source authentication, qualified legal review or product-owner disposition.")
+    print(" VERIFIED_RULE_IDS and the legal approval register (docs/legal/legal_approval_register.yaml) remains fail-closed.")
     print("=" * 78)
     sys.exit(1 if fails else 0)
 

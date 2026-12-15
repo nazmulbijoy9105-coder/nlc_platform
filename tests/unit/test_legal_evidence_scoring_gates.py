@@ -24,22 +24,41 @@ def _controlled_complete_catalogue_release_for_scoring_mechanics(monkeypatch, re
     """Synthetic test-only release for arithmetic tests; never changes runtime policy."""
     if request.node.name in {
         "test_product_released_corpus_reports_score_with_full_input_coverage",
-        "test_product_owner_black_override_is_allowed_without_counsel_allowlist",
-        "test_product_scoring_is_released_while_counsel_catalogue_remains_unverified",
-        "test_product_scoring_can_be_explicitly_enabled_while_counsel_catalogue_remains_unverified",
+        "test_product_owner_black_override_without_source_verification_is_withheld",
+        "test_product_scoring_is_withheld_while_source_verification_remains_empty",
     }:
         # These tests assert the real production defaults or explicitly
-        # exercise the separation between product release and counsel status.
-        # Do not replace the production counsel allowlist with a synthetic one.
+        # exercise withholding while source verification remains empty.
+        # Do not replace the production verification allowlist with a synthetic one.
         return
     catalogue = engine_module.PRODUCT_SCORING_RULE_IDS
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", catalogue)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", catalogue)
-    import app.services.pdf_report_service as pdf_module
-    monkeypatch.setattr(pdf_module, "LEGAL_SCORE_RELEASED", True)
-    monkeypatch.setattr(pdf_module, "VERIFIED_RULE_IDS", catalogue)
-    monkeypatch.setattr(pdf_module, "PRODUCT_SCORING_RULE_IDS", catalogue)
+    from canonical_architecture import legal_proposition
+
+    monkeypatch.setattr(
+        legal_proposition,
+        "proposition_authorization_status",
+        lambda _rule_id, **_kwargs: {
+            "status": "AUTHORIZED", "authorized": True, "reason": "SYNTHETIC_TEST_FIXTURE"
+        },
+    )
+    monkeypatch.setattr(
+        legal_proposition,
+        "temporal_resolution_for_company_evaluation",
+        lambda _proposition, _company: {
+            "status": "SELECTED",
+            "event_date": "2026-01-01",
+            "event_date_verification_status": "VERIFIED",
+            "unresolved_temporal_issues": [],
+        },
+    )
+    monkeypatch.setattr(
+        legal_proposition,
+        "assess_proposition_application",
+        lambda *_args, **_kwargs: {"status": "READY_FOR_RULE_EVALUATION"},
+    )
 
 
 def _profile(**overrides):
@@ -129,7 +148,7 @@ def test_compliance_service_persists_exact_deduplicated_category_allocations(mon
             resolved=False,
             conditional_applies=True,
             score_impact=15,
-            detail={"scoring_event_key": "director-change-2026-01"},
+            detail={"scoring_event_key": "director-change-2026-01", "statutory_finding_authorized": True},
         ),
         SimpleNamespace(
             rule_id="AGM-001",
@@ -149,7 +168,7 @@ def test_compliance_service_persists_exact_deduplicated_category_allocations(mon
             resolved=False,
             conditional_applies=True,
             score_impact=20,
-            detail={"scoring_event_key": "separate-agm-default"},
+            detail={"scoring_event_key": "separate-agm-default", "statutory_finding_authorized": True},
         ),
     ]
 
@@ -182,8 +201,8 @@ def test_unapproved_black_rule_cannot_force_black_score_band():
     assert result.risk_band == Severity.NOT_EVALUATED
 
 
-def test_product_owner_black_override_is_allowed_without_counsel_allowlist(monkeypatch):
-    # Product-owner override configuration cannot replace independent counsel approval.
+def test_product_owner_black_override_without_source_verification_is_withheld(monkeypatch):
+    # Product-owner override configuration cannot replace source verification and legal disposition.
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AUD-003"}))
     monkeypatch.setattr(
         engine_module, "AUTHORIZED_BLACK_OVERRIDE_RULE_IDS", frozenset({"AUD-003"})
@@ -205,14 +224,14 @@ def test_product_owner_black_override_is_allowed_without_counsel_allowlist(monke
     result = NLCRuleEngine()._calculate_score([approved_black], _profile())
 
     assert engine_module.VERIFIED_RULE_IDS == frozenset()
-    assert engine_module.legal_score_is_released() is True
-    assert result.override_applied is True
-    assert result.black_flag_count == 1
-    assert result.final_score == 0
-    assert result.risk_band == Severity.BLACK
+    assert engine_module.legal_score_is_released() is False
+    assert result.override_applied is False
+    assert result.black_flag_count == 0
+    assert result.final_score == 100
+    assert result.risk_band == Severity.NOT_EVALUATED
 
 
-def test_counsel_verified_product_authorized_black_override_is_honoured(monkeypatch):
+def test_source_verified_product_authorized_black_override_is_honoured(monkeypatch):
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AUD-003"}))
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AUD-003"}))
     monkeypatch.setattr(
@@ -230,6 +249,7 @@ def test_counsel_verified_product_authorized_black_override_is_honoured(monkeypa
         state=RuleState.NON_COMPLIANT,
         eval_state="VIOLATION",
         is_black_override=True,
+        detail={"statutory_finding_authorized": True},
     )
     result = NLCRuleEngine()._calculate_score([approved_black], _profile())
     assert engine_module.legal_score_is_released() is True
@@ -380,7 +400,7 @@ def test_agm_quorum_requires_verified_attendance_and_quorum_basis():
     # AGM-005 is owner-approved; company-specific attendance and quorum facts remain evidence-gated.
     assert "AGM-005" in engine_module.VERIFIED_RULE_IDS
     # Company evidence may establish the factual finding, but no rule is
-    # independently counsel-verified in the canonical release registry.
+    # source-verified with an authorised product-owner disposition in the canonical release registry.
     assert "AGM-005" not in VERIFIED_RULE_IDS
 
 
@@ -490,7 +510,7 @@ def test_section_94_verified_disqualification_is_not_automatic_black():
     assert flag.state == RuleState.DISPUTED
     assert flag.severity == Severity.NOT_EVALUATED
     assert flag.is_black_override is False
-    # A verified factual allegation does not establish counsel verification.
+    # A verified factual allegation does not establish rule-specific source verification and product-owner legal disposition.
     assert "DEF-001" not in VERIFIED_RULE_IDS
 
 def test_released_score_uses_one_category_cap_formula_for_all_paths(monkeypatch):
@@ -516,6 +536,7 @@ def test_released_score_uses_one_category_cap_formula_for_all_paths(monkeypatch)
             statutory_basis="Test only; no legal approval implied.",
             state=RuleState.NON_COMPLIANT,
             eval_state="VIOLATION",
+            detail={"statutory_finding_authorized": True},
         )
         for rule_id, impact in (
             ("AGM-001", 20),
@@ -555,6 +576,7 @@ def test_pre_score_and_authoritative_raw_score_use_identical_category_caps(monke
             revenue_tier=RevenueTier.STRUCTURED_REGULARIZATION,
             description="Verified AGM default.",
             statutory_basis="Section 81, Companies Act 1994 (Bangladesh)",
+            detail={"statutory_finding_authorized": True},
         ),
         ComplianceFlag(
             rule_id="AGM-002",
@@ -564,6 +586,7 @@ def test_pre_score_and_authoritative_raw_score_use_identical_category_caps(monke
             revenue_tier=RevenueTier.STRUCTURED_REGULARIZATION,
             description="Second verified AGM default.",
             statutory_basis="Section 81, Companies Act 1994 (Bangladesh)",
+            detail={"statutory_finding_authorized": True},
         ),
         ComplianceFlag(
             rule_id="INC-003",
@@ -573,6 +596,7 @@ def test_pre_score_and_authoritative_raw_score_use_identical_category_caps(monke
             revenue_tier=RevenueTier.STRUCTURED_REGULARIZATION,
             description="Verified director count finding.",
             statutory_basis="Section 90, Companies Act 1994 (Bangladesh)",
+            detail={"statutory_finding_authorized": True},
         ),
     ]
     engine = NLCRuleEngine()
@@ -739,6 +763,7 @@ def test_verified_absence_is_scored_but_unknown_is_not(monkeypatch):
         description="Verified statutory absence.",
         statutory_basis="Section 81, Companies Act 1994 (Bangladesh)",
         state=RuleState.VERIFIED_ABSENT,
+        detail={"statutory_finding_authorized": True},
     )
     score = NLCRuleEngine()._calculate_score([verified_absent], profile)
     assert score.agm_score == 0
@@ -896,13 +921,13 @@ def test_vat_return_status_without_verified_tax_period_is_not_a_default():
     assert flag.score_impact == 0
 
 
-def test_product_scoring_is_released_while_counsel_catalogue_remains_unverified():
+def test_product_scoring_is_withheld_while_source_verification_remains_empty(monkeypatch):
     from app.rule_engine.engine import VERIFIED_RULE_IDS
 
-    assert engine_module.LEGAL_SCORE_RELEASED is True
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset())
     assert len(VERIFIED_RULE_IDS) == 0
-    assert VERIFIED_RULE_IDS == frozenset()
-    assert engine_module.legal_score_is_released() is True
+    assert engine_module.legal_score_is_released() is False
     profile = _profile(
         last_agm_date=date(2025, 6, 1),
         last_audit_signed_date=date(2025, 5, 1),
@@ -922,7 +947,7 @@ def test_product_scoring_is_released_while_counsel_catalogue_remains_unverified(
     )
     score = NLCRuleEngine()._calculate_score([], profile)
     assert score.final_score == 100
-    assert score.risk_band == Severity.GREEN
+    assert score.risk_band == Severity.NOT_EVALUATED
     assert score.override_applied is False
 
 
@@ -945,6 +970,7 @@ def test_black_severity_without_authorised_override_does_not_force_zero_score(mo
         state=RuleState.NON_COMPLIANT,
         eval_state="VIOLATION",
         is_black_override=True,
+        detail={"statutory_finding_authorized": True},
     )
     score = NLCRuleEngine()._calculate_score([unapproved_black], profile)
     assert score.final_score == 85
@@ -1093,6 +1119,7 @@ def test_verified_absence_is_included_in_score_impact_reporting(monkeypatch):
         score_impact=7,
         resolved=False,
         conditional_applies=True,
+        detail={"statutory_finding_authorized": True},
     )
     assert _applied_score_impacts([flag]) == [{"applied": 7, "status": "APPLIED"}]
 
@@ -1111,6 +1138,7 @@ def test_black_label_without_authorised_override_is_only_a_normal_deduction(monk
         score_impact=9,
         resolved=False,
         conditional_applies=True,
+        detail={"statutory_finding_authorized": True},
     )
     assert _applied_score_impacts([flag]) == [{"applied": 9, "status": "APPLIED"}]
 
@@ -1212,6 +1240,7 @@ def test_verified_black_severity_without_override_authority_does_not_force_zero(
         state=RuleState.NON_COMPLIANT,
         eval_state="VIOLATION",
         is_black_override=True,
+        detail={"statutory_finding_authorized": True},
     )
     result = NLCRuleEngine()._calculate_score([flag], _profile())
     assert result.override_applied is False
@@ -1336,7 +1365,7 @@ def test_customer_score_components_reconcile_with_per_finding_api_allocations(mo
             statutory_basis="Test fixture only.",
             state=RuleState.NON_COMPLIANT,
             eval_state="VIOLATION",
-            detail={"event_id": f"event-{index}"},
+            detail={"event_id": f"event-{index}", "statutory_finding_authorized": True},
         )
         for index, (rule_id, impact) in enumerate(rule_impacts)
     ]
@@ -1390,7 +1419,6 @@ def test_excluded_and_unknown_findings_have_zero_score_deduction(monkeypatch):
 
 
 def test_pdf_reconciliation_accepts_global_cap_allocations(monkeypatch):
-    import app.services.pdf_report_service as pdf_module
     from canonical_architecture.scoring_spec import allocate_flag_deductions
 
     rule_impacts = [
@@ -1399,13 +1427,13 @@ def test_pdf_reconciliation_accepts_global_cap_allocations(monkeypatch):
         ("OFF-001", 10), ("REG-001", 10),
     ]
     applied = allocate_flag_deductions(rule_impacts)
-    monkeypatch.setattr(pdf_module, "PRODUCT_SCORING_RULE_IDS", frozenset(
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset(
         rule_id for rule_id, _ in rule_impacts
     ))
-    monkeypatch.setattr(pdf_module, "VERIFIED_RULE_IDS", frozenset(
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset(
         rule_id for rule_id, _ in rule_impacts
     ))
-    monkeypatch.setattr(pdf_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     flags = [
         SimpleNamespace(
             rule_id=rule_id,
@@ -1438,7 +1466,7 @@ def test_api_marks_duplicate_scoring_event_as_suppressed(monkeypatch):
             revenue_tier=RevenueTier.STRUCTURED_REGULARIZATION,
             description="Same scoring event.", statutory_basis="Test only.",
             state=RuleState.NON_COMPLIANT, eval_state="VIOLATION",
-            detail={"scoring_event_key": "director-change-42"},
+            detail={"scoring_event_key": "director-change-42", "statutory_finding_authorized": True},
         ),
         ComplianceFlag(
             rule_id="AGM-001", flag_code="DUPLICATE-DIRECTOR-FILING",
@@ -1446,7 +1474,7 @@ def test_api_marks_duplicate_scoring_event_as_suppressed(monkeypatch):
             revenue_tier=RevenueTier.STRUCTURED_REGULARIZATION,
             description="Same scoring event.", statutory_basis="Test only.",
             state=RuleState.NON_COMPLIANT, eval_state="VIOLATION",
-            detail={"scoring_event_key": "director-change-42"},
+            detail={"scoring_event_key": "director-change-42", "statutory_finding_authorized": True},
         ),
     ]
     applied = _applied_score_impacts(flags)

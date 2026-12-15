@@ -17,7 +17,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "1.0.0"
+      "const": "1.1.0"
     },
     "register_type": {
       "const": "85_RULE_PROVISION_LEVEL_AMENDMENT_AND_OPERATIVE_INTERVAL_REGISTER"

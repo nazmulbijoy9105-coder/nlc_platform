@@ -15,6 +15,9 @@ Test database strategy:
   - DATABASE_URL_TEST env var, else local nlc_test (never derived from DATABASE_URL)
   - Each test gets a transaction that is rolled back — no cleanup needed
   - Alembic migrations run once per session (not per test)
+  - If local nlc_app_role authentication requires a password, set APP_DATABASE_URL
+    to the complete password-authenticated URL; the passwordless default is for
+    local trust-authenticated PostgreSQL/CI only.
 
 Usage:
   pytest tests/                            # All tests
@@ -68,12 +71,30 @@ def _get_test_db_url() -> str:
 
 TEST_DATABASE_URL = _get_test_db_url()
 
+# All ordinary application/test sessions use the restricted runtime identity.
+# The separate TEST_DATABASE_URL is reserved for disposable-cluster bootstrap
+# (role creation and idempotent seed setup), never ORM test sessions.
+TEST_DATABASE_APP_URL = os.environ.get(
+    "APP_DATABASE_URL",
+    "postgresql+asyncpg://nlc_app_role@localhost:5432/nlc_test",
+).strip()
+
 assert _make_url(TEST_DATABASE_URL).host in ("localhost", "127.0.0.1"), \
     "tests must run against a local database"
-os.environ["DATABASE_URL"] = TEST_DATABASE_URL
+_app_test_url = _make_url(TEST_DATABASE_APP_URL)
+_admin_test_url = _make_url(TEST_DATABASE_URL)
+assert _app_test_url.host in ("localhost", "127.0.0.1"), \
+    "application test connection must be local"
+assert _app_test_url.database == _admin_test_url.database, \
+    "application and bootstrap test connections must target the same database"
+assert _app_test_url.username == "nlc_app_role", \
+    "ordinary test sessions must use the restricted nlc_app_role identity"
+os.environ["DATABASE_URL"] = TEST_DATABASE_APP_URL
 
 # Local-only Alembic migration identity. Never used by the application engine.
-# Validated lazily so pure unit tests can be collected without a DB env.
+# It must be NOSUPERUSER/NOBYPASSRLS and have explicit SET-only membership in
+# nlc_migration_owner; migrations assume that NOLOGIN owner role rather than
+# making the login a database owner. Validated lazily for pure unit tests.
 TEST_DATABASE_MIGRATION_URL = os.environ.get(
     "DATABASE_URL_TEST_MIGRATION", ""
 ).strip()
@@ -93,7 +114,10 @@ def _require_test_migration_url() -> str:
     assert _migration_url.database == _app_url.database, (
         "application and migration connections must target the same database"
     )
-    assert _migration_url.username != _app_url.username, (
+    assert _migration_url.username == "nlc_migration_user", (
+        "test migrations must use the restricted nlc_migration_user login"
+    )
+    assert _migration_url.username != _make_url(TEST_DATABASE_APP_URL).username, (
         "application and migration identities must be separate"
     )
     return TEST_DATABASE_MIGRATION_URL
@@ -131,6 +155,95 @@ def event_loop():
 
 
 
+@pytest_asyncio.fixture
+async def migration_db(test_engine):
+    """Transaction-scoped session using the controlled migration-owner identity.
+
+    Migration provenance tables are intentionally not readable by the runtime
+    application role. Tests that inspect immutable migration before-images must
+    use the dedicated migration login and assume its NOLOGIN owner role.
+    """
+    migration_url = _require_test_migration_url()
+    engine = create_async_engine(migration_url, poolclass=NullPool)
+    try:
+        async with engine.connect() as connection:
+            async with connection.begin():
+                identity = await connection.execute(
+                    text("SELECT session_user, current_user")
+                )
+                session_user, current_user = identity.one()
+                if session_user != "nlc_migration_user" or current_user != "nlc_migration_user":
+                    pytest.fail(
+                        "migration_db must log in as nlc_migration_user before SET ROLE; "
+                        f"observed {session_user!r}/{current_user!r}"
+                    )
+                await connection.execute(text("SET LOCAL ROLE nlc_migration_owner"))
+                active_role = await connection.scalar(text("SELECT current_user"))
+                if active_role != "nlc_migration_owner":
+                    pytest.fail(f"migration_db could not assume nlc_migration_owner: {active_role!r}")
+                session = AsyncSession(
+                    bind=connection,
+                    expire_on_commit=False,
+                    join_transaction_mode="create_savepoint",
+                )
+                try:
+                    yield session
+                finally:
+                    await session.close()
+    finally:
+        await engine.dispose()
+
+
+TEST_DATABASE_AUDIT_URL = os.environ.get(
+    "DATABASE_URL_TEST_AUDIT",
+    "postgresql+asyncpg://nlc_ci_audit_role@localhost:5432/nlc_test",
+).strip()
+
+
+@pytest_asyncio.fixture
+async def audit_db(test_engine):
+    """Connect as the dedicated read-only audit login, never via app-role SET ROLE."""
+    bootstrap_engine = create_async_engine(TEST_DATABASE_URL, poolclass=NullPool)
+    try:
+        async with bootstrap_engine.connect() as bootstrap:
+            role_exists = await bootstrap.scalar(
+                text("SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='nlc_ci_audit_role')")
+            )
+    finally:
+        await bootstrap_engine.dispose()
+    if not role_exists:
+        if os.getenv("CI", "").lower() == "true":
+            pytest.fail("CI must provision nlc_ci_audit_role as a separate login")
+        pytest.skip("nlc_ci_audit_role is provisioned by the CI integration database setup")
+
+    audit_url = _make_url(TEST_DATABASE_AUDIT_URL)
+    assert audit_url.host in ("localhost", "127.0.0.1"), "audit test connection must be local"
+    assert audit_url.database == _make_url(TEST_DATABASE_URL).database
+    assert audit_url.username == "nlc_ci_audit_role", "audit tests must connect as the audit identity"
+    engine = create_async_engine(TEST_DATABASE_AUDIT_URL, poolclass=NullPool)
+    try:
+        async with engine.connect() as connection:
+            async with connection.begin():
+                identity = await connection.execute(text("SELECT session_user, current_user"))
+                session_user, current_user = identity.one()
+                if session_user != "nlc_ci_audit_role" or current_user != "nlc_ci_audit_role":
+                    pytest.fail(
+                        "audit_db must use the dedicated audit login without role switching; "
+                        f"observed {session_user!r}/{current_user!r}"
+                    )
+                session = AsyncSession(
+                    bind=connection,
+                    expire_on_commit=False,
+                    join_transaction_mode="create_savepoint",
+                )
+                try:
+                    yield session
+                finally:
+                    await session.close()
+    finally:
+        await engine.dispose()
+
+
 @pytest_asyncio.fixture(scope="session")
 async def test_engine(request):
     _require_test_migration_url()
@@ -138,11 +251,12 @@ async def test_engine(request):
     Async engine pointing at nlc_test database.
     NullPool ensures no connection leaks between tests.
     """
-    # Use the dedicated local migration/owner identity for ordinary fixture
-    # setup. RLS-specific tests and API requests explicitly SET LOCAL ROLE
-    # nlc_app_role with a signed principal, so this does not weaken those tests.
+    # Ordinary ORM fixtures use TEST_DATABASE_APP_URL (nlc_app_role), so RLS
+    # remains active by default. Alembic and the narrowly-scoped owner-only
+    # ALTER TABLE fixture use TEST_DATABASE_MIGRATION_URL and explicitly assume
+    # nlc_migration_owner; the bootstrap TEST_DATABASE_URL is never used by ORM sessions.
     engine = create_async_engine(
-        TEST_DATABASE_MIGRATION_URL,
+        TEST_DATABASE_APP_URL,
         echo=False,
         poolclass=NullPool,
     )
@@ -267,9 +381,125 @@ async def test_engine(request):
         await owner_connection.execute(
             text("ALTER TABLE public.payment_allocations OWNER TO nlc_migration_owner")
         )
+    # Normalize the legacy AGM table owner in this disposable test database.
+    # The early AGM migration predates the dedicated migration-owner role, so
+    # replaying its DDL from migration_owner_db otherwise fails with
+    # "must be owner of table agms". Use only the isolated bootstrap identity
+    # for this one-time test-schema ownership transfer.
+    bootstrap_engine = create_async_engine(
+        TEST_DATABASE_URL,
+        echo=False,
+        poolclass=NullPool,
+    )
+    try:
+        async with bootstrap_engine.begin() as bootstrap_connection:
+            await bootstrap_connection.execute(
+                text("ALTER TABLE public.agms OWNER TO nlc_migration_owner")
+            )
+    finally:
+        await bootstrap_engine.dispose()
+
+    # Model the narrowly scoped migration-owner role for owner-level trigger
+    # tests using the dedicated migration login, not the app role.
+    migration_engine = create_async_engine(
+        TEST_DATABASE_MIGRATION_URL,
+        echo=False,
+        poolclass=NullPool,
+    )
+    try:
+        async with migration_engine.begin() as owner_connection:
+            await owner_connection.execute(text("SET LOCAL ROLE nlc_migration_owner"))
+            await owner_connection.execute(
+                text("ALTER TABLE public.payment_allocations OWNER TO nlc_migration_owner")
+            )
+    finally:
+        await migration_engine.dispose()
 
     yield engine
     await engine.dispose()
+
+
+# ---------------------------------------------------------------------------
+# Privileged migration-owner fixtures for schema/trigger contract tests only.
+# Ordinary application tests must continue to use db (nlc_app_role).
+# ---------------------------------------------------------------------------
+
+@pytest_asyncio.fixture
+async def migration_owner_db() -> AsyncGenerator[AsyncSession, None]:
+    """Disposable transaction as the dedicated migration owner, never app role."""
+    migration_url = _require_test_migration_url()
+    engine = create_async_engine(migration_url, echo=False, poolclass=NullPool)
+    async with engine.connect() as connection:
+        transaction = await connection.begin()
+        await connection.execute(text("SET LOCAL ROLE nlc_migration_owner"))
+        session = AsyncSession(bind=connection, expire_on_commit=False)
+        try:
+            yield session
+        finally:
+            await session.close()
+            if transaction.is_active:
+                await transaction.rollback()
+    await engine.dispose()
+
+
+@pytest_asyncio.fixture
+async def migration_owner_engine():
+    """Separate migration-login engine for concurrency/ownership integration tests."""
+    migration_url = _require_test_migration_url()
+    engine = create_async_engine(migration_url, echo=False, poolclass=NullPool)
+    try:
+        yield engine
+    finally:
+        await engine.dispose()
+
+
+@pytest_asyncio.fixture
+async def migration_owner_company(migration_owner_db: AsyncSession) -> Company:
+    """Company fixture created by the migration-owner connection for DDL/trigger tests."""
+    from app.models.company import Company
+    from app.models.enums import CompanyStatus, RiskBand
+
+    today = date.today()
+    company = Company(
+        id=uuid.uuid4(),
+        company_name="Migration Owner Test Company Ltd",
+        registration_number=f"C-MIG-{uuid.uuid4().hex[:8].upper()}",
+        incorporation_date=today - timedelta(days=365 * 2),
+        registered_address="123 Test Street, Dhaka, Bangladesh",
+        company_type="PRIVATE_LIMITED",
+        member_count=5,
+        financial_year_end=date(2025, 12, 31),
+        current_compliance_score=85,
+        current_risk_band=RiskBand.GREEN,
+        company_status=CompanyStatus.ACTIVE,
+        is_active=True,
+        is_dormant=False,
+        is_fdi_registered=False,
+    )
+    migration_owner_db.add(company)
+    await migration_owner_db.flush()
+    return company
+
+
+@pytest_asyncio.fixture
+async def migration_owner_user(migration_owner_db: AsyncSession) -> User:
+    """User fixture created by the migration-owner connection for FK-backed tests."""
+    from app.core.security import hash_password
+    from app.models.enums import UserRole
+    from app.models.user import User
+
+    user = User(
+        id=uuid.uuid4(),
+        email=f"migration_owner_{uuid.uuid4().hex[:8]}@nlctest.com",
+        full_name="Migration Owner Test User",
+        password_hash=hash_password("TestPassword123!"),
+        role=UserRole.ADMIN_STAFF,
+        is_active=True,
+        totp_enabled=False,
+    )
+    migration_owner_db.add(user)
+    await migration_owner_db.flush()
+    return user
 
 
 # ---------------------------------------------------------------------------
@@ -281,12 +511,17 @@ async def db(test_engine) -> AsyncGenerator[AsyncSession, None]:
     """
     Async DB session wrapped in a transaction.
     Transaction is rolled back after each test — no cleanup needed.
-    Ordinary service tests use the test owner; RLS-specific tests explicitly
-    switch to nlc_app_role and a signed principal.
+    Ordinary service tests connect as nlc_app_role with a signed service
+    principal and RLS enabled. Tenant-boundary tests use db_for_user.
     """
+    from app.models.database import set_admin_context
+
     async with test_engine.connect() as conn:
         await conn.begin()
         session = AsyncSession(bind=conn, expire_on_commit=False)
+        # General fixtures use the signed service principal, but still connect
+        # as nlc_app_role with RLS enabled. Tenant-boundary tests use db_for_user.
+        await set_admin_context(session)
 
         yield session
 

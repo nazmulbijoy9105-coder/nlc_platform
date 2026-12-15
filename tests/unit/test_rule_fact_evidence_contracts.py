@@ -163,7 +163,7 @@ def test_85_rule_fact_evidence_contracts_are_complete_and_fail_closed(tmp_path: 
     inc001 = next(rule for rule in report["rules"] if rule["historical_rule_id"] == "INC-001")
     assert inc001["approval_registry"]["product_approved"] is True
     assert inc001["approval_registry"]["product_status_approved"] is True
-    assert inc001["approval_registry"]["counsel_approved"] is False
+    assert inc001["approval_registry"]["legal_disposition_approved"] is False
     assert inc001["identity_resolution"] == "AMBIGUOUS_KNOWN_PRODUCTION_SEED_COLLISION"
     assert inc001["contract_status"] == "DRAFT_INCOMPLETE"
 

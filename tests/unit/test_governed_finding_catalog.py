@@ -56,7 +56,7 @@ def _approved(context=None, **changes):
         "review_status": "APPROVED",
         "reviewed_by": REVIEWER,
         "reviewed_at": REVIEWED_AT,
-        "review_basis": "Independent counsel review record REF-001",
+        "review_basis": "Qualified Bangladesh legal review record REF-001",
         "reviewed_context_sha256": finding_context_digest(selected, "Companies Act 1994", "Section 81"),
     }
     values.update(changes)
@@ -99,7 +99,7 @@ def test_rejected_context_is_never_usable():
         review_status="REJECTED",
         reviewed_by=REVIEWER,
         reviewed_at=REVIEWED_AT,
-        review_basis="Rejected by independent counsel",
+        review_basis="Rejected by qualified Bangladesh legal reviewer",
     )
     assert entry.is_usable_for_binding is False
 

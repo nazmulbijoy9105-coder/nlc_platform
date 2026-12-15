@@ -131,6 +131,8 @@ class AgmLawyerDecision:
     reviewer_qualification_evidence_ref: str
     reviewer_qualification_verified_by: str
     reviewer_qualification_verified_at: datetime
+    reviewed_order_status: str | None = None
+    reviewed_appeal_or_stay_reference: str | None = None
 
     @classmethod
     def from_mapping(cls, value: Mapping[str, Any]) -> "AgmLawyerDecision":
@@ -211,6 +213,14 @@ class AgmLawyerDecision:
             effective_until=effective_until,
             reviewer_qualification_verified=True,
             reviewer_qualification_verified_at=qualification_verified_at,
+            reviewed_order_status=(
+                str(value.get("reviewed_order_status")).strip()
+                if value.get("reviewed_order_status") is not None else None
+            ),
+            reviewed_appeal_or_stay_reference=(
+                str(value.get("reviewed_appeal_or_stay_reference")).strip()
+                if value.get("reviewed_appeal_or_stay_reference") is not None else None
+            ),
             **parsed,
         )
 
@@ -274,6 +284,8 @@ def agm_court_order_scoring_guard(
         and decision.case_number == evidence.case_number
         and decision.order_date == evidence.order_date
         and decision.evidence_ref == evidence.evidence_ref
+        and decision.reviewed_order_status == evidence.order_status
+        and decision.reviewed_appeal_or_stay_reference == evidence.appeal_or_stay_reference
         and decision.effective_from <= as_of
         and decision.decided_at.date() <= as_of
         and (

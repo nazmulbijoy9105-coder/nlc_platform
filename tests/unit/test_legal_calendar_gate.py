@@ -57,7 +57,9 @@ def test_customer_facing_dashboard_reads_only_persisted_deadline_events():
 def test_dashboard_risk_aggregates_fail_closed_until_score_release(monkeypatch):
     import app.api.companies as companies_api
 
-    monkeypatch.setattr(companies_api, "LEGAL_SCORE_RELEASED", False)
+    import app.rule_engine.engine as engine_module
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset())
     try:
         companies_api._require_legal_dashboard_release()
     except HTTPException as exc:
@@ -289,6 +291,54 @@ async def test_customer_calendar_generation_uses_source_backed_definitions_and_t
             "calendar_event_id": "fixture-event",
         }
 
+    from datetime import date
+    from app.services import compliance_calendar as calendar_service
+    from app.services.compliance_calendar import CalendarEventDefinition, CalendarEventType
+    from app.services.legal_deadline_engine import DeadlineRule
+
+    monkeypatch.setattr(calendar_service, "LEGAL_CALENDAR_RELEASED", True)
+    monkeypatch.setattr(
+        calendar_service,
+        "VERIFIED_CALENDAR_EVENT_TYPES",
+        frozenset({"FIRST_AGM", "AUDITOR_APPOINTMENT"}),
+    )
+    monkeypatch.setattr(
+        calendar_service,
+        "VERIFIED_CALENDAR_RULE_IDS",
+        frozenset({"AGM-001", "AUD-001"}),
+    )
+    monkeypatch.setattr(
+        calendar_service,
+        "APPROVED_CALENDAR_EVENT_DEFINITIONS",
+        (
+            CalendarEventDefinition(
+                event_type=CalendarEventType.FIRST_AGM,
+                title="Verified first AGM",
+                period_label="AGM-001-2026",
+                rule=DeadlineRule(
+                    rule_id="AGM-001", source_citation="fixture", source_version="v1",
+                    effective_from=date(2025, 1, 1), effective_to=None,
+                    offset=18, unit="MONTHS", adjustment="NONE",
+                    exclude_trigger_day=False, approved=True,
+                ),
+                trigger_date=date(2026, 1, 1), applicable=True,
+                trigger_evidence_verified=True, trigger_evidence_ref="fixture:agm",
+            ),
+            CalendarEventDefinition(
+                event_type=CalendarEventType.AUDITOR_APPOINTMENT,
+                title="Verified auditor appointment",
+                period_label="AUD-001-2026",
+                rule=DeadlineRule(
+                    rule_id="AUD-001", source_citation="fixture", source_version="v1",
+                    effective_from=date(2025, 1, 1), effective_to=None,
+                    offset=30, unit="DAYS", adjustment="NONE",
+                    exclude_trigger_day=False, approved=True,
+                ),
+                trigger_date=date(2026, 1, 1), applicable=True,
+                trigger_evidence_verified=True, trigger_evidence_ref="fixture:aud",
+            ),
+        ),
+    )
     monkeypatch.setattr(
         calendar_module,
         "preview_or_release_deadline",
@@ -311,3 +361,31 @@ async def test_customer_calendar_generation_uses_source_backed_definitions_and_t
     assert seen == [definition_with_fact.id]
     assert result["events"] == [{"event_id": "already-persisted"}]
     assert result["no_obligation_inference"] is True
+
+
+@pytest.mark.asyncio
+async def test_customer_calendar_api_fails_closed_before_database_reads_without_global_manifest(monkeypatch):
+    from types import SimpleNamespace
+    from uuid import uuid4
+
+    from app.api import calendar as calendar_module
+    from app.services import compliance_calendar as calendar_service
+
+    monkeypatch.setattr(calendar_service, "LEGAL_CALENDAR_RELEASED", False)
+    monkeypatch.setattr(calendar_service, "VERIFIED_CALENDAR_EVENT_TYPES", frozenset())
+    monkeypatch.setattr(calendar_service, "VERIFIED_CALENDAR_RULE_IDS", frozenset())
+    monkeypatch.setattr(calendar_service, "APPROVED_CALENDAR_EVENT_DEFINITIONS", ())
+
+    class NoReadDb:
+        async def execute(self, statement):
+            raise AssertionError("database must not be queried while the global calendar gate is closed")
+
+    with pytest.raises(HTTPException) as exc:
+        await calendar_module.generate_calendar(
+            company_id=uuid4(),
+            years_ahead=1,
+            db=NoReadDb(),
+            current_user=SimpleNamespace(role="CLIENT_DIRECTOR"),
+        )
+    assert exc.value.status_code == 503
+    assert "No registered product-owner approved deadline manifest" in exc.value.detail

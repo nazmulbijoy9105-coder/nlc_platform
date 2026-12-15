@@ -1,8 +1,9 @@
 """Deterministic boundary tests for AGM-001 (Companies Act 1994 s.81(1), first proviso).
 
-Draft statutory reading remains pending counsel approval. These tests verify the
-engine's configured 18-calendar-month calculation, including end-of-month
-clamping, and do not certify that interpretation as legally approved.
+The statutory source and product interpretation remain subject to the
+rule-level qualified-practitioner review and product-owner disposition gates.
+These tests verify the configured 18-calendar-month calculation, including
+end-of-month clamping; they do not certify legal release approval.
 """
 from datetime import date, timedelta
 
@@ -163,3 +164,23 @@ def test_first_agm_held_means_no_first_agm_default(rule_engine, build_profile):
     )
     output = rule_engine.evaluate(profile, today=date(2026, 1, 15))
     assert _first_agm_default(output) == []
+
+
+def test_registrar_extension_never_extends_first_agm_deadline(rule_engine, build_profile):
+    incorporation = date(2024, 1, 31)
+    deadline = date(2025, 7, 31)
+    output = _evaluate(
+        rule_engine,
+        build_profile,
+        incorporation,
+        deadline + timedelta(days=1),
+        agm_extension_application_date=deadline + timedelta(days=5),
+        agm_extension_granted_until=deadline + timedelta(days=60),
+        agm_extension_verified=True,
+        agm_extension_evidence_ref="rjsc://registrar-extension",
+        agm_extension_verified_at=date(2025, 8, 5),
+        agm_extension_verified_by="reviewer-1",
+    )
+    flags = _first_agm_default(output)
+    assert len(flags) == 1
+    assert flags[0].detail["deadline"] == deadline.isoformat()

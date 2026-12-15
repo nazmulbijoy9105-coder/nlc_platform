@@ -26,7 +26,7 @@ def test_public_company_with_unknown_listing_status_does_not_silently_skip_bsec(
         findings = _flags(output, rule_id)
         assert len(findings) == 1
         assert findings[0].flag_code == "BSEC_LISTED_ISSUER_APPLICABILITY_UNKNOWN"
-        assert findings[0].severity is Severity.NOT_EVALUATED
+        assert findings[0].severity == Severity.NOT_EVALUATED
         assert findings[0].eval_state == "UNKNOWN"
         assert findings[0].score_impact == 0
 
@@ -53,7 +53,7 @@ def test_listed_public_company_with_missing_condition_status_gets_review_not_bre
     for rule_id in ("BSEC-001", "BSEC-002", "BSEC-003", "BSEC-004"):
         findings = _flags(output, rule_id)
         assert len(findings) == 1
-        assert findings[0].severity is Severity.NOT_EVALUATED
+        assert findings[0].severity == Severity.NOT_EVALUATED
         assert findings[0].eval_state == "UNKNOWN"
         assert findings[0].score_impact == 0
 
@@ -63,7 +63,7 @@ def test_labour_licence_scope_is_unknown_regardless_of_manufacturing_status():
         output = _evaluate(is_manufacturing=manufacturing)
         finding = _flags(output, "LBR-001")[0]
         assert finding.flag_code == "LABOUR_LICENSE_SCOPE_NOT_VERIFIED"
-        assert finding.severity is Severity.NOT_EVALUATED
+        assert finding.severity == Severity.NOT_EVALUATED
         assert finding.eval_state == "UNKNOWN"
         assert finding.score_impact == 0
 
@@ -113,6 +113,6 @@ def test_labour_licence_missing_printed_expiry_is_unknown():
     )
     finding = _flags(output, "LBR-002")[0]
     assert finding.flag_code == "LABOUR_LICENSE_EXPIRY_NOT_VERIFIED"
-    assert finding.severity is Severity.NOT_EVALUATED
+    assert finding.severity == Severity.NOT_EVALUATED
     assert finding.eval_state == "UNKNOWN"
     assert finding.score_impact == 0

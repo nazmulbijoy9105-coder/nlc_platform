@@ -133,16 +133,41 @@ def test_sample_c_verified_accidental_omission_does_not_create_notice_default():
     assert _by_rule(_flags(profile), "AGM-004") == []
 
 
-def test_sample_d_missing_minutes_upload_is_unknown_not_a_breach():
+def test_sample_d_missing_minutes_upload_is_not_evidence_of_absence():
     profile = CompanyProfile(
-        company_id="sample-d-minutes",
+        company_id="sample-d-minutes-unverified",
         company_name="Sample D Ltd",
         agm_held_this_cycle=True,
         agm_minutes_prepared=False,
     )
+    assert _by_rule(_flags(profile), "AGM-006") == []
+
+
+def test_sample_d_verified_minute_book_inspection_routes_to_legal_review():
+    profile = CompanyProfile(
+        company_id="sample-d-minutes-inspected",
+        company_name="Sample D Inspected Ltd",
+        verified_fact_keys=frozenset({
+            "agm_minutes_prepared",
+            "minutes_book_agm_maintained",
+        }),
+        verified_fact_context={
+            "agm_minutes_prepared": {
+                "document_id": "fixture://agm-minutes-inspection",
+                "source_reference": "fixture://agm-minutes-inspection",
+            },
+            "minutes_book_agm_maintained": {
+                "document_id": "fixture://minute-book-inspection",
+                "source_reference": "fixture://minute-book-inspection",
+            },
+        },
+        agm_held_this_cycle=True,
+        agm_minutes_prepared=False,
+        minutes_book_agm_maintained=False,
+    )
     finding = _by_rule(_flags(profile), "AGM-006")
     assert len(finding) == 1
-    assert finding[0].state == RuleState.UNKNOWN
+    assert finding[0].state == RuleState.REQUIRES_LAWYER_JUDGMENT
     assert finding[0].severity == Severity.NOT_EVALUATED
     assert finding[0].score_impact == 0
 
@@ -181,7 +206,7 @@ def test_sample_e_verified_rjsc_filing_after_21_days_retains_late_default():
     assert finding[0].eval_state == "VIOLATION"
     assert finding[0].detail["candidate_state"] == RuleState.NON_COMPLIANT.value
     assert finding[0].detail["candidate_eval_state"] == "VIOLATION"
-    assert finding[0].detail["legal_validation_status"] == "PENDING_COUNSEL_APPROVAL"
+    assert finding[0].detail["legal_validation_status"] == "PENDING_SOURCE_VERIFICATION_AND_OWNER_DISPOSITION"
     assert finding[0].score_impact > 0
     assert finding[0].detail["delay_days"] == 9
 
@@ -205,7 +230,7 @@ def test_sample_e_verified_rjsc_non_filing_after_21_days_is_a_candidate_default(
     assert finding[0].eval_state == "VIOLATION"
     assert finding[0].detail["candidate_state"] == RuleState.NON_COMPLIANT.value
     assert finding[0].detail["candidate_eval_state"] == "VIOLATION"
-    assert finding[0].detail["legal_validation_status"] == "PENDING_COUNSEL_APPROVAL"
+    assert finding[0].detail["legal_validation_status"] == "PENDING_SOURCE_VERIFICATION_AND_OWNER_DISPOSITION"
     assert finding[0].score_impact > 0
 
 
@@ -229,7 +254,7 @@ def test_sample_f_verified_first_auditor_appointment_after_one_calendar_month():
     assert finding[0].eval_state == "VIOLATION"
     assert finding[0].detail["candidate_state"] == RuleState.NON_COMPLIANT.value
     assert finding[0].detail["candidate_eval_state"] == "VIOLATION"
-    assert finding[0].detail["legal_validation_status"] == "PENDING_COUNSEL_APPROVAL"
+    assert finding[0].detail["legal_validation_status"] == "PENDING_SOURCE_VERIFICATION_AND_OWNER_DISPOSITION"
     assert finding[0].score_impact > 0
     assert finding[0].detail["deadline"] == "2026-02-28"
     assert finding[0].detail["calculation_method"] == "calendar_month"

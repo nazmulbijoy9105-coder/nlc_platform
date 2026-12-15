@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import pytest
 
+import app.rule_engine.engine as engine_module
 from app.rule_engine.engine import NLCRuleEngine
 from scripts.seed_rules import ILRMF_RULES
 from tools.engine_introspection import profiles, today
@@ -16,7 +17,17 @@ from tools.engine_introspection import profiles, today
 pytestmark = [pytest.mark.unit, pytest.mark.rule]
 
 
-def test_all_85_rules_are_emitted_by_runtime_evaluator() -> None:
+def test_all_85_rules_are_emitted_by_runtime_evaluator(monkeypatch) -> None:
+    # Simulate a fully verified release by setting the inputs, while retaining
+    # the real predicate and RJSC scope-parity guard. No findings or flags are mocked.
+    required_ids = frozenset(
+        engine_module.PRODUCT_SCORING_RULE_IDS.intersection(
+            engine_module.RJSC_IN_SCOPE_RULE_IDS
+        )
+    )
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", required_ids)
+    assert engine_module.legal_score_is_released() is True
     expected = {rule["rule_id"] for rule in ILRMF_RULES}
     emitted_by: dict[str, set[str]] = {}
 

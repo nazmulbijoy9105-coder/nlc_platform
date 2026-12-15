@@ -208,6 +208,6 @@ async def test_calendar_rejects_caller_forged_definition_even_for_approved_event
     )
 
     service = calendar_service.ComplianceCalendarService(db)
-    with pytest.raises(PermissionError, match="exact counsel-approved"):
+    with pytest.raises(PermissionError, match="product-owner-approved, source-backed"):
         await service.generate_approved_events(db_company.id, [forged])
     assert not any(isinstance(item, ComplianceCalendarEvent) for item in db.new)

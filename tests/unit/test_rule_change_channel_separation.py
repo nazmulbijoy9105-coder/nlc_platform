@@ -102,11 +102,15 @@ def test_version_snapshot_trigger_gates_every_runtime_update():
 
 def test_migration_owner_is_the_only_trigger_bypass_principal():
     src = _src(GUARD_0084)
-    # Owner bypass exists, but is symmetrically bounded: the runtime role must
-    # NOT own the database, and the migration principal MUST own it.
+    # Production bypass is limited to the dedicated SET-only migration role
+    # pair. Direct database-owner sessions are retained only for disposable
+    # integration databases; the runtime application role is rejected.
+    assert "migration_principal_is_trusted" in src
+    assert "session_user = 'nlc_migration_user'" in src
+    assert "current_user = 'nlc_migration_owner'" in src
+    assert "pg_has_role(session_user, 'nlc_migration_owner', 'SET')" in src
     assert "pg_has_role(session_user, 'pg_database_owner', 'USAGE')" in src
     assert "nlc_app_role must not own the database" in src
-    assert "must run under the database-owner migration principal" in src
 
 
 def test_version_ledger_is_append_only():

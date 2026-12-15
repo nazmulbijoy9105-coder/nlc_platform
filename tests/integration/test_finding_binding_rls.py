@@ -6,9 +6,9 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
-from app.models.company import Company
+from app.models.company import Company, CompanyUserAccess
 from app.models.compliance import ComplianceEvaluationRun, ComplianceFlag
-from app.models.database import set_rls_context
+from app.models.database import set_admin_context, set_rls_context
 from app.models.enums import CompanyType, RevenueTier, RiskBand, SeverityLevel, FlagStatus
 from app.models.finding_evidence import ComplianceFindingBinding
 from app.rule_engine.canonical_identity import canonical_definition_json, canonical_definition_hash
@@ -206,6 +206,7 @@ async def test_unassigned_user_cannot_read_existing_finding_binding(db):
     # Create a second valid flag/run pair before switching to an unassigned
     # actor. This ensures the attempted INSERT cannot fail merely because of
     # a missing FK parent; the expected rejection is the tenant INSERT policy.
+    await set_admin_context(db)
     denied_company_id = uuid.uuid4()
     denied_flag_id = uuid.uuid4()
     denied_run_id = uuid.uuid4()
@@ -318,6 +319,17 @@ async def test_nonempty_evidence_manifest_matches_database_rows_at_commit(db):
         financial_year_end=date(2025, 12, 31),
     ))
     await db.flush()
+    db.add(CompanyUserAccess(
+        company_id=company_id,
+        user_id=user_id,
+        can_edit=True,
+        can_view_financials=True,
+        is_active=True,
+        granted_by=user_id,
+    ))
+    await db.flush()
+    # Company facts require an actor-attributed insert and explicit tenant access.
+    await set_rls_context(db, str(user_id))
 
     rule_result = await db.execute(
         text("SELECT rule_id FROM legal_rules ORDER BY rule_id LIMIT 1")
@@ -570,6 +582,18 @@ async def test_flag_evaluation_finding_and_evidence_rollback_atomically(db):
                 financial_year_end=date(2025, 12, 31),
             ))
             await db.flush()
+            db.add(CompanyUserAccess(
+                company_id=company_id,
+                user_id=user_id,
+                can_edit=True,
+                can_view_financials=True,
+                is_active=True,
+                granted_by=user_id,
+            ))
+            await db.flush()
+            # This USER_ASSERTED fact must be attributed to the signed actor
+            # and backed by explicit company edit membership under forced RLS.
+            await set_rls_context(db, str(user_id))
             db.add(ComplianceFlag(
                 id=flag_id,
                 company_id=company_id,
@@ -665,3 +689,116 @@ async def test_flag_evaluation_finding_and_evidence_rollback_atomically(db):
         {"user_id": user_id},
     )
     assert result.scalar_one() == 0
+
+
+
+@pytest.mark.asyncio
+async def test_temporal_selection_audit_is_tenant_scoped_and_append_only(db):
+    table = "legal_temporal_selection_audits"
+    flags = await db.execute(text(
+        "SELECT c.relrowsecurity, c.relforcerowsecurity "
+        "FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace "
+        "WHERE n.nspname='public' AND c.relname=:table"
+    ), {"table": table})
+    assert flags.one() == (True, True)
+
+    policies = await db.execute(text(
+        "SELECT policyname, cmd, qual, with_check FROM pg_policies "
+        "WHERE schemaname='public' AND tablename=:table ORDER BY policyname"
+    ), {"table": table})
+    rows = policies.fetchall()
+    assert len(rows) == 2
+    by_command = {row[1]: row for row in rows}
+    assert set(by_command) == {"SELECT", "INSERT"}
+    assert "nlc_can_access_company" in (by_command["SELECT"][2] or "")
+    assert "nlc_can_access_company" in (by_command["INSERT"][3] or "")
+    assert "nlc_current_user_id" in (by_command["INSERT"][3] or "")
+
+    triggers = await db.execute(text(
+        "SELECT tgname FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid "
+        "JOIN pg_namespace n ON n.oid=c.relnamespace "
+        "WHERE n.nspname='public' AND c.relname=:table AND NOT t.tgisinternal"
+    ), {"table": table})
+    assert "legal_temporal_selection_audits_immutable" in {
+        row[0] for row in triggers.fetchall()
+    }
+
+    for privilege in ("SELECT", "INSERT"):
+        result = await db.execute(text(
+            "SELECT has_table_privilege('nlc_app_role', :table, :privilege)"
+        ), {"table": f"public.{table}", "privilege": privilege})
+        assert result.scalar_one() is True
+    for privilege in ("UPDATE", "DELETE", "TRUNCATE", "REFERENCES", "TRIGGER"):
+        result = await db.execute(text(
+            "SELECT has_table_privilege('nlc_app_role', :table, :privilege)"
+        ), {"table": f"public.{table}", "privilege": privilege})
+        assert result.scalar_one() is False
+
+
+
+@pytest.mark.asyncio
+async def test_legal_proposition_versions_require_persisted_temporal_mapping_fields(db):
+    result = await db.execute(text(
+        "SELECT column_name FROM information_schema.columns "
+        "WHERE table_schema='public' AND table_name='legal_proposition_versions'"
+    ))
+    columns = {row[0] for row in result.fetchall()}
+    assert {"temporal_versions", "event_date_mapping", "temporal"} <= columns
+
+    constraint = await db.execute(text(
+        "SELECT pg_get_constraintdef(oid) FROM pg_constraint "
+        "WHERE conrelid='public.legal_proposition_versions'::regclass "
+        "AND conname='ck_legal_proposition_validated_complete'"
+    ))
+    definition = constraint.scalar_one()
+    assert "event_date_mapping" in definition
+    assert "selected_fact_key" in definition
+    assert "temporal_versions" in definition
+
+
+@pytest.mark.asyncio
+async def test_legal_proposition_registry_and_lineage_guards_are_restricted(db):
+    registry = "legal_reviewer_qualification_registry"
+    flags = await db.execute(text(
+        "SELECT c.relrowsecurity, c.relforcerowsecurity "
+        "FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace "
+        "WHERE n.nspname='public' AND c.relname=:table"
+    ), {"table": registry})
+    assert flags.one() == (True, True)
+
+    policies = await db.execute(text(
+        "SELECT policyname, cmd, qual FROM pg_policies "
+        "WHERE schemaname='public' AND tablename=:table"
+    ), {"table": registry})
+    policy_rows = policies.fetchall()
+    assert len(policy_rows) == 1
+    assert policy_rows[0][1] == "SELECT"
+    assert "nlc_current_user_is_staff" in (policy_rows[0][2] or "")
+
+    assert (await db.execute(text(
+        "SELECT has_table_privilege('nlc_app_role', :table, 'SELECT')"
+    ), {"table": f"public.{registry}"})).scalar_one() is True
+    for privilege in ("INSERT", "UPDATE", "DELETE", "TRUNCATE", "REFERENCES", "TRIGGER"):
+        assert (await db.execute(text(
+            "SELECT has_table_privilege('nlc_app_role', :table, :privilege)"
+        ), {"table": f"public.{registry}", "privilege": privilege})).scalar_one() is False
+
+    trigger_result = await db.execute(text(
+        "SELECT tgname FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid "
+        "JOIN pg_namespace n ON n.oid=c.relnamespace "
+        "WHERE n.nspname='public' AND c.relname='legal_proposition_versions' "
+        "AND NOT t.tgisinternal"
+    ))
+    trigger_names = {row[0] for row in trigger_result.fetchall()}
+    assert {
+        "legal_proposition_lineage_guard",
+        "legal_proposition_qualification_guard",
+    } <= trigger_names
+
+    constraints = await db.execute(text(
+        "SELECT conname FROM pg_constraint "
+        "WHERE conrelid='public.legal_proposition_versions'::regclass"
+    ))
+    constraint_names = {row[0] for row in constraints.fetchall()}
+    assert "fk_legal_proposition_rule_catalogue" in constraint_names
+    assert "uq_legal_proposition_supersedes" in constraint_names

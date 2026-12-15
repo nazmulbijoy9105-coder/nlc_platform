@@ -15,9 +15,9 @@ def test_lbr001_scope_unknown_for_every_manufacturing_state(
     finding = next(flag for flag in output.flags if flag.rule_id == "LBR-001")
 
     assert finding.flag_code == "LABOUR_LICENSE_SCOPE_NOT_VERIFIED"
-    assert finding.state is RuleState.UNKNOWN
+    assert finding.state == RuleState.UNKNOWN
     assert finding.eval_state == "UNKNOWN"
-    assert finding.severity is Severity.NOT_EVALUATED
+    assert finding.severity == Severity.NOT_EVALUATED
     assert finding.score_impact == 0
     assert finding.detail["is_manufacturing_is_not_the_licensing_test"] is True
 
@@ -59,8 +59,8 @@ def test_lbr001_verified_applicable_category_with_verified_missing_licence_requi
     finding = next(flag for flag in output.flags if flag.rule_id == "LBR-001")
 
     assert finding.flag_code == "LABOUR_LICENSE_NOT_OBTAINED_REQUIRES_REVIEW"
-    assert finding.state is RuleState.REQUIRES_LAWYER_JUDGMENT
-    assert finding.severity is Severity.NOT_EVALUATED
+    assert finding.state == RuleState.REQUIRES_LAWYER_JUDGMENT
+    assert finding.severity == Severity.NOT_EVALUATED
     assert finding.score_impact == 0
 
 
@@ -79,7 +79,7 @@ def test_lbr001_does_not_infer_missing_licence_from_unverified_status(
     finding = next(flag for flag in output.flags if flag.rule_id == "LBR-001")
 
     assert finding.flag_code == "LABOUR_LICENSE_STATUS_NOT_VERIFIED"
-    assert finding.state is RuleState.UNKNOWN
+    assert finding.state == RuleState.UNKNOWN
     assert finding.score_impact == 0
 
 
@@ -103,8 +103,8 @@ def test_lbr002_uses_printed_expiry_and_does_not_calculate_renewal_term(
     finding = next(flag for flag in output.flags if flag.rule_id == "LBR-002")
 
     assert finding.flag_code == "LABOUR_LICENSE_EXPIRED_REQUIRES_REVIEW"
-    assert finding.state is RuleState.REQUIRES_LAWYER_JUDGMENT
-    assert finding.severity is Severity.NOT_EVALUATED
+    assert finding.state == RuleState.REQUIRES_LAWYER_JUDGMENT
+    assert finding.severity == Severity.NOT_EVALUATED
     assert finding.score_impact == 0
     assert finding.detail["renewal_term_calculated_automatically"] is False
 
@@ -127,5 +127,5 @@ def test_lbr002_missing_printed_expiry_is_unknown(rule_engine, build_profile):
     finding = next(flag for flag in output.flags if flag.rule_id == "LBR-002")
 
     assert finding.flag_code == "LABOUR_LICENSE_EXPIRY_NOT_VERIFIED"
-    assert finding.state is RuleState.UNKNOWN
+    assert finding.state == RuleState.UNKNOWN
     assert finding.score_impact == 0

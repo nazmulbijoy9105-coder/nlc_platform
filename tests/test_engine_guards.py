@@ -35,6 +35,8 @@ from __future__ import annotations
 import importlib.util
 import re
 import sys
+
+import pytest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -54,7 +56,7 @@ ENGINE_PATH = REPO_ROOT / "app" / "rule_engine" / "engine.py"
 # The central eligibility filter (_eligible_scoring_flags) uses the variable
 # name `flag` and is pinned separately by PROTECTION_ANCHORS.
 EXPECTED_GUARD_SITES = 9
-EXPECTED_VERIFIED_COUNT = 0       # independent counsel verification only; no signed approvals recorded
+EXPECTED_VERIFIED_COUNT = 0       # no completed source-backed legal reviews and owner dispositions recorded
 SPECIAL_ACTIVE_RULE_IDS = ("AR-001", "SH-002", "ESC-003")   # specifically retained in the 85-rule product scoring set
 LIFECYCLE_ALLOWED = 1             # one lifecycle site is un-gated by design
 
@@ -287,13 +289,12 @@ def test_verified_rule_ids_module_attr():
     )
 
 
-def test_product_scoring_allowlist_is_full_and_separate_from_legal_verification():
-    """Pin the #370 explicit-counsel-separation release contract.
+def test_product_scoring_allowlist_is_full_and_source_verification_is_required():
+    """Product scoring requires an explicit switch and complete source verification.
 
-    Product release depends on the product-owner allowlist only and must NOT
-    depend on counsel verification: scripts/check_rule_verification.py fails
-    closed if legal_score_is_released() references VERIFIED_RULE_IDS or uses
-    issubset. Counsel verification remains a separate, currently empty register.
+    VERIFIED_RULE_IDS is a source-backed legal disposition allowlist. External
+    counsel review is optional; source evidence and authorised product-owner
+    disposition are mandatory before customer-facing scoring.
     """
     mod = _load_module()
     product_ids = set(mod.PRODUCT_SCORING_RULE_IDS)
@@ -303,11 +304,47 @@ def test_product_scoring_allowlist_is_full_and_separate_from_legal_verification(
     assert len(deduction_ids) == 85
     assert product_ids == deduction_ids
     assert mod.VERIFIED_RULE_IDS == frozenset()
+    required_ids = product_ids.intersection(mod.RJSC_IN_SCOPE_RULE_IDS)
     assert mod.legal_score_is_released() is (
         mod.LEGAL_SCORE_RELEASED is True
-        and bool(product_ids)
+        and bool(required_ids)
+        and required_ids.issubset(set(mod.VERIFIED_RULE_IDS))
     )
 
+
+
+def test_score_release_requires_full_rjsc_verification_and_registry_parity(monkeypatch=None):
+    def exercise(patcher):
+        mod = _load_module()
+        required_ids = set(mod.PRODUCT_SCORING_RULE_IDS).intersection(mod.RJSC_IN_SCOPE_RULE_IDS)
+        assert required_ids
+        patcher.setattr(mod, "LEGAL_SCORE_RELEASED", True)
+        patcher.setattr(mod, "VERIFIED_RULE_IDS", frozenset(required_ids))
+        parity_calls = []
+
+        def record_parity(registry):
+            parity_calls.append(registry)
+
+        patcher.setattr(mod, "assert_rjsc_scope_parity", record_parity)
+        assert mod.legal_score_is_released() is True
+        assert len(parity_calls) == 1
+
+        missing_id = sorted(required_ids)[0]
+        patcher.setattr(mod, "VERIFIED_RULE_IDS", frozenset(required_ids - {missing_id}))
+        assert mod.legal_score_is_released() is False
+
+        def reject_parity(_registry):
+            raise ValueError("simulated RJSC registry drift")
+
+        patcher.setattr(mod, "VERIFIED_RULE_IDS", frozenset(required_ids))
+        patcher.setattr(mod, "assert_rjsc_scope_parity", reject_parity)
+        assert mod.legal_score_is_released() is False
+
+    if monkeypatch is not None:
+        exercise(monkeypatch)
+    else:
+        with pytest.MonkeyPatch.context() as patcher:
+            exercise(patcher)
 
 # ═══════════════ standalone runner ═══════════════
 
@@ -322,5 +359,8 @@ if __name__ == "__main__":
         except AssertionError as exc:
             failed += 1
             print(f"FAIL {fn.__name__}: {exc}")
+        except Exception as exc:
+            failed += 1
+            print(f"FAIL {fn.__name__}: {type(exc).__name__}: {exc}")
     print(f"{'ALL-PASS' if failed == 0 else 'FAILED'} ({len(fns) - failed}/{len(fns)})")
     sys.exit(1 if failed else 0)

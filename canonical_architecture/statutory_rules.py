@@ -401,9 +401,9 @@ _LEGACY_RULE_DICTS: Dict[str, Dict[str, Any]] = {
     "AGM-006": {
         "rule_id": "AGM-006",
         "legal_domain": "Corporate",
-        "law": "Section 89, Companies Act 1994 (Bangladesh)",
+        "law": "Section 89(1), Companies Act 1994 (Bangladesh)",
         "requirement": "Review prompt only: the record indicates minutes may be absent, but the minute book and contemporaneous records have not been independently verified.",
-        "provision": "UNVERIFIED CANDIDATE — Section 89, Companies Act 1994 (Bangladesh)",
+        "provision": "UNVERIFIED CANDIDATE — Section 89(1), Companies Act 1994 (Bangladesh)",
         "provision_status": ProvisionStatus.RECONCILE,
         "applicability": "ALL_ACTIVE_COMPANIES",
         "exceptions": [],

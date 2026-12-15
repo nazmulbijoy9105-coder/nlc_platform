@@ -27,7 +27,7 @@ def test_outcome_is_fail_closed(state, evaluation, verified, expected):
         resolved=False,
         conditional_applies=True,
     )
-    assert derive_compliance_outcome(flag, counsel_verified_rule=verified) == expected
+    assert derive_compliance_outcome(flag, legal_review_verified=verified) == expected
 
 
 def test_active_lifecycle_does_not_make_finding_compliant():
@@ -38,7 +38,7 @@ def test_active_lifecycle_does_not_make_finding_compliant():
         conditional_applies=True,
         flag_status="ACTIVE",
     )
-    assert derive_compliance_outcome(flag, counsel_verified_rule=True) == "REVIEW_REQUIRED"
+    assert derive_compliance_outcome(flag, legal_review_verified=True) == "REVIEW_REQUIRED"
 
 
 def test_resolved_is_not_equivalent_to_compliant():
@@ -48,7 +48,7 @@ def test_resolved_is_not_equivalent_to_compliant():
         resolved=True,
         conditional_applies=True,
     )
-    assert derive_compliance_outcome(flag, counsel_verified_rule=True) == "RESOLVED"
+    assert derive_compliance_outcome(flag, legal_review_verified=True) == "RESOLVED"
 
 
 def test_not_applicable_condition_is_not_positive_compliance():
@@ -58,7 +58,7 @@ def test_not_applicable_condition_is_not_positive_compliance():
         resolved=False,
         conditional_applies=False,
     )
-    assert derive_compliance_outcome(flag, counsel_verified_rule=True) == "NOT_APPLICABLE"
+    assert derive_compliance_outcome(flag, legal_review_verified=True) == "NOT_APPLICABLE"
 
 
 def test_unknown_applicability_never_becomes_compliant():
@@ -66,7 +66,7 @@ def test_unknown_applicability_never_becomes_compliant():
         state="COMPLIANT", eval_state="PASS", conditional_applies=None,
         resolved=False,
     )
-    assert derive_compliance_outcome(flag, counsel_verified_rule=True) == "REVIEW_REQUIRED"
+    assert derive_compliance_outcome(flag, legal_review_verified=True) == "REVIEW_REQUIRED"
 
 
 def test_resolved_lifecycle_does_not_mask_failed_evaluation():
@@ -74,4 +74,4 @@ def test_resolved_lifecycle_does_not_mask_failed_evaluation():
         state="UNKNOWN", eval_state="FAILED", resolved=True,
         conditional_applies=True,
     )
-    assert derive_compliance_outcome(flag, counsel_verified_rule=True) == "FAILED"
+    assert derive_compliance_outcome(flag, legal_review_verified=True) == "FAILED"
