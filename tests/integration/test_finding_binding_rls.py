@@ -762,6 +762,46 @@ async def test_legal_proposition_versions_require_persisted_temporal_mapping_fie
 
 
 @pytest.mark.asyncio
+async def test_runtime_snapshot_serializes_reviewer_and_source_mutations(db, migration_db):
+    """A live runtime snapshot must block qualification revocation and source edits."""
+    runtime_engine = db.bind.engine
+    migration_engine = migration_db.bind.engine
+
+    async with runtime_engine.connect() as reader, migration_engine.connect() as writer:
+        reader_tx = await reader.begin()
+        try:
+            await reader.execute(
+                text("SELECT public.nlc_lock_runtime_legal_propositions()")
+            )
+
+            mutation_statements = (
+                "UPDATE public.legal_reviewer_qualification_registry "
+                "SET verification_status = verification_status WHERE false",
+                "UPDATE public.legal_sources "
+                "SET artifact_uri = artifact_uri WHERE false",
+            )
+            for statement in mutation_statements:
+                writer_tx = await writer.begin()
+                try:
+                    await writer.execute(text("SET LOCAL ROLE nlc_migration_owner"))
+                    await writer.execute(text("SET LOCAL lock_timeout = '100ms'"))
+                    with pytest.raises(DBAPIError) as exc_info:
+                        await writer.execute(text(statement))
+                    sqlstate = (
+                        getattr(exc_info.value.orig, "sqlstate", None)
+                        or getattr(exc_info.value.orig, "pgcode", None)
+                    )
+                    assert sqlstate == "55P03", (
+                        "authority mutation must be blocked by the runtime snapshot "
+                        f"barrier, not by an unrelated database error: {sqlstate!r}"
+                    )
+                finally:
+                    await writer_tx.rollback()
+        finally:
+            await reader_tx.rollback()
+
+
+@pytest.mark.asyncio
 async def test_legal_proposition_registry_and_lineage_guards_are_restricted(db):
     registry = "legal_reviewer_qualification_registry"
     flags = await db.execute(text(
