@@ -89,9 +89,26 @@ def test_scope_register_contains_26_out_of_scope_rules_and_adversarial_test():
     )
 
 
-def test_source_snapshot_discrepancy_prevents_legal_completeness():
+def test_source_snapshot_counting_basis_is_reconciled_but_legal_mapping_is_open():
     register = load("85_rule_consolidated_authority_register_v1.json")
-    assert register["source_reconciliation"]["discrepancy_status"] == "UNRESOLVED"
-    assert register["source_reconciliation"]["discrepancy_resolved"] is False
+    reconciliation = register["source_reconciliation"]
+    assert reconciliation["discrepancy_status"] == (
+        "RECONCILED_COUNTING_BASIS_LEGAL_MAPPING_OPEN"
+    )
+    assert reconciliation["discrepancy_resolved"] is True
     assert register["legal_release_authorized"] is False
     assert register["scoring_release_authorized"] is False
+
+    workpack = load("85_rule_source_and_evidence_workpack_v1.json")
+    coverage = workpack["coverage"]
+    assert coverage["rules_with_candidate_exact_provisions"] == 78
+    assert coverage["rules_without_candidate_exact_provisions"] == 7
+    assert coverage["approved_rules"] == 0
+    assert coverage["rules_with_primary_source_hash"] == 85
+    assert coverage["rules_without_primary_source_hash"] == 0
+
+    blockers = load("85_rule_legal_release_completion_blockers_v1.json")
+    provision_blocker = next(
+        item for item in blockers["blockers"] if item["id"] == "PROVISION_MAPPING"
+    )
+    assert provision_blocker["status"] == "OPEN"
