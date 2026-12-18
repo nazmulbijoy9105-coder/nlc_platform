@@ -117,7 +117,7 @@ class LegalDeadlineDefinition(Base):
             "AND btrim(form) <> '' AND form <> 'UNRESOLVED' "
             "AND anchor_event IS NOT NULL AND btrim(anchor_event) <> '' "
             "AND anchor_event <> 'UNRESOLVED' AND \"offset\" >= 0 "
-            "AND unit IN ('DAY','DAYS','MONTH','MONTHS') "
+            "AND unit IN ('DAY','DAYS','CLEAR_DAYS','MONTH','MONTHS','YEAR','YEARS') "
             "AND statutory_section IS NOT NULL AND btrim(statutory_section) <> '' "
             "AND source_url IS NOT NULL AND source_url LIKE 'https://%' "
             "AND adjustment = 'NONE' AND exclude_trigger_day IS TRUE "
