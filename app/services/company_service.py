@@ -466,6 +466,7 @@ class CompanyService(BaseService[Company]):
         employee_members_excluded: bool,
         joint_holders_counted_once: bool,
         one_person_company_excluded_verified: bool,
+        formation_by_two_or_more_persons_verified: bool,
         member_count: int,
         articles_evidence_ref: str,
         member_register_evidence_ref: str,
@@ -480,6 +481,7 @@ class CompanyService(BaseService[Company]):
             employee_members_excluded,
             joint_holders_counted_once,
             one_person_company_excluded_verified,
+            formation_by_two_or_more_persons_verified,
         )
         if any(value is not True for value in confirmations):
             raise ValueError(
@@ -521,6 +523,7 @@ class CompanyService(BaseService[Company]):
         company.private_company_employee_exclusion_verified = True
         company.private_company_joint_holders_counted_once_verified = True
         company.private_company_opc_exclusion_verified = True
+        company.private_company_formation_minimum_verified = True
         company.private_company_opc_exclusion_evidence_ref = company_registration_evidence_ref.strip()
         company.private_company_classification_verified_at = reviewed_at
         company.private_company_classification_verified_by = reviewed_by
@@ -1209,6 +1212,7 @@ class CompanyService(BaseService[Company]):
                 and company.private_company_employee_exclusion_verified is True
                 and company.private_company_joint_holders_counted_once_verified is True
                 and company.private_company_opc_exclusion_verified is True
+                and company.private_company_formation_minimum_verified is True
                 and company.private_company_opc_exclusion_evidence_ref
                 and company.private_company_member_count is not None
                 and 1 <= company.private_company_member_count <= 50
