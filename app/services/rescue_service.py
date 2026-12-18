@@ -260,7 +260,6 @@ class RescueService(BaseService[RescuePlan]):
         application-level or database error occurs during generation, all
         writes made by this attempt are rolled back before the error escapes.
         """
-        await self._acquire_database_write_fence()
         # Every creation path locks the parent company row before checking
         # active plans. PostgreSQL serializes competing requests on this row;
         # the partial unique index remains the database-level backstop.
@@ -277,6 +276,7 @@ class RescueService(BaseService[RescuePlan]):
             raise PermissionError(
                 "Rescue plan creation is limited to private limited companies in the NLC RJSC product."
             )
+        await self._acquire_database_write_fence()
         source_rule_ids = validate_rescue_engine_output(
             engine_output,
             expected_company_id=company_id,
@@ -553,8 +553,6 @@ class RescueService(BaseService[RescuePlan]):
             return None
         plan_id, company_id = step_identity
 
-        await self._acquire_database_write_fence()
-
         # Use the same company-first serialization order as fact writers and
         # the rescue API. This prevents a new court-order/counsel hold from
         # committing between the hold check and step mutation.
@@ -571,6 +569,7 @@ class RescueService(BaseService[RescuePlan]):
             raise PermissionError(
                 "Rescue action blocked because NLC RJSC rescue is limited to private limited companies."
             )
+        await self._acquire_database_write_fence()
 
         # Progress is derived from every step of the plan. Lock and refresh the
         # plan after the company lock, then enforce its persisted legal holds.
