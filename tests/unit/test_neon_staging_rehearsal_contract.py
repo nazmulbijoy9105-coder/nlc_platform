@@ -25,6 +25,8 @@ def test_neon_rehearsal_is_pinned_to_non_default_nlc_platform2_staging():
     assert "existing_nlc_role_count" in script
     assert "workflow_dispatch:" in workflow
     assert "branches: [main]" in workflow
+    assert "NLC_EXPECTED_SOURCE_SHA: ${{ github.sha }}" in workflow
+    assert "source_commit_sha_verified" in script
     assert 'os.environ.pop("DATABASE_URL", None)' in script
     assert 'os.environ.pop("APP_DATABASE_URL", None)' in script
     assert 'os.environ["MIGRATION_DATABASE_URL"] = migration_url' in script
