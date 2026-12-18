@@ -385,3 +385,19 @@ def test_nlc_source_acquisition_excludes_explicitly_out_of_scope_bida_candidate(
     assert exclusions[0]["rule_id"] == "INC-006"
     assert exclusions[0]["scope_status"] == "OUT_OF_SCOPE_RJSC_PRIVATE_LIMITED"
     assert exclusions[0]["url"].startswith("https://www.bida.gov.bd/")
+
+
+def test_live_inc006_updated_bida_pdf_is_excluded_from_nlc_source_acquisition():
+    import runpy
+
+    acquire = runpy.run_path(str(ROOT / "tools/acquire_85_rule_source_artifacts.py"))
+    candidates, exclusions = acquire["source_candidates"](load_register())
+    excluded_url = "https://www.bida.gov.bd/storage/app/media/pdf/Guideline2023.pdf"
+
+    assert excluded_url not in {item["url"] for item in candidates}
+    assert any(
+        item["rule_id"] == "INC-006"
+        and item["url"] == excluded_url
+        and item["scope_status"] == "OUT_OF_SCOPE_RJSC_PRIVATE_LIMITED"
+        for item in exclusions
+    )
