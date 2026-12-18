@@ -91,3 +91,18 @@ def test_neon_fresh_install_checks_clean_target_before_creating_roles_or_migrati
     assert script.index("_assert_empty_fresh_install_target(owner_url)") < script.index(
         "alembic_command.upgrade(alembic_config, \"head\")"
     )
+
+
+def test_neon_rehearsal_provisions_login_capable_restricted_app_role():
+    script = (ROOT / "scripts/rehearse_neon_staging_fresh_install.py").read_text(
+        encoding="utf-8"
+    )
+    assert "CREATE ROLE nlc_app_role LOGIN" in script
+    assert "ALTER ROLE nlc_app_role" in script
+    assert "LOGIN NOCREATEDB NOCREATEROLE" in script
+    assert "PASSWORD '{app_password}'" in script
+    assert '"app_can_login": True' in script
+    assert 'username="nlc_app_role"' in script
+    assert 'report["app_identity"]' in script
+    assert 'app_identity["login_role"] != "nlc_app_role"' in script
+    assert "GRANT CONNECT ON DATABASE neondb TO nlc_app_role" in script
