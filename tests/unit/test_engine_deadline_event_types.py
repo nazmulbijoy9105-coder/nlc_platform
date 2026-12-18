@@ -32,6 +32,7 @@ def _definition(rule_id: str, event_type: CalendarEventType, days: int) -> Deadl
         definition_version=f"synthetic-{event_type}-{days}",
         enabled=True,
         source_sha256="a" * 64,
+        exclude_trigger_day=True,
         effective_from=date(2025, 1, 1),
     )
 
