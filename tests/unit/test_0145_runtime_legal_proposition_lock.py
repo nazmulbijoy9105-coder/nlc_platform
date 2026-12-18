@@ -9,6 +9,14 @@ def test_runtime_approval_revision_lock_migration_is_append_only_and_serialized(
     assert 'revision = "0145_lock_runtime_legal_proposition_revisions"' in source
     assert 'down_revision = "0144_revoke_audit_role_rls_helpers"' in source
     assert "nlc_lock_runtime_legal_propositions" in source
+
+    assert "LOCK TABLE" in source
+    assert "IN SHARE MODE" in source
+    assert "pg_catalog.pg_locks" in source
+    assert "count(DISTINCT relation)" in source
+    assert "IN ACCESS EXCLUSIVE MODE" in source
+    assert "nlc_invalidate_scores_after_legal_authority_change" in source
+    assert "SET updated_at = clock_timestamp()" in source
     assert "pg_advisory_xact_lock_shared" in source
     assert "pg_advisory_xact_lock(" in source
     assert source.count("pg_advisory_xact_lock_shared(918273645)") == 1
