@@ -596,6 +596,15 @@ class ComplianceService(BaseService[ComplianceFlag]):
         )
         from app.services.company_service import CompanyService
 
+        # Acquire the global legal-authority snapshot barrier before the
+        # company row lock. Authority mutations take this barrier before score
+        # invalidation locks company rows, so this order prevents a lock cycle.
+        from app.services.legal_proposition_runtime import (
+            acquire_runtime_legal_proposition_snapshot,
+            load_runtime_legal_propositions,
+        )
+        snapshot_acquired = await acquire_runtime_legal_proposition_snapshot(self.db)
+
         # ── Step 1: Lock the company, then build the profile ───────
         # Serialize before reading any input: an evaluation or profile change
         # committed while this one waits is then visible to it, so stale output
@@ -771,16 +780,11 @@ class ComplianceService(BaseService[ComplianceFlag]):
         # Load the latest persisted legal-proposition revisions and the
         # independently verified reviewer register for this evaluation. The
         # module-level registry remains candidate-only and cannot authorize.
-        from app.services.legal_proposition_runtime import (
-            acquire_runtime_legal_proposition_snapshot,
-            load_runtime_legal_propositions,
-        )
-        # Acquire the DB barrier and compatibility marker before the SAVEPOINT.
+        # The snapshot barrier was acquired before the company row lock.
         # A pre-upgrade process never calls this function; the database rejects
         # its immutable evaluation-run INSERT, rolling back all its result writes.
         # Keep the lock outside the SAVEPOINT so a failed proposition SELECT can
         # still be recorded as a fail-closed NOT_EVALUATED run.
-        snapshot_acquired = await acquire_runtime_legal_proposition_snapshot(self.db)
         if snapshot_acquired:
             try:
                 # Isolate an unavailable/malformed approval SELECT in a SAVEPOINT.
