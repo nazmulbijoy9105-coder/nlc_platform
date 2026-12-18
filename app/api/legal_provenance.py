@@ -714,8 +714,10 @@ async def record_legal_proposition_approval(
     if body.expires_at <= now:
         raise HTTPException(422, "Approval expiry must be in the future.")
 
-    # Serialize against proposition, source-authentication and reviewer-registry writers.
-    await db.execute(text("SELECT public.nlc_lock_runtime_legal_propositions()"))
+    # Approval is a writer: take the exclusive barrier before reading the
+    # latest revision. The shared snapshot helper is reserved for evaluators.
+    # The INSERT trigger takes this same transaction lock re-entrantly.
+    await db.execute(text("SELECT pg_advisory_xact_lock(918273645)"))
     latest_result = await db.execute(
         text(
             "SELECT to_jsonb(v) AS payload "
