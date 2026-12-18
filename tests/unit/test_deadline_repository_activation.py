@@ -1,8 +1,12 @@
 from datetime import date, datetime, timezone
+from pathlib import Path
 from types import SimpleNamespace
 from uuid import uuid4
 
 from app.rule_engine.deadline_repository import _deadline_activation_is_authorized
+
+
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def _fixture():
