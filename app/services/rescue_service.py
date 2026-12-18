@@ -561,6 +561,10 @@ class RescueService(BaseService[RescuePlan]):
         plan = locked_plan.scalar_one_or_none()
         if plan is None:
             return None
+        if plan.is_active is not True:
+            raise PermissionError(
+                "Rescue action blocked because the plan is no longer active."
+            )
         await _assert_rescue_legal_holds_clear(self.db, plan)
 
         result = await self.db.execute(
