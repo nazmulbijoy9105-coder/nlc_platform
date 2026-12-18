@@ -74,11 +74,13 @@ def test_openapi_contract_rejects_removed_client_response_field():
         validate_schema(schema)
 
 
-def test_psfl_and_unlicense_are_explicitly_approved():
+def test_unapproved_psfl_is_rejected_without_a_runtime_license_decision():
     from scripts.check_dependency_licenses import is_approved
 
-    assert normalize("Python Software Foundation License") in APPROVED_ALIASES
-    assert is_approved("Python Software Foundation License")
+    assert normalize("Python Software Foundation License") not in APPROVED_ALIASES
+    assert normalize("PSFL") not in APPROVED_ALIASES
+    assert not is_approved("Python Software Foundation License")
+    assert not is_approved("PSFL")
     assert is_approved("Unlicense")
     assert normalize("MIT License") in APPROVED_ALIASES
 
@@ -91,6 +93,11 @@ def test_production_image_and_license_sbom_use_runtime_requirements():
     runtime_requirements = Path("requirements-runtime.txt").read_text(encoding="utf-8")
 
     assert "COPY requirements-runtime.txt ." in dockerfile
+    assert "defusedxml==0.7.1" not in runtime_requirements
+    assert "py-serializable==1.1.2" not in runtime_requirements
+    assert "boolean.py==5.0" not in runtime_requirements
+    assert "CI-only module" in dockerfile
+    assert "defusedxml" in dockerfile
     assert "-r requirements-runtime.txt" in dockerfile
     assert ".venv-app/bin/python -m pip install -r requirements-runtime.txt" in license_workflow
     assert "cyclonedx-py requirements requirements-runtime.txt" in sbom_workflow
