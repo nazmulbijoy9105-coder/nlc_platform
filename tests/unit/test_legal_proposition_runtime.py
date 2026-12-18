@@ -78,8 +78,12 @@ def _persisted_row(*, validation_state="VALIDATED"):
 
 
 class _Result:
-    def __init__(self, rows):
+    def __init__(self, rows, scalar=1):
         self._rows = rows
+        self._scalar = scalar
+
+    def scalar_one(self):
+        return self._scalar
 
     def mappings(self):
         return self
@@ -89,12 +93,19 @@ class _Result:
 
 
 class _Session:
-    def __init__(self, rows):
+    def __init__(self, rows, auth_results=None):
         self.rows = rows
+        self.auth_results = list(auth_results or [])
         self.sql = []
+        self.params = []
 
-    async def execute(self, statement):
-        self.sql.append(str(statement))
+    async def execute(self, statement, params=None):
+        sql = str(statement)
+        self.sql.append(sql)
+        self.params.append(params)
+        if "legal_source_authentications" in sql:
+            value = self.auth_results.pop(0) if self.auth_results else 1
+            return _Result([], scalar=value)
         return _Result(self.rows)
 
 
@@ -238,3 +249,37 @@ def test_empty_persisted_registry_does_not_fall_back_to_candidate_registry():
     assert gate["authorized"] is False
     assert gate["status"] == "MISSING_PROPOSITION"
     assert gate["reason"] == "RULE_HAS_NO_CANONICAL_LEGAL_PROPOSITION"
+
+
+@pytest.mark.asyncio
+async def test_missing_or_revoked_source_authentication_blocks_persisted_approval():
+    session = _Session([{
+        "proposition": _persisted_row(),
+        "reviewer_qualification_verified": True,
+        "source_artifacts_verified": True,
+    }], auth_results=[1, 0])
+    registry, reviewer_ids = await load_runtime_legal_propositions(session)
+    proposition = registry["AGM-001"]
+    assert proposition.adjudication["_runtime_source_artifacts_verified"] is False
+    assert reviewer_ids == frozenset()
+    assert len([sql for sql in session.sql if "legal_source_authentications" in sql]) == 2
+    auth_params = [
+        params for sql, params in zip(session.sql, session.params)
+        if "legal_source_authentications" in sql
+    ]
+    assert all(params["blocked_actor_ids"] == [
+        "00000000-0000-0000-0000-000000000001", "reviewer-1", "verifier-1"
+    ] for params in auth_params)
+
+
+@pytest.mark.asyncio
+async def test_current_source_authentication_is_required_for_every_temporal_artifact():
+    session = _Session([{
+        "proposition": _persisted_row(),
+        "reviewer_qualification_verified": True,
+        "source_artifacts_verified": True,
+    }], auth_results=[1, 1])
+    registry, reviewer_ids = await load_runtime_legal_propositions(session)
+    assert registry["AGM-001"].adjudication["_runtime_source_artifacts_verified"] is True
+    assert reviewer_ids == frozenset({"reviewer-1"})
+    assert len([sql for sql in session.sql if "legal_source_authentications" in sql]) == 2
