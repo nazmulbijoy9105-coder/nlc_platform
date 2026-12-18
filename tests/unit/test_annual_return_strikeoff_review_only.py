@@ -36,7 +36,7 @@ def test_three_year_return_backlog_creates_only_partial_escalation_prompt(
     output = rule_engine.evaluate(build_profile(unfiled_returns_count=3))
     assert not any(flag.rule_id in {"AR-002", "AR-003", "ESC-002"} for flag in output.flags)
     row = _information_row(output, "ESC-002")
-    assert "Registrar notice" in row["description"]
+    assert "Three or more years" in row["description"]
 
 
 def test_reported_rjsc_notice_is_an_information_only_prompt_not_strikeoff_conclusion(
