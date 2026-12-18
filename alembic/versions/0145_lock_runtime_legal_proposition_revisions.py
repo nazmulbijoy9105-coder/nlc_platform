@@ -101,7 +101,7 @@ def upgrade() -> None:
         sa.CheckConstraint("authentication_status IN ('VERIFIED_PRIMARY_SOURCE','AUTHENTICATED','REJECTED','REVOKED')", name="ck_legal_source_authentication_status"),
         sa.CheckConstraint("artifact_sha256 ~ '^[0-9a-fA-F]{64}$'", name="ck_legal_source_authentication_sha256"),
     )
-    op.create_index("ix_legal_source_authentication_source_hash_created", "legal_source_authentications", ["source_id", "artifact_sha256", "created_at"])
+    op.create_index("ix_legal_source_authentication_source_hash_created", "legal_source_authentications", ["source_id", "artifact_sha256", "sequence_no"])
     op.execute("ALTER TABLE public.legal_source_authentications ENABLE ROW LEVEL SECURITY")
     op.execute("ALTER TABLE public.legal_source_authentications FORCE ROW LEVEL SECURITY")
     op.execute("CREATE POLICY legal_source_authentication_staff_read ON public.legal_source_authentications FOR SELECT USING (public.nlc_current_user_is_staff())")
