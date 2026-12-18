@@ -8,7 +8,6 @@ from pathlib import Path
 
 from tools.audit_production_release_parity import EXPECTED_REVISION as PRODUCTION_AUDIT_EXPECTED_REVISION
 from scripts.rehearse_restored_neon_branch import (
-    EXPECTED_HEAD_REVISION,
     EXPECTED_PRE_IDENTITY_REVISION,
     EXPECTED_PROVIDER_MEMBERSHIPS,
     EXPECTED_START_REVISION,
@@ -18,7 +17,8 @@ from scripts.rehearse_restored_neon_branch import (
 )
 
 ROOT = Path(__file__).resolve().parents[2]
-WORKFLOW = ROOT / ".github" / "workflows" / "production-0112-to-0122-rehearsal.yml"
+LEGACY_WORKFLOW = ROOT / ".github" / "workflows" / "production-0112-to-0122-rehearsal.yml"
+STAGING_WORKFLOW = ROOT / ".github" / "workflows" / "neon-alembic-rehearsal.yml"
 
 
 def _assignment_literal(tree: ast.AST, name: str):
@@ -33,7 +33,7 @@ def _assignment_literal(tree: ast.AST, name: str):
     raise AssertionError(f"Missing literal assignment: {name}")
 
 
-def test_restored_rehearsal_stays_pinned_to_historical_production_head():
+def test_repository_graph_has_one_current_head_and_legacy_rehearsal_is_disabled():
     revisions: set[str] = set()
     referenced: set[str] = set()
     for path in (ROOT / "alembic/versions").glob("*.py"):
@@ -48,15 +48,13 @@ def test_restored_rehearsal_stays_pinned_to_historical_production_head():
                 item for item in down_revision if isinstance(item, str)
             )
 
-    heads = revisions - referenced
-    # The repository graph must have one current head. The restored-production
-    # rehearsal intentionally remains pinned to its historical 0132 baseline.
-    assert heads == {"0150_merge_audit_deadlines"}
-    repository_heads = revisions - referenced
-    assert len(repository_heads) == 1
-    assert EXPECTED_HEAD_REVISION == "0132_merge_legal_traceability_and_candidate_ledger"
-    assert EXPECTED_HEAD_REVISION in revisions
-    assert EXPECTED_HEAD_REVISION in referenced
+    assert revisions - referenced == {"0150_merge_audit_deadlines"}
+    legacy_workflow = LEGACY_WORKFLOW.read_text(encoding="utf-8")
+    active_workflow = STAGING_WORKFLOW.read_text(encoding="utf-8")
+    assert "if: false" in legacy_workflow
+    assert "winter-river-11333171" in active_workflow
+    assert "br-sweet-grass-bi0r2b5e" in active_workflow
+    assert "scripts/rehearse_neon_staging_fresh_install.py" in active_workflow
     assert EXPECTED_START_REVISION == "0042_dedup_key"
 
 
@@ -239,22 +237,22 @@ def test_production_rehearsal_active_catalogue_guard_names_0125():
     assert '"0124 requires exactly 85 active catalogue rows "' not in source
 
 
-def test_production_parity_audit_is_pinned_to_the_repository_head():
-    assert PRODUCTION_AUDIT_EXPECTED_REVISION == EXPECTED_HEAD_REVISION
+def test_historical_production_parity_audit_remains_separate_from_current_head():
     assert PRODUCTION_AUDIT_EXPECTED_REVISION == "0134_evaluation_registry_deadline_hashes"
+    assert PRODUCTION_AUDIT_EXPECTED_REVISION != "0150_merge_audit_deadlines"
 
 
-def test_production_rehearsal_requires_exact_0112_baseline_and_rejects_resume():
+def test_historical_0112_production_rehearsal_is_not_the_active_staging_path():
     source = (ROOT / "scripts/rehearse_production_0112_to_0128.py").read_text(
         encoding="utf-8"
     )
+    active_workflow = STAGING_WORKFLOW.read_text(encoding="utf-8")
+    legacy_workflow = LEGACY_WORKFLOW.read_text(encoding="utf-8")
     assert 'START_REVISION = "0112_runtime_acl_and_alembic_rls"' in source
-    assert 'HEAD_REVISION = "0134_evaluation_registry_deadline_hashes"' in source
-    assert 'HEAD_REVISION = "0134_evaluation_registry_deadline_hashes"' in source
+    assert 'HEAD_REVISION = "0147_director_event_date_provenance"' in source
     assert "Fresh disposable rehearsal must start at exactly" in source
-    assert "if revisions != [START_REVISION]:" in source
-    assert "verified_existing_rehearsal" not in source
-    assert "resumable =" not in source
+    assert "scripts/rehearse_production_0112_to_0128.py" not in active_workflow
+    assert "if: false" in legacy_workflow
 
 
 def test_production_rehearsal_report_is_bound_to_clean_commit_and_input_hashes():
@@ -284,14 +282,18 @@ def test_production_rehearsal_captures_schema_security_inventory_before_and_afte
     assert "can_insert_view" in source
 
 
-def test_neon_rehearsal_workflow_has_bounded_423_retry_and_exact_source_sha():
-    workflow = (
-        ROOT / ".github/workflows/production-0112-to-0122-rehearsal.yml"
-    ).read_text(encoding="utf-8")
-    assert 'http_status" == "423"' in workflow
-    assert "Retry-After" in workflow
-    assert "deadline=$((SECONDS + 300))" in workflow
-    assert "NLC_EXPECTED_SOURCE_SHA" in workflow
+def test_current_neon_rehearsal_uses_new_staging_project_and_bounded_retry():
+    workflow = STAGING_WORKFLOW.read_text(encoding="utf-8")
+    script = (ROOT / "scripts/rehearse_neon_staging_fresh_install.py").read_text(
+        encoding="utf-8"
+    )
+    assert "NEON_PROJECT_ID: winter-river-11333171" in workflow
+    assert "NEON_PARENT_BRANCH_ID: br-sweet-grass-bi0r2b5e" in workflow
+    assert "scripts/rehearse_neon_staging_fresh_install.py" in workflow
+    assert "Retry-After" in script
+    assert "deadline = time.monotonic() + 300" in script
+    assert "attempt == 8" in script
+    assert "NLC_EXPECTED_SOURCE_SHA" in script
     assert "upload-artifact@v4" in workflow
 
 
@@ -308,9 +310,11 @@ def test_controlled_render_deploy_requires_exact_sha_and_live_status():
 
 
 def test_disposable_branch_cleanup_uses_bounded_retry_helper_for_delete():
-    source = WORKFLOW.read_text(encoding="utf-8")
-    assert 'neon_request DELETE "${API}/branches/${BRANCH_ID}"' in source
-    assert '--request "${method}"' in source
-    assert "cleanup failed after bounded 423 retries" in source
-    assert "300-second retry deadline" in source
-    assert "while (( SECONDS < deadline && attempt < 8 ))" in source
+    source = (ROOT / "scripts/rehearse_neon_staging_fresh_install.py").read_text(
+        encoding="utf-8"
+    )
+    assert '_request("DELETE", f"{API_ROOT}/branches/{branch_id}")' in source
+    assert "finally:" in source
+    assert "attempt == 8" in source
+    assert "deadline = time.monotonic() + 300" in source
+    assert "Neon API remained locked after bounded 423 retries." in source
