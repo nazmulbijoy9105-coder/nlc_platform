@@ -110,7 +110,7 @@ rich==15.0.0
 rich-toolkit==0.20.5
 rsa==4.9.1
 ruamel.yaml==0.19.1
-s3transfer==0.19.2
+s3transfer==0.19.3
 sendgrid==6.11.0
 sentry-sdk==2.71.0
 six==1.17.0
