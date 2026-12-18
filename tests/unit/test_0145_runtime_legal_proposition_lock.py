@@ -37,3 +37,17 @@ def test_database_rejects_legacy_evaluation_runs_in_same_migration_as_runtime_lo
     assert "IS DISTINCT FROM '0145'" in source
     assert "set_config(" in source
     assert "'app.nlc_legal_proposition_runtime', '0145', true" in source
+
+
+def test_database_rejects_expired_or_mismatched_legal_approval_and_unverified_sources():
+    source = MIGRATION.read_text(encoding="utf-8")
+
+    assert "Legal proposition approval must be current and unexpired" in source
+    assert "legal_reviewer_qualification_registry" in source
+    assert "approved_mapping_id" in source
+    assert "approved_provision_citation" in source
+    assert "approved_temporal_versions" in source
+    assert "nlc_is_legal_source_artifact_authenticated" in source
+    assert "transitional_status" in source
+    assert "legal_effect_status" in source
+    assert "effective_to_exclusive" in source
