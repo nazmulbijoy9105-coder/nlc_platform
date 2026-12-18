@@ -181,7 +181,7 @@ Full row-level fields, source IDs, byte hashes, factual predicates and statuses 
 
 ## 5. Cross-case source integrity finding
 
-All 12 selected rule rows currently map to the same source ID, `SRC-618b6f0bce839c6c`, and the same SHA-256 `6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89`, representing the captured Companies Act consolidated-text artifact in the source-hash register. Its status is `BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED`.
+All 12 selected rule rows currently use the case-matrix source alias `SRC-618b6f0bce839c6c`; the source-version ledger uses canonical ID `BD_COMPANIES_ACT_1994_CONSOLIDATED`. The explicit row-level join is provided in `BD_12_CASE_SOURCE_ID_CROSSWALK_v1.csv`. Consumers should join case rows to the crosswalk by `case_id`, then join `canonical_source_version_ledger_id` to the source-version ledger by `source_id`. This resolves the identifier join, not the underlying source-authentication or amendment-history gaps. The case-matrix hash `6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89` remains one of three competing recorded hashes for the consolidated Companies Act capture; exact-byte reconciliation remains open.
 
 This means:
 - the hash identifies the captured byte artifact;
