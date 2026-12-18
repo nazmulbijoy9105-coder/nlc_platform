@@ -587,7 +587,7 @@ async def revoke_legal_proposition_approval(
 
     if rule_id not in PRODUCT_SCORING_RULE_IDS.intersection(RJSC_IN_SCOPE_RULE_IDS):
         raise HTTPException(409, "Approval revocation is restricted to in-scope RJSC scoring rules.")
-    await db.execute(text("SELECT public.nlc_lock_runtime_legal_propositions()"))
+    await db.execute(text("SELECT pg_advisory_xact_lock(918273645)"))
     latest_result = await db.execute(
         text(
             "SELECT to_jsonb(v) AS payload "
@@ -1328,7 +1328,7 @@ async def record_product_owner_decision(
                     LegalSourceAuthentication.artifact_sha256 == (source.artifact_sha256 or ""),
                 )
                 .order_by(
-                    LegalSourceAuthentication.created_at.desc(),
+                    LegalSourceAuthentication.sequence_no.desc(),
                     LegalSourceAuthentication.id.desc(),
                 )
                 .limit(1)
@@ -1509,7 +1509,7 @@ async def get_product_release_status(
                 .where(LegalSourceAuthentication.source_id.in_(source_ids))
                 .order_by(
                     LegalSourceAuthentication.source_id,
-                    LegalSourceAuthentication.created_at.desc(),
+                    LegalSourceAuthentication.sequence_no.desc(),
                     LegalSourceAuthentication.id.desc(),
                 )
             )
