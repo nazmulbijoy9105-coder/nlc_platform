@@ -345,6 +345,34 @@ def test_private_company_two_directors_without_verified_subsidiary_status_is_unk
     assert flag.score_impact == 0
 
 
+def test_subsidiary_status_value_missing_remains_unknown_even_with_verification_metadata():
+    result = NLCRuleEngine().evaluate(
+        _profile(
+            current_director_count=2,
+            directors_verified=True,
+            directors_verification_evidence_ref="RJSC-DIRECTORS-003",
+            directors_verified_at=date(2026, 11, 1),
+            directors_verified_by="reviewer-001",
+            is_private_subsidiary_of_public_company=None,
+            subsidiary_status_verified=True,
+            subsidiary_status_evidence_ref="GROUP-STRUCTURE-003",
+            subsidiary_status_verified_at=date(2026, 11, 1),
+            subsidiary_status_verified_by="reviewer-001",
+            verified_fact_keys=frozenset({
+                "company_type",
+                "current_director_count",
+                "is_private_subsidiary_of_public_company",
+            }),
+        ),
+        today=date(2026, 11, 3),
+    )
+    flag = _flag(result, "INC-003")
+    assert flag.state == RuleState.UNKNOWN
+    assert flag.severity == Severity.NOT_EVALUATED
+    assert flag.score_impact == 0
+    assert flag.is_black_override is False
+
+
 def test_private_subsidiary_of_public_company_requires_three_verified_directors():
     result = NLCRuleEngine().evaluate(
         _profile(
