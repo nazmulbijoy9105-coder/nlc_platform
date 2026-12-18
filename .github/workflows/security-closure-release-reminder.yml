@@ -34,3 +34,12 @@ jobs:
 
       - name: Run full security closure gate
         run: python scripts/check_security_closure.py
+
+      - name: Retain live dependency audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-closure-dependency-audit-${{ github.run_id }}
+          path: artifacts/security/pip-audit-current.json
+          if-no-files-found: warn
+          retention-days: 30
