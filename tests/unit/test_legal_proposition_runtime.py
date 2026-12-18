@@ -56,7 +56,7 @@ def _persisted_row(*, validation_state="VALIDATED"):
         },
         "temporal_versions": [{
             "version_id": "v1",
-            "source_record_id": "source-1",
+            "source_record_id": "source-2",
             "official_uri": "https://example.test/source",
             "source_sha256": "c" * 64,
             "effective_from": "1994-12-01",
