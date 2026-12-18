@@ -1,6 +1,7 @@
 from datetime import date, timedelta
 
 from app.rule_engine.engine import RuleState, Severity
+from app.rule_engine.deadlines import use_deadline_registry
 
 
 def _evaluate_first_agm(rule_engine, build_profile, incorporation_date, as_of, agm_count=0):
@@ -136,3 +137,22 @@ def test_agm001_only_applies_when_verified_agm_count_is_zero(
     assert len(unknown_count_flags) == 1
     assert unknown_count_flags[0].state == RuleState.UNKNOWN
     assert unknown_count_flags[0].score_impact == 0
+
+
+def test_agm004_without_activated_notice_definition_is_explicitly_not_evaluated(
+    rule_engine, build_profile
+):
+    profile = build_profile(
+        agm_scheduled_date=date(2026, 3, 1),
+        notice_sent_date=None,
+        agm_count=3,
+    )
+    with use_deadline_registry(()):
+        output = rule_engine.evaluate(profile, today=date(2026, 2, 1))
+
+    [finding] = [flag for flag in output.flags if flag.rule_id == "AGM-004"]
+    assert finding.flag_code == "AGM_NOTICE_DEADLINE_NOT_EVALUATED"
+    assert finding.state == RuleState.UNKNOWN
+    assert finding.eval_state == "UNKNOWN"
+    assert finding.severity == Severity.NOT_EVALUATED
+    assert finding.score_impact == 0
