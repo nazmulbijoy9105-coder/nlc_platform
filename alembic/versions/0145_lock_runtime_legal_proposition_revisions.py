@@ -77,6 +77,37 @@ def upgrade() -> None:
     op.execute("REVOKE ALL ON FUNCTION public.nlc_validate_legal_source_authentication() FROM PUBLIC")
     op.execute("CREATE TRIGGER legal_source_authentications_append_only BEFORE UPDATE OR DELETE ON public.legal_source_authentications FOR EACH ROW EXECUTE FUNCTION public.nlc_prevent_legal_source_authentication_mutation()")
     op.execute("CREATE TRIGGER legal_source_authentications_validate BEFORE INSERT ON public.legal_source_authentications FOR EACH ROW EXECUTE FUNCTION public.nlc_validate_legal_source_authentication()")
+    op.execute("""
+        CREATE FUNCTION public.nlc_is_legal_source_artifact_authenticated(
+            source_ref text, source_digest text, source_creator_id text,
+            legal_reviewer_id text, qualification_verifier_id text
+        ) RETURNS boolean
+        LANGUAGE sql
+        STABLE
+        SECURITY DEFINER
+        SET search_path = pg_catalog, public
+        SET row_security = off
+        AS $function$
+            SELECT count(DISTINCT ls.id) = 1
+              FROM public.legal_sources AS ls
+              JOIN LATERAL (
+                    SELECT sa.authentication_status, sa.authenticated_by
+                      FROM public.legal_source_authentications AS sa
+                     WHERE sa.source_id = ls.id
+                       AND lower(sa.artifact_sha256) = lower(source_digest)
+                     ORDER BY sa.created_at DESC, sa.id DESC
+                     LIMIT 1
+              ) AS latest_auth ON TRUE
+             WHERE (ls.id::text = source_ref OR ls.source_key = source_ref)
+               AND lower(coalesce(ls.artifact_sha256, '')) = lower(source_digest)
+               AND latest_auth.authentication_status = 'VERIFIED_PRIMARY_SOURCE'
+               AND latest_auth.authenticated_by::text <> coalesce(source_creator_id, '')
+               AND latest_auth.authenticated_by::text <> coalesce(legal_reviewer_id, '')
+               AND latest_auth.authenticated_by::text <> coalesce(qualification_verifier_id, '')
+        $function$
+    """)
+    op.execute("REVOKE ALL ON FUNCTION public.nlc_is_legal_source_artifact_authenticated(text,text,text,text,text) FROM PUBLIC")
+    op.execute("GRANT EXECUTE ON FUNCTION public.nlc_is_legal_source_artifact_authenticated(text,text,text,text,text) TO nlc_app_role")
     # Alembic runs each revision in its own transaction in this repository.
     # Install the compatibility fence in THIS migration, atomically with the
     # shared-lock function, so there is no 0145/0146 rolling-deploy gap.
@@ -248,6 +279,8 @@ def downgrade() -> None:
     op.execute("DROP TRIGGER IF EXISTS legal_source_authentications_runtime_authority_barrier ON public.legal_source_authentications")
     op.execute("DROP TRIGGER IF EXISTS legal_source_authentications_validate ON public.legal_source_authentications")
     op.execute("DROP TRIGGER IF EXISTS legal_source_authentications_append_only ON public.legal_source_authentications")
+    op.execute("REVOKE ALL ON FUNCTION public.nlc_is_legal_source_artifact_authenticated(text,text,text,text,text) FROM nlc_app_role")
+    op.execute("DROP FUNCTION IF EXISTS public.nlc_is_legal_source_artifact_authenticated(text,text,text,text,text)")
     op.execute("DROP FUNCTION IF EXISTS public.nlc_validate_legal_source_authentication()")
     op.execute("DROP FUNCTION IF EXISTS public.nlc_prevent_legal_source_authentication_mutation()")
     op.drop_index("ix_legal_source_authentication_source_hash_created", table_name="legal_source_authentications")
