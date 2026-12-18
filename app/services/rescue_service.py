@@ -228,15 +228,17 @@ class RescueService(BaseService[RescuePlan]):
     model = RescuePlan
 
     async def _acquire_database_write_fence(self) -> None:
-        """Authorize this transaction to mutate rescue plans and steps.
+        """Acquire the protected transaction guard required by rescue triggers.
 
-        The advisory xact lock is database-verifiable; the GUC is only a
-        secondary marker and cannot authorize a write on its own.
+        The SECURITY DEFINER database function records a transaction-bound
+        guard that app-role SQL cannot forge by setting a GUC or taking the
+        advisory lock directly.
         """
-        await self.db.execute(text("SELECT pg_advisory_xact_lock(918273646)"))
-        await self.db.execute(
-            text("SELECT set_config('app.nlc_rescue_runtime', '0145', true)")
+        acquired = await self.db.scalar(
+            text("SELECT public.nlc_acquire_rescue_write_fence()")
         )
+        if acquired is not True:
+            raise RuntimeError("Database did not authorize the rescue write fence.")
 
     # ── Rescue Plan ───────────────────────────────────────────────
 
