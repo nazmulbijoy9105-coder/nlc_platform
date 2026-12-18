@@ -1,7 +1,7 @@
 """Evaluation results expose rescue actions only after release and authorization."""
 
 import ast
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
@@ -11,7 +11,8 @@ import pytest
 from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
 from scripts.seed_rules import ILRMF_RULES
 
-from app.rule_engine import CompanyProfile
+from app.rule_engine import CompanyProfile, NLCRuleEngine
+from app.rule_engine.engine import Severity
 from app.services.compliance_service import ComplianceService, RescueWorkflowOutcome
 
 
@@ -251,3 +252,26 @@ async def test_approval_loader_failure_keeps_outer_tenant_transaction_and_fails_
         evaluation.service.db
     )
     evaluation.persist.assert_awaited_once()
+
+
+
+
+def test_real_rule_engine_withholds_score_when_persisted_approval_load_fails(monkeypatch):
+    monkeypatch.setattr(
+        "app.rule_engine.engine.legal_score_is_released",
+        lambda: True,
+    )
+    profile = CompanyProfile(
+        company_id="approval-loader-failure-real-engine",
+        company_name="Approval Loader Failure Ltd",
+        legal_proposition_registry={},
+        qualified_legal_reviewer_ids=frozenset(),
+        legal_proposition_load_failed=True,
+    )
+
+    output = NLCRuleEngine(today=date(2026, 12, 19)).evaluate(profile)
+
+    assert output.score_breakdown.final_score is None
+    assert output.score_breakdown.risk_band == Severity.NOT_EVALUATED
+    assert output.score_breakdown.override_reason == "LEGAL_APPROVAL_SNAPSHOT_INCOMPLETE"
+    assert output.rescue_sequence == []
