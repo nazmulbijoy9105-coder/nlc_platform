@@ -135,3 +135,40 @@ A generic label “private limited company” is not enough to establish ordinar
 **Consequential class-specific pathways: OPC Part X-A (Act 24/2020), particularly ss.392চ, 392ঝ–392ঞ and 392ট.**  
 **No-direct-amendment status: provisional search result only, not a negative legal conclusion.**  
 **Gold labels: NOT FROZEN. Benchmark: NOT RUN. Results: NOT COMPUTABLE.**
+
+
+## 9. Research-branch binary archive correction and source-to-proposition ledger (19-Dec-2026)
+
+This addendum supersedes stale statements in sections 4.2–4.5 and 7 that the Act 7/2020, Act 24/2020, FRA 2015 and FRC threshold/workforce binaries were still awaiting permanent research-branch archival. The binaries are present under `docs/research/source_archive/`; the four Companies Act/FRA PDFs were independently re-hashed from repository bytes on 19-Dec-2026 and match the prior Actions artifact hashes. The FRC binaries and hashes are recorded in `source_archive/fra_frc/FRC_GAZETTE_BINARY_MANIFEST.json`.
+
+The 12-case source-to-proposition ledger is now available at `docs/research/BD_12_CASE_SOURCE_TO_PROPOSITION_CLOSURE_v1.md`. It records for every case the precise anchor, proposition to adjudicate, supported amendment/pathway finding, required factual evidence and remaining legal/source closure. This is a structured mapping, not an exhaustive amendment-history certificate.
+
+### 9.1 Companies Act consolidated HTML historical hash investigation
+
+The historical value `c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f` is explicitly recorded in `docs/legal/85_rule_source_hash_register_v1.json` against source ID `SRC-618b6f0bce839c6c`, 2,030,544 bytes, retrieved at `2026-12-10T20:10:10.704878+00:00`. The historical register commit was inspected. The capture directory was committed on 14-Dec-2026 and contains a later repository HTML object; the earlier exact 10-Dec byte object is not present in the inspected Git tree.
+
+The currently available objects remain:
+- Repository capture: 2,030,544 bytes; SHA-256 `6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89`.
+- Actions artifact capture: 2,030,544 bytes; SHA-256 `2db897f169eb0753435b21b816e5eef13b29351ae49a45705b90ad5fa08146b8`.
+- Historical 10-Dec capture: 2,030,544 bytes; recorded SHA-256 `c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f`; exact bytes not recovered.
+
+The hash search confirms the third value is a recorded historical capture, but does not recover its bytes. Do not treat a matching length or register entry as proof that it is the same content. Three-way byte-level reconciliation remains **OPEN**. Preserve the historical record as a provenance assertion pending recovery of the exact object or a reproducible acquisition matching that hash.
+
+### 9.2 Updated source and legal gates
+
+| Gate | Status at this addendum |
+|---|---|
+| Four core Companies Act/FRA permanent binaries | PASS — present in research branch |
+| Independent re-hash of four core PDFs | PASS — hashes and byte counts match prior Actions artifacts |
+| Six FRC Gazette binaries and manifest | PASS — archived; qualified translation and counsel review open |
+| Companies Act HTML: current repository copy vs SHA256SUMS | PASS |
+| Companies Act HTML: Actions artifact separately re-hashed | PASS |
+| Historical 10-Dec HTML exact bytes recovered | OPEN |
+| Three-way Companies Act HTML byte reconciliation | OPEN |
+| 12-case source-to-proposition mapping | STRUCTURED — new ledger created |
+| Exhaustive amendment/corrigendum history for 12 cases | NOT PASSED |
+| Original Companies Act 1994 promulgation Gazette | NOT LOCATED |
+| Independent legal reviewers for ACC-002 and AGM-001/002 | 0 received |
+| Real factual bundles and gold labels | NOT COMPLETE / 0 FROZEN |
+
+**Scope boundary:** no legal proposition has been approved by this documentation change; no factual company outcome has been adjudicated; no gold-standard benchmark label has been frozen; no production scoring authorization is created.
