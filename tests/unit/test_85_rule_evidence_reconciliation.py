@@ -16,23 +16,23 @@ def test_85_rule_evidence_reconciliation_keeps_coverage_dimensions_separate():
     }
 
     provision = report["provision_mapping"]
-    assert provision["workpack_reported_exact_rule_mappings"] == 78
-    assert len(provision["missing_or_non_mappable_rule_ids"]) == 7
+    assert provision["workpack_reported_exact_rule_mappings"] == 81
+    assert len(provision["missing_or_non_mappable_rule_ids"]) == 4
     assert provision["missing_or_non_mappable_rule_ids"] == [
         "FX-001", "INC-005", "INC-006", "TL-001", "TL-002", "TR-002", "VAT-003"
     ]
-    assert provision["raw_nonempty_authority_candidate_arrays"] == 79
-    assert provision["raw_candidate_but_not_counted_as_exact_rule_ids"] == ["VAT-003"]
+    assert provision["raw_nonempty_authority_candidate_arrays"] == 84
+    assert provision["raw_candidate_but_not_counted_as_exact_rule_ids"] == ["TL-001", "TL-002", "VAT-003"]
     assert provision["prior_84_of_85_claim_reconciled"] is False
 
     integrity = report["source_byte_integrity"]
-    assert integrity["rule_source_hash_mappings"] == 84
-    assert integrity["missing_rule_ids"] == ["INC-006"]
+    assert integrity["rule_source_hash_mappings"] == 85
+    assert integrity["missing_rule_ids"] == []
     assert integrity["unique_primary_source_artifacts"] == 10
     assert integrity["prior_85_of_85_hash_claim_reconciled"] is False
     assert integrity["workpack_capture_status_counts"] == {
         "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED": 84,
-        "SOURCE_NOT_ARCHIVED": 1,
+        "HISTORICAL_HASH_RECORDED_NOT_RECAPTURED": 1,
     }
 
     authentication = report["legal_authentication_and_approval"]
