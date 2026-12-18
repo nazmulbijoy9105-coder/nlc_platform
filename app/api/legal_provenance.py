@@ -289,7 +289,7 @@ def _product_owner_acceptance_is_active(
         and metadata.get("effective_from")
         and metadata.get("mapping_rationale")
         and metadata.get("acceptance_rationale")
-        and current_source_authentication.id == metadata.get("source_authentication_id")
+        and str(current_source_authentication.id) == str(metadata.get("source_authentication_id"))
         and current_source_authentication.source_id == event.source_id
         and current_source_authentication.authentication_status == "VERIFIED_PRIMARY_SOURCE"
         and current_source_authentication.artifact_sha256 == digest == auth_digest
