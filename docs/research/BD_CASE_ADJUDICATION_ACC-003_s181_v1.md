@@ -18,7 +18,7 @@
 
 The official BDLaws s.181 page was opened and its Bangla text reviewed. The DPP Gazette index identifies SRO 321-Law/94 dated 10-Nov-1994 under Ministry of Commerce. The one-page SRO 321 PDF is the commencement notification, not the original promulgated Companies Act text. BDLaws records that the Act came into force on 1-Dec-1994 under that SRO.
 
-**Do not conflate:** (a) Act XVIII of 1994, dated 12-Sep-1994; (b) SRO 321-Law/94, dated 10-Nov-1994; (c) the Gazette publication date/page; and (d) commencement on 1-Dec-1994. The original promulgation Gazette for the full Act has not yet been located in the repository capture tree. The existing source-capture record includes a hashed SRO 321 PDF, but that file is not currently mapped to an archived per-case source object in the research dossier.
+**Do not conflate:** (a) Act XVIII of 1994, dated 12-Sep-1994; (b) SRO 321-Law/94, dated 10-Nov-1994; (c) the Gazette publication date/page; and (d) commencement on 1-Dec-1994. The original promulgation Gazette for the full Act has not yet been located in the repository capture tree. Section 404 of the Act provides for publication by Gazette notification of an English translation called the “Authentic English Text”, while providing that the Bangla Act prevails in case of conflict. Secondary reproductions identify SRO 177-Law/95 dated 1-Oct-1995 as the English-text publication notification; the official DPP Gazette record/PDF for that SRO has not yet been authenticated in this work. The existing source-capture record includes a hashed SRO 321 PDF, but that file is not currently mapped to an archived per-case source object in the research dossier.
 
 ### 1.2 Amendment-history position
 
