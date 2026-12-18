@@ -151,6 +151,7 @@ class DirectorService(BaseService[Director]):
         departure_date_evidence_ref: str | None = None,
         departure_date_verified_by: uuid.UUID | None = None,
         form_xii_filed: bool | None = None,
+        form_xii_filed_date: date | None = None,
         form_xii_evidence_ref: str | None = None,
         form_xii_verified_by: uuid.UUID | None = None,
         consent_filed: bool | None = None,
@@ -171,6 +172,8 @@ class DirectorService(BaseService[Director]):
         form_xii_verified = form_xii_filed is not None
         if form_xii_verified and (
             not form_xii_evidence_ref or form_xii_verified_by is None
+            or (form_xii_filed and form_xii_filed_date is None)
+            or (not form_xii_filed and form_xii_filed_date is not None)
         ):
             raise ValueError(
                 "verified Form XII status requires filing evidence and reviewer identity"
