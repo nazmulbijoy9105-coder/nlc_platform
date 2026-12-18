@@ -24762,28 +24762,18 @@
   ],
   "scope_boundary": {
     "assessment_scope": "RJSC_ONLY",
-    "expected_out_of_scope_rule_count": 26,
+    "expected_out_of_scope_rule_count": 16,
     "runtime_invariance_test_path": "tests/unit/test_rjsc_scope_registry.py",
-    "runtime_invariance_test_name": "test_injecting_any_out_of_scope_rule_cannot_change_any_engine_rjsc_decision",
+    "runtime_invariance_test_name": "test_adverse_non_core_candidate_cannot_change_any_engine_rjsc_decision",
     "status": "REQUIRES_EXACT_SHA_CI_PASS",
     "limitation": "Runtime scope isolation is not proof of legal validity or applicability.",
-    "expected_in_scope_rule_count": 59,
+    "expected_in_scope_rule_count": 28,
     "out_of_scope_rule_ids": [
-      "BNK-001",
-      "BNK-002",
-      "BNK-003",
       "BSEC-001",
       "BSEC-002",
       "BSEC-003",
       "BSEC-004",
-      "ESC-001",
-      "ESC-002",
-      "ESC-003",
-      "ESC-004",
-      "ESC-005",
       "FX-001",
-      "INC-005",
-      "INC-006",
       "LBR-001",
       "LBR-002",
       "LBR-003",
@@ -24795,7 +24785,8 @@
       "TL-002",
       "VAT-002",
       "VAT-003"
-    ]
+    ],
+    "expected_partial_rule_count": 41
   },
   "event_specific_guardrails": {
     "agm_court_order_status_refresh_max_age_days": 30,
