@@ -250,7 +250,7 @@ def test_provision_gap_records_explain_missing_legal_mapping() -> None:
     payload = load_register()
     by_id = {rule["rule_id"]: rule for rule in payload["rules"]}
     expected = {
-        "FX-001": "Exact statutory provision",
+        "FX-001": "exact enabling section",
     }
     for rule_id, required_detail in expected.items():
         rule = by_id[rule_id]
@@ -266,8 +266,8 @@ def test_vat_amendment_act_113_is_the_located_current_s64_source() -> None:
     vat = next(rule for rule in payload["rules"] if rule["rule_id"] == "VAT-003")
     assert any(
         item.startswith("Current-source update:")
-        and "Act No. 113 of 2026" in item
-        and "Original-byte SHA-256 is pending acquisition" in item
+        and "Act 113 of 2026" in item
+        and "repeals Ordinance 38/2026" in item
         for item in vat["unresolved_items"]
     )
     act113 = next(
