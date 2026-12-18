@@ -1383,6 +1383,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
         company_id: uuid.UUID,
         output,  # EngineOutput from C_rule_engine.py
         trigger_source: str,
+        evaluation_timestamp: datetime | None = None,
         fact_provenance_snapshot: list[dict] | None = None,
         applicability_results: dict[str, dict] | None = None,
         catalogue_snapshot: list[LegalRule] | None = None,
