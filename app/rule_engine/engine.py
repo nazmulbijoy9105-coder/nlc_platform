@@ -2861,7 +2861,12 @@ class NLCRuleEngine:
                 ))
 
         anchor_date = c.annual_list_anchor_date
-        if anchor_date is None:
+        anchor_verified = bool(
+            anchor_date is not None
+            and c.annual_list_anchor_verified is True
+            and c.annual_list_anchor_evidence_ref
+        )
+        if not anchor_verified:
             self._add_flag(ComplianceFlag(
                 rule_id="AR-001",
                 flag_code="ANNUAL_LIST_ANCHOR_UNRESOLVED",
@@ -2896,7 +2901,7 @@ class NLCRuleEngine:
                     ),
                 },
             ))
-        if anchor_date is not None:
+        if anchor_verified:
             verified = set(getattr(c, "verified_fact_keys", ()) or ())
             filing_status_verified = (
                 c.annual_list_filing_status_verified is True
