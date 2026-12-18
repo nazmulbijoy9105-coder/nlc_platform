@@ -456,6 +456,68 @@ class CompanyService(BaseService[Company]):
         await self.db.refresh(company)
         return company
 
+    async def record_private_company_classification(
+        self,
+        company_id: uuid.UUID,
+        *,
+        articles_share_transfer_restriction_verified: bool,
+        articles_public_invitation_prohibition_verified: bool,
+        member_limit_verified: bool,
+        employee_members_excluded: bool,
+        joint_holders_counted_once: bool,
+        member_count: int,
+        articles_evidence_ref: str,
+        member_register_evidence_ref: str,
+        reviewed_by: uuid.UUID,
+    ) -> Company:
+        """Persist a reviewer-backed Companies Act section 2(1)(t) classification."""
+        confirmations = (
+            articles_share_transfer_restriction_verified,
+            articles_public_invitation_prohibition_verified,
+            member_limit_verified,
+            employee_members_excluded,
+            joint_holders_counted_once,
+        )
+        if any(value is not True for value in confirmations):
+            raise ValueError(
+                "Private-company classification requires all section 2(1)(t) criteria to be verified."
+            )
+        if not 1 <= member_count <= 50:
+            raise ValueError(
+                "The verified member count must be between 1 and 50, excluding employees and counting joint holders once."
+            )
+        if not articles_evidence_ref.strip() or not member_register_evidence_ref.strip():
+            raise ValueError("Articles and register-of-members evidence references are required.")
+
+        result = await self.db.execute(
+            select(Company)
+            .where(
+                Company.id == company_id,
+                Company.company_type == CompanyType.PRIVATE_LIMITED,
+            )
+            .with_for_update()
+        )
+        company = result.scalar_one_or_none()
+        if company is None:
+            raise ValueError("Only an existing PRIVATE_LIMITED company can be classified in NLC.")
+
+        reviewed_at = datetime.now(UTC)
+        company.private_company_share_transfer_restriction_verified = True
+        company.private_company_share_transfer_restriction_evidence_ref = articles_evidence_ref.strip()
+        company.private_company_public_invitation_prohibition_verified = True
+        company.private_company_public_invitation_prohibition_evidence_ref = articles_evidence_ref.strip()
+        company.private_company_member_limit_verified = True
+        company.private_company_member_count = member_count
+        company.private_company_member_limit_evidence_ref = member_register_evidence_ref.strip()
+        company.private_company_employee_exclusion_verified = True
+        company.private_company_joint_holders_counted_once_verified = True
+        company.private_company_classification_verified_at = reviewed_at
+        company.private_company_classification_verified_by = reviewed_by
+        await invalidate_company_score(self.db, company_id)
+        await self.db.flush()
+        await self.db.refresh(company)
+        return company
+
     # ── READ ──────────────────────────────────────────────────────
 
     async def get_with_relations(
