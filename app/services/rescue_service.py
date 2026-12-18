@@ -246,10 +246,18 @@ class RescueService(BaseService[RescuePlan]):
         # active plans. PostgreSQL serializes competing requests on this row;
         # the partial unique index remains the database-level backstop.
         company_lock = await self.db.execute(
-            select(Company.id).where(Company.id == company_id).with_for_update()
+            select(Company.id, Company.company_type)
+            .where(Company.id == company_id)
+            .with_for_update()
         )
-        if company_lock.scalar_one_or_none() is None:
+        locked_company = company_lock.one_or_none()
+        if locked_company is None:
             raise ValueError("Cannot create a rescue plan for an unknown company.")
+        _locked_company_id, company_type = locked_company
+        if str(getattr(company_type, "value", company_type)).upper() != "PRIVATE_LIMITED":
+            raise PermissionError(
+                "Rescue plan creation is limited to private limited companies in the NLC RJSC product."
+            )
 
         active_plan = await self.db.execute(
             select(RescuePlan.id).where(
