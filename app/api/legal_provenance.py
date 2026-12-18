@@ -958,9 +958,11 @@ async def record_product_owner_decision(
                 "operative source interval and provision mapping must all be complete.",
             )
         if (
-            deadline_definition.effective_to is not None
-            and source.effective_to is not None
-            and deadline_definition.effective_to > source.effective_to
+            source.effective_to is not None
+            and (
+                deadline_definition.effective_to is None
+                or deadline_definition.effective_to > source.effective_to
+            )
         ):
             raise HTTPException(
                 409,
@@ -1034,6 +1036,47 @@ async def record_product_owner_decision(
                 source.effective_to.isoformat() if source.effective_to else None
             ),
             "acceptance_rationale": body.reason,
+            "deadline_effective_from": (
+                deadline_definition.effective_from.isoformat()
+                if deadline_definition is not None else None
+            ),
+            "deadline_effective_to": (
+                deadline_definition.effective_to.isoformat()
+                if deadline_definition is not None and deadline_definition.effective_to
+                else None
+            ),
+            "deadline_definition_version": (
+                f"{deadline_definition.effective_from.isoformat()}:"
+                f"{deadline_definition.effective_to.isoformat() if deadline_definition.effective_to else 'open'}"
+                if deadline_definition is not None else None
+            ),
+            "deadline_event_type": (
+                deadline_definition.event_type if deadline_definition is not None else None
+            ),
+            "deadline_anchor_event": (
+                deadline_definition.anchor_event if deadline_definition is not None else None
+            ),
+            "deadline_form": (
+                deadline_definition.form if deadline_definition is not None else None
+            ),
+            "deadline_scope": (
+                deadline_definition.scope if deadline_definition is not None else None
+            ),
+            "deadline_offset": (
+                deadline_definition.offset if deadline_definition is not None else None
+            ),
+            "deadline_unit": (
+                deadline_definition.unit if deadline_definition is not None else None
+            ),
+            "deadline_direction": (
+                deadline_definition.deadline_direction if deadline_definition is not None else None
+            ),
+            "deadline_counting_convention": (
+                deadline_definition.counting_convention if deadline_definition is not None else None
+            ),
+            "deadline_days": (
+                deadline_definition.deadline_days if deadline_definition is not None else None
+            ),
         },
     )
     return {
