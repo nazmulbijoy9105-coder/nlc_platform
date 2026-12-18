@@ -1793,8 +1793,10 @@ class NLCRuleEngine:
                 and bool(c.audit_completion_verified_by)
             )
             warning = c.agm_scheduled_date
-            if self.today >= warning:
-                days_to = (c.agm_scheduled_date - self.today).days
+            # AUD-002 is a pre-AGM readiness prompt. Do not wait until the
+            # meeting date has arrived or passed before surfacing it.
+            if self.today <= warning:
+                days_to = (warning - self.today).days
                 if not audit_status_verified:
                     self._add_flag(ComplianceFlag(
                         rule_id="AUD-002",
