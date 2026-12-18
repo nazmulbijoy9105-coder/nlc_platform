@@ -1161,6 +1161,10 @@ async def get_product_release_status(
             "reviewer_name": metadata.get("reviewer_name") if accepted else None,
             "source_version": metadata.get("source_version") if accepted else None,
             "source_artifact_sha256": metadata.get("source_artifact_sha256") if accepted else None,
+            "source_authentication_status": metadata.get("source_authentication_status") if accepted else None,
+            "source_authentication_id": metadata.get("source_authentication_id") if accepted else None,
+            "source_authenticated_by": metadata.get("source_authenticated_by") if accepted else None,
+            "source_authenticated_at": metadata.get("source_authenticated_at") if accepted else None,
             "source_artifact_bytes_independently_checked": (
                 metadata.get("source_artifact_bytes_independently_checked", False)
                 if accepted else None
