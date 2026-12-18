@@ -128,6 +128,72 @@ async def acquire_runtime_legal_proposition_snapshot(session: AsyncSession) -> N
     await session.execute(text("SET LOCAL lock_timeout = '0'"))
 
 
+async def _source_authentication_is_current(
+    session: AsyncSession, payload: dict[str, Any]
+) -> bool:
+    """Require separately recorded, current source authentication for every artifact.
+
+    Proposition JSON labels and byte hashes are not trusted as authentication.
+    A latest append-only database record must authenticate the exact source/hash,
+    and its authenticator must differ from the source creator, legal reviewer
+    and reviewer-qualification verifier.
+    """
+    authority = payload.get("authority") or {}
+    adjudication = payload.get("adjudication") or {}
+    pairs: set[tuple[str, str]] = set()
+    authority_hash = str(authority.get("source_sha256") or "").lower()
+    for source_ref in authority.get("source_record_ids") or []:
+        if source_ref and authority_hash:
+            pairs.add((str(source_ref), authority_hash))
+    for version in payload.get("temporal_versions") or []:
+        if not isinstance(version, dict):
+            return False
+        source_ref = str(version.get("source_record_id") or "")
+        digest = str(version.get("source_sha256") or "").lower()
+        if not source_ref or not digest:
+            return False
+        pairs.add((source_ref, digest))
+    if not pairs:
+        return False
+
+    blocked_actor_ids = {
+        str(value)
+        for value in (
+            payload.get("created_by"),
+            adjudication.get("reviewer_id"),
+            adjudication.get("reviewer_qualification_verified_by"),
+        )
+        if value
+    }
+    for source_ref, digest in sorted(pairs):
+        result = await session.execute(
+            text(
+                "SELECT count(DISTINCT ls.id) "
+                "FROM public.legal_sources AS ls "
+                "JOIN LATERAL ("
+                " SELECT sa.authentication_status, sa.authenticated_by "
+                " FROM public.legal_source_authentications AS sa "
+                " WHERE sa.source_id = ls.id "
+                "   AND lower(sa.artifact_sha256) = lower(:digest) "
+                " ORDER BY sa.created_at DESC, sa.id DESC LIMIT 1"
+                ") AS latest_auth ON TRUE "
+                "WHERE (ls.id::text = :source_ref OR ls.source_key = :source_ref) "
+                "  AND lower(coalesce(ls.artifact_sha256, '')) = lower(:digest) "
+                "  AND latest_auth.authentication_status IN "
+                "      ('VERIFIED_PRIMARY_SOURCE', 'AUTHENTICATED') "
+                "  AND latest_auth.authenticated_by::text <> ALL(:blocked_actor_ids)"
+            ),
+            {
+                "source_ref": source_ref,
+                "digest": digest,
+                "blocked_actor_ids": sorted(blocked_actor_ids) or [""],
+            },
+        )
+        if result.scalar_one() != 1:
+            return False
+    return True
+
+
 async def load_runtime_legal_propositions(
     session: AsyncSession,
     *,
@@ -161,7 +227,10 @@ async def load_runtime_legal_propositions(
         if rule_id not in registry:
             continue
         reviewer_verified = row["reviewer_qualification_verified"] is True
-        source_verified = row["source_artifacts_verified"] is True
+        source_verified = (
+            row["source_artifacts_verified"] is True
+            and await _source_authentication_is_current(session, payload)
+        )
         try:
             proposition = _build_proposition(
                 payload,
