@@ -1599,6 +1599,13 @@ async def preview_or_release_deadline(
             "customer_calendar_write": False,
             "message": "The source and deadline-definition effective periods do not overlap.",
         }
+    if definition.exclude_trigger_day is None:
+        return {
+            "status": "NO_CANDIDATE",
+            "candidate_due_date": None,
+            "customer_calendar_write": False,
+            "message": "The deadline has no approved trigger-day counting convention.",
+        }
     holidays = frozenset(date.fromisoformat(str(item)) for item in definition.holidays)
     rule = DeadlineRule(
         rule_id=definition.rule_id,
