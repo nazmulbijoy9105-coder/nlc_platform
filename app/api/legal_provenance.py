@@ -916,6 +916,8 @@ async def record_product_owner_decision(
         raise HTTPException(404, "Source reference not found")
 
     if body.release_scope == "DEADLINE" and body.decision == "APPROVED":
+        if deadline_definition is None:
+            raise HTTPException(404, "Deadline definition is required for deadline approval")
         legal_rule = (
             await db.execute(select(LegalRule).where(LegalRule.rule_id == body.rule_id))
         ).scalar_one_or_none()
