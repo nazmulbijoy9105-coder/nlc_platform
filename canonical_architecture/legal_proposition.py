@@ -180,25 +180,35 @@ def _temporal_versions_are_resolved(versions: tuple[Mapping[str, Any], ...]) -> 
 
 
 def _qualified_legal_reviewer_adjudication(
-    adjudication: Mapping[str, Any], qualified_legal_reviewer_ids: frozenset[str] | None
+    adjudication: Mapping[str, Any],
+    qualified_legal_reviewer_ids: frozenset[str] | None,
+    *,
+    rule_id: str,
+    source_sha256: str,
+    effective_from: date | None,
+    effective_to_exclusive: date | None,
+    temporal_versions: tuple[Mapping[str, Any], ...],
 ) -> bool:
-    """Require a qualified reviewer and a current, exact, unrevoked approval binding."""
+    """Require a qualified reviewer and a current approval bound to this revision."""
     reviewer_id = str(adjudication.get("reviewer_id") or "")
     verifier_id = str(adjudication.get("reviewer_qualification_verified_by") or "")
-    approved_at_raw = adjudication.get("approved_at")
-    expires_at_raw = adjudication.get("expires_at")
     try:
-        approved_at = datetime.fromisoformat(str(approved_at_raw).replace("Z", "+00:00"))
-        expires_at = datetime.fromisoformat(str(expires_at_raw).replace("Z", "+00:00"))
+        approved_at = datetime.fromisoformat(str(adjudication.get("approved_at") or "").replace("Z", "+00:00"))
+        expires_at = datetime.fromisoformat(str(adjudication.get("expires_at") or "").replace("Z", "+00:00"))
     except (TypeError, ValueError):
         return False
     if approved_at.tzinfo is None or expires_at.tzinfo is None:
         return False
-    approved_rule_id = adjudication.get("approved_rule_id")
-    approved_source_hash = str(adjudication.get("approved_source_sha256") or "")
-    approved_effective_from = adjudication.get("approved_effective_from")
-    approved_effective_to = adjudication.get("approved_effective_to_exclusive")
-    temporal_bindings = adjudication.get("approved_temporal_versions")
+    expected_versions = [
+        {
+            "version_id": version.get("version_id"),
+            "source_record_id": version.get("source_record_id"),
+            "source_sha256": str(version.get("source_sha256") or "").lower(),
+            "effective_from": version.get("effective_from"),
+            "effective_to_exclusive": version.get("effective_to_exclusive"),
+        }
+        for version in temporal_versions
+    ]
     return bool(
         qualified_legal_reviewer_ids is not None
         and reviewer_id in qualified_legal_reviewer_ids
@@ -207,18 +217,16 @@ def _qualified_legal_reviewer_adjudication(
         and verifier_id
         and verifier_id != reviewer_id
         and adjudication.get("reviewer_qualification_verified_at")
-        and re.fullmatch(
-            r"[0-9a-fA-F]{64}",
-            str(adjudication.get("reviewer_qualification_source_sha256") or ""),
-        )
+        and re.fullmatch(r"[0-9a-fA-F]{64}", str(adjudication.get("reviewer_qualification_source_sha256") or ""))
         and adjudication.get("rationale")
         and adjudication.get("status") == "APPROVED"
         and adjudication.get("approval_reference")
-        and approved_rule_id == adjudication.get("rule_id")
-        and re.fullmatch(r"[0-9a-fA-F]{64}", approved_source_hash)
-        and approved_effective_from
-        and isinstance(temporal_bindings, list)
-        and len(temporal_bindings) > 0
+        and adjudication.get("approved_rule_id") == rule_id
+        and str(adjudication.get("approved_source_sha256") or "").lower() == str(source_sha256 or "").lower()
+        and re.fullmatch(r"[0-9a-fA-F]{64}", str(adjudication.get("approved_source_sha256") or ""))
+        and str(adjudication.get("approved_effective_from") or "") == (effective_from.isoformat() if effective_from else "")
+        and adjudication.get("approved_effective_to_exclusive") == (effective_to_exclusive.isoformat() if effective_to_exclusive else None)
+        and adjudication.get("approved_temporal_versions") == expected_versions
         and approved_at.astimezone(UTC) <= datetime.now(UTC) < expires_at.astimezone(UTC)
     )
 
@@ -640,7 +648,13 @@ def assess_proposition_application(
     ]
     authority_ready = _authority_is_usable(proposition.authority)
     qualifications_ready = _qualified_legal_reviewer_adjudication(
-        proposition.adjudication, qualified_legal_reviewer_ids
+        proposition.adjudication,
+        qualified_legal_reviewer_ids,
+        rule_id=proposition.rule_id,
+        source_sha256=proposition.authority.source_sha256,
+        effective_from=proposition.temporal.effective_from,
+        effective_to_exclusive=proposition.temporal.effective_to_exclusive,
+        temporal_versions=proposition.temporal_versions,
     )
     conditions_ready = all(
         item.get("status") == "ADJUDICATED" for item in proposition.conditions
