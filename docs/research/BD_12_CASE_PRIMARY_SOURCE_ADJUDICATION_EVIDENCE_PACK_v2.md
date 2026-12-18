@@ -276,3 +276,31 @@ Use `BD_12_CASE_EVIDENCE_BUNDLE_SPEC_v2.csv` for the current evidence intake sch
 - Metrics: NOT COMPUTABLE.
 
 The 12 independent sheets remain review workpapers. Two qualified Bangladesh counsel must independently assess each legal proposition and its dependencies, and evidence reviewers must separately assess each factual bundle. Unresolved disagreements remain unresolved; no software or researcher label substitutes for counsel adjudication.
+
+
+## 12. Source-chain update — 19 December 2026
+
+This addendum supersedes the older status statements above where they say the four Companies Act/FRA binaries or the FRC Gazette binaries are still awaiting repository archival. The current research branch now contains the permanent binaries and manifests. The four core PDFs were independently SHA-256 recomputed from exact repository bytes and matched the previously captured Actions artifact hashes:
+
+| Instrument | Bytes | SHA-256 |
+|---|---:|---|
+| SRO 321-Law/1994 | 73,337 | `d6635802c5a1c18623cd3641d2e9905e81b4acdd57685ad1b56eeba3c3bc21ba` |
+| Act 7/2020 | 107,115 | `e77a7a1d045cdb7d8d234aa0be7acf70055181b8e666c709d808462c8f60dfb5` |
+| Act 24/2020 | 205,042 | `66634fe8f2d520585f39e89a87346898fc2e39daaa4f5cb38343582e37cb5d13` |
+| FRA 2015, Act 16 | 252,664 | `4521930145d4d1af972f12bce4e16d7b9c92393ef1993578f3270c3940e66242` |
+
+The six FRC binaries are in `docs/research/source_archive/fra_frc/` with `FRC_GAZETTE_BINARY_MANIFEST.json`. Their byte integrity does not resolve Bangla translation, authenticity review, PIE threshold interaction or temporal application.
+
+### 12.1 Original Companies Act Gazette — physical archive lead
+
+The original Act XVIII/1994 Gazette is not yet in the repository, but it is no longer accurate to say no archival lead exists. IUB Library catalogue records *The Bangladesh Gazette — 1994, Act 1–26, Ordinance 1–9*, volume XXIII, held in Reference Stacks, call number `340.095492 B2161 1994`, barcode `026436`: https://opac.iub.edu.bd/cgi-bin/koha/opac-detail.pl?biblionumber=24075&shelfbrowse_itemnumber=29753. The exact Act page, Gazette issue/date and a page scan still must be obtained. The September 1994 DPP extraordinary index inspected does not display an Act XVIII entry; that index alone does not prove the Act was not published in the annual Gazette volume.
+
+SRO 321 is a separate commencement instrument. Preserve its instrument date (10-Nov-1994), printed Gazette masthead date (14-Nov-1994) and operative date (1-Dec-1994) as separate facts.
+
+### 12.2 Companies Act HTML capture discrepancy
+
+The 10-Dec-2026 source register records the 2,030,544-byte HTML capture hash `c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f`. The exact historical bytes have not been recovered. Current repository HTML hash is `6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89`; Actions artifact HTML hash is `2db897f169eb0753435b21b816e5eef13b29351ae49a45705b90ad5fa08146b8`. Same byte length does not make these captures identical. Three-way reconciliation remains open.
+
+### 12.3 Current adjudication boundary
+
+The 12-case source-to-proposition ledger is at `docs/research/BD_12_CASE_SOURCE_TO_PROPOSITION_CLOSURE_v1.md`. ACC-002 and AGM-001/AGM-002 workpapers have updated source references and independent-review slots. No real-company factual bundle has been received; no independent reviewer has signed; no substantive gold label is frozen; no benchmark has been executed. Keep every case in `GOLD_REVIEW` or source-failure status as applicable. Do not use these workpapers to release NLC production scores.
