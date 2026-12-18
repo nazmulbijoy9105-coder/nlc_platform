@@ -17,7 +17,8 @@ from canonical_architecture.legal_proposition import (
     EvidenceLink,
     QualifiedLegalProposition,
     TemporalQualification,
-    QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
+)
+from canonical_architecture.legal_rule_metadata import LEGAL_RULE_METADATA_REGISTRY
 )
 
 
@@ -125,7 +126,9 @@ async def load_runtime_legal_propositions(
     it is a candidate/review-required revision. Thus a later unapproved revision
     blocks an older approved revision instead of silently falling back to it.
     """
-    registry = dict(QUALIFIED_LEGAL_PROPOSITION_REGISTRY)
+    # Only rows returned by the persisted database register enter this map.
+    # Missing rows are missing approvals, never invitations to use candidates.
+    registry: dict[str, QualifiedLegalProposition] = {}
     reviewer_ids: set[str] = set()
     result = await session.execute(
         text(
@@ -139,7 +142,7 @@ async def load_runtime_legal_propositions(
         if not isinstance(payload, dict):
             continue
         rule_id = str(payload.get("rule_id") or "")
-        if rule_id not in registry:
+        if rule_id not in LEGAL_RULE_METADATA_REGISTRY:
             continue
         reviewer_verified = row["reviewer_qualification_verified"] is True
         source_verified = row["source_artifacts_verified"] is True
