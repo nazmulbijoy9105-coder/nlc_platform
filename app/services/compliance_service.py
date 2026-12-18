@@ -869,7 +869,15 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 "Deadline registry refresh failed; deadline findings remain NOT_EVALUATED"
             )
         output = engine.evaluate(profile)
-        from canonical_architecture.rjsc_scope import filter_rjsc_items
+        from canonical_architecture.rjsc_scope import (
+            RJSC_PARTIAL_RULE_IDS,
+            filter_rjsc_items,
+        )
+        informational_flags = [
+            {"rule_id": flag.rule_id}
+            for flag in output.flags
+            if getattr(flag, "rule_id", None) in RJSC_PARTIAL_RULE_IDS
+        ]
         output.flags = filter_rjsc_items(output.flags)
 
         # Persist a temporal selection trace for every canonical rule on every
@@ -1813,6 +1821,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 output.flags,
                 applicability_results=applicability_results,
                 catalogue_identity_conflicts=catalogue_identity_conflicts or {},
+                informational_flags=informational_flags,
             )
         )
         rule_outcomes_hash = hash_rule_outcomes_snapshot(rule_outcomes_snapshot)
