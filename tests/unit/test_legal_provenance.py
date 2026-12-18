@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 from datetime import date
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -15,6 +16,9 @@ from app.api.legal_provenance import (
     _source_state,
     _product_owner_acceptance_is_active,
 )
+ROOT = Path(__file__).resolve().parents[2]
+
+
 from app.services.legal_deadline_engine import (
     DeadlineRule,
     calculate_deadline,
