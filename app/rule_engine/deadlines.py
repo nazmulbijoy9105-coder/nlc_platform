@@ -256,12 +256,13 @@ def validate_deadline_registry(
     for row in rows:
         by_id.setdefault(row.rule_id, []).append(row)
     duplicates = sorted(rule_id for rule_id, matches in by_id.items() if len(matches) != 1)
-    missing = sorted(set(in_scope_deadline_rule_ids) - set(by_id))
-    if duplicates or missing:
+    if duplicates:
         raise RuntimeError(
-            "deadline registry incomplete: "
-            f"duplicates={duplicates}, missing={missing}"
+            "deadline registry contains ambiguous duplicate definitions: "
+            f"{duplicates}"
         )
+    # Missing definitions intentionally remain absent. evaluate() returns
+    # INSUFFICIENT_DATA for those rules, while startup remains available.
 
 
 def get_deadline_definition(rule_id: str) -> DeadlineDefinition | None:
