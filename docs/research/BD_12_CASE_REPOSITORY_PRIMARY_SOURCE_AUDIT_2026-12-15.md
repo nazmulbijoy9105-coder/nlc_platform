@@ -147,3 +147,23 @@ Its displayed entries run from 1-Sep (SRO 264-Law/94) through 29-Sep (SRO 282-La
 - The Bangla enacted text remains the controlling text in any conflict under s.404.
 
 No change to the source-completeness gate: 12-case legal-source completeness remains NOT PASSED; no gold-standard labels or benchmark execution are authorised.
+
+
+## 6. Proposed Companies Act 2026 — prospective impact review (18-Dec-2026)
+
+A later comparative draft PDF bearing a Government of Bangladesh / Ministry of Commerce masthead was reviewed. The retrieved copy is hosted on a non-government website; official Ministry-hosted binary, document identifier, revision metadata and hash have not been authenticated. FBCCI's official website confirms a 7-Sep-2026 consultation on a proposal titled “Company Act, 1994 (Third Amendment-2026)”; the Financial Express reported on 28-Nov-2026 that the Ministry had unveiled a draft Companies Act 2026. The exact relationship between the September consultation draft and later replacement-Act comparative PDF is unresolved.
+
+The comparative draft proposes changes relevant to the pilot:
+- s.81 extension-application wording;
+- s.85 express electronic notice/meeting modes;
+- s.159 charge-registration period from 21 to 30 days;
+- new s.181A electronic accounting and immutable audit-trail records;
+- new s.183A financial-reporting standards framework and s.183B small-company reporting route;
+- penalty/enforcement changes in ss.36 and 77;
+- deletion of s.210(3), while the visible s.210(1)-(2) wording is retained.
+
+The comparative text appears to preserve core s.181 duties and its 12-year retention wording. The new s.181A retention cross-reference to proposed s.339 (five years in the draft rationale) requires careful reconciliation with s.181(5) and the longest-period rule. No direct s.96 or s.34 amendment was identified in the text reviewed; absence from the inspected comparative table is not proof of no amendment.
+
+**Disposition:** all proposed changes are draft-only and non-operative. They must not alter historical benchmark legal labels or current compliance conclusions. Record the proposal in a separate proposal layer and require official Ministry copy, revision history, final enactment and commencement/savings clauses before updating the operative source resolver.
+
+Detailed case-by-case impact: `docs/research/BD_COMPANIES_ACT_2026_DRAFT_IMPACT_ON_12_CASES_v1.md`.
