@@ -3,9 +3,6 @@ from datetime import date
 
 import pytest
 
-from app.rule_engine.engine import RuleState
-
-
 pytestmark = [pytest.mark.unit, pytest.mark.rule]
 
 
