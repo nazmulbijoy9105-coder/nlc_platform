@@ -17,7 +17,7 @@ from enum import StrEnum
 from typing import Iterable, Iterator
 from zoneinfo import ZoneInfo
 
-from app.compliance.fact_provenance import business_date_today
+from app.compliance.fact_provenance import business_date_today as business_date_today
 
 
 DEFAULT_TIMEZONE = "Asia/Dhaka"
