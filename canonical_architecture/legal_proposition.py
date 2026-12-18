@@ -182,9 +182,23 @@ def _temporal_versions_are_resolved(versions: tuple[Mapping[str, Any], ...]) -> 
 def _qualified_legal_reviewer_adjudication(
     adjudication: Mapping[str, Any], qualified_legal_reviewer_ids: frozenset[str] | None
 ) -> bool:
-    """Require a qualified internal or external legal reviewer, not external counsel sign-off."""
+    """Require a qualified reviewer and a current, exact, unrevoked approval binding."""
     reviewer_id = str(adjudication.get("reviewer_id") or "")
     verifier_id = str(adjudication.get("reviewer_qualification_verified_by") or "")
+    approved_at_raw = adjudication.get("approved_at")
+    expires_at_raw = adjudication.get("expires_at")
+    try:
+        approved_at = datetime.fromisoformat(str(approved_at_raw).replace("Z", "+00:00"))
+        expires_at = datetime.fromisoformat(str(expires_at_raw).replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return False
+    if approved_at.tzinfo is None or expires_at.tzinfo is None:
+        return False
+    approved_rule_id = adjudication.get("approved_rule_id")
+    approved_source_hash = str(adjudication.get("approved_source_sha256") or "")
+    approved_effective_from = adjudication.get("approved_effective_from")
+    approved_effective_to = adjudication.get("approved_effective_to_exclusive")
+    temporal_bindings = adjudication.get("approved_temporal_versions")
     return bool(
         qualified_legal_reviewer_ids is not None
         and reviewer_id in qualified_legal_reviewer_ids
@@ -199,8 +213,14 @@ def _qualified_legal_reviewer_adjudication(
         )
         and adjudication.get("rationale")
         and adjudication.get("status") == "APPROVED"
+        and adjudication.get("approval_reference")
+        and approved_rule_id == adjudication.get("rule_id")
+        and re.fullmatch(r"[0-9a-fA-F]{64}", approved_source_hash)
+        and approved_effective_from
+        and isinstance(temporal_bindings, list)
+        and len(temporal_bindings) > 0
+        and approved_at.astimezone(UTC) <= datetime.now(UTC) < expires_at.astimezone(UTC)
     )
-
 
 def _qualification_items(keys: tuple[str, ...], kind: str) -> tuple[dict[str, Any], ...]:
     # Keys identify required facts; they are not silently promoted to legal
