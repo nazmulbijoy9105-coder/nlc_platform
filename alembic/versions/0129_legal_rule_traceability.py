@@ -186,6 +186,7 @@ def upgrade() -> None:
         CREATE FUNCTION public.nlc_validate_legal_rule_provision_identity()
         RETURNS trigger
         LANGUAGE plpgsql
+        AS $function$
         AS $$
         DECLARE
             expected_obligation_key text;
@@ -219,6 +220,7 @@ def upgrade() -> None:
             END IF;
             RETURN NEW;
         END;
+        $function$
         $$
     """)
     op.execute(

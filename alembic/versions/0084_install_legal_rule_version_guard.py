@@ -49,6 +49,10 @@ def upgrade() -> None:
             "OR pg_has_role(session_user, 'pg_database_owner', 'USAGE')"
         )
     ).scalar_one()
+    if not migration_role_is_controlled:
+        raise RuntimeError(
+            "Legal-rule guard migration requires nlc_migration_user with "
+            "nlc_migration_owner active through its SET-only membership"
     if not migration_principal_is_trusted:
         raise RuntimeError(
             "Legal-rule guard migration requires nlc_migration_user with "
@@ -66,6 +70,10 @@ def upgrade() -> None:
         DECLARE
             actor_id uuid;
         BEGIN
+            -- Direct database-owner sessions and the dedicated migration
+            -- login/owner pair are trusted migration principals. The runtime
+            -- role is not a member of nlc_migration_owner and cannot bypass
+            -- the SUPER_ADMIN snapshot requirement.
             -- The dedicated migration login may bypass the interactive
             -- SUPER_ADMIN snapshot requirement only through its SET-only
             -- membership in the non-login migration-owner role. Direct
