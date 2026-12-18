@@ -79,7 +79,7 @@ class LegalDeadlineDefinition(Base):
         ),
         CheckConstraint(
             "rule_id NOT IN ('AGM-003','AGM-004') OR "
-            "(deadline_direction = 'BEFORE_EVENT' AND counting_convention = 'CLEAR_DAYS')",
+            "(deadline_direction = 'BEFORE_EVENT' AND counting_convention = 'CLEAR_DAYS' AND exclude_trigger_day IS TRUE)",
             name="ck_legal_deadline_agm_notice_clear_days",
         ),
         CheckConstraint(
@@ -91,18 +91,22 @@ class LegalDeadlineDefinition(Base):
             "AND btrim(form) <> '' AND form <> 'UNRESOLVED' "
             "AND anchor_event IS NOT NULL AND btrim(anchor_event) <> '' "
             "AND anchor_event <> 'UNRESOLVED' AND \"offset\" >= 0 "
-            "AND unit IN ('DAY','DAYS','MONTH','MONTHS') "
+            "AND unit IN ('DAY','DAYS','CLEAR_DAYS','MONTH','MONTHS') AND exclude_trigger_day IS NOT NULL "
             "AND statutory_section IS NOT NULL AND btrim(statutory_section) <> '' "
             "AND source_url IS NOT NULL AND source_url LIKE 'https://%' "
             "AND adjustment IN ('NONE','FOLLOWING','PRECEDING') "
-            "AND (adjustment = 'NONE' OR (holiday_calendar_version IS NOT NULL "
-            "AND btrim(holiday_calendar_version) <> '' AND holiday_source_citation IS NOT NULL "
-            "AND btrim(holiday_source_citation) <> '' AND weekend_days <> '[]'::jsonb)) "
+            "AND (adjustment = 'NONE' OR (holiday_calendar_complete IS TRUE "
+            "AND holiday_calendar_start IS NOT NULL AND holiday_calendar_end IS NOT NULL "
+            "AND holiday_calendar_start <= holiday_calendar_end AND holidays <> '[]'::jsonb "
+            "AND holiday_calendar_version IS NOT NULL AND btrim(holiday_calendar_version) <> '' "
+            "AND holiday_source_citation IS NOT NULL AND btrim(holiday_source_citation) <> '' "
+            "AND weekend_days <> '[]'::jsonb)) "
             "AND (holidays = '[]'::jsonb OR (holiday_calendar_version IS NOT NULL "
             "AND btrim(holiday_calendar_version) <> '' AND holiday_source_citation IS NOT NULL "
             "AND btrim(holiday_source_citation) <> '')) "
             "AND counting_convention IN ('CALENDAR_DAYS','CLEAR_DAYS') "
-            "AND (counting_convention <> 'CLEAR_DAYS' OR deadline_direction = 'BEFORE_EVENT'))",
+            "AND (counting_convention <> 'CLEAR_DAYS' OR "
+            "(deadline_direction = 'BEFORE_EVENT' AND exclude_trigger_day IS TRUE)))",
             name="ck_legal_deadline_enabled_complete",
         ),
     )
@@ -137,11 +141,14 @@ class LegalDeadlineDefinition(Base):
     offset: Mapped[int] = mapped_column(Integer, nullable=False)
     unit: Mapped[str] = mapped_column(String(20), nullable=False)
     adjustment: Mapped[str] = mapped_column(String(20), nullable=False, server_default="NONE")
-    exclude_trigger_day: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
+    exclude_trigger_day: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
     effective_from: Mapped[date] = mapped_column(Date, nullable=False)
     effective_to: Mapped[date | None] = mapped_column(Date, nullable=True)
     holiday_calendar_version: Mapped[str | None] = mapped_column(String(100), nullable=True)
     holiday_source_citation: Mapped[str | None] = mapped_column(Text, nullable=True)
+    holiday_calendar_complete: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
+    holiday_calendar_start: Mapped[date | None] = mapped_column(Date, nullable=True)
+    holiday_calendar_end: Mapped[date | None] = mapped_column(Date, nullable=True)
     holidays: Mapped[list[Any]] = mapped_column(JSONB, nullable=False, server_default=text("'[]'::jsonb"))
     weekend_days: Mapped[list[int]] = mapped_column(JSONB, nullable=False, server_default=text("'[]'::jsonb"))
     created_by: Mapped[uuid.UUID] = mapped_column(
