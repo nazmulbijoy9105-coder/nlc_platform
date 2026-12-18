@@ -136,3 +136,13 @@ def test_legacy_production_rehearsal_cannot_connect_to_obsolete_neon():
     assert "LEGACY_REHEARSAL_DISABLED = True" in script
     assert "if LEGACY_REHEARSAL_DISABLED:" in script
     assert "must not connect" in script
+
+
+def test_obsolete_neon_jobs_are_disabled_until_new_production_target_is_validated():
+    ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    production = (ROOT / ".github/workflows/production-release.yml").read_text(encoding="utf-8")
+    role_audit = (ROOT / ".github/workflows/neon-role-membership-audit.yml").read_text(encoding="utf-8")
+    assert "neon-staging-fresh-install:" in ci
+    assert "    if: false" in ci[ci.index("neon-staging-fresh-install:"):ci.index("  ", ci.index("neon-staging-fresh-install:") + 5)]
+    assert "if: false" in production[production.index("  release:"):]
+    assert "if: false" in role_audit[role_audit.index("  audit-role-memberships:"):]
