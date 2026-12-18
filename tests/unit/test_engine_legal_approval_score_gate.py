@@ -47,3 +47,85 @@ def test_incomplete_persisted_approval_snapshot_withholds_score_even_if_switch_o
     assert result.risk_band == Severity.NOT_EVALUATED
     assert result.exposure_band is None
     assert result.override_reason == "LEGAL_APPROVAL_SNAPSHOT_INCOMPLETE"
+
+
+def test_every_in_scope_product_rule_requires_current_persisted_approval(monkeypatch):
+    import app.rule_engine.engine as engine_module
+    import canonical_architecture.legal_proposition as proposition_module
+
+    required = engine_module.PRODUCT_SCORING_RULE_IDS.intersection(
+        engine_module.RJSC_IN_SCOPE_RULE_IDS
+    )
+    assert required
+    company = CompanyProfile(
+        company_id="all-rule-approval-test",
+        company_name="Synthetic approval snapshot test company",
+    )
+    company.legal_proposition_registry = {rule_id: object() for rule_id in required}
+    company.qualified_legal_reviewer_ids = frozenset({"qualified-reviewer"})
+    checked = []
+
+    def approved(rule_id, **kwargs):
+        checked.append(rule_id)
+        assert kwargs["require_persisted"] is True
+        assert kwargs["proposition_registry"] is company.legal_proposition_registry
+        return {"authorized": True}
+
+    monkeypatch.setattr(
+        proposition_module, "proposition_authorization_status", approved
+    )
+    assert engine_module.persisted_scoring_approval_snapshot_complete(company) is True
+    assert set(checked) == set(required)
+    assert len(checked) == len(required)
+
+
+def test_one_missing_or_expired_persisted_approval_blocks_all_scoring(monkeypatch):
+    import app.rule_engine.engine as engine_module
+    import canonical_architecture.legal_proposition as proposition_module
+
+    required = sorted(
+        engine_module.PRODUCT_SCORING_RULE_IDS.intersection(
+            engine_module.RJSC_IN_SCOPE_RULE_IDS
+        )
+    )
+    company = CompanyProfile(
+        company_id="incomplete-approval-test",
+        company_name="Synthetic incomplete approval test company",
+    )
+    company.legal_proposition_registry = {rule_id: object() for rule_id in required}
+    company.qualified_legal_reviewer_ids = frozenset({"qualified-reviewer"})
+    checked = []
+
+    def approved(rule_id, **kwargs):
+        checked.append(rule_id)
+        return {
+            "authorized": rule_id != required[-1],
+            "reason": "EXPIRED_OR_MISSING_APPROVAL",
+        }
+
+    monkeypatch.setattr(
+        proposition_module, "proposition_authorization_status", approved
+    )
+    assert engine_module.persisted_scoring_approval_snapshot_complete(company) is False
+    assert required[-1] in checked
+
+
+def test_unavailable_or_candidate_only_approval_snapshot_fails_closed():
+    import app.rule_engine.engine as engine_module
+
+    company = CompanyProfile(
+        company_id="unavailable-approval-test",
+        company_name="Synthetic unavailable approval test company",
+    )
+    assert engine_module.persisted_scoring_approval_snapshot_complete(company) is False
+    company.legal_proposition_registry = {}
+    company.qualified_legal_reviewer_ids = frozenset({"untrusted"})
+    assert engine_module.persisted_scoring_approval_snapshot_complete(company) is False
+    company.legal_proposition_registry = {
+        rule_id: object()
+        for rule_id in engine_module.PRODUCT_SCORING_RULE_IDS.intersection(
+            engine_module.RJSC_IN_SCOPE_RULE_IDS
+        )
+    }
+    company.legal_proposition_load_failed = True
+    assert engine_module.persisted_scoring_approval_snapshot_complete(company) is False
