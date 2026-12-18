@@ -760,9 +760,11 @@ jobs:
 
 
   neon-staging-fresh-install:
-    # Credentialed Neon rehearsals run only from trusted main via manual dispatch.
-    # Never execute pull-request code in a job that receives NEON_API_KEY.
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    # Retired legacy job: it targets the obsolete shiny-mode Neon project.
+    # The active replacement is .github/workflows/neon-alembic-rehearsal.yml,
+    # pinned to winter-river-11333171 / br-sweet-grass-bi0r2b5e.
+    # Keep this job disabled so manual CI dispatch cannot touch the old project.
+    if: false
     needs: [unit-tests]
     runs-on: ubuntu-latest
     timeout-minutes: 90
