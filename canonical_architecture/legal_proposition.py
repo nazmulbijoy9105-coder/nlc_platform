@@ -590,7 +590,15 @@ def proposition_authorization_status(
         )
         and bool(adjudication.get("reviewer_id"))
         and bool(adjudication.get("rationale"))
-        and _qualified_legal_reviewer_adjudication(adjudication, qualified_legal_reviewer_ids)
+        and _qualified_legal_reviewer_adjudication(
+            adjudication,
+            qualified_legal_reviewer_ids,
+            rule_id=proposition.rule_id,
+            source_sha256=proposition.authority.source_sha256 or "",
+            effective_from=proposition.temporal.effective_from,
+            effective_to_exclusive=proposition.temporal.effective_to_exclusive,
+            temporal_versions=proposition.temporal_versions,
+        )
     )
     authorized = proposition.validation_state == "VALIDATED" and required_fields_resolved
     return {
