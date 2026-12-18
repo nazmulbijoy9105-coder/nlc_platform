@@ -1,6 +1,7 @@
 import asyncio
 from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
 
 import pytest
 
@@ -17,6 +18,8 @@ from app.rule_engine.deadlines import (
     use_deadline_registry,
     validate_deadline_registry,
 )
+
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def row(days: int = 21, *, enabled: bool = True, scope: str = "RJSC_ONLY"):
