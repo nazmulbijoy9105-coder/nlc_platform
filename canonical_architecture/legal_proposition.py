@@ -229,7 +229,7 @@ def _qualified_legal_reviewer_adjudication(
         and re.fullmatch(r"[0-9a-fA-F]{64}", str(adjudication.get("approved_source_sha256") or ""))
         and str(adjudication.get("approved_effective_from") or "") == (effective_from.isoformat() if effective_from else "")
         and adjudication.get("approved_effective_to_exclusive") == (effective_to_exclusive.isoformat() if effective_to_exclusive else None)
-        and adjudication.get("approved_temporal_versions") == expected_versions
+        and _plain_json_value(adjudication.get("approved_temporal_versions")) == expected_versions
         and approved_at.astimezone(UTC) <= datetime.now(UTC) < expires_at.astimezone(UTC)
     )
 
