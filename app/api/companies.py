@@ -190,6 +190,11 @@ class PrivateCompanyClassificationResponse(BaseModel):
     evidence_refs: dict[str, str]
 
 
+class PrivateCompanyClassificationRevocationRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    reason: str = Field(min_length=20, max_length=4000)
+
+
 class CompanyChargeCreateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     creation_date: date
@@ -850,6 +855,47 @@ async def verify_private_company_classification(
             "rjsc_incorporation_and_opc_exclusion": company.private_company_opc_exclusion_evidence_ref,
         },
     )
+
+
+@router.post(
+    "/{company_id}/private-company-classification/revoke",
+    dependencies=[
+        Depends(require_roles("LEGAL_STAFF", "SUPER_ADMIN")),
+        Depends(require_company_access("company_id")),
+    ],
+    summary="Revoke stale statutory private-company classification",
+)
+async def revoke_private_company_classification(
+    company_id: uuid.UUID,
+    body: PrivateCompanyClassificationRevocationRequest,
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db_for_user),
+):
+    """Revoke classification when Articles or membership evidence changes."""
+    service = CompanyService(db, actor_id=current_user.id)
+    try:
+        company = await service.revoke_private_company_classification(company_id)
+    except ValueError as exc:
+        await db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(exc),
+        ) from exc
+
+    await ActivityService(db).log(
+        action="PRIVATE_COMPANY_CLASSIFICATION_REVOKED",
+        resource_type="company",
+        resource_id=str(company.id),
+        description=f"Revoked section 2(1)(t) classification: {body.reason.strip()}",
+        ip_address=request.client.host if request.client else None,
+        actor_user_id=current_user.id,
+    )
+    return {
+        "company_id": str(company.id),
+        "classification_status": "REVIEW_REQUIRED",
+        "reason": body.reason.strip(),
+    }
 
 
 @router.get("/{company_id}", response_model=CompanyResponse, dependencies=[Depends(require_company_access("company_id"))], summary="Get company")
