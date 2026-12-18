@@ -2704,6 +2704,162 @@ class NLCRuleEngine:
                 },
             ))
             return
+        # Section 36 first-list obligation is a separate 18-calendar-month
+        # clock from incorporation; it is not the annual recurrence anchor.
+        incorporation_verified = (
+            c.incorporation_date is not None
+            and "incorporation_date" in verified
+            and self._fact_has_evidence_context(c, "incorporation_date")
+        )
+        if not incorporation_verified:
+            self._add_flag(ComplianceFlag(
+                rule_id="AR-001",
+                flag_code="FIRST_ANNUAL_LIST_INCORPORATION_DATE_UNVERIFIED",
+                severity=Severity.NOT_EVALUATED,
+                score_impact=0,
+                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                description=(
+                    "The first Section 36 annual-list deadline cannot be calculated "
+                    "without independently verified incorporation-date evidence."
+                ),
+                statutory_basis="Section 36(1)–(3), Companies Act 1994 (Bangladesh)",
+                state=RuleState.UNKNOWN,
+                eval_state="UNKNOWN",
+            ))
+        else:
+            first_list_event_type = CalendarEventType.FIRST_ANNUAL_LIST
+            first_list_deadline = deadline_due_date_for_rule(
+                "AR-001", c.incorporation_date, event_type=first_list_event_type
+            )
+            first_list_definition = get_deadline_definition(
+                "AR-001", c.incorporation_date, event_type=first_list_event_type
+            )
+            first_list_period_value = (
+                first_list_definition.deadline_value
+                if first_list_definition and first_list_definition.deadline_value is not None
+                else first_list_definition.deadline_days if first_list_definition else None
+            )
+            first_list_period_unit = (
+                "calendar months"
+                if first_list_definition
+                and first_list_definition.deadline_unit in {"MONTH", "MONTHS"}
+                else "calendar days"
+            )
+            first_list_status_verified = (
+                c.first_annual_list_status_verified is True
+                and c.first_annual_list_filed is not None
+                and bool(c.first_annual_list_status_evidence_ref)
+                and c.first_annual_list_status_verified_at is not None
+                and bool(c.first_annual_list_status_verified_by)
+            )
+            if first_list_deadline is None:
+                first_list_code = "FIRST_ANNUAL_LIST_DEADLINE_UNRESOLVED"
+                first_list_description = (
+                    "The source-linked first-list definition (18 calendar months from "
+                    "incorporation) is unavailable or not activated; no deadline is inferred."
+                )
+                first_list_state = RuleState.UNKNOWN
+                first_list_eval_state = "UNKNOWN"
+            elif not first_list_status_verified:
+                first_list_code = "FIRST_ANNUAL_LIST_STATUS_UNVERIFIED"
+                first_list_description = (
+                    "The first Section 36 annual-list filing status is not independently "
+                    "verified against RJSC evidence; no default is inferred."
+                )
+                first_list_state = RuleState.UNKNOWN
+                first_list_eval_state = "UNKNOWN"
+            elif c.first_annual_list_filed is False and self.today > first_list_deadline:
+                first_list_delay = (self.today - first_list_deadline).days
+                self._add_flag(ComplianceFlag(
+                    rule_id="AR-001",
+                    flag_code="FIRST_ANNUAL_LIST_DEFAULT",
+                    severity=Severity.RED if first_list_delay > 90 else Severity.YELLOW,
+                    score_impact=self._graduated_ar_deduction(first_list_delay),
+                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                    description=(
+                        f"Authenticated RJSC evidence confirms the first Section 36 "
+                        f"annual list was not filed within the source-linked "
+                        f"{first_list_period_value} {first_list_period_unit} from incorporation. "
+                        f"Overdue by {first_list_delay} days."
+                    ),
+                    statutory_basis="Section 36(1)–(3), Companies Act 1994 (Bangladesh)",
+                    detail={
+                        "incorporation_date": c.incorporation_date.isoformat(),
+                        "statutory_deadline": first_list_deadline.isoformat(),
+                        "delay_days": first_list_delay,
+                        "deadline_period_value": first_list_period_value,
+                        "deadline_period_unit": first_list_period_unit,
+                        "evidence_ref": c.first_annual_list_status_evidence_ref,
+                        "verified_at": str(c.first_annual_list_status_verified_at),
+                        "verified_by": c.first_annual_list_status_verified_by,
+                    },
+                ))
+            elif (
+                c.first_annual_list_filed is True
+                and c.first_annual_list_filed_date is not None
+                and c.first_annual_list_filed_date > first_list_deadline
+            ):
+                first_list_delay = (
+                    c.first_annual_list_filed_date - first_list_deadline
+                ).days
+                self._add_flag(ComplianceFlag(
+                    rule_id="AR-001",
+                    flag_code="FIRST_ANNUAL_LIST_FILED_LATE",
+                    severity=Severity.RED if first_list_delay > 90 else Severity.YELLOW,
+                    score_impact=self._graduated_ar_deduction(first_list_delay),
+                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                    description=(
+                        f"The first Section 36 annual list was filed {first_list_delay} "
+                        f"days after the source-linked {first_list_period_value} "
+                        f"{first_list_period_unit} incorporation deadline."
+                    ),
+                    statutory_basis="Section 36(1)–(3), Companies Act 1994 (Bangladesh)",
+                    detail={
+                        "incorporation_date": c.incorporation_date.isoformat(),
+                        "filed_date": c.first_annual_list_filed_date.isoformat(),
+                        "statutory_deadline": first_list_deadline.isoformat(),
+                        "delay_days": first_list_delay,
+                        "evidence_ref": c.first_annual_list_status_evidence_ref,
+                        "verified_at": str(c.first_annual_list_status_verified_at),
+                        "verified_by": c.first_annual_list_status_verified_by,
+                    },
+                ))
+            elif (
+                c.first_annual_list_filed is True
+                and c.first_annual_list_filed_date is None
+            ):
+                first_list_code = "FIRST_ANNUAL_LIST_STATUS_CONTRADICTORY"
+                first_list_description = (
+                    "First annual-list status is verified as filed but the filing date is missing."
+                )
+                first_list_state = RuleState.CONTRADICTORY
+                first_list_eval_state = "UNKNOWN"
+            else:
+                first_list_code = None
+                first_list_description = ""
+                first_list_state = RuleState.UNKNOWN
+                first_list_eval_state = "UNKNOWN"
+            if first_list_deadline is None or not first_list_status_verified or (
+                c.first_annual_list_filed is True
+                and c.first_annual_list_filed_date is None
+            ):
+                self._add_flag(ComplianceFlag(
+                    rule_id="AR-001",
+                    flag_code=first_list_code or "FIRST_ANNUAL_LIST_NOT_EVALUATED",
+                    severity=Severity.NOT_EVALUATED,
+                    score_impact=0,
+                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                    description=first_list_description or "First annual-list status is not evaluable.",
+                    statutory_basis="Section 36(1)–(3), Companies Act 1994 (Bangladesh)",
+                    state=first_list_state,
+                    eval_state=first_list_eval_state,
+                    detail={
+                        "incorporation_date": c.incorporation_date.isoformat(),
+                        "deadline": first_list_deadline.isoformat() if first_list_deadline else None,
+                        "evidence_ref": c.first_annual_list_status_evidence_ref,
+                    },
+                ))
+
         anchor_date = c.annual_list_anchor_date
         if anchor_date is None:
             self._add_flag(ComplianceFlag(
