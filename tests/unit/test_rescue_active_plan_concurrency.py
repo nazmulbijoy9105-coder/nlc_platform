@@ -81,7 +81,11 @@ async def test_service_rejects_second_active_plan_after_company_lock(monkeypatch
     statements = []
     async def execute(statement):
         statements.append(statement)
-        return _result((company_id, "PRIVATE_LIMITED") if len(statements) == 1 else active_plan_id)
+        if len(statements) == 1:
+            return _result((company_id, "PRIVATE_LIMITED"))
+        if len(statements) == 4:
+            return _result(active_plan_id)
+        return _result(None)
 
     db.execute = AsyncMock(side_effect=execute)
     service = RescueService(db)
@@ -92,8 +96,10 @@ async def test_service_rejects_second_active_plan_after_company_lock(monkeypatch
             company_id, engine_output=SimpleNamespace(), score_withheld=True
         )
 
-    assert len(statements) == 2
+    assert len(statements) == 4
     assert "FOR UPDATE" in str(statements[0].compile(dialect=postgresql.dialect()))
+    assert "pg_advisory_xact_lock(918273646)" in str(statements[1])
+    assert "set_config('app.nlc_rescue_runtime'" in str(statements[2])
     service._generate_rescue_plan.assert_not_awaited()
 
 
@@ -107,7 +113,11 @@ async def test_evaluation_can_replace_only_after_its_locked_stale_plan_decision(
     statements = []
     async def execute(statement):
         statements.append(statement)
-        return _result(company_id if len(statements) == 1 else active_plan_id)
+        if len(statements) == 1:
+            return _result((company_id, "PRIVATE_LIMITED"))
+        if len(statements) == 4:
+            return _result(active_plan_id)
+        return _result(None)
 
     db.execute = AsyncMock(side_effect=execute)
     db.begin_nested.return_value = _Savepoint()
