@@ -3,8 +3,8 @@ from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
-revision = "0144_declarative_legal_deadline_table"
-down_revision = "0143_repair_agm001_migration_history"
+revision = "0145_declarative_legal_deadline_table"
+down_revision = "0144_revoke_audit_role_rls_helpers"
 branch_labels = None
 depends_on = None
 
@@ -25,6 +25,16 @@ def upgrade() -> None:
         "legal_deadline_definitions",
         sa.Column("weekend_days", postgresql.JSONB(), nullable=False, server_default=sa.text("'[]'::jsonb")),
         schema="public",
+    )
+    # AGM notice periods are pre-event clear-day requirements. Backfill legacy
+    # rows before enforcing the normalized counting convention constraint.
+    op.execute(
+        """
+        UPDATE public.legal_deadline_definitions
+           SET deadline_direction = 'BEFORE_EVENT',
+               counting_convention = 'CLEAR_DAYS'
+         WHERE rule_id IN ('AGM-003', 'AGM-004')
+        """
     )
     op.create_check_constraint(
         "ck_legal_deadline_days_nonnegative",

@@ -1,11 +1,11 @@
 """Serialize runtime legal evaluations against proposition revision inserts.
 
-Revision ID: 0145_lock_runtime_legal_proposition_revisions
+Revision ID: 0147_lock_runtime_legal_proposition_revisions
 Revises: 0144_revoke_audit_role_rls_helpers
 """
 from alembic import op
 
-revision = "0145_lock_runtime_legal_proposition_revisions"
+revision = "0147_lock_runtime_legal_proposition_revisions"
 down_revision = "0144_revoke_audit_role_rls_helpers"
 branch_labels = None
 depends_on = None

@@ -2,8 +2,8 @@
 from alembic import op
 import sqlalchemy as sa
 
-revision = "0145_evaluation_registry_deadline_hashes"
-down_revision = "0144_declarative_legal_deadline_table"
+revision = "0146_evaluation_registry_deadline_hashes"
+down_revision = "0145_declarative_legal_deadline_table"
 branch_labels = None
 depends_on = None
 

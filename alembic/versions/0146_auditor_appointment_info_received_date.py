@@ -2,8 +2,8 @@
 from alembic import op
 import sqlalchemy as sa
 
-revision = "0146_auditor_appointment_info_received_date"
-down_revision = "0145_evaluation_registry_deadline_hashes"
+revision = "0148_auditor_appointment_info_received_date"
+down_revision = "0146_evaluation_registry_deadline_hashes"
 branch_labels = None
 depends_on = None
 

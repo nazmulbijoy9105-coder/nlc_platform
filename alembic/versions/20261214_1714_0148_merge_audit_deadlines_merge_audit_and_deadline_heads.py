@@ -22,8 +22,8 @@ import sqlalchemy as sa
 
 
 # ── Revision identifiers ──────────────────────────────────────────────
-revision: str = '0148_merge_audit_deadlines'
-down_revision: Union[str, None] = ('0145_lock_runtime_legal_proposition_revisions', '0147_director_event_date_provenance')
+revision: str = '0150_merge_audit_deadlines'
+down_revision: Union[str, None] = ('0147_lock_runtime_legal_proposition_revisions', '0149_director_event_date_provenance')
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

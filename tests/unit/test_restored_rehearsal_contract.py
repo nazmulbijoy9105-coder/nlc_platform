@@ -49,8 +49,9 @@ def test_restored_rehearsal_stays_pinned_to_historical_production_head():
             )
 
     heads = revisions - referenced
-    assert heads == {EXPECTED_HEAD_REVISION}
-    assert EXPECTED_HEAD_REVISION == "0134_evaluation_registry_deadline_hashes"
+    # The repository graph must have one current head. The restored-production
+    # rehearsal intentionally remains pinned to its historical 0132 baseline.
+    assert heads == {"0150_merge_audit_deadlines"}
     repository_heads = revisions - referenced
     assert len(repository_heads) == 1
     assert EXPECTED_HEAD_REVISION == "0132_merge_legal_traceability_and_candidate_ledger"
