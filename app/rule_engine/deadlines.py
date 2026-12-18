@@ -69,7 +69,7 @@ class DeadlineDefinition:
     deadline_direction: str = "AFTER_EVENT"
     counting_convention: str = "CALENDAR_DAYS"
     adjustment: str = "NONE"
-    exclude_trigger_day: bool | None = True
+    exclude_trigger_day: bool | None = None
     holiday_calendar_version: str | None = None
     holiday_source_citation: str | None = None
     holiday_calendar_complete: bool = False
