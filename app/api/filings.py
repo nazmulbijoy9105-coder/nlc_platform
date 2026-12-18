@@ -45,6 +45,7 @@ from app.models.company import Company
 from app.models.filings import AGM, AGMNoticeEvidence, AnnualReturn
 from app.models.people import ShareComplianceEvent, Shareholder, ShareTransfer
 from app.models.user import User
+from app.rule_engine.deadlines import business_date_today
 from app.rule_engine.engine import legal_score_is_released
 from app.services.compliance_calendar import LEGAL_CALENDAR_RELEASED
 from app.services.domain_events import DomainEventType, publish_domain_event
@@ -815,11 +816,13 @@ async def verify_first_annual_list_filing_status(
 ):
     from app.core.company_authorization import ensure_staff_company_scope
 
+    if not body.evidence_ref.strip():
+        raise HTTPException(status_code=422, detail="A non-empty RJSC evidence reference is required.")
     if body.filed and body.filed_date is None:
         raise HTTPException(status_code=422, detail="A verified filed status requires the RJSC filing date.")
     if not body.filed and body.filed_date is not None:
         raise HTTPException(status_code=422, detail="A verified non-filing status cannot carry a filing date.")
-    if body.filed_date is not None and body.filed_date > date.today():
+    if body.filed_date is not None and body.filed_date > business_date_today():
         raise HTTPException(status_code=422, detail="A future RJSC filing date cannot be verified.")
 
     result = await db.execute(
