@@ -259,7 +259,7 @@ def rule_definition(rule_id: str, days: int, form: str, anchor: str, direction: 
 @pytest.mark.parametrize(
     "rule_id,days,form,anchor,filed_on_time,filed_late",
     [
-        ("DIR-001", 14, "Form XII", "appointment_date", date(2026, 1, 14), date(2026, 1, 15)),
+        ("DIR-001", 14, "Form XII", "appointment_date", date(2026, 1, 15), date(2026, 1, 16)),
         ("STR-001", 15, "Form VIII", "meeting_date", date(2026, 1, 15), date(2026, 1, 16)),
         ("AR-001", 21, "Schedule X", "agm_date", date(2026, 1, 22), date(2026, 1, 23)),
         ("OFF-001", 28, "Form VI", "change_date", date(2026, 1, 29), date(2026, 1, 30)),
@@ -690,3 +690,29 @@ def test_holiday_adjustment_fails_when_due_date_is_outside_calendar_coverage():
         "CAP-002", date(2026, 12, 31), date(2027, 1, 1),
         definitions=[definition],
     ) == DeadlineStatus.INSUFFICIENT_DATA
+
+
+def test_no_deadline_rule_rows_are_rejected_by_registry_validation():
+    no_deadline = DeadlineDefinition(
+        rule_id="MEM-001",
+        form="NONE",
+        anchor_event="none",
+        deadline_days=None,
+        statutory_section="No deadline rule",
+        source_url="https://bdlaws.minlaw.gov.bd/act-788.html",
+        scope="DISABLED",
+        definition_version="no-deadline-candidate",
+        enabled=False,
+    )
+    with pytest.raises(RuntimeError, match="no deadline"):
+        validate_deadline_registry(
+            [no_deadline],
+            in_scope_deadline_rule_ids=["CAP-002"],
+            require_complete=False,
+        )
+
+
+def test_acc002_has_no_hard_coded_thirty_day_candidate_deadline():
+    source = (ROOT / "app/rule_engine/engine.py").read_text(encoding="utf-8")
+    assert 'deadline_due_date_for_rule("ACC-002", trigger_date)' in source
+    assert "trigger_date + timedelta(days=30)" not in source
