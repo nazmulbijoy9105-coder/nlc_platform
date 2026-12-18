@@ -268,6 +268,12 @@ class CompanyProfile:
     annual_list_anchor_date: date | None = None
     annual_list_anchor_verified: bool = False
     annual_list_anchor_evidence_ref: str | None = None
+    first_annual_list_filed: bool | None = None
+    first_annual_list_filed_date: date | None = None
+    first_annual_list_status_verified: bool = False
+    first_annual_list_status_evidence_ref: str | None = None
+    first_annual_list_status_verified_at: date | None = None
+    first_annual_list_status_verified_by: str | None = None
     annual_list_filed: bool | None = None
     annual_list_filed_date: date | None = None
     annual_list_filing_status_verified: bool = False
