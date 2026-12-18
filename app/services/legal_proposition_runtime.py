@@ -159,7 +159,7 @@ async def load_runtime_legal_propositions(
             )
         except (KeyError, TypeError, ValueError):
             # A malformed latest revision is not allowed to fall back to an
-            # older approved record. The candidate default remains unauthorized.
+            # older approval; this rule remains absent from the runtime snapshot.
             continue
         registry[rule_id] = proposition
         if reviewer_verified and proposition.adjudication.get("reviewer_id"):
