@@ -283,6 +283,7 @@ class CompanyProfile:
     agm_minutes_prepared: bool | None = None
     first_auditor_appointed: bool | None = None
     first_auditor_appointment_date: Optional[date] = None
+    auditor_appointment_info_received_date: Optional[date] = None
     first_auditor_appointment_verified: bool = False
     first_auditor_appointment_evidence_ref: str | None = None
     first_auditor_appointment_verified_at: date | None = None
