@@ -437,6 +437,48 @@ def test_legal_proposition_approval_endpoint_is_super_admin_only():
         for dependency in route.dependant.dependencies
     )
 
+def test_qualified_legal_reviewer_adjudication_rejects_revoked_metadata():
+    from canonical_architecture.legal_proposition import (
+        _qualified_legal_reviewer_adjudication,
+    )
+    from datetime import datetime, timedelta, timezone
+
+    now = datetime.now(timezone.utc)
+    adjudication = {
+        "reviewer_id": "reviewer-1",
+        "reviewer_qualification_verified_by": "verifier-1",
+        "reviewer_qualification_verified": True,
+        "reviewer_qualification_evidence_ref": "https://example.test/qualification",
+        "reviewer_qualification_verified_at": now.isoformat(),
+        "reviewer_qualification_source_sha256": "a" * 64,
+        "rationale": "Independent review of the source and operative interval.",
+        "status": "APPROVED",
+        "approval_reference": "review-ref-2026-01",
+        "approved_rule_id": "AGM-001",
+        "approved_source_sha256": "b" * 64,
+        "approved_effective_from": "1994-09-12",
+        "approved_effective_to_exclusive": None,
+        "approved_temporal_versions": [],
+        "approved_at": (now - timedelta(minutes=1)).isoformat(),
+        "expires_at": (now + timedelta(days=30)).isoformat(),
+    }
+    kwargs = dict(
+        qualified_legal_reviewer_ids=frozenset({"reviewer-1"}),
+        rule_id="AGM-001",
+        source_sha256="b" * 64,
+        effective_from=date(1994, 9, 12),
+        effective_to_exclusive=None,
+        temporal_versions=(),
+    )
+    assert _qualified_legal_reviewer_adjudication(adjudication, **kwargs) is True
+    assert _qualified_legal_reviewer_adjudication(
+        {**adjudication, "revoked_at": now.isoformat()}, **kwargs
+    ) is False
+    assert _qualified_legal_reviewer_adjudication(
+        {**adjudication, "revocation_status": "REVOKED"}, **kwargs
+    ) is False
+
+
 def test_legal_proposition_approval_revocation_requires_reason():
     assert LegalPropositionApprovalRevocationCreate(
         reason="Revoked after a source authenticity or legal interpretation issue was identified."
