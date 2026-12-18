@@ -94,6 +94,7 @@ def test_private_company_classification_request_requires_all_statutory_criteria(
         "employee_members_excluded": True,
         "joint_holders_counted_once": True,
         "one_person_company_excluded_verified": True,
+        "formation_by_two_or_more_persons_verified": True,
         "member_count": 12,
         "articles_evidence_ref": "rjsc-articles-version-2026",
         "member_register_evidence_ref": "verified-register-of-members-2026",
@@ -109,6 +110,7 @@ def test_private_company_classification_request_requires_all_statutory_criteria(
         "employee_members_excluded",
         "joint_holders_counted_once",
         "one_person_company_excluded_verified",
+        "formation_by_two_or_more_persons_verified",
     ):
         invalid = {**valid, field: False}
         with pytest.raises(ValidationError):
@@ -158,6 +160,7 @@ def test_service_classification_review_rejects_incomplete_criteria_before_databa
                 employee_members_excluded=False,
                 joint_holders_counted_once=True,
                 one_person_company_excluded_verified=True,
+                formation_by_two_or_more_persons_verified=True,
                 member_count=10,
                 articles_evidence_ref="articles-evidence",
                 member_register_evidence_ref="members-evidence",
@@ -216,6 +219,7 @@ def test_0152_migration_preflights_existing_rows_without_mutating_them():
     assert "private_company_employee_exclusion_verified" in migration
     assert "private_company_joint_holders_counted_once_verified" in migration
     assert "private_company_opc_exclusion_verified" in migration
+    assert "private_company_formation_minimum_verified" in migration
     assert "private_company_classification_verified_by" in migration
     assert "Do not delete or relabel them" in migration
     assert "DELETE FROM" not in migration
