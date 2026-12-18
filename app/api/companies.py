@@ -158,9 +158,11 @@ class PrivateCompanyClassificationReviewRequest(BaseModel):
     member_limit_verified: bool
     employee_members_excluded: bool
     joint_holders_counted_once: bool
+    one_person_company_excluded_verified: bool
     member_count: int = Field(ge=1, le=50)
     articles_evidence_ref: str = Field(min_length=5, max_length=2000)
     member_register_evidence_ref: str = Field(min_length=5, max_length=2000)
+    company_registration_evidence_ref: str = Field(min_length=5, max_length=2000)
 
     @model_validator(mode="after")
     def require_all_statutory_criteria(self):
@@ -170,6 +172,7 @@ class PrivateCompanyClassificationReviewRequest(BaseModel):
             self.member_limit_verified,
             self.employee_members_excluded,
             self.joint_holders_counted_once,
+            self.one_person_company_excluded_verified,
         )
         if any(value is not True for value in confirmations):
             raise ValueError(
@@ -808,9 +811,11 @@ async def verify_private_company_classification(
             member_limit_verified=body.member_limit_verified,
             employee_members_excluded=body.employee_members_excluded,
             joint_holders_counted_once=body.joint_holders_counted_once,
+            one_person_company_excluded_verified=body.one_person_company_excluded_verified,
             member_count=body.member_count,
             articles_evidence_ref=body.articles_evidence_ref,
             member_register_evidence_ref=body.member_register_evidence_ref,
+            company_registration_evidence_ref=body.company_registration_evidence_ref,
             reviewed_by=current_user.id,
         )
     except ValueError as exc:
@@ -839,6 +844,7 @@ async def verify_private_company_classification(
             "articles_share_transfer_restriction": company.private_company_share_transfer_restriction_evidence_ref,
             "articles_public_invitation_prohibition": company.private_company_public_invitation_prohibition_evidence_ref,
             "register_of_members": company.private_company_member_limit_evidence_ref,
+            "rjsc_incorporation_and_opc_exclusion": company.private_company_opc_exclusion_evidence_ref,
         },
     )
 
