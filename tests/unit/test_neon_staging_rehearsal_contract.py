@@ -142,7 +142,7 @@ def test_obsolete_neon_jobs_are_disabled_until_new_production_target_is_validate
     ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
     production = (ROOT / ".github/workflows/production-release.yml").read_text(encoding="utf-8")
     role_audit = (ROOT / ".github/workflows/neon-role-membership-audit.yml").read_text(encoding="utf-8")
-    assert "neon-staging-fresh-install:" in ci
-    assert "    if: false" in ci[ci.index("neon-staging-fresh-install:"):ci.index("  ", ci.index("neon-staging-fresh-install:") + 5)]
+    legacy_job_start = ci.index("  neon-staging-fresh-install:")
+    assert "if: false" in ci[legacy_job_start:legacy_job_start + 500]
     assert "if: false" in production[production.index("  release:"):]
     assert "if: false" in role_audit[role_audit.index("  audit-role-memberships:"):]
