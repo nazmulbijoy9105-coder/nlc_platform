@@ -206,6 +206,29 @@ def upgrade() -> None:
         {"previous_timeout": previous_lock_timeout},
     )
 
+    # The transaction guard is written only by SECURITY DEFINER fence functions.
+    # App roles may set arbitrary GUCs and acquire advisory/relation locks, so
+    # neither a marker nor visible lock state alone proves the runtime helper ran.
+    op.execute("""
+        CREATE TABLE public.nlc_runtime_snapshot_guards (
+            transaction_id bigint NOT NULL,
+            backend_pid integer NOT NULL,
+            guard_kind text NOT NULL,
+            created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+            CONSTRAINT ck_nlc_runtime_snapshot_guard_kind
+                CHECK (guard_kind IN ('LEGAL_SNAPSHOT', 'LEGAL_SNAPSHOT_TIMEOUT', 'RESCUE_WRITE')),
+            PRIMARY KEY (transaction_id, backend_pid, guard_kind)
+        )
+    """)
+    op.execute("""
+        CREATE INDEX ix_nlc_runtime_snapshot_guards_created_at
+            ON public.nlc_runtime_snapshot_guards (created_at)
+    """)
+    op.execute("""
+        REVOKE ALL ON TABLE public.nlc_runtime_snapshot_guards
+            FROM PUBLIC, nlc_app_role
+    """)
+
     # Runtime evaluation takes shared transaction-scoped advisory locks for
     # every catalogue rule before reading the latest proposition revisions.
     # The append-only insert trigger takes the matching exclusive lock before
@@ -223,6 +246,8 @@ def upgrade() -> None:
             target record;
             previous_lock_timeout text;
         BEGIN
+            DELETE FROM public.nlc_runtime_snapshot_guards
+             WHERE created_at < clock_timestamp() - interval '1 day';
             previous_lock_timeout := current_setting('lock_timeout');
             PERFORM set_config('lock_timeout', '5s', true);
 
@@ -253,12 +278,22 @@ def upgrade() -> None:
                     'app.nlc_legal_proposition_runtime',
                     '0145_LOCK_TIMEOUT', true
                 );
+                INSERT INTO public.nlc_runtime_snapshot_guards (
+                    transaction_id, backend_pid, guard_kind
+                ) VALUES (txid_current(), pg_backend_pid(), 'LEGAL_SNAPSHOT_TIMEOUT')
+                ON CONFLICT (transaction_id, backend_pid, guard_kind)
+                DO UPDATE SET created_at = EXCLUDED.created_at;
                 PERFORM set_config(
                     'lock_timeout', previous_lock_timeout, true
                 );
                 RETURN FALSE;
             END;
 
+            INSERT INTO public.nlc_runtime_snapshot_guards (
+                transaction_id, backend_pid, guard_kind
+            ) VALUES (txid_current(), pg_backend_pid(), 'LEGAL_SNAPSHOT')
+            ON CONFLICT (transaction_id, backend_pid, guard_kind)
+            DO UPDATE SET created_at = EXCLUDED.created_at;
             PERFORM set_config(
                 'app.nlc_legal_proposition_runtime', '0145', true
             );
@@ -282,6 +317,7 @@ def upgrade() -> None:
         CREATE FUNCTION public.nlc_require_runtime_legal_proposition_snapshot()
         RETURNS trigger
         LANGUAGE plpgsql
+        SECURITY DEFINER
         SET search_path = pg_catalog, public
         AS $function$
         BEGIN
@@ -290,7 +326,13 @@ def upgrade() -> None:
             ) = '0145_LOCK_TIMEOUT' THEN
                 IF NEW.score IS NULL
                    AND NEW.risk_band::text = 'NOT_EVALUATED'
-                   AND NEW.evaluation_status = 'NOT_RELEASED' THEN
+                   AND NEW.evaluation_status = 'NOT_RELEASED'
+                   AND EXISTS (
+                       SELECT 1 FROM public.nlc_runtime_snapshot_guards
+                        WHERE transaction_id = txid_current()
+                          AND backend_pid = pg_backend_pid()
+                          AND guard_kind = 'LEGAL_SNAPSHOT_TIMEOUT'
+                   ) THEN
                     RETURN NEW;
                 END IF;
                 RAISE EXCEPTION
@@ -299,6 +341,12 @@ def upgrade() -> None:
             IF current_setting(
                 'app.nlc_legal_proposition_runtime', true
             ) IS DISTINCT FROM '0145'
+               OR NOT EXISTS (
+                    SELECT 1 FROM public.nlc_runtime_snapshot_guards
+                     WHERE transaction_id = txid_current()
+                       AND backend_pid = pg_backend_pid()
+                       AND guard_kind = 'LEGAL_SNAPSHOT'
+               )
                OR NOT EXISTS (
                     SELECT 1
                       FROM pg_catalog.pg_locks
@@ -374,9 +422,43 @@ def upgrade() -> None:
     # The new service takes this transaction-scoped advisory lock and sets the
     # marker; neither a spoofed GUC nor table locks can bypass the lock check.
     op.execute("""
+        CREATE FUNCTION public.nlc_acquire_rescue_write_fence()
+        RETURNS boolean
+        LANGUAGE plpgsql
+        SECURITY DEFINER
+        SET search_path = pg_catalog, public
+        SET row_security = off
+        AS $function$
+        DECLARE
+            previous_lock_timeout text;
+        BEGIN
+            DELETE FROM public.nlc_runtime_snapshot_guards
+             WHERE created_at < clock_timestamp() - interval '1 day';
+            previous_lock_timeout := current_setting('lock_timeout');
+            PERFORM set_config('lock_timeout', '5s', true);
+            PERFORM pg_advisory_xact_lock(918273646);
+            PERFORM set_config('lock_timeout', previous_lock_timeout, true);
+            INSERT INTO public.nlc_runtime_snapshot_guards (
+                transaction_id, backend_pid, guard_kind
+            ) VALUES (txid_current(), pg_backend_pid(), 'RESCUE_WRITE')
+            ON CONFLICT (transaction_id, backend_pid, guard_kind)
+            DO UPDATE SET created_at = EXCLUDED.created_at;
+            PERFORM set_config('app.nlc_rescue_runtime', '0145', true);
+            RETURN TRUE;
+        END;
+        $function$
+    """)
+    op.execute("""
+        REVOKE ALL ON FUNCTION public.nlc_acquire_rescue_write_fence() FROM PUBLIC
+    """)
+    op.execute("""
+        GRANT EXECUTE ON FUNCTION public.nlc_acquire_rescue_write_fence() TO nlc_app_role
+    """)
+    op.execute("""
         CREATE FUNCTION public.nlc_require_rescue_write_fence()
         RETURNS trigger
         LANGUAGE plpgsql
+        SECURITY DEFINER
         SET search_path = pg_catalog, public
         AS $function$
         DECLARE
@@ -385,6 +467,12 @@ def upgrade() -> None:
             row_company_id uuid;
         BEGIN
             IF current_setting('app.nlc_rescue_runtime', true) IS DISTINCT FROM '0145'
+               OR NOT EXISTS (
+                    SELECT 1 FROM public.nlc_runtime_snapshot_guards
+                     WHERE transaction_id = txid_current()
+                       AND backend_pid = pg_backend_pid()
+                       AND guard_kind = 'RESCUE_WRITE'
+               )
                OR NOT EXISTS (
                     SELECT 1
                       FROM pg_catalog.pg_locks
@@ -647,6 +735,9 @@ def downgrade() -> None:
     op.execute("DROP TRIGGER IF EXISTS rescue_steps_require_runtime_fence ON public.rescue_steps")
     op.execute("DROP TRIGGER IF EXISTS rescue_plans_require_runtime_fence ON public.rescue_plans")
     op.execute("DROP FUNCTION IF EXISTS public.nlc_require_rescue_write_fence()")
+    op.execute("DROP FUNCTION IF EXISTS public.nlc_acquire_rescue_write_fence()")
+    op.execute("DROP INDEX IF EXISTS public.ix_nlc_runtime_snapshot_guards_created_at")
+    op.execute("DROP TABLE IF EXISTS public.nlc_runtime_snapshot_guards")
     for table in (
         "legal_proposition_versions",
         "legal_sources",
