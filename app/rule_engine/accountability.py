@@ -92,11 +92,11 @@ class ReviewProvenance:
             and all(char in "0123456789abcdef" for char in self.reviewed_inventory_hash)
         )
         return bool(
-            self.reviewer_id.strip()
-            and self.review_method.strip()
-            and self.evidence_reference.strip()
-            and self.authority_scope.strip()
-            and self.authorization_reference.strip()
+            isinstance(self.reviewer_id, str) and self.reviewer_id.strip()
+            and isinstance(self.review_method, str) and self.review_method.strip()
+            and isinstance(self.evidence_reference, str) and self.evidence_reference.strip()
+            and isinstance(self.authority_scope, str) and self.authority_scope.strip()
+            and isinstance(self.authorization_reference, str) and self.authorization_reference.strip()
             and hash_valid
             and (required_scope is None or self.authority_scope == required_scope)
             and (
@@ -184,8 +184,8 @@ class DependencyInventory:
             and isinstance(self.universe_reference, str) and self.universe_reference.strip()
             and self.artifact_digest_verified is True
             and self.reviewer_authority_verified is True
-            and bool(self.verified_reviewer_id.strip())
-            and bool(self.verified_authorization_reference.strip())
+            and isinstance(self.verified_reviewer_id, str) and bool(self.verified_reviewer_id.strip())
+            and isinstance(self.verified_authorization_reference, str) and bool(self.verified_authorization_reference.strip())
             and digest_valid
             and len(candidates) == len(set(candidates))
             and len(reviewed) == len(set(reviewed))
@@ -243,6 +243,8 @@ def classify_assessment(assessment: AccountabilityAssessment) -> Decision:
         return Decision(OutputStatus.REVIEW_REQUIRED, ("COMPLETENESS_REVIEW_PROVENANCE_MISSING_OR_OUT_OF_SCOPE",))
 
     supplied_ids = tuple(dep.dependency_id for dep in assessment.dependencies)
+    if not all(isinstance(item, str) and item.strip() for item in supplied_ids):
+        return Decision(OutputStatus.REVIEW_REQUIRED, ("DEPENDENCY_IDENTIFIER_INVALID",))
     if len(supplied_ids) != len(set(supplied_ids)):
         return Decision(OutputStatus.REVIEW_REQUIRED, ("DUPLICATE_DEPENDENCY_IDENTIFIERS",))
     if set(supplied_ids) != set(inventory.candidate_dependency_ids):
