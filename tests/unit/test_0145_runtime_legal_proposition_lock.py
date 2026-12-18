@@ -51,3 +51,20 @@ def test_database_rejects_expired_or_mismatched_legal_approval_and_unverified_so
     assert "transitional_status" in source
     assert "legal_effect_status" in source
     assert "effective_to_exclusive" in source
+
+
+def test_database_persists_and_enforces_the_complete_rjsc_scope_registry():
+    source = MIGRATION.read_text(encoding="utf-8")
+    scope_path = ROOT / "canonical_architecture" / "rjsc_scope_registry_v1.json"
+    import json
+    scope = json.loads(scope_path.read_text(encoding="utf-8"))
+
+    assert len(scope["rules"]) == 85
+    assert len({row["rule_id"] for row in scope["rules"]}) == 85
+    assert 'CREATE TABLE' not in source  # scope is created with Alembic op.create_table below
+    assert '"legal_rule_assessment_scope"' in source
+    assert '"RJSC_ONLY"' in source
+    assert "Only explicitly in-scope RJSC rules may receive product legal approval" in source
+    assert "ENABLE ROW LEVEL SECURITY" in source
+    assert "FORCE ROW LEVEL SECURITY" in source
+    assert "GRANT SELECT ON public.legal_rule_assessment_scope TO nlc_app_role" in source
