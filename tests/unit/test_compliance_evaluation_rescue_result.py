@@ -275,3 +275,20 @@ def test_real_rule_engine_withholds_score_when_persisted_approval_load_fails(mon
     assert output.score_breakdown.risk_band == Severity.NOT_EVALUATED
     assert output.score_breakdown.override_reason == "LEGAL_APPROVAL_SNAPSHOT_INCOMPLETE"
     assert output.rescue_sequence == []
+
+
+@pytest.mark.asyncio
+async def test_evaluation_timestamp_controls_engine_date_and_persisted_run(evaluation):
+    from datetime import date
+
+    evaluation.engine.today = date(2026, 1, 1)
+    timestamp = datetime(2026, 12, 18, 18, 30, tzinfo=UTC)
+
+    await evaluation.service.evaluate_company(
+        evaluation.company_id,
+        rule_engine=evaluation.engine,
+        evaluation_timestamp=timestamp,
+    )
+
+    assert evaluation.engine.today == date(2026, 12, 19)
+    assert evaluation.persist.await_args.kwargs["evaluation_timestamp"] == timestamp
