@@ -27,7 +27,7 @@ NLC is an implementation/evaluation case study. Its architecture is evidence for
 
 **Secondary RQ4:** When a source, proposition, applicability determination or evidence item is corrected, can the mechanism identify affected historical outputs, preserve the original decision record and generate a traceable reassessment without silently rewriting prior results?
 
-**Human comparator question:** How do B0/B1/P1 results compare with qualified Bangladesh legal-practitioner review under the same frozen case packet, output schema and review constraints, and where do reviewer disagreements remain?
+**Human comparator question:** How do B0/B1/REC-1/P1 results compare with qualified Bangladesh legal-practitioner review under the same frozen case packet, output schema and review constraints, and where do reviewer disagreements remain?
 
 The previous five-question formulation is superseded. Product comparisons are experimental/comparative methods, not standalone research questions.
 
@@ -75,7 +75,7 @@ The unit is a **frozen rule–company-fact–evaluation-date case**, not a rule 
 - **P1 — Proposed mechanism:** bounded source coverage, ordered dependency and temporal assessment, separately typed legal-basis and factual-evidence sufficiency, contradiction handling, unresolved states and controlled adverse authorisation/score release.
 - **C1 — General AI-assisted professional review:** a general-purpose AI system used by a qualified Bangladesh legal reviewer under the same frozen materials, instructions and time budget.
 
-B0/B1/P1 should be implemented as controlled ablations on the same NLC case inputs where technically possible. C1 is a separately administered comparator. ARCCS may be described and, if a fair adapter is feasible, evaluated as an additional external system; do not imply it has already been run on the Bangladesh cases.
+B0/B1/P1 should be implemented as controlled ablations on the same NLC case inputs where technically possible. REC-1 is a separate reviewer-facing implementation of Gupta's nine-step closure protocol; it must not be collapsed into B1. If it cannot be implemented faithfully, use protocol-level comparison only and mark direct execution NOT_RUN. C1 is a separately administered general AI-assisted professional-review comparator. ARCCS may be described and, if a fair adapter is feasible, evaluated as an additional external system; do not imply it has already been run on the Bangladesh cases.
 
 ### 5.3 Gold-standard construction
 
@@ -155,7 +155,7 @@ These are implementation facts on a pull-request branch, not proof of deployment
 2. Do not describe 78/85 candidate mappings as confirmed legal mappings.
 3. Do not infer legal approval from a test pass, a migration, a PR merge, a source URL or a hash.
 4. Do not claim the dual-gate contract is wired into production unless runtime/API/scoring paths and deployment evidence prove it.
-5. Do not claim empirical superiority until the frozen B0/B1/P1/C1 cases have been run and independently adjudicated.
+5. Do not claim empirical superiority until the frozen B0/B1/REC-1/P1/C1 cases have been run and independently adjudicated.
 6. Preserve unresolved legal interpretation, dissent, missing sources and unavailable evidence.
 7. Keep research artifacts separate from production scoring, migration and deployment authorisation.
 
@@ -163,7 +163,7 @@ These are implementation facts on a pull-request branch, not proof of deployment
 
 **Days 1–5 — Freeze the research protocol**
 - Reconcile open PRs and select a stable research snapshot.
-- Freeze definitions for B0/B1/P1/C1, output labels, metrics and exclusions.
+- Freeze definitions for B0/B1/REC-1/P1/C1, output labels, metrics and exclusions.
 - Build the source-universe register and case-selection criteria.
 
 **Days 6–12 — Build the verified Bangladesh case pack**
@@ -177,7 +177,7 @@ These are implementation facts on a pull-request branch, not proof of deployment
 - Record reviewer disagreement and adjudication.
 
 **Days 19–24 — Execute the comparison**
-- Run B0/B1/P1 on identical frozen cases.
+- Run B0/B1/REC-1/P1 on identical frozen cases; REC-1 must faithfully implement the nine-step closure protocol or be clearly labelled protocol-only.
 - Run C1 with a controlled reviewer protocol.
 - Capture all outputs, system versions, prompts, source snapshots, logs and deviations.
 
@@ -196,7 +196,7 @@ The research is not ready to claim an empirical result until all of these are sa
 - **Legal gate:** adjudicated operative interval, applicability, material dependencies, exceptions and conflicts.
 - **Evidence gate:** verified fact-to-evidence protocol and contradiction handling.
 - **Benchmark gate:** frozen cases and independent gold-standard review.
-- **Execution gate:** reproducible B0/B1/P1/C1 runs and preserved raw outputs.
+- **Execution gate:** reproducible B0/B1/REC-1/P1/C1 runs and preserved raw outputs.
 - **Analysis gate:** pre-specified metrics, denominators and case-level error review.
 
 Until then, the defensible output is a research protocol and implementation audit—not a claim that the proposed framework has been empirically validated.
@@ -223,7 +223,7 @@ The first 12-case pilot has been assembled as candidate research material, not a
 
 - `docs/research/BD_12_CASE_SOURCE_MATRIX_v1.csv` — 12 rule rows, candidate anchors, source IDs and hashes, required facts, candidate evidence roles, source status, operative-interval status and mapping risks.
 - `docs/research/BD_12_CASE_PILOT_CASEBOOK_v1.md` — selection rationale, case-specific legal/evidential questions, source-verification priorities and known mapping risks.
-- `docs/research/BD_12_CASE_BENCHMARK_PROTOCOL_v1.md` — B0/B1/P1/C1 comparison, gold-standard adjudication, labels, metrics, correction-impact experiment and stopping rules.
+- `docs/research/BD_12_CASE_BENCHMARK_PROTOCOL_v1.md` — B0/B1/REC-1/P1/C1 comparison, gold-standard adjudication, labels, metrics, correction-impact experiment and stopping rules.
 
 The 12 cases are AGM-001, AGM-002, AGM-003, ACC-001, ACC-002, ACC-003, AR-001, AUD-001, BOD-001, OFF-001, CAP-002 and REG-001.
 
@@ -240,7 +240,7 @@ The official RJSC FAQ supports the 21-day Schedule X filing description and 30-d
 The expanded v2 research workpaper is `docs/research/BD_12_CASE_PRIMARY_SOURCE_ADJUDICATION_EVIDENCE_PACK_v2.md`. It contains the source-authentication register, 12 independent legal adjudication sheets, case-specific evidence requirements, reviewer protocol and execution gates. Companion files:
 
 - `docs/research/BD_12_CASE_EVIDENCE_BUNDLE_SPEC_v1.csv` — 12 case-specific factual evidence specifications and five fixture types per case; specifications only, no real evidence bytes.
-- `docs/research/BD_12_CASE_BENCHMARK_EXECUTION_LEDGER_v1.csv` — 240 planned condition/fixture rows (12 cases × 5 fixture types × B0/B1/P1/C1), all NOT_RUN.
+- `docs/research/BD_12_CASE_BENCHMARK_EXECUTION_LEDGER_v1.csv` — 300 planned condition/fixture rows (12 cases × 5 fixture types × B0/B1/REC-1/P1/C1), all NOT_RUN.
 - `docs/research/BD_12_CASE_BENCHMARK_RESULTS_v1.md` — metric definitions and explicit NOT_COMPUTABLE result until signed gold labels and outputs exist.
 
 **Integrity update:** official BDLaws and DPP records located for the Companies Act and selected amendment instruments. This is not complete Gazette-level authentication for all 12 provisions. The shared captured source hash is not 12 independent authentications. The v2 pack corrects and separates Act 7 of 2020 from Act 24 of 2020: Act 24 s.5(a) substitutes 21 days for 14 days in s.85(1)(a); Act 7 separately changes other s.85 clauses. No substantive gold decisions are frozen; all 12 remain GOLD_REVIEW pending independent legal/factual adjudication. Benchmark is NOT EXECUTED; all four headline metrics are NOT COMPUTABLE, not zero.
@@ -277,7 +277,7 @@ The first amendment pass inspected the full Act 7/2020 and Act 24/2020 Gazette P
 
 The current source review identifies direct amendment candidates for AGM-003 (Acts 7 and 24 of 2020) and ACC-002 (FRA 2015). For the other pilot provisions, no direct amendment was identified in those three instruments, but that is not an exhaustive negative amendment-history finding. The full date-bounded DPP Gazette search, original Companies Act promulgation Gazette capture, historical Schedule X verification and independent counsel review remain outstanding.
 
-**Gate status remains:** source-byte capture PASS for the 51 registered URLs; 12-case legal-source completeness NOT PASSED; legal gold labels NOT FROZEN; real factual corpus NOT ACQUIRED; B0/B1/P1/C1 NOT EXECUTED.
+**Gate status remains:** source-byte capture PASS for the 51 registered URLs; 12-case legal-source completeness NOT PASSED; legal gold labels NOT FROZEN; real factual corpus NOT ACQUIRED; B0/B1/REC-1/P1/C1 NOT EXECUTED.
 
 
 ## 15. Casebook errata and evidence-bundle v2 (15 Dec 2026)
