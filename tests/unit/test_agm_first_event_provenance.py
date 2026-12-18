@@ -1,7 +1,7 @@
 from datetime import date, datetime, timezone
 from types import SimpleNamespace
 
-from app.rule_engine.engine import CompanyProfile, NLCRuleEngine, RuleState, Severity
+from app.rule_engine.engine import CompanyProfile, NLCRuleEngine
 from app.rule_engine.deadlines import DeadlineDefinition, use_deadline_registry
 from app.services.company_service import _agm_history_summary
 
