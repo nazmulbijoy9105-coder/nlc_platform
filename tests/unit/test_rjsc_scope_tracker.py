@@ -124,8 +124,14 @@ def test_legal_and_scoring_authorization_are_independent_fail_closed_controls(mo
     assert engine.legal_score_is_released() is False
 
     monkeypatch.setattr(engine, "SCORING_RELEASE_AUTHORIZED", True)
-    # The remaining verified-rule and scope predicates still independently apply.
-    assert isinstance(engine.legal_score_is_released(), bool)
+    # Satisfy the verified-rule predicate so the positive branch cannot pass
+    # while release remains permanently disabled.
+    monkeypatch.setattr(
+        engine,
+        "VERIFIED_RULE_IDS",
+        frozenset(engine.PRODUCT_SCORING_RULE_IDS.intersection(engine.RJSC_IN_SCOPE_RULE_IDS)),
+    )
+    assert engine.legal_score_is_released() is True
 
 
 def test_no_deadline_tracker_rules_cannot_enter_deadline_registry():
