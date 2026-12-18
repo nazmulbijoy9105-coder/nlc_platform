@@ -48,6 +48,7 @@ class DirectorService(BaseService[Director]):
         appointment_date_evidence_ref: str | None = None,
         appointment_date_verified_by: uuid.UUID | None = None,
         form_xii_filed: bool | None = None,
+        form_xii_filed_date: date | None = None,
         form_xii_evidence_ref: str | None = None,
         form_xii_verified_by: uuid.UUID | None = None,
         consent_filed: bool | None = None,
@@ -65,6 +66,8 @@ class DirectorService(BaseService[Director]):
         form_xii_verified = form_xii_filed is not None
         if form_xii_verified and (
             not form_xii_evidence_ref or form_xii_verified_by is None
+            or (form_xii_filed and form_xii_filed_date is None)
+            or (not form_xii_filed and form_xii_filed_date is not None)
         ):
             raise ValueError(
                 "verified Form XII status requires filing evidence and reviewer identity"
@@ -101,7 +104,7 @@ class DirectorService(BaseService[Director]):
             appointment_filing_delayed=False,
             appointment_delay_days=0,
             form_xii_filed=form_xii_filed if form_xii_verified else None,
-            form_xii_filed_date=appointment_filed_date if form_xii_verified else None,
+            form_xii_filed_date=form_xii_filed_date if form_xii_verified else None,
             form_xii_status_verified=form_xii_verified,
             form_xii_evidence_ref=form_xii_evidence_ref if form_xii_verified else None,
             form_xii_verified_at=now if form_xii_verified else None,
@@ -196,9 +199,8 @@ class DirectorService(BaseService[Director]):
             departure_filed_date=departure_filed_date,
             departure_filing_delayed=False,
             departure_delay_days=0,
-            departed_still_liable=False,
             form_xii_filed=form_xii_filed if form_xii_verified else None,
-            form_xii_filed_date=departure_filed_date if form_xii_verified else None,
+            form_xii_filed_date=form_xii_filed_date if form_xii_verified else None,
             form_xii_status_verified=form_xii_verified,
             form_xii_evidence_ref=form_xii_evidence_ref if form_xii_verified else None,
             form_xii_verified_at=now if form_xii_verified else None,
