@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import LegalDeadlineDefinition, LegalRule, LegalRuleSourceMapping, LegalSource
+from app.models.legal_provenance import LegalRuleReleaseEvent
 from app.models.enums import RuleType
 from canonical_architecture.rjsc_scope import (
     RJSC_DEADLINE_RULE_IDS,
@@ -22,18 +23,94 @@ from .deadlines import (
 )
 
 
+
+
+def _deadline_activation_is_authorized(
+    definition,
+    source,
+    mapping,
+    legal_rule,
+    latest_event,
+) -> bool:
+    """Require the current persisted approval snapshot before using an enabled row."""
+    if not definition.enabled or latest_event is None:
+        return False
+    metadata = (
+        latest_event.event_metadata
+        if isinstance(latest_event.event_metadata, dict) else {}
+    )
+    source_hash = source.artifact_sha256
+    digest_is_valid = (
+        isinstance(source_hash, str)
+        and len(source_hash) == 64
+        and all(character in "0123456789abcdef" for character in source_hash)
+    )
+    expected_definition_version = (
+        f"{definition.effective_from.isoformat()}:"
+        f"{definition.effective_to.isoformat() if definition.effective_to else 'open'}"
+    )
+    source_interval_contains_definition = (
+        source.effective_from is not None
+        and definition.effective_from >= source.effective_from
+        and (
+            source.effective_to is None
+            or (
+                definition.effective_to is not None
+                and definition.effective_to <= source.effective_to
+            )
+        )
+    )
+    return bool(
+        latest_event.event_type == "PRODUCT_OWNER_APPROVED"
+        and latest_event.release_scope == "DEADLINE"
+        and latest_event.decision == "APPROVED"
+        and latest_event.created_at is not None
+        and latest_event.actor_id is not None
+        and latest_event.rule_id == definition.rule_id
+        and latest_event.source_id == definition.source_id
+        and latest_event.mapping_id == definition.mapping_id
+        and latest_event.deadline_definition_id == definition.id
+        and legal_rule.verification_status == "VERIFIED"
+        and mapping.mapping_kind == "DEADLINE_BASIS"
+        and bool(mapping.provision_citation and mapping.provision_citation.strip())
+        and bool(mapping.rationale and mapping.rationale.strip())
+        and digest_is_valid
+        and source_interval_contains_definition
+        and definition.source_url == source.official_url
+        and metadata.get("reviewer_id") == str(latest_event.actor_id)
+        and metadata.get("reviewer_role") == "SUPER_ADMIN"
+        and metadata.get("accepted_rule_id") == definition.rule_id
+        and metadata.get("source_version") == source.version_label
+        and metadata.get("source_artifact_sha256") == source_hash
+        and metadata.get("deadline_effective_from") == definition.effective_from.isoformat()
+        and metadata.get("deadline_effective_to") == (
+            definition.effective_to.isoformat() if definition.effective_to else None
+        )
+        and metadata.get("deadline_definition_version") == expected_definition_version
+        and metadata.get("deadline_event_type") == definition.event_type
+        and metadata.get("deadline_anchor_event") == definition.anchor_event
+        and metadata.get("deadline_form") == definition.form
+        and metadata.get("deadline_scope") == definition.scope
+        and metadata.get("deadline_offset") == definition.offset
+        and metadata.get("deadline_unit") == definition.unit
+        and metadata.get("deadline_direction") == definition.deadline_direction
+        and metadata.get("deadline_counting_convention") == definition.counting_convention
+        and metadata.get("deadline_days") == definition.deadline_days
+    )
+
+
 async def load_deadline_registry(
     session: AsyncSession,
     *,
     as_of: date,
     install: bool = True,
 ) -> tuple[DeadlineDefinition, ...]:
-    """Load the active-period deadline rows and fail if an in-scope deadline is absent.
+    """Load all versioned deadline candidates; only currently approved rows activate.
 
-    The legal deadline table remains authoritative. A missing normalized period,
-    disabled scope, unresolved counting convention or unverified holiday policy
-    causes evaluation to return INSUFFICIENT_DATA; missing rows fail startup.
-    Pass install=False to load a snapshot without changing the process default.
+    Historical rows are retained so an event is evaluated under the legal version
+    effective on its event date. Missing or unapproved definitions remain
+    INSUFFICIENT_DATA; they do not prevent a fresh database or API process from
+    starting. Pass install=False to avoid replacing the process default snapshot.
     """
     active_result = await session.execute(
         select(LegalRule.rule_id).where(LegalRule.is_active.is_(True))
@@ -64,12 +141,13 @@ async def load_deadline_registry(
     in_scope_deadline_ids = sorted(RJSC_DEADLINE_RULE_IDS)
 
     result = await session.execute(
-        select(LegalDeadlineDefinition, LegalSource, LegalRuleSourceMapping)
+        select(LegalDeadlineDefinition, LegalSource, LegalRuleSourceMapping, LegalRule)
         .join(LegalSource, LegalSource.id == LegalDeadlineDefinition.source_id)
         .join(
             LegalRuleSourceMapping,
             LegalRuleSourceMapping.id == LegalDeadlineDefinition.mapping_id,
         )
+        .join(LegalRule, LegalRule.rule_id == LegalDeadlineDefinition.rule_id)
         .where(
             LegalRuleSourceMapping.rule_id == LegalDeadlineDefinition.rule_id,
             LegalRuleSourceMapping.source_id == LegalDeadlineDefinition.source_id,
@@ -81,9 +159,24 @@ async def load_deadline_registry(
             LegalDeadlineDefinition.effective_from.desc(),
         )
     )
+    definition_rows = result.all()
+    definition_ids = [row[0].id for row in definition_rows]
+    approval_events: dict[object, LegalRuleReleaseEvent] = {}
+    if definition_ids:
+        event_result = await session.execute(
+            select(LegalRuleReleaseEvent)
+            .where(
+                LegalRuleReleaseEvent.release_scope == "DEADLINE",
+                LegalRuleReleaseEvent.deadline_definition_id.in_(definition_ids),
+            )
+            .order_by(LegalRuleReleaseEvent.sequence_no.asc())
+        )
+        for event in event_result.scalars().all():
+            approval_events[event.deadline_definition_id] = event
+
 
     definitions: list[DeadlineDefinition] = []
-    for definition, source, mapping in result.all():
+    for definition, source, mapping, legal_rule in definition_rows:
         if mapping.rule_id != definition.rule_id or mapping.source_id != definition.source_id:
             raise RuntimeError(
                 f"deadline provenance mismatch for definition {definition.id}: "
@@ -144,7 +237,10 @@ async def load_deadline_registry(
                     f"{definition.effective_from.isoformat()}:"
                     f"{definition.effective_to.isoformat() if definition.effective_to else 'open'}"
                 ),
-                enabled=definition.enabled,
+                enabled=_deadline_activation_is_authorized(
+                    definition, source, mapping, legal_rule,
+                    approval_events.get(definition.id),
+                ),
                 source_sha256=source.artifact_sha256,
             )
         )
