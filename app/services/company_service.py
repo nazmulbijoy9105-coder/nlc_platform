@@ -393,6 +393,12 @@ class CompanyService(BaseService[Company]):
         Create a new company with optional initial directors and shareholders.
         Triggers full-text search vector via DB trigger.
         """
+        # Defence in depth: callers other than the HTTP API must obey NLC scope.
+        if str(getattr(company_type, "value", company_type)).upper() != CompanyType.PRIVATE_LIMITED.value:
+            raise ValueError(
+                "NLC accepts only PRIVATE_LIMITED companies; ONE_PERSON is a separate statutory category."
+            )
+
         # Commercial default: If not provided, default FY end to Dec 31 of incorporation year
         if financial_year_end is None:
             financial_year_end = date(incorporation_date.year, 12, 31)
