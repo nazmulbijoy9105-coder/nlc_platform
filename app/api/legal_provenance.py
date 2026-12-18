@@ -116,7 +116,10 @@ class DeadlineDefinitionCreate(BaseModel):
     offset: int = Field(ge=0, le=36500)
     unit: Literal["DAYS", "CLEAR_DAYS", "MONTHS", "YEARS"]
     adjustment: Literal["NONE", "FOLLOWING", "PRECEDING"] = "NONE"
-    exclude_trigger_day: bool = False
+    exclude_trigger_day: bool | None = None
+    holiday_calendar_complete: bool = False
+    holiday_calendar_start: date | None = None
+    holiday_calendar_end: date | None = None
     effective_from: date
     effective_to: date | None = None
     holiday_calendar_version: str | None = Field(default=None, max_length=100)
@@ -142,11 +145,18 @@ class DeadlineDefinitionCreate(BaseModel):
     @model_validator(mode="after")
     def validate_normalized_deadline(self):
         if self.adjustment != "NONE" and (
-            not self.holiday_calendar_version
+            not self.holiday_calendar_complete
+            or not self.holidays
+            or not self.holiday_calendar_version
             or not self.holiday_source_citation
             or not self.weekend_days
+            or self.holiday_calendar_start is None
+            or self.holiday_calendar_end is None
+            or self.holiday_calendar_start > self.holiday_calendar_end
         ):
-            raise ValueError("business-day adjustment requires a cited holiday calendar and explicit weekend_days")
+            raise ValueError(
+                "business-day adjustment requires a complete, date-bounded, cited holiday calendar"
+            )
         if self.holidays and not (self.holiday_calendar_version and self.holiday_source_citation):
             raise ValueError("holiday dates require a versioned calendar and source citation")
         if self.scope in {"RJSC_PRIVATE_LTD", "RJSC_ONLY"}:
@@ -156,10 +166,14 @@ class DeadlineDefinitionCreate(BaseModel):
                 raise ValueError("RJSC deadline scope requires a resolved form and anchor_event")
             if self.deadline_days is None and self.unit not in {"MONTHS", "YEARS"}:
                 raise ValueError("RJSC deadline scope requires a resolved deadline period")
+            if self.exclude_trigger_day is None:
+                raise ValueError("RJSC deadline scope requires an explicit trigger-day convention")
             if self.deadline_direction == "BEFORE_EVENT" and self.counting_convention != "CLEAR_DAYS":
                 raise ValueError("pre-event deadlines must use an explicit CLEAR_DAYS convention")
-            if self.counting_convention == "CLEAR_DAYS" and self.deadline_direction != "BEFORE_EVENT":
-                raise ValueError("CLEAR_DAYS is only valid for pre-event deadlines")
+            if self.counting_convention == "CLEAR_DAYS" and (
+                self.deadline_direction != "BEFORE_EVENT" or self.exclude_trigger_day is not True
+            ):
+                raise ValueError("CLEAR_DAYS requires a pre-event deadline that excludes the trigger day")
         return self
 
     @field_validator("event_type")
@@ -798,6 +812,9 @@ async def register_deadline_definition(
             and existing.unit == body.unit
             and existing.adjustment == body.adjustment
             and existing.exclude_trigger_day == body.exclude_trigger_day
+            and existing.holiday_calendar_complete == body.holiday_calendar_complete
+            and existing.holiday_calendar_start == body.holiday_calendar_start
+            and existing.holiday_calendar_end == body.holiday_calendar_end
             and existing.holidays == [item.isoformat() for item in body.holidays]
             and existing.weekend_days == body.weekend_days
             and existing.holiday_calendar_version == body.holiday_calendar_version
@@ -839,6 +856,9 @@ async def register_deadline_definition(
         effective_to=body.effective_to,
         holiday_calendar_version=body.holiday_calendar_version,
         holiday_source_citation=body.holiday_source_citation,
+        holiday_calendar_complete=body.holiday_calendar_complete,
+        holiday_calendar_start=body.holiday_calendar_start,
+        holiday_calendar_end=body.holiday_calendar_end,
         holidays=[item.isoformat() for item in body.holidays],
         weekend_days=body.weekend_days,
         created_by=current_user.id,
@@ -988,9 +1008,22 @@ async def record_product_owner_decision(
             or source.effective_from is None
             or deadline_definition.effective_from < source.effective_from
             or not mapping.provision_citation.strip()
+            or deadline_definition.exclude_trigger_day is None
+            or (
+                deadline_definition.counting_convention == "CLEAR_DAYS"
+                and (
+                    deadline_definition.deadline_direction != "BEFORE_EVENT"
+                    or deadline_definition.exclude_trigger_day is not True
+                )
+            )
             or deadline_definition.adjustment not in {"NONE", "FOLLOWING", "PRECEDING"}
             or (deadline_definition.adjustment != "NONE" and (
-                not deadline_definition.holiday_calendar_version
+                not deadline_definition.holiday_calendar_complete
+                or not deadline_definition.holidays
+                or not deadline_definition.holiday_calendar_start
+                or not deadline_definition.holiday_calendar_end
+                or deadline_definition.holiday_calendar_start > deadline_definition.holiday_calendar_end
+                or not deadline_definition.holiday_calendar_version
                 or not deadline_definition.holiday_source_citation
                 or not deadline_definition.weekend_days
             ))
@@ -1129,6 +1162,35 @@ async def record_product_owner_decision(
             ),
             "deadline_days": (
                 deadline_definition.deadline_days if deadline_definition is not None else None
+            ),
+            "deadline_exclude_trigger_day": (
+                deadline_definition.exclude_trigger_day if deadline_definition is not None else None
+            ),
+            "deadline_adjustment": (
+                deadline_definition.adjustment if deadline_definition is not None else None
+            ),
+            "deadline_weekend_days": (
+                deadline_definition.weekend_days if deadline_definition is not None else None
+            ),
+            "deadline_holidays": (
+                deadline_definition.holidays if deadline_definition is not None else None
+            ),
+            "deadline_holiday_calendar_complete": (
+                deadline_definition.holiday_calendar_complete if deadline_definition is not None else None
+            ),
+            "deadline_holiday_calendar_start": (
+                deadline_definition.holiday_calendar_start.isoformat()
+                if deadline_definition is not None and deadline_definition.holiday_calendar_start else None
+            ),
+            "deadline_holiday_calendar_end": (
+                deadline_definition.holiday_calendar_end.isoformat()
+                if deadline_definition is not None and deadline_definition.holiday_calendar_end else None
+            ),
+            "deadline_holiday_calendar_version": (
+                deadline_definition.holiday_calendar_version if deadline_definition is not None else None
+            ),
+            "deadline_holiday_source_citation": (
+                deadline_definition.holiday_source_citation if deadline_definition is not None else None
             ),
         },
     )
