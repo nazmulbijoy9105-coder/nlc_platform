@@ -1539,7 +1539,10 @@ class ComplianceService(BaseService[ComplianceFlag]):
         # ── Score snapshot (monthly, append-only, tamper-evident) ──
         snapshot_month = today.replace(day=1)
         score_hash = hashlib.sha256(
-            f"{company_id}{score_for_current}{risk_band}{snapshot_month}{engine_version}".encode()
+            (
+                f"{company_id}{score_for_current}{risk_band}{snapshot_month}{engine_version}"
+                f"{rule_registry_hash}{deadline_table_hash}"
+            ).encode()
         ).hexdigest()
 
         # Only one snapshot per company per month
