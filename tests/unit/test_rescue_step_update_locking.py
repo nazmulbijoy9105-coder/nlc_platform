@@ -28,7 +28,7 @@ def workflow():
     plan = SimpleNamespace(id=plan_id, company_id=company_id, source_rule_ids=["BOD-001"])
     state = SimpleNamespace(
         plan_id=plan_id, company_id=company_id, plan=plan,
-        company_lock_id=company_id, step_identity=(plan_id, company_id),
+        company_lock_id=(company_id, "PRIVATE_LIMITED"), step_identity=(plan_id, company_id),
         step=step, steps=[step], facts=[], events=events, statements=statements,
     )
 
@@ -41,7 +41,7 @@ def workflow():
         elif sql.startswith("SELECT companies.id"):
             label = "company lock"
             assert "FOR UPDATE" in sql and "companies" in sql
-            result.scalar_one_or_none.return_value = state.company_lock_id
+            result.one_or_none.return_value = state.company_lock_id
         elif sql.startswith("SELECT rescue_plans.id"):
             label = "plan lock"
             assert "FOR UPDATE" in sql and "rescue_plans" in sql
@@ -223,5 +223,17 @@ async def test_missing_or_malformed_plan_lineage_blocks_rescue_step_update(
     assert workflow.events == [
         "step plan lookup", "company lock", "plan lock",
     ]
+    workflow.db.add.assert_not_called()
+    workflow.db.flush.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_non_private_company_cannot_mutate_rjsc_rescue_plan(workflow):
+    workflow.company_lock_id = (workflow.company_id, "PUBLIC_LIMITED")
+    with pytest.raises(PermissionError, match="limited to private limited companies"):
+        await workflow.service.update_step(
+            workflow.step.id, status=RescueStepStatus.COMPLETE,
+        )
+    assert workflow.events == ["step plan lookup", "company lock"]
     workflow.db.add.assert_not_called()
     workflow.db.flush.assert_not_awaited()
