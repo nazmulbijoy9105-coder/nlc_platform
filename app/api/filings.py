@@ -265,6 +265,7 @@ class AnnualReturnVerifyFilingStatusRequest(BaseModel):
     evidence_ref: str = Field(min_length=4, max_length=500)
     rjsc_acknowledgment_number: str | None = Field(default=None, max_length=255)
 
+
 class FirstAnnualListVerifyStatusRequest(BaseModel):
     filed: bool
     filed_date: date | None = None
