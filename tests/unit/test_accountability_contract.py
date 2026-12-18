@@ -391,3 +391,37 @@ def test_correction_with_no_affected_outputs_is_withheld():
     )
     assert result.affected_output_ids == ()
     assert result.follow_up_status == OutputStatus.WITHHELD
+
+
+
+def test_malformed_inventory_digest_returns_review_required():
+    invalid = DependencyInventory(
+        "RJSC_COMPANY_COMPLIANCE", "v1", "dependency-universe:2026-12",
+        None, ("DEP-1",), ("DEP-1",),
+        artifact_digest_verified=True, reviewer_authority_verified=True,
+        artifact_dependency_ids=("DEP-1",),
+        verified_reviewer_id="reviewer-1",
+        verified_authorization_reference="reviewer-authority:1",
+    )
+    assert classify_assessment(assessment(dependency_inventory=invalid)).status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_unhashable_dependency_ids_return_review_required():
+    invalid = DependencyInventory(
+        "RJSC_COMPANY_COMPLIANCE", "v1", "dependency-universe:2026-12",
+        "c" * 64, (["DEP-1"],), ("DEP-1",),
+        artifact_digest_verified=True, reviewer_authority_verified=True,
+        artifact_dependency_ids=("DEP-1",),
+        verified_reviewer_id="reviewer-1",
+        verified_authorization_reference="reviewer-authority:1",
+    )
+    assert classify_assessment(assessment(dependency_inventory=invalid)).status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_unknown_interpretation_state_requires_review():
+    invalid = Interpretation("INT-2", "UNRECOGNIZED", "scope", "memo:2")
+    result = classify_assessment(assessment(interpretations=(
+        assessment().interpretations[0], invalid
+    )))
+    assert result.status == OutputStatus.REVIEW_REQUIRED
+    assert result.reasons == ("INTERPRETATION_STATE_UNRECOGNIZED",)
