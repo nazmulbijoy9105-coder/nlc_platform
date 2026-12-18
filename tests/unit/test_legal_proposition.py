@@ -797,3 +797,35 @@ def test_persisted_approval_cannot_be_reused_for_changed_rule_source_or_interval
             require_persisted=True,
         )
         assert result["authorized"] is False, mutation
+
+
+
+
+def test_shared_authorization_uses_real_qualified_internal_reviewer_without_external_counsel():
+    from canonical_architecture.legal_proposition import proposition_authorization_status
+
+    reviewer_id = "internal-bangladesh-legal-practitioner"
+    item = _fully_adjudicated_proposition(
+        adjudication={
+            **dict(_fully_adjudicated_proposition().adjudication),
+            "reviewer_id": reviewer_id,
+            "approved_by": reviewer_id,
+            "reviewer_qualification_verified_by": "authorised-product-owner",
+        }
+    )
+    result = proposition_authorization_status(
+        "AGM-001",
+        qualified_legal_reviewer_ids=frozenset({reviewer_id}),
+        proposition_registry={"AGM-001": item},
+        require_persisted=False,
+    )
+    assert result["status"] == "AUTHORIZED"
+    assert result["authorized"] is True
+
+    unqualified = proposition_authorization_status(
+        "AGM-001",
+        qualified_legal_reviewer_ids=frozenset(),
+        proposition_registry={"AGM-001": item},
+        require_persisted=False,
+    )
+    assert unqualified["authorized"] is False
