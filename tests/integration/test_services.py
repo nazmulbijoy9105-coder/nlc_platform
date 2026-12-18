@@ -1435,6 +1435,7 @@ def test_rule_evaluator_scores_only_with_synthetic_persisted_legal_authorization
 
     from dataclasses import replace
 
+    from canonical_architecture import legal_proposition
     from canonical_architecture.legal_proposition import (
         AuthorityReference,
         QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
