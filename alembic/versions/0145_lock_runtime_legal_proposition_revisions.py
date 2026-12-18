@@ -231,6 +231,15 @@ def upgrade() -> None:
                     hashtextextended(target.rule_id, 0)
                 );
             END LOOP;
+            -- Hold database-enforced relation locks for the exact persisted
+            -- authority inputs. The write trigger checks pg_locks, so setting
+            -- the custom GUC alone cannot impersonate a locked snapshot.
+            LOCK TABLE
+                public.legal_proposition_versions,
+                public.legal_reviewer_qualification_registry,
+                public.legal_sources,
+                public.legal_source_authentications
+            IN SHARE MODE;
             -- This transaction-local marker is required by the database
             -- compatibility trigger on evaluation-run persistence. Old
             -- application binaries do not call this function and therefore
@@ -263,9 +272,23 @@ def upgrade() -> None:
         BEGIN
             IF current_setting(
                 'app.nlc_legal_proposition_runtime', true
-            ) IS DISTINCT FROM '0145' THEN
+            ) IS DISTINCT FROM '0145'
+               OR (
+                    SELECT count(DISTINCT relation)
+                      FROM pg_catalog.pg_locks
+                     WHERE pid = pg_backend_pid()
+                       AND locktype = 'relation'
+                       AND mode = 'ShareLock'
+                       AND granted
+                       AND relation IN (
+                           'public.legal_proposition_versions'::regclass,
+                           'public.legal_reviewer_qualification_registry'::regclass,
+                           'public.legal_sources'::regclass,
+                           'public.legal_source_authentications'::regclass
+                       )
+               ) <> 4 THEN
                 RAISE EXCEPTION
-                    'Evaluation persistence requires the locked legal-proposition runtime snapshot'
+                    'Evaluation persistence requires the database-verified locked legal-proposition snapshot'
                     USING
                         ERRCODE = '55000',
                         HINT = 'Upgrade the application instance before running compliance evaluations.';
@@ -308,6 +331,58 @@ def upgrade() -> None:
         EXECUTE FUNCTION public.nlc_serialize_legal_authority_mutation()
     """)
     op.execute("CREATE TRIGGER legal_source_authentications_runtime_authority_barrier BEFORE INSERT ON public.legal_source_authentications FOR EACH STATEMENT EXECUTE FUNCTION public.nlc_serialize_legal_authority_mutation()")
+
+    # Any change to the legal authority snapshot invalidates every cached
+    # company score. Company APIs already require updated_at <= last_evaluated_at
+    # for a score to be current, so this is a fail-closed global invalidation.
+    op.execute("""
+        CREATE FUNCTION public.nlc_invalidate_scores_after_legal_authority_change()
+        RETURNS trigger
+        LANGUAGE plpgsql
+        SECURITY DEFINER
+        SET search_path = pg_catalog, public
+        SET row_security = off
+        AS $function$
+        BEGIN
+            UPDATE public.companies
+               SET updated_at = clock_timestamp();
+            RETURN NULL;
+        END;
+        $function$
+    """)
+    op.execute("""
+        REVOKE ALL ON FUNCTION
+            public.nlc_invalidate_scores_after_legal_authority_change()
+        FROM PUBLIC
+    """)
+    for table in (
+        "legal_proposition_versions",
+        "legal_sources",
+        "legal_reviewer_qualification_registry",
+        "legal_source_authentications",
+    ):
+        op.execute(f"""
+            CREATE TRIGGER {table}_invalidate_company_scores
+            AFTER INSERT OR UPDATE OR DELETE ON public.{table}
+            FOR EACH STATEMENT
+            EXECUTE FUNCTION public.nlc_invalidate_scores_after_legal_authority_change()
+        """)
+
+    # Drain transactions that may have executed the pre-0145 lineage
+    # trigger before replacing it with the serialized writer barrier. Preserve
+    # the migration connection's configured timeout after the bounded wait.
+    bind = op.get_bind()
+    previous_lock_timeout = bind.execute(
+        sa.text("SELECT current_setting('lock_timeout')")
+    ).scalar_one()
+    op.execute("SET LOCAL lock_timeout = '30s'")
+    op.execute(
+        "LOCK TABLE public.legal_proposition_versions IN ACCESS EXCLUSIVE MODE"
+    )
+    bind.execute(
+        sa.text("SELECT set_config('lock_timeout', :previous_timeout, true)"),
+        {"previous_timeout": previous_lock_timeout},
+    )
 
     op.execute("""
         CREATE OR REPLACE FUNCTION public.nlc_validate_legal_proposition_lineage()
