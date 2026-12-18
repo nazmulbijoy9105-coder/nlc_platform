@@ -51,9 +51,10 @@ def build_report() -> dict[str, Any]:
     workpack_by_id = {row["rule_id"]: row for row in workpack_rules}
     interval_by_id = {row["rule_id"]: row for row in interval_rules}
 
-    # A non-empty provision field is only a raw candidate. The workpack's
-    # candidate-exact mapping count is retained separately because VAT-003's
-    # section 64 candidate conflicts with the annual-return rule proposition.
+    # Raw candidates are not necessarily exact rule mappings. In particular,
+    # VAT-003 has a recorded s.64 candidate but the workpack explicitly marks
+    # it non-mappable because the tax-period return proposition conflicts with
+    # the rule's annual-return label.
     raw_candidate_ids = sorted(
         rule_id
         for rule_id, row in authority_by_id.items()
@@ -62,14 +63,15 @@ def build_report() -> dict[str, Any]:
     reported_exact_count = int(
         workpack["coverage"]["rules_with_candidate_exact_provisions"]
     )
-    # The workpack coverage field is a count, not an iterable of rule IDs.
-    # Derive the identities from the per-rule candidate mapping records and
-    # independently reconcile that set against the reported count.
-    missing_exact_ids = sorted(
+    candidate_exact_ids = sorted(
         str(row["rule_id"])
         for row in workpack_rules
-        if not (row.get("source_validation") or {}).get("candidate_exact_provisions")
+        if (row.get("source_validation") or {}).get("candidate_exact_provisions")
+        and (row.get("source_validation") or {}).get(
+            "candidate_exact_mapping_disposition"
+        ) != "NON_MAPPABLE_PENDING_RULE_REDESIGN"
     )
+    missing_exact_ids = sorted(set(canonical_ids) - set(candidate_exact_ids))
     reported_missing_exact_count = int(
         workpack["coverage"]["rules_without_candidate_exact_provisions"]
     )
@@ -79,8 +81,14 @@ def build_report() -> dict[str, Any]:
     non_mappable_candidate_ids = sorted(
         set(missing_exact_ids) - set(authority_missing_candidate_ids)
     )
-    if reported_exact_count != 78 or len(missing_exact_ids) != 7 or reported_missing_exact_count != len(missing_exact_ids):
-        raise ValueError("The current workpack exact-provision reconciliation changed")
+    if (
+        reported_exact_count != len(candidate_exact_ids)
+        or reported_missing_exact_count != len(missing_exact_ids)
+        or len(missing_exact_ids) != 7
+    ):
+        raise ValueError(
+            "The per-rule exact-mapping dispositions do not reconcile to the workpack coverage counts"
+        )
     if non_mappable_candidate_ids != ["VAT-003"]:
         raise ValueError(
             "Raw provision candidates and exact-mapping exclusions changed; "
