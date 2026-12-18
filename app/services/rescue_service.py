@@ -519,10 +519,18 @@ class RescueService(BaseService[RescuePlan]):
         # the rescue API. This prevents a new court-order/counsel hold from
         # committing between the hold check and step mutation.
         company_lock = await self.db.execute(
-            select(Company.id).where(Company.id == company_id).with_for_update()
+            select(Company.id, Company.company_type)
+            .where(Company.id == company_id)
+            .with_for_update()
         )
-        if company_lock.scalar_one_or_none() is None:
+        locked_company = company_lock.one_or_none()
+        if locked_company is None:
             return None
+        _locked_company_id, company_type = locked_company
+        if str(getattr(company_type, "value", company_type)).upper() != "PRIVATE_LIMITED":
+            raise PermissionError(
+                "Rescue action blocked because NLC RJSC rescue is limited to private limited companies."
+            )
 
         # Progress is derived from every step of the plan. Lock and refresh the
         # plan after the company lock, then enforce its persisted legal holds.
