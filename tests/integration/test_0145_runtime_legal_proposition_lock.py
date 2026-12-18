@@ -141,7 +141,7 @@ async def test_legacy_evaluation_insert_is_rejected_and_locked_runtime_insert_is
         )
 
     # This is the old-binary path: no snapshot-lock function was called.
-    with pytest.raises(DBAPIError):
+    with pytest.raises(DBAPIError, match="database-verified runtime fence"):
         async with db.begin_nested():
             await insert_evaluation_run()
 
