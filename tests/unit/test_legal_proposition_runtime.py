@@ -92,7 +92,7 @@ def _persisted_row(*, validation_state="VALIDATED"):
 
 
 class _Result:
-    def __init__(self, rows, scalar=1):
+    def __init__(self, rows, scalar="2s"):
         self._rows = rows
         self._scalar = scalar
 
@@ -131,10 +131,12 @@ async def test_latest_database_candidate_overrides_candidate_registry_and_blocks
         "source_artifacts_verified": False,
     }])
     registry, reviewer_ids = await load_runtime_legal_propositions(session)
-    assert "SET LOCAL lock_timeout = '5s'" in session.sql[0]
-    assert "nlc_lock_runtime_legal_propositions" in session.sql[1]
-    assert "SET LOCAL lock_timeout = '0'" in session.sql[2]
-    assert "nlc_get_runtime_legal_propositions" in session.sql[3]
+    assert "current_setting('lock_timeout')" in session.sql[0]
+    assert "SET LOCAL lock_timeout = '5s'" in session.sql[1]
+    assert "nlc_lock_runtime_legal_propositions" in session.sql[2]
+    assert "set_config('lock_timeout'" in session.sql[3]
+    assert session.params[3] == {"previous_timeout": "2s"}
+    assert "nlc_get_runtime_legal_propositions" in session.sql[4]
     assert registry["AGM-001"].revision == 2
     assert registry["AGM-001"].validation_state == "CANDIDATE"
     assert reviewer_ids == frozenset()
@@ -174,7 +176,7 @@ async def test_invalid_latest_persisted_row_does_not_replace_candidate_with_appr
         "source_artifacts_verified": True,
     }])
     registry, reviewer_ids = await load_runtime_legal_propositions(session)
-    assert registry["AGM-001"] is QUALIFIED_LEGAL_PROPOSITION_REGISTRY["AGM-001"]
+    assert registry == {}
     assert reviewer_ids == frozenset()
 
 
