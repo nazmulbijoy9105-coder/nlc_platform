@@ -754,7 +754,6 @@ async def register_deadline_definition(
         mapping.rule_id, body.event_type, body.anchor_event,
         body.effective_from.isoformat(),
         body.effective_to.isoformat() if body.effective_to else "open",
-        str(mapping.source_id), str(mapping.id),
     ))
     await db.execute(
         text("SELECT pg_advisory_xact_lock(hashtext(:identity_key))"),
@@ -765,8 +764,6 @@ async def register_deadline_definition(
             select(LegalDeadlineDefinition)
             .where(
                 LegalDeadlineDefinition.rule_id == mapping.rule_id,
-                LegalDeadlineDefinition.source_id == mapping.source_id,
-                LegalDeadlineDefinition.mapping_id == mapping.id,
                 LegalDeadlineDefinition.event_type == body.event_type,
                 LegalDeadlineDefinition.anchor_event == body.anchor_event,
                 LegalDeadlineDefinition.effective_from == body.effective_from,
@@ -777,7 +774,9 @@ async def register_deadline_definition(
     ).scalar_one_or_none()
     if existing is not None:
         same_payload = (
-            existing.title == body.title
+            existing.source_id == mapping.source_id
+            and existing.mapping_id == mapping.id
+            and existing.title == body.title
             and existing.trigger_fact_key == body.trigger_fact_key
             and existing.period_label == body.period_label
             and existing.form == body.form
