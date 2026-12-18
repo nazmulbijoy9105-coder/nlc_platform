@@ -765,6 +765,15 @@ async def register_deadline_definition(
             422,
             "Deadline definitions are permitted only for the 27 RJSC deadline-tracker rules.",
         )
+    if mapping.rule_id in {"AGM-003", "AGM-004"} and (
+        body.deadline_direction != "BEFORE_EVENT"
+        or body.unit != "CLEAR_DAYS"
+        or body.exclude_trigger_day is not True
+    ):
+        raise HTTPException(
+            422,
+            "AGM notice deadline candidates must explicitly exclude the trigger day and use pre-event CLEAR_DAYS.",
+        )
     source = (
         await db.execute(select(LegalSource).where(LegalSource.id == mapping.source_id))
     ).scalar_one_or_none()
@@ -941,6 +950,15 @@ async def record_product_owner_decision(
         ).scalar_one_or_none()
         if deadline_definition is None:
             raise HTTPException(404, "Deadline definition does not match the rule/source mapping")
+        if body.rule_id in {"AGM-003", "AGM-004"} and (
+            deadline_definition.deadline_direction != "BEFORE_EVENT"
+            or deadline_definition.counting_convention != "CLEAR_DAYS"
+            or deadline_definition.exclude_trigger_day is not True
+        ):
+            raise HTTPException(
+                409,
+                "AGM notice deadline approval requires pre-event CLEAR_DAYS and an explicit excluded trigger day.",
+            )
     source = (
         await db.execute(select(LegalSource).where(LegalSource.id == mapping.source_id))
     ).scalar_one_or_none()
