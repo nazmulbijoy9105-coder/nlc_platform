@@ -879,6 +879,40 @@ SCORE_DEDUCTION_RULE_IDS: frozenset[str] = frozenset({
 LEGAL_SCORE_RELEASED: bool = os.getenv("LEGAL_SCORE_RELEASED", "false").strip().lower() in {"true", "1", "yes", "on"}
 
 
+def persisted_scoring_approval_snapshot_complete(company) -> bool:
+    """Require a current persisted approval for every RJSC product scoring rule.
+
+    This is deliberately independent of current findings: a rule without an
+    adverse finding still needs an approved, current legal proposition before
+    the product can publish a company score. Candidate/in-process metadata,
+    missing DB rows, revoked reviewers and expired approvals all fail closed.
+    """
+    if getattr(company, "legal_proposition_load_failed", False):
+        return False
+    registry = getattr(company, "legal_proposition_registry", None)
+    reviewer_ids = getattr(company, "qualified_legal_reviewer_ids", None)
+    if not isinstance(registry, Mapping) or not registry or not reviewer_ids:
+        return False
+    from canonical_architecture.legal_proposition import proposition_authorization_status
+
+    required_rule_ids = PRODUCT_SCORING_RULE_IDS.intersection(RJSC_IN_SCOPE_RULE_IDS)
+    if not required_rule_ids:
+        return False
+    for rule_id in sorted(required_rule_ids):
+        try:
+            approval = proposition_authorization_status(
+                rule_id,
+                qualified_legal_reviewer_ids=frozenset(reviewer_ids),
+                proposition_registry=registry,
+                require_persisted=True,
+            )
+        except Exception:
+            return False
+        if not isinstance(approval, dict) or approval.get("authorized") is not True:
+            return False
+    return True
+
+
 def legal_score_is_released() -> bool:
     """Return whether customer-facing scoring has passed both release gates.
 
@@ -4748,21 +4782,12 @@ class NLCRuleEngine:
         esc_ded = deductions["ESC"]
         raw = self._score_from_deductions(deductions)
         
-        # A globally enabled score switch is necessary but not sufficient:
-        # any active adverse product-rule candidate whose persisted legal
-        # approval snapshot is missing, expired, revoked, or unavailable keeps
-        # the whole score withheld. Otherwise UNKNOWN findings could coexist
-        # with a misleading perfect/placeholder score.
-        approval_snapshot_complete = not any(
-            is_rjsc_rule_in_scope(f.rule_id)
-            and f.rule_id in PRODUCT_SCORING_RULE_IDS
-            and isinstance(f.detail, dict)
-            and f.detail.get("candidate_state") in {
-                RuleState.NON_COMPLIANT.value,
-                RuleState.VERIFIED_ABSENT.value,
-            }
-            and f.detail.get("statutory_finding_authorized") is not True
-            for f in active
+        # A current persisted legal approval is required for EVERY in-scope
+        # product scoring rule, not only rules that happen to produce an adverse
+        # finding in this evaluation. This prevents an unapproved/expired rule
+        # from being silently omitted when its facts are currently uneventful.
+        approval_snapshot_complete = persisted_scoring_approval_snapshot_complete(
+            company
         )
         release_authorized = bool(
             legal_score_is_released()
