@@ -177,3 +177,26 @@ def test_deadline_approval_is_bound_to_every_calculation_field():
         assert not _deadline_activation_is_authorized(
             definition, source, mapping, legal_rule, event, legal_metadata
         ), key
+
+
+def test_repository_rejects_persisted_rows_for_no_deadline_rules_before_tracker_filtering():
+    source = (
+        (ROOT / "app/rule_engine/deadline_repository.py").read_text(encoding="utf-8")
+    )
+    guard = source.index("prohibited_result = await session.execute")
+    tracker_filter = source.index("in_scope_deadline_ids = sorted(RJSC_DEADLINE_RULE_IDS)")
+    assert guard < tracker_filter
+    assert "LegalDeadlineDefinition.rule_id.in_(sorted(RJSC_NO_DEADLINE_RULE_IDS))" in source
+    assert "deadline definitions are prohibited for no-deadline RJSC rules" in source
+
+
+def test_staging_rehearsal_head_matches_latest_deadline_migration():
+    script = (
+        (ROOT / "scripts/rehearse_neon_staging_fresh_install.py").read_text(encoding="utf-8")
+    )
+    migration = (
+        (ROOT / "alembic/versions/0151_first_annual_list_provenance.py").read_text(encoding="utf-8")
+    )
+    assert 'EXPECTED_HEAD = "0151_first_annual_list_provenance"' in script
+    assert 'revision = "0151_first_annual_list_provenance"' in migration
+    assert 'down_revision = "0150_merge_audit_deadlines"' in migration
