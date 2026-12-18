@@ -78,7 +78,7 @@ class LegalDeadlineDefinition(Base):
             name="ck_legal_deadline_counting_convention",
         ),
         CheckConstraint(
-            "rule_id NOT IN ('AGM-003','AGM-004') OR "
+            "rule_id NOT IN ('AGM-003','AGM-004') OR NOT enabled OR "
             "(deadline_direction = 'BEFORE_EVENT' AND counting_convention = 'CLEAR_DAYS' AND exclude_trigger_day IS TRUE)",
             name="ck_legal_deadline_agm_notice_clear_days",
         ),
