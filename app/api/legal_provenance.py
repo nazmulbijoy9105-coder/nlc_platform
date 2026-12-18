@@ -1405,6 +1405,34 @@ async def record_product_owner_decision(
                 "Scoring acceptance requires an exact provision citation and mapping rationale.",
             )
 
+    if body.release_scope == "DEADLINE":
+        if deadline_definition is None:
+            raise HTTPException(422, "A persisted deadline definition is required.")
+        if body.decision == "APPROVED":
+            if (
+                deadline_definition.scope not in {"RJSC_PRIVATE_LTD", "RJSC_ONLY"}
+                or not deadline_definition.form
+                or deadline_definition.form.strip().upper() == "UNRESOLVED"
+                or not deadline_definition.anchor_event
+                or deadline_definition.anchor_event.strip().upper() == "UNRESOLVED"
+                or not deadline_definition.statutory_section
+                or not deadline_definition.source_url
+                or not deadline_definition.source_url.startswith("https://")
+                or deadline_definition.adjustment != "NONE"
+                or deadline_definition.exclude_trigger_day is not True
+                or deadline_definition.holidays
+                or deadline_definition.counting_convention not in {"CALENDAR_DAYS", "CLEAR_DAYS"}
+                or (deadline_definition.counting_convention == "CLEAR_DAYS"
+                    and deadline_definition.deadline_direction != "BEFORE_EVENT")
+            ):
+                raise HTTPException(
+                    409,
+                    "Deadline approval requires a complete normalized, source-linked definition with resolved counting and holiday policy.",
+                )
+            deadline_definition.enabled = True
+        else:
+            deadline_definition.enabled = False
+
     event = await _append_event(
         db,
         event_type=(
@@ -1463,6 +1491,8 @@ async def record_product_owner_decision(
             "acceptance_rationale": body.reason,
         },
     )
+    if body.release_scope == "DEADLINE":
+        await db.flush()
     return {
         "event_id": str(event.id),
         "event_hash": event.event_hash,
