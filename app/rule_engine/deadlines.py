@@ -102,7 +102,7 @@ class DeadlineDefinition:
             raise ValueError(f"unsupported counting convention: {self.counting_convention}")
         if self.enabled and self.exclude_trigger_day is None:
             raise ValueError("enabled deadlines require an explicit trigger-day convention")
-        if self.counting_convention == "CLEAR_DAYS" and (
+        if self.enabled and self.counting_convention == "CLEAR_DAYS" and (
             self.deadline_direction != "BEFORE_EVENT" or self.exclude_trigger_day is not True
         ):
             raise ValueError("clear-day counting requires a pre-event deadline that excludes the trigger day")
