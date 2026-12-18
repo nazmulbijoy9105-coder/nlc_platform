@@ -85,6 +85,7 @@ def _populate_workpack_rule(rule: dict, source_id: str | None, src: dict | None)
             "source_capture_sha256", "source_capture_source_id",
             "source_capture_url", "source_capture_bytes",
             "source_capture_content_type", "source_capture_retrieved_at_utc",
+            "source_capture_artifact_path", "source_capture_workflow_id",
             "source_url_declared", "source_url_captured",
         ):
             sv.pop(key, None)
@@ -106,6 +107,8 @@ def _populate_workpack_rule(rule: dict, source_id: str | None, src: dict | None)
     sv["source_capture_bytes"]            = src.get("bytes")
     sv["source_capture_content_type"]     = src.get("content_type")
     sv["source_capture_retrieved_at_utc"] = src.get("retrieved_at_utc")
+    sv["source_capture_artifact_path"] = src.get("artifact_path")
+    sv["source_capture_workflow_id"] = src.get("workflow_id")
 
     declared = sv.get("primary_source_url")
     captured = src.get("url")
@@ -121,25 +124,38 @@ def _populate_workpack_rule(rule: dict, source_id: str | None, src: dict | None)
 
 
 def _populate_authority_rule(ar: dict, source_id: str | None, src: dict | None) -> None:
+    capture_fields = {
+        "source_capture_sha256": src.get("sha256") if src else None,
+        "source_capture_status": src.get("capture_status") if src else None,
+        "source_capture_source_id": source_id if src else None,
+        "source_capture_url": src.get("url") if src else None,
+        "source_capture_bytes": src.get("bytes") if src else None,
+        "source_capture_content_type": src.get("content_type") if src else None,
+        "source_capture_retrieved_at_utc": src.get("retrieved_at_utc") if src else None,
+        "source_capture_artifact_path": src.get("artifact_path") if src else None,
+        "source_capture_workflow_id": src.get("workflow_id") if src else None,
+    }
     if src is None:
         ar["source_hash"] = None
         ar["source_hash_source_id"] = None
         ar["source_hash_status"] = UNRESOLVED
-        if isinstance(ar.get("source_references"), dict):
-            for key in (
-                "source_capture_sha256", "source_capture_status",
-                "source_capture_source_id",
-            ):
-                ar["source_references"].pop(key, None)
+        for key in capture_fields:
+            ar.pop(key, None)
+        references = ar.get("source_references")
+        if isinstance(references, dict):
+            for key in capture_fields:
+                references.pop(key, None)
         return
-    ar["source_hash"]           = src["sha256"]
+
+    ar["source_hash"] = src["sha256"]
     ar["source_hash_source_id"] = source_id
-    ar["source_hash_status"]    = src.get("capture_status")
-    # Mirror into existing source_references block too (if present)
-    if "source_references" in ar and isinstance(ar["source_references"], dict):
-        ar["source_references"]["source_capture_sha256"] = src["sha256"]
-        ar["source_references"]["source_capture_status"] = src.get("capture_status")
-        ar["source_references"]["source_capture_source_id"] = source_id
+    ar["source_hash_status"] = src.get("capture_status")
+    # Refresh every derived capture field together. A new digest must never be
+    # paired with an old URL, byte count, retrieval timestamp or artifact trace.
+    ar.update(capture_fields)
+    references = ar.setdefault("source_references", {})
+    if isinstance(references, dict):
+        references.update(capture_fields)
 
 
 def main() -> int:
