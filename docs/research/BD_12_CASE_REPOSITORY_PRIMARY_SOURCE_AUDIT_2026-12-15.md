@@ -167,3 +167,20 @@ The comparative text appears to preserve core s.181 duties and its 12-year reten
 **Disposition:** all proposed changes are draft-only and non-operative. They must not alter historical benchmark legal labels or current compliance conclusions. Record the proposal in a separate proposal layer and require official Ministry copy, revision history, final enactment and commencement/savings clauses before updating the operative source resolver.
 
 Detailed case-by-case impact: `docs/research/BD_COMPANIES_ACT_2026_DRAFT_IMPACT_ON_12_CASES_v1.md`.
+
+
+## 9. Primary-source artifact integrity reconciliation — 18-Dec-2026
+
+The existing Actions artifact #16908855302 was downloaded again on 18-Dec-2026. Its 22,237,250-byte ZIP SHA-256 was independently reproduced as `83f4ea182a89848b51cc3a3042e6b49c14a10704d720691aa156d8b2ff90d7eb`. The ZIP contains 56 files; its acquisition manifest records 51 unique URLs captured and zero failed/rejected URLs. Its hash-application report records 85/85 rule rows with a primary-source hash but expressly warns that hashes do not establish authenticity or legal effect. Artifact expiry is 15-Mar-2027; this is not permanent archival.
+
+Four PDF binaries were extracted, verified as PDFs and re-hashed:
+- SRO 321-Law/1994: 73,337 bytes; `d6635802c5a1c18623cd3641d2e9905e81b4acdd57685ad1b56eeba3c3bc21ba`.
+- Act 7/2020: 107,115 bytes; `e77a7a1d045cdb7d8d234aa0be7acf70055181b8e666c709d808462c8f60dfb5`.
+- Act 24/2020: 205,042 bytes; `66634fe8f2d520585f39e89a87346898fc2e39daaa4f5cb38343582e37cb5d13`.
+- FRA 2015: 252,664 bytes; `4521930145d4d1af972f12bce4e16d7b9c92393ef1993578f3270c3940e66242`.
+
+The artifact's Companies Act consolidated HTML copy `SRC-618b6f0bce839c6c.html` is 2,030,544 bytes and hashes to `2db897f169eb0753435b21b816e5eef13b29351ae49a45705b90ad5fa08146b8`, matching the prior source-register/Actions value. This does not reconcile the different `SHA256SUMS.txt` value or the other historical source-register value; those exact snapshots remain to be retrieved and compared.
+
+The artifact does not contain named binary captures for SRO 179/2020, SRO 34/2023, SRO 35/2023, SRO 36/2023, SRO 291/2023 or draft SRO 223/2023. Those remain binary/hash pending. The current container's direct DNS download attempt to DPP and Legislative Division object-storage hosts failed; this is an environment limitation, not proof that the sources are unavailable.
+
+Detailed per-file provenance, limitations and gate table: `docs/research/BD_PRIMARY_SOURCE_CAPTURE_INTEGRITY_RECONCILIATION_2026-12-18.md`.
