@@ -154,6 +154,8 @@ class DirectorChange:
     director_id: str
     event_type: str
     event_date: date
+    event_date_verified: bool = False
+    event_date_evidence_ref: str | None = None
     # Form XII status and section 93(2) director-consent status are separate facts.
     # None means not verified; absence of an upload is not proof of non-filing.
     form_filed: bool | None = None
