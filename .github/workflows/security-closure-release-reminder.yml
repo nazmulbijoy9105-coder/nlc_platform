@@ -10,6 +10,13 @@ name: Security closure release readiness
 on:
   push:
     branches: [main]
+  pull_request:
+    paths:
+      - "requirements.txt"
+      - "requirements-runtime.txt"
+      - "scripts/check_security_closure.py"
+      - "docs/SECURITY_RISK_ACCEPTANCE.md"
+      - ".github/workflows/security-closure-release-reminder.yml"
   workflow_dispatch:
 
 permissions:
