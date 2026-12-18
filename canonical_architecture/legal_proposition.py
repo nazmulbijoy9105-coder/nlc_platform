@@ -431,7 +431,7 @@ def _persisted_approval_is_current(
         start = value.get("effective_from")
         end = value.get("effective_to_exclusive")
         start_text = start.isoformat() if isinstance(start, date) else str(start or "")
-        end_text = end.isoformat() if isinstance(end, date) else (str(end) if end is not None else None)
+        end_text = end.isoformat() if isinstance(end, date) else (str(end) if end is not None else "")
         if not version_id or not source_record_id or not re.fullmatch(r"[0-9a-f]{64}", source_sha256) or not start_text:
             return None
         return version_id, source_record_id, source_sha256, start_text, end_text
