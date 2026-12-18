@@ -209,8 +209,11 @@ def upgrade() -> None:
     # The transaction guard is written only by SECURITY DEFINER fence functions.
     # App roles may set arbitrary GUCs and acquire advisory/relation locks, so
     # neither a marker nor visible lock state alone proves the runtime helper ran.
+    op.execute("CREATE SCHEMA nlc_internal")
+    op.execute("REVOKE ALL ON SCHEMA nlc_internal FROM PUBLIC")
+    op.execute("GRANT USAGE ON SCHEMA nlc_internal TO nlc_app_role")
     op.execute("""
-        CREATE TABLE public.nlc_runtime_snapshot_guards (
+        CREATE TABLE nlc_internal.nlc_runtime_snapshot_guards (
             transaction_id bigint NOT NULL,
             backend_pid integer NOT NULL,
             guard_kind text NOT NULL,
@@ -222,13 +225,13 @@ def upgrade() -> None:
     """)
     op.execute("""
         CREATE INDEX ix_nlc_runtime_snapshot_guards_created_at
-            ON public.nlc_runtime_snapshot_guards (created_at)
+            ON nlc_internal.nlc_runtime_snapshot_guards (created_at)
     """)
     op.execute("""
-        REVOKE ALL ON TABLE public.nlc_runtime_snapshot_guards
+        REVOKE ALL ON TABLE nlc_internal.nlc_runtime_snapshot_guards
             FROM PUBLIC, nlc_app_role
     """)
-    op.execute("GRANT SELECT ON public.nlc_runtime_snapshot_guards TO nlc_app_role")
+    op.execute("GRANT SELECT ON nlc_internal.nlc_runtime_snapshot_guards TO nlc_app_role")
 
     # Runtime evaluation takes shared transaction-scoped advisory locks for
     # every catalogue rule before reading the latest proposition revisions.
@@ -247,7 +250,7 @@ def upgrade() -> None:
             target record;
             previous_lock_timeout text;
         BEGIN
-            DELETE FROM public.nlc_runtime_snapshot_guards
+            DELETE FROM nlc_internal.nlc_runtime_snapshot_guards
              WHERE created_at < clock_timestamp() - interval '1 day';
             previous_lock_timeout := current_setting('lock_timeout');
             PERFORM set_config('lock_timeout', '5s', true);
@@ -279,7 +282,7 @@ def upgrade() -> None:
                     'app.nlc_legal_proposition_runtime',
                     '0145_LOCK_TIMEOUT', true
                 );
-                INSERT INTO public.nlc_runtime_snapshot_guards (
+                INSERT INTO nlc_internal.nlc_runtime_snapshot_guards (
                     transaction_id, backend_pid, guard_kind
                 ) VALUES (txid_current(), pg_backend_pid(), 'LEGAL_SNAPSHOT_TIMEOUT')
                 ON CONFLICT (transaction_id, backend_pid, guard_kind)
@@ -290,7 +293,7 @@ def upgrade() -> None:
                 RETURN FALSE;
             END;
 
-            INSERT INTO public.nlc_runtime_snapshot_guards (
+            INSERT INTO nlc_internal.nlc_runtime_snapshot_guards (
                 transaction_id, backend_pid, guard_kind
             ) VALUES (txid_current(), pg_backend_pid(), 'LEGAL_SNAPSHOT')
             ON CONFLICT (transaction_id, backend_pid, guard_kind)
@@ -328,7 +331,7 @@ def upgrade() -> None:
                    AND NEW.risk_band::text = 'NOT_EVALUATED'
                    AND NEW.evaluation_status = 'NOT_RELEASED'
                    AND EXISTS (
-                       SELECT 1 FROM public.nlc_runtime_snapshot_guards
+                       SELECT 1 FROM nlc_internal.nlc_runtime_snapshot_guards
                         WHERE transaction_id = txid_current()
                           AND backend_pid = pg_backend_pid()
                           AND guard_kind = 'LEGAL_SNAPSHOT_TIMEOUT'
@@ -342,7 +345,7 @@ def upgrade() -> None:
                 'app.nlc_legal_proposition_runtime', true
             ) IS DISTINCT FROM '0145'
                OR NOT EXISTS (
-                    SELECT 1 FROM public.nlc_runtime_snapshot_guards
+                    SELECT 1 FROM nlc_internal.nlc_runtime_snapshot_guards
                      WHERE transaction_id = txid_current()
                        AND backend_pid = pg_backend_pid()
                        AND guard_kind = 'LEGAL_SNAPSHOT'
@@ -432,13 +435,13 @@ def upgrade() -> None:
         DECLARE
             previous_lock_timeout text;
         BEGIN
-            DELETE FROM public.nlc_runtime_snapshot_guards
+            DELETE FROM nlc_internal.nlc_runtime_snapshot_guards
              WHERE created_at < clock_timestamp() - interval '1 day';
             previous_lock_timeout := current_setting('lock_timeout');
             PERFORM set_config('lock_timeout', '5s', true);
             PERFORM pg_advisory_xact_lock(918273646);
             PERFORM set_config('lock_timeout', previous_lock_timeout, true);
-            INSERT INTO public.nlc_runtime_snapshot_guards (
+            INSERT INTO nlc_internal.nlc_runtime_snapshot_guards (
                 transaction_id, backend_pid, guard_kind
             ) VALUES (txid_current(), pg_backend_pid(), 'RESCUE_WRITE')
             ON CONFLICT (transaction_id, backend_pid, guard_kind)
@@ -467,7 +470,7 @@ def upgrade() -> None:
         BEGIN
             IF current_setting('app.nlc_rescue_runtime', true) IS DISTINCT FROM '0145'
                OR NOT EXISTS (
-                    SELECT 1 FROM public.nlc_runtime_snapshot_guards
+                    SELECT 1 FROM nlc_internal.nlc_runtime_snapshot_guards
                      WHERE transaction_id = txid_current()
                        AND backend_pid = pg_backend_pid()
                        AND guard_kind = 'RESCUE_WRITE'
@@ -769,7 +772,8 @@ def downgrade() -> None:
             public.nlc_require_runtime_legal_proposition_snapshot()
     """)
     op.execute("DROP INDEX IF EXISTS public.ix_nlc_runtime_snapshot_guards_created_at")
-    op.execute("DROP TABLE IF EXISTS public.nlc_runtime_snapshot_guards")
+    op.execute("DROP TABLE IF EXISTS nlc_internal.nlc_runtime_snapshot_guards")
+    op.execute("DROP SCHEMA IF EXISTS nlc_internal")
     # Restore the original lineage guard; no proposition rows are modified.
     op.execute("""
         DROP TRIGGER IF EXISTS legal_reviewer_qualification_runtime_authority_barrier
