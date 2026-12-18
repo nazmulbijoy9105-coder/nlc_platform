@@ -119,7 +119,7 @@ def upgrade() -> None:
         """CREATE UNIQUE INDEX uq_legal_deadline_definition_identity
            ON public.legal_deadline_definitions
            (rule_id, event_type, COALESCE(anchor_event, ''), effective_from,
-            COALESCE(effective_to, 'infinity'::date), source_id, mapping_id)"""
+            COALESCE(effective_to, 'infinity'::date))"""
     )
 
     op.create_index(
