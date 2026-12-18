@@ -486,7 +486,10 @@ class CompanyService(BaseService[Company]):
                 selectinload(Company.engagements),
                 selectinload(Company.statutory_registers),
             )
-            .where(Company.id == company_id)
+            .where(
+                Company.id == company_id,
+                Company.company_type == CompanyType.PRIVATE_LIMITED,
+            )
         )
         if refresh:
             statement = statement.execution_options(populate_existing=True)
@@ -500,7 +503,8 @@ class CompanyService(BaseService[Company]):
         """Fetch company by RJSC registration number (unique)."""
         result = await self.db.execute(
             select(Company).where(
-                Company.registration_number == registration_number.strip().upper()
+                Company.registration_number == registration_number.strip().upper(),
+                Company.company_type == CompanyType.PRIVATE_LIMITED,
             )
         )
         return result.scalar_one_or_none()
@@ -526,7 +530,11 @@ class CompanyService(BaseService[Company]):
         company_ids_filter: used for client roles (from JWT).
         search: full-text search on company name or registration number.
         """
-        filters: list[ColumnElement[bool]] = [Company.is_active.is_(True)]
+        # Portfolio and dashboard queries expose only the supported product entity.
+        filters: list[ColumnElement[bool]] = [
+            Company.is_active.is_(True),
+            Company.company_type == CompanyType.PRIVATE_LIMITED,
+        ]
 
         if risk_band:
             filters.append(Company.current_risk_band == risk_band)  # type: ignore
