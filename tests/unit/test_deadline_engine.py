@@ -260,7 +260,7 @@ def rule_definition(rule_id: str, days: int, form: str, anchor: str, direction: 
     "rule_id,days,form,anchor,filed_on_time,filed_late",
     [
         ("DIR-001", 14, "Form XII", "appointment_date", date(2026, 1, 15), date(2026, 1, 16)),
-        ("STR-001", 15, "Form VIII", "meeting_date", date(2026, 1, 15), date(2026, 1, 16)),
+        ("STR-001", 15, "Form VIII", "meeting_date", date(2026, 1, 16), date(2026, 1, 17)),
         ("AR-001", 21, "Schedule X", "agm_date", date(2026, 1, 22), date(2026, 1, 23)),
         ("OFF-001", 28, "Form VI", "change_date", date(2026, 1, 29), date(2026, 1, 30)),
         ("DIR-007", 30, "Form IX", "appointment_date", date(2026, 1, 31), date(2026, 2, 1)),
