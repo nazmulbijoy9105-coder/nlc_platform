@@ -76,3 +76,23 @@ def test_ci_triggered_render_deploy_checks_security_closure_before_migrations():
         and index > gate_index
         for index, step in enumerate(steps)
     )
+
+
+
+def test_main_security_closure_workflow_retains_audit_report_after_gate():
+    steps = _workflow_steps(
+        ".github/workflows/security-closure-release-reminder.yml", "full-closure"
+    )
+    gate_index = _gate_index(steps)
+
+    retained = [
+        (index, step)
+        for index, step in enumerate(steps)
+        if step.get("uses") == "actions/upload-artifact@v4"
+        and step.get("with", {}).get("path") == "artifacts/security/pip-audit-current.json"
+    ]
+    assert len(retained) == 1
+    index, step = retained[0]
+    assert index > gate_index
+    assert step.get("if") == "always()"
+    assert step.get("with", {}).get("if-no-files-found") == "warn"
