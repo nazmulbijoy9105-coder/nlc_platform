@@ -98,3 +98,17 @@ def test_persistent_schema_build_targets_only_the_isolated_nonproduction_branch(
     assert "github.event_name == 'workflow_dispatch'" in workflow
     assert "github.event.pull_request.head.repo.full_name == github.repository" in workflow
     assert "github.event.pull_request.head.ref == 'integration/nlc-production-baseline-20261219'" in workflow
+
+
+
+
+def test_dependency_audit_job_retains_report_without_neon_credentials():
+    workflow = (ROOT / ".github/workflows/neon-alembic-rehearsal.yml").read_text(
+        encoding="utf-8"
+    )
+    audit_job = workflow.split("  rehearse:", 1)[0]
+    assert "  dependency-audit:" in audit_job
+    assert "run: python scripts/check_security_closure.py" in audit_job
+    assert "actions/upload-artifact@v4" in audit_job
+    assert "artifacts/security/pip-audit-current.json" in audit_job
+    assert "NEON_API_KEY" not in audit_job
