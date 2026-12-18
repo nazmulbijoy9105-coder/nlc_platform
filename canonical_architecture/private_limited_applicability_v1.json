@@ -19,7 +19,29 @@
       "Independent reviewer identity, review timestamp and evidence references for each criterion.",
       "RJSC incorporation record confirming the company's registered legal category and the applicable formation route; do not infer PRIVATE_LIMITED from the intake field."
     ],
-    "warning": "A user-selected company_type value or enum label is not evidence that section 2(1)(t) is satisfied. A One Person Company under section 2(1)(b-b) is a separate statutory category and is not PRIVATE_LIMITED."
+    "warning": "A user-selected company_type value or enum label is not evidence that section 2(1)(t) is satisfied. A One Person Company under section 2(1)(b-b) is a separate statutory category and is not PRIVATE_LIMITED.",
+    "official_sources": [
+      {
+        "provision": "Companies Act 1994, section 2(1)(t)",
+        "url": "https://bdlaws.minlaw.gov.bd/act-788/section-32006.html?lang=en",
+        "purpose": "Private-company Articles restrictions, member cap, employee exclusion and joint-holder counting."
+      },
+      {
+        "provision": "Companies Act 1994, section 5",
+        "url": "https://bdlaws.minlaw.gov.bd/act-print-788/section-print-32025.html",
+        "purpose": "Private-company formation by two or more persons."
+      },
+      {
+        "provision": "Companies (Second Amendment) Act 2020, section 2",
+        "url": "https://bdlaws.minlaw.gov.bd/act-print-1353/section-print-50122.html",
+        "purpose": "Separate statutory definition of One Person Company."
+      },
+      {
+        "provision": "RJSC model Articles for a Private Company Limited by Shares",
+        "url": "https://app1.roc.gov.bd/psp/reg_aoa_model23_prn",
+        "purpose": "RJSC model Articles clause 3 reproduces the private-company restrictions."
+      }
+    ]
   },
   "review_policy": {
     "default_status": "UNASSESSED",
