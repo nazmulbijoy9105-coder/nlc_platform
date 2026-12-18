@@ -410,7 +410,11 @@ def proposition_authorization_status(
             "status": "MISSING_PROPOSITION",
             "revision": None,
             "authorized": False,
-            "reason": "RULE_HAS_NO_CANONICAL_LEGAL_PROPOSITION",
+            "reason": (
+                "PERSISTED_PROPOSITION_MISSING"
+                if require_persisted
+                else "RULE_HAS_NO_CANONICAL_LEGAL_PROPOSITION"
+            ),
         }
     authority_verified = _authority_is_usable(proposition.authority)
     adjudication = proposition.adjudication
