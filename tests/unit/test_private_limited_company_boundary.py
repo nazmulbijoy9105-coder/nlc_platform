@@ -185,6 +185,23 @@ def test_company_reads_and_dashboards_filter_to_private_limited():
         assert "Company.company_type == CompanyType.PRIVATE_LIMITED" in source
 
 
+def test_risk_and_deadline_dashboards_exclude_non_private_companies():
+    for method_name in (
+        "get_risk_distribution",
+        "get_upcoming_deadlines",
+        "get_upcoming_deadlines_for_system",
+    ):
+        source = inspect.getsource(getattr(CompanyService, method_name))
+        assert "PRIVATE_LIMITED" in source
+
+
+def test_rescue_service_keeps_an_independent_private_only_guard():
+    from app.services.rescue_service import RescueService
+
+    source = inspect.getsource(RescueService)
+    assert "PRIVATE_LIMITED" in source
+
+
 def test_0152_migration_preflights_existing_rows_without_mutating_them():
     migration = (
         Path(__file__).resolve().parents[2]
