@@ -1527,6 +1527,21 @@ async def list_legal_sources(
             .limit(limit)
         )
     ).scalars().all()
+    latest_authentication: dict[UUID, LegalSourceAuthentication] = {}
+    if rows:
+        authentication_rows = (
+            await db.execute(
+                select(LegalSourceAuthentication)
+                .where(LegalSourceAuthentication.source_id.in_([row.id for row in rows]))
+                .order_by(
+                    LegalSourceAuthentication.source_id,
+                    LegalSourceAuthentication.created_at.desc(),
+                    LegalSourceAuthentication.id.desc(),
+                )
+            )
+        ).scalars().all()
+        for authentication in authentication_rows:
+            latest_authentication.setdefault(authentication.source_id, authentication)
     return [
         {
             "source_id": str(row.id),
@@ -1543,6 +1558,22 @@ async def list_legal_sources(
             "effective_to": row.effective_to.isoformat() if row.effective_to else None,
             "artifact_state": _source_state(row),
             "artifact_bytes_checked": False,
+            "source_authentication_status": (
+                latest_authentication[row.id].authentication_status
+                if row.id in latest_authentication else "NOT_AUTHENTICATED"
+            ),
+            "source_authenticated_by": (
+                str(latest_authentication[row.id].authenticated_by)
+                if row.id in latest_authentication else None
+            ),
+            "source_authenticated_at": (
+                latest_authentication[row.id].authenticated_at.isoformat()
+                if row.id in latest_authentication else None
+            ),
+            "source_authentication_evidence_reference": (
+                latest_authentication[row.id].evidence_reference
+                if row.id in latest_authentication else None
+            ),
             "created_at": row.created_at.isoformat() if row.created_at else None,
         }
         for row in rows
