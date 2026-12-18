@@ -139,7 +139,9 @@
       "instrument": "SRO 291-Ain/2023",
       "instrument_date": "2023-10-19",
       "gazette_date": "2023-10-23",
-      "gazette_page": "14111-14112",
+      "gazette_page": "14639-14640",
+      "prior_manifest_page_reference": "14111-14112 (corrected 2026-12-19 after visual inspection of rendered archived PDF pages)",
+      "visual_review_status": "VISUALLY_CHECKED_FROM_RENDERED_ARCHIVE_PAGES; instrument number, Gazette title/date and printed pages 14639-14640 visible; legal translation, official-register reconciliation and counsel interpretation remain pending",
       "legal_status": "official_primary_gazette_final_regulation_subject_to_counsel_temporal_review",
       "expected_markers": [
         "291",
