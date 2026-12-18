@@ -638,14 +638,14 @@ async def record_legal_proposition_approval(
     temporal_versions = payload.get("temporal_versions") or []
     event_date_mapping = dict(payload.get("event_date_mapping") or {})
     applicability = dict(payload.get("applicability") or {})
-    if not _authority_is_usable({
-        "official_uri": authority.get("official_uri"),
-        "source_sha256": authority.get("source_sha256"),
-        "authentication_status": "VERIFIED_PRIMARY_SOURCE",
-    }):
+    source_uri = urlparse(str(authority.get("official_uri") or ""))
+    source_digest = str(authority.get("source_sha256") or "")
+    if (
+        source_uri.scheme not in {"http", "https"}
+        or not source_uri.netloc
+        or not re.fullmatch(r"[0-9a-fA-F]{64}", source_digest)
+    ):
         raise HTTPException(409, "The candidate lacks a usable primary-source URI or SHA-256.")
-    if not _temporal_versions_are_resolved(tuple(temporal_versions)):
-        raise HTTPException(409, "Every historical source version must have a resolved legal-effect interval.")
     if (
         temporal.get("interval_status") != "RESOLVED"
         or not temporal.get("effective_from")
@@ -729,6 +729,8 @@ async def record_legal_proposition_approval(
     }
     if not await _source_authentication_is_current(db, auth_payload):
         raise HTTPException(409, "Every primary and historical source artifact must have current independent primary-source authentication.")
+    if not _temporal_versions_are_resolved(tuple(temporal_versions)):
+        raise HTTPException(409, "Every historical source version must have a resolved, independently authenticated legal-effect interval.")
 
     next_revision = int(payload["revision"]) + 1
     insert_result = await db.execute(
