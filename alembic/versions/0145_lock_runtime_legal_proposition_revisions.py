@@ -363,6 +363,74 @@ def upgrade() -> None:
     """)
     op.execute("CREATE TRIGGER legal_source_authentications_runtime_authority_barrier BEFORE INSERT ON public.legal_source_authentications FOR EACH STATEMENT EXECUTE FUNCTION public.nlc_serialize_legal_authority_mutation()")
 
+    # During rolling deployment, legacy application instances do not know
+    # about the rescue write fence. Reject their writes at the database layer.
+    # The new service takes this transaction-scoped advisory lock and sets the
+    # marker; neither a spoofed GUC nor table locks can bypass the lock check.
+    op.execute("""
+        CREATE FUNCTION public.nlc_require_rescue_write_fence()
+        RETURNS trigger
+        LANGUAGE plpgsql
+        SET search_path = pg_catalog, public
+        AS $function$
+        DECLARE
+            plan_company_id uuid;
+            row_plan_id uuid;
+            row_company_id uuid;
+        BEGIN
+            IF current_setting('app.nlc_rescue_runtime', true) IS DISTINCT FROM '0145'
+               OR NOT EXISTS (
+                    SELECT 1
+                      FROM pg_catalog.pg_locks
+                     WHERE pid = pg_backend_pid()
+                       AND locktype = 'advisory'
+                       AND classid = 0
+                       AND objid = 918273646
+                       AND objsubid = 1
+                       AND mode = 'ExclusiveLock'
+                       AND granted
+               ) THEN
+                RAISE EXCEPTION
+                    'Rescue plan and step writes require the database-verified runtime fence'
+                    USING ERRCODE = '55000',
+                          HINT = 'Upgrade the application instance before changing rescue work.';
+            END IF;
+
+            IF TG_TABLE_NAME = 'rescue_steps' THEN
+                IF TG_OP = 'DELETE' THEN
+                    row_plan_id := OLD.rescue_plan_id;
+                    row_company_id := OLD.company_id;
+                ELSE
+                    row_plan_id := NEW.rescue_plan_id;
+                    row_company_id := NEW.company_id;
+                END IF;
+                SELECT company_id INTO plan_company_id
+                  FROM public.rescue_plans
+                 WHERE id = row_plan_id;
+                IF plan_company_id IS NULL OR plan_company_id <> row_company_id THEN
+                    RAISE EXCEPTION 'Rescue step company must match its parent plan'
+                        USING ERRCODE = '23514';
+                END IF;
+            END IF;
+
+            IF TG_OP = 'DELETE' THEN
+                RETURN OLD;
+            END IF;
+            RETURN NEW;
+        END;
+        $function$
+    """)
+    op.execute("""
+        CREATE TRIGGER rescue_plans_require_runtime_fence
+        BEFORE INSERT OR UPDATE OR DELETE ON public.rescue_plans
+        FOR EACH ROW EXECUTE FUNCTION public.nlc_require_rescue_write_fence()
+    """)
+    op.execute("""
+        CREATE TRIGGER rescue_steps_require_runtime_fence
+        BEFORE INSERT OR UPDATE OR DELETE ON public.rescue_steps
+        FOR EACH ROW EXECUTE FUNCTION public.nlc_require_rescue_write_fence()
+    """)
+
     # Any change to the legal authority snapshot invalidates every cached
     # company score. Company APIs already require updated_at <= last_evaluated_at
     # for a score to be current, so this is a fail-closed global invalidation.
