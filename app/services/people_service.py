@@ -8,7 +8,7 @@ AI Constitution Article 2: NID/passport data encrypted at application layer.
 """
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import TYPE_CHECKING
 
 from sqlalchemy import select
