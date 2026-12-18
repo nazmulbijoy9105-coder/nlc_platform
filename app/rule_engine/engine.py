@@ -12,7 +12,7 @@ import hashlib
 import json
 import logging
 import os
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from enum import Enum
 from typing import Any, Dict, List, Mapping, Optional
@@ -1126,6 +1126,28 @@ class NLCRuleEngine:
         self._rule_bases = dict(company.catalogue_rule_bases or {})
         self._catalogue_binding_required = company.catalogue_binding_required is True
         self.today = today or self._default_today or business_date_today()
+
+        # NLC's RJSC assessment product is restricted to private limited
+        # companies. Do not run public, one-person or foreign-branch profiles
+        # through RJSC rules, scoring, risk or rescue workflows.
+        company_type = str(getattr(company.company_type, "value", company.company_type)).upper()
+        if company_type != "PRIVATE_LIMITED":
+            blocked_profile = replace(company, legal_proposition_load_failed=True)
+            score = self._calculate_score([], blocked_profile)
+            score.override_reason = "COMPANY_TYPE_OUT_OF_SCOPE"
+            return EngineOutput(
+                company_id=company.company_id,
+                evaluation_date=self.today,
+                engine_version=RULE_ENGINE_VERSION,
+                ilrmf_version=ILRMF_VERSION,
+                flags=[],
+                score_breakdown=score,
+                lifecycle_stage=self._determine_lifecycle_stage(company),
+                rescue_sequence=[],
+                fdi_module_active=False,
+                tax_module_active=False,
+                rescue_dispositions=[],
+            )
 
         self._run_incorporation_rules(company)
         self._run_auditor_rules(company)
