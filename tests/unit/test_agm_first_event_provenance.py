@@ -2,7 +2,43 @@ from datetime import date, datetime, timezone
 from types import SimpleNamespace
 
 from app.rule_engine.engine import CompanyProfile, NLCRuleEngine, RuleState, Severity
+from app.rule_engine.deadlines import DeadlineDefinition, use_deadline_registry
 from app.services.company_service import _agm_history_summary
+
+
+def _synthetic_deadline_registry():
+    """Test-only definitions exercise arithmetic, not statutory approval."""
+    common = {
+        "deadline_days": None,
+        "statutory_section": "TEST ONLY — unapproved candidate Section 81(1)",
+        "source_url": "https://example.invalid/test-only",
+        "scope": "RJSC_PRIVATE_LTD",
+        "definition_version": "unit-test-only",
+        "enabled": True,
+        "source_sha256": "0" * 64,
+        "deadline_unit": "MONTH",
+        "deadline_direction": "AFTER_EVENT",
+        "counting_convention": "CALENDAR_DAYS",
+        "exclude_trigger_day": True,
+    }
+    return (
+        DeadlineDefinition(
+            rule_id="AGM-001",
+            form="TEST",
+            anchor_event="incorporation_date",
+            deadline_value=18,
+            event_type="FIRST_AGM",
+            **common,
+        ),
+        DeadlineDefinition(
+            rule_id="AGM-002",
+            form="TEST",
+            anchor_event="last_agm_date",
+            deadline_value=15,
+            event_type="SUBSEQUENT_AGM",
+            **common,
+        ),
+    )
 
 
 def _agm_row(
@@ -78,18 +114,21 @@ def test_first_agm_date_requires_source_reviewer_and_verification_time():
     engine = NLCRuleEngine()
 
     assert engine._first_agm_date_is_verified(profile) is True
-    assert engine._subsequent_agm_deadline_components(profile) is not None
-
-    for field in (
-        "first_agm_date_evidence_ref",
-        "first_agm_date_verified_by",
-        "first_agm_date_verified_at",
-    ):
-        original = getattr(profile, field)
-        setattr(profile, field, None)
-        assert engine._first_agm_date_is_verified(profile) is False
+    with use_deadline_registry(_synthetic_deadline_registry()):
         assert engine._subsequent_agm_deadline_components(profile) is not None
-        setattr(profile, field, original)
+
+        for field in (
+            "first_agm_date_evidence_ref",
+            "first_agm_date_verified_by",
+            "first_agm_date_verified_at",
+        ):
+            original = getattr(profile, field)
+            setattr(profile, field, None)
+            assert engine._first_agm_date_is_verified(profile) is False
+            # The separately verified complete history/last event remains
+            # sufficient for selecting the latest event anchor.
+            assert engine._subsequent_agm_deadline_components(profile) is not None
+            setattr(profile, field, original)
 
 
 def test_verified_later_last_agm_date_takes_precedence_over_first_event():
@@ -108,7 +147,8 @@ def test_verified_later_last_agm_date_takes_precedence_over_first_event():
         first_agm_date_verified_by="first-reviewer",
         last_agm_date=date(2025, 6, 30),
     )
-    components = NLCRuleEngine()._subsequent_agm_deadline_components(profile)
+    with use_deadline_registry(_synthetic_deadline_registry()):
+        components = NLCRuleEngine()._subsequent_agm_deadline_components(profile)
 
     assert components is not None
     assert components[0] == date(2026, 9, 30)
@@ -165,7 +205,8 @@ def test_verified_history_last_event_remains_valid_without_first_event_fields():
     engine = NLCRuleEngine()
 
     assert engine._first_agm_date_is_verified(profile) is False
-    components = engine._subsequent_agm_deadline_components(profile)
+    with use_deadline_registry(_synthetic_deadline_registry()):
+        components = engine._subsequent_agm_deadline_components(profile)
     assert components is not None
     assert components[0] == date(2026, 1, 1)
 
