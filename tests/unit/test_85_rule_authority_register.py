@@ -89,9 +89,14 @@ def test_scope_register_contains_26_out_of_scope_rules_and_adversarial_test():
     )
 
 
-def test_source_snapshot_discrepancy_prevents_legal_completeness():
+def test_source_counting_basis_reconciliation_does_not_imply_legal_completeness():
     register = load("85_rule_consolidated_authority_register_v1.json")
-    assert register["source_reconciliation"]["discrepancy_status"] == "UNRESOLVED"
-    assert register["source_reconciliation"]["discrepancy_resolved"] is False
+    reconciliation = register["source_reconciliation"]
+    assert reconciliation["discrepancy_status"] == (
+        "RECONCILED_COUNTING_BASIS_LEGAL_MAPPING_OPEN"
+    )
+    assert reconciliation["discrepancy_resolved"] is True
+    assert register["coverage"]["rules_with_candidate_exact_provisions"] == 78
+    assert register["legal_verification_complete"] is False
     assert register["legal_release_authorized"] is False
     assert register["scoring_release_authorized"] is False
