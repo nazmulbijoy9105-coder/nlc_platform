@@ -137,6 +137,7 @@ async def load_deadline_registry(
     *,
     as_of: date,
     install: bool = True,
+    require_complete: bool = False,
 ) -> tuple[DeadlineDefinition, ...]:
     """Load all versioned deadline candidates; only currently approved rows activate.
 
@@ -154,6 +155,17 @@ async def load_deadline_registry(
         raise RuntimeError(
             "deadline tracker rules are missing or inactive in the legal catalogue: "
             f"{sorted(missing_catalogue_rules)}"
+        )
+
+    persisted_definition_rule_result = await session.execute(
+        select(LegalDeadlineDefinition.rule_id).distinct()
+    )
+    persisted_definition_rule_ids = set(persisted_definition_rule_result.scalars().all())
+    invalid_persisted_rule_ids = persisted_definition_rule_ids - set(RJSC_DEADLINE_RULE_IDS)
+    if invalid_persisted_rule_ids:
+        raise RuntimeError(
+            "deadline definitions exist for rules outside the RJSC deadline tracker: "
+            f"{sorted(invalid_persisted_rule_ids)}"
         )
 
     rule_result = await session.execute(
@@ -284,7 +296,7 @@ async def load_deadline_registry(
     validate_deadline_registry(
         definitions,
         in_scope_deadline_rule_ids=in_scope_deadline_ids,
-        require_complete=False,
+        require_complete=require_complete,
     )
     snapshot = tuple(definitions)
     if install:
