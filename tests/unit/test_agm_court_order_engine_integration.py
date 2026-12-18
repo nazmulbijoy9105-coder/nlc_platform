@@ -117,12 +117,16 @@ def test_unverified_company_fact_cannot_authenticate_court_order():
     assert review_flag.detail["court_order_review"]["evidence_verified"] is False
     assert review_flag.score_impact == 0
     assert review_flag.is_black_override is False
-    # An unverified order assertion cannot suppress the independently
-    # evidenced first-AGM default or improve the score.
-    default_flag = next(
-        item for item in engine._flags if item.flag_code == "FIRST_AGM_DEFAULT"
+    # An unverified order cannot authorize a statutory default. The
+    # independently evaluated AGM track remains unresolved until its
+    # source-linked deadline definition and persisted approval exist.
+    unresolved = next(
+        item for item in engine._flags
+        if item.flag_code == "FIRST_AGM_DEADLINE_UNRESOLVED"
     )
-    assert default_flag.score_impact > 0
+    assert unresolved.state == RuleState.UNKNOWN
+    assert unresolved.eval_state == "UNKNOWN"
+    assert unresolved.score_impact == 0
 
 
 def test_scoped_lawyer_decision_still_withholds_scoring_until_rule_logic_is_implemented():
@@ -158,7 +162,9 @@ def test_subsequent_agm_order_does_not_suppress_first_agm_rule_when_count_is_zer
     # A subsequent-AGM order is not applied to an unheld first AGM.
     assert len(engine._flags) == 1
     assert engine._flags[0].rule_id == "AGM-001"
-    assert engine._flags[0].flag_code == "FIRST_AGM_DEFAULT"
+    assert engine._flags[0].flag_code == "FIRST_AGM_DEADLINE_UNRESOLVED"
+    assert engine._flags[0].state == RuleState.UNKNOWN
+    assert engine._flags[0].score_impact == 0
 
 def test_ambiguous_order_is_scoped_to_first_agm_when_verified_count_is_zero():
     profile = _profile_with_order(affected_event="UNSCOPED_ORDER")
@@ -234,7 +240,12 @@ def test_malformed_non_object_order_fact_fails_closed_in_engine():
     assert review_flag.detail["court_order_review"]["reason"].startswith(
         "INVALID_OR_INCOMPLETE_ORDER_EVIDENCE:"
     )
-    assert any(item.flag_code == "FIRST_AGM_DEFAULT" for item in engine._flags)
+    assert any(
+        item.flag_code == "FIRST_AGM_DEADLINE_UNRESOLVED"
+        and item.state == RuleState.UNKNOWN
+        and item.score_impact == 0
+        for item in engine._flags
+    )
 
 
 def test_court_order_status_check_becomes_stale_without_erasing_order_identity():
@@ -266,7 +277,7 @@ def test_verified_order_does_not_skip_independent_agm_notice_check():
     engine = _run_agm(profile)
     assert any(
         item.rule_id == "AGM-003"
-        and item.flag_code == "AGM_SHORT_NOTICE_CONSENT_UNVERIFIED"
+        and item.flag_code == "AGM_NOTICE_HISTORICAL_VERSION_UNRESOLVED"
         for item in engine._flags
     )
 
