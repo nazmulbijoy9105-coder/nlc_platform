@@ -163,6 +163,9 @@ async def test_legacy_evaluation_insert_is_rejected_and_locked_runtime_insert_is
             await db.execute(
                 text("SET LOCAL app.nlc_legal_proposition_runtime = '0145'")
             )
+            await db.execute(
+                text("SELECT pg_advisory_xact_lock_shared(918273645)")
+            )
             await db.execute(text(
                 "LOCK TABLE public.legal_proposition_versions, "
                 "public.legal_reviewer_qualification_registry, "
@@ -453,3 +456,38 @@ async def test_source_authentication_registry_is_forced_rls_and_append_only(db):
     assert row["relrowsecurity"] is True
     assert row["relforcerowsecurity"] is True
     assert row["append_only"] is True
+
+
+
+@pytest.mark.asyncio
+async def test_app_role_cannot_forge_transaction_guards(db):
+    privileges = await db.execute(
+        text(
+            "SELECT has_table_privilege('nlc_app_role', "
+            "'public.nlc_runtime_snapshot_guards', 'SELECT') AS can_select, "
+            "has_table_privilege('nlc_app_role', "
+            "'public.nlc_runtime_snapshot_guards', 'INSERT') AS can_insert, "
+            "has_table_privilege('nlc_app_role', "
+            "'public.nlc_runtime_snapshot_guards', 'UPDATE') AS can_update, "
+            "has_table_privilege('nlc_app_role', "
+            "'public.nlc_runtime_snapshot_guards', 'DELETE') AS can_delete, "
+            "has_function_privilege('nlc_app_role', "
+            "'public.nlc_acquire_rescue_write_fence()', 'EXECUTE') AS can_acquire_rescue"
+        )
+    )
+    row = privileges.mappings().one()
+    assert row["can_select"] is False
+    assert row["can_insert"] is False
+    assert row["can_update"] is False
+    assert row["can_delete"] is False
+    assert row["can_acquire_rescue"] is True
+
+    helper = await db.execute(
+        text(
+            "SELECT p.prosecdef FROM pg_proc p "
+            "JOIN pg_namespace n ON n.oid = p.pronamespace "
+            "WHERE n.nspname = 'public' "
+            "AND p.proname = 'nlc_acquire_rescue_write_fence'"
+        )
+    )
+    assert helper.scalar_one() is True
