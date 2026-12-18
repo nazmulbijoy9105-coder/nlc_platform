@@ -87,7 +87,8 @@ class ReviewProvenance:
         required_authorization_reference: str | None = None,
     ) -> bool:
         hash_valid = (
-            len(self.reviewed_inventory_hash) == 64
+            isinstance(self.reviewed_inventory_hash, str)
+            and len(self.reviewed_inventory_hash) == 64
             and all(char in "0123456789abcdef" for char in self.reviewed_inventory_hash)
         )
         return bool(
@@ -166,15 +167,21 @@ class DependencyInventory:
 
     def valid(self) -> bool:
         digest_valid = (
-            len(self.universe_hash) == 64
+            isinstance(self.universe_hash, str)
+            and len(self.universe_hash) == 64
             and all(char in "0123456789abcdef" for char in self.universe_hash)
         )
         candidates = self.candidate_dependency_ids
         reviewed = self.reviewed_dependency_ids
+        artifact_ids = self.artifact_dependency_ids
+        if not all(isinstance(items, (tuple, list)) for items in (candidates, reviewed, artifact_ids)):
+            return False
+        if not all(isinstance(item, str) and item.strip() for items in (candidates, reviewed, artifact_ids) for item in items):
+            return False
         return bool(
-            self.scope_id.strip()
-            and self.inventory_version.strip()
-            and self.universe_reference.strip()
+            isinstance(self.scope_id, str) and self.scope_id.strip()
+            and isinstance(self.inventory_version, str) and self.inventory_version.strip()
+            and isinstance(self.universe_reference, str) and self.universe_reference.strip()
             and self.artifact_digest_verified is True
             and self.reviewer_authority_verified is True
             and bool(self.verified_reviewer_id.strip())
@@ -182,12 +189,9 @@ class DependencyInventory:
             and digest_valid
             and len(candidates) == len(set(candidates))
             and len(reviewed) == len(set(reviewed))
-            and len(self.artifact_dependency_ids) == len(set(self.artifact_dependency_ids))
+            and len(artifact_ids) == len(set(artifact_ids))
             and set(candidates) == set(reviewed)
-            and set(candidates) == set(self.artifact_dependency_ids)
-            and all(item.strip() for item in candidates)
-            and all(item.strip() for item in reviewed)
-            and all(item.strip() for item in self.artifact_dependency_ids)
+            and set(candidates) == set(artifact_ids)
         )
 
 
@@ -282,6 +286,13 @@ def classify_assessment(assessment: AccountabilityAssessment) -> Decision:
         if asserted_only:
             return Decision(OutputStatus.REVIEW_REQUIRED, tuple(sorted(reasons)))
         return Decision(OutputStatus.WITHHELD, tuple(sorted(reasons)))
+
+    if any(
+        not isinstance(item, Interpretation)
+        or not isinstance(item.state, InterpretationState)
+        for item in assessment.interpretations
+    ):
+        return Decision(OutputStatus.REVIEW_REQUIRED, ("INTERPRETATION_STATE_UNRECOGNIZED",))
 
     approved = [item for item in assessment.interpretations
                 if item.state == InterpretationState.APPROVED]
