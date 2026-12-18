@@ -292,6 +292,7 @@ class ComplianceSummaryResponse(BaseModel):
     risk_band: str | None
     active_flags: int
     pending_review_flags: int = 0
+    informational_flags: list[dict] = Field(default_factory=list)
     black_flags: int
     red_flags: int
     yellow_flags: int
@@ -902,6 +903,7 @@ async def evaluate_company(company_id: uuid.UUID, request: Request, current_user
         pre_override_score=result.get("raw_total") if score_is_current else None,
         risk_band=(getattr(company.current_risk_band, "value", company.current_risk_band) if score_is_current else "NOT_EVALUATED"),
         active_flags=flag_summary.get("total_active", 0),
+        informational_flags=result.get("informational_flags", []),
         black_flags=flag_summary.get("black", 0) if score_is_current else 0,
         red_flags=flag_summary.get("red", 0) if score_is_current else 0,
         yellow_flags=flag_summary.get("yellow", 0) if score_is_current else 0,
