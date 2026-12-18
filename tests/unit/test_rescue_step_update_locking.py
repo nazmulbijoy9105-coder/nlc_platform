@@ -20,25 +20,32 @@ def workflow():
     statements = {}
     plan_id = uuid.uuid4()
     step = SimpleNamespace(
-        id=uuid.uuid4(), rescue_plan_id=plan_id,
+        id=uuid.uuid4(), rescue_plan_id=plan_id, company_id=uuid.uuid4(),
         step_status=RescueStepStatus.PENDING, updated_by=None,
         completed_at=None, completion_notes=None,
     )
+    company_id = step.company_id
+    plan = SimpleNamespace(id=plan_id, company_id=company_id, source_rule_ids=[])
     state = SimpleNamespace(
-        plan_id=plan_id, lock_id=plan_id, step=step,
-        steps=[step], events=events, statements=statements,
+        plan_id=plan_id, company_id=company_id, plan=plan,
+        company_lock_id=company_id, step_identity=(plan_id, company_id),
+        step=step, steps=[step], facts=[], events=events, statements=statements,
     )
 
     async def execute(stmt):
         sql = str(stmt.compile(dialect=postgresql.dialect()))
         result = MagicMock()
-        if sql.startswith("SELECT rescue_steps.rescue_plan_id \n"):
+        if sql.startswith("SELECT rescue_steps.rescue_plan_id, rescue_steps.company_id"):
             label = "step plan lookup"
-            result.scalar_one_or_none.return_value = state.plan_id
+            result.one_or_none.return_value = state.step_identity
+        elif sql.startswith("SELECT companies.id"):
+            label = "company lock"
+            assert "FOR UPDATE" in sql and "companies" in sql
+            result.scalar_one_or_none.return_value = state.company_lock_id
         elif sql.startswith("SELECT rescue_plans.id"):
             label = "plan lock"
             assert "FOR UPDATE" in sql and "rescue_plans" in sql
-            result.scalar_one_or_none.return_value = state.lock_id
+            result.scalar_one_or_none.return_value = state.plan
         elif sql.startswith("UPDATE rescue_plans"):
             label = "plan UPDATE"
         elif "WHERE rescue_steps.id =" in sql:
@@ -90,7 +97,7 @@ async def test_update_locks_before_refresh_and_progress(
     assert result.completed_at is not None
     workflow.db.add.assert_called_once_with(workflow.step)
     assert workflow.events == [
-        "step plan lookup", "plan lock", "step reload", "flush",
+        "step plan lookup", "company lock", "plan lock", "step reload", "flush",
         "progress select", "plan UPDATE", "flush",
     ]
     for label in ("step reload", "progress select"):
@@ -106,7 +113,7 @@ async def test_update_locks_before_refresh_and_progress(
 
 @pytest.mark.asyncio
 async def test_unknown_step_does_not_lock_or_flush(workflow):
-    workflow.plan_id = None
+    workflow.step_identity = None
 
     result = await workflow.service.update_step(
         workflow.step.id, status=RescueStepStatus.COMPLETE,
@@ -120,7 +127,7 @@ async def test_unknown_step_does_not_lock_or_flush(workflow):
 
 @pytest.mark.asyncio
 async def test_inaccessible_plan_does_not_reload_or_modify_step(workflow):
-    workflow.lock_id = None
+    workflow.company_lock_id = None
 
     result = await workflow.service.update_step(
         workflow.step.id, status=RescueStepStatus.COMPLETE,
@@ -148,3 +155,53 @@ def test_plan_lock_precedes_step_mutation_in_update_step():
     ]
     assert lock_lines and mutation_lines
     assert min(lock_lines) < min(mutation_lines)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "fact_key",
+    ["agm_court_order_evidence", "agm_court_order_lawyer_decision"],
+)
+async def test_agm_court_order_and_counsel_facts_block_rescue_step_updates(
+    workflow, monkeypatch, fact_key,
+):
+    import app.services.company_fact_service as fact_service
+
+    workflow.plan.source_rule_ids = ["AGM-001"]
+    workflow.facts = [SimpleNamespace(fact_key=fact_key)]
+    monkeypatch.setattr(
+        fact_service,
+        "resolve_current_fact_versions",
+        lambda facts: (facts, []),
+    )
+
+    with pytest.raises(PermissionError, match="court-order or counsel-review hold"):
+        await workflow.service.update_step(
+            workflow.step.id, status=RescueStepStatus.COMPLETE,
+        )
+
+    assert workflow.events == [
+        "step plan lookup", "company lock", "plan lock", "fact hold check",
+    ]
+    assert workflow.step.step_status == RescueStepStatus.PENDING
+    workflow.db.add.assert_not_called()
+    workflow.db.flush.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_ambiguous_fact_chain_blocks_agm_rescue_step_update(workflow, monkeypatch):
+    import app.services.company_fact_service as fact_service
+
+    workflow.plan.source_rule_ids = ["AGM-002"]
+    workflow.facts = [SimpleNamespace(fact_key="agm_court_order_evidence")]
+
+    def ambiguous(_facts):
+        raise ValueError("ambiguous successor")
+
+    monkeypatch.setattr(fact_service, "resolve_current_fact_versions", ambiguous)
+    with pytest.raises(PermissionError, match="ambiguous company-fact chain"):
+        await workflow.service.update_step(
+            workflow.step.id, status=RescueStepStatus.COMPLETE,
+        )
+    assert workflow.step.step_status == RescueStepStatus.PENDING
+    workflow.db.add.assert_not_called()
