@@ -3171,6 +3171,36 @@ class NLCRuleEngine:
                     eval_state="UNKNOWN",
                 ))
 
+            elif (
+                change.event_type == "appointment"
+                and change.consent_filed is False
+                and change.consent_verified
+                and bool(change.consent_evidence_ref)
+                and consent_deadline_status == DeadlineStatus.INSUFFICIENT_DATA
+            ):
+                self._add_flag(ComplianceFlag(
+                    rule_id="DIR-007",
+                    flag_code="DIRECTOR_CONSENT_DEADLINE_NOT_EVALUATED",
+                    severity=Severity.NOT_EVALUATED,
+                    score_impact=0,
+                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                    description=(
+                        "Written director consent non-filing is evidenced, but no "
+                        "unique activated source-linked definition applies to the "
+                        "appointment date. No statutory default or adverse conclusion "
+                        "is inferred."
+                    ),
+                    statutory_basis="Section 93(2), Companies Act 1994 (Bangladesh); section 92/Form IX mapping requires review",
+                    detail={
+                        "director_id": change.director_id,
+                        "event_date": change.event_date.isoformat() if change.event_date else None,
+                        "deadline_status": "INSUFFICIENT_DATA",
+                        "consent_evidence_ref": change.consent_evidence_ref,
+                    },
+                    state=RuleState.UNKNOWN,
+                    eval_state="UNKNOWN",
+                ))
+
             # Section 93(2) consent is a distinct filing from Form XII. Do not
             # infer it from form_filed; require its own verified status.
             consent_deadline_status = evaluate_deadline(
@@ -3197,6 +3227,11 @@ class NLCRuleEngine:
                     if consent_definition and consent_definition.deadline_value is not None
                     else consent_definition.deadline_days if consent_definition else None
                 )
+                consent_period_unit = (
+                    "calendar months"
+                    if consent_definition and consent_definition.deadline_unit.upper() in {"MONTH", "MONTHS"}
+                    else "calendar days"
+                )
                 consent_delay = (
                     max(0, ((change.consent_filed_date or self.today) - consent_due_date).days)
                     if consent_due_date is not None else 0
@@ -3208,12 +3243,12 @@ class NLCRuleEngine:
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description=(
-                        f"Written director consent is reported outside the source-linked Form IX "
-                        f"deadline ({consent_delay} days overdue). The source-linked "
-                        "period and trigger must be reconciled with section 92/93 "
-                        "and current RJSC Form IX instructions. "
-                        "under section 92 and current RJSC Form IX instructions. "
-                        "No default is determined without authenticated filing evidence."
+                        f"Written director consent is recorded outside the source-linked "
+                        f"Form IX deadline ({consent_delay} days overdue; configured "
+                        f"period: {consent_period_value} {consent_period_unit}). "
+                        "The statutory provision and event trigger require legal "
+                        "reconciliation with the current RJSC Form IX instructions; "
+                        "no penalty or invalidity is inferred."
                     ),
                     statutory_basis="Section 93(2), Companies Act 1994 (Bangladesh); section 92/Form IX mapping requires review",
                     detail={
@@ -3222,6 +3257,7 @@ class NLCRuleEngine:
                         "statutory_deadline": consent_due_date.isoformat() if consent_due_date else None,
                         "form": "Form IX",
                         "deadline_period_value": consent_period_value,
+                        "deadline_period_unit": consent_period_unit,
                         "anchor_event": consent_definition.anchor_event if consent_definition else None,
                     },
                     state=RuleState.REQUIRES_LAWYER_JUDGMENT,
