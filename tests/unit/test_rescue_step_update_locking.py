@@ -165,7 +165,7 @@ def test_plan_lock_precedes_step_mutation_in_update_step():
 async def test_agm_court_order_and_counsel_facts_block_rescue_step_updates(
     workflow, monkeypatch, fact_key,
 ):
-    import app.services.company_fact_service as fact_service
+    import app.compliance.fact_provenance as fact_service
 
     workflow.plan.source_rule_ids = ["AGM-001"]
     workflow.facts = [SimpleNamespace(fact_key=fact_key)]
@@ -190,7 +190,7 @@ async def test_agm_court_order_and_counsel_facts_block_rescue_step_updates(
 
 @pytest.mark.asyncio
 async def test_ambiguous_fact_chain_blocks_agm_rescue_step_update(workflow, monkeypatch):
-    import app.services.company_fact_service as fact_service
+    import app.compliance.fact_provenance as fact_service
 
     workflow.plan.source_rule_ids = ["AGM-002"]
     workflow.facts = [SimpleNamespace(fact_key="agm_court_order_evidence")]
