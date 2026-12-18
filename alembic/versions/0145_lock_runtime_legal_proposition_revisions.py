@@ -256,6 +256,262 @@ def upgrade() -> None:
                 hashtextextended(NEW.rule_id, 0)
             );
 
+            IF NEW.validation_state = 'VALIDATED' THEN
+                IF NEW.adjudication->>'approved_rule_id' IS DISTINCT FROM NEW.rule_id
+                   OR NEW.adjudication->>'approved_by' IS DISTINCT FROM NEW.adjudication->>'reviewer_id'
+                   OR lower(NEW.adjudication->>'approved_source_sha256') IS DISTINCT FROM lower(NEW.authority->>'source_sha256')
+                   OR NEW.adjudication->>'approved_effective_from' IS DISTINCT FROM NEW.temporal->>'effective_from'
+                   OR NEW.adjudication->'approved_effective_to_exclusive' IS DISTINCT FROM NEW.temporal->'effective_to_exclusive'
+                   OR nullif(btrim(NEW.adjudication->>'approval_reference'), '') IS NULL
+                   OR nullif(btrim(NEW.adjudication->>'reviewer_id'), '') IS NULL
+                   OR nullif(btrim(NEW.adjudication->>'reviewer_qualification_evidence_ref'), '') IS NULL
+                   OR NEW.adjudication->>'reviewer_qualification_verified' IS DISTINCT FROM 'true'
+                   OR NEW.adjudication->>'reviewer_qualification_verified_by' IS NULL
+                   OR NEW.adjudication->>'reviewer_qualification_verified_by' = NEW.adjudication->>'reviewer_id'
+                   OR NEW.adjudication->>'approved_at' !~ '^\\d{4}-\\d{2}-\\d{2}T'
+                   OR NEW.adjudication->>'expires_at' !~ '^\\d{4}-\\d{2}-\\d{2}T' THEN
+                    RAISE EXCEPTION 'Validated legal proposition requires an exact, complete approval binding';
+                END IF;
+                IF (NEW.adjudication->>'approved_at')::timestamptz > now()
+                   OR (NEW.adjudication->>'expires_at')::timestamptz <= now()
+                   OR (NEW.adjudication->>'expires_at')::timestamptz <= (NEW.adjudication->>'approved_at')::timestamptz THEN
+                    RAISE EXCEPTION 'Legal proposition approval must be current and unexpired';
+                END IF;
+                IF NOT EXISTS (
+                    SELECT 1 FROM public.legal_reviewer_qualification_registry AS q
+                     WHERE q.reviewer_id::text = NEW.adjudication->>'reviewer_id'
+                       AND q.qualification_reference = NEW.adjudication->>'reviewer_qualification_evidence_ref'
+                       AND lower(q.qualification_source_sha256) = lower(NEW.adjudication->>'reviewer_qualification_source_sha256')
+                       AND q.verified_by::text = NEW.adjudication->>'reviewer_qualification_verified_by'
+                       AND q.verification_status = 'VERIFIED'
+                       AND q.reviewer_id <> q.verified_by
+                       AND q.reviewer_id <> NEW.created_by
+                       AND q.verified_by <> NEW.created_by
+                ) THEN
+                    RAISE EXCEPTION 'Legal proposition approval requires a current independently verified reviewer qualification';
+                END IF;
+                IF jsonb_typeof(NEW.authority->'source_record_ids') IS DISTINCT FROM 'array'
+                   OR jsonb_array_length(NEW.authority->'source_record_ids') = 0
+                   OR jsonb_typeof(NEW.temporal_versions) IS DISTINCT FROM 'array'
+                   OR jsonb_array_length(NEW.temporal_versions) = 0 THEN
+                    RAISE EXCEPTION 'Legal proposition approval requires primary and historical source artifacts';
+                END IF;
+                IF EXISTS (
+                    SELECT 1
+                      FROM jsonb_array_elements_text(NEW.authority->'source_record_ids') AS source_ref(value)
+                     WHERE NOT public.nlc_is_legal_source_artifact_authenticated(
+                         source_ref.value, NEW.authority->>'source_sha256', NEW.created_by::text,
+                         NEW.adjudication->>'reviewer_id',
+                         NEW.adjudication->>'reviewer_qualification_verified_by'
+                     )
+                ) OR EXISTS (
+                    SELECT 1
+                      FROM jsonb_array_elements(NEW.temporal_versions) AS version(value)
+                     WHERE coalesce(version.value->>'source_record_id', '') = ''
+                        OR coalesce(version.value->>'effective_from', '') !~ '^\\d{4}-\\d{2}-\\d{2}
+                    RAISE EXCEPTION 'Initial proposition revision cannot supersede another row';
+                END IF;
+            ELSE
+                IF NEW.supersedes_id IS NULL THEN
+                    RAISE EXCEPTION 'Every later proposition revision must supersede its immediate predecessor';
+                END IF;
+                SELECT rule_id, revision
+                  INTO parent_rule_id, parent_revision
+                  FROM public.legal_proposition_versions
+                 WHERE id = NEW.supersedes_id
+                 FOR UPDATE;
+                IF NOT FOUND
+                   OR parent_rule_id IS DISTINCT FROM NEW.rule_id
+                   OR parent_revision IS DISTINCT FROM NEW.revision - 1 THEN
+                    RAISE EXCEPTION 'Proposition revision must supersede the immediately preceding revision of the same rule';
+                END IF;
+            END IF;
+            RETURN NEW;
+        END;
+        $function$
+    """)
+
+
+def downgrade() -> None:
+    op.execute("ALTER TABLE public.legal_proposition_versions DROP CONSTRAINT IF EXISTS ck_legal_proposition_approval_binding")
+    op.execute("DROP TRIGGER IF EXISTS legal_source_authentications_runtime_authority_barrier ON public.legal_source_authentications")
+    op.execute("DROP TRIGGER IF EXISTS legal_source_authentications_validate ON public.legal_source_authentications")
+    op.execute("DROP TRIGGER IF EXISTS legal_source_authentications_append_only ON public.legal_source_authentications")
+    op.execute("REVOKE ALL ON FUNCTION public.nlc_is_legal_source_artifact_authenticated(text,text,text,text,text) FROM nlc_app_role")
+    op.execute("DROP FUNCTION IF EXISTS public.nlc_is_legal_source_artifact_authenticated(text,text,text,text,text)")
+    op.execute("DROP FUNCTION IF EXISTS public.nlc_validate_legal_source_authentication()")
+    op.execute("DROP FUNCTION IF EXISTS public.nlc_prevent_legal_source_authentication_mutation()")
+    op.drop_index("ix_legal_source_authentication_source_hash_created", table_name="legal_source_authentications")
+    op.drop_table("legal_source_authentications")
+    op.execute("""
+        DROP TRIGGER IF EXISTS
+            compliance_evaluation_runs_require_runtime_snapshot
+        ON public.compliance_evaluation_runs
+    """)
+    op.execute("""
+        DROP FUNCTION IF EXISTS
+            public.nlc_require_runtime_legal_proposition_snapshot()
+    """)
+    # Restore the original lineage guard; no proposition rows are modified.
+    op.execute("""
+        DROP TRIGGER IF EXISTS legal_reviewer_qualification_runtime_authority_barrier
+        ON public.legal_reviewer_qualification_registry
+    """)
+    op.execute("""
+        DROP TRIGGER IF EXISTS legal_sources_runtime_authority_barrier
+        ON public.legal_sources
+    """)
+    op.execute("""
+        DROP FUNCTION IF EXISTS public.nlc_serialize_legal_authority_mutation()
+    """)
+    op.execute("""
+        CREATE OR REPLACE FUNCTION public.nlc_validate_legal_proposition_lineage()
+        RETURNS trigger
+        LANGUAGE plpgsql
+        SET search_path = pg_catalog, public
+        AS $function$
+        DECLARE
+            parent_rule_id text;
+            parent_revision integer;
+        BEGIN
+            IF NEW.revision = 1 THEN
+                IF NEW.supersedes_id IS NOT NULL THEN
+                    RAISE EXCEPTION 'Initial proposition revision cannot supersede another row';
+                END IF;
+            ELSE
+                IF NEW.supersedes_id IS NULL THEN
+                    RAISE EXCEPTION 'Every later proposition revision must supersede its immediate predecessor';
+                END IF;
+                SELECT rule_id, revision
+                  INTO parent_rule_id, parent_revision
+                  FROM public.legal_proposition_versions
+                 WHERE id = NEW.supersedes_id
+                 FOR UPDATE;
+                IF NOT FOUND
+                   OR parent_rule_id IS DISTINCT FROM NEW.rule_id
+                   OR parent_revision IS DISTINCT FROM NEW.revision - 1 THEN
+                    RAISE EXCEPTION 'Proposition revision must supersede the immediately preceding revision of the same rule';
+                END IF;
+            END IF;
+            RETURN NEW;
+        END;
+        $function$
+    """)
+    op.execute("""
+        REVOKE ALL ON FUNCTION
+            public.nlc_lock_runtime_legal_propositions() FROM nlc_app_role
+    """)
+    op.execute("""
+        DROP FUNCTION IF EXISTS public.nlc_lock_runtime_legal_propositions()
+    """)
+
+                        OR (nullif(version.value->>'effective_to_exclusive', '') IS NOT NULL
+                            AND version.value->>'effective_to_exclusive' !~ '^\\d{4}-\\d{2}-\\d{2}
+                    RAISE EXCEPTION 'Initial proposition revision cannot supersede another row';
+                END IF;
+            ELSE
+                IF NEW.supersedes_id IS NULL THEN
+                    RAISE EXCEPTION 'Every later proposition revision must supersede its immediate predecessor';
+                END IF;
+                SELECT rule_id, revision
+                  INTO parent_rule_id, parent_revision
+                  FROM public.legal_proposition_versions
+                 WHERE id = NEW.supersedes_id
+                 FOR UPDATE;
+                IF NOT FOUND
+                   OR parent_rule_id IS DISTINCT FROM NEW.rule_id
+                   OR parent_revision IS DISTINCT FROM NEW.revision - 1 THEN
+                    RAISE EXCEPTION 'Proposition revision must supersede the immediately preceding revision of the same rule';
+                END IF;
+            END IF;
+            RETURN NEW;
+        END;
+        $function$
+    """)
+
+
+def downgrade() -> None:
+    op.execute("ALTER TABLE public.legal_proposition_versions DROP CONSTRAINT IF EXISTS ck_legal_proposition_approval_binding")
+    op.execute("DROP TRIGGER IF EXISTS legal_source_authentications_runtime_authority_barrier ON public.legal_source_authentications")
+    op.execute("DROP TRIGGER IF EXISTS legal_source_authentications_validate ON public.legal_source_authentications")
+    op.execute("DROP TRIGGER IF EXISTS legal_source_authentications_append_only ON public.legal_source_authentications")
+    op.execute("REVOKE ALL ON FUNCTION public.nlc_is_legal_source_artifact_authenticated(text,text,text,text,text) FROM nlc_app_role")
+    op.execute("DROP FUNCTION IF EXISTS public.nlc_is_legal_source_artifact_authenticated(text,text,text,text,text)")
+    op.execute("DROP FUNCTION IF EXISTS public.nlc_validate_legal_source_authentication()")
+    op.execute("DROP FUNCTION IF EXISTS public.nlc_prevent_legal_source_authentication_mutation()")
+    op.drop_index("ix_legal_source_authentication_source_hash_created", table_name="legal_source_authentications")
+    op.drop_table("legal_source_authentications")
+    op.execute("""
+        DROP TRIGGER IF EXISTS
+            compliance_evaluation_runs_require_runtime_snapshot
+        ON public.compliance_evaluation_runs
+    """)
+    op.execute("""
+        DROP FUNCTION IF EXISTS
+            public.nlc_require_runtime_legal_proposition_snapshot()
+    """)
+    # Restore the original lineage guard; no proposition rows are modified.
+    op.execute("""
+        DROP TRIGGER IF EXISTS legal_reviewer_qualification_runtime_authority_barrier
+        ON public.legal_reviewer_qualification_registry
+    """)
+    op.execute("""
+        DROP TRIGGER IF EXISTS legal_sources_runtime_authority_barrier
+        ON public.legal_sources
+    """)
+    op.execute("""
+        DROP FUNCTION IF EXISTS public.nlc_serialize_legal_authority_mutation()
+    """)
+    op.execute("""
+        CREATE OR REPLACE FUNCTION public.nlc_validate_legal_proposition_lineage()
+        RETURNS trigger
+        LANGUAGE plpgsql
+        SET search_path = pg_catalog, public
+        AS $function$
+        DECLARE
+            parent_rule_id text;
+            parent_revision integer;
+        BEGIN
+            IF NEW.revision = 1 THEN
+                IF NEW.supersedes_id IS NOT NULL THEN
+                    RAISE EXCEPTION 'Initial proposition revision cannot supersede another row';
+                END IF;
+            ELSE
+                IF NEW.supersedes_id IS NULL THEN
+                    RAISE EXCEPTION 'Every later proposition revision must supersede its immediate predecessor';
+                END IF;
+                SELECT rule_id, revision
+                  INTO parent_rule_id, parent_revision
+                  FROM public.legal_proposition_versions
+                 WHERE id = NEW.supersedes_id
+                 FOR UPDATE;
+                IF NOT FOUND
+                   OR parent_rule_id IS DISTINCT FROM NEW.rule_id
+                   OR parent_revision IS DISTINCT FROM NEW.revision - 1 THEN
+                    RAISE EXCEPTION 'Proposition revision must supersede the immediately preceding revision of the same rule';
+                END IF;
+            END IF;
+            RETURN NEW;
+        END;
+        $function$
+    """)
+    op.execute("""
+        REVOKE ALL ON FUNCTION
+            public.nlc_lock_runtime_legal_propositions() FROM nlc_app_role
+    """)
+    op.execute("""
+        DROP FUNCTION IF EXISTS public.nlc_lock_runtime_legal_propositions()
+    """)
+)
+                        OR NOT public.nlc_is_legal_source_artifact_authenticated(
+                            version.value->>'source_record_id', version.value->>'source_sha256',
+                            NEW.created_by::text, NEW.adjudication->>'reviewer_id',
+                            NEW.adjudication->>'reviewer_qualification_verified_by'
+                        )
+                ) THEN
+                    RAISE EXCEPTION 'Legal proposition approval requires independently authenticated current source artifacts';
+                END IF;
+            END IF;
             IF NEW.revision = 1 THEN
                 IF NEW.supersedes_id IS NOT NULL THEN
                     RAISE EXCEPTION 'Initial proposition revision cannot supersede another row';
