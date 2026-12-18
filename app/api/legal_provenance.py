@@ -577,7 +577,7 @@ async def record_legal_proposition_approval(
 ):
     """Append a qualified review approval bound to one immutable proposition revision."""
     from app.services.legal_proposition_runtime import _source_authentication_is_current
-    from canonical_architecture.legal_proposition import _authority_is_usable, _temporal_versions_are_resolved
+    from canonical_architecture.legal_proposition import _temporal_versions_are_resolved
     from canonical_architecture.rjsc_scope import RJSC_IN_SCOPE_RULE_IDS
     from app.rule_engine.engine import PRODUCT_SCORING_RULE_IDS
 
