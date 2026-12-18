@@ -110,20 +110,40 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str]:
             $roles$;
             """
         )
+        # Neon does not permit a managed non-superuser to change a role's
+        # SUPERUSER attribute. New SQL-created roles default to NOSUPERUSER;
+        # existing privileged roles must fail closed before any role mutation.
+        privileged_roles = await connection.fetch(
+            """
+            SELECT rolname
+              FROM pg_roles
+             WHERE rolname IN (
+                 'nlc_migration_owner', 'nlc_app_role',
+                 'nlc_migration_user', 'nlc_ci_audit_role'
+             ) AND rolsuper
+             ORDER BY rolname
+            """
+        )
+        if privileged_roles:
+            names = [str(row["rolname"]) for row in privileged_roles]
+            raise RuntimeError(
+                "Refusing Neon role bootstrap: pre-existing SUPERUSER roles "
+                f"cannot be safely demoted by this managed connection: {names!r}"
+            )
         await connection.execute(
             f"""
             ALTER ROLE nlc_migration_owner
-                NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE
+                NOLOGIN NOCREATEDB NOCREATEROLE
                 NOINHERIT NOREPLICATION BYPASSRLS;
             ALTER ROLE nlc_app_role
-                NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE
+                NOLOGIN NOCREATEDB NOCREATEROLE
                 NOINHERIT NOREPLICATION NOBYPASSRLS;
             ALTER ROLE nlc_migration_user
-                LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE
+                LOGIN NOCREATEDB NOCREATEROLE
                 NOINHERIT NOREPLICATION NOBYPASSRLS
                 PASSWORD '{migration_password}';
             ALTER ROLE nlc_ci_audit_role
-                LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE
+                LOGIN NOCREATEDB NOCREATEROLE
                 NOINHERIT NOREPLICATION NOBYPASSRLS
                 PASSWORD '{audit_password}';
             REVOKE neon_superuser FROM nlc_migration_owner;
@@ -154,10 +174,14 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str]:
                     AS owner_has_neon_superuser,
                 (SELECT rolcanlogin FROM pg_roles
                   WHERE rolname = 'nlc_migration_owner') AS owner_can_login,
+                (SELECT rolsuper FROM pg_roles
+                  WHERE rolname = 'nlc_ci_audit_role') AS audit_is_superuser,
                 (SELECT rolbypassrls FROM pg_roles
                   WHERE rolname = 'nlc_ci_audit_role') AS audit_bypasses_rls,
                 pg_has_role('nlc_ci_audit_role', 'neon_superuser', 'MEMBER')
                     AS audit_has_neon_superuser,
+                (SELECT rolsuper FROM pg_roles
+                  WHERE rolname = 'nlc_app_role') AS app_is_superuser,
                 (SELECT rolbypassrls FROM pg_roles
                   WHERE rolname = 'nlc_app_role') AS app_bypasses_rls,
                 pg_has_role('nlc_app_role', 'neon_superuser', 'MEMBER')
@@ -172,8 +196,10 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str]:
             "owner_is_superuser": False,
             "owner_has_neon_superuser": False,
             "owner_can_login": False,
+            "audit_is_superuser": False,
             "audit_bypasses_rls": False,
             "audit_has_neon_superuser": False,
+            "app_is_superuser": False,
             "app_bypasses_rls": False,
             "app_has_neon_superuser": False,
         }
