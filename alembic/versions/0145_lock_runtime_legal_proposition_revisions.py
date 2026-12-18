@@ -250,14 +250,14 @@ def upgrade() -> None:
             target record;
             previous_lock_timeout text;
         BEGIN
-            DELETE FROM nlc_internal.nlc_runtime_snapshot_guards
-             WHERE created_at < clock_timestamp() - interval '1 day';
             previous_lock_timeout := current_setting('lock_timeout');
             PERFORM set_config('lock_timeout', '5s', true);
 
             -- The nested PL/pgSQL block rolls back every lock acquired in the
             -- failed attempt before returning a controlled fail-closed result.
             BEGIN
+                DELETE FROM nlc_internal.nlc_runtime_snapshot_guards
+                 WHERE created_at < clock_timestamp() - interval '1 day';
                 PERFORM pg_advisory_xact_lock_shared(918273645);
                 FOR target IN
                     SELECT rule_id
@@ -435,10 +435,10 @@ def upgrade() -> None:
         DECLARE
             previous_lock_timeout text;
         BEGIN
-            DELETE FROM nlc_internal.nlc_runtime_snapshot_guards
-             WHERE created_at < clock_timestamp() - interval '1 day';
             previous_lock_timeout := current_setting('lock_timeout');
             PERFORM set_config('lock_timeout', '5s', true);
+            DELETE FROM nlc_internal.nlc_runtime_snapshot_guards
+             WHERE created_at < clock_timestamp() - interval '1 day';
             PERFORM pg_advisory_xact_lock(918273646);
             PERFORM set_config('lock_timeout', previous_lock_timeout, true);
             INSERT INTO nlc_internal.nlc_runtime_snapshot_guards (
