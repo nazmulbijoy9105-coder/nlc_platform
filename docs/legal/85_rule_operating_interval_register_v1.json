@@ -3435,7 +3435,7 @@
           "official_text_url": "https://www.bida.gov.bd/storage/app/media/pdf/Guideline2023.pdf",
           "primary_record_id": "BD_BB_FEID_CIRCULAR_LETTER_06_2023",
           "nlc_product_scope_status": "OUT_OF_SCOPE_RJSC_PRIVATE_LIMITED",
-          "nlc_product_scope_reason": "This BIDA administrative procedure concerns foreign commercial-office and work-permit applications, not RJSC corporate compliance obligations for Bangladeshi private limited companies. Retain as historical legal inventory only; exclude from NLC product scoring and mandatory in-scope source-acquisition gates.",
+          "nlc_product_scope_reason": "BIDA work-permit and foreign-commercial-office procedures are outside NLC's RJSC-only private limited Companies Act 1994 compliance scope; retain as historical context, but do not score or block NLC release.",
           "source_claim_status": "UPDATED_VERSION_REFERENCE_CONFIRMED_BY_BB; ORIGINAL_BIDA_PDF_NOT_RETRIEVED",
           "rule_effect_status": "SUPERSEDING_VERSION_CANDIDATE; EXACT_CONTENT_AND_EFFECTIVE_DATE_UNRESOLVED"
         }
