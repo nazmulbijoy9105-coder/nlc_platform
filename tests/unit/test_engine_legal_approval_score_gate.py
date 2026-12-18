@@ -152,3 +152,23 @@ def test_unknown_disputed_and_lawyer_judgment_states_never_enter_adverse_score(s
         detail={"statutory_finding_authorized": True},
     )
     assert engine._eligible_scoring_flags([flag]) == []
+
+
+@pytest.mark.parametrize(
+    "company_type",
+    ["PUBLIC_LIMITED", "ONE_PERSON", "FOREIGN_BRANCH", "UNKNOWN"],
+)
+def test_non_private_company_types_are_excluded_from_rjsc_assessment(company_type):
+    company = CompanyProfile(
+        company_id=f"out-of-scope-{company_type.lower()}",
+        company_name="Synthetic non-private company",
+        company_type=company_type,
+    )
+    output = NLCRuleEngine(today=date(2026, 12, 15)).evaluate(company)
+    assert output.flags == []
+    assert output.rescue_sequence == []
+    assert output.rescue_dispositions == []
+    assert output.score_breakdown.final_score is None
+    assert output.score_breakdown.raw_total is None
+    assert output.score_breakdown.risk_band == Severity.NOT_EVALUATED
+    assert output.score_breakdown.override_reason == "COMPANY_TYPE_OUT_OF_SCOPE"
