@@ -25,7 +25,10 @@ def workflow():
         completed_at=None, completion_notes=None,
     )
     company_id = step.company_id
-    plan = SimpleNamespace(id=plan_id, company_id=company_id, source_rule_ids=["BOD-001"])
+    plan = SimpleNamespace(
+        id=plan_id, company_id=company_id, source_rule_ids=["BOD-001"],
+        is_active=True,
+    )
     state = SimpleNamespace(
         plan_id=plan_id, company_id=company_id, plan=plan,
         company_lock_id=(company_id, "PRIVATE_LIMITED"), step_identity=(plan_id, company_id),
@@ -235,5 +238,20 @@ async def test_non_private_company_cannot_mutate_rjsc_rescue_plan(workflow):
             workflow.step.id, status=RescueStepStatus.COMPLETE,
         )
     assert workflow.events == ["step plan lookup", "company lock"]
+    workflow.db.add.assert_not_called()
+    workflow.db.flush.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_inactive_plan_blocks_step_mutation_after_plan_lock(workflow):
+    workflow.plan.is_active = False
+
+    with pytest.raises(PermissionError, match="plan is no longer active"):
+        await workflow.service.update_step(
+            workflow.step.id, status=RescueStepStatus.COMPLETE,
+        )
+
+    assert workflow.events == ["step plan lookup", "company lock", "plan lock"]
+    assert workflow.step.step_status == RescueStepStatus.PENDING
     workflow.db.add.assert_not_called()
     workflow.db.flush.assert_not_awaited()
