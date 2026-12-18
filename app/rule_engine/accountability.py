@@ -8,8 +8,8 @@ migration and independent review.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from datetime import date, datetime, timezone
+from dataclasses import dataclass
+from datetime import date, datetime
 from enum import Enum
 from typing import Iterable
 
@@ -75,12 +75,39 @@ class ReviewProvenance:
     reviewed_at: datetime
     review_method: str
     evidence_reference: str
+    authority_scope: str = ""
+    authorization_reference: str = ""
+    reviewed_inventory_hash: str = ""
 
-    def valid(self) -> bool:
+    def valid(
+        self,
+        required_scope: str | None = None,
+        required_inventory_hash: str | None = None,
+        required_reviewer_id: str | None = None,
+        required_authorization_reference: str | None = None,
+    ) -> bool:
+        hash_valid = (
+            isinstance(self.reviewed_inventory_hash, str)
+            and len(self.reviewed_inventory_hash) == 64
+            and all(char in "0123456789abcdef" for char in self.reviewed_inventory_hash)
+        )
         return bool(
-            self.reviewer_id.strip()
-            and self.review_method.strip()
-            and self.evidence_reference.strip()
+            isinstance(self.reviewer_id, str) and self.reviewer_id.strip()
+            and isinstance(self.review_method, str) and self.review_method.strip()
+            and isinstance(self.evidence_reference, str) and self.evidence_reference.strip()
+            and isinstance(self.authority_scope, str) and self.authority_scope.strip()
+            and isinstance(self.authorization_reference, str) and self.authorization_reference.strip()
+            and hash_valid
+            and (required_scope is None or self.authority_scope == required_scope)
+            and (
+                required_inventory_hash is None
+                or self.reviewed_inventory_hash == required_inventory_hash
+            )
+            and (required_reviewer_id is None or self.reviewer_id == required_reviewer_id)
+            and (
+                required_authorization_reference is None
+                or self.authorization_reference == required_authorization_reference
+            )
             and self.reviewed_at.tzinfo is not None
         )
 
@@ -113,11 +140,69 @@ class Dependency:
 
 
 @dataclass(frozen=True)
+class DependencyInventory:
+    """Scope-bound inventory attestation; IDs must reconcile exactly.
+
+    universe_reference points to the controlled dependency-universe artifact.
+    universe_hash is the claimed SHA-256 digest bound to the review attestation.
+    This pure contract validates its shape and binding only; a persistence or
+    ingestion layer must set artifact_digest_verified only after recomputing
+    the digest from retrieved bytes, and reviewer_authority_verified only
+    after authenticating the reviewer's credential and scope. This pure
+    contract does not perform either verification itself.
+    """
+    scope_id: str
+    inventory_version: str
+    universe_reference: str
+    universe_hash: str
+    candidate_dependency_ids: tuple[str, ...]
+    reviewed_dependency_ids: tuple[str, ...]
+    artifact_digest_verified: bool = False
+    reviewer_authority_verified: bool = False
+    # Trusted-ingestion outputs: populate only from parsed artifact bytes and
+    # the authenticated reviewer record, never from caller/request payloads.
+    artifact_dependency_ids: tuple[str, ...] = ()
+    verified_reviewer_id: str = ""
+    verified_authorization_reference: str = ""
+
+    def valid(self) -> bool:
+        digest_valid = (
+            isinstance(self.universe_hash, str)
+            and len(self.universe_hash) == 64
+            and all(char in "0123456789abcdef" for char in self.universe_hash)
+        )
+        candidates = self.candidate_dependency_ids
+        reviewed = self.reviewed_dependency_ids
+        artifact_ids = self.artifact_dependency_ids
+        if not all(isinstance(items, (tuple, list)) for items in (candidates, reviewed, artifact_ids)):
+            return False
+        if not all(isinstance(item, str) and item.strip() for items in (candidates, reviewed, artifact_ids) for item in items):
+            return False
+        return bool(
+            isinstance(self.scope_id, str) and self.scope_id.strip()
+            and isinstance(self.inventory_version, str) and self.inventory_version.strip()
+            and isinstance(self.universe_reference, str) and self.universe_reference.strip()
+            and self.artifact_digest_verified is True
+            and self.reviewer_authority_verified is True
+            and isinstance(self.verified_reviewer_id, str) and bool(self.verified_reviewer_id.strip())
+            and isinstance(self.verified_authorization_reference, str) and bool(self.verified_authorization_reference.strip())
+            and digest_valid
+            and len(candidates) == len(set(candidates))
+            and len(reviewed) == len(set(reviewed))
+            and len(artifact_ids) == len(set(artifact_ids))
+            and set(candidates) == set(reviewed)
+            and set(candidates) == set(artifact_ids)
+        )
+
+
+@dataclass(frozen=True)
 class AccountabilityAssessment:
     assessment_id: str
     evaluated_on: date
     dependency_assessment: DependencyAssessment
     completeness_review: ReviewProvenance | None
+    dependency_inventory: DependencyInventory | None
+    applicable_scope_id: str
     legal_validation: LegalValidation
     technical_validation: TechnicalValidation
     dependencies: tuple[Dependency, ...] = ()
@@ -135,25 +220,44 @@ def classify_assessment(assessment: AccountabilityAssessment) -> Decision:
     """Classify without upgrading missing, disputed or unauthenticated inputs."""
     reasons: list[str] = []
 
-    if assessment.dependency_assessment == DependencyAssessment.NOT_ASSESSED:
-        return Decision(OutputStatus.REVIEW_REQUIRED, ("DEPENDENCIES_NOT_ASSESSED",))
+    if assessment.dependency_assessment is not DependencyAssessment.ASSESSED_COMPLETE:
+        return Decision(OutputStatus.REVIEW_REQUIRED, ("DEPENDENCY_SET_NOT_EXPLICITLY_COMPLETE",))
+
+    inventory = assessment.dependency_inventory
+    if (
+        inventory is None
+        or not inventory.valid()
+        or not assessment.applicable_scope_id.strip()
+        or inventory.scope_id != assessment.applicable_scope_id
+    ):
+        return Decision(OutputStatus.REVIEW_REQUIRED, ("DEPENDENCY_INVENTORY_INVALID_OR_WRONG_SCOPE",))
     if (
         assessment.completeness_review is None
-        or not assessment.completeness_review.valid()
+        or not assessment.completeness_review.valid(
+            required_scope=assessment.applicable_scope_id,
+            required_inventory_hash=inventory.universe_hash,
+            required_reviewer_id=inventory.verified_reviewer_id,
+            required_authorization_reference=inventory.verified_authorization_reference,
+        )
     ):
-        return Decision(OutputStatus.REVIEW_REQUIRED, ("COMPLETENESS_REVIEW_PROVENANCE_MISSING",))
-    if assessment.dependency_assessment == DependencyAssessment.ASSESSED_INCOMPLETE:
-        return Decision(OutputStatus.REVIEW_REQUIRED, ("DEPENDENCY_SET_INCOMPLETE",))
+        return Decision(OutputStatus.REVIEW_REQUIRED, ("COMPLETENESS_REVIEW_PROVENANCE_MISSING_OR_OUT_OF_SCOPE",))
+
+    supplied_ids = tuple(dep.dependency_id for dep in assessment.dependencies)
+    if not all(isinstance(item, str) and item.strip() for item in supplied_ids):
+        return Decision(OutputStatus.REVIEW_REQUIRED, ("DEPENDENCY_IDENTIFIER_INVALID",))
+    if len(supplied_ids) != len(set(supplied_ids)):
+        return Decision(OutputStatus.REVIEW_REQUIRED, ("DUPLICATE_DEPENDENCY_IDENTIFIERS",))
+    if set(supplied_ids) != set(inventory.candidate_dependency_ids):
+        return Decision(OutputStatus.REVIEW_REQUIRED, ("DEPENDENCY_INVENTORY_RECONCILIATION_FAILED",))
+
+    for dep in assessment.dependencies:
+        if dep.effective_to is not None and dep.effective_to <= dep.effective_from:
+            return Decision(OutputStatus.REVIEW_REQUIRED, (f"INVALID_EFFECTIVE_INTERVAL:{dep.dependency_id}",))
 
     active = tuple(
         dep for dep in assessment.dependencies
         if dep.material and dep.applies_on(assessment.evaluated_on)
     )
-    if not active:
-        # An empty dependency list is not evidence that the legal dependency
-        # universe is empty. Completeness must have been reviewed explicitly.
-        if assessment.dependency_assessment != DependencyAssessment.ASSESSED_COMPLETE:
-            return Decision(OutputStatus.REVIEW_REQUIRED, ("DEPENDENCY_COMPLETENESS_UNPROVEN",))
 
     for dep in active:
         if dep.state != DependencyState.RESOLVED:
@@ -184,6 +288,13 @@ def classify_assessment(assessment: AccountabilityAssessment) -> Decision:
         if asserted_only:
             return Decision(OutputStatus.REVIEW_REQUIRED, tuple(sorted(reasons)))
         return Decision(OutputStatus.WITHHELD, tuple(sorted(reasons)))
+
+    if any(
+        not isinstance(item, Interpretation)
+        or not isinstance(item.state, InterpretationState)
+        for item in assessment.interpretations
+    ):
+        return Decision(OutputStatus.REVIEW_REQUIRED, ("INTERPRETATION_STATE_UNRECOGNIZED",))
 
     approved = [item for item in assessment.interpretations
                 if item.state == InterpretationState.APPROVED]
