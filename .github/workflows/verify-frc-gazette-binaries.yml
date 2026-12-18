@@ -1,0 +1,107 @@
+name: Independently verify archived FRC Gazette binaries
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - research/dual-gate-accountability-dossier-20261215
+    paths:
+      - .github/workflows/verify-frc-gazette-binaries.yml
+      - docs/research/source_archive/fra_frc/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frc-gazette-independent-verification
+  cancel-in-progress: false
+
+jobs:
+  verify-binaries-and-render-review-pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact research branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/dual-gate-accountability-dossier-20261215
+          fetch-depth: 0
+
+      - name: Install independent PDF inspection tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+
+      - name: Rehash all archived PDFs and compare manifest
+        id: verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json, pathlib, re, subprocess, sys
+
+          root = pathlib.Path("docs/research/source_archive/fra_frc")
+          manifest_path = root / "FRC_GAZETTE_BINARY_MANIFEST.json"
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          report = {
+            "verification_method": "fresh SHA-256 over Git-checkout PDF bytes; independent Poppler inspection",
+            "manifest_path": str(manifest_path),
+            "sources": [],
+            "all_hashes_match": True,
+            "all_pdf_signatures_valid": True
+          }
+          for item in manifest["sources"]:
+            path = root / item["filename"]
+            data = path.read_bytes()
+            digest = hashlib.sha256(data).hexdigest()
+            magic = data.startswith(b"%PDF-")
+            info = subprocess.run(["pdfinfo", str(path)], check=True, capture_output=True, text=True).stdout
+            page_match = re.search(r"^Pages:\\s+(\\d+)", info, re.M)
+            pages = int(page_match.group(1)) if page_match else None
+            hash_match = digest == item["sha256"]
+            size_match = len(data) == item["byte_count"]
+            record = {
+              "source_id": item["source_id"],
+              "filename": item["filename"],
+              "bytes_checked_out": len(data),
+              "manifest_bytes": item["byte_count"],
+              "sha256_recomputed": digest,
+              "manifest_sha256": item["sha256"],
+              "sha256_match": hash_match,
+              "byte_count_match": size_match,
+              "pdf_magic_valid": magic,
+              "pdf_page_count": pages,
+              "manifest_page_count": item["pdf_page_count"],
+              "page_count_match": pages == item["pdf_page_count"]
+            }
+            report["sources"].append(record)
+            report["all_hashes_match"] &= hash_match and size_match and pages == item["pdf_page_count"]
+            report["all_pdf_signatures_valid"] &= magic
+            if not (hash_match and size_match and pages == item["pdf_page_count"] and magic):
+              print(json.dumps(record, indent=2))
+              raise SystemExit(f"INTEGRITY FAILURE: {item['filename']}")
+          out = pathlib.Path("verification-output")
+          out.mkdir(exist_ok=True)
+          (out / "frc-binary-verification.json").write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+          print(json.dumps(report, indent=2))
+          PY
+
+      - name: Render SRO 291 Gazette pages for visual authentication
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p verification-output/sro291
+          pdftoppm -png -r 180 \
+            docs/research/source_archive/fra_frc/BD_FRC_SRO_291_2023_FINAL_Gazette.pdf \
+            verification-output/sro291/sro291-page
+          test -s verification-output/sro291/sro291-page-1.png
+          test -s verification-output/sro291/sro291-page-2.png
+          file verification-output/sro291/*.png
+
+      - name: Upload independent verification report and review images
+        uses: actions/upload-artifact@v4
+        with:
+          name: frc-gazette-independent-verification
+          path: verification-output/
+          if-no-files-found: error
+          retention-days: 90
