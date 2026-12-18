@@ -745,6 +745,12 @@ async def register_deadline_definition(
     ).scalar_one_or_none()
     if mapping is None:
         raise HTTPException(422, "A DEADLINE_BASIS source mapping is required")
+    from canonical_architecture.rjsc_scope import RJSC_DEADLINE_RULE_IDS
+    if mapping.rule_id not in RJSC_DEADLINE_RULE_IDS:
+        raise HTTPException(
+            422,
+            "Deadline definitions are permitted only for the 27 RJSC deadline-tracker rules.",
+        )
     source = (
         await db.execute(select(LegalSource).where(LegalSource.id == mapping.source_id))
     ).scalar_one_or_none()
@@ -884,6 +890,12 @@ async def record_product_owner_decision(
     ).scalar_one_or_none()
     if mapping is None:
         raise HTTPException(404, "Rule/source mapping does not match the supplied rule")
+    from canonical_architecture.rjsc_scope import RJSC_DEADLINE_RULE_IDS
+    if body.release_scope == "DEADLINE" and body.rule_id not in RJSC_DEADLINE_RULE_IDS:
+        raise HTTPException(
+            422,
+            "Deadline approval is prohibited for rules outside the 27 RJSC deadline-tracker rules.",
+        )
     deadline_definition = None
     if body.release_scope == "SCORING":
         from app.rule_engine.engine import PRODUCT_SCORING_RULE_IDS
