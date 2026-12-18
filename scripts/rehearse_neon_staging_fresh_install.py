@@ -42,18 +42,18 @@ def _request(method: str, url: str, payload: dict | None = None) -> dict:
     if not token:
         raise RuntimeError("NEON_API_KEY is required; no Neon request was made.")
     body = json.dumps(payload).encode() if payload is not None else None
-    request = Request(
-        url,
-        data=body,
-        method=method,
-        headers={
-            "Authorization": f"Bearer {token}",
-            "Accept": "application/json",
-            "Content-Type": "application/json",
-        },
-    )
     deadline = time.monotonic() + 300
     for attempt in range(1, 9):
+        request = Request(
+            url,
+            data=body,
+            method=method,
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Accept": "application/json",
+                "Content-Type": "application/json",
+            },
+        )
         try:
             with urlopen(request, timeout=45) as response:
                 raw = response.read()
@@ -64,6 +64,7 @@ def _request(method: str, url: str, payload: dict | None = None) -> dict:
                     f"Neon API {method} request failed: HTTP {exc.code}"
                 ) from exc
             delay = _retry_after_seconds(exc.headers, attempt)
+            exc.close()
             remaining = deadline - time.monotonic()
             if attempt == 8 or delay >= remaining:
                 raise RuntimeError(
