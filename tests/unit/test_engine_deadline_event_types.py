@@ -6,7 +6,11 @@ from datetime import date
 import pytest
 
 from app.models.enums import CalendarEventType
-from app.rule_engine.deadlines import DeadlineDefinition, use_deadline_registry
+from app.rule_engine.deadlines import (
+    DeadlineDefinition,
+    get_deadline_definition,
+    use_deadline_registry,
+)
 from app.rule_engine.engine import CompanyProfile, DirectorChange, NLCRuleEngine
 
 
