@@ -84,12 +84,12 @@ def build_report() -> dict[str, Any]:
     if (
         reported_exact_count != len(candidate_exact_ids)
         or reported_missing_exact_count != len(missing_exact_ids)
-        or len(missing_exact_ids) != 7
+        or len(missing_exact_ids) != 4
     ):
         raise ValueError(
             "The per-rule exact-mapping dispositions do not reconcile to the workpack coverage counts"
         )
-    if non_mappable_candidate_ids != ["VAT-003"]:
+    if non_mappable_candidate_ids != ["TL-001", "TL-002", "VAT-003"]:
         raise ValueError(
             "Raw provision candidates and exact-mapping exclusions changed; "
             "require a fresh rule-by-rule legal reconciliation"
@@ -149,7 +149,7 @@ def build_report() -> dict[str, Any]:
             "authority_rules_with_no_raw_candidate": authority_missing_candidate_ids,
             "prior_blocker_claim": provision_blocker["current"],
             "prior_84_of_85_claim_reconciled": False,
-            "status": "78_OF_85_CANDIDATE_EXACT_MAPPINGS; LEGAL_VALIDATION_PENDING",
+            "status": "81_OF_85_CANDIDATE_EXACT_MAPPINGS; LEGAL_VALIDATION_PENDING",
             "vat_003_reason": (
                 "The workpack identifies section 64 as a candidate but also records "
                 "that the annual-return label conflicts with section 64's tax-period "
@@ -166,7 +166,7 @@ def build_report() -> dict[str, Any]:
             "workpack_capture_status_counts": capture_status_counts,
             "prior_blocker_claim": artifact_blocker["current"],
             "prior_85_of_85_hash_claim_reconciled": False,
-            "status": "84_OF_85_BYTE_HASH_MAPPINGS; INC_006_NOT_ARCHIVED",
+            "status": "85_OF_85_HASH_LINKS_RECORDED; LATEST_CAPTURE_84_OF_85; INC_006_HISTORICAL_HASH_NOT_RECAPTURED",
         },
         "legal_authentication_and_approval": {
             "independently_authenticated_issuers": issuer_authenticated,
@@ -212,7 +212,7 @@ def build_report() -> dict[str, Any]:
             "Do not treat a candidate amendment list as an exhaustive amendment history.",
             "Do not infer an operative interval from the base instrument commencement date.",
             "Do not resolve VAT-003's annual-return proposition by retaining section 64 without a valid rule-to-provision analysis.",
-            "Do not assign INC-006 a source hash until the correct BIDA Procedure 2023 primary instrument is captured.",
+            "Do not treat INC-006 historical hash link as a current recapture; recompute against preserved original bytes before asserting current byte integrity.",
             "Do not change legal or scoring release flags as a consequence of this reconciliation.",
         ],
     }
