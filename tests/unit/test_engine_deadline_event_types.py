@@ -180,3 +180,19 @@ def test_verified_absent_consent_with_unresolved_deadline_is_not_evaluated():
     assert flag.flag_code == "DIRECTOR_CONSENT_DEADLINE_NOT_EVALUATED"
     assert flag.eval_state == "UNKNOWN"
     assert flag.score_impact == 0
+
+
+def test_historical_definitions_with_same_anchor_allow_anchor_discovery():
+    first = _definition("AUD-001", CalendarEventType.AUDITOR_APPOINTMENT, 14)
+    second = replace(
+        first,
+        effective_from=date(2026, 1, 1),
+        definition_version="synthetic-2026",
+        deadline_days=21,
+    )
+    with use_deadline_registry((first, second)):
+        discovered = get_deadline_definition(
+            "AUD-001", event_type=CalendarEventType.AUDITOR_APPOINTMENT
+        )
+    assert discovered is not None
+    assert discovered.anchor_event == "incorporation_date"
