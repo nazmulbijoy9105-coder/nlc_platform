@@ -25,7 +25,7 @@ def workflow():
         completed_at=None, completion_notes=None,
     )
     company_id = step.company_id
-    plan = SimpleNamespace(id=plan_id, company_id=company_id, source_rule_ids=[])
+    plan = SimpleNamespace(id=plan_id, company_id=company_id, source_rule_ids=["BOD-001"])
     state = SimpleNamespace(
         plan_id=plan_id, company_id=company_id, plan=plan,
         company_lock_id=company_id, step_identity=(plan_id, company_id),
