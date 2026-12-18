@@ -1574,6 +1574,8 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 ),
                 score_hash=score_hash,
                 engine_version=engine_version,
+                rule_registry_hash=rule_registry_hash,
+                deadline_table_hash=deadline_table_hash,
                 trigger_source=trigger_source,
                 evaluation_status=("COMPLETED" if score_for_current is not None else "NOT_RELEASED"),
             )
@@ -1776,6 +1778,22 @@ class ComplianceService(BaseService[ComplianceFlag]):
         )
         rule_outcomes_hash = hash_rule_outcomes_snapshot(rule_outcomes_snapshot)
 
+        catalogue_binding_payload = _rjsc_catalogue_binding_snapshot(
+            catalogue_rows_for_ledger,
+            catalogue_identity_conflicts or {},
+        )
+        rule_registry_hash = hashlib.sha256(
+            json.dumps(
+                catalogue_binding_payload,
+                sort_keys=True,
+                separators=(",", ":"),
+                ensure_ascii=False,
+                default=str,
+            ).encode("utf-8")
+        ).hexdigest()
+        from app.rule_engine.deadlines import active_deadline_table_hash
+        deadline_table_hash = active_deadline_table_hash()
+
         evaluation_hash = calculate_evaluation_score_hash(
             previous_hash=previous_hash,
             company_id=company_id,
@@ -1789,6 +1807,8 @@ class ComplianceService(BaseService[ComplianceFlag]):
             score_breakdown_snapshot=score_breakdown_snapshot,
             rule_outcomes_hash=rule_outcomes_hash,
             rule_outcomes_snapshot=rule_outcomes_snapshot,
+            rule_registry_hash=rule_registry_hash,
+            deadline_table_hash=deadline_table_hash,
             evaluation_status=(
                 "COMPLETED" if score_for_current is not None else "NOT_RELEASED"
             ),
@@ -1804,6 +1824,8 @@ class ComplianceService(BaseService[ComplianceFlag]):
             risk_band=risk_band,
             calculated_at=now,
             engine_version=engine_version,
+            rule_registry_hash=rule_registry_hash,
+            deadline_table_hash=deadline_table_hash,
             score_hash=evaluation_hash,
             previous_hash=previous_hash,
             evaluation_status=("COMPLETED" if score_for_current is not None else "NOT_RELEASED"),
