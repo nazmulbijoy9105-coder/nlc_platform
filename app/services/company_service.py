@@ -1115,6 +1115,33 @@ class CompanyService(BaseService[Company]):
                 annual_list_anchor_row.agm_held_evidence_ref
                 if annual_list_anchor_row else None
             ),
+            "first_annual_list_filed": (
+                company.first_annual_list_filed
+                if company.first_annual_list_status_verified else None
+            ),
+            "first_annual_list_filed_date": (
+                company.first_annual_list_filed_date
+                if company.first_annual_list_status_verified else None
+            ),
+            "first_annual_list_status_verified": bool(
+                company.first_annual_list_status_verified
+                and company.first_annual_list_filed is not None
+                and company.first_annual_list_status_evidence_ref
+                and company.first_annual_list_status_verified_at
+                and company.first_annual_list_status_verified_by
+            ),
+            "first_annual_list_status_evidence_ref": (
+                company.first_annual_list_status_evidence_ref
+                if company.first_annual_list_status_verified else None
+            ),
+            "first_annual_list_status_verified_at": (
+                company.first_annual_list_status_verified_at.date()
+                if company.first_annual_list_status_verified_at else None
+            ),
+            "first_annual_list_status_verified_by": (
+                str(company.first_annual_list_status_verified_by)
+                if company.first_annual_list_status_verified_by else None
+            ),
             "annual_list_filed": (
                 annual_list_return.filed_date is not None
                 if annual_list_return is not None else None
