@@ -771,7 +771,7 @@ def downgrade() -> None:
         DROP FUNCTION IF EXISTS
             public.nlc_require_runtime_legal_proposition_snapshot()
     """)
-    op.execute("DROP INDEX IF EXISTS public.ix_nlc_runtime_snapshot_guards_created_at")
+    op.execute("DROP INDEX IF EXISTS nlc_internal.ix_nlc_runtime_snapshot_guards_created_at")
     op.execute("DROP TABLE IF EXISTS nlc_internal.nlc_runtime_snapshot_guards")
     op.execute("DROP SCHEMA IF EXISTS nlc_internal")
     # Restore the original lineage guard; no proposition rows are modified.
