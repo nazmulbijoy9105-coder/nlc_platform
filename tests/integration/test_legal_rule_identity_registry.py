@@ -175,6 +175,17 @@ async def test_alias_overlap_guard_rejects_overlapping_resolved_intervals(migrat
             await owner.execute(text("SET LOCAL ROLE nlc_migration_owner"))
             canonical_id = await _insert_alias_identity(owner)
             historical_id = f"overlap-{uuid.uuid4()}"
+async def test_alias_overlap_guard_rejects_overlapping_resolved_intervals(migration_owner_db):
+    db = migration_owner_db
+    canonical_id = await _insert_alias_identity(db)
+    historical_id = f"overlap-{uuid.uuid4()}"
+    await _insert_alias(
+        db, canonical_id=canonical_id, historical_id=historical_id,
+        status="RESOLVED", valid_from=date(2020, 1, 1), valid_to=date(2022, 1, 1),
+    )
+
+    with pytest.raises(DBAPIError) as exc_info:
+        async with db.begin_nested():
             await _insert_alias(
                 owner, canonical_id=canonical_id, historical_id=historical_id,
                 status="RESOLVED", valid_from=date(2020, 1, 1), valid_to=date(2022, 1, 1),
@@ -197,6 +208,33 @@ async def test_alias_overlap_guard_rejects_overlapping_resolved_intervals(migrat
                 {"id": canonical_id},
             )
 
+@pytest.mark.asyncio
+async def test_alias_overlap_guard_allows_adjacent_and_unresolved_intervals(migration_owner_db):
+    db = migration_owner_db
+    first_canonical_id = await _insert_alias_identity(db)
+    second_canonical_id = await _insert_alias_identity(db)
+    ambiguous_canonical_id = await _insert_alias_identity(db)
+    unresolved_canonical_id = await _insert_alias_identity(db)
+    historical_id = f"adjacent-{uuid.uuid4()}"
+    await _insert_alias(
+        db, canonical_id=first_canonical_id, historical_id=historical_id,
+        status="RESOLVED", valid_from=date(2020, 1, 1), valid_to=date(2021, 1, 1),
+    )
+    # Half-open intervals [2020, 2021) and [2021, 2022) do not overlap.
+    await _insert_alias(
+        db, canonical_id=second_canonical_id, historical_id=historical_id,
+        status="RESOLVED", valid_from=date(2021, 1, 1), valid_to=date(2022, 1, 1),
+    )
+    # Non-resolved candidates remain representable even when their dates
+    # overlap a resolved mapping; they are not active resolution claims.
+    await _insert_alias(
+        db, canonical_id=ambiguous_canonical_id, historical_id=historical_id,
+        status="AMBIGUOUS", valid_from=date(2020, 6, 1), valid_to=date(2020, 7, 1),
+    )
+    await _insert_alias(
+        db, canonical_id=unresolved_canonical_id, historical_id=historical_id,
+        status="UNRESOLVED", valid_from=date(2020, 6, 1), valid_to=date(2020, 7, 1),
+    )
 
 @pytest.mark.asyncio
 async def test_alias_overlap_guard_allows_adjacent_and_unresolved_intervals(migration_engine):
@@ -245,6 +283,9 @@ async def test_alias_overlap_guard_allows_adjacent_and_unresolved_intervals(migr
 async def test_alias_overlap_guard_serializes_concurrent_resolved_inserts(migration_engine):
     historical_id = f"concurrent-{uuid.uuid4()}"
     async with migration_engine.begin() as setup:
+async def test_alias_overlap_guard_serializes_concurrent_resolved_inserts(migration_owner_engine):
+    historical_id = f"concurrent-{uuid.uuid4()}"
+    async with migration_owner_engine.begin() as setup:
         await setup.execute(text("SET LOCAL ROLE nlc_migration_owner"))
         ids = await setup.execute(
             text(
@@ -259,6 +300,8 @@ async def test_alias_overlap_guard_serializes_concurrent_resolved_inserts(migrat
 
     first = await migration_engine.connect()
     second = await migration_engine.connect()
+    first = await migration_owner_engine.connect()
+    second = await migration_owner_engine.connect()
     first_tx = await first.begin()
     second_tx = await second.begin()
     await first.execute(text("SET LOCAL ROLE nlc_migration_owner"))
@@ -285,6 +328,7 @@ async def test_alias_overlap_guard_serializes_concurrent_resolved_inserts(migrat
         # before releasing the first transaction; otherwise this is merely
         # a sequential duplicate-insert test.
         async with migration_engine.connect() as observer:
+        async with migration_owner_engine.connect() as observer:
             waiting_on_lock = False
             for _ in range(500):
                 wait_event = await observer.execute(

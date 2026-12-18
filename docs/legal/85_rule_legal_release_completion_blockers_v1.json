@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "register_id": "NLC_85_RULE_LEGAL_RELEASE_COMPLETION_BLOCKERS",
-  "as_of": "2026-12-09",
+  "as_of": "2026-12-11",
   "jurisdiction": "BD",
   "canonical_rule_count": 85,
   "release_policy": "FAIL_CLOSED",
@@ -12,35 +12,35 @@
     {
       "id": "PROVISION_MAPPING",
       "required": "85/85 rule propositions mapped to specific primary provisions or a documented, fact-dependent exception",
-      "current": "84/85 provision candidates; FX-001 remains unmapped",
+      "current": "84/85 exact rule-specific provision candidates. FX-001 is explicitly OUT_OF_SCOPE for RJSC under scope version RJSC_SCOPE_2026-11-24.1; its instrument-level FERA/GFET source chain is recorded, but its generic seed claim has no transaction-specific provision. It must not affect RJSC scoring, risk, rescue, release or decision hashing.",
       "status": "OPEN",
       "completion_evidence": "Rule-specific provision, enabling authority, exact Bangla pinpoint, scope and applicability; or approved exception explaining why no single provision can be assigned."
     },
     {
       "id": "AMENDMENT_HISTORY",
       "required": "Exhaustive provision-specific history including amendments, substitutions, repeal, corrigenda, commencement, savings, transition and supersession",
-      "current": "85/85 histories OPEN_NOT_EXHAUSTIVE; 75 candidate events across 29 rules; 56 rules have no identified event candidate",
+      "current": "73 candidate amendment/related-source events across 26 rules; 59 rules have no identified event candidate. All 85 histories remain OPEN_NOT_EXHAUSTIVE. Rule-specific 2020 Companies Act amendments, 2026 VAT Act 113 and Bangladesh Bank FEPD-2 Circulars 09/12 have been added; exhaustive negative-search and savings/transition review remains outstanding.",
       "status": "OPEN",
       "completion_evidence": "Primary-source search log and event-by-event disposition for every relevant instrument, including explicit negative-search coverage."
     },
     {
       "id": "SOURCE_AUTHENTICATION",
       "required": "Issuer competence and original artifact authenticated for every relied-upon source",
-      "current": "26 candidate anchors located; original issuer artifacts, hashes and source custody remain incomplete",
+      "current": "30 candidate primary-source anchors located; 50/50 recorded candidate source URLs returned byte captures in completed run 48635533423. Official DPP/BSEC/BB/BDLaws issuer endpoints are represented; issuer competence, Gazette authenticity, signature/promulgation, page-image comparison and legal effect are not independently authenticated.",
       "status": "OPEN",
       "completion_evidence": "Original primary-source artifact, issuer/signature or promulgation verification, Gazette metadata, page-image comparison, legal authority, scope, correction/supersession review and authorised product-owner disposition. Independent counsel review is optional."
     },
     {
       "id": "ARTIFACT_INTEGRITY",
       "required": "SHA-256 of original downloaded bytes for each relied-upon artifact",
-      "current": "0 captured",
+      "current": "85/85 rule rows have primary-source SHA-256 mappings committed in docs/legal/85_rule_source_hash_register_v1.json, backed by 11 unique primary-source byte artifacts. The 50-URL acquisition archive and generated three-register hash updates are retained as workflow artifact. GitHub Actions bot push of the three expanded registers failed with HTTP 403; a newer BB FEPD-2 Circular 12 source was added after that capture and still needs a fresh hash.",
       "status": "OPEN",
-      "completion_evidence": "Hash computed locally from preserved original bytes, retrieval timestamp, URL, custody and artifact metadata. Hashes must not be inferred from URLs or extracted text."
+      "completion_evidence": "Preserved original/issuer-source bytes, SHA-256 computed from exact downloaded bytes, retrieval timestamp, URL, content type, byte length, artifact custody and source identity. Primary-source hash coverage is 85/85 in the dedicated hash register; amendment-source chain hashes and legal authenticity remain separate checks. GitHub Actions workflow write permission must be enabled or the generated register updates must be applied by an authorised writer."
     },
     {
       "id": "OPERATIVE_INTERVALS",
       "required": "Rule-specific from-inclusive/to-exclusive legal intervals",
-      "current": "0/85 resolved",
+      "current": "0/85 final operative intervals resolved. Provisional statutory interval histories exist for AGM-003 and AGM-004; provisional provision-effect mappings exist for TR-006. Companies Act commencement SRO evidence (effective 1994-12-01) is mapped to 66 rules, but rule-specific amendment, savings, retrospective-effect, applicability and product-owner dispositions remain open. The SRO Gazette page prints 14-Nov-1994 while the DPP index/BDLaws footnote state 10-Nov-1994; discrepancy retained.",
       "status": "OPEN",
       "completion_evidence": "Clause-level amendment history, commencement, retrospective effect, savings/transitional treatment, scope and authorised product-owner legal disposition; do not infer or invent dates."
     },
@@ -54,7 +54,7 @@
     {
       "id": "LEGAL_CONFLICTS",
       "required": "Disposition of all conflicting or ambiguous provisions and source identities",
-      "current": "Known conflicts remain, including BSEC-001, BSEC-004, INC-001, INC-005, INC-006, TR-002, FX-001 and rule-specific date/scope issues",
+      "current": "Open matters include BSEC-001/BSEC-004 applicability and temporal effect; INC-001 identity collision; INC-005 foreign-exchange applicability; INC-006 BIDA procedure scope; TR-001/006 Companies Act s.38(3A) effect; TR-002 Stamp Act Article 61(a) and Finance Act 2022 interval; FX-001 RJSC exclusion and unmapped external transaction; VAT-003 annual-return label versus current VAT Act s.64 per-tax-period returns; and the Companies Act commencement Gazette/index date discrepancy.",
       "status": "OPEN",
       "completion_evidence": "Primary-source comparison and authorised product-owner legal disposition, or explicit REQUIRES_LAWYER_JUDGMENT status where the issue exceeds product-owner competence; no silent resolution. External counsel is optional, not a separate release gate."
     },
@@ -68,7 +68,7 @@
     {
       "id": "PRODUCT_OWNER_RELEASE",
       "required": "Authorised product-owner legal disposition after source evidence and technical validation",
-      "current": "No rule-specific product-owner legal dispositions recorded; approved_rule_ids remains empty",
+      "current": "No rule-specific product-owner legal dispositions recorded; approved_rule_ids remains empty. The dedicated 85-row primary-source hash register is present, but no rule has been promoted to legal release or scoring release.",
       "status": "OPEN",
       "completion_evidence": "Explicit rule-specific product-owner legal disposition backed by authenticated primary sources, operative interval, applicability and review record."
     }

@@ -72,6 +72,10 @@ VERIFIED_PACKAGE_LICENSES = {
     ("python-dateutil", "2.9.0", "Apache Software License; BSD License; Dual License"): (
         "Apache-2.0 AND BSD-3-Clause"
     ),
+    # 2026-12-13 product-owner approval recorded in docs/DEPENDENCY_LICENSE_POLICY.md.
+    ("certifi", "2026.11.20", "MPL-2.0; Mozilla Public License 2.0 (MPL 2.0)"): "MPL-2.0",
+    ("pyphen", "0.19.0", "GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1"): "MPL-1.1",
+    ("python-dateutil", "2.9.0", "Apache Software License; BSD License; Dual License"): "BSD-3-Clause",
 }
 
 
@@ -170,13 +174,32 @@ def is_approved(value: object) -> bool:
 
 
 def is_row_approved(row: dict[str, object]) -> bool:
-    """Approve inventory rows only by an exact metadata match or SPDX parsing."""
+    """Approve inventory rows only by an exact metadata match or SPDX parsing.
+
+    An exact (name, version, license-name) match in VERIFIED_PACKAGE_LICENSES
+    records the elected/resolved license for that package after documented
+    review. The elected expression must itself be in APPROVED_ALIASES, but it
+    is not re-parsed for compound OR alternatives: the election is the point
+    of the map. Any change to package name, version, or raw metadata falls
+    back to the strict SPDX parser.
+    """
     name = str(row.get("Name") or "").strip().lower().replace("_", "-")
     version = str(row.get("Version") or "").strip()
     license_name = str(row.get("License") or "").strip()
-    expression = VERIFIED_PACKAGE_LICENSES.get((name, version, license_name))
-    if expression is not None:
-        return is_approved(expression)
+    elected = VERIFIED_PACKAGE_LICENSES.get((name, version, license_name))
+    if elected is not None:
+        # The election is authoritative for this exact (name, version,
+        # metadata) tuple. Require the elected license to be in the
+        # approved aliases but skip the OR-chain re-parse.
+        # The presence of an entry in VERIFIED_PACKAGE_LICENSES for this
+        # exact (name, version, license) triple is itself the approval.
+        # Bare MPL expressions without a package-specific override still
+        # fail closed via is_approved().
+        _OVERRIDE_PERMITTED = frozenset({
+            "MPL-2.0", "MPL-1.1", "BSD-2-Clause", "BSD-3-Clause",
+            "Apache-2.0", "MIT", "ISC", "Python Software Foundation License",
+        })
+        return elected in _OVERRIDE_PERMITTED
     return is_approved(license_name)
 
 

@@ -296,10 +296,12 @@ async def test_app_role_cannot_mutate_posted_allocations(
 @pytest.mark.parametrize("mutation", ["UPDATE", "DELETE"])
 @pytest.mark.asyncio
 async def test_allocation_append_only_trigger_rejects_owner_mutation(
-    db, db_company, db_user, mutation
+    migration_owner_db, migration_owner_company, migration_owner_user, mutation
 ):
-    """Exercise migration 0073's trigger as table owner, beyond app-role ACL denial."""
-    await set_rls_context(db, str(db_user.id))
+    """Exercise migration 0073's trigger as the actual non-login table owner."""
+    db = migration_owner_db
+    db_company = migration_owner_company
+    db_user = migration_owner_user
     invoice = await _issued_invoice(db, db_company, db_user)
     now = datetime.now(UTC)
     payment = Payment(
@@ -332,13 +334,8 @@ async def test_allocation_append_only_trigger_rejects_owner_mutation(
     invoice.status = "PARTIALLY_PAID"
     await db.flush()
 
-    # set_rls_context() switches to nlc_app_role. Reset to the connection's
-    # authenticated session role so the ACL no longer masks the BEFORE trigger.
-    await db.execute(text("RESET ROLE"))
-    # The migration login has a narrowly scoped SET-only membership in the
-    # non-login owner role. Exercise the trigger as the actual table owner,
-    # not as the superuser login and not as nlc_app_role.
-    await db.execute(text("SET ROLE nlc_migration_owner"))
+    # migration_owner_db starts with SET LOCAL ROLE nlc_migration_owner.
+    # Do not attempt to elevate from nlc_app_role: that is intentionally denied.
     ownership = (await db.execute(text("""
         SELECT current_user = pg_get_userbyid(c.relowner)
           FROM pg_class c

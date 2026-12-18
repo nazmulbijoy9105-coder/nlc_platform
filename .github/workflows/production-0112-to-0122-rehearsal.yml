@@ -1,4 +1,5 @@
 name: DEPRECATED — production-derived 0112 rehearsal (disabled; use fresh-install Neon staging)
+name: Legacy production snapshot migration rehearsal (manual)
 
 on:
   workflow_dispatch:

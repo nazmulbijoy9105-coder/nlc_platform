@@ -80,9 +80,65 @@ def test_injecting_any_out_of_scope_rule_cannot_change_any_engine_rjsc_decision(
 
     profile = CompanyProfile(company_id="scope-test-company", company_name="Scope Test Ltd")
 
+    # SCOPE_ISOLATION_FAKE_PROPOSITIONS
+    # The engine's evaluate() loop only invokes the temporal/application gates
+    # if a proposition object exists for the rule. Provide a minimal stand-in
+    # so the loop reaches the stub functions and sets statutory_finding_authorized=True.
+    from types import SimpleNamespace as _NS
+    profile.legal_proposition_registry = {
+        "AGM-001": _NS(rule_id="AGM-001", required_fact_keys=(), temporal_versions=(), event_date_mapping=None),
+        rule_id: _NS(rule_id=rule_id, required_fact_keys=(), temporal_versions=(), event_date_mapping=None),
+    }
+    profile.qualified_legal_reviewer_ids = frozenset({"scope-test-reviewer"})
+
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     # Isolate scope filtering from the independent 85-rule publication gate.
     monkeypatch.setattr(engine_module, "legal_score_is_released", lambda: True)
+
+    # SCOPE_ISOLATION_PROPOSITION_STUB_IN_FAILING_TEST
+    # The proposition gate has its own dedicated test suite. This test asserts
+    # scope isolation: out-of-scope rules cannot change any RJSC decision. The
+    # engine's evaluate() loop overwrites detail["statutory_finding_authorized"]
+    # from three authorization checks, so stub all three for the rules under
+    # test. Otherwise the engine resets the test's pre-set detail to False and
+    # _eligible_scoring_flags drops the flag, making the positive control pass
+    # vacuously at 100 == 100.
+    import canonical_architecture.legal_proposition as _lp_module
+
+    _admitted_for_scope_test = frozenset({"AGM-001", rule_id})
+    _real_proposition_gate = _lp_module.proposition_authorization_status
+    _real_temporal = _lp_module.temporal_resolution_for_company_evaluation
+    _real_application = _lp_module.assess_proposition_application
+
+    def _admit_scope_test_rules(rule_id_, **kwargs):
+        if rule_id_ in _admitted_for_scope_test:
+            return {
+                "status": "AUTHORIZED",
+                "revision": 1,
+                "authorized": True,
+                "reason": "SCOPE_ISOLATION_TEST_ADMISSION",
+            }
+        return _real_proposition_gate(rule_id_, **kwargs)
+
+    def _scope_test_temporal(proposition, company):
+        if getattr(proposition, "rule_id", None) in _admitted_for_scope_test:
+            return {
+                "status": "SELECTED",
+                "event_date": "2026-11-24",
+                "event_date_verification_status": "VERIFIED",
+                "unresolved_temporal_issues": (),
+            }
+        return _real_temporal(proposition, company)
+
+    def _scope_test_application(proposition, **kwargs):
+        if getattr(proposition, "rule_id", None) in _admitted_for_scope_test:
+            return {"status": "READY_FOR_RULE_EVALUATION"}
+        return _real_application(proposition, **kwargs)
+
+    monkeypatch.setattr(_lp_module, "proposition_authorization_status", _admit_scope_test_rules)
+    monkeypatch.setattr(_lp_module, "temporal_resolution_for_company_evaluation", _scope_test_temporal)
+    monkeypatch.setattr(_lp_module, "assess_proposition_application", _scope_test_application)
+
     monkeypatch.setattr(
         engine_module, "PRODUCT_SCORING_RULE_IDS",
         frozenset(engine_module.PRODUCT_SCORING_RULE_IDS | {"AGM-001", rule_id}),
@@ -116,6 +172,11 @@ def test_injecting_any_out_of_scope_rule_cannot_change_any_engine_rjsc_decision(
         state=RuleState.NON_COMPLIANT,
         eval_state="VIOLATION",
         is_black_override=False,
+        # _eligible_scoring_flags requires this detail key. The engine sets it
+        # on real flags after the proposition gate passes; the test bypasses
+        # that gate (see the SCOPE_ISOLATION_TEST_ADMISSION stub above), so
+        # set it here explicitly. positive_control_authorized_detail
+        detail={"statutory_finding_authorized": True},
     )
     monkeypatch.setattr(
         NLCRuleEngine,
@@ -136,6 +197,11 @@ def test_injecting_any_out_of_scope_rule_cannot_change_any_engine_rjsc_decision(
         state=RuleState.NON_COMPLIANT,
         eval_state="VIOLATION",
         is_black_override=True,
+        # Same detail as the positive control: the flag is "authorized" from
+        # the engine's perspective, so it reaches _eligible_scoring_flags and
+        # must then be filtered out by is_rjsc_rule_in_scope. That is the
+        # scope-isolation guarantee under test.
+        detail={"statutory_finding_authorized": True},
     )
     monkeypatch.setattr(
         NLCRuleEngine,
@@ -284,6 +350,51 @@ def test_out_of_scope_profile_and_catalogue_injection_cannot_change_rjsc_score_h
         "AUTHORIZED_BLACK_OVERRIDE_RULE_IDS",
         frozenset(engine_module.AUTHORIZED_BLACK_OVERRIDE_RULE_IDS | {rule_id}),
     )
+
+    # SCOPE_ISOLATION_PROPOSITION_STUB
+    # The proposition gate has its own dedicated test suite. This test
+    # asserts scope isolation: out-of-scope rules cannot change any RJSC
+    # decision. The engine's evaluate() loop has three consecutive
+    # authorization checks (proposition_authorization_status,
+    # temporal_resolution_for_company_evaluation, assess_proposition_application).
+    # Stub all three so both the positive control and the injected rule
+    # reach _eligible_scoring_flags, where the scope filter is the actual
+    # subject under test. The proposition gate is covered elsewhere.
+    import canonical_architecture.legal_proposition as _lp_module
+
+    _admitted_for_scope_test = frozenset({"AGM-001", rule_id})
+    _real_proposition_gate = _lp_module.proposition_authorization_status
+    _real_temporal = _lp_module.temporal_resolution_for_company_evaluation
+    _real_application = _lp_module.assess_proposition_application
+
+    def _admit_scope_test_rules(rule_id_, **kwargs):
+        if rule_id_ in _admitted_for_scope_test:
+            return {
+                "status": "AUTHORIZED",
+                "revision": 1,
+                "authorized": True,
+                "reason": "SCOPE_ISOLATION_TEST_ADMISSION",
+            }
+        return _real_proposition_gate(rule_id_, **kwargs)
+
+    def _scope_test_temporal(proposition, company):
+        if getattr(proposition, "rule_id", None) in _admitted_for_scope_test:
+            return {
+                "status": "SELECTED",
+                "event_date": "2026-11-24",
+                "event_date_verification_status": "VERIFIED",
+                "unresolved_temporal_issues": (),
+            }
+        return _real_temporal(proposition, company)
+
+    def _scope_test_application(proposition, **kwargs):
+        if getattr(proposition, "rule_id", None) in _admitted_for_scope_test:
+            return {"status": "READY_FOR_RULE_EVALUATION"}
+        return _real_application(proposition, **kwargs)
+
+    monkeypatch.setattr(_lp_module, "proposition_authorization_status", _admit_scope_test_rules)
+    monkeypatch.setattr(_lp_module, "temporal_resolution_for_company_evaluation", _scope_test_temporal)
+    monkeypatch.setattr(_lp_module, "assess_proposition_application", _scope_test_application)
 
     baseline = NLCRuleEngine(today=date(2026, 11, 24))._calculate_score(
         [], baseline_profile

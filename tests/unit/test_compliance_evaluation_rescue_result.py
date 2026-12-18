@@ -47,9 +47,13 @@ def evaluation(monkeypatch):
     db = MagicMock()
     facts_result = MagicMock()
     facts_result.scalars.return_value.all.return_value = []
+    proposition_result = MagicMock()
+    proposition_result.mappings.return_value.all.return_value = []
     catalogue_result = MagicMock()
     catalogue_result.scalars.return_value.all.return_value = _catalogue_rows()
-    db.execute = AsyncMock(side_effect=[MagicMock(), facts_result, catalogue_result])
+    db.execute = AsyncMock(
+        side_effect=[MagicMock(), facts_result, proposition_result, catalogue_result]
+    )
     build_profile = AsyncMock(return_value={
         "company_id": str(company_id), "company_name": "Rescue Company",
     })
@@ -74,7 +78,12 @@ def evaluation(monkeypatch):
         flags=[], rescue_sequence=sequence, score_breakdown=breakdown,
         engine_version="test-engine", ilrmf_version="test-ilrmf",
     )
-    engine = SimpleNamespace(evaluate=MagicMock(return_value=output))
+    engine = SimpleNamespace(
+        evaluate=MagicMock(return_value=output),
+        _calculate_score=MagicMock(return_value=breakdown),
+        _generate_rescue_sequence=MagicMock(return_value=sequence),
+        _build_rescue_dispositions=MagicMock(return_value=[]),
+    )
     run = SimpleNamespace(
         id=uuid4(), score_hash="h", evaluation_status="COMPLETED",
         calculated_at=datetime.now(UTC),
@@ -114,21 +123,21 @@ async def test_closed_score_release_exposes_rescue_workflow(evaluation, monkeypa
 
 
 @pytest.mark.asyncio
-async def test_open_score_release_also_exposes_rescue_sequence(evaluation, monkeypatch):
-    monkeypatch.setattr("app.rule_engine.engine.LEGAL_SCORE_RELEASED", True)
+async def test_release_switch_does_not_bypass_unresolved_applicability_and_exposes_rescue(evaluation, monkeypatch):
+    # Stub only the service's release decision for this branch test. The
+    # production release flags and persisted legal approvals remain unchanged.
     monkeypatch.setattr(
-        "app.rule_engine.engine.PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}),
-    )
-    monkeypatch.setattr(
-        "app.rule_engine.engine.VERIFIED_RULE_IDS", frozenset({"AGM-001"}),
+        "app.rule_engine.engine.legal_score_is_released",
+        lambda: True,
     )
 
     result = await evaluation.service.evaluate_company(
         evaluation.company_id, rule_engine=evaluation.engine,
     )
 
-    assert result["legal_evaluation_status"] == "RELEASED"
-    assert result["score"] == 100
+    assert result["legal_evaluation_status"] == "NOT_EVALUATED_PRODUCT_SCORING_DISABLED"
+    assert result["score"] is None
+    assert result["risk_band"] == "NOT_EVALUATED"
     assert result["rescue_sequence"] == evaluation.sequence
     assert result["rescue_workflow_status"] == "PLAN_CREATED"
     assert result["rescue_workflow_note"] is None
@@ -136,7 +145,7 @@ async def test_open_score_release_also_exposes_rescue_sequence(evaluation, monke
 
 def test_persisted_rescue_outcome_and_public_sequence_contract():
     source = Path(__file__).resolve().parents[2] / "app/services/compliance_service.py"
-    tree = ast.parse(source.read_text())
+    tree = ast.parse(source.read_text(encoding="utf-8"))
     service = next(node for node in tree.body if isinstance(node, ast.ClassDef)
                    and node.name == "ComplianceService")
     methods = {node.name: node for node in service.body

@@ -102,8 +102,8 @@ The catalogue's CSV metadata currently marks the rules `ENGINE_ALIGNED_NOT_COUNS
 
 ### BSEC Corporate Governance Code
 
-- The operative instrument is the **Corporate Governance Code, 2018**, not a standalone “Code 2023”. It is made under s.2CC and its opening scope expressly applies to companies listed with a Bangladesh stock exchange. The 16 October 2023 Gazette notification amends Condition 1(2) (independent directors), including the minimum two-or-one-fifth formula and other specified matters. The 4 April 2024 notification amends Condition 1(2)(a) again by adding at least one female independent director. [2018 Code](https://sec.gov.bd/slaws/Corporate_Governance_Code_10.06.2018.pdf); [2023 amendment](https://sec.gov.bd/slaws/Notification_28.11.2023.pdf); [2024 amendment](https://sec.gov.bd/slaws/Notification_26.05.2024.pdf).
-- Condition 5 is the Audit Committee. Condition 8 is maintaining a company website. Condition 9 is reporting and obtaining an annual corporate-governance compliance certificate. Therefore BSEC-001 (para 8 quarterly report), BSEC-002 (para 5 certificate), BSEC-003 (para 5 board composition) have incorrect condition references; BSEC-004 cites the Foreign Exchange Regulation Act for an audit committee and is plainly misanchored. [Official Code, conditions 5, 8 and 9](https://sec.gov.bd/slaws/Corporate_Governance_Code_10.06.2018.pdf).
+- The operative instrument is the **Corporate Governance Code, 2018**, not a standalone “Code 2023”. It is made under s.2CC and its opening scope expressly applies to companies listed with a Bangladesh stock exchange. The 16 October 2023 Gazette notification amends Condition 1(2) (independent directors), including the minimum two-or-one-fifth formula and other specified matters. The 4 April 2024 notification amends Condition 1(2)(a) again by adding at least one female independent director. [2018 Code](https://sec.gov.bd/storage/laws/Corporate_Governance_Code_10.06.2018.pdf); [2023 amendment](https://sec.gov.bd/storage/laws/Notification_28.11.2023.pdf); [2024 amendment](https://sec.gov.bd/storage/laws/Notification_26.05.2024.pdf).
+- Condition 5 is the Audit Committee. Condition 8 is maintaining a company website. Condition 9 is reporting and obtaining an annual corporate-governance compliance certificate. Therefore BSEC-001 (para 8 quarterly report), BSEC-002 (para 5 certificate), BSEC-003 (para 5 board composition) have incorrect condition references; BSEC-004 cites the Foreign Exchange Regulation Act for an audit committee and is plainly misanchored. [Official Code, conditions 5, 8 and 9](https://sec.gov.bd/storage/laws/Corporate_Governance_Code_10.06.2018.pdf).
 - For NLC's private-limited-company product, BSEC rules must be disabled unless the relevant issuer actually falls within the Code's scope (e.g., listed-company status or another express BSEC instrument). Do not infer applicability from corporate form alone.
 
 ### VAT thresholds and returns
@@ -137,7 +137,7 @@ The following corrections were checked against official source text during this 
 
 - Companies Act 1994, section 85(2)(b): quorum defaults apply only where the Articles do not provide otherwise. [Official section 85](https://bdlaws.minlaw.gov.bd/act-print-788/section-print-32909.html)
 - Companies Act 1994, section 172(1): notice of payment/satisfaction of a registrable charge is due within 21 days from satisfaction/payment. [Official section 172](https://bdlaws.minlaw.gov.bd/act-788/act-part-print-355.html)
-- BSEC Corporate Governance Code 2018: Condition 1 board composition; Condition 5 Audit Committee; Condition 8 company website; Condition 9 annual corporate-governance certificate/reporting. The Code is imposed on listed issuers; quarterly report filing must be mapped to the separate operative listing/securities instrument. [Official BSEC Code](https://www.sec.gov.bd/slaws/Corporate_Governance_Code_10.06.2018.pdf)
+- BSEC Corporate Governance Code 2018: Condition 1 board composition; Condition 5 Audit Committee; Condition 8 company website; Condition 9 annual corporate-governance certificate/reporting. The Code is imposed on listed issuers; quarterly report filing must be mapped to the separate operative listing/securities instrument. [Official BSEC Code](https://www.sec.gov.bd/storage/laws/Corporate_Governance_Code_10.06.2018.pdf)
 - Income Tax Act 2023, section 170(2), as substituted by Finance Act 2026 (Act 96/2026): non-individual return deadline is the 15th day of the ninth month after income-year end, but not earlier than the following 15 September; section 171 cross-refers to section 170. [Official Finance Act 2026](https://bdlaws.minlaw.gov.bd/act-1725/act-chapter-print-2816.html)
 - VAT Amendment Act 2026 (Act 77/2026) changes threshold definitions; VAT Amendment Ordinance 2026 (Ordinance 38/2026, dated 14 October 2026) separately replaces section 64 with filing per tax period within 15 days, subject to 20-day classes, holiday roll-forward and Board extensions. [Act 77/2026](https://bdlaws.minlaw.gov.bd/act-print-1706.html) · [Ordinance 38/2026 section 64](https://bdlaws.minlaw.gov.bd/act-1742/section-59742.html)
 - Bangladesh Labour (Amendment) Act 2026 (Act 43/2026) amended section 326: licensing is direction-based for a specified institution/factory/class, not a universal licence obligation for every manufacturing entity. [Official Act](https://bdlaws.minlaw.gov.bd/act-print-1672.html)
@@ -153,9 +153,9 @@ The following corrections were checked against official source text during this 
 
 ## Primary sources consulted
 
-- [BSEC Corporate Governance Code 2018](https://sec.gov.bd/slaws/Corporate_Governance_Code_10.06.2018.pdf)
-- [BSEC 16 October 2023 amendment](https://sec.gov.bd/slaws/Notification_28.11.2023.pdf)
-- [BSEC 4 April 2024 amendment](https://sec.gov.bd/slaws/Notification_26.05.2024.pdf)
+- [BSEC Corporate Governance Code 2018](https://sec.gov.bd/storage/laws/Corporate_Governance_Code_10.06.2018.pdf)
+- [BSEC 16 October 2023 amendment](https://sec.gov.bd/storage/laws/Notification_28.11.2023.pdf)
+- [BSEC 4 April 2024 amendment](https://sec.gov.bd/storage/laws/Notification_26.05.2024.pdf)
 - [Income Tax Act 2023 — authentic English text, NBR](https://nbr.gov.bd/uploads/acts/Income_tax_act_2023.pdf)
 - [Finance Act 2026 — NBR](https://nbr.gov.bd/uploads/acts/Finance_Act_2026.pdf)
 - [VAT and Supplementary Duty Act 2012 — authentic English text, BDLaws](https://bdlaws.minlaw.gov.bd/upload/act/2026-01-18-15-14-21-72.-Value-Added-Tax-and-Supplementary-Duty-Act%2C-2012.pdf)

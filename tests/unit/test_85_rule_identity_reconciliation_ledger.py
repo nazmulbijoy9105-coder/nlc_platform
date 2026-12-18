@@ -98,6 +98,18 @@ def test_follow_up_preserves_each_definition_and_leaves_identity_unresolved():
             recorded.pop("statutory_basis")
             current.pop("statutory_basis")
         assert recorded == current
+        expected_main_definition = seed[rule_id]
+        if rule_id == "AGM-006":
+            # This follow-up is a preserved 2026-11-28 snapshot (commit 7fa78ce),
+            # before the current catalogue's subsection-level Section 89(1)
+            # anchor. Do not rewrite historical evidence to match today's text.
+            expected_main_definition = {
+                **expected_main_definition,
+                "statutory_basis": "Section 89(1), Companies Act 1994 (Bangladesh)",
+            }
+        assert _stable(_with_lowercase_trigger_booleans(row["main_definition"])) == _stable(
+            _with_lowercase_trigger_booleans(expected_main_definition)
+        )
         assert row["production_definition"]["rule_id"] == rule_id
         assert row["identity_resolution"] == "UNRESOLVED_PENDING_INDIVIDUAL_REVIEW"
         assert row["historical_finding_attribution"] == "UNATTRIBUTED_PENDING_RECORD_LEVEL_REVIEW"

@@ -17,7 +17,7 @@ from app.models.filings import AGM
 
 @pytest.mark.asyncio
 async def test_0055_preserves_legacy_defaults_and_quarantines_unverified_values(
-    db, db_company, db_user
+    migration_owner_db, migration_owner_company, migration_owner_user
 ):
     now = datetime.now(timezone.utc)
     unverified_id = uuid.uuid4()
@@ -25,7 +25,7 @@ async def test_0055_preserves_legacy_defaults_and_quarantines_unverified_values(
 
     unverified = AGM(
         id=unverified_id,
-        company_id=db_company.id,
+        company_id=migration_owner_company.id,
         financial_year=2025,
         quorum_required=2,
         quorum_met=True,
@@ -33,24 +33,24 @@ async def test_0055_preserves_legacy_defaults_and_quarantines_unverified_values(
     )
     verified = AGM(
         id=verified_id,
-        company_id=db_company.id,
+        company_id=migration_owner_company.id,
         financial_year=2026,
         members_present=1,
         members_present_verified=True,
         members_present_evidence_ref="AGM-MINUTES-VERIFIED",
         members_present_verified_at=now,
-        members_present_verified_by=db_user.id,
+        members_present_verified_by=migration_owner_user.id,
         quorum_required=3,
         quorum_required_verified=True,
         quorum_evidence_ref="AOA-QUORUM-VERIFIED",
         quorum_verified_at=now,
-        quorum_verified_by=db_user.id,
+        quorum_verified_by=migration_owner_user.id,
         quorum_met=False,
         auditor_reappointed=False,
         auditor_reappointment_verified=True,
         auditor_reappointment_evidence_ref="AGM-MINUTES-AUDITOR-VERIFIED",
         auditor_reappointment_verified_at=now,
-        auditor_reappointment_verified_by=db_user.id,
+        auditor_reappointment_verified_by=migration_owner_user.id,
     )
     db.add_all([unverified, verified])
     # The migration is run through the dedicated migration login, so the
@@ -59,6 +59,12 @@ async def test_0055_preserves_legacy_defaults_and_quarantines_unverified_values(
 
     migration_url = os.environ["DATABASE_URL_TEST_MIGRATION"]
     migration_engine = create_async_engine(migration_url, poolclass=NullPool)
+    migration_owner_db.add_all([unverified, verified])
+    await migration_owner_db.flush()
+
+    # The migration has already run in the integration database. Re-execute
+    # its idempotent upgrade body against controlled rows to prove the actual
+    # SQL preserves legacy values and leaves provenance-backed values intact.
     migration_path = (
         Path(__file__).resolve().parents[2]
         / "alembic"
@@ -85,6 +91,7 @@ async def test_0055_preserves_legacy_defaults_and_quarantines_unverified_values(
                 )
             ).one()
             assert owner_identity == ("nlc_migration_user", "nlc_migration_owner")
+    async_connection = await migration_owner_db.connection()
 
             def run_upgrade(sync_connection):
                 context = MigrationContext.configure(sync_connection)
@@ -107,6 +114,9 @@ async def test_0055_preserves_legacy_defaults_and_quarantines_unverified_values(
             by_id = {row.id: row for row in rows}
             legacy = by_id[unverified_id]
             verified_after = by_id[verified_id]
+    await async_connection.run_sync(run_upgrade)
+    await migration_owner_db.refresh(unverified)
+    await migration_owner_db.refresh(verified)
 
             assert legacy.quorum_required is None
             assert legacy.quorum_met is None
@@ -139,3 +149,15 @@ async def test_0055_preserves_legacy_defaults_and_quarantines_unverified_values(
                 {"user_id": db_user.id},
             )
         await migration_engine.dispose()
+    assert verified.quorum_required == 3
+    assert verified.quorum_met is False
+    assert verified.auditor_reappointed is False
+
+    legacy = await migration_owner_db.execute(
+        text(
+            "SELECT quorum_required_legacy, quorum_met_legacy, "
+            "auditor_reappointed_legacy FROM agms WHERE id = :agm_id"
+        ),
+        {"agm_id": unverified_id},
+    )
+    assert legacy.one() == (2, True, True)

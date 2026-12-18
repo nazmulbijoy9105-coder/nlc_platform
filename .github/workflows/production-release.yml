@@ -34,7 +34,7 @@ jobs:
     env:
       NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
       RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
-      NEON_PROJECT_ID: rapid-bonus-26545234
+      NEON_PROJECT_ID: shiny-mode-66620616
       NEON_PRODUCTION_BRANCH_ID: br-purple-fog-aodj8s04
       NEON_PRODUCTION_ENDPOINT_ID: ep-broad-darkness-aoou0pie
       NEON_BACKUP_BRANCH_ID: br-divine-glade-aovapmi5

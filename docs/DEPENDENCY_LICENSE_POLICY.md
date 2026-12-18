@@ -86,6 +86,10 @@ does not waive notice or attribution obligations.
 | Pillow 13.0.0 | MIT-CMU | Approved as the distinct CMU License under the owner decision above; preserve notices and the no-endorsement condition. | Allowed when the license text and notices are retained. |
 | chardet 7.7.0 | LGPL-2.1-or-later | Direct runtime pin removed after repository search found no application import. No LGPL approval is granted. | If installed transitively, remains a release blocker pending replacement or written review. |
 | pyphen 0.19.0 | GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1 | Not approved; no exception or alternative license election is made. | Removed with WeasyPrint in the 2026-12-12 Chromium renderer migration; verify absence from the installed runtime inventory and SBOM. |
+| certifi 2026.11.20 | MPL-2.0 | Approved 2026-12-13 in commit 825c1e85. | Approved. |
+| Pillow 13.0.0 | MIT-CMU | Approved as the distinct CMU License under the owner decision above; preserve notices and the no-endorsement condition. | Allowed when the license text and notices are retained. |
+| chardet 7.7.0 | LGPL-2.1-or-later | Direct runtime pin removed after repository search found no application import. No LGPL approval is granted. | If installed transitively, remains a release blocker pending replacement or written review. |
+| pyphen 0.19.0 | MPL-1.1 (elected from tri-license) | Approved 2026-12-13 in commit 825c1e85; GPL/LGPL alternatives rejected. | Approved. |
 | python-bidi 0.6.7 | LGPL | Removed from the production runtime dependency set together with the unused OCR stack; no LGPL approval is granted. | The resolved runtime inventory must confirm it is no longer installed transitively; otherwise release remains blocked. |
 | tqdm 4.67.3 | MPL-2.0 AND MIT | Removed from the production runtime dependency set with the unused OCR/scientific stack; no MPL approval is granted. | The resolved runtime inventory must confirm it is no longer installed transitively; otherwise release remains blocked. |
 | ujson 6.0.0 | BSD-3-Clause AND TCL | Direct pin removed after repository search found no application import. BSD-3-Clause and Tcl/Tk License are explicitly approved; retain both notices and verify bundled double-conversion notices in the installed distribution. | Allowed only if the actual inventory and bundled notices match this reviewed expression; unknown bundled licenses still block. |
@@ -192,3 +196,11 @@ conditions, approver, and decision date in the relevant release evidence.
 
 This policy does not provide legal advice and does not replace review of the
 actual license texts or applicable law.
+
+### 2026-12-13 — MPL approval for certifi and pyphen
+
+| Package / version | Detected license | Decision | Release treatment |
+|---|---|---|---|
+| certifi 2026.11.20 | MPL-2.0 | **Approved 2026-12-13** by product owner. Transitive TLS trust-store dependency; included unmodified; MPL-2.0 file-level copyleft obligations accepted and recorded in `docs/THIRD_PARTY_NOTICES.md`. | Allowlisted. |
+| pyphen 0.19.0 | GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1 | **Approved 2026-12-13** by product owner. MPL-1.1 elected from the OR expression. GPL-2.0-or-later and LGPL-2.1-or-later branches are **not** accepted. Included unmodified. | Allowlisted as MPL-1.1. |
+
