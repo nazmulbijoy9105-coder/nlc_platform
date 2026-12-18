@@ -156,10 +156,14 @@ class DeadlineDefinitionCreate(BaseModel):
     title: str = Field(min_length=3, max_length=300)
     trigger_fact_key: str = Field(min_length=2, max_length=120)
     period_label: str = Field(min_length=2, max_length=100)
+    form: str = Field(min_length=1, max_length=40)
+    anchor_event: str = Field(min_length=1, max_length=100)
     offset: int = Field(ge=0, le=36500)
     unit: Literal["DAYS", "CLEAR_DAYS", "MONTHS", "YEARS"]
+    deadline_direction: Literal["AFTER_EVENT", "BEFORE_EVENT"] | None = None
+    counting_convention: Literal["CALENDAR_DAYS", "CLEAR_DAYS"] | None = None
     adjustment: Literal["NONE", "FOLLOWING", "PRECEDING"] = "NONE"
-    exclude_trigger_day: bool = False
+    exclude_trigger_day: bool = True
     effective_from: date
     effective_to: date | None = None
     holiday_calendar_version: str | None = Field(default=None, max_length=100)
@@ -1221,6 +1225,24 @@ async def register_deadline_definition(
     ).scalar_one_or_none()
     if mapping is None:
         raise HTTPException(422, "A DEADLINE_BASIS source mapping is required")
+    from canonical_architecture.rjsc_scope import RJSC_DEADLINE_RULE_IDS
+    if mapping.rule_id not in RJSC_DEADLINE_RULE_IDS:
+        raise HTTPException(409, "Only an explicitly registered RJSC deadline rule can receive a deadline definition.")
+    source = (
+        await db.execute(select(LegalSource).where(LegalSource.id == mapping.source_id))
+    ).scalar_one_or_none()
+    if source is None or not source.official_url or not source.official_url.startswith("https://"):
+        raise HTTPException(422, "A source-linked HTTPS authority reference is required.")
+    direction = body.deadline_direction or (
+        "BEFORE_EVENT" if body.unit == "CLEAR_DAYS" else "AFTER_EVENT"
+    )
+    convention = body.counting_convention or (
+        "CLEAR_DAYS" if body.unit == "CLEAR_DAYS" else "CALENDAR_DAYS"
+    )
+    if body.unit == "CLEAR_DAYS" and (direction != "BEFORE_EVENT" or convention != "CLEAR_DAYS"):
+        raise HTTPException(422, "CLEAR_DAYS requires BEFORE_EVENT direction and CLEAR_DAYS counting.")
+    if convention == "CLEAR_DAYS" and direction != "BEFORE_EVENT":
+        raise HTTPException(422, "CLEAR_DAYS counting is valid only before the event.")
     definition = LegalDeadlineDefinition(
         rule_id=mapping.rule_id,
         source_id=mapping.source_id,
@@ -1229,6 +1251,15 @@ async def register_deadline_definition(
         title=body.title,
         trigger_fact_key=body.trigger_fact_key,
         period_label=body.period_label,
+        form=body.form,
+        anchor_event=body.anchor_event,
+        deadline_days=body.offset if body.unit in {"DAYS", "CLEAR_DAYS"} else None,
+        deadline_direction=direction,
+        counting_convention=convention,
+        statutory_section=mapping.provision_citation,
+        source_url=source.official_url,
+        scope="RJSC_PRIVATE_LTD",
+        enabled=False,
         offset=body.offset,
         unit=body.unit,
         adjustment=body.adjustment,
