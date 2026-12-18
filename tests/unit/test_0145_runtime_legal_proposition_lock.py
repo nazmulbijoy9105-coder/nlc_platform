@@ -52,11 +52,13 @@ def test_runtime_approval_revision_lock_migration_is_append_only_and_serialized(
     assert "guard_kind = 'LEGAL_SNAPSHOT'" in source
     assert "guard_kind = 'LEGAL_SNAPSHOT_TIMEOUT'" in source
     assert "guard_kind = 'RESCUE_WRITE'" in source
+    assert "CREATE SCHEMA nlc_internal" in source
     assert "REVOKE ALL ON TABLE nlc_internal.nlc_runtime_snapshot_guards" in source
     assert "GRANT SELECT ON nlc_internal.nlc_runtime_snapshot_guards TO nlc_app_role" in source
-    assert "DELETE FROM public.nlc_runtime_snapshot_guards" in source
+    assert source.count("DELETE FROM nlc_internal.nlc_runtime_snapshot_guards") == 2
+    assert "DELETE FROM public." not in source
     assert "DROP TABLE IF EXISTS nlc_internal.nlc_runtime_snapshot_guards" in source
-    assert "DELETE FROM" not in source
+    assert "DROP SCHEMA IF EXISTS nlc_internal" in source
 
 
 def test_database_rejects_legacy_evaluation_runs_in_same_migration_as_runtime_lock():
@@ -109,6 +111,8 @@ def test_0145_has_one_downgrade_and_removes_rescue_write_fence():
     assert "DROP TRIGGER IF EXISTS rescue_steps_require_runtime_fence" in source
     assert "DROP TRIGGER IF EXISTS rescue_plans_require_runtime_fence" in source
     assert "DROP FUNCTION IF EXISTS public.nlc_require_rescue_write_fence()" in source
+    assert "DROP FUNCTION IF EXISTS public.nlc_acquire_rescue_write_fence()" in source
+    assert "DROP TABLE IF EXISTS nlc_internal.nlc_runtime_snapshot_guards" in source
 
 
 def test_rescue_service_acquires_database_fence_for_every_mutation_path():
