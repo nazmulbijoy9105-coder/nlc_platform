@@ -78,6 +78,18 @@ async def test_source_and_reviewer_mutation_triggers_share_runtime_barrier(db):
         )
         assert result.scalar_one() is True
 
+    auth_guard = await db.execute(
+        text(
+            "SELECT EXISTS (SELECT 1 FROM pg_trigger t "
+            " JOIN pg_class c ON c.oid = t.tgrelid "
+            " JOIN pg_namespace n ON n.oid = c.relnamespace "
+            " WHERE n.nspname = 'public' "
+            " AND c.relname = 'legal_source_authentications' "
+            " AND t.tgname = 'legal_source_authentications_validate' "
+            " AND NOT t.tgisinternal)"
+        )
+    )
+    assert auth_guard.scalar_one() is True
 
 @pytest.mark.asyncio
 async def test_legacy_evaluation_insert_is_rejected_and_locked_runtime_insert_is_allowed(
