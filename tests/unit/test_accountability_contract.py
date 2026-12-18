@@ -425,3 +425,23 @@ def test_unknown_interpretation_state_requires_review():
     )))
     assert result.status == OutputStatus.REVIEW_REQUIRED
     assert result.reasons == ("INTERPRETATION_STATE_UNRECOGNIZED",)
+
+
+
+def test_malformed_review_provenance_digest_returns_review_required():
+    invalid = ReviewProvenance(
+        "reviewer-1", NOW, "independent-completeness-review",
+        "review:123", "RJSC_COMPANY_COMPLIANCE", "reviewer-authority:1",
+        None,
+    )
+    assert classify_assessment(assessment(completeness_review=invalid)).status == OutputStatus.REVIEW_REQUIRED
+
+
+def test_unhashable_supplied_dependency_id_returns_review_required():
+    invalid = dependency(dependency_id=["DEP-1"])
+    result = classify_assessment(assessment(
+        dependencies=(invalid,),
+        dependency_inventory=inventory("DEP-1"),
+    ))
+    assert result.status == OutputStatus.REVIEW_REQUIRED
+    assert result.reasons == ("DEPENDENCY_IDENTIFIER_INVALID",)
