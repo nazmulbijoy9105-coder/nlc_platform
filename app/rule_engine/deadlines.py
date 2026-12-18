@@ -69,9 +69,12 @@ class DeadlineDefinition:
     deadline_direction: str = "AFTER_EVENT"
     counting_convention: str = "CALENDAR_DAYS"
     adjustment: str = "NONE"
-    exclude_trigger_day: bool = True
+    exclude_trigger_day: bool | None = True
     holiday_calendar_version: str | None = None
     holiday_source_citation: str | None = None
+    holiday_calendar_complete: bool = False
+    holiday_calendar_start: date | None = None
+    holiday_calendar_end: date | None = None
     holiday_dates_present: bool = False
     holiday_data_hash: str | None = None
     event_type: str = ""
@@ -97,8 +100,10 @@ class DeadlineDefinition:
             raise ValueError(f"unsupported deadline direction: {self.deadline_direction}")
         if self.counting_convention not in {"CALENDAR_DAYS", "CLEAR_DAYS"}:
             raise ValueError(f"unsupported counting convention: {self.counting_convention}")
+        if self.enabled and self.exclude_trigger_day is None:
+            raise ValueError("enabled deadlines require an explicit trigger-day convention")
         if self.counting_convention == "CLEAR_DAYS" and (
-            self.deadline_direction != "BEFORE_EVENT" or not self.exclude_trigger_day
+            self.deadline_direction != "BEFORE_EVENT" or self.exclude_trigger_day is not True
         ):
             raise ValueError("clear-day counting requires a pre-event deadline that excludes the trigger day")
         if self.rule_id in {"AGM-003", "AGM-004"} and (
@@ -115,11 +120,18 @@ class DeadlineDefinition:
         if self.holiday_dates_present != bool(self.holiday_dates):
             raise ValueError("holiday_dates_present must match the supplied holiday dates")
         if self.enabled and self.adjustment != "NONE" and (
-            not self.holiday_calendar_version
+            not self.holiday_calendar_complete
+            or not self.holiday_dates
+            or not self.holiday_calendar_version
             or not self.holiday_source_citation
             or not self.weekend_days
+            or self.holiday_calendar_start is None
+            or self.holiday_calendar_end is None
+            or self.holiday_calendar_start > self.holiday_calendar_end
         ):
-            raise ValueError("business-day adjustment requires a cited holiday calendar and explicit weekend days")
+            raise ValueError(
+                "business-day adjustment requires a complete, date-bounded, cited holiday calendar"
+            )
         if not self.form.strip() or not self.anchor_event.strip():
             raise ValueError("form and anchor_event are required")
         if not self.statutory_section.strip() or not self.source_url.strip():
@@ -177,6 +189,8 @@ def deadline_due_date(
     *,
     timezone: str = DEFAULT_TIMEZONE,
 ) -> date:
+    if definition.exclude_trigger_day is None:
+        raise ValueError("trigger-day convention is unresolved")
     if definition.holiday_dates_present and not definition.holiday_dates:
         raise ValueError("holiday calendar is marked present but no dates were loaded")
     value = definition.deadline_value
@@ -203,8 +217,21 @@ def deadline_due_date(
 
     if definition.adjustment == "NONE":
         return due
-    if not definition.weekend_days or not definition.holiday_calendar_version or not definition.holiday_source_citation:
-        raise ValueError("business-day adjustment lacks a complete cited calendar")
+    if (
+        not definition.holiday_calendar_complete
+        or not definition.holiday_dates
+        or not definition.weekend_days
+        or not definition.holiday_calendar_version
+        or not definition.holiday_source_citation
+        or definition.holiday_calendar_start is None
+        or definition.holiday_calendar_end is None
+        or definition.holiday_calendar_start > definition.holiday_calendar_end
+    ):
+        raise ValueError("business-day adjustment lacks a complete date-bounded cited calendar")
+    if not (
+        definition.holiday_calendar_start <= due <= definition.holiday_calendar_end
+    ):
+        raise ValueError("deadline date falls outside the cited holiday-calendar coverage")
     step = 1 if definition.adjustment == "FOLLOWING" else -1
     for _ in range(370):
         if due.weekday() not in definition.weekend_days and due not in definition.holiday_dates:
@@ -248,10 +275,15 @@ def evaluate(
         or definition.scope not in {"RJSC_PRIVATE_LTD", "RJSC_ONLY"}
         or (definition.deadline_value is None and definition.deadline_days is None)
         or (definition.holiday_dates_present and not definition.holiday_dates)
+        or definition.exclude_trigger_day is None
         or (definition.adjustment != "NONE" and (
-            not definition.weekend_days
+            not definition.holiday_calendar_complete
+            or not definition.holiday_dates
+            or not definition.weekend_days
             or not definition.holiday_calendar_version
             or not definition.holiday_source_citation
+            or definition.holiday_calendar_start is None
+            or definition.holiday_calendar_end is None
         ))
     ):
         return DeadlineStatus.INSUFFICIENT_DATA
