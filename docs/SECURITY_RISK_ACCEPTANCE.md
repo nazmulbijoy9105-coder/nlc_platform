@@ -3,6 +3,7 @@
 Updated: 2026-11-25
 Updated: 2026-11-26
 Updated: 2026-11-27
+Updated: 2026-12-19
 
 This document records the remediation state for the dependency and application
 security findings tracked in the security/remediate-12-findings pull request.
