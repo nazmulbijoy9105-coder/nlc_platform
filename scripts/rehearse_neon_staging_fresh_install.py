@@ -32,7 +32,7 @@ from tools import audit_rule_parity
 PROJECT_ID = "winter-river-11333171"
 PARENT_BRANCH_ID = "br-sweet-grass-bi0r2b5e"
 PARENT_BRANCH_NAME = "nlc-staging"
-EXPECTED_HEAD = "0150_merge_audit_deadlines"
+EXPECTED_HEAD = "0151_first_annual_list_provenance"
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "artifacts" / "neon-staging-fresh-install-rehearsal.json"
 API_ROOT = f"https://console.neon.tech/api/v2/projects/{PROJECT_ID}"
@@ -179,15 +179,12 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str, str]:
             ALTER ROLE nlc_app_role
                 LOGIN NOCREATEDB NOCREATEROLE
                 NOINHERIT NOREPLICATION NOBYPASSRLS
-                PASSWORD '{app_password}';
             ALTER ROLE nlc_migration_user
                 LOGIN NOCREATEDB NOCREATEROLE
                 NOINHERIT NOREPLICATION NOBYPASSRLS
-                PASSWORD '{migration_password}';
             ALTER ROLE nlc_ci_audit_role
                 LOGIN NOCREATEDB NOCREATEROLE
                 NOINHERIT NOREPLICATION NOBYPASSRLS
-                PASSWORD '{audit_password}';
             REVOKE neon_superuser FROM nlc_migration_owner;
             REVOKE neon_superuser FROM nlc_migration_user;
             REVOKE neon_superuser FROM nlc_ci_audit_role;
@@ -202,6 +199,18 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str, str]:
             CREATE EXTENSION IF NOT EXISTS "pgcrypto";
             """
         )
+        for role_name, password in (
+            ("nlc_app_role", app_password),
+            ("nlc_migration_user", migration_password),
+            ("nlc_ci_audit_role", audit_password),
+        ):
+            # PostgreSQL's formatter safely quotes fixed role identifiers and secrets.
+            statement = await connection.fetchval(
+                "SELECT format('ALTER ROLE %I PASSWORD %L', $1, $2)",
+                role_name,
+                password,
+            )
+            await connection.execute(statement)
         identity = await connection.fetchrow(
             """
             SELECT
