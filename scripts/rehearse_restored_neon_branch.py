@@ -26,6 +26,7 @@ EXPECTED_DATABASE = "neondb"
 EXPECTED_START_REVISION = "0042_dedup_key"
 EXPECTED_PRE_IDENTITY_REVISION = "0114_annual_return_filing_status_provenance"
 EXPECTED_HEAD_REVISION = "0147_director_event_date_provenance"
+LEGACY_REHEARSAL_DISABLED = True
 EXPECTED_LEGACY_RULE_FINGERPRINTS = {
     "INC-001": (
         (
@@ -870,6 +871,12 @@ def _run_command(command: list[str], env: dict[str, str]) -> str:
 
 
 async def main() -> int:
+    if LEGACY_REHEARSAL_DISABLED:
+        raise RuntimeError(
+            "Retired restored-Neon rehearsal: this script is pinned to an obsolete "
+            "project/branch and must not connect. Use the nlc_platform2 staging "
+            "fresh-install rehearsal instead."
+        )
     report: dict[str, Any] = {
         "started_at": datetime.now(timezone.utc).isoformat(),
         "expected_project_id": EXPECTED_PROJECT_ID,
