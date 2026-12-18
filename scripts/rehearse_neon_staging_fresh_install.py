@@ -156,6 +156,7 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str, str]:
             GRANT nlc_migration_owner TO nlc_migration_user
                 WITH ADMIN FALSE, INHERIT FALSE, SET TRUE;
             GRANT CONNECT, CREATE ON DATABASE neondb TO nlc_migration_owner;
+            GRANT CONNECT ON DATABASE neondb TO nlc_app_role;
             GRANT USAGE, CREATE ON SCHEMA public TO nlc_migration_owner;
             CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
             CREATE EXTENSION IF NOT EXISTS "pgcrypto";
