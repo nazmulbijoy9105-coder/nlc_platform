@@ -907,6 +907,25 @@ class CompanyService(BaseService[Company]):
                 director_id=str(d.id),
                 event_type="appointment" if d.director_status.value == "ACTIVE" else "resignation",
                 event_date=d.appointment_date or d.departure_date or date.today(),
+                event_date_verified=bool(
+                    d.appointment_date_verified
+                    and d.appointment_date
+                    and d.appointment_date_evidence_ref
+                    and d.appointment_date_verified_at
+                    and d.appointment_date_verified_by
+                ) if d.director_status.value == "ACTIVE" else bool(
+                    d.departure_date_verified
+                    and d.departure_date
+                    and d.departure_date_evidence_ref
+                    and d.departure_date_verified_at
+                    and d.departure_date_verified_by
+                ),
+                event_date_evidence_ref=(
+                    d.appointment_date_evidence_ref
+                    if d.director_status.value == "ACTIVE" and d.appointment_date_verified
+                    else d.departure_date_evidence_ref
+                    if d.departure_date_verified else None
+                ),
                 form_filed=d.form_xii_filed if form_xii_verified else None,
                 form_filed_date=d.form_xii_filed_date if form_xii_verified else None,
                 form_type="XII",
