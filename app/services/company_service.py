@@ -755,6 +755,7 @@ class CompanyService(BaseService[Company]):
                     FROM companies c
                     LEFT JOIN latest_run lr ON lr.company_id = c.id
                     WHERE c.is_active IS TRUE
+                      AND c.company_type::text = 'PRIVATE_LIMITED'
                     """
                     + scope
                     + """
@@ -796,6 +797,11 @@ class CompanyService(BaseService[Company]):
                 SELECT d.*
                 FROM vw_upcoming_deadlines d
                 WHERE d.days_remaining <= :days
+                  AND EXISTS (
+                      SELECT 1 FROM companies c
+                      WHERE c.id = d.company_id
+                        AND c.company_type::text = 'PRIVATE_LIMITED'
+                  )
                 ORDER BY d.days_remaining
                 """
             )
@@ -810,6 +816,11 @@ class CompanyService(BaseService[Company]):
                 SELECT d.*
                 FROM vw_upcoming_deadlines d
                 WHERE d.days_remaining <= :days
+                  AND EXISTS (
+                      SELECT 1 FROM companies c
+                      WHERE c.id = d.company_id
+                        AND c.company_type::text = 'PRIVATE_LIMITED'
+                  )
                   AND (
                       (:include_assigned_staff IS TRUE AND EXISTS (
                           SELECT 1 FROM companies c
@@ -848,6 +859,11 @@ class CompanyService(BaseService[Company]):
                 FROM vw_upcoming_deadlines d
                 WHERE public.nlc_current_user_principal() = 'ADMIN'
                   AND d.days_remaining BETWEEN 0 AND :days
+                  AND EXISTS (
+                      SELECT 1 FROM companies c
+                      WHERE c.id = d.company_id
+                        AND c.company_type::text = 'PRIVATE_LIMITED'
+                  )
                 ORDER BY d.days_remaining
                 """
             ),
