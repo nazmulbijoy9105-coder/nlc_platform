@@ -1110,6 +1110,26 @@ class CompanyService(BaseService[Company]):
             "company_id":   str(company.id),
             "company_name": company.company_name,
             "company_type": company.company_type,
+            "private_company_classification_review_required": True,
+            "private_company_classification_verified": bool(
+                company.private_company_share_transfer_restriction_verified is True
+                and company.private_company_share_transfer_restriction_evidence_ref
+                and company.private_company_public_invitation_prohibition_verified is True
+                and company.private_company_public_invitation_prohibition_evidence_ref
+                and company.private_company_member_limit_verified is True
+                and company.private_company_employee_exclusion_verified is True
+                and company.private_company_joint_holders_counted_once_verified is True
+                and company.private_company_member_count is not None
+                and 1 <= company.private_company_member_count <= 50
+                and company.private_company_member_limit_evidence_ref
+                and company.private_company_classification_verified_at is not None
+                and company.private_company_classification_verified_by is not None
+            ),
+            "private_company_classification_evidence_refs": {
+                "articles_share_transfer_restriction": company.private_company_share_transfer_restriction_evidence_ref or "",
+                "articles_public_invitation_prohibition": company.private_company_public_invitation_prohibition_evidence_ref or "",
+                "register_of_members": company.private_company_member_limit_evidence_ref or "",
+            },
             "charges": charge_events,
 
             # Dates
