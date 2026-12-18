@@ -501,6 +501,29 @@ def _evaluation_run_is_current(company, evaluation_run) -> bool:
     )
 
 
+def _partial_scope_informational_flags(evaluation_run) -> list[dict[str, Any]]:
+    outcomes = (
+        evaluation_run.rule_outcomes_snapshot
+        if evaluation_run and isinstance(evaluation_run.rule_outcomes_snapshot, list)
+        else []
+    )
+    return [
+        {
+            "rule_id": str(item.get("rule_id")),
+            "scope": "PARTIAL",
+            "evaluation_state": str(item.get("outcome_state") or "NOT_EVALUATED"),
+            "reason": item.get("applicability_reason") or "PARTIAL_SCOPE_NON_SCORING",
+            "description": (
+                "Partial-scope rule retained for information only; legal disposition is pending."
+            ),
+        }
+        for item in outcomes
+        if isinstance(item, dict)
+        and str(item.get("rule_id") or "") in RJSC_PARTIAL_RULE_IDS
+        and item.get("scope_class") == "PARTIAL"
+    ]
+
+
 def _company_evaluation_status(company, evaluation_run) -> str:
     if evaluation_run is None:
         return "NOT_EVALUATED"
@@ -907,6 +930,7 @@ async def evaluate_company(company_id: uuid.UUID, request: Request, current_user
         engine_version=evaluation_run.engine_version if evaluation_run else result.get("engine_version"),
         ilrmf_version=(evaluation_run.score_breakdown_snapshot or {}).get("ilrmf_version") if evaluation_run and isinstance(evaluation_run.score_breakdown_snapshot, dict) else result.get("ilrmf_version"),
         scoring_spec_version=(evaluation_run.score_breakdown_snapshot or {}).get("scoring_spec_version") if evaluation_run and isinstance(evaluation_run.score_breakdown_snapshot, dict) else result.get("scoring_spec_version"),
+        informational_flags=_partial_scope_informational_flags(evaluation_run),
         disclaimer="Product risk indicator only — not legal advice and not a certification.",
     )
 
@@ -930,26 +954,7 @@ async def get_compliance(company_id: uuid.UUID, db: AsyncSession = Depends(get_d
         if score_is_current else "NOT_EVALUATED"
     )
     current_score = company.current_compliance_score if score_is_current else None
-    outcomes = (
-        evaluation_run.rule_outcomes_snapshot
-        if evaluation_run and isinstance(evaluation_run.rule_outcomes_snapshot, list)
-        else []
-    )
-    informational_flags = [
-        {
-            "rule_id": str(item.get("rule_id")),
-            "scope": "PARTIAL",
-            "evaluation_state": str(item.get("outcome_state") or "NOT_EVALUATED"),
-            "reason": item.get("applicability_reason") or "PARTIAL_SCOPE_NON_SCORING",
-            "description": (
-                "Partial-scope rule retained for information only; legal disposition is pending."
-            ),
-        }
-        for item in outcomes
-        if isinstance(item, dict)
-        and str(item.get("rule_id") or "") in RJSC_PARTIAL_RULE_IDS
-        and item.get("scope_class") == "PARTIAL"
-    ]
+    informational_flags = _partial_scope_informational_flags(evaluation_run)
     return ComplianceSummaryResponse(
         company_id=str(company_id),
         company_name=company.company_name,
