@@ -172,19 +172,19 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str, str]:
                 f"cannot be safely demoted by this managed connection: {names!r}"
             )
         await connection.execute(
-            f"""
+            """
             ALTER ROLE nlc_migration_owner
                 NOLOGIN NOCREATEDB NOCREATEROLE
                 NOINHERIT NOREPLICATION BYPASSRLS;
             ALTER ROLE nlc_app_role
                 LOGIN NOCREATEDB NOCREATEROLE
-                NOINHERIT NOREPLICATION NOBYPASSRLS
+                NOINHERIT NOREPLICATION NOBYPASSRLS;
             ALTER ROLE nlc_migration_user
                 LOGIN NOCREATEDB NOCREATEROLE
-                NOINHERIT NOREPLICATION NOBYPASSRLS
+                NOINHERIT NOREPLICATION NOBYPASSRLS;
             ALTER ROLE nlc_ci_audit_role
                 LOGIN NOCREATEDB NOCREATEROLE
-                NOINHERIT NOREPLICATION NOBYPASSRLS
+                NOINHERIT NOREPLICATION NOBYPASSRLS;
             REVOKE neon_superuser FROM nlc_migration_owner;
             REVOKE neon_superuser FROM nlc_migration_user;
             REVOKE neon_superuser FROM nlc_ci_audit_role;
