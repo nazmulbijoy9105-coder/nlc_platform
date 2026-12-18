@@ -235,6 +235,10 @@ def deadline_due_date(
     step = 1 if definition.adjustment == "FOLLOWING" else -1
     for _ in range(370):
         if due.weekday() not in definition.weekend_days and due not in definition.holiday_dates:
+            if not (
+                definition.holiday_calendar_start <= due <= definition.holiday_calendar_end
+            ):
+                raise ValueError("adjusted deadline falls outside the cited holiday-calendar coverage")
             return due
         due += timedelta(days=step)
     raise ValueError("business-day adjustment exceeded the supported search horizon")
