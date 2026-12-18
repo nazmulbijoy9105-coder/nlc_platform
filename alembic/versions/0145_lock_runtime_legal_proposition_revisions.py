@@ -89,6 +89,7 @@ def upgrade() -> None:
     op.create_table(
         "legal_source_authentications",
         sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True, server_default=sa.text("gen_random_uuid()")),
+        sa.Column("sequence_no", sa.BigInteger(), sa.Identity(always=True), nullable=False, unique=True),
         sa.Column("source_id", postgresql.UUID(as_uuid=True), sa.ForeignKey("legal_sources.id", ondelete="RESTRICT"), nullable=False),
         sa.Column("artifact_sha256", sa.String(64), nullable=False),
         sa.Column("authentication_status", sa.String(32), nullable=False),
@@ -148,7 +149,7 @@ def upgrade() -> None:
                       FROM public.legal_source_authentications AS sa
                      WHERE sa.source_id = ls.id
                        AND lower(sa.artifact_sha256) = lower(source_digest)
-                     ORDER BY sa.created_at DESC, sa.id DESC LIMIT 1
+                     ORDER BY sa.sequence_no DESC, sa.id DESC LIMIT 1
               ) AS latest_auth ON TRUE
              WHERE (ls.id::text = source_ref OR ls.source_key = source_ref)
                AND lower(coalesce(ls.artifact_sha256, '')) = lower(source_digest)
