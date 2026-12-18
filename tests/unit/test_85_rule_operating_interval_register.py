@@ -353,3 +353,35 @@ def test_acc001_and_acc002_keep_presentation_and_filing_events_separate():
     assert "laid before" in acc2["engine_implementation_status"]["first_trigger"]
     assert "last day" in acc2["engine_implementation_status"]["alternative_trigger"]
     assert acc2["operative_interval"]["from"] is None
+
+
+def test_nlc_source_acquisition_excludes_explicitly_out_of_scope_bida_candidate():
+    import runpy
+
+    acquire = runpy.run_path(str(ROOT / "tools/acquire_85_rule_source_artifacts.py"))
+    candidates, exclusions = acquire["source_candidates"]({
+        "located_primary_record_anchors": [],
+        "rules": [{
+            "rule_id": "INC-006",
+            "primary_instrument": {
+                "url": "https://issuer.example/rjsc-gazette.pdf",
+                "source_id": "RJSC-SOURCE",
+            },
+            "amendment_candidates": [{
+                "instrument_title": "BIDA work-permit procedure",
+                "official_text_url": "https://www.bida.gov.bd/storage/app/media/pdf/Guideline2023.pdf",
+                "primary_record_id": "BIDA-WORK-PERMIT",
+                "nlc_product_scope_status": "OUT_OF_SCOPE_RJSC_PRIVATE_LIMITED",
+                "nlc_product_scope_reason": "BIDA work-permit procedure is outside RJSC private-limited compliance scope.",
+            }],
+        }],
+        "unresolved_instrument_candidates": [],
+    })
+
+    assert [item["url"] for item in candidates] == [
+        "https://issuer.example/rjsc-gazette.pdf"
+    ]
+    assert len(exclusions) == 1
+    assert exclusions[0]["rule_id"] == "INC-006"
+    assert exclusions[0]["scope_status"] == "OUT_OF_SCOPE_RJSC_PRIVATE_LIMITED"
+    assert exclusions[0]["url"].startswith("https://www.bida.gov.bd/")
