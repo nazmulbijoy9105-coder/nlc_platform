@@ -104,3 +104,51 @@ A failure at any material gate means `GOLD_REVIEW`, `EXCLUDED_SOURCE_FAILURE` or
 These public-source checks corroborate the cited identifiers and index entries. They do not replace inspection of every original Gazette binary, clause-level legal analysis, certified translation, or independent counsel signoff.
 
 **Final audit disposition:** source closure has advanced, but no case is ready for a frozen legal gold standard. The next productive work is foundational source reconciliation and proposition-specific adjudication—not another conceptual framework document and not benchmark execution.
+
+
+## 7. Official-text proposition spot-checks — 19 December 2026
+
+The following are spot-checks against the currently displayed BDLaws Bangla text. They improve proposition precision but do not close the underlying Gazette/amendment chain or replace counsel review.
+
+### AGM-003 — section 85(1)(a): notice and short-notice consent
+
+The current displayed text states at least 21 days' written notice for an AGM. Shorter notice is permitted only with written consent from **all members entitled to attend and vote at the AGM**. For other general meetings, the consent threshold differs: members holding at least 95% of the voting power (for a share-capital company) or at least 95% of total voting power (for a company without share capital). The Act also says accidental omission to give notice to, or non-receipt by, a member does not invalidate the meeting proceedings. The case must not collapse these distinct rules into a single generic "short notice consent" boolean. Source: https://bdlaws.minlaw.gov.bd/act-print-788/section-print-32909.html
+
+### ACC-001 — section 183: presentation and accounting-period coverage
+
+The current text confirms presentation by the board at each AGM under section 81. It also specifies accounting-period coverage: first AGM accounts run from incorporation to a date within the nine months preceding the AGM; later periods are subject to nine months, or twelve months where the company has business/interests outside Bangladesh, with a further Registrar extension mechanism of up to three months in the stated circumstances. The gold proposition must distinguish failure to present from an accounting-period defect. Source: https://bdlaws.minlaw.gov.bd/act-788/section-33572.html?lang=bn
+
+### ACC-002 — section 190(1) and (1A): separate propositions
+
+The displayed text confirms the 30-day trigger: from presentation at the AGM, or where no AGM was held, from the latest date on or before which the AGM should have been held. It identifies the persons required to sign/file and requires three copies of the balance sheet, profit/loss or income/expenditure account and accompanying documents. Private-company provisos govern separate filing and inspection rights. Subsection (1A), inserted by FRA 2015 section 62(b), is a distinct PIE-only standards condition. The pilot must not merge filing deadline compliance with PIE accounting-standards compliance. Source: https://bdlaws.minlaw.gov.bd/act-788/section-33579.html?lang=en
+
+### ACC-003 — section 181: composite-duty decomposition
+
+The BDLaws section-specific page confirms the subject is the keeping of books of account. The current case label still needs decomposition into the exact statutory sub-duties, permitted location/branch treatment and retention requirements before one factual predicate can stand for a breach. Source: https://bdlaws.minlaw.gov.bd/act-788/section-33570.html?lang=en
+
+### AUD-001 — section 210(6): candidate trigger confirmed, scope still open
+
+The displayed text states that the board must appoint the first auditor(s) within one month from the date the company is registered; the auditor(s) remain in office until conclusion of the first AGM. The provision also contains company-general-meeting replacement and member-nomination qualifications. The current workpack's one-month trigger is supported by the text, but applicability, exact event date, company class and evidence of appointment/consent remain to be adjudicated. Source: https://bdlaws.minlaw.gov.bd/act-print-788/section-print-33854.html
+
+### CAP-002 — section 159(1): materially narrower than a generic charge rule
+
+The displayed text enumerates registrable charge categories in paragraphs (a)–(f), including debenture security, uncalled share capital, immovable property, book debts, specified movable property and floating charges. It requires prescribed particulars and the instrument (or prescribed certified copy) to be filed within 21 days. The stated consequence is that the charge is void against the liquidator and any creditor to the extent specified; it is not a safe basis for a generic claim that every charge is invalid or that every charge category is automatically caught. The factual/legal gate must first classify the charge under the enumerated categories and test the provisos. Source: https://bdlaws.minlaw.gov.bd/act-788/section-33506.html?lang=en
+
+### REG-001 — section 34(1): narrow register-of-members scope
+
+The displayed text requires a register of members and lists particulars including names/addresses (and occupation, if any), plus share-specific particulars where the company has share capital. The pilot's proposed narrowing to the register of members is correct; it must not use section 34 as an anchor for all statutory registers. Source: https://bdlaws.minlaw.gov.bd/act-788/act-part-print-354.html
+
+### OFF-001 and AGM-001/002: unresolved rather than inferred
+
+The section-specific retrieval in this pass did not establish the exact 28-day registered-office change proposition, nor did the available page excerpts independently establish all section 81 timing/extension language. These remain open; do not infer them from product labels, secondary commentary or an incomplete page extract.
+
+## 8. 2026 Companies Act proposal — current legal-status check
+
+The DPP extraordinary Gazette index for December 2026 was checked through the entries displayed for 17 December 2026. No Companies Act 2026 or Companies (Third Amendment) Act 2026 enactment appears in the returned December entries. Contemporary reporting still describes the Companies Act 2026 text as a draft, not enacted law. This is a bounded index check, not proof that no later or differently indexed instrument exists. Keep the proposed 21-to-30-day charge filing change and other draft amendments out of operative historical rule versions unless an enacted Gazette instrument is located and authenticated.
+
+Sources:
+- DPP December 2026 extraordinary Gazette index: https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/2026-12-02
+- 3 December 2026 draft-status explainer: https://trw.co/companies-act-2026-bangladesh/
+- 28 November 2026 report describing the proposed draft: https://today.thefinancialexpress.com.bd/public/index.php/last-page/draft-cos-act-tightens-noose-around-transgressors-1795803641
+
+**Updated audit disposition:** the text-level spot-checks confirm several candidate elements and expose a material CAP-002 overbreadth risk. They do not change the 0/12 gold-label status or authorise any benchmark run.
