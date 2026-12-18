@@ -1324,10 +1324,7 @@ class NLCRuleEngine:
             and c.directors_verified_at is not None
             and bool(c.directors_verified_by)
         )
-        if count is not None and (
-            not company_type_verified
-            or c.company_type not in ("PRIVATE_LIMITED", "PUBLIC_LIMITED")
-        ):
+        if count is not None and not company_type_verified:
             self._add_flag(ComplianceFlag(
                 rule_id="INC-003",
                 flag_code="DIRECTOR_MINIMUM_FACTS_NOT_VERIFIED",
@@ -1392,6 +1389,23 @@ class NLCRuleEngine:
                             detail={"current_count": count, "required": required,
                                     "private_subsidiary_of_public_company": c.is_private_subsidiary_of_public_company},
                         ))
+
+        elif c.company_type in ("PUBLIC_LIMITED", "ONE_PERSON", "FOREIGN_BRANCH"):
+            # These entity types are outside NLC's private-limited-company rule scope.
+            pass
+        elif count is not None:
+            self._add_flag(ComplianceFlag(
+                rule_id="INC-003",
+                flag_code="DIRECTOR_MINIMUM_COMPANY_TYPE_UNKNOWN",
+                severity=Severity.NOT_EVALUATED,
+                score_impact=0,
+                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                description="Company type is not recognised for the private-limited director rule; no minimum or breach is inferred.",
+                statutory_basis="Section 90, Companies Act 1994 (Bangladesh)",
+                state=RuleState.UNKNOWN,
+                eval_state="UNKNOWN",
+                detail={"current_count": count, "company_type": c.company_type},
+            ))
 
         if c.paid_up_capital_bdt > c.authorized_capital_bdt:
             self._add_flag(ComplianceFlag(
