@@ -192,3 +192,32 @@ The source-version ledger was updated to reflect the permanent paths and indepen
 | Gold labels / benchmark execution | 0 approved / NOT RUN |
 
 **Boundary:** this operation changes research documentation only. It does not establish legal authenticity, complete the original 1994 promulgation search, approve a legal proposition, adjudicate a real company, or authorise benchmark/production scoring.
+
+
+## 9. Original Companies Act Gazette — new archival lead (19-Dec-2026)
+
+The prior wording “original promulgation Gazette not located” requires qualification. A search of the DPP **September 1994 extraordinary-Gazette index** displays SRO entries but no Act XVIII/1994 entry. That bounded index result does not prove the Act was not gazetted there or elsewhere. A separate bibliographic record at the Independent University, Bangladesh (IUB) Library identifies a physical Government of Bangladesh Gazette volume:
+
+- Title: *The Bangladesh Gazette — 1994, Act 1–26, Ordinance 1–9*, volume XXIII.
+- Publisher: Bangladesh Government Press, 1994.
+- Holding: IUB Library, Reference Stacks.
+- Call number: `340.095492 B2161 1994`.
+- Barcode: `026436`.
+- Catalogue record: https://opac.iub.edu.bd/cgi-bin/koha/opac-detail.pl?biblionumber=24075&shelfbrowse_itemnumber=29753
+
+The catalogue establishes a physical archival lead, not the Act's exact page, Gazette issue/date, or a digital copy. A secondary professional bibliography reports the Companies Act as published in the Bangladesh Gazette Extraordinary on 12-Sep-1994; this is a locator lead only and must be verified against the bound volume or a certified Government Press copy. The DPP September extraordinary index remains a distinct source and is not a complete substitute for the annual bound Gazette volume.
+
+The SRO 321 file's Commons metadata/OCR identifies the Gazette issue date as 10-Nov-1994, the printed masthead date as 14-Nov-1994, and the operative commencement date as 1-Dec-1994. The DPP November index lists SRO 321-Law/94 under 10-Nov-1994. Preserve these as separate date fields; do not collapse instrument date, Gazette publication/issue date and commencement.
+
+### Updated original-Act source gate
+
+| Requirement | Status |
+|---|---|
+| September 1994 DPP extraordinary index searched | PASS — no Act XVIII entry displayed in the inspected index |
+| Physical 1994 bound Gazette volume identified | PASS — IUB catalogue record and shelf/call-number lead |
+| Act XVIII/1994 exact Gazette page/issue identified from the bound volume | OPEN |
+| Certified Government Press copy or verified page scan obtained | OPEN |
+| Exact original Act binary archived and SHA-256 recomputed | OPEN |
+| Bangla text compared to BDLaws consolidated text and amendment annotations | OPEN |
+
+**Next archival action:** request inspection or a page-level scan of Act XVIII/1994 from IUB Library Reference Stacks using the call number above, or request a certified copy from Bangladesh Government Press. Record the page range and all adjacent Gazette masthead/issue pages so that the page is not detached from its publication context. No claim of original Gazette authentication is made until this is done.
