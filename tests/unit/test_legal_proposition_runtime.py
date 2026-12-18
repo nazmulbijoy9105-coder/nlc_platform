@@ -1,10 +1,7 @@
 import pytest
 
 from app.services.legal_proposition_runtime import load_runtime_legal_propositions
-from canonical_architecture.legal_proposition import (
-    QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
-    proposition_authorization_status,
-)
+from canonical_architecture.legal_proposition import proposition_authorization_status
 
 
 def _persisted_row(*, validation_state="VALIDATED"):
@@ -91,9 +88,11 @@ class _Session:
     def __init__(self, rows):
         self.rows = rows
         self.sql = None
+        self.statements = []
 
     async def execute(self, statement):
         self.sql = str(statement)
+        self.statements.append(self.sql)
         return _Result(self.rows)
 
 
@@ -105,7 +104,8 @@ async def test_latest_database_candidate_overrides_candidate_registry_and_blocks
         "source_artifacts_verified": False,
     }])
     registry, reviewer_ids = await load_runtime_legal_propositions(session)
-    assert "nlc_get_runtime_legal_propositions" in session.sql
+    assert "nlc_lock_runtime_legal_propositions" in session.statements[0]
+    assert "nlc_get_runtime_legal_propositions" in session.statements[1]
     assert registry["AGM-001"].revision == 2
     assert registry["AGM-001"].validation_state == "CANDIDATE"
     assert reviewer_ids == frozenset()
