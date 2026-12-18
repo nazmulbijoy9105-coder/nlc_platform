@@ -46,6 +46,9 @@ def workflow():
             label = "plan lock"
             assert "FOR UPDATE" in sql and "rescue_plans" in sql
             result.scalar_one_or_none.return_value = state.plan
+        elif "FROM company_facts" in sql:
+            label = "fact hold check"
+            result.scalars.return_value.all.return_value = state.facts
         elif sql.startswith("UPDATE rescue_plans"):
             label = "plan UPDATE"
         elif "WHERE rescue_steps.id =" in sql:
@@ -134,7 +137,7 @@ async def test_inaccessible_plan_does_not_reload_or_modify_step(workflow):
     )
 
     assert result is None
-    assert workflow.events == ["step plan lookup", "plan lock"]
+    assert workflow.events == ["step plan lookup", "company lock"]
     assert workflow.step.step_status == RescueStepStatus.PENDING
     workflow.db.add.assert_not_called()
     workflow.db.flush.assert_not_awaited()
