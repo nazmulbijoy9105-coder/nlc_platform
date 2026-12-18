@@ -47,7 +47,8 @@ def test_director_service_requires_evidence_for_verified_event_dates_and_avoids_
     assert "departure_date_evidence_ref" in source
     assert "appointment_date + timedelta(days=14)" not in source
     assert "departure_date + timedelta(days=14)" not in source
-    assert "departed_still_liable=False" in source
+    assert "departed_still_liable=False" not in source
+    assert "form_xii_filed_date=form_xii_filed_date if form_xii_verified else None" in source
     assert "verified appointment dates require a fact-evidence reference" in source
     assert "verified departure dates require a fact-evidence reference" in source
 
