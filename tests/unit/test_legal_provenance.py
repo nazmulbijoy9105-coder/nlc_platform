@@ -13,6 +13,7 @@ from app.api.legal_provenance import (
     ProductVersionAcceptanceRequest,
     SourceCreate,
     SourceAuthenticationCreate,
+    LegalPropositionApprovalCreate,
     _source_state,
     _product_owner_acceptance_is_active,
 )
@@ -399,4 +400,36 @@ def test_source_authentication_endpoint_is_super_admin_only():
         getattr(dependency.call, "__name__", "") == "role_checker"
         or "require_roles" in getattr(dependency.call, "__qualname__", "")
         for dependency in dependencies
+    )
+
+def test_legal_proposition_approval_requires_qualified_reviewer_reference_and_aware_expiry():
+    from datetime import datetime, timedelta, timezone
+
+    approval = LegalPropositionApprovalCreate(
+        reviewer_id=uuid.uuid4(),
+        approval_reference="signed-legal-review-2026-12-19",
+        rationale="Reviewed the authenticated source and exact operative interval.",
+        expires_at=datetime.now(timezone.utc) + timedelta(days=90),
+    )
+    assert approval.reviewer_id
+    with pytest.raises(ValidationError):
+        LegalPropositionApprovalCreate(
+            reviewer_id=uuid.uuid4(),
+            approval_reference="review-1",
+            rationale="Reviewed the source and interval.",
+            expires_at=datetime.now() + timedelta(days=90),
+        )
+
+
+def test_legal_proposition_approval_endpoint_is_super_admin_only():
+    from app.api.legal_provenance import router
+
+    route = next(
+        route for route in router.routes
+        if getattr(route, "path", None) == "/legal-provenance/propositions/{rule_id}/approval"
+    )
+    assert any(
+        getattr(dependency.call, "__name__", "") == "role_checker"
+        or "require_roles" in getattr(dependency.call, "__qualname__", "")
+        for dependency in route.dependant.dependencies
     )
