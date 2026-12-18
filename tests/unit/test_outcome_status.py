@@ -119,3 +119,27 @@ def test_evidence_reference_without_legal_review_cannot_produce_definitive_resul
         detail={"event_evidence_ref": "authenticated-appointment-record"},
     )
     assert derive_compliance_outcome(flag, legal_review_verified=False) == "REVIEW_REQUIRED"
+
+
+def test_verified_absence_requires_its_own_supporting_evidence():
+    absent = SimpleNamespace(
+        state="VERIFIED_ABSENT",
+        eval_state="VIOLATION",
+        conditional_applies=True,
+        resolved=False,
+        statutory_basis="Section 115(2)",
+        detail={"deadline_date": "2026-01-15"},
+    )
+    assert derive_compliance_outcome(absent, legal_review_verified=True) == "REVIEW_REQUIRED"
+
+    evidenced_absence = SimpleNamespace(
+        state="VERIFIED_ABSENT",
+        eval_state="VIOLATION",
+        conditional_applies=True,
+        resolved=False,
+        statutory_basis="Section 115(2)",
+        detail={"event_evidence_ref": "authenticated-rjsc-register-extract"},
+    )
+    assert derive_compliance_outcome(
+        evidenced_absence, legal_review_verified=True
+    ) == "NON_COMPLIANT"
