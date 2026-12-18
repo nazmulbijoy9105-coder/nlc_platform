@@ -95,8 +95,11 @@ async def lifespan(app: FastAPI):
         deadline_as_of = datetime.now(ZoneInfo("Asia/Dhaka")).date()
         async with AsyncSessionLocal() as deadline_session:
             await set_catalog_context(deadline_session)
+            from app.rule_engine.engine import legal_score_is_released
             deadline_definitions = await load_deadline_registry(
-                deadline_session, as_of=deadline_as_of
+                deadline_session,
+                as_of=deadline_as_of,
+                require_complete=legal_score_is_released(),
             )
         logger.info(
             "deadline_registry_ready",
