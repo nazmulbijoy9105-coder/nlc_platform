@@ -127,3 +127,12 @@ def test_neon_api_423_retry_honours_retry_after_and_uses_bounded_fallback():
     assert "deadline = time.monotonic() + 300" in script
     assert "attempt == 8" in script
     assert "Neon API remained locked after bounded 423 retries." in script
+
+
+def test_legacy_production_rehearsal_cannot_connect_to_obsolete_neon():
+    script = (
+        ROOT / "scripts/rehearse_production_0112_to_0128.py"
+    ).read_text(encoding="utf-8")
+    assert "LEGACY_REHEARSAL_DISABLED = True" in script
+    assert "if LEGACY_REHEARSAL_DISABLED:" in script
+    assert "must not connect" in script
