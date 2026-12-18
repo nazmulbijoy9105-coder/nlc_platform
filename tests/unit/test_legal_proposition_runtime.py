@@ -119,6 +119,10 @@ class _Session:
         if "nlc_is_legal_source_artifact_authenticated" in sql:
             value = self.auth_results.pop(0) if self.auth_results else True
             return _Result([], scalar=value)
+        if "current_setting('lock_timeout')" in sql:
+            return _Result([], scalar="2s")
+        if "nlc_lock_runtime_legal_propositions" in sql:
+            return _Result([], scalar=True)
         return _Result(self.rows)
 
 
