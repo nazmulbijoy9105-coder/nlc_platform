@@ -2727,6 +2727,9 @@ class NLCRuleEngine:
                 eval_state="UNKNOWN",
             ))
         else:
+            # The boolean verification predicate above is not a type guard;
+            # keep the concrete date non-null before serializing it into evidence.
+            assert c.incorporation_date is not None
             first_list_event_type = CalendarEventType.FIRST_ANNUAL_LIST
             first_list_deadline = deadline_due_date_for_rule(
                 "AR-001", c.incorporation_date, event_type=first_list_event_type
