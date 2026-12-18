@@ -17,6 +17,7 @@ def test_failed_persisted_approval_query_uses_savepoint_and_preserves_outer_lock
     assert "lock_acquired=True" in source[loader:handler]
     assert "await self.db.rollback()" not in block
     assert "with_for_update()" not in block
-    assert "QUALIFIED_LEGAL_PROPOSITION_REGISTRY" in block
+    assert "profile.legal_proposition_registry = {}" in block
+    assert "QUALIFIED_LEGAL_PROPOSITION_REGISTRY" not in block
     assert "profile.legal_proposition_load_failed = True" in block
     assert "outer transaction retains tenant RLS context" in block
