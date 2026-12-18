@@ -361,14 +361,10 @@ async def create_rescue_plan(
         )
     except Exception:
         logger.exception(
-            "Persisted legal proposition loader unavailable for rescue; "
-            "statutory rescue findings remain unauthorized"
+            "Persisted legal proposition loader unavailable; rescue evaluation aborted"
         )
-        from canonical_architecture.legal_proposition import (
-            QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
-        )
-        runtime_proposition_registry = QUALIFIED_LEGAL_PROPOSITION_REGISTRY
-        runtime_qualified_reviewer_ids = frozenset()
+        await db.rollback()
+        raise
     # CompanyProfile carries the proposition overlay as dynamic attributes
     # (the engine reads them defensively via getattr); setattr keeps the
     # fail-closed overlay without requiring dataclass field declarations.
