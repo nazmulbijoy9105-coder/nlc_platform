@@ -83,3 +83,18 @@ def test_credentialed_neon_pull_request_job_is_limited_to_trusted_integration_br
     assert "github.event_name == 'workflow_dispatch'" in workflow
     assert "github.event.pull_request.head.repo.full_name == github.repository" in workflow
     assert "github.event.pull_request.head.ref == 'integration/nlc-production-baseline-20261219'" in workflow
+
+
+
+
+def test_persistent_schema_build_targets_only_the_isolated_nonproduction_branch():
+    workflow = (ROOT / ".github/workflows/neon-persistent-schema-build.yml").read_text(
+        encoding="utf-8"
+    )
+    assert "NEON_PROJECT_ID: winter-river-11333171" in workflow
+    assert "NEON_PARENT_BRANCH_ID: br-sweet-grass-bi0r2b5e" in workflow
+    assert "NEON_TARGET_BRANCH_ID: br-bitter-snow-biwv3hzg" in workflow
+    assert "NEON_TARGET_ENDPOINT_ID: ep-damp-mud-bikd2y8y" in workflow
+    assert "github.event_name == 'workflow_dispatch'" in workflow
+    assert "github.event.pull_request.head.repo.full_name == github.repository" in workflow
+    assert "github.event.pull_request.head.ref == 'integration/nlc-production-baseline-20261219'" in workflow
