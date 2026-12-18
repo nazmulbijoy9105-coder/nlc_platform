@@ -16,6 +16,11 @@ from app.rule_engine.canonical_identity import canonical_definition_json, canoni
 pytestmark = pytest.mark.integration
 
 
+async def _lock_legal_proposition_snapshot(session):
+    """Lock persisted legal authority before direct evaluation-run fixtures."""
+    await session.execute(text("SELECT public.nlc_lock_runtime_legal_propositions()"))
+
+
 @pytest.mark.asyncio
 async def test_finding_binding_tables_are_forced_tenant_scoped_append_only(db):
     tables = ("compliance_finding_bindings", "compliance_finding_evidence")
@@ -142,6 +147,7 @@ async def test_unassigned_user_cannot_read_existing_finding_binding(db):
         triggered_date=date.today(),
         description="Integration fixture only; not a legal finding.",
     ))
+    await _lock_legal_proposition_snapshot(db)
     db.add(ComplianceEvaluationRun(
         id=run_id, company_id=company_id, risk_band=RiskBand.NOT_EVALUATED,
         calculated_at=datetime.now(timezone.utc), engine_version="test",
@@ -229,6 +235,7 @@ async def test_unassigned_user_cannot_read_existing_finding_binding(db):
         triggered_date=date.today(),
         description="Integration fixture only; not a legal finding.",
     ))
+    await _lock_legal_proposition_snapshot(db)
     db.add(ComplianceEvaluationRun(
         id=denied_run_id, company_id=denied_company_id, risk_band=RiskBand.NOT_EVALUATED,
         calculated_at=datetime.now(timezone.utc), engine_version="test",
@@ -350,6 +357,7 @@ async def test_nonempty_evidence_manifest_matches_database_rows_at_commit(db):
         triggered_date=today,
         description="Integration fixture only; not a legal finding.",
     ))
+    await _lock_legal_proposition_snapshot(db)
     db.add(ComplianceEvaluationRun(
         id=run_id,
         company_id=company_id,
@@ -609,7 +617,8 @@ async def test_flag_evaluation_finding_and_evidence_rollback_atomically(db):
                 triggered_date=today,
                 description="Integration fixture only; not a legal finding.",
             ))
-            db.add(ComplianceEvaluationRun(
+            await _lock_legal_proposition_snapshot(db)
+    db.add(ComplianceEvaluationRun(
                 id=run_id,
                 company_id=company_id,
                 risk_band=RiskBand.NOT_EVALUATED,
