@@ -4,6 +4,8 @@ Revision ID: 0145_lock_runtime_legal_proposition_revisions
 Revises: 0144_revoke_audit_role_rls_helpers
 """
 from alembic import op
+import sqlalchemy as sa
+from sqlalchemy.dialects import postgresql
 
 revision = "0145_lock_runtime_legal_proposition_revisions"
 down_revision = "0144_revoke_audit_role_rls_helpers"
