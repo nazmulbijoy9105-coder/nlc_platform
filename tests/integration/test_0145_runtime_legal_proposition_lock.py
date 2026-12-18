@@ -104,6 +104,19 @@ async def test_source_and_reviewer_mutation_triggers_share_runtime_barrier(db):
     assert auth_function_row["prosecdef"] is True
     assert auth_function_row["app_can_execute"] is True
     assert "row_security=off" in auth_function_row["proconfig"]
+    approval_constraint = await db.execute(
+        text(
+            "SELECT convalidated, pg_get_constraintdef(oid) AS definition "
+            "FROM pg_constraint "
+            "WHERE conrelid = 'public.legal_proposition_versions'::regclass "
+            "AND conname = 'ck_legal_proposition_approval_binding'"
+        )
+    )
+    approval_constraint_row = approval_constraint.mappings().one()
+    assert approval_constraint_row["convalidated"] is False
+    assert "approved_rule_id" in approval_constraint_row["definition"]
+    assert "approved_source_sha256" in approval_constraint_row["definition"]
+    assert "approved_effective_from" in approval_constraint_row["definition"]
 
 @pytest.mark.asyncio
 async def test_legacy_evaluation_insert_is_rejected_and_locked_runtime_insert_is_allowed(
