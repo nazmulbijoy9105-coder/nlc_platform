@@ -82,7 +82,8 @@ class Company(FullMixin, Base):
             "OR private_company_member_limit_verified "
             "OR private_company_employee_exclusion_verified "
             "OR private_company_joint_holders_counted_once_verified "
-            "OR private_company_opc_exclusion_verified) OR ("
+            "OR private_company_opc_exclusion_verified "
+            "OR private_company_formation_minimum_verified) OR ("
             "private_company_share_transfer_restriction_verified "
             "AND private_company_share_transfer_restriction_evidence_ref IS NOT NULL "
             "AND btrim(private_company_share_transfer_restriction_evidence_ref) <> '' "
@@ -93,6 +94,7 @@ class Company(FullMixin, Base):
             "AND private_company_employee_exclusion_verified "
             "AND private_company_joint_holders_counted_once_verified "
             "AND private_company_opc_exclusion_verified "
+            "AND private_company_formation_minimum_verified "
             "AND private_company_opc_exclusion_evidence_ref IS NOT NULL "
             "AND btrim(private_company_opc_exclusion_evidence_ref) <> '' "
             "AND private_company_member_count BETWEEN 1 AND 50 "
@@ -139,6 +141,9 @@ class Company(FullMixin, Base):
         Boolean, nullable=False, default=False, server_default="false"
     )
     private_company_opc_exclusion_verified: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
+    private_company_formation_minimum_verified: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False, server_default="false"
     )
     private_company_opc_exclusion_evidence_ref: Mapped[str | None] = mapped_column(Text, nullable=True)
