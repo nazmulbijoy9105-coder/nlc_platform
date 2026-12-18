@@ -316,7 +316,7 @@ def test_tr002_share_transfer_stamp_duty_is_instrument_specific() -> None:
     assert events["BD_FINANCE_ACT_26_2012_STAMP_SCHEDULE"]["claimed_effective_from"] == "2012-07-01"
     assert events["BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE"]["claimed_effective_from"] == "2022-07-01"
     assert rule["operative_interval"]["from"] is None
-    assert any(item.startswith("RULE SCOPE/INTERVAL REVIEW:") and "Finance Act 2022" in item for item in rule["unresolved_items"])
+    assert any(item.startswith("RULE SCOPE/INTERVAL REVIEW:") and "Article 61(a)" in item for item in rule["unresolved_items"])
 
 
 def test_agm003_records_historical_section85_notice_version_candidate():
