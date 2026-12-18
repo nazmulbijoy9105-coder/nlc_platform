@@ -1337,6 +1337,19 @@ class NLCRuleEngine:
                 eval_state="UNKNOWN",
                 detail={"current_count": count, "company_type": c.company_type},
             ))
+        elif c.company_type == "PRIVATE_LIMITED" and count is None:
+            self._add_flag(ComplianceFlag(
+                rule_id="INC-003",
+                flag_code="DIRECTOR_COUNT_UNAVAILABLE",
+                severity=Severity.NOT_EVALUATED,
+                score_impact=0,
+                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                description="The current director count is unavailable; no statutory minimum or breach is inferred.",
+                statutory_basis="Section 90(2), Companies Act 1994 (Bangladesh)",
+                state=RuleState.UNKNOWN,
+                eval_state="UNKNOWN",
+                detail={"current_count": None, "verification_status": "MISSING"},
+            ))
         elif c.company_type == "PRIVATE_LIMITED" and count is not None:
             if not director_count_verified:
                 self._add_flag(ComplianceFlag(
@@ -1393,6 +1406,19 @@ class NLCRuleEngine:
         elif c.company_type in ("PUBLIC_LIMITED", "ONE_PERSON", "FOREIGN_BRANCH"):
             # These entity types are outside NLC's private-limited-company rule scope.
             pass
+        elif count is None:
+            self._add_flag(ComplianceFlag(
+                rule_id="INC-003",
+                flag_code="DIRECTOR_MINIMUM_FACTS_NOT_VERIFIED",
+                severity=Severity.NOT_EVALUATED,
+                score_impact=0,
+                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                description="The current director count or company classification is unavailable; no statutory minimum or breach is inferred.",
+                statutory_basis="Section 90, Companies Act 1994 (Bangladesh)",
+                state=RuleState.UNKNOWN,
+                eval_state="UNKNOWN",
+                detail={"current_count": None, "company_type": c.company_type},
+            ))
         elif count is not None:
             self._add_flag(ComplianceFlag(
                 rule_id="INC-003",
