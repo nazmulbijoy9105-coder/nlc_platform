@@ -90,10 +90,11 @@ async def lifespan(app: FastAPI):
             await conn.execute(__import__("sqlalchemy").text("SELECT 1"))
         from app.models.database import verify_runtime_database_role
         await verify_runtime_database_role()
-        from app.models.database import AsyncSessionLocal
+        from app.models.database import AsyncSessionLocal, set_catalog_context
         from app.rule_engine.deadline_repository import load_deadline_registry
         deadline_as_of = datetime.now(ZoneInfo("Asia/Dhaka")).date()
         async with AsyncSessionLocal() as deadline_session:
+            await set_catalog_context(deadline_session)
             deadline_definitions = await load_deadline_registry(
                 deadline_session, as_of=deadline_as_of
             )
