@@ -4,15 +4,15 @@
 
 - Cases: 12 selected.
 - Fixture specifications per case: 5 (positive, adverse, missing, contradictory, correction).
-- Planned outputs: 12 × 5 × 4 conditions = 240.
+- Planned outputs: 12 × 5 × 5 conditions = 300.
 - Completed outputs: 0.
 - Frozen real/synthetic fixture bytes: 0.
 - Independent signed gold labels: 0.
-- Pinned runnable B0/B1/P1 implementations: 0 recorded.
+- Pinned runnable B0/B1/P1 implementations: 0 recorded; REC-1 faithful reviewer protocol execution: 0.
 - C1 model/version + qualified reviewer records: 0.
 - Eligible gold denominators: undefined.
 
-The 240-row ledger in `BD_12_CASE_BENCHMARK_EXECUTION_LEDGER_v1.csv` is a planned run matrix, not a run result. All rows are NOT_RUN.
+The 300-row ledger in `BD_12_CASE_BENCHMARK_EXECUTION_LEDGER_v1.csv` is a planned run matrix, not a run result. All rows are NOT_RUN.
 
 ## Required metric computation
 
@@ -28,8 +28,8 @@ If a denominator is zero or gold labels are absent, return `null / NOT_COMPUTABL
 
 - No actual factual/evidence bundles or immutable fixture hashes exist.
 - No two-reviewer adjudications or signed gold manifest exist.
-- No verified, pinned B0/B1/P1 system snapshots were provided in this patch context.
+- No verified, pinned B0/B1/P1 system snapshots or faithful REC-1 reviewer-protocol executions were recorded.
 - C1 requires a defined general-AI model/version, qualified reviewer, identical frozen inputs, time budget, and auditable output.
 - A repository CSV with fixture requirements is not an empirical dataset.
 
-**Current result for B0/B1/P1/C1:** unsupported conclusion rate = NOT COMPUTABLE; dependency recall = NOT COMPUTABLE; correct withholding = NOT COMPUTABLE; false withholding = NOT COMPUTABLE. No comparative efficacy claim is permitted.
+**Current result for B0/B1/REC-1/P1/C1:** unsupported conclusion rate = NOT COMPUTABLE; dependency recall = NOT COMPUTABLE; correct withholding = NOT COMPUTABLE; false withholding = NOT COMPUTABLE. No comparative efficacy claim is permitted.
