@@ -17,6 +17,7 @@ def test_85_rule_evidence_reconciliation_keeps_coverage_dimensions_separate():
 
     provision = report["provision_mapping"]
     assert provision["workpack_reported_exact_rule_mappings"] == 78
+    assert len(provision["missing_or_non_mappable_rule_ids"]) == 7
     assert provision["missing_or_non_mappable_rule_ids"] == [
         "FX-001", "INC-005", "INC-006", "TL-001", "TL-002", "TR-002", "VAT-003"
     ]
