@@ -91,6 +91,7 @@ def test_production_image_and_license_sbom_use_runtime_requirements():
     license_workflow = Path(".github/workflows/license-policy.yml").read_text(encoding="utf-8")
     sbom_workflow = Path(".github/workflows/sbom.yml").read_text(encoding="utf-8")
     runtime_requirements = Path("requirements-runtime.txt").read_text(encoding="utf-8")
+    development_requirements = Path("requirements.txt").read_text(encoding="utf-8")
 
     assert "COPY requirements-runtime.txt ." in dockerfile
     assert "defusedxml==0.7.1" not in runtime_requirements
@@ -105,6 +106,11 @@ def test_production_image_and_license_sbom_use_runtime_requirements():
     assert "ruff==" not in runtime_requirements
     assert "mypy==" not in runtime_requirements
     assert "pip_audit==" not in runtime_requirements
+    assert "cyclonedx-python-lib==" in development_requirements
+    assert "pip_audit==" in development_requirements
+    assert "defusedxml==" not in development_requirements
+    assert "py-serializable==" not in development_requirements
+    assert "boolean.py==" not in development_requirements
 
 def test_dependency_license_expression_parser_preserves_fail_closed_policy():
     from scripts.check_dependency_licenses import is_approved
