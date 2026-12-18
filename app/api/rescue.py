@@ -683,12 +683,18 @@ async def update_rescue_step(
     step = next((st for st in plan.steps if st.step_number == step_number), None)
     if step is None:
         raise HTTPException(status_code=404, detail="Rescue plan or step not found.")
-    updated = await rescue_svc.update_step(
-        step.id,
-        status=RescueStepStatus(body.status),
-        completion_notes=body.completion_notes,
-        updated_by=current_user.id,
-    )
+    try:
+        updated = await rescue_svc.update_step(
+            step.id,
+            status=RescueStepStatus(body.status),
+            completion_notes=body.completion_notes,
+            updated_by=current_user.id,
+        )
+    except PermissionError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(exc),
+        ) from exc
     if not updated:
         raise HTTPException(status_code=404, detail="Rescue plan or step not found.")
     await db.refresh(plan)
