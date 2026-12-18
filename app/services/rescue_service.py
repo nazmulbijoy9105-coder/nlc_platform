@@ -175,7 +175,11 @@ def _derive_plan_target(explicit: date | None, steps: list) -> date | None:
     return max(targets) if targets else None  # type: ignore[type-var]
 
 
-async def _assert_rescue_legal_holds_clear(db, plan: RescuePlan) -> None:
+async def _assert_rescue_legal_holds_clear(
+    db, plan: RescuePlan | None = None, *,
+    company_id: uuid.UUID | None = None,
+    source_rule_ids: list[str] | None = None,
+) -> None:
     """Keep court-order and counsel-review facts as hard rescue-action holds.
 
     A current or ambiguous AGM order/decision fact is a hold regardless of
@@ -183,7 +187,8 @@ async def _assert_rescue_legal_holds_clear(db, plan: RescuePlan) -> None:
     unverified successor. Clearing the hold requires a separately reviewed
     legal workflow; a rescue-step update is never that workflow.
     """
-    source_rule_ids = getattr(plan, "source_rule_ids", None)
+    company_id = company_id or getattr(plan, "company_id", None)
+    source_rule_ids = source_rule_ids if source_rule_ids is not None else getattr(plan, "source_rule_ids", None)
     if (
         not isinstance(source_rule_ids, list)
         or not source_rule_ids
@@ -194,11 +199,13 @@ async def _assert_rescue_legal_holds_clear(db, plan: RescuePlan) -> None:
         )
     if not set(source_rule_ids).intersection({"AGM-001", "AGM-002"}):
         return
+    if company_id is None:
+        raise PermissionError("Rescue action blocked because the company identity is unavailable.")
     from app.models.company_fact import CompanyFact
     from app.compliance.fact_provenance import resolve_current_fact_versions
 
     result = await db.execute(
-        select(CompanyFact).where(CompanyFact.company_id == plan.company_id)
+        select(CompanyFact).where(CompanyFact.company_id == company_id)
     )
     facts = list(result.scalars().all())
     try:
@@ -242,6 +249,14 @@ class RescueService(BaseService[RescuePlan]):
         application-level or database error occurs during generation, all
         writes made by this attempt are rolled back before the error escapes.
         """
+        # The same hard legal holds apply before plan creation, not only when
+        # an existing step is later advanced. Check while the company row is
+        # locked and before replacing/deactivating any existing plan.
+        source_rule_ids = validate_rescue_engine_output(
+            engine_output,
+            expected_company_id=company_id,
+            score_withheld=score_withheld,
+        )
         # Every creation path locks the parent company row before checking
         # active plans. PostgreSQL serializes competing requests on this row;
         # the partial unique index remains the database-level backstop.
@@ -258,6 +273,9 @@ class RescueService(BaseService[RescuePlan]):
             raise PermissionError(
                 "Rescue plan creation is limited to private limited companies in the NLC RJSC product."
             )
+        await _assert_rescue_legal_holds_clear(
+            self.db, company_id=company_id, source_rule_ids=sorted(source_rule_ids)
+        )
 
         active_plan = await self.db.execute(
             select(RescuePlan.id).where(
