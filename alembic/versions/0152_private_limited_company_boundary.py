@@ -6,6 +6,7 @@ before retrying. The CHECK then protects all future write paths.
 """
 from alembic import op
 import sqlalchemy as sa
+from sqlalchemy.dialects import postgresql
 
 
 revision = "0152_private_limited_company_boundary"
@@ -83,7 +84,7 @@ def upgrade() -> None:
     )
     op.add_column(
         "companies",
-        sa.Column("private_company_classification_verified_by", sa.dialects.postgresql.UUID(as_uuid=True), nullable=True),
+        sa.Column("private_company_classification_verified_by", postgresql.UUID(as_uuid=True), nullable=True),
         schema="public",
     )
     op.create_foreign_key(
