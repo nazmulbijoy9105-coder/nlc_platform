@@ -38,7 +38,7 @@ jobs:
         run: |
           set -euo pipefail
           python - <<'PY'
-          import hashlib, json, pathlib, re, subprocess, sys
+          import hashlib, json, pathlib, re, subprocess
 
           root = pathlib.Path("docs/research/source_archive/fra_frc")
           manifest_path = root / "FRC_GAZETTE_BINARY_MANIFEST.json"
@@ -56,7 +56,7 @@ jobs:
             digest = hashlib.sha256(data).hexdigest()
             magic = data.startswith(b"%PDF-")
             info = subprocess.run(["pdfinfo", str(path)], check=True, capture_output=True, text=True).stdout
-            page_match = re.search(r"^Pages:\\s+(\\d+)", info, re.M)
+            page_match = re.search(r"^Pages:\s+(\d+)", info, re.M)
             pages = int(page_match.group(1)) if page_match else None
             hash_match = digest == item["sha256"]
             size_match = len(data) == item["byte_count"]
@@ -82,7 +82,7 @@ jobs:
               raise SystemExit(f"INTEGRITY FAILURE: {item['filename']}")
           out = pathlib.Path("verification-output")
           out.mkdir(exist_ok=True)
-          (out / "frc-binary-verification.json").write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+          (out / "frc-binary-verification.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
           print(json.dumps(report, indent=2))
           PY
 
