@@ -90,7 +90,7 @@ pyasn1_modules==0.4.2
 pycparser==3.0
 pydantic==2.13.5
 pydantic-settings==2.15.0
-pydantic_core==2.46.5
+pydantic_core==2.50.5
 pydyf==0.12.1
 Pygments==2.21.0
 pyotp==2.9.0
