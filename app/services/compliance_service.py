@@ -780,30 +780,36 @@ class ComplianceService(BaseService[ComplianceFlag]):
         # its immutable evaluation-run INSERT, rolling back all its result writes.
         # Keep the lock outside the SAVEPOINT so a failed proposition SELECT can
         # still be recorded as a fail-closed NOT_EVALUATED run.
-        await acquire_runtime_legal_proposition_snapshot(self.db)
-        try:
-            # Isolate an unavailable/malformed approval SELECT in a SAVEPOINT.
-            # The outer transaction retains tenant RLS context, the company row
-            # lock, the proposition barrier and the database compatibility marker.
-            async with self.db.begin_nested():
-                (
-                    profile.legal_proposition_registry,
-                    profile.qualified_legal_reviewer_ids,
-                ) = await load_runtime_legal_propositions(
-                    self.db, lock_acquired=True
+        snapshot_acquired = await acquire_runtime_legal_proposition_snapshot(self.db)
+        if snapshot_acquired:
+            try:
+                # Isolate an unavailable/malformed approval SELECT in a SAVEPOINT.
+                # The outer transaction retains tenant RLS context, the company row
+                # lock, the proposition barrier and the database compatibility marker.
+                async with self.db.begin_nested():
+                    (
+                        profile.legal_proposition_registry,
+                        profile.qualified_legal_reviewer_ids,
+                    ) = await load_runtime_legal_propositions(
+                        self.db, lock_acquired=True
+                    )
+            except Exception:
+                # A missing migration, permission failure or malformed database
+                # response must never fall back to an older approved revision.
+                logger.exception(
+                    "Persisted legal proposition loader unavailable; "
+                    "all statutory findings remain unauthorized for this evaluation"
                 )
-        except Exception:
-            # A missing migration, permission failure or malformed database
-            # response must never fall back to an older approved revision.
-            # The nested transaction rolls back only the failed loader query;
-            # the outer transaction retains tenant RLS context and the company
-            # serialization lock acquired before profile/fact reads.
-            logger.exception(
-                "Persisted legal proposition loader unavailable; "
-                "all statutory findings remain unauthorized for this evaluation"
+                profile.legal_proposition_registry = {}
+                profile.qualified_legal_reviewer_ids = frozenset()
+                profile.legal_proposition_load_failed = True
+        else:
+            # The database function caught lock_not_available, rolled back its
+            # partial lock attempt and marked this transaction for scoreless
+            # NOT_RELEASED persistence. No statutory proposition may be loaded.
+            logger.warning(
+                "Legal proposition snapshot lock timed out; evaluation is NOT_EVALUATED"
             )
-            # No in-process candidate proposition may be used after a
-            # persisted approval snapshot failure.
             profile.legal_proposition_registry = {}
             profile.qualified_legal_reviewer_ids = frozenset()
             profile.legal_proposition_load_failed = True
