@@ -65,10 +65,12 @@ def test_ar001_requires_verified_first_or_only_ordinary_meeting_anchor():
         },
     )
     output = NLCRuleEngine(today=date(2026, 12, 15)).evaluate(profile)
-    finding = next(flag for flag in output.flags if flag.rule_id == "AR-001")
-
-    assert finding.flag_code == "ANNUAL_RETURN_FILING_STATUS_UNVERIFIED" or (
-        finding.flag_code == "ANNUAL_RETURN_DEADLINE_UNRESOLVED"
+    finding = next(
+        flag for flag in output.flags
+        if flag.rule_id == "AR-001" and flag.flag_code == "ANNUAL_LIST_ANCHOR_UNRESOLVED"
     )
+
+    assert finding.detail["annual_list_anchor_verified"] is False
+    assert finding.detail["annual_list_anchor_evidence_ref"] is None
     assert finding.state is RuleState.UNKNOWN
     assert finding.score_impact == 0
