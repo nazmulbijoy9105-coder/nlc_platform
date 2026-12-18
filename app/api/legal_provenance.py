@@ -38,6 +38,7 @@ from app.models.legal_provenance import (
     LegalRuleReleaseEvent,
     LegalRuleSourceMapping,
     LegalSource,
+    LegalSourceAuthentication,
 )
 from app.models.rules import LegalRule
 from app.services.legal_deadline_engine import DeadlineRule, calculate_deadline_candidate
@@ -48,6 +49,25 @@ router = APIRouter(prefix="/legal-provenance", tags=["Legal Source Provenance"])
 MappingKind = Literal["RULE_BASIS", "DEADLINE_BASIS", "PENALTY_BASIS"]
 ReleaseScope = Literal["SCORING", "DEADLINE"]
 Decision = Literal["APPROVED", "REVOKED"]
+
+
+class SourceAuthenticationCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    artifact_sha256: str = Field(pattern=r"^[0-9a-fA-F]{64}$")
+    authentication_status: Literal[
+        "VERIFIED_PRIMARY_SOURCE", "AUTHENTICATED", "REJECTED", "REVOKED"
+    ]
+    authentication_method: str = Field(min_length=3, max_length=80)
+    evidence_reference: str = Field(min_length=10, max_length=2000)
+
+    @field_validator("evidence_reference")
+    @classmethod
+    def require_https_evidence(cls, value: str) -> str:
+        parsed = urlparse(value)
+        if parsed.scheme != "https" or not parsed.netloc:
+            raise ValueError("evidence_reference must be an absolute HTTPS URL")
+        return value
 
 
 class SourceCreate(BaseModel):
@@ -515,6 +535,99 @@ async def register_source(
         "event_id": str(event.id),
         "event_hash": event.event_hash,
         "note": "Source reference registered; this does not set legal verification to VERIFIED.",
+    }
+
+
+@router.post(
+    "/sources/{source_id}/authentication",
+    status_code=201,
+    dependencies=[Depends(require_roles("SUPER_ADMIN"))],
+)
+async def authenticate_legal_source(
+    source_id: UUID,
+    body: SourceAuthenticationCreate,
+    db: AsyncSession = Depends(get_db_for_user),
+    current_user=Depends(get_current_user),
+):
+    """Record independent source authenticity; never create legal approval."""
+    source = (
+        await db.execute(
+            select(LegalSource)
+            .where(LegalSource.id == source_id)
+            .with_for_update()
+        )
+    ).scalar_one_or_none()
+    if source is None:
+        raise HTTPException(404, "Legal source not found")
+    if not source.artifact_sha256 or not source.artifact_uri:
+        raise HTTPException(
+            409,
+            "Source bytes must be captured and linked before authenticity can be recorded.",
+        )
+    if body.artifact_sha256.lower() != source.artifact_sha256.lower():
+        raise HTTPException(409, "Authentication digest does not match the registered artifact.")
+    if source.created_by == current_user.id:
+        raise HTTPException(
+            403,
+            "Source registration and source authentication must be performed by different users.",
+        )
+    existing = (
+        await db.execute(
+            select(LegalSourceAuthentication)
+            .where(
+                LegalSourceAuthentication.source_id == source.id,
+                LegalSourceAuthentication.artifact_sha256 == body.artifact_sha256.lower(),
+            )
+            .order_by(
+                LegalSourceAuthentication.created_at.desc(),
+                LegalSourceAuthentication.id.desc(),
+            )
+            .limit(1)
+        )
+    ).scalar_one_or_none()
+    if body.authentication_status == "REVOKED" and (
+        existing is None
+        or existing.authentication_status not in {"VERIFIED_PRIMARY_SOURCE", "AUTHENTICATED"}
+    ):
+        raise HTTPException(409, "There is no current verified source authentication to revoke.")
+    authentication = LegalSourceAuthentication(
+        source_id=source.id,
+        artifact_sha256=body.artifact_sha256.lower(),
+        authentication_status=body.authentication_status,
+        authentication_method=body.authentication_method,
+        evidence_reference=body.evidence_reference,
+        authenticated_by=current_user.id,
+        authenticated_at=datetime.now(timezone.utc),
+    )
+    db.add(authentication)
+    await db.flush()
+    event = await _append_event(
+        db,
+        event_type="SOURCE_AUTHENTICATION_RECORDED",
+        actor_id=current_user.id,
+        reason=f"Source authenticity status: {body.authentication_status}",
+        source_id=source.id,
+        metadata={
+            "authentication_id": str(authentication.id),
+            "artifact_sha256": authentication.artifact_sha256,
+            "authentication_status": authentication.authentication_status,
+            "authentication_method": authentication.authentication_method,
+            "evidence_reference": authentication.evidence_reference,
+            "authenticated_at": authentication.authenticated_at.isoformat(),
+            "legal_approval_created": False,
+            "scoring_release_changed": False,
+        },
+    )
+    return {
+        "authentication_id": str(authentication.id),
+        "source_id": str(source.id),
+        "artifact_sha256": authentication.artifact_sha256,
+        "authentication_status": authentication.authentication_status,
+        "authenticated_by": str(authentication.authenticated_by),
+        "authenticated_at": authentication.authenticated_at.isoformat(),
+        "event_id": str(event.id),
+        "event_hash": event.event_hash,
+        "legal_approval_created": False,
     }
 
 
