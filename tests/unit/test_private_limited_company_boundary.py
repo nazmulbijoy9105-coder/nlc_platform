@@ -148,6 +148,32 @@ def test_engine_allows_verified_classification_to_reach_separate_rule_and_releas
     assert output.score_breakdown.override_reason != "PRIVATE_COMPANY_CLASSIFICATION_UNVERIFIED"
 
 
+def test_unreviewed_private_company_rule_cannot_generate_rescue_steps():
+    from app.rule_engine.engine import ComplianceFlag, RevenueTier, RuleState, Severity
+
+    engine = NLCRuleEngine(today=date(2026, 12, 19))
+    company = CompanyProfile(
+        company_id="private-company",
+        company_name="Example Private Limited",
+        private_company_classification_review_required=True,
+        private_company_classification_verified=True,
+    )
+    flag = ComplianceFlag(
+        rule_id="AGM-001",
+        flag_code="UNREVIEWED_APPLICABILITY",
+        severity=Severity.RED,
+        score_impact=20,
+        revenue_tier=RevenueTier.CORPORATE_RESCUE,
+        description="Candidate only",
+        statutory_basis="Companies Act 1994",
+        state=RuleState.NON_COMPLIANT,
+        eval_state="VIOLATION",
+        detail={"private_limited_applicability": {"assessment_eligible": False}},
+    )
+    score = engine._calculate_score([], company)
+    assert engine._generate_rescue_sequence(company, [flag], score) == []
+
+
 def test_service_classification_review_rejects_incomplete_criteria_before_database_access():
     service = object.__new__(CompanyService)
     with pytest.raises(ValueError, match="all section 2\\(1\\)\\(t\\) criteria"):
