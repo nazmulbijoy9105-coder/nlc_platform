@@ -31,6 +31,7 @@ def _deadline_activation_is_authorized(
     mapping,
     legal_rule,
     latest_event,
+    legal_metadata,
 ) -> bool:
     """Require the current persisted approval snapshot before using an enabled row."""
     if not definition.enabled or latest_event is None:
@@ -39,6 +40,7 @@ def _deadline_activation_is_authorized(
         latest_event.event_metadata
         if isinstance(latest_event.event_metadata, dict) else {}
     )
+    legal_source = getattr(legal_metadata, "legal_source", None)
     source_hash = source.artifact_sha256
     digest_is_valid = (
         isinstance(source_hash, str)
@@ -60,8 +62,30 @@ def _deadline_activation_is_authorized(
             )
         )
     )
+    verified_source_record = bool(
+        legal_source is not None
+        and legal_source.source_status == "VERIFIED_PRIMARY_SOURCE"
+        and legal_source.official_source_uri == source.official_url
+        and legal_source.source_text_sha256 == source_hash
+        and legal_source.source_verified_by
+        and legal_source.source_verified_at is not None
+        and legal_source.source_verification_rationale
+        and legal_source.operative_interval_status == "RESOLVED"
+        and legal_source.operative_interval_from is not None
+        and legal_source.legal_validation_status == "SOURCE_AND_TEMPORAL_VALIDATION_COMPLETE"
+        and mapping.provision_citation in legal_source.candidate_provisions
+        and definition.effective_from >= legal_source.operative_interval_from
+        and (
+            legal_source.operative_interval_to_exclusive is None
+            or (
+                definition.effective_to is not None
+                and definition.effective_to < legal_source.operative_interval_to_exclusive
+            )
+        )
+    )
     return bool(
-        latest_event.event_type == "PRODUCT_OWNER_APPROVED"
+        verified_source_record
+        and latest_event.event_type == "PRODUCT_OWNER_APPROVED"
         and latest_event.release_scope == "DEADLINE"
         and latest_event.decision == "APPROVED"
         and latest_event.created_at is not None
@@ -170,6 +194,8 @@ async def load_deadline_registry(
     )
     definition_rows = result.all()
     definition_ids = [row[0].id for row in definition_rows]
+    from canonical_architecture.legal_rule_metadata import LEGAL_RULE_METADATA_REGISTRY
+
     approval_events: dict[object, LegalRuleReleaseEvent] = {}
     if definition_ids:
         event_result = await session.execute(
@@ -249,6 +275,7 @@ async def load_deadline_registry(
                 enabled=_deadline_activation_is_authorized(
                     definition, source, mapping, legal_rule,
                     approval_events.get(definition.id),
+                    LEGAL_RULE_METADATA_REGISTRY.get(definition.rule_id),
                 ),
                 source_sha256=source.artifact_sha256,
             )
