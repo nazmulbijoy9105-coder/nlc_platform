@@ -146,12 +146,31 @@ async def test_legacy_evaluation_insert_is_rejected_and_locked_runtime_insert_is
             await insert_evaluation_run()
 
     # A caller can set arbitrary custom GUC values. The database must reject
-    # a spoofed marker unless the SECURITY DEFINER snapshot function also holds
-    # every required relation lock in this transaction.
+    # a spoofed marker and manually acquired global/per-rule advisory and relation
+    # locks still fail unless the protected helper registered this transaction.
     with pytest.raises(DBAPIError):
         async with db.begin_nested():
             await db.execute(
                 text("SET LOCAL app.nlc_legal_proposition_runtime = '0145'")
+            )
+            await db.execute(text("SELECT pg_advisory_xact_lock_shared(918273645)"))
+            rule_ids = (
+                await db.execute(
+                    text("SELECT rule_id FROM public.legal_rules ORDER BY rule_id")
+                )
+            ).scalars().all()
+            for rule_id in rule_ids:
+                await db.execute(
+                    text("SELECT pg_advisory_xact_lock_shared(hashtextextended(:rule_id, 0))"),
+                    {"rule_id": rule_id},
+                )
+            await db.execute(
+                text(
+                    "LOCK TABLE public.legal_proposition_versions, "
+                    "public.legal_reviewer_qualification_registry, "
+                    "public.legal_sources, public.legal_source_authentications "
+                    "IN SHARE MODE"
+                )
             )
             await insert_evaluation_run()
 
