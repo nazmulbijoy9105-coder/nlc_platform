@@ -228,6 +228,7 @@ def upgrade() -> None:
         REVOKE ALL ON TABLE public.nlc_runtime_snapshot_guards
             FROM PUBLIC, nlc_app_role
     """)
+    op.execute("GRANT SELECT ON public.nlc_runtime_snapshot_guards TO nlc_app_role")
 
     # Runtime evaluation takes shared transaction-scoped advisory locks for
     # every catalogue rule before reading the latest proposition revisions.
@@ -317,7 +318,6 @@ def upgrade() -> None:
         CREATE FUNCTION public.nlc_require_runtime_legal_proposition_snapshot()
         RETURNS trigger
         LANGUAGE plpgsql
-        SECURITY DEFINER
         SET search_path = pg_catalog, public
         AS $function$
         BEGIN
@@ -458,7 +458,6 @@ def upgrade() -> None:
         CREATE FUNCTION public.nlc_require_rescue_write_fence()
         RETURNS trigger
         LANGUAGE plpgsql
-        SECURITY DEFINER
         SET search_path = pg_catalog, public
         AS $function$
         DECLARE
