@@ -82,6 +82,13 @@ def _deadline_activation_is_authorized(
         and metadata.get("accepted_rule_id") == definition.rule_id
         and metadata.get("source_version") == source.version_label
         and metadata.get("source_artifact_sha256") == source_hash
+        and metadata.get("source_artifact_uri") == source.artifact_uri
+        and metadata.get("effective_from") == source.effective_from.isoformat()
+        and metadata.get("effective_to") == (
+            source.effective_to.isoformat() if source.effective_to else None
+        )
+        and metadata.get("provision_citation") == mapping.provision_citation
+        and metadata.get("mapping_rationale") == mapping.rationale
         and metadata.get("deadline_effective_from") == definition.effective_from.isoformat()
         and metadata.get("deadline_effective_to") == (
             definition.effective_to.isoformat() if definition.effective_to else None
