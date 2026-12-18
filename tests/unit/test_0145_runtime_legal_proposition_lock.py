@@ -27,6 +27,11 @@ def test_runtime_approval_revision_lock_migration_is_append_only_and_serialized(
     assert "SET LOCAL lock_timeout = '0'" not in source
     assert "SELECT current_setting('lock_timeout')" in source
     assert "set_config('lock_timeout', :previous_timeout, true)" in source
+    assert "nlc_require_rescue_write_fence" in source
+    assert "rescue_plans_require_runtime_fence" in source
+    assert "rescue_steps_require_runtime_fence" in source
+    assert "objid = 918273646" in source
+    assert "current_setting('app.nlc_rescue_runtime', true)" in source
     assert "IN ACCESS EXCLUSIVE MODE" in source
     assert "nlc_invalidate_scores_after_legal_authority_change" in source
     assert "SET updated_at = clock_timestamp()" in source
