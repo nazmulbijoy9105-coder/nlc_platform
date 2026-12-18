@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import re
 import secrets
 import sys
 import time
@@ -341,6 +342,12 @@ def _write_report(report: dict) -> None:
 
 
 def main() -> None:
+    expected_source_sha = os.environ.get("NLC_EXPECTED_SOURCE_SHA", "").strip().lower()
+    workflow_source_sha = os.environ.get("GITHUB_SHA", "").strip().lower()
+    if not re.fullmatch(r"[0-9a-f]{40}", expected_source_sha):
+        raise RuntimeError("NLC_EXPECTED_SOURCE_SHA must pin the exact 40-character commit SHA.")
+    if workflow_source_sha and workflow_source_sha != expected_source_sha:
+        raise RuntimeError("NLC_EXPECTED_SOURCE_SHA does not match the GitHub workflow commit.")
     if os.environ.get("NEON_PROJECT_ID") != PROJECT_ID:
         raise RuntimeError("NEON_PROJECT_ID does not match the pinned nlc_platform2 project.")
     if os.environ.get("NEON_PARENT_BRANCH_ID") != PARENT_BRANCH_ID:
@@ -375,6 +382,8 @@ def main() -> None:
         "temporary_branch_id": branch_id or None,
         "temporary_branch_name": branch_name,
         "expected_alembic_head": EXPECTED_HEAD,
+        "source_commit_sha": expected_source_sha,
+        "source_commit_sha_verified": True,
         "legal_release_authorized": False,
         "scoring_release_authorized": False,
         "started_at_utc": datetime.now(timezone.utc).isoformat(),
