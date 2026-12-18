@@ -576,6 +576,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
         company_id: uuid.UUID,
         trigger_source: str = "API_REQUEST",
         rule_engine=None,
+        evaluation_timestamp: datetime | None = None,
     ) -> dict:
         """
         Full compliance evaluation pipeline:
@@ -595,6 +596,21 @@ class ComplianceService(BaseService[ComplianceFlag]):
             legal_score_is_released,
         )
         from app.services.company_service import CompanyService
+        from zoneinfo import ZoneInfo
+
+        # One immutable instant determines both the Dhaka legal date and the
+        # persisted run timestamp. get_rule_engine() returns an isolated engine,
+        # so binding its date cannot race another company's evaluation.
+        evaluation_timestamp = evaluation_timestamp or datetime.now(UTC)
+        if evaluation_timestamp.tzinfo is None:
+            raise ValueError("evaluation_timestamp must be timezone-aware")
+        evaluation_timestamp = evaluation_timestamp.astimezone(UTC)
+        evaluation_date = evaluation_timestamp.astimezone(
+            ZoneInfo("Asia/Dhaka")
+        ).date()
+        engine = rule_engine if rule_engine is not None else get_rule_engine()
+        if hasattr(engine, "today"):
+            engine.today = evaluation_date
 
         # Acquire the global legal-authority snapshot barrier before the
         # company row lock. Authority mutations take this barrier before score
@@ -646,7 +662,6 @@ class ComplianceService(BaseService[ComplianceFlag]):
                     continue
                 profile_data[fact.fact_key] = coerce_company_profile_fact_value(fact.fact_key, fact.fact_value)
                 used_facts.append(fact)
-        evaluation_date = getattr(rule_engine, "today", business_date_today())
         fact_provenance_snapshot: list[dict[str, Any]] = []
         if pending_fact_successors:
             fact_provenance_snapshot.append({
@@ -855,7 +870,6 @@ class ComplianceService(BaseService[ComplianceFlag]):
         # ── Step 2: Run rule engine ────────────────────────────────
         # Explicit injection supports deterministic tests and controlled
         # evaluation runs. Production callers retain the canonical engine.
-        engine = rule_engine if rule_engine is not None else get_rule_engine()
         # Refresh the effective-dated deadline snapshot for this evaluation date.
         # The registry is process-local, so load and evaluate without an intervening
         # await; this prevents another task from swapping the snapshot mid-evaluation.
@@ -1068,6 +1082,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
         # ── Step 3: Persist results ────────────────────────────────
         evaluation_run, rescue_workflow = await self._persist_evaluation(
             company_id, output, trigger_source,
+            evaluation_timestamp=evaluation_timestamp,
             fact_provenance_snapshot=fact_provenance_snapshot,
             applicability_results=applicability_results,
             catalogue_snapshot=catalogue_rows,
@@ -1241,6 +1256,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
             "evaluation_hash": evaluation_run.score_hash,
             "evaluation_run_status": evaluation_run.evaluation_status,
             "evaluation_calculated_at": evaluation_run.calculated_at.isoformat(),
+            "informational_flags": informational_flags,
         }
 
     async def _start_rescue_workflow(
@@ -1428,8 +1444,12 @@ class ComplianceService(BaseService[ComplianceFlag]):
         await self.db.execute(
             select(Company.id).where(Company.id == company_id).with_for_update()
         )
-        now = datetime.now(UTC)
-        today = business_date_today()
+        now = evaluation_timestamp or datetime.now(UTC)
+        if now.tzinfo is None:
+            raise ValueError("evaluation_timestamp must be timezone-aware")
+        now = now.astimezone(UTC)
+        from zoneinfo import ZoneInfo
+        today = now.astimezone(ZoneInfo("Asia/Dhaka")).date()
         score = output.score_breakdown.final_score
         risk_band_value = getattr(output.score_breakdown.risk_band, 'value', output.score_breakdown.risk_band)
         risk_band = RiskBand(risk_band_value)
