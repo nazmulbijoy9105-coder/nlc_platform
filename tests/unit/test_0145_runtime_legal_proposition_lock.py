@@ -52,10 +52,10 @@ def test_runtime_approval_revision_lock_migration_is_append_only_and_serialized(
     assert "guard_kind = 'LEGAL_SNAPSHOT'" in source
     assert "guard_kind = 'LEGAL_SNAPSHOT_TIMEOUT'" in source
     assert "guard_kind = 'RESCUE_WRITE'" in source
-    assert "REVOKE ALL ON TABLE public.nlc_runtime_snapshot_guards" in source
-    assert "GRANT SELECT ON public.nlc_runtime_snapshot_guards TO nlc_app_role" in source
+    assert "REVOKE ALL ON TABLE nlc_internal.nlc_runtime_snapshot_guards" in source
+    assert "GRANT SELECT ON nlc_internal.nlc_runtime_snapshot_guards TO nlc_app_role" in source
     assert "DELETE FROM public.nlc_runtime_snapshot_guards" in source
-    assert "DROP TABLE IF EXISTS public.nlc_runtime_snapshot_guards" in source
+    assert "DROP TABLE IF EXISTS nlc_internal.nlc_runtime_snapshot_guards" in source
     assert "DELETE FROM" not in source
 
 
