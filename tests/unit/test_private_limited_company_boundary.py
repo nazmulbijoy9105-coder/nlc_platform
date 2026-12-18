@@ -143,6 +143,25 @@ def test_engine_allows_verified_classification_to_reach_separate_rule_and_releas
     assert output.score_breakdown.override_reason != "PRIVATE_COMPANY_CLASSIFICATION_UNVERIFIED"
 
 
+def test_service_classification_review_rejects_incomplete_criteria_before_database_access():
+    service = object.__new__(CompanyService)
+    with pytest.raises(ValueError, match="all section 2\\(1\\)\\(t\\) criteria"):
+        asyncio.run(
+            service.record_private_company_classification(
+                __import__("uuid").uuid4(),
+                articles_share_transfer_restriction_verified=True,
+                articles_public_invitation_prohibition_verified=True,
+                member_limit_verified=True,
+                employee_members_excluded=False,
+                joint_holders_counted_once=True,
+                member_count=10,
+                articles_evidence_ref="articles-evidence",
+                member_register_evidence_ref="members-evidence",
+                reviewed_by=__import__("uuid").uuid4(),
+            )
+        )
+
+
 def test_company_table_has_database_private_only_check_constraint():
     constraints = {
         constraint.name: constraint
@@ -169,6 +188,12 @@ def test_0152_migration_preflights_existing_rows_without_mutating_them():
     assert "SELECT count(*) FROM public.companies" in migration
     assert "company_type::text <> 'PRIVATE_LIMITED'" in migration
     assert "op.create_check_constraint" in migration
+    assert "private_company_share_transfer_restriction_verified" in migration
+    assert "private_company_public_invitation_prohibition_verified" in migration
+    assert "private_company_member_count BETWEEN 1 AND 50" in migration
+    assert "private_company_employee_exclusion_verified" in migration
+    assert "private_company_joint_holders_counted_once_verified" in migration
+    assert "private_company_classification_verified_by" in migration
     assert "Do not delete or relabel them" in migration
     assert "DELETE FROM" not in migration
     assert "UPDATE public.companies" not in migration
