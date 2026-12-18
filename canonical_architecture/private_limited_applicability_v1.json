@@ -10,12 +10,14 @@
     "criteria": [
       "The company's Articles restrict the right to transfer shares, if any.",
       "The company's Articles prohibit an invitation to the public to subscribe for shares or debentures, if any.",
-      "The number of members does not exceed 50, excluding persons who are employees; joint holders of shares are treated as one member."
+      "The number of members does not exceed 50, excluding persons who are employees; joint holders of shares are treated as one member.",
+      "The incorporation record must be consistent with the private-company formation route under section 5 (two or more persons); a One Person Company under section 2(1)(b-b) and section 392B is a separate category."
     ],
     "evidence_required": [
       "Current and historically relevant registered Articles of Association.",
       "Current register of members, reconciled to exclude employees and count joint holders as one.",
-      "Independent reviewer identity, review timestamp and evidence references for each criterion."
+      "Independent reviewer identity, review timestamp and evidence references for each criterion.",
+      "RJSC incorporation record confirming the company's registered legal category and the applicable formation route; do not infer PRIVATE_LIMITED from the intake field."
     ],
     "warning": "A user-selected company_type value or enum label is not evidence that section 2(1)(t) is satisfied. A One Person Company under section 2(1)(b-b) is a separate statutory category and is not PRIVATE_LIMITED."
   },
