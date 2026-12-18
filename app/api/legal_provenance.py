@@ -1554,6 +1554,28 @@ async def list_legal_release_events(
     ]
 
 
+@router.get("/rules/information-schema")
+async def list_rule_information_schema(
+    _user=Depends(get_current_user),
+) -> dict[str, Any]:
+    """Return the 85-rule information forms and structured source metadata contract."""
+    return cast(dict[str, Any], jsonable_encoder({
+        "schema_version": METADATA_SCHEMA_VERSION,
+        "coverage": metadata_coverage_summary(),
+        "file_upload_required": False,
+        "rules": [
+            serialize_rule_metadata(rule_id)
+            for rule_id in sorted(LEGAL_RULE_METADATA_REGISTRY)
+        ],
+    }))
+
+@router.get("/rules/mapping-completion")
+async def list_rule_mapping_completion(
+    _user=Depends(get_current_user),
+) -> dict[str, Any]:
+    """Return the 85-rule legal mapping closure ledger without changing release state."""
+    return jsonable_encoder(legal_mapping_completion_report())
+
 @router.get("/rules/{rule_id}")
 async def get_rule_provenance(
     rule_id: str,
@@ -1628,22 +1650,6 @@ class RuleInformationValidationRequest(BaseModel):
     source_information: dict[str, dict[str, Any]] = Field(default_factory=dict)
 
 
-@router.get("/rules/information-schema")
-async def list_rule_information_schema(
-    _user=Depends(get_current_user),
-) -> dict[str, Any]:
-    """Return the 85-rule information forms and structured source metadata contract."""
-    return cast(dict[str, Any], jsonable_encoder({
-        "schema_version": METADATA_SCHEMA_VERSION,
-        "coverage": metadata_coverage_summary(),
-        "file_upload_required": False,
-        "rules": [
-            serialize_rule_metadata(rule_id)
-            for rule_id in sorted(LEGAL_RULE_METADATA_REGISTRY)
-        ],
-    }))
-
-
 @router.get("/rules/{rule_id}/information-schema")
 async def get_rule_information_schema(
     rule_id: str,
@@ -1667,13 +1673,6 @@ async def validate_rule_information(
     supplied = dict(body.facts)
     supplied["_provenance"] = body.source_information
     result = validate_information_submission(rule_id, supplied)
-    return jsonable_encoder(result)
-
-
-@router.get("/rules/mapping-completion")
-async def list_rule_mapping_completion(
-    _user=Depends(get_current_user),
-) -> dict[str, Any]:
-    """Return the 85-rule legal mapping closure ledger without changing release state."""
-    return jsonable_encoder(legal_mapping_completion_report())
     return cast(dict[str, Any], jsonable_encoder(result))
+
+
