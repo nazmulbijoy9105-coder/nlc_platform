@@ -54,7 +54,7 @@ class LegalSourceAuthentication(Base):
         ),
         Index(
             "ix_legal_source_authentication_source_hash_created",
-            "source_id", "artifact_sha256", "created_at",
+            "source_id", "artifact_sha256", "sequence_no",
         ),
     )
 
