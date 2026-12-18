@@ -682,6 +682,20 @@ def downgrade() -> None:
 
 
 def downgrade() -> None:
+    for table in (
+        "legal_proposition_versions",
+        "legal_sources",
+        "legal_reviewer_qualification_registry",
+        "legal_source_authentications",
+    ):
+        op.execute(
+            f"DROP TRIGGER IF EXISTS {table}_invalidate_company_scores "
+            f"ON public.{table}"
+        )
+    op.execute(
+        "DROP FUNCTION IF EXISTS "
+        "public.nlc_invalidate_scores_after_legal_authority_change()"
+    )
     op.execute("ALTER TABLE public.legal_proposition_versions DROP CONSTRAINT IF EXISTS ck_legal_proposition_approval_binding")
     op.execute("DROP TRIGGER IF EXISTS legal_source_authentications_runtime_authority_barrier ON public.legal_source_authentications")
     op.execute("DROP TRIGGER IF EXISTS legal_source_authentications_validate ON public.legal_source_authentications")
