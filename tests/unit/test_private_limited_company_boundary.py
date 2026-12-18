@@ -1,0 +1,146 @@
+"""Regression tests for the private-limited-only NLC product boundary."""
+
+import asyncio
+import inspect
+from datetime import date
+from pathlib import Path
+
+import pytest
+from pydantic import ValidationError
+from sqlalchemy import CheckConstraint
+
+from app.api.companies import CompanyCreateRequest
+from app.models.company import Company
+from app.models.enums import CompanyType
+from app.rule_engine.engine import CompanyProfile, NLCRuleEngine
+from app.services.company_service import CompanyService
+from canonical_architecture.private_limited_applicability import (
+    PRIVATE_LIMITED_RULE_APPLICABILITY,
+    is_private_limited_rule_assessment_eligible,
+    private_limited_rule_applicability,
+)
+
+
+def _request_payload(**overrides):
+    payload = {
+        "company_name": "Example Private Limited",
+        "registration_number": "C-12345",
+        "incorporation_date": date(2020, 1, 1),
+        "registered_address": "Dhaka, Bangladesh",
+    }
+    payload.update(overrides)
+    return payload
+
+
+@pytest.mark.parametrize(
+    "company_type",
+    ["PUBLIC_LIMITED", "ONE_PERSON", "FOREIGN_BRANCH", None],
+)
+def test_create_api_rejects_every_explicit_non_private_type(company_type):
+    with pytest.raises(ValidationError):
+        CompanyCreateRequest(**_request_payload(company_type=company_type))
+
+
+def test_create_api_defaults_only_an_omitted_type_to_private_limited():
+    request = CompanyCreateRequest(**_request_payload())
+    assert request.company_type is CompanyType.PRIVATE_LIMITED
+
+
+def test_create_api_accepts_explicit_private_limited_type():
+    request = CompanyCreateRequest(**_request_payload(company_type="PRIVATE_LIMITED"))
+    assert request.company_type is CompanyType.PRIVATE_LIMITED
+
+
+@pytest.mark.parametrize(
+    "company_type",
+    [CompanyType.PUBLIC_LIMITED, CompanyType.ONE_PERSON, CompanyType.FOREIGN_BRANCH],
+)
+def test_service_rejects_non_private_company_creation(company_type):
+    service = object.__new__(CompanyService)
+    with pytest.raises(ValueError, match="only PRIVATE_LIMITED"):
+        asyncio.run(
+            service.create_company(
+                registration_number="C-12345",
+                company_name="Example Company",
+                company_type=company_type,
+                incorporation_date=date(2020, 1, 1),
+                financial_year_end=date(2020, 12, 31),
+            )
+        )
+
+
+@pytest.mark.parametrize("company_type", ["PUBLIC_LIMITED", "ONE_PERSON", "FOREIGN_BRANCH"])
+def test_engine_rejects_non_private_profiles_before_rules_scores_and_rescue(company_type):
+    output = NLCRuleEngine(today=date(2026, 12, 19)).evaluate(
+        CompanyProfile(
+            company_id="out-of-scope-company",
+            company_name="Out of Scope Company",
+            company_type=company_type,
+        )
+    )
+    assert output.flags == []
+    assert output.rescue_sequence == []
+    assert output.score_breakdown.override_reason == "COMPANY_TYPE_OUT_OF_SCOPE"
+
+
+def test_company_table_has_database_private_only_check_constraint():
+    constraints = {
+        constraint.name: constraint
+        for constraint in Company.__table__.constraints
+        if isinstance(constraint, CheckConstraint)
+    }
+    assert "ck_companies_private_limited_only" in constraints
+    assert "PRIVATE_LIMITED" in str(constraints["ck_companies_private_limited_only"].sqltext)
+
+
+def test_company_reads_and_dashboards_filter_to_private_limited():
+    list_source = inspect.getsource(CompanyService.list_companies)
+    relation_source = inspect.getsource(CompanyService.get_with_relations)
+    registration_source = inspect.getsource(CompanyService.get_by_registration_number)
+    for source in (list_source, relation_source, registration_source):
+        assert "Company.company_type == CompanyType.PRIVATE_LIMITED" in source
+
+
+def test_0152_migration_preflights_existing_rows_without_mutating_them():
+    migration = (
+        Path(__file__).resolve().parents[2]
+        / "alembic/versions/0152_private_limited_company_boundary.py"
+    ).read_text(encoding="utf-8")
+    assert "SELECT count(*) FROM public.companies" in migration
+    assert "company_type::text <> 'PRIVATE_LIMITED'" in migration
+    assert "op.create_check_constraint" in migration
+    assert "Do not delete or relabel them" in migration
+    assert "DELETE FROM" not in migration
+    assert "UPDATE public.companies" not in migration
+
+
+def test_all_85_rules_require_independent_private_company_applicability_review():
+    assert len(PRIVATE_LIMITED_RULE_APPLICABILITY) == 85
+    assert all(
+        row["assessment_eligible"] is False
+        for row in PRIVATE_LIMITED_RULE_APPLICABILITY.values()
+    )
+    assert all(
+        row["private_limited_applicability_status"] in {
+            "UNASSESSED",
+            "OUT_OF_RJSC_SCOPE",
+        }
+        for row in PRIVATE_LIMITED_RULE_APPLICABILITY.values()
+    )
+    assert is_private_limited_rule_assessment_eligible("AGM-001") is False
+    assert private_limited_rule_applicability("UNKNOWN-999")["assessment_eligible"] is False
+
+
+def test_private_company_classification_register_uses_statutory_criteria_not_label():
+    from canonical_architecture.private_limited_applicability import _REGISTRY_PATH
+    import json
+
+    payload = json.loads(_REGISTRY_PATH.read_text(encoding="utf-8"))
+    criteria = " ".join(payload["classification_authority"]["criteria"]).lower()
+    assert "articles" in criteria
+    assert "transfer" in criteria
+    assert "prohibit" in criteria
+    assert "50" in criteria
+    assert "joint holders" in criteria
+    assert "user-selected" in payload["classification_authority"]["warning"]
+    assert "one person company" in payload["classification_authority"]["warning"].lower()
