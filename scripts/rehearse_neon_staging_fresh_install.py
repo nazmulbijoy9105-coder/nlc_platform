@@ -129,6 +129,25 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str]:
             raise RuntimeError(
                 "Refusing to bootstrap privileged NLC roles; SUPERUSER roles "
                 f"must be recreated safely outside this rehearsal: {superuser_roles}"
+        # Neon does not permit a managed non-superuser to change a role's
+        # SUPERUSER attribute. New SQL-created roles default to NOSUPERUSER;
+        # existing privileged roles must fail closed before any role mutation.
+        privileged_roles = await connection.fetch(
+            """
+            SELECT rolname
+              FROM pg_roles
+             WHERE rolname IN (
+                 'nlc_migration_owner', 'nlc_app_role',
+                 'nlc_migration_user', 'nlc_ci_audit_role'
+             ) AND rolsuper
+             ORDER BY rolname
+            """
+        )
+        if privileged_roles:
+            names = [str(row["rolname"]) for row in privileged_roles]
+            raise RuntimeError(
+                "Refusing Neon role bootstrap: pre-existing SUPERUSER roles "
+                f"cannot be safely demoted by this managed connection: {names!r}"
             )
         await connection.execute(
             f"""

@@ -59,3 +59,17 @@ def test_neon_rehearsal_uses_fixed_in_process_migration_and_audit_calls():
     assert "_current_alembic_heads(owner_url)" in script
     assert "audit_rule_parity.main()" in script
     assert "subprocess" not in script
+
+
+
+def test_neon_role_bootstrap_fails_closed_on_preexisting_superuser_roles():
+    script = (ROOT / "scripts/rehearse_neon_staging_fresh_install.py").read_text(
+        encoding="utf-8"
+    )
+    assert "AND rolsuper" in script
+    assert "pre-existing SUPERUSER roles" in script
+    assert script.index("pre-existing SUPERUSER roles") < script.index(
+        "ALTER ROLE nlc_migration_owner"
+    )
+    assert '"audit_is_superuser": False' in script
+    assert '"app_is_superuser": False' in script
