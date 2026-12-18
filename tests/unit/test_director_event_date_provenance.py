@@ -50,3 +50,14 @@ def test_director_service_requires_evidence_for_verified_event_dates_and_avoids_
     assert "departed_still_liable=False" in source
     assert "verified appointment dates require a fact-evidence reference" in source
     assert "verified departure dates require a fact-evidence reference" in source
+
+
+def test_first_annual_list_status_has_an_evidence_gated_api_write_path():
+    source = (ROOT / "app/api/filings.py").read_text(encoding="utf-8")
+
+    assert '"/annual-list/{company_id}/verify-first-filing-status"' in source
+    assert "FirstAnnualListVerifyStatusRequest" in source
+    assert "company.first_annual_list_status_verified_by = current_user.id" in source
+    assert "company.first_annual_list_status_verified_at = datetime.now(UTC)" in source
+    assert "company.first_annual_list_status_evidence_ref = body.evidence_ref.strip()" in source
+    assert "await ensure_staff_company_scope(company_id, current_user, db)" in source
