@@ -1101,6 +1101,11 @@ class NLCRuleEngine:
         self._flags: List[ComplianceFlag] = []
 
     @staticmethod
+    def _add_months(value: date, months: int) -> date:
+        """Backward-compatible name for the shared calendar-month helper."""
+        return add_calendar_months(value, months)
+
+    @staticmethod
     def _fact_has_evidence_context(company: CompanyProfile, fact_key: str) -> bool:
         contexts = getattr(company, "verified_fact_context", {}) or {}
         context = contexts.get(fact_key) or {}
