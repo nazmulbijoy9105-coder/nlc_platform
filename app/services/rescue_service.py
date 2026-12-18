@@ -175,6 +175,42 @@ def _derive_plan_target(explicit: date | None, steps: list) -> date | None:
     return max(targets) if targets else None  # type: ignore[type-var]
 
 
+async def _assert_rescue_legal_holds_clear(db, plan: RescuePlan) -> None:
+    """Keep court-order and counsel-review facts as hard rescue-action holds.
+
+    A current or ambiguous AGM order/decision fact is a hold regardless of
+    whether the fact is VERIFIED, pending, stale, or superseded by an
+    unverified successor. Clearing the hold requires a separately reviewed
+    legal workflow; a rescue-step update is never that workflow.
+    """
+    source_rule_ids = getattr(plan, "source_rule_ids", None)
+    if not isinstance(source_rule_ids, list) or not set(source_rule_ids).intersection(
+        {"AGM-001", "AGM-002"}
+    ):
+        return
+    from app.models.company_fact import CompanyFact
+    from app.services.company_fact_service import resolve_current_fact_versions
+
+    result = await db.execute(
+        select(CompanyFact).where(CompanyFact.company_id == plan.company_id)
+    )
+    facts = list(result.scalars().all())
+    try:
+        current_facts, _pending_successors = resolve_current_fact_versions(facts)
+    except ValueError as exc:
+        raise PermissionError(
+            "Rescue action blocked by an ambiguous company-fact chain containing a possible legal hold."
+        ) from exc
+    hold_keys = {
+        "agm_court_order_evidence",
+        "agm_court_order_lawyer_decision",
+    }
+    if any(getattr(fact, "fact_key", None) in hold_keys for fact in current_facts):
+        raise PermissionError(
+            "Rescue action blocked by a court-order or counsel-review hold."
+        )
+
+
 class RescueService(BaseService[RescuePlan]):
     model = RescuePlan
 
@@ -459,27 +495,38 @@ class RescueService(BaseService[RescuePlan]):
         updated_by: uuid.UUID | None = None,
     ) -> RescueStep | None:
         """
-        Update rescue step status.
+        Update a rescue step only after company, plan and legal-hold checks.
         COMPLETE status triggers plan progress recalculation.
         Step 8 COMPLETE triggers full compliance re-evaluation.
         """
         plan_lookup = await self.db.execute(
-            select(RescueStep.rescue_plan_id).where(RescueStep.id == step_id)
+            select(RescueStep.rescue_plan_id, RescueStep.company_id).where(
+                RescueStep.id == step_id
+            )
         )
-        plan_id = plan_lookup.scalar_one_or_none()
-        if plan_id is None:
+        step_identity = plan_lookup.one_or_none()
+        if step_identity is None:
+            return None
+        plan_id, company_id = step_identity
+
+        # Use the same company-first serialization order as fact writers and
+        # the rescue API. This prevents a new court-order/counsel hold from
+        # committing between the hold check and step mutation.
+        company_lock = await self.db.execute(
+            select(Company.id).where(Company.id == company_id).with_for_update()
+        )
+        if company_lock.scalar_one_or_none() is None:
             return None
 
-        # Progress is derived from every step of the plan. Serialize updates
-        # on the plan row so concurrent completions cannot each miss the
-        # other's change, overwrite its counts and skip the completion-
-        # triggered re-evaluation. Later reads must bypass any step state this
-        # session loaded before the lock was granted.
+        # Progress is derived from every step of the plan. Lock and refresh the
+        # plan after the company lock, then enforce its persisted legal holds.
         locked_plan = await self.db.execute(
-            select(RescuePlan.id).where(RescuePlan.id == plan_id).with_for_update()
+            select(RescuePlan).where(RescuePlan.id == plan_id).with_for_update()
         )
-        if locked_plan.scalar_one_or_none() is None:
+        plan = locked_plan.scalar_one_or_none()
+        if plan is None:
             return None
+        await _assert_rescue_legal_holds_clear(self.db, plan)
 
         result = await self.db.execute(
             select(RescueStep)
@@ -492,7 +539,7 @@ class RescueService(BaseService[RescuePlan]):
 
         updates: dict = {
             "step_status": status,
-            "updated_by":  updated_by,
+            "updated_by": updated_by,
         }
         if status == RescueStepStatus.IN_PROGRESS:
             updates["started_at"] = datetime.now(UTC)
@@ -502,13 +549,12 @@ class RescueService(BaseService[RescuePlan]):
         elif status == RescueStepStatus.BLOCKED:
             updates["blocked_reason"] = blocked_reason
 
-        for k, v in updates.items():
-            if v is not None:
-                setattr(step, k, v)
+        for key, value in updates.items():
+            if value is not None:
+                setattr(step, key, value)
         self.db.add(step)
         await self.db.flush()
 
-        # Recalculate plan progress
         await self._update_plan_progress(step.rescue_plan_id)
         return step
 
