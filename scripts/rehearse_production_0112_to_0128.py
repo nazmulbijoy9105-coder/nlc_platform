@@ -27,6 +27,7 @@ PARENT_BRANCH_ID = "br-divine-glade-aovapmi5"
 DATABASE = "neondb"
 START_REVISION = "0112_runtime_acl_and_alembic_rls"
 HEAD_REVISION = "0151_first_annual_list_provenance"
+LEGACY_REHEARSAL_DISABLED = True
 AGM_MIGRATION_REVISION = "0125_reconcile_agm001_statutory_basis"
 AGM_PRE_0125_REVISION = "0124_restore_85_rule_catalogue_parity"
 AGM_POST_0125_REVISION = "0125_reconcile_agm001_statutory_basis"
@@ -848,6 +849,12 @@ async def _audit_view_parity() -> dict[str, Any]:
 
 
 async def main() -> None:
+    if LEGACY_REHEARSAL_DISABLED:
+        raise RuntimeError(
+            "Retired legacy rehearsal: this script is pinned to an obsolete Neon "
+            "project/branch and must not connect. Use the nlc_platform2 staging "
+            "fresh-install rehearsal instead."
+        )
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     conn = await _connect()
     started = datetime.now(timezone.utc).isoformat()
