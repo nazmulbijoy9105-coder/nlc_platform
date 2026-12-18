@@ -673,6 +673,9 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    op.execute("DROP TRIGGER IF EXISTS rescue_steps_require_runtime_fence ON public.rescue_steps")
+    op.execute("DROP TRIGGER IF EXISTS rescue_plans_require_runtime_fence ON public.rescue_plans")
+    op.execute("DROP FUNCTION IF EXISTS public.nlc_require_rescue_write_fence()")
     for table in (
         "legal_proposition_versions",
         "legal_sources",
