@@ -852,6 +852,19 @@ class ComplianceService(BaseService[ComplianceFlag]):
         # Explicit injection supports deterministic tests and controlled
         # evaluation runs. Production callers retain the canonical engine.
         engine = rule_engine if rule_engine is not None else get_rule_engine()
+        # Refresh the effective-dated deadline snapshot for this evaluation date.
+        # The registry is process-local, so load and evaluate without an intervening
+        # await; this prevents another task from swapping the snapshot mid-evaluation.
+        from app.rule_engine.deadline_repository import load_deadline_registry
+        from app.rule_engine.deadlines import configure_deadline_registry
+        try:
+            await load_deadline_registry(self.db, as_of=evaluation_date)
+        except Exception:
+            # Never reuse a prior-day or stale registry after a refresh failure.
+            configure_deadline_registry(())
+            logger.exception(
+                "Deadline registry refresh failed; deadline findings remain NOT_EVALUATED"
+            )
         output = engine.evaluate(profile)
         from canonical_architecture.rjsc_scope import filter_rjsc_items
         output.flags = filter_rjsc_items(output.flags)
