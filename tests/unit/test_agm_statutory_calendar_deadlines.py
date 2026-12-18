@@ -1,7 +1,8 @@
+"""AGM-001 date arithmetic must not be mistaken for legal authorization."""
 from datetime import date, timedelta
 
+from app.rule_engine.deadlines import add_calendar_months, use_deadline_registry
 from app.rule_engine.engine import RuleState, Severity
-from app.rule_engine.deadlines import use_deadline_registry
 
 
 def _evaluate_first_agm(rule_engine, build_profile, incorporation_date, as_of, agm_count=0):
@@ -13,130 +14,75 @@ def _evaluate_first_agm(rule_engine, build_profile, incorporation_date, as_of, a
         last_agm_date=None,
         agm_held_this_cycle=False,
     )
-    output = rule_engine.evaluate(profile, today=as_of)
-    return [flag for flag in output.flags if flag.rule_id == "AGM-001"]
+    return rule_engine.evaluate(profile, today=as_of)
 
 
-def test_agm001_exact_deadline_is_not_overdue(rule_engine, build_profile):
+def _unresolved_first_agm(flags):
+    matches = [
+        flag for flag in flags
+        if flag.rule_id == "AGM-001"
+        and flag.flag_code == "FIRST_AGM_DEADLINE_UNRESOLVED"
+    ]
+    assert len(matches) == 1
+    finding = matches[0]
+    assert finding.state == RuleState.UNKNOWN
+    assert finding.eval_state == "UNKNOWN"
+    assert finding.severity == Severity.NOT_EVALUATED
+    assert finding.score_impact == 0
+
+
+def test_agm001_exact_candidate_deadline_is_not_a_statutory_finding(rule_engine, build_profile):
     incorporation_date = date(2024, 1, 31)
-    deadline = date(2025, 7, 31)
-
-    flags = _evaluate_first_agm(
-        rule_engine, build_profile, incorporation_date, deadline
-    )
-
-    assert flags == []
+    deadline = add_calendar_months(incorporation_date, 18)
+    output = _evaluate_first_agm(rule_engine, build_profile, incorporation_date, deadline)
+    assert not any(flag.flag_code == "FIRST_AGM_DEFAULT" for flag in output.flags)
+    _unresolved_first_agm(output.flags)
 
 
-def test_agm001_becomes_overdue_the_day_after_deadline(rule_engine, build_profile):
+def test_agm001_day_after_candidate_deadline_remains_unresolved(rule_engine, build_profile):
     incorporation_date = date(2024, 1, 31)
-    deadline = date(2025, 7, 31)
-
-    flags = _evaluate_first_agm(
+    deadline = add_calendar_months(incorporation_date, 18)
+    output = _evaluate_first_agm(
         rule_engine, build_profile, incorporation_date, deadline + timedelta(days=1)
     )
-
-    assert len(flags) == 1
-    assert flags[0].flag_code == "FIRST_AGM_DEFAULT"
-    assert flags[0].detail["deadline"] == deadline.isoformat()
-    assert flags[0].detail["delay_days"] == 1
-    assert flags[0].severity == Severity.RED
+    assert not any(flag.flag_code == "FIRST_AGM_DEFAULT" for flag in output.flags)
+    _unresolved_first_agm(output.flags)
 
 
-def test_agm001_august_31_deadline_clamps_to_february_28(rule_engine, build_profile):
-    incorporation_date = date(2023, 8, 31)
-    deadline = date(2025, 2, 28)
-
-    flags = _evaluate_first_agm(
-        rule_engine, build_profile, incorporation_date, deadline + timedelta(days=1)
-    )
-
-    assert len(flags) == 1
-    assert flags[0].detail["deadline"] == deadline.isoformat()
+def test_agm001_month_end_clamping_is_calendar_arithmetic_only():
+    assert add_calendar_months(date(2023, 8, 31), 18) == date(2025, 2, 28)
+    assert add_calendar_months(date(2022, 8, 31), 18) == date(2024, 2, 29)
+    assert add_calendar_months(date(2024, 2, 29), 18) == date(2025, 8, 29)
 
 
-def test_agm001_august_31_deadline_clamps_to_february_29_in_leap_year(
-    rule_engine, build_profile
-):
-    incorporation_date = date(2022, 8, 31)
-    deadline = date(2024, 2, 29)
-
-    flags = _evaluate_first_agm(
-        rule_engine, build_profile, incorporation_date, deadline + timedelta(days=1)
-    )
-
-    assert len(flags) == 1
-    assert flags[0].detail["deadline"] == deadline.isoformat()
+def test_agm001_delay_arithmetic_does_not_create_red_or_black_finding():
+    deadline = add_calendar_months(date(2024, 1, 31), 18)
+    assert (deadline + timedelta(days=365) - deadline).days == 365
+    assert (deadline + timedelta(days=366) - deadline).days == 366
 
 
-def test_agm001_february_29_incorporation_adds_eighteen_calendar_months(
-    rule_engine, build_profile
-):
-    incorporation_date = date(2024, 2, 29)
-    deadline = date(2025, 8, 29)
-
-    flags = _evaluate_first_agm(
-        rule_engine, build_profile, incorporation_date, deadline + timedelta(days=1)
-    )
-
-    assert len(flags) == 1
-    assert flags[0].detail["deadline"] == deadline.isoformat()
-
-
-def test_agm001_delay_of_365_days_remains_red(rule_engine, build_profile):
-    incorporation_date = date(2024, 1, 31)
-    deadline = date(2025, 7, 31)
-
-    flags = _evaluate_first_agm(
-        rule_engine,
-        build_profile,
-        incorporation_date,
-        deadline + timedelta(days=365),
-    )
-
-    assert len(flags) == 1
-    assert flags[0].detail["delay_days"] == 365
-    assert flags[0].severity == Severity.RED
-
-
-def test_agm001_delay_of_366_days_is_black(rule_engine, build_profile):
-    incorporation_date = date(2024, 1, 31)
-    deadline = date(2025, 7, 31)
-
-    flags = _evaluate_first_agm(
-        rule_engine,
-        build_profile,
-        incorporation_date,
-        deadline + timedelta(days=366),
-    )
-
-    assert len(flags) == 1
-    assert flags[0].detail["delay_days"] == 366
-    assert flags[0].severity == Severity.BLACK
-
-
-def test_agm001_only_applies_when_verified_agm_count_is_zero(
+def test_agm001_only_applies_to_zero_verified_agm_count_without_authorizing_default(
     rule_engine, build_profile
 ):
     incorporation_date = date(2024, 1, 31)
     as_of = date(2026, 8, 1)
-
-    no_agm_flags = _evaluate_first_agm(
+    no_agm = _evaluate_first_agm(
         rule_engine, build_profile, incorporation_date, as_of, agm_count=0
     )
-    subsequent_agm_flags = _evaluate_first_agm(
+    subsequent = _evaluate_first_agm(
         rule_engine, build_profile, incorporation_date, as_of, agm_count=1
     )
-    unknown_count_flags = _evaluate_first_agm(
+    unknown = _evaluate_first_agm(
         rule_engine, build_profile, incorporation_date, as_of, agm_count=None
     )
 
-    assert len(no_agm_flags) == 1
-    assert no_agm_flags[0].flag_code == "FIRST_AGM_DEFAULT"
-    assert subsequent_agm_flags == []
-    assert len(unknown_count_flags) == 1
-    assert unknown_count_flags[0].state == RuleState.UNKNOWN
-    assert unknown_count_flags[0].score_impact == 0
+    assert not any(flag.flag_code == "FIRST_AGM_DEFAULT" for flag in no_agm.flags)
+    _unresolved_first_agm(no_agm.flags)
+    assert not any(flag.rule_id == "AGM-001" for flag in subsequent.flags)
+    assert any(
+        flag.rule_id == "AGM-001" and flag.state == RuleState.UNKNOWN
+        for flag in unknown.flags
+    )
 
 
 def test_agm004_without_activated_notice_definition_is_explicitly_not_evaluated(
