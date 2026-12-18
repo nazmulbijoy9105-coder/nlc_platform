@@ -1,5 +1,7 @@
 from datetime import date
 
+import pytest
+
 from app.rule_engine.engine import (
     CompanyProfile,
     ComplianceFlag,
@@ -129,3 +131,24 @@ def test_unavailable_or_candidate_only_approval_snapshot_fails_closed():
     }
     company.legal_proposition_load_failed = True
     assert engine_module.persisted_scoring_approval_snapshot_complete(company) is False
+
+
+@pytest.mark.parametrize(
+    "state",
+    [RuleState.UNKNOWN, RuleState.DISPUTED, RuleState.REQUIRES_LAWYER_JUDGMENT],
+)
+def test_unknown_disputed_and_lawyer_judgment_states_never_enter_adverse_score(state):
+    engine = NLCRuleEngine(today=date(2026, 12, 15))
+    flag = ComplianceFlag(
+        rule_id="AGM-001",
+        flag_code="AGM-001",
+        severity=Severity.RED,
+        score_impact=25,
+        revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+        description="Synthetic unresolved legal state.",
+        statutory_basis="Synthetic test proposition; not Bangladesh law.",
+        state=state,
+        eval_state="VIOLATION",
+        detail={"statutory_finding_authorized": True},
+    )
+    assert engine._eligible_scoring_flags([flag]) == []
