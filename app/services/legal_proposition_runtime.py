@@ -17,8 +17,8 @@ from canonical_architecture.legal_proposition import (
     EvidenceLink,
     QualifiedLegalProposition,
     TemporalQualification,
-    QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
 )
+from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
 
 
 def _as_date(value: Any) -> date | None:
@@ -123,11 +123,17 @@ async def acquire_runtime_legal_proposition_snapshot(session: AsyncSession) -> N
     read fails, rolling back that SAVEPOINT must not release the barrier or
     erase the compatibility marker before the fail-closed evaluation is stored.
     """
+    previous_timeout = (
+        await session.execute(text("SELECT current_setting('lock_timeout')"))
+    ).scalar_one()
     await session.execute(text("SET LOCAL lock_timeout = '5s'"))
     await session.execute(
         text("SELECT public.nlc_lock_runtime_legal_propositions()")
     )
-    await session.execute(text("SET LOCAL lock_timeout = '0'"))
+    await session.execute(
+        text("SELECT set_config('lock_timeout', :previous_timeout, true)"),
+        {"previous_timeout": previous_timeout},
+    )
 
 
 async def _source_authentication_is_current(
@@ -194,7 +200,11 @@ async def load_runtime_legal_propositions(
     it is a candidate/review-required revision. Thus a later unapproved revision
     blocks an older approved revision instead of silently falling back to it.
     """
-    registry = dict(QUALIFIED_LEGAL_PROPOSITION_REGISTRY)
+    # Persisted rows are the only runtime propositions. The Python catalogue
+    # supplies identities for rejecting unknown database rows; it must never
+    # fill missing or malformed persisted revisions.
+    registry: dict[str, QualifiedLegalProposition] = {}
+    known_rule_ids = frozenset(STATUTORY_RULE_REGISTRY)
     reviewer_ids: set[str] = set()
     # Compliance evaluation acquires this barrier before entering its
     # SAVEPOINT so a failed proposition SELECT cannot release the compatibility
@@ -213,7 +223,7 @@ async def load_runtime_legal_propositions(
         if not isinstance(payload, dict):
             continue
         rule_id = str(payload.get("rule_id") or "")
-        if rule_id not in registry:
+        if rule_id not in known_rule_ids:
             continue
         reviewer_verified = row["reviewer_qualification_verified"] is True
         source_verified = (
