@@ -101,7 +101,7 @@ def upgrade() -> None:
     op.create_check_constraint(
         "ck_legal_deadline_agm_notice_clear_days",
         "legal_deadline_definitions",
-        "rule_id NOT IN ('AGM-003','AGM-004') OR "
+        "rule_id NOT IN ('AGM-003','AGM-004') OR NOT enabled OR "
         "(deadline_direction = 'BEFORE_EVENT' AND counting_convention = 'CLEAR_DAYS' "
         "AND exclude_trigger_day IS TRUE)",
         schema="public",
@@ -171,6 +171,22 @@ def upgrade() -> None:
         referent_schema="public",
         ondelete="RESTRICT",
     )
+    duplicate_identity = bind.execute(sa.text(
+        """SELECT rule_id, event_type, COALESCE(anchor_event, '') AS anchor_event,
+                  effective_from, COALESCE(effective_to, 'infinity'::date) AS effective_to,
+                  COUNT(*) AS duplicate_count
+             FROM public.legal_deadline_definitions
+            GROUP BY rule_id, event_type, COALESCE(anchor_event, ''),
+                     effective_from, COALESCE(effective_to, 'infinity'::date)
+           HAVING COUNT(*) > 1
+            ORDER BY rule_id, event_type, effective_from
+            LIMIT 1"""
+    )).mappings().first()
+    if duplicate_identity is not None:
+        raise RuntimeError(
+            "0144 blocked: legacy deadline rows collide on the new unique identity; "
+            f"reconcile explicitly before migration: {dict(duplicate_identity)}"
+        )
     op.execute(
         """CREATE UNIQUE INDEX uq_legal_deadline_definition_identity
            ON public.legal_deadline_definitions
