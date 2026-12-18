@@ -211,7 +211,9 @@ async def load_runtime_legal_propositions(
     # SAVEPOINT so a failed proposition SELECT cannot release the compatibility
     # marker or permit a stale pre-upgrade writer to commit.
     if not lock_acquired:
-        await acquire_runtime_legal_proposition_snapshot(session)
+        lock_acquired = await acquire_runtime_legal_proposition_snapshot(session)
+        if not lock_acquired:
+            return {}, frozenset()
     result = await session.execute(
         text(
             "SELECT proposition, reviewer_qualification_verified, "
