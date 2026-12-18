@@ -131,7 +131,7 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str]:
                 f"cannot be safely demoted by this managed connection: {names!r}"
             )
         await connection.execute(
-            f"""
+            """
             ALTER ROLE nlc_migration_owner
                 NOLOGIN NOCREATEDB NOCREATEROLE
                 NOINHERIT NOREPLICATION BYPASSRLS;
@@ -140,12 +140,10 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str]:
                 NOINHERIT NOREPLICATION NOBYPASSRLS;
             ALTER ROLE nlc_migration_user
                 LOGIN NOCREATEDB NOCREATEROLE
-                NOINHERIT NOREPLICATION NOBYPASSRLS
-                PASSWORD '{migration_password}';
+                NOINHERIT NOREPLICATION NOBYPASSRLS;
             ALTER ROLE nlc_ci_audit_role
                 LOGIN NOCREATEDB NOCREATEROLE
-                NOINHERIT NOREPLICATION NOBYPASSRLS
-                PASSWORD '{audit_password}';
+                NOINHERIT NOREPLICATION NOBYPASSRLS;
             REVOKE neon_superuser FROM nlc_migration_owner;
             REVOKE neon_superuser FROM nlc_migration_user;
             REVOKE neon_superuser FROM nlc_ci_audit_role;
@@ -159,6 +157,20 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str]:
             CREATE EXTENSION IF NOT EXISTS "pgcrypto";
             """
         )
+        # PostgreSQL utility statements cannot bind a password placeholder
+        # directly. Ask PostgreSQL to quote both the fixed role identifier and
+        # the secret as SQL literals, then execute only that generated statement.
+        for role_name, password in (
+            ("nlc_migration_user", migration_password),
+            ("nlc_ci_audit_role", audit_password),
+        ):
+            password_statement = await connection.fetchval(
+                "SELECT format('ALTER ROLE %I PASSWORD %L', $1, $2)",
+                role_name,
+                password,
+            )
+            await connection.execute(password_statement)
+
         identity = await connection.fetchrow(
             """
             SELECT
