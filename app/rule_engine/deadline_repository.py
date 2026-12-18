@@ -75,6 +75,8 @@ def _deadline_activation_is_authorized(
         and bool(mapping.provision_citation and mapping.provision_citation.strip())
         and bool(mapping.rationale and mapping.rationale.strip())
         and digest_is_valid
+        and isinstance(source.artifact_uri, str)
+        and source.artifact_uri.startswith("https://")
         and source_interval_contains_definition
         and definition.source_url == source.official_url
         and metadata.get("reviewer_id") == str(latest_event.actor_id)
