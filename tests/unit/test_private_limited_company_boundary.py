@@ -12,6 +12,7 @@ from sqlalchemy import CheckConstraint
 from app.api.companies import (
     CompanyCreateRequest,
     PrivateCompanyClassificationReviewRequest,
+    PrivateCompanyClassificationRevocationRequest,
 )
 from app.models.company import Company
 from app.models.enums import CompanyType
@@ -194,6 +195,42 @@ def test_service_classification_review_rejects_incomplete_criteria_before_databa
                 reviewed_by=__import__("uuid").uuid4(),
             )
         )
+
+
+def test_classification_revocation_requires_a_reason():
+    with pytest.raises(ValidationError):
+        PrivateCompanyClassificationRevocationRequest(reason="too short")
+    request = PrivateCompanyClassificationRevocationRequest(
+        reason="Articles amended; re-review required before further assessment."
+    )
+    assert request.reason.startswith("Articles amended")
+
+
+def test_shareholder_and_transfer_changes_invalidate_private_company_classification():
+    from app.services.people_service import ShareholderService, ShareTransferService
+
+    for method in (
+        ShareholderService.add_shareholder,
+        ShareholderService.update_holding,
+        ShareTransferService.record_transfer,
+    ):
+        assert "_invalidate_private_company_classification" in inspect.getsource(method)
+
+
+def test_classification_revocation_clears_every_verified_criterion():
+    source = inspect.getsource(CompanyService.revoke_private_company_classification)
+    for field in (
+        "private_company_share_transfer_restriction_verified = False",
+        "private_company_public_invitation_prohibition_verified = False",
+        "private_company_member_limit_verified = False",
+        "private_company_employee_exclusion_verified = False",
+        "private_company_joint_holders_counted_once_verified = False",
+        "private_company_opc_exclusion_verified = False",
+        "private_company_formation_minimum_verified = False",
+        "private_company_classification_verified_at = None",
+        "private_company_classification_verified_by = None",
+    ):
+        assert field in source
 
 
 def test_company_table_has_database_private_only_check_constraint():
