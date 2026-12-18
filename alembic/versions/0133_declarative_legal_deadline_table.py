@@ -35,7 +35,7 @@ def upgrade() -> None:
     op.create_check_constraint(
         "ck_legal_deadline_agm_notice_clear_days",
         "legal_deadline_definitions",
-        "rule_id NOT IN ('AGM-003','AGM-004') OR "
+        "NOT enabled OR rule_id NOT IN ('AGM-003','AGM-004') OR "
         "(deadline_direction = 'BEFORE_EVENT' AND counting_convention = 'CLEAR_DAYS')",
         schema="public",
     )
