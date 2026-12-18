@@ -53,6 +53,8 @@ class AuthorityReference:
     source_record_ids: tuple[str, ...]
     source_sha256: str | None
     authentication_status: str
+    mapping_id: str | None = None
+    provision_citation: str | None = None
 
 
 @dataclass(frozen=True)
@@ -396,6 +398,8 @@ def _persisted_approval_is_current(
         "approved_effective_from",
         "approved_effective_to_exclusive",
         "approved_temporal_versions",
+        "approved_mapping_id",
+        "approved_provision_citation",
         "approval_reference",
         "approved_at",
         "expires_at",
@@ -405,6 +409,10 @@ def _persisted_approval_is_current(
         or adjudication.get("approved_rule_id") != proposition.rule_id
         or adjudication.get("approved_by") != adjudication.get("reviewer_id")
         or not str(adjudication.get("approval_reference") or "").strip()
+        or adjudication.get("approved_mapping_id") != proposition.authority.mapping_id
+        or adjudication.get("approved_provision_citation") != proposition.authority.provision_citation
+        or not proposition.authority.mapping_id
+        or not proposition.authority.provision_citation
     ):
         return False
     approved_source_hash = str(adjudication.get("approved_source_sha256") or "").lower()
