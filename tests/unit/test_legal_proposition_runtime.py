@@ -106,9 +106,10 @@ class _Result:
 
 
 class _Session:
-    def __init__(self, rows, auth_results=None):
+    def __init__(self, rows, auth_results=None, lock_result=True):
         self.rows = rows
         self.auth_results = list(auth_results or [])
+        self.lock_result = lock_result
         self.sql = []
         self.params = []
 
@@ -122,7 +123,7 @@ class _Session:
         if "current_setting('lock_timeout')" in sql:
             return _Result([], scalar="2s")
         if "nlc_lock_runtime_legal_propositions" in sql:
-            return _Result([], scalar=True)
+            return _Result([], scalar=self.lock_result)
         return _Result(self.rows)
 
 
@@ -312,3 +313,17 @@ async def test_empty_database_snapshot_returns_no_candidate_propositions():
     registry, reviewer_ids = await load_runtime_legal_propositions(_Session([]))
     assert registry == {}
     assert reviewer_ids == frozenset()
+
+
+@pytest.mark.asyncio
+async def test_lock_timeout_returns_empty_persisted_snapshot_without_querying_propositions():
+    session = _Session([{
+        "proposition": _persisted_row(),
+        "reviewer_qualification_verified": True,
+        "source_artifacts_verified": True,
+    }], lock_result=False)
+    registry, reviewer_ids = await load_runtime_legal_propositions(session)
+    assert registry == {}
+    assert reviewer_ids == frozenset()
+    assert any("nlc_lock_runtime_legal_propositions" in sql for sql in session.sql)
+    assert not any("nlc_get_runtime_legal_propositions" in sql for sql in session.sql)
