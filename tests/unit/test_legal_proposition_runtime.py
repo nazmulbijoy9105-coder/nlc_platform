@@ -267,9 +267,12 @@ async def test_missing_or_revoked_source_authentication_blocks_persisted_approva
         params for sql, params in zip(session.sql, session.params)
         if "legal_source_authentications" in sql
     ]
-    assert all(params["blocked_actor_ids"] == [
-        "00000000-0000-0000-0000-000000000001", "reviewer-1", "verifier-1"
-    ] for params in auth_params)
+    assert all(
+        params["source_creator_id"] == "00000000-0000-0000-0000-000000000001"
+        and params["legal_reviewer_id"] == "reviewer-1"
+        and params["qualification_verifier_id"] == "verifier-1"
+        for params in auth_params
+    )
 
 
 @pytest.mark.asyncio
