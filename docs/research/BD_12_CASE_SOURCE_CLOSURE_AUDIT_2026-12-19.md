@@ -152,3 +152,43 @@ Sources:
 - 28 November 2026 report describing the proposed draft: https://today.thefinancialexpress.com.bd/public/index.php/last-page/draft-cos-act-tightens-noose-around-transgressors-1795803641
 
 **Updated audit disposition:** the text-level spot-checks confirm several candidate elements and expose a material CAP-002 overbreadth risk. They do not change the 0/12 gold-label status or authorise any benchmark run.
+
+
+## 8. Operational correction — repository binary archive and independent re-hash, 19-Dec-2026
+
+This dated addendum supersedes the earlier statements in sections 2.1 and 2.2 that SRO 321, Act 7, Act 24 and the Financial Reporting Act 2015 binaries were not permanently archived. The exact binary paths were present in the research-branch tree at the inspected PR head. Their repository bytes have now been fetched as base64 from the repository and independently SHA-256 recomputed from the decoded byte arrays; byte counts and hashes match the retained Actions artifact values.
+
+| Instrument | Permanent repository path | Bytes | Independent repository SHA-256 | Result |
+|---|---|---:|---|---|
+| SRO 321-Law/1994 | `docs/research/source_archive/companies_law/BD_DPP_SRO_321_LAW_1994_Gazette.pdf` | 73,337 | `d6635802c5a1c18623cd3641d2e9905e81b4acdd57685ad1b56eeba3c3bc21ba` | PASS — matches Actions artifact |
+| Act 7/2020 | `docs/research/source_archive/companies_law/BD_Companies_Amendment_Act_7_2020_Gazette.pdf` | 107,115 | `e77a7a1d045cdb7d8d234aa0be7acf70055181b8e666c709d808462c8f60dfb5` | PASS — matches Actions artifact |
+| Act 24/2020 | `docs/research/source_archive/companies_law/BD_Companies_Second_Amendment_Act_24_2020_Gazette.pdf` | 205,042 | `66634fe8f2d520585f39e89a87346898fc2e39daaa4f5cb38343582e37cb5d13` | PASS — matches Actions artifact |
+| Financial Reporting Act 2015 | `docs/research/source_archive/companies_law/BD_Financial_Reporting_Act_16_2015_Gazette.pdf` | 252,664 | `4521930145d4d1af972f12bce4e16d7b9c92393ef1993578f3270c3940e66242` | PASS — matches Actions artifact |
+
+The Companies Act consolidated HTML discrepancy is partially reconciled:
+
+- The permanent repository copy `capture/companies_act_1994/act-print-788.html` is 2,030,544 bytes and independently hashes to `6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89`, exactly matching `capture/companies_act_1994/SHA256SUMS.txt`.
+- The exact Actions artifact copy `SRC-618b6f0bce839c6c.html` is also 2,030,544 bytes but independently hashes to `2db897f169eb0753435b21b816e5eef13b29351ae49a45705b90ad5fa08146b8`.
+- These are two different byte objects with the same length. Neither should overwrite the other or be described as a mere hash-format difference.
+- A third historical value, `c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f`, remains in the prior source register but has not yet been tied to a retrieved byte object. The three-way reconciliation is therefore **PARTIAL, NOT CLOSED**.
+
+The source-version ledger was updated to reflect the permanent paths and independently recomputed hashes (commit `0b2d52e518bbf02f4bec0be0ece48f8f7afdb03b`). The ACC-002 workpaper was corrected for the now-archived six FRC instruments (commit `12d1977481c6db8bc1641b9d4b86b6c0699690e0`). The combined AGM-001/AGM-002 workpaper was updated with the archived SRO 321 hash and independent-review requirements (commit `5a2a6fc70c18138ca585734fdefd2480e5bc8461`).
+
+### Updated gates
+
+| Gate | Current status |
+|---|---|
+| SRO 321 / Act 7 / Act 24 / FRA 2015 permanent binary archive | PASS |
+| Independent re-hash of the four repository PDFs | PASS |
+| Repository PDF hashes match prior Actions artifact hashes | PASS |
+| Companies Act HTML repository copy reconciled to SHA256SUMS | PASS |
+| Actions HTML capture copy separately re-hashed | PASS |
+| Three Companies Act HTML values all tied to exact bytes | OPEN — historical `c383...` object missing |
+| Clause-level amendment ledger | INTERIM 12-case matrix exists; not exhaustive |
+| ACC-002 legal workpaper | Updated; still provisional and unsigned |
+| AGM-001/AGM-002 legal workpaper | Updated; still provisional and unsigned |
+| Independent legal reviewers | 0/2 received for these sheets |
+| Real factual bundles | Not received |
+| Gold labels / benchmark execution | 0 approved / NOT RUN |
+
+**Boundary:** this operation changes research documentation only. It does not establish legal authenticity, complete the original 1994 promulgation search, approve a legal proposition, adjudicate a real company, or authorise benchmark/production scoring.
