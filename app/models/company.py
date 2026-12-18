@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     Boolean,
+    CheckConstraint,
     Date,
     DateTime,
     Enum,
@@ -54,6 +55,19 @@ if TYPE_CHECKING:
 
 class Company(FullMixin, Base):
     __tablename__ = "companies"
+    __table_args__ = (
+        CheckConstraint(
+            "NOT first_annual_list_status_verified OR ("
+            "first_annual_list_filed IS NOT NULL "
+            "AND first_annual_list_status_evidence_ref IS NOT NULL "
+            "AND btrim(first_annual_list_status_evidence_ref) <> '' "
+            "AND first_annual_list_status_verified_at IS NOT NULL "
+            "AND first_annual_list_status_verified_by IS NOT NULL "
+            "AND ((first_annual_list_filed IS TRUE AND first_annual_list_filed_date IS NOT NULL) "
+            "OR (first_annual_list_filed IS FALSE AND first_annual_list_filed_date IS NULL)))",
+            name="ck_companies_first_annual_list_status_provenance",
+        ),
+    )
 
     # ── Core Identity ─────────────────────────────────────────────
     registration_number: Mapped[str] = mapped_column(
@@ -140,6 +154,19 @@ class Company(FullMixin, Base):
     # ── Returns State ─────────────────────────────────────────────
     last_return_filed_year: Mapped[int | None] = mapped_column(Integer, nullable=True)
     unfiled_returns_count: Mapped[int] = mapped_column(Integer, default=0)
+    # Section 36 first annual list is distinct from annual recurrence.
+    first_annual_list_filed: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    first_annual_list_filed_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    first_annual_list_status_verified: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
+    first_annual_list_status_evidence_ref: Mapped[str | None] = mapped_column(Text, nullable=True)
+    first_annual_list_status_verified_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    first_annual_list_status_verified_by: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="RESTRICT"), nullable=True
+    )
 
     # ── Trade License ───────────────────────────────────────────
     trade_license_obtained: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
