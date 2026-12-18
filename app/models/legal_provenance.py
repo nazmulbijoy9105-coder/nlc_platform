@@ -61,6 +61,7 @@ class LegalSourceAuthentication(Base):
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()")
     )
+    sequence_no: Mapped[int] = mapped_column(BigInteger, Identity(), nullable=False, unique=True)
     source_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("legal_sources.id", ondelete="RESTRICT"), nullable=False
     )
