@@ -8,7 +8,8 @@ from pathlib import Path
 
 
 # Explicitly approved by docs/DEPENDENCY_LICENSE_POLICY.md: permissive
-# families plus PSFL. GPL/AGPL, LGPL, MPL, SSPL, BUSL, unknown and
+# families plus the separately reviewed Python-2.0 expression. Unversioned
+# PSFL metadata, GPL/AGPL, LGPL, MPL, SSPL, BUSL, unknown and
 # unclassified licenses remain blocked unless separately approved in writing.
 APPROVED_ALIASES = {
     "MIT",
