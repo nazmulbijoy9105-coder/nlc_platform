@@ -32,7 +32,7 @@ jobs:
       NLC_PROD_HISTORICAL_COMPANY_ID: ${{ vars.NLC_PROD_HISTORICAL_COMPANY_ID }}
     steps:
       - name: Check out approved repository revision
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Set up Python
         uses: actions/setup-python@v6
