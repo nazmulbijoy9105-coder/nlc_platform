@@ -38,7 +38,7 @@ def upgrade() -> None:
         sa.Column("release_eligible", sa.Boolean(), nullable=False),
         sa.Column("rationale", sa.Text(), nullable=False),
         sa.Column("boundary", sa.String(160), nullable=False),
-        sa.CheckConstraint("scope_class IN ('IN_SCOPE_RJSC','OUT_OF_SCOPE')", name="ck_legal_rule_assessment_scope_class"),
+        sa.CheckConstraint("scope_class IN ('IN_SCOPE_RJSC','PARTIAL','OUT_OF_SCOPE')", name="ck_legal_rule_assessment_scope_class"),
         sa.CheckConstraint("score_eligible = (scope_class = 'IN_SCOPE_RJSC')", name="ck_legal_rule_assessment_scope_score"),
         sa.CheckConstraint("risk_eligible = (scope_class = 'IN_SCOPE_RJSC')", name="ck_legal_rule_assessment_scope_risk"),
         sa.CheckConstraint("rescue_eligible = (scope_class = 'IN_SCOPE_RJSC')", name="ck_legal_rule_assessment_scope_rescue"),
@@ -635,39 +635,10 @@ def upgrade() -> None:
         $function$
     """)
     op.execute("""
-        REVOKE ALL ON FUNCTION
-            public.nlc_lock_runtime_legal_propositions() FROM nlc_app_role
-    """)
-    op.execute("""
-        DROP FUNCTION IF EXISTS public.nlc_lock_runtime_legal_propositions()
-    """)
-
-                        OR (nullif(version.value->>'effective_to_exclusive', '') IS NOT NULL
-                            AND version.value->>'effective_to_exclusive' !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}
-                    RAISE EXCEPTION 'Initial proposition revision cannot supersede another row';
-                END IF;
-            ELSE
-                IF NEW.supersedes_id IS NULL THEN
-                    RAISE EXCEPTION 'Every later proposition revision must supersede its immediate predecessor';
-                END IF;
-                SELECT rule_id, revision
-                  INTO parent_rule_id, parent_revision
-                  FROM public.legal_proposition_versions
-                 WHERE id = NEW.supersedes_id
-                 FOR UPDATE;
-                IF NOT FOUND
-                   OR parent_rule_id IS DISTINCT FROM NEW.rule_id
-                   OR parent_revision IS DISTINCT FROM NEW.revision - 1 THEN
-                    RAISE EXCEPTION 'Proposition revision must supersede the immediately preceding revision of the same rule';
-                END IF;
-            END IF;
-            RETURN NEW;
-        END;
-        $function$
-    """)
-
-
 def downgrade() -> None:
+    op.execute("DROP FUNCTION IF EXISTS public.nlc_lock_runtime_legal_propositions()")
+    op.execute("DROP POLICY IF EXISTS legal_rule_assessment_scope_staff_read ON public.legal_rule_assessment_scope")
+    op.drop_table("legal_rule_assessment_scope")
     op.execute("DROP TRIGGER IF EXISTS rescue_steps_require_runtime_fence ON public.rescue_steps")
     op.execute("DROP TRIGGER IF EXISTS rescue_plans_require_runtime_fence ON public.rescue_plans")
     op.execute("DROP FUNCTION IF EXISTS public.nlc_require_rescue_write_fence()")
@@ -748,11 +719,4 @@ def downgrade() -> None:
             RETURN NEW;
         END;
         $function$
-    """)
-    op.execute("""
-        REVOKE ALL ON FUNCTION
-            public.nlc_lock_runtime_legal_propositions() FROM nlc_app_role
-    """)
-    op.execute("""
-        DROP FUNCTION IF EXISTS public.nlc_lock_runtime_legal_propositions()
     """)
