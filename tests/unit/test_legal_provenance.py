@@ -1,7 +1,7 @@
 """Legal provenance governance: no runtime shortcut may self-approve a rule."""
 
-from copy import deepcopy
 import uuid
+from copy import deepcopy
 from datetime import date
 from types import SimpleNamespace
 
