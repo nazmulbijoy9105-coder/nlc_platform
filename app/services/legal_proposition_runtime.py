@@ -116,24 +116,25 @@ def _build_proposition(
     )
 
 
-async def acquire_runtime_legal_proposition_snapshot(session: AsyncSession) -> None:
-    """Acquire the transaction-wide barrier and mark this process as compatible.
+async def acquire_runtime_legal_proposition_snapshot(session: AsyncSession) -> bool:
+    """Acquire the transaction-wide barrier or return a fail-closed timeout.
 
-    This must run outside the proposition-query SAVEPOINT. If the subsequent
-    read fails, rolling back that SAVEPOINT must not release the barrier or
-    erase the compatibility marker before the fail-closed evaluation is stored.
+    The database function returns False only after rolling back its partial
+    lock attempt and setting a marker that permits scoreless NOT_RELEASED
+    persistence. Preserve the caller's configured timeout in either case.
     """
     previous_timeout = (
         await session.execute(text("SELECT current_setting('lock_timeout')"))
     ).scalar_one()
     await session.execute(text("SET LOCAL lock_timeout = '5s'"))
-    await session.execute(
+    result = await session.execute(
         text("SELECT public.nlc_lock_runtime_legal_propositions()")
     )
     await session.execute(
         text("SELECT set_config('lock_timeout', :previous_timeout, true)"),
         {"previous_timeout": previous_timeout},
     )
+    return result.scalar_one() is True
 
 
 async def _source_authentication_is_current(
