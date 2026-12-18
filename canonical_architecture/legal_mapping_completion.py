@@ -41,10 +41,20 @@ def rule_mapping_completion(rule_id: str) -> dict[str, Any]:
     provisional_types = [item.key for item in rule.fact_inputs if item.type_mapping_status == "PROVISIONAL_STRING_FALLBACK_REQUIRES_DOMAIN_VALIDATION"]
     if provisional_types:
         blockers.append("FACT_INPUT_TYPES_REQUIRE_DOMAIN_VALIDATION")
-    unlinked_facts = [item.key for item in rule.fact_inputs if not item.evidence_links]
+    approved_fact_keys = {
+        fact_key
+        for role in rule.evidence_information_requirements
+        if role.mapping_approval_status == "APPROVED"
+        for fact_key in role.linked_fact_keys
+    }
+    unlinked_facts = [item.key for item in rule.fact_inputs if item.key not in approved_fact_keys]
     if unlinked_facts:
         blockers.append("FACT_TO_EVIDENCE_LINKS_MISSING")
-    pending_roles = [item.evidence_type for item in rule.evidence_information_requirements if item.mapping_approval_status != "APPROVED" or not item.linked_fact_keys]
+    pending_roles = [
+        item.evidence_type
+        for item in rule.evidence_information_requirements
+        if item.mapping_approval_status != "APPROVED" or not item.linked_fact_keys
+    ]
     if pending_roles:
         blockers.append("EVIDENCE_ROLE_MAPPINGS_NOT_APPROVED")
     if rule.evaluator_mapping_status != _COMPLETED_EVALUATOR_STATUS:
