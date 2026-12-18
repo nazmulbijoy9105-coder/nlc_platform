@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def _result(value):
     result = MagicMock()
     result.scalar_one_or_none.return_value = value
+    result.one_or_none.return_value = value
     return result
 
 
@@ -41,7 +42,7 @@ async def test_service_locks_company_before_check_and_create():
 
     async def execute(statement):
         statements.append(statement)
-        return _result(company_id if len(statements) == 1 else None)
+        return _result((company_id, "PRIVATE_LIMITED") if len(statements) == 1 else None)
 
     db.execute = AsyncMock(side_effect=execute)
     db.begin_nested.return_value = _Savepoint()
@@ -196,3 +197,27 @@ def test_migration_creates_index_after_clean_preflight(monkeypatch):
     )
     assert kwargs["unique"] is True
     assert "is_active IS TRUE" in str(kwargs["postgresql_where"])
+
+
+@pytest.mark.asyncio
+async def test_service_rejects_rescue_creation_for_non_private_company():
+    company_id = uuid.uuid4()
+    db = MagicMock()
+    statements = []
+
+    async def execute(statement):
+        statements.append(statement)
+        return _result((company_id, "PUBLIC_LIMITED"))
+
+    db.execute = AsyncMock(side_effect=execute)
+    service = RescueService(db)
+    service._generate_rescue_plan = AsyncMock()
+
+    with pytest.raises(PermissionError, match="limited to private limited companies"):
+        await service.generate_rescue_plan(
+            company_id, engine_output=SimpleNamespace(), score_withheld=True
+        )
+
+    assert len(statements) == 1
+    assert "FOR UPDATE" in str(statements[0].compile(dialect=postgresql.dialect()))
+    service._generate_rescue_plan.assert_not_awaited()
