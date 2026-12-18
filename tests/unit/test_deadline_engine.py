@@ -33,6 +33,7 @@ def row(days: int = 21, *, enabled: bool = True, scope: str = "RJSC_ONLY"):
         scope=scope,
         definition_version="candidate-1",
         enabled=enabled,
+        exclude_trigger_day=True,
         source_sha256="a" * 64,
     )
 
@@ -176,6 +177,7 @@ def test_enabled_deadline_requires_primary_source_hash():
             scope="RJSC_ONLY",
             definition_version="candidate-1",
             enabled=True,
+            exclude_trigger_day=True,
         )
 
 
@@ -186,6 +188,7 @@ def test_calendar_month_deadline_handles_month_end_without_day_approximation():
         source_url="https://bdlaws.minlaw.gov.bd/act-788.html",
         scope="RJSC_PRIVATE_LTD", definition_version="candidate-months",
         enabled=True, source_sha256="b" * 64,
+        exclude_trigger_day=True,
         deadline_unit="MONTH", deadline_value=18,
     )
     assert deadline_due_date(definition, date(2026, 8, 31)) == date(2028, 2, 29)
@@ -198,6 +201,7 @@ def test_pre_event_deadline_uses_negative_measurement_direction():
         source_url="https://bdlaws.minlaw.gov.bd/act-788.html",
         scope="RJSC_PRIVATE_LTD", definition_version="candidate-before-event",
         enabled=True, source_sha256="c" * 64,
+        exclude_trigger_day=True,
         deadline_direction="BEFORE_EVENT", counting_convention="CLEAR_DAYS",
     )
     agm_date = date(2026, 2, 1)
@@ -255,6 +259,7 @@ def rule_definition(rule_id: str, days: int, form: str, anchor: str, direction: 
         definition_version="tracker-vector-candidate",
         enabled=True,
         source_sha256="f" * 64,
+        exclude_trigger_day=True,
         deadline_direction=direction,
     )
 
@@ -313,6 +318,7 @@ def test_aud001_anchor_is_selected_from_persisted_definition_not_assumed():
         source_url="https://bdlaws.minlaw.gov.bd/act-788.html",
         scope="RJSC_PRIVATE_LTD", definition_version="aud001-anchor-candidate",
         enabled=True, source_sha256="9" * 64,
+        exclude_trigger_day=True,
         deadline_unit="MONTH", deadline_value=1,
     )
     configure_deadline_registry([definition])
@@ -330,6 +336,7 @@ def test_future_scheduled_event_is_valid_for_pre_event_notice_deadline():
         source_url="https://bdlaws.minlaw.gov.bd/act-788.html",
         scope="RJSC_PRIVATE_LTD", definition_version="scheduled-event",
         enabled=True, source_sha256="8" * 64,
+        exclude_trigger_day=True,
         deadline_direction="BEFORE_EVENT", counting_convention="CLEAR_DAYS",
     )
     assert evaluate(
@@ -371,6 +378,7 @@ def test_agm_notice_tracker_rules_are_21_clear_days_before_agm():
             source_url="https://bdlaws.minlaw.gov.bd/act-788.html",
             scope="RJSC_PRIVATE_LTD", definition_version="tracker-clear-day-vector",
             enabled=True, source_sha256="d" * 64,
+            exclude_trigger_day=True,
             deadline_direction="BEFORE_EVENT", counting_convention="CLEAR_DAYS",
         )
         agm = date(2026, 2, 1)
@@ -386,6 +394,7 @@ def test_agm_001_eighteen_calendar_months_is_not_a_day_default():
         source_url="https://bdlaws.minlaw.gov.bd/act-788.html",
         scope="RJSC_PRIVATE_LTD", definition_version="agm-18-month-vector",
         enabled=True, source_sha256="e" * 64,
+        exclude_trigger_day=True,
         deadline_unit="MONTH", deadline_value=18,
     )
     incorporation = date(2026, 8, 31)
@@ -420,6 +429,7 @@ def _scenario_definition(
         definition_version="scenario-fixture-not-legal-approval",
         enabled=enabled,
         source_sha256=("f" * 64) if enabled else None,
+        exclude_trigger_day=True if enabled else None,
         deadline_unit=unit,
         deadline_value=value,
         deadline_direction=direction,
@@ -621,7 +631,7 @@ def test_following_adjustment_uses_explicit_weekends_and_cited_holidays():
         deadline_days=1, statutory_section="Section 159(1)",
         source_url="https://bdlaws.minlaw.gov.bd/act-788.html",
         scope="RJSC_ONLY", definition_version="business-day-calendar",
-        enabled=True, source_sha256="a" * 64, adjustment="FOLLOWING",
+        enabled=True, source_sha256="a" * 64, exclude_trigger_day=True, adjustment="FOLLOWING",
         holiday_calendar_version="BD-RJSC-2026-v1",
         holiday_source_citation="Published Bangladesh holiday calendar, version v1",
         holiday_calendar_complete=True,
