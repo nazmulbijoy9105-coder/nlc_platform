@@ -9,7 +9,10 @@ import pytest
 from pydantic import ValidationError
 from sqlalchemy import CheckConstraint
 
-from app.api.companies import CompanyCreateRequest
+from app.api.companies import (
+    CompanyCreateRequest,
+    PrivateCompanyClassificationReviewRequest,
+)
 from app.models.company import Company
 from app.models.enums import CompanyType
 from app.rule_engine.engine import CompanyProfile, NLCRuleEngine
@@ -81,6 +84,63 @@ def test_engine_rejects_non_private_profiles_before_rules_scores_and_rescue(comp
     assert output.flags == []
     assert output.rescue_sequence == []
     assert output.score_breakdown.override_reason == "COMPANY_TYPE_OUT_OF_SCOPE"
+
+
+def test_private_company_classification_request_requires_all_statutory_criteria():
+    valid = {
+        "articles_share_transfer_restriction_verified": True,
+        "articles_public_invitation_prohibition_verified": True,
+        "member_limit_verified": True,
+        "employee_members_excluded": True,
+        "joint_holders_counted_once": True,
+        "member_count": 12,
+        "articles_evidence_ref": "rjsc-articles-version-2026",
+        "member_register_evidence_ref": "verified-register-of-members-2026",
+    }
+    request = PrivateCompanyClassificationReviewRequest(**valid)
+    assert request.member_count == 12
+
+    for field in (
+        "articles_share_transfer_restriction_verified",
+        "articles_public_invitation_prohibition_verified",
+        "member_limit_verified",
+        "employee_members_excluded",
+        "joint_holders_counted_once",
+    ):
+        invalid = {**valid, field: False}
+        with pytest.raises(ValidationError):
+            PrivateCompanyClassificationReviewRequest(**invalid)
+
+    with pytest.raises(ValidationError):
+        PrivateCompanyClassificationReviewRequest(**{**valid, "member_count": 51})
+
+
+def test_engine_withholds_assessment_until_statutory_private_company_classification_is_verified():
+    output = NLCRuleEngine(today=date(2026, 12, 19)).evaluate(
+        CompanyProfile(
+            company_id="unverified-private-company",
+            company_name="Example Private Limited",
+            company_type="PRIVATE_LIMITED",
+            private_company_classification_review_required=True,
+            private_company_classification_verified=False,
+        )
+    )
+    assert output.flags == []
+    assert output.rescue_sequence == []
+    assert output.score_breakdown.override_reason == "PRIVATE_COMPANY_CLASSIFICATION_UNVERIFIED"
+
+
+def test_engine_allows_verified_classification_to_reach_separate_rule_and_release_gates():
+    output = NLCRuleEngine(today=date(2026, 12, 19)).evaluate(
+        CompanyProfile(
+            company_id="verified-private-company",
+            company_name="Example Private Limited",
+            company_type="PRIVATE_LIMITED",
+            private_company_classification_review_required=True,
+            private_company_classification_verified=True,
+        )
+    )
+    assert output.score_breakdown.override_reason != "PRIVATE_COMPANY_CLASSIFICATION_UNVERIFIED"
 
 
 def test_company_table_has_database_private_only_check_constraint():
