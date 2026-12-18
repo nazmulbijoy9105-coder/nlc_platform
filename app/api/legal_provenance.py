@@ -1021,7 +1021,13 @@ async def record_product_owner_decision(
             ),
             "reviewer_id": str(current_user.id),
             "reviewer_name": str(getattr(current_user, "full_name", "") or "SUPER_ADMIN"),
-            "reviewer_role": str(getattr(current_user, "role", "SUPER_ADMIN")),
+            "reviewer_role": str(
+                getattr(
+                    getattr(current_user, "role", "SUPER_ADMIN"),
+                    "value",
+                    getattr(current_user, "role", "SUPER_ADMIN"),
+                )
+            ),
             "accepted_rule_id": body.rule_id,
             "source_version": source.version_label,
             "source_artifact_sha256": source.artifact_sha256,
