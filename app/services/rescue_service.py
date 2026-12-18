@@ -249,14 +249,6 @@ class RescueService(BaseService[RescuePlan]):
         application-level or database error occurs during generation, all
         writes made by this attempt are rolled back before the error escapes.
         """
-        # The same hard legal holds apply before plan creation, not only when
-        # an existing step is later advanced. Check while the company row is
-        # locked and before replacing/deactivating any existing plan.
-        source_rule_ids = validate_rescue_engine_output(
-            engine_output,
-            expected_company_id=company_id,
-            score_withheld=score_withheld,
-        )
         # Every creation path locks the parent company row before checking
         # active plans. PostgreSQL serializes competing requests on this row;
         # the partial unique index remains the database-level backstop.
@@ -329,6 +321,9 @@ class RescueService(BaseService[RescuePlan]):
             engine_output,
             expected_company_id=company_id,
             score_withheld=score_withheld,
+        )
+        await _assert_rescue_legal_holds_clear(
+            self.db, company_id=company_id, source_rule_ids=sorted(source_rule_ids)
         )
 
         rescue_data = engine_output.rescue_sequence
