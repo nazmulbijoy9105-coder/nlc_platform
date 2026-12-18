@@ -122,19 +122,28 @@ def validate(register: dict[str, Any], workpack: dict[str, Any], manifest: dict[
     if register.get("legal_verification_status") == "COMPLETE" and not all_ready:
         errors.append("legal_verification_status cannot be COMPLETE while one or more rule gates are incomplete")
     boundary=register.get("scope_boundary",{})
-    if boundary.get("expected_out_of_scope_rule_count") != 26:
-        errors.append("scope boundary must declare the 26-rule out-of-scope invariance target")
     scope_test=ROOT / boundary.get("runtime_invariance_test_path","")
     if not scope_test.is_file() or boundary.get("runtime_invariance_test_name","") not in scope_test.read_text(encoding="utf-8"):
-        errors.append("26-rule RJSC out-of-scope injection invariance test is missing")
+        errors.append("RJSC non-core injection invariance test is missing")
     try:
-        from canonical_architecture.rjsc_scope import RJSC_IN_SCOPE_RULE_IDS, RJSC_OUT_OF_SCOPE_RULE_IDS
-        if len(RJSC_OUT_OF_SCOPE_RULE_IDS) != 26:
-            errors.append(f"RJSC scope registry has {len(RJSC_OUT_OF_SCOPE_RULE_IDS)} out-of-scope IDs; expected 26")
+        from canonical_architecture.rjsc_scope import (
+            RJSC_IN_SCOPE_RULE_IDS,
+            RJSC_OUT_OF_SCOPE_RULE_IDS,
+            RJSC_PARTIAL_RULE_IDS,
+        )
+        expected_counts = {
+            "expected_in_scope_rule_count": len(RJSC_IN_SCOPE_RULE_IDS),
+            "expected_partial_rule_count": len(RJSC_PARTIAL_RULE_IDS),
+            "expected_out_of_scope_rule_count": len(RJSC_OUT_OF_SCOPE_RULE_IDS),
+        }
+        for field, actual in expected_counts.items():
+            if boundary.get(field) != actual:
+                errors.append(
+                    f"scope boundary {field}={boundary.get(field)!r}; "
+                    f"versioned registry requires {actual}"
+                )
         if sorted(RJSC_OUT_OF_SCOPE_RULE_IDS) != boundary.get("out_of_scope_rule_ids"):
             errors.append("consolidated register out-of-scope IDs do not match the versioned RJSC scope registry")
-        if len(RJSC_OUT_OF_SCOPE_RULE_IDS) != boundary.get("expected_out_of_scope_rule_count") or len(RJSC_IN_SCOPE_RULE_IDS) != boundary.get("expected_in_scope_rule_count"):
-            errors.append("RJSC in-scope/out-of-scope cardinalities do not match the consolidated register")
     except Exception as exc:
         errors.append(f"unable to load RJSC scope registry: {exc}")
     return errors,[assess_rule(row) for row in rules]
