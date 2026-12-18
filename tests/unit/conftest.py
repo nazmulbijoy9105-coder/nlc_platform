@@ -48,6 +48,7 @@ def _synthetic_deadline_registry_for_unit_tests():
             scope="RJSC_ONLY",
             definition_version="unit-test-only",
             enabled=True,
+            exclude_trigger_day=True,
             source_sha256="a" * 64,
         )
         for rule_id, form, anchor, days, section in rows
