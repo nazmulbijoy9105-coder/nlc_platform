@@ -70,7 +70,7 @@ async def test_service_rejects_second_active_plan_after_company_lock():
     statements = []
     async def execute(statement):
         statements.append(statement)
-        return _result(company_id if len(statements) == 1 else active_plan_id)
+        return _result((company_id, "PRIVATE_LIMITED") if len(statements) == 1 else active_plan_id)
 
     db.execute = AsyncMock(side_effect=execute)
     service = RescueService(db)
