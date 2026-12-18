@@ -153,3 +153,30 @@ def test_auditor_anchor_lookup_uses_event_type_before_the_date_is_known():
     assert flag.detail["anchor_event"] == "incorporation_date"
     assert flag.detail["deadline_date"] == "2026-01-15"
     assert flag.detail["delay_days"] == 5
+
+
+def test_verified_absent_consent_with_unresolved_deadline_is_not_evaluated():
+    engine = NLCRuleEngine(today=date(2026, 2, 1))
+    engine._catalogue_binding_required = False
+    company = CompanyProfile(
+        company_id="synthetic-director-company",
+        company_name="Synthetic director company",
+        director_changes=[DirectorChange(
+            director_id="synthetic-director",
+            event_type="appointment",
+            event_date=date(2026, 1, 1),
+            event_date_verified=True,
+            event_date_evidence_ref="evidence://test/appointment",
+            consent_filed=False,
+            consent_verified=True,
+            consent_evidence_ref="evidence://test/consent-register",
+        )],
+    )
+
+    with use_deadline_registry(()):
+        engine._run_director_rules(company)
+
+    [flag] = [flag for flag in engine._flags if flag.rule_id == "DIR-007"]
+    assert flag.flag_code == "DIRECTOR_CONSENT_DEADLINE_NOT_EVALUATED"
+    assert flag.eval_state == "UNKNOWN"
+    assert flag.score_impact == 0
