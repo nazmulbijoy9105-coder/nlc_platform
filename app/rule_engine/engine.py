@@ -2516,7 +2516,31 @@ class NLCRuleEngine:
                 "notice_sent_date" in verified_keys
                 and self._fact_has_evidence_context(c, "notice_sent_date")
             )
-            if warn is not None and self.today >= warn:
+            if notice_definition is None or warn is None:
+                self._add_flag(ComplianceFlag(
+                    rule_id="AGM-004",
+                    flag_code="AGM_NOTICE_DEADLINE_NOT_EVALUATED",
+                    severity=Severity.NOT_EVALUATED,
+                    score_impact=0,
+                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                    description=(
+                        "The AGM notice date is not recorded, but no unique activated "
+                        "Section 84/85 notice definition applies to this AGM date. "
+                        "The notice deadline and any default remain unevaluated."
+                    ),
+                    statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
+                    state=RuleState.UNKNOWN,
+                    eval_state="UNKNOWN",
+                    detail={
+                        "agm_event_date": c.agm_scheduled_date.isoformat(),
+                        "deadline_status": "INSUFFICIENT_DATA",
+                        "selected_definition_version": (
+                            notice_definition.definition_version
+                            if notice_definition is not None else None
+                        ),
+                    },
+                ))
+            elif self.today >= warn:
                 days_rem = (c.agm_scheduled_date - self.today).days
                 required_days = (
                     notice_definition.deadline_value or notice_definition.deadline_days
