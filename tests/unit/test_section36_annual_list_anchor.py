@@ -3,9 +3,9 @@
 from datetime import date
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-
 from app.rule_engine.engine import CompanyProfile, NLCRuleEngine, RuleState, Severity
+
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_ar001_does_not_substitute_last_agm_for_first_or_only_ordinary_meeting():
