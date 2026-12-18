@@ -13,6 +13,7 @@ import secrets
 import sys
 import time
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 from alembic import command as alembic_command
@@ -51,12 +52,49 @@ def _request(method: str, url: str, payload: dict | None = None) -> dict:
             "Content-Type": "application/json",
         },
     )
-    try:
-        with urlopen(request, timeout=45) as response:
-            raw = response.read()
-    except (HTTPError, URLError, TimeoutError) as exc:
-        raise RuntimeError(f"Neon API {method} request failed: {type(exc).__name__}") from exc
-    return json.loads(raw.decode("utf-8")) if raw else {}
+    deadline = time.monotonic() + 300
+    for attempt in range(1, 9):
+        try:
+            with urlopen(request, timeout=45) as response:
+                raw = response.read()
+            return json.loads(raw.decode("utf-8")) if raw else {}
+        except HTTPError as exc:
+            if exc.code != 423:
+                raise RuntimeError(
+                    f"Neon API {method} request failed: HTTP {exc.code}"
+                ) from exc
+            delay = _retry_after_seconds(exc.headers, attempt)
+            remaining = deadline - time.monotonic()
+            if attempt == 8 or delay >= remaining:
+                raise RuntimeError(
+                    "Neon API remained locked after bounded 423 retries."
+                ) from exc
+            time.sleep(delay)
+        except (URLError, TimeoutError) as exc:
+            raise RuntimeError(
+                f"Neon API {method} request failed: {type(exc).__name__}"
+            ) from exc
+    raise RuntimeError("Neon API request exceeded its bounded retry window.")
+
+
+def _retry_after_seconds(headers, attempt: int) -> float:
+    """Honor Retry-After for Neon 423 locks, with a bounded fallback delay."""
+    value = headers.get("Retry-After") if headers is not None else None
+    if value:
+        try:
+            return max(0.0, float(value))
+        except (TypeError, ValueError):
+            try:
+                retry_at = parsedate_to_datetime(value)
+                if retry_at.tzinfo is None:
+                    retry_at = retry_at.replace(tzinfo=timezone.utc)
+                return max(
+                    0.0,
+                    (retry_at - datetime.now(timezone.utc)).total_seconds(),
+                )
+            except (TypeError, ValueError, OverflowError):
+                pass
+    return float(min(attempt * 5, 30))
 
 
 def _connection_uri(branch_id: str, endpoint_id: str, role_name: str) -> str:
