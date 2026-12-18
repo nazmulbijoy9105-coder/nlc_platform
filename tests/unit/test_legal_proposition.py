@@ -528,6 +528,15 @@ def test_qualified_internal_legal_reviewer_does_not_require_external_counsel_sig
         temporal_versions=versions,
     )
     assert not _qualified_legal_reviewer_adjudication(
+        {**adjudication, "status": "REVOKED"},
+        frozenset({reviewer_id}),
+        rule_id="AGM-001",
+        source_sha256="b" * 64,
+        effective_from=date(1994, 9, 12),
+        effective_to_exclusive=None,
+        temporal_versions=versions,
+    )
+    assert not _qualified_legal_reviewer_adjudication(
         adjudication, frozenset({reviewer_id}), rule_id="AGM-002",
         source_sha256="b" * 64, effective_from=date(1994, 9, 12),
         effective_to_exclusive=None, temporal_versions=versions,
