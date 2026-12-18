@@ -390,6 +390,8 @@ async def test_postgres_period_end_cancellation_is_processed_once(test_engine):
         counts = await SubscriptionService(session).process_due_subscriptions(actor_id=finance_user_id)
         await session.commit()
         await set_rls_context(session, str(client_user_id))
+        # SET LOCAL identity is transaction-scoped; restore it before the read.
+        await set_rls_context(session, str(finance_user_id))
         subscription = await session.get(ClientSubscription, subscription_id)
         assert counts == {"past_due": 0, "expired": 0, "cancelled": 1}
         assert subscription is not None
@@ -424,6 +426,8 @@ async def test_postgres_subscription_grace_period_then_expiry(test_engine):
         counts = await SubscriptionService(session).process_due_subscriptions(actor_id=finance_user_id)
         await session.commit()
         await set_rls_context(session, str(client_user_id))
+        # SET LOCAL identity is transaction-scoped; restore it before the read.
+        await set_rls_context(session, str(finance_user_id))
         subscription = await session.get(ClientSubscription, subscription_id)
         assert counts == {"past_due": 1, "expired": 0, "cancelled": 0}
         assert subscription is not None and subscription.status == "PAST_DUE"
@@ -442,6 +446,8 @@ async def test_postgres_subscription_grace_period_then_expiry(test_engine):
         counts = await SubscriptionService(session).process_due_subscriptions(actor_id=finance_user_id)
         await session.commit()
         await set_rls_context(session, str(client_user_id))
+        # SET LOCAL identity is transaction-scoped; restore it before the read.
+        await set_rls_context(session, str(finance_user_id))
         subscription = await session.get(ClientSubscription, subscription_id)
         assert counts == {"past_due": 0, "expired": 1, "cancelled": 0}
         assert subscription is not None and subscription.status == "EXPIRED"

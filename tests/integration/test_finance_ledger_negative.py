@@ -249,6 +249,60 @@ async def test_allocation_append_only_trigger_rejects_owner_mutation(migration_d
         "set_config('app.current_user_signature', :signature, true)"
     ), {"uid": str(actor_id), "signature": _rls_signature(str(actor_id))})
     invoice = await _issued_invoice(migration_db, company, actor)
+    db.add(allocation)
+    # Persist the allocation before changing invoice totals: the immediate
+    # invoice guard validates against the currently posted allocation rows.
+    await db.flush()
+    invoice.paid_bdt = Decimal("25.00")
+    invoice.balance_bdt = Decimal("75.00")
+    invoice.status = "PARTIALLY_PAID"
+    await db.flush()
+    await db.execute(text(
+        "SET CONSTRAINTS payment_allocations_invoice_reconciliation IMMEDIATE"
+    ))
+    await db.execute(text(
+        "SET CONSTRAINTS payment_allocations_invoice_reconciliation DEFERRED"
+    ))
+
+    with pytest.raises(DBAPIError) as exc_info:
+        async with db.begin_nested():
+            if mutation == "UPDATE":
+                await db.execute(
+                    text("""
+                        UPDATE public.payment_allocations
+                           SET amount_bdt = 20.00
+                         WHERE payment_id = :payment_id
+                           AND invoice_id = :invoice_id
+                    """),
+                    {"payment_id": payment.id, "invoice_id": invoice.id},
+                )
+            else:
+                await db.execute(
+                    text("""
+                        DELETE FROM public.payment_allocations
+                         WHERE payment_id = :payment_id
+                           AND invoice_id = :invoice_id
+                    """),
+                    {"payment_id": payment.id, "invoice_id": invoice.id},
+                )
+            await db.execute(text(
+                "SET CONSTRAINTS payment_allocations_invoice_reconciliation IMMEDIATE"
+            ))
+    # The runtime role has no UPDATE/DELETE privilege, so PostgreSQL rejects
+    # the statement at the ACL boundary (42501) before any row trigger runs.
+    # Migration 0073 separately protects owner-level SQL with its BEFORE trigger.
+    assert getattr(exc_info.value.orig, "sqlstate", None) == "42501"
+
+@pytest.mark.parametrize("mutation", ["UPDATE", "DELETE"])
+@pytest.mark.asyncio
+async def test_allocation_append_only_trigger_rejects_owner_mutation(
+    migration_owner_db, migration_owner_company, migration_owner_user, mutation
+):
+    """Exercise migration 0073's trigger as the actual non-login table owner."""
+    db = migration_owner_db
+    db_company = migration_owner_company
+    db_user = migration_owner_user
+    invoice = await _issued_invoice(db, db_company, db_user)
     now = datetime.now(UTC)
     payment = Payment(
         company_id=company_id, payment_number=f"PAY-OWNER-TEST-{invoice.id.hex[:12]}",
@@ -270,6 +324,9 @@ async def test_allocation_append_only_trigger_rejects_owner_mutation(migration_d
     await migration_db.flush()
 
     ownership = (await migration_db.execute(text("""
+    # migration_owner_db starts with SET LOCAL ROLE nlc_migration_owner.
+    # Do not attempt to elevate from nlc_app_role: that is intentionally denied.
+    ownership = (await db.execute(text("""
         SELECT current_user = pg_get_userbyid(c.relowner)
           FROM pg_class c WHERE c.oid = 'public.payment_allocations'::regclass
     """))).scalar_one()

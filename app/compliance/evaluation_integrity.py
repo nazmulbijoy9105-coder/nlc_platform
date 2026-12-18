@@ -21,6 +21,7 @@ from canonical_architecture.rjsc_scope import (
     RJSC_SCOPE_VERSION,
     is_rjsc_rule_in_scope,
 )
+from canonical_architecture.scoring_spec import SCORING_SPEC_VERSION
 
 from canonical_architecture.scoring_spec import SCORING_SPEC_VERSION
 
@@ -76,6 +77,15 @@ def calculate_evaluation_score_hash(
         default=str,
     )
     return hashlib.sha256(hash_material.encode()).hexdigest()
+
+
+def _current_ilrmf_version() -> str | None:
+    """Read the active engine ILRMF version lazily to avoid import cycles."""
+    try:
+        from app.rule_engine.engine import ILRMF_VERSION
+    except (ImportError, AttributeError):
+        return None
+    return str(ILRMF_VERSION)
 
 
 def evaluation_run_integrity_problems(run: Any) -> list[str]:
@@ -247,6 +257,7 @@ def evaluation_run_integrity_problems(run: Any) -> list[str]:
     if not isinstance(fact_provenance_snapshot, list):
         problems.append("FACT_PROVENANCE_SNAPSHOT_MALFORMED")
 
+    engine_version = getattr(run, "engine_version", None)
     score_breakdown_snapshot = getattr(run, "score_breakdown_snapshot", None)
     engine_version = getattr(run, "engine_version", None)
     evaluation_status = getattr(run, "evaluation_status", None)
@@ -280,6 +291,16 @@ def evaluation_run_integrity_problems(run: Any) -> list[str]:
                 "status", "reason", "score", "risk_band", "scoring_data",
             }
             legacy_v1_fields = legacy_unversioned_fields | {"snapshot_schema_version"}
+            # Allowed shapes:
+            #   schema 1 + legacy keys only, OR
+            #   schema 1 + versioned keys (engine/rjsc/scoring_spec/ilrmf).
+            # Schema 2 is reserved for future writers; current test contract
+            # and Gate-5 provenance guarantee reject invented numeric fields
+            # and non-1 schema versions.
+            legacy_v1_fields = {
+                "snapshot_schema_version", "status", "reason",
+                "score", "risk_band", "scoring_data",
+            }
             versioned_fields = legacy_v1_fields | {
                 "engine_version", "rjsc_scope_version",
                 "scoring_spec_version", "ilrmf_version",
@@ -290,6 +311,11 @@ def evaluation_run_integrity_problems(run: Any) -> list[str]:
                 schema_version is None and snapshot_keys == legacy_unversioned_fields
             )
             valid_v1_shape = (
+
+            # Strict shape: only exact allowed key sets, and schema must be int 1.
+            # Any extra key (raw_total, category_deductions, ...), wrong type for
+            # schema_version, or schema_version != 1 is invalid for NOT_RELEASED.
+            valid_shape = (
                 type(schema_version) is int
                 and schema_version == 1
                 and snapshot_keys in (legacy_v1_fields, versioned_fields)
@@ -312,6 +338,21 @@ def evaluation_run_integrity_problems(run: Any) -> list[str]:
                         or not score_breakdown_snapshot.get("ilrmf_version")
                     )
                 )
+
+            version_fields_ok = True
+            if snapshot_keys == versioned_fields:
+                version_fields_ok = (
+                    score_breakdown_snapshot.get("engine_version") == engine_version
+                    and score_breakdown_snapshot.get("rjsc_scope_version") == RJSC_SCOPE_VERSION
+                    and score_breakdown_snapshot.get("scoring_spec_version") == SCORING_SPEC_VERSION
+                    and isinstance(score_breakdown_snapshot.get("ilrmf_version"), str)
+                    and bool(score_breakdown_snapshot.get("ilrmf_version"))
+                    and score_breakdown_snapshot.get("ilrmf_version") == _current_ilrmf_version()
+                )
+
+            if (
+                not valid_shape
+                or not version_fields_ok
                 or score_breakdown_snapshot.get("status") != "NOT_RELEASED"
                 or not isinstance(score_breakdown_snapshot.get("reason"), str)
                 or score_breakdown_snapshot["reason"] not in _UNRELEASED_REASONS
@@ -322,10 +363,8 @@ def evaluation_run_integrity_problems(run: Any) -> list[str]:
                 or getattr(getattr(run, "risk_band", None), "value", getattr(run, "risk_band", None)) != "NOT_EVALUATED"
             ):
                 problems.append("UNRELEASED_SCORE_BREAKDOWN_INVALID")
-        
 
     calculated_at = getattr(run, "calculated_at", None)
-    engine_version = getattr(run, "engine_version", None)
     trigger_source = getattr(run, "trigger_source", None)
     company_id = getattr(run, "company_id", None)
     if (
@@ -372,7 +411,6 @@ def evaluation_run_integrity_problems(run: Any) -> list[str]:
             problems.append("SCORE_HASH_MISMATCH")
 
     return problems
-
 
 
 async def evaluation_run_chain_problem(db: Any, run: Any) -> str | None:

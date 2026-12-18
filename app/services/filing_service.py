@@ -86,6 +86,13 @@ class AGMService(BaseService[AGM]):
                 ).limit(1)
             )
         if existing_agm is not None and existing_agm.scalar_one_or_none() is not None:
+        existing_agm = await self.db.execute(
+            select(AGM.id).where(
+                AGM.company_id == company_id,
+                AGM.financial_year == financial_year,
+            ).limit(1)
+        )
+        if existing_agm.scalar_one_or_none() is not None:
             raise HTTPException(
                 status_code=409,
                 detail=f"An AGM record already exists for company {company_id} and financial year {financial_year}.",

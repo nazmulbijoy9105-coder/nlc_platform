@@ -28,6 +28,7 @@ def _engine_flag(rule_id="AUD-003", severity=Severity.BLACK, black=True):
         is_black_override=black,
         state=RuleState.NON_COMPLIANT,
         eval_state="VIOLATION",
+        detail={"statutory_finding_authorized": True},
     )
 
 

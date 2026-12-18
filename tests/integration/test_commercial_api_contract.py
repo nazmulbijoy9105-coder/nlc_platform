@@ -31,6 +31,20 @@ from app.services.commercial_service import (
 )
 
 
+
+# Fixture teardown must authenticate as the migration login and explicitly
+# SET ROLE to the non-login migration owner. Never fall back to app/admin credentials.
+def _owner_session_factory():
+    import os
+    from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
+    from sqlalchemy.pool import NullPool
+    owner_url = os.environ.get("DATABASE_URL_TEST_MIGRATION")
+    if not owner_url:
+        raise RuntimeError("DATABASE_URL_TEST_MIGRATION is required for owner teardown")
+    engine = create_async_engine(owner_url, echo=False, poolclass=NullPool)
+    return async_sessionmaker(engine, expire_on_commit=False)
+
+
 def _auth(token: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
@@ -404,6 +418,24 @@ async def _cleanup_concurrent_quotation_fixture(
         await connection.execute(delete(Engagement).where(Engagement.id == engagement_id))
         await connection.execute(delete(Company).where(Company.id == company_id))
         await connection.execute(delete(User).where(User.id == user_id))
+    # This is test-fixture teardown, not an application workflow. Keep the
+    # owner connection out of nlc_app_role so least-privilege runtime DELETE
+    # revocations do not require granting business-table deletion to the API.
+    # The supplied session_factory is app-role-scoped; open a separate owner
+    # session for the deletes.
+    del session_factory  # intentionally unused; teardown runs as owner
+    owner_factory = _owner_session_factory()
+    async with owner_factory() as session:
+        await session.execute(text("SET LOCAL ROLE nlc_migration_owner"))
+        await session.execute(
+            delete(Quotation).where(Quotation.engagement_id == engagement_id)
+        )
+        await session.execute(
+            delete(Engagement).where(Engagement.id == engagement_id)
+        )
+        await session.execute(delete(Company).where(Company.id == company_id))
+        await session.execute(delete(User).where(User.id == user_id))
+        await session.commit()
 
 
 async def _accept_in_independent_session(session_factory, user_id, quotation_id):

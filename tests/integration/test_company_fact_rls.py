@@ -35,6 +35,8 @@ async def test_company_facts_use_signed_tenant_rls_and_immutable_source_fields(d
     assert insert_policy[1] == "INSERT"
     assert "nlc_current_user_id" in (insert_policy[3] or "")
     assert "nlc_can_edit_company" in (insert_policy[3] or "")
+    assert "AUTHORIZED_REFERENCE_BACKED" in (insert_policy[3] or "")
+    assert "nlc_current_user_is_staff" in (insert_policy[3] or "")
 
     update_policy = policies["company_facts_staff_verification_update"]
     assert update_policy[1] == "UPDATE"
@@ -52,6 +54,15 @@ async def test_company_facts_use_signed_tenant_rls_and_immutable_source_fields(d
     enabled, forced = flags.one()
     assert enabled is True
     assert forced is True
+
+    source_columns = await db.execute(
+        text(
+            "SELECT column_name FROM information_schema.columns "
+            "WHERE table_schema='public' AND table_name='company_facts' "
+            "AND column_name IN ('source_type','source_date','source_issuer')"
+        )
+    )
+    assert {row[0] for row in source_columns.fetchall()} == {"source_type", "source_date", "source_issuer"}
 
     for privilege in ("SELECT", "INSERT", "UPDATE", "DELETE", "TRUNCATE"):
         allowed = await db.execute(
@@ -86,6 +97,7 @@ def test_company_fact_migration_merges_to_one_head():
         revision.revision
         for revision in script.walk_revisions(base="base", head=heads[0])
     }
+    assert "0133_information_only_fact_provenance" in ancestors
     assert "0104_company_fact_provenance" in ancestors
     assert "0093_verified_rule_audit_view" in ancestors
     assert "b10c91ac6860" in ancestors

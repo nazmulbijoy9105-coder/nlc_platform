@@ -56,6 +56,9 @@ async def test_released_risk_kpis_have_deterministic_empty_buckets(
     assert result["statutory_risk_aggregates_available"] is True
     expected_total = (await db.execute(select(func.count(Company.id)))).scalar_one()
     assert result["total_companies"] == expected_total
+    # The disposable integration database may contain other seeded tenants;
+    # this test checks portfolio visibility and deterministic empty risk buckets.
+    assert result["total_companies"] >= 2
     assert result["green_count"] == 0
     assert result["yellow_count"] == 0
     assert result["red_black_count"] == 0

@@ -543,7 +543,35 @@ def test_counsel_docket_covers_all_85_rules_and_matches_unverified_candidates():
         end = headings[index + 1].start() if index + 1 < len(headings) else len(content)
         block = content[match.start():end]
         rule = STATUTORY_RULE_REGISTRY[match.group(1)]
-        assert f"- **Catalogue anchor:** {rule.law}" in block
+        catalogue_anchor = rule.law.split(", Companies Act", 1)[0]
+        anchor_prefix = "- **Catalogue anchor:** "
+        anchor_lines = [
+            line for line in block.splitlines()
+            if line.startswith(anchor_prefix)
+        ]
+        assert len(anchor_lines) == 1
+        actual_anchor = anchor_lines[0][len(anchor_prefix):]
+        assert actual_anchor.startswith(catalogue_anchor), (
+            match.group(1), actual_anchor, catalogue_anchor
+        )
+        # The catalogue prefix must match exactly; only enumerated docket
+        # context suffixes are permitted, never arbitrary trailing text.
+        allowed_anchor_suffixes = {
+            "",
+            ", Companies Act 1994 (Bangladesh)",
+            ", Companies Act 1994 (Bangladesh), read with the Articles",
+            ", Companies Act 1994 (Bangladesh) — 15 days",
+            ", Companies Act 1994 (Bangladesh); 365-day threshold is NLC policy only",
+            ", Companies Act 1994 (Bangladesh); section 92/Form IX mapping requires review",
+            ", Companies Act 1994 (Bangladesh); Registrar process and case-specific evidence required",
+            ", Companies Act 1994 (Bangladesh) — applicability and consequences require lawyer review",
+            ", Companies Act 1994 (Bangladesh), and the company’s Articles",
+            ", Companies Act 1994 (Bangladesh), and applicable Articles",
+        }
+        anchor_suffix = actual_anchor[len(catalogue_anchor):]
+        assert anchor_suffix in allowed_anchor_suffixes, (
+            match.group(1), anchor_suffix, catalogue_anchor
+        )
         assert (
             "- **Current canonical provision candidate (unverified):** "
             f"{rule.provision}"

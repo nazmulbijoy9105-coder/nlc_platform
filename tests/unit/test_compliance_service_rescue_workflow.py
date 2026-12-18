@@ -292,7 +292,7 @@ async def test_catalogue_conflict_scope_matches_automatic_rescue_gate(
 
 def test_generation_is_inside_savepoint():
     source = Path(__file__).resolve().parents[2] / "app/services/compliance_service.py"
-    tree = ast.parse(source.read_text())
+    tree = ast.parse(source.read_text(encoding="utf-8"))
     parents = {child: parent for parent in ast.walk(tree) for child in ast.iter_child_nodes(parent)}
     calls = [
         node

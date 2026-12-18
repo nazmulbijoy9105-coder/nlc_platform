@@ -300,3 +300,74 @@ def test_persistence_rejects_historical_attribution_shortcut():
     with pytest.raises(ValueError, match="historical attribution"):
         import asyncio
         asyncio.run(persist_finding_binding(session, result))
+
+
+def test_verified_source_reference_fact_can_complete_finding_without_document() -> None:
+    reference_fact = _fact(
+        trust_level="AUTHORIZED_REFERENCE_BACKED",
+        source_reference="RJSC:FORM-XII:2026-001",
+        source_type="RJSC_PORTAL",
+        source_date="2026-11-30",
+        source_issuer="Registrar of Joint Stock Companies and Firms",
+        document_id=None,
+        document_sha256=None,
+        authorized_uploader_id=None,
+        uploaded_at=None,
+    )
+    result = _build(facts=[reference_fact], required_fact_keys=["agm_held"])
+    evidence = result["evidence"][0]
+
+    assert result["binding"]["evidence_status"] == "COMPLETE"
+    assert evidence["trust_level"] == "AUTHORIZED_REFERENCE_BACKED"
+    assert evidence["source_type"] == "RJSC_PORTAL"
+    assert evidence["source_date"] == "2026-11-30"
+    assert evidence["source_issuer"] == "Registrar of Joint Stock Companies and Firms"
+    assert evidence["document_id"] is None
+    assert evidence["document_sha256"] is None
+
+
+def test_reference_backed_finding_rejects_missing_source_metadata() -> None:
+    reference_fact = _fact(
+        trust_level="AUTHORIZED_REFERENCE_BACKED",
+        source_reference="RJSC:FORM-XII:2026-001",
+        source_type=None,
+        source_date=None,
+        source_issuer=None,
+        document_id=None,
+        document_sha256=None,
+        authorized_uploader_id=None,
+        uploaded_at=None,
+    )
+    with pytest.raises(ValueError, match="requires source type, reference, date and issuer"):
+        _build(facts=[reference_fact], required_fact_keys=["agm_held"])
+
+
+@pytest.mark.asyncio
+async def test_reference_source_date_is_persisted_as_database_date_value() -> None:
+    session = MagicMock()
+    session.flush = AsyncMock()
+    session.add = MagicMock()
+    session.add_all = MagicMock()
+    result = _build(
+        facts=[
+            _fact(
+                trust_level="AUTHORIZED_REFERENCE_BACKED",
+                source_reference="RJSC:FORM-XII:2026-001",
+                source_type="RJSC_PORTAL",
+                source_date="2026-11-30",
+                source_issuer="RJSC",
+                document_id=None,
+                document_sha256=None,
+                authorized_uploader_id=None,
+                uploaded_at=None,
+            )
+        ],
+        required_fact_keys=["agm_held"],
+    )
+
+    await persist_finding_binding(session, result)
+
+    evidence_row = session.add_all.call_args.args[0][0]
+    assert evidence_row.source_date == date(2026, 11, 30)
+    assert evidence_row.source_type == "RJSC_PORTAL"
+    assert evidence_row.document_id is None

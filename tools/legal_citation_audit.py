@@ -183,6 +183,17 @@ def main():
                     hit = [f for f in FORBIDDEN_TEXT if f.lower() in blob.lower()]
                     print("FAIL  %-9s forbidden citation %s at %s" % (rid, hit, loc)); fails += 1
                     continue
+                # INC-003 has a deliberately indeterminate declaration when
+                # company type is unverified. It may cite the general Section 90
+                # basis, but must not be forced to assert both subsection thresholds.
+                # Threshold-evaluating INC-003 declarations remain subject to the
+                # exact subsection anchor in EXPECTED above.
+                if rid == "INC-003" and 'flag_code="DIRECTOR_MINIMUM_COMPANY_TYPE_UNKNOWN"' in blob:
+                    if "Section 90" in blob:
+                        print("REVIEW %-9s company type unknown; general Section 90 anchor only at %s" % (rid, loc)); scopes += 1
+                    else:
+                        print("FAIL  %-9s unknown-type declaration missing general Section 90 anchor at %s" % (rid, loc)); fails += 1
+                    continue
                 if any(c in blob for c in EXPECTED[rid]):
                     print("PASS  %-9s citation OK  [%s]" % (rid, loc)); passes += 1
                 else:
