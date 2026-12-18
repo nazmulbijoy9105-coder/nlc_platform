@@ -13622,16 +13622,20 @@
         "reviewer_qualification": null,
         "reviewed_at": null,
         "reviewer_decision_reference": null,
-        "source_capture_sha256": null,
+        "source_capture_sha256": "42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c",
         "historical_version_mapping_status": "NOT_VALIDATED",
-        "source_capture_status": "SOURCE_NOT_ARCHIVED",
-        "source_capture_source_id": null,
-        "source_capture_url": null
+        "source_capture_status": "HISTORICAL_HASH_RECORDED_NOT_RECAPTURED",
+        "source_capture_source_id": "BD_BIDA_PROCEDURE_2023_29_MAY",
+        "source_capture_url": "https://www.dpp.gov.bd/upload_file/gazettes/50274_17214.pdf",
+        "source_capture_bytes": 457812,
+        "source_capture_content_type": "application/pdf",
+        "source_capture_retrieved_at_utc": "2026-12-10T20:10:53.297518+00:00",
+        "source_hash_verification_note": "Historical hash/size record only; latest acquisition artifact omitted this PDF. Recapture and recompute before current byte-integrity assertion."
       },
       "additional_scope_note": " The file previously labelled as the 21 May 2023 BIDA Procedure is actually the 2018 Economic Zones visa/work-permit guideline and must not be relied upon for INC-006. The 29 May 2023 DPP Gazette copy is the corrected primary source candidate.",
-      "source_document_hash": null,
-      "source_hash_source_id": null,
-      "source_hash_status": "SOURCE_NOT_ARCHIVED"
+      "source_document_hash": "42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c",
+      "source_hash_source_id": "BD_BIDA_PROCEDURE_2023_29_MAY",
+      "source_hash_status": "HISTORICAL_HASH_RECORDED_NOT_RECAPTURED"
     },
     {
       "rule_id": "INC-007",
