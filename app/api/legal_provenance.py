@@ -685,6 +685,8 @@ async def record_legal_proposition_approval(
     if existing_citation and str(existing_citation).strip() != str(mapping["provision_citation"]).strip():
         raise HTTPException(409, "The proposition provision citation conflicts with the persisted rule-to-source mapping.")
     authority["provision_citation"] = mapping["provision_citation"]
+    authority["mapping_id"] = str(mapping["id"])
+    authority["mapping_kind"] = mapping["mapping_kind"]
     authority["authentication_status"] = "VERIFIED_PRIMARY_SOURCE"
 
     temporal_versions = [
@@ -702,6 +704,8 @@ async def record_legal_proposition_approval(
         "reviewer_qualification_verified_at": qualification["verified_at"].isoformat() if hasattr(qualification["verified_at"], "isoformat") else str(qualification["verified_at"]),
         "rationale": body.rationale,
         "approved_rule_id": rule_id,
+        "approved_mapping_id": str(mapping["id"]),
+        "approved_provision_citation": str(mapping["provision_citation"]),
         "approved_by": str(body.reviewer_id),
         "approved_source_sha256": str(authority["source_sha256"]).lower(),
         "approved_effective_from": str(temporal["effective_from"]),
