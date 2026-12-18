@@ -186,6 +186,14 @@ async def test_empty_explicit_persisted_registry_does_not_fall_back_to_candidate
     )
     assert gate["authorized"] is False
     assert gate["status"] == "MISSING_PROPOSITION"
+    missing_snapshot_gate = proposition_authorization_status(
+        "AGM-001",
+        qualified_legal_reviewer_ids=frozenset(),
+        proposition_registry=None,
+        require_persisted=True,
+    )
+    assert missing_snapshot_gate["authorized"] is False
+    assert missing_snapshot_gate["reason"] == "PERSISTED_PROPOSITION_MISSING"
 
 
 @pytest.mark.asyncio
