@@ -31,6 +31,102 @@ def upgrade() -> None:
             "through an approved, audited process, then rerun this migration."
         )
 
+    op.add_column(
+        "companies",
+        sa.Column("private_company_share_transfer_restriction_verified", sa.Boolean(), nullable=False, server_default=sa.false()),
+        schema="public",
+    )
+    op.add_column(
+        "companies",
+        sa.Column("private_company_share_transfer_restriction_evidence_ref", sa.Text(), nullable=True),
+        schema="public",
+    )
+    op.add_column(
+        "companies",
+        sa.Column("private_company_public_invitation_prohibition_verified", sa.Boolean(), nullable=False, server_default=sa.false()),
+        schema="public",
+    )
+    op.add_column(
+        "companies",
+        sa.Column("private_company_public_invitation_prohibition_evidence_ref", sa.Text(), nullable=True),
+        schema="public",
+    )
+    op.add_column(
+        "companies",
+        sa.Column("private_company_member_limit_verified", sa.Boolean(), nullable=False, server_default=sa.false()),
+        schema="public",
+    )
+    op.add_column(
+        "companies",
+        sa.Column("private_company_member_count", sa.Integer(), nullable=True),
+        schema="public",
+    )
+    op.add_column(
+        "companies",
+        sa.Column("private_company_member_limit_evidence_ref", sa.Text(), nullable=True),
+        schema="public",
+    )
+    op.add_column(
+        "companies",
+        sa.Column("private_company_employee_exclusion_verified", sa.Boolean(), nullable=False, server_default=sa.false()),
+        schema="public",
+    )
+    op.add_column(
+        "companies",
+        sa.Column("private_company_joint_holders_counted_once_verified", sa.Boolean(), nullable=False, server_default=sa.false()),
+        schema="public",
+    )
+    op.add_column(
+        "companies",
+        sa.Column("private_company_classification_verified_at", sa.DateTime(timezone=True), nullable=True),
+        schema="public",
+    )
+    op.add_column(
+        "companies",
+        sa.Column("private_company_classification_verified_by", sa.dialects.postgresql.UUID(as_uuid=True), nullable=True),
+        schema="public",
+    )
+    op.create_foreign_key(
+        "fk_companies_private_classification_verified_by_users",
+        "companies",
+        "users",
+        ["private_company_classification_verified_by"],
+        ["id"],
+        source_schema="public",
+        referent_schema="public",
+        ondelete="RESTRICT",
+    )
+    op.create_check_constraint(
+        "ck_companies_private_member_count_range",
+        "companies",
+        "private_company_member_count IS NULL OR "
+        "private_company_member_count BETWEEN 1 AND 50",
+        schema="public",
+    )
+    op.create_check_constraint(
+        "ck_companies_private_classification_provenance",
+        "companies",
+        "NOT (private_company_share_transfer_restriction_verified "
+        "OR private_company_public_invitation_prohibition_verified "
+        "OR private_company_member_limit_verified "
+        "OR private_company_employee_exclusion_verified "
+        "OR private_company_joint_holders_counted_once_verified) OR ("
+        "private_company_share_transfer_restriction_verified "
+        "AND private_company_share_transfer_restriction_evidence_ref IS NOT NULL "
+        "AND btrim(private_company_share_transfer_restriction_evidence_ref) <> '' "
+        "AND private_company_public_invitation_prohibition_verified "
+        "AND private_company_public_invitation_prohibition_evidence_ref IS NOT NULL "
+        "AND btrim(private_company_public_invitation_prohibition_evidence_ref) <> '' "
+        "AND private_company_member_limit_verified "
+        "AND private_company_employee_exclusion_verified "
+        "AND private_company_joint_holders_counted_once_verified "
+        "AND private_company_member_count BETWEEN 1 AND 50 "
+        "AND private_company_member_limit_evidence_ref IS NOT NULL "
+        "AND btrim(private_company_member_limit_evidence_ref) <> '' "
+        "AND private_company_classification_verified_at IS NOT NULL "
+        "AND private_company_classification_verified_by IS NOT NULL)",
+        schema="public",
+    )
     op.create_check_constraint(
         "ck_companies_private_limited_only",
         "companies",
