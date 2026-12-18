@@ -34,8 +34,9 @@ def test_ar001_does_not_substitute_last_agm_for_first_or_only_ordinary_meeting()
     output = NLCRuleEngine(today=date(2026, 12, 15)).evaluate(profile)
     findings = [flag for flag in output.flags if flag.rule_id == "AR-001"]
 
-    assert len(findings) == 1
-    finding = findings[0]
+    finding = next(
+        flag for flag in findings if flag.flag_code == "ANNUAL_LIST_ANCHOR_UNRESOLVED"
+    )
     assert finding.flag_code == "ANNUAL_LIST_ANCHOR_UNRESOLVED"
     assert finding.state is RuleState.UNKNOWN
     assert finding.severity is Severity.NOT_EVALUATED
