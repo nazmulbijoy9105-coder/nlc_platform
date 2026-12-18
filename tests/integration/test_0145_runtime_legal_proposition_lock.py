@@ -60,6 +60,8 @@ async def test_source_and_reviewer_mutation_triggers_share_runtime_barrier(db):
         "legal_sources": "legal_sources_runtime_authority_barrier",
         "legal_reviewer_qualification_registry":
             "legal_reviewer_qualification_runtime_authority_barrier",
+        "legal_source_authentications":
+            "legal_source_authentications_runtime_authority_barrier",
     }
     for table, trigger in expected.items():
         result = await db.execute(
@@ -111,3 +113,23 @@ async def test_legacy_evaluation_insert_is_rejected_and_locked_runtime_insert_is
             text("SELECT public.nlc_lock_runtime_legal_propositions()")
         )
         await insert_evaluation_run()
+
+
+@pytest.mark.asyncio
+async def test_source_authentication_registry_is_forced_rls_and_append_only(db):
+    result = await db.execute(
+        text(
+            "SELECT c.relrowsecurity, c.relforcerowsecurity, "
+            "EXISTS (SELECT 1 FROM pg_trigger t "
+            " WHERE t.tgrelid = c.oid "
+            " AND t.tgname = 'legal_source_authentications_append_only' "
+            " AND NOT t.tgisinternal) AS append_only "
+            "FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace "
+            "WHERE n.nspname = 'public' "
+            "AND c.relname = 'legal_source_authentications'"
+        )
+    )
+    row = result.mappings().one()
+    assert row["relrowsecurity"] is True
+    assert row["relforcerowsecurity"] is True
+    assert row["append_only"] is True
