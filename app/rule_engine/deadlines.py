@@ -423,7 +423,13 @@ def get_deadline_definition(
             row for row in definitions
             if row.rule_id == rule_id and _matches_event_type(row, event_type)
         ]
-        return rows[0] if len(rows) == 1 else None
+        if not rows:
+            return None
+        # Historical versions may have different effective intervals while
+        # sharing one stable anchor. Return that anchor-bearing definition;
+        # the event date will select the effective version during evaluation.
+        anchors = {row.anchor_event for row in rows}
+        return rows[0] if len(anchors) == 1 else None
     return _select_definition(
         rule_id, event_date, definitions,
         event_type=event_type, timezone=timezone, enabled_only=False,
