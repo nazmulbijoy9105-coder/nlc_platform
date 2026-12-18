@@ -130,6 +130,12 @@ async def load_runtime_legal_propositions(
     # Missing rows are missing approvals, never invitations to use candidates.
     registry: dict[str, QualifiedLegalProposition] = {}
     reviewer_ids: set[str] = set()
+    # Hold database locks through the caller's transaction. The database
+    # function blocks concurrent proposition revisions, reviewer-qualification
+    # changes and source-record changes until evaluation persistence completes.
+    await session.execute(
+        text("SELECT public.nlc_lock_runtime_legal_propositions()")
+    )
     result = await session.execute(
         text(
             "SELECT proposition, reviewer_qualification_verified, "
