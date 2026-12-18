@@ -802,12 +802,9 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 "Persisted legal proposition loader unavailable; "
                 "all statutory findings remain unauthorized for this evaluation"
             )
-            from canonical_architecture.legal_proposition import (
-                QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
-            )
-            profile.legal_proposition_registry = (
-                QUALIFIED_LEGAL_PROPOSITION_REGISTRY
-            )
+            # No in-process candidate proposition may be used after a
+            # persisted approval snapshot failure.
+            profile.legal_proposition_registry = {}
             profile.qualified_legal_reviewer_ids = frozenset()
             profile.legal_proposition_load_failed = True
 
