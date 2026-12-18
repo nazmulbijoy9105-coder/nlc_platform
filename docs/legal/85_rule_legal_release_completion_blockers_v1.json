@@ -33,7 +33,7 @@
     {
       "id": "ARTIFACT_INTEGRITY",
       "required": "SHA-256 of original downloaded bytes for each relied-upon artifact",
-      "current": "The current source-hash register contains 84/85 rule-to-source SHA-256 mappings across 10 unique primary-source byte artifacts; INC-006 remains without captured primary-source bytes. The older 85/85 / 11-artifact statement is not supported by the current hash register. Shared hashes reflect rules using the same captured source artifact. Hash coverage does not establish authentication or amendment-chain completeness.",
+      "current": "85/85 rule-to-source hash links are now represented. The latest acquisition artifact remains 84/85 current captures: INC-006 uses a historical 2026-12-10 hash/size record that has not been recaptured or recomputed in the latest acquisition. No claim of current byte verification or legal authentication is made.",
       "status": "OPEN",
       "completion_evidence": "Preserved original/issuer-source bytes, SHA-256 computed from exact downloaded bytes, retrieval timestamp, URL, content type, byte length, artifact custody and source identity. Primary-source hash coverage is 85/85 in the dedicated hash register; amendment-source chain hashes and legal authenticity remain separate checks. GitHub Actions workflow write permission must be enabled or the generated register updates must be applied by an authorised writer."
     },
