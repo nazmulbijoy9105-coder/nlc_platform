@@ -121,7 +121,7 @@ def test_enabled_deadline_rejects_revoked_or_mismatched_approval():
     event.decision = "APPROVED"
     event.event_metadata["source_artifact_sha256"] = "b" * 64
     assert not _deadline_activation_is_authorized(
-        definition, source, mapping, legal_rule, event
+        definition, source, mapping, legal_rule, event, legal_metadata
     )
 
 
@@ -129,7 +129,7 @@ def test_enabled_deadline_requires_independent_legal_verification():
     definition, source, mapping, legal_rule, event = _fixture()
     legal_rule.verification_status = "PENDING"
     assert not _deadline_activation_is_authorized(
-        definition, source, mapping, legal_rule, event
+        definition, source, mapping, legal_rule, event, legal_metadata
     )
 
 
