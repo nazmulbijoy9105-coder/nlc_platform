@@ -298,16 +298,31 @@ def verify_worker_runtime_security(**kwargs: Any) -> None:
     global _worker_runtime_verified
 
     async def _verify_and_dispose() -> None:
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+
         from app.models.database import (
+            AsyncSessionLocal,
             dispose_engine,
+            set_catalog_context,
             verify_runtime_database_role,
         )
+        from app.rule_engine.deadline_repository import load_deadline_registry
 
         try:
             await verify_runtime_database_role()
+            # Each worker process owns its own immutable registry snapshot.
+            # Use the signed read-only catalogue principal; an empty RLS
+            # principal must not silently produce an empty registry.
+            async with AsyncSessionLocal() as session:
+                await set_catalog_context(session)
+                await load_deadline_registry(
+                    session,
+                    as_of=datetime.now(ZoneInfo("Asia/Dhaka")).date(),
+                )
         finally:
-            # The verification connection must not be inherited by later
-            # task event loops or retained across their lifecycle.
+            # The verification/registry connections must not be inherited by
+            # later task event loops or retained across their lifecycle.
             await dispose_engine()
 
     try:
