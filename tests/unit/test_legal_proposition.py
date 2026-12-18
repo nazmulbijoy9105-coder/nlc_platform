@@ -481,6 +481,16 @@ def test_qualified_internal_legal_reviewer_does_not_require_external_counsel_sig
     )
 
     reviewer_id = "internal-bangladesh-legal-practitioner"
+    from datetime import UTC, datetime, timedelta
+
+    now = datetime.now(UTC)
+    versions = ({
+        "version_id": "companies-act-1994-v1",
+        "source_record_id": "source-1",
+        "source_sha256": "b" * 64,
+        "effective_from": "1994-09-12",
+        "effective_to_exclusive": None,
+    },)
     adjudication = {
         "status": "APPROVED",
         "reviewer_id": reviewer_id,
@@ -488,11 +498,34 @@ def test_qualified_internal_legal_reviewer_does_not_require_external_counsel_sig
         "reviewer_qualification_verified": True,
         "reviewer_qualification_evidence_ref": "credential-record:test-only",
         "reviewer_qualification_verified_by": "authorised-product-owner",
-        "reviewer_qualification_verified_at": "2026-12-11T00:00:00Z",
+        "reviewer_qualification_verified_at": now.isoformat(),
         "reviewer_qualification_source_sha256": "a" * 64,
+        "approved_rule_id": "AGM-001",
+        "approved_source_sha256": "b" * 64,
+        "approved_effective_from": "1994-09-12",
+        "approved_effective_to_exclusive": None,
+        "approved_temporal_versions": list(versions),
+        "approval_reference": "review-record:test-only",
+        "approved_at": (now - timedelta(days=1)).isoformat(),
+        "expires_at": (now + timedelta(days=30)).isoformat(),
     }
     assert _qualified_legal_reviewer_adjudication(
-        adjudication, frozenset({reviewer_id})
+        adjudication,
+        frozenset({reviewer_id}),
+        rule_id="AGM-001",
+        source_sha256="b" * 64,
+        effective_from=date(1994, 9, 12),
+        effective_to_exclusive=None,
+        temporal_versions=versions,
+    )
+    assert not _qualified_legal_reviewer_adjudication(
+        {**adjudication, "expires_at": (now - timedelta(seconds=1)).isoformat()},
+        frozenset({reviewer_id}),
+        rule_id="AGM-001",
+        source_sha256="b" * 64,
+        effective_from=date(1994, 9, 12),
+        effective_to_exclusive=None,
+        temporal_versions=versions,
     )
 
 
