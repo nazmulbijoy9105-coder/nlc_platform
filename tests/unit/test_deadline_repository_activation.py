@@ -45,6 +45,20 @@ def _fixture():
         rationale="Exact statutory provision mapping for the first AGM deadline.",
     )
     legal_rule = SimpleNamespace(verification_status="VERIFIED")
+    legal_source = SimpleNamespace(
+        source_status="VERIFIED_PRIMARY_SOURCE",
+        official_source_uri=source.official_url,
+        source_text_sha256=source.artifact_sha256,
+        source_verified_by="Independent source reviewer",
+        source_verified_at=date(2026, 1, 1),
+        source_verification_rationale="Exact primary source bytes and provision checked.",
+        operative_interval_status="RESOLVED",
+        operative_interval_from=date(1994, 9, 12),
+        operative_interval_to_exclusive=None,
+        legal_validation_status="SOURCE_AND_TEMPORAL_VALIDATION_COMPLETE",
+        candidate_provisions=(mapping.provision_citation,),
+    )
+    legal_metadata = SimpleNamespace(legal_source=legal_source)
     metadata = {
         "reviewer_id": str(actor_id),
         "reviewer_name": "Authorized Reviewer",
@@ -82,7 +96,7 @@ def _fixture():
         deadline_definition_id=definition_id,
         event_metadata=metadata,
     )
-    return definition, source, mapping, legal_rule, event
+    return definition, source, mapping, legal_rule, event, legal_metadata
 
 
 def test_enabled_deadline_requires_matching_persisted_super_admin_approval():
@@ -90,18 +104,18 @@ def test_enabled_deadline_requires_matching_persisted_super_admin_approval():
 
 
 def test_enabled_deadline_without_approval_fails_closed():
-    definition, source, mapping, legal_rule, _ = _fixture()
+    definition, source, mapping, legal_rule, _, legal_metadata = _fixture()
     assert not _deadline_activation_is_authorized(
-        definition, source, mapping, legal_rule, None
+        definition, source, mapping, legal_rule, None, legal_metadata
     )
 
 
 def test_enabled_deadline_rejects_revoked_or_mismatched_approval():
-    definition, source, mapping, legal_rule, event = _fixture()
+    definition, source, mapping, legal_rule, event, legal_metadata = _fixture()
     event.event_type = "PRODUCT_OWNER_REVOKED"
     event.decision = "REVOKED"
     assert not _deadline_activation_is_authorized(
-        definition, source, mapping, legal_rule, event
+        definition, source, mapping, legal_rule, event, legal_metadata
     )
     event.event_type = "PRODUCT_OWNER_APPROVED"
     event.decision = "APPROVED"
@@ -116,4 +130,12 @@ def test_enabled_deadline_requires_independent_legal_verification():
     legal_rule.verification_status = "PENDING"
     assert not _deadline_activation_is_authorized(
         definition, source, mapping, legal_rule, event
+    )
+
+
+def test_enabled_deadline_requires_authenticated_source_and_resolved_interval():
+    definition, source, mapping, legal_rule, event, legal_metadata = _fixture()
+    legal_metadata.legal_source.source_status = "UNVERIFIED_CANDIDATE"
+    assert not _deadline_activation_is_authorized(
+        definition, source, mapping, legal_rule, event, legal_metadata
     )
