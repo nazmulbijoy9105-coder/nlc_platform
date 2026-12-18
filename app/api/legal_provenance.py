@@ -240,17 +240,20 @@ def _source_state(source: LegalSource) -> str:
 def _product_owner_acceptance_is_active(
     event: LegalRuleReleaseEvent | None,
     rule_id: str,
+    current_source_authentication: LegalSourceAuthentication | None = None,
 ) -> bool:
-    """Validate an immutable product-owner acceptance snapshot, not legal verification."""
+    """Validate an immutable owner decision against the latest source-auth record."""
     if (
         event is None
         or event.event_type != "PRODUCT_OWNER_APPROVED"
         or event.decision != "APPROVED"
         or event.created_at is None
+        or current_source_authentication is None
     ):
         return False
     metadata = event.event_metadata if isinstance(event.event_metadata, dict) else {}
     digest = metadata.get("source_artifact_sha256")
+    auth_digest = metadata.get("source_authentication_artifact_sha256")
     return bool(
         metadata.get("reviewer_id")
         and metadata.get("reviewer_name")
@@ -263,8 +266,14 @@ def _product_owner_acceptance_is_active(
         and metadata.get("effective_from")
         and metadata.get("mapping_rationale")
         and metadata.get("acceptance_rationale")
+        and current_source_authentication.id == metadata.get("source_authentication_id")
+        and current_source_authentication.source_id == event.source_id
+        and current_source_authentication.authentication_status == "VERIFIED_PRIMARY_SOURCE"
+        and current_source_authentication.artifact_sha256 == digest == auth_digest
+        and str(current_source_authentication.authenticated_by) == metadata.get("source_authenticated_by")
+        and str(current_source_authentication.authenticated_by) != str(event.actor_id)
+        and current_source_authentication.authenticated_at.isoformat() == metadata.get("source_authenticated_at")
     )
-
 
 # Curated official-register references. These are references only: no file bytes,
 # amendments, provision interpretation or legal verification are inferred here.
@@ -1013,6 +1022,12 @@ async def record_product_owner_decision(
             "source_authenticated_at": (
                 source_authentication.authenticated_at.isoformat() if source_authentication else None
             ),
+            "source_authentication_artifact_sha256": (
+                source_authentication.artifact_sha256 if source_authentication else None
+            ),
+            "source_authentication_evidence_reference": (
+                source_authentication.evidence_reference if source_authentication else None
+            ),
             "provision_citation": mapping.provision_citation,
             "mapping_rationale": mapping.rationale,
             "effective_from": (
@@ -1092,6 +1107,23 @@ async def get_product_release_status(
         )
     ).scalars().all()
 
+    latest_authentication_by_source: dict[UUID, LegalSourceAuthentication] = {}
+    source_ids = sorted({event.source_id for event in events if event.source_id})
+    if source_ids:
+        authentication_rows = (
+            await db.execute(
+                select(LegalSourceAuthentication)
+                .where(LegalSourceAuthentication.source_id.in_(source_ids))
+                .order_by(
+                    LegalSourceAuthentication.source_id,
+                    LegalSourceAuthentication.created_at.desc(),
+                    LegalSourceAuthentication.id.desc(),
+                )
+            )
+        ).scalars().all()
+        for authentication in authentication_rows:
+            latest_authentication_by_source.setdefault(authentication.source_id, authentication)
+
     latest_by_rule: dict[str, LegalRuleReleaseEvent] = {}
     for release_event in events:
         if release_event.rule_id and release_event.rule_id not in latest_by_rule:
@@ -1105,7 +1137,11 @@ async def get_product_release_status(
             if rule_event and isinstance(rule_event.event_metadata, dict)
             else {}
         )
-        accepted = _product_owner_acceptance_is_active(rule_event, rule_id)
+        accepted = _product_owner_acceptance_is_active(
+            rule_event,
+            rule_id,
+            latest_authentication_by_source.get(rule_event.source_id) if rule_event and rule_event.source_id else None,
+        )
         rule_statuses.append({
             "rule_id": rule_id,
             "product_release_status": "ACTIVE" if accepted else (
