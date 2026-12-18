@@ -90,6 +90,20 @@ async def test_source_and_reviewer_mutation_triggers_share_runtime_barrier(db):
         )
     )
     assert auth_guard.scalar_one() is True
+    auth_function = await db.execute(
+        text(
+            "SELECT p.prosecdef, "
+            "has_function_privilege('nlc_app_role', p.oid, 'EXECUTE') AS app_can_execute, "
+            "p.proconfig "
+            "FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace "
+            "WHERE n.nspname = 'public' "
+            "AND p.proname = 'nlc_is_legal_source_artifact_authenticated'"
+        )
+    )
+    auth_function_row = auth_function.mappings().one()
+    assert auth_function_row["prosecdef"] is True
+    assert auth_function_row["app_can_execute"] is True
+    assert "row_security=off" in auth_function_row["proconfig"]
 
 @pytest.mark.asyncio
 async def test_legacy_evaluation_insert_is_rejected_and_locked_runtime_insert_is_allowed(
