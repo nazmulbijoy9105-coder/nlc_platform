@@ -106,7 +106,7 @@ class DeadlineDefinition:
             self.deadline_direction != "BEFORE_EVENT" or self.exclude_trigger_day is not True
         ):
             raise ValueError("clear-day counting requires a pre-event deadline that excludes the trigger day")
-        if self.rule_id in {"AGM-003", "AGM-004"} and (
+        if self.enabled and self.rule_id in {"AGM-003", "AGM-004"} and (
             self.deadline_direction != "BEFORE_EVENT"
             or self.counting_convention != "CLEAR_DAYS"
         ):
