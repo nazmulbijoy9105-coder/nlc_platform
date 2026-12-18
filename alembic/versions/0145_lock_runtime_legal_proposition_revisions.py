@@ -3,6 +3,9 @@
 Revision ID: 0145_lock_runtime_legal_proposition_revisions
 Revises: 0144_revoke_audit_role_rls_helpers
 """
+import json
+from pathlib import Path
+
 from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
@@ -14,6 +17,74 @@ depends_on = None
 
 
 def upgrade() -> None:
+    # Persist the exact RJSC-only rule boundary in PostgreSQL so database
+    # approval and release gates do not rely solely on Python constants.
+    scope_path = Path(__file__).resolve().parents[2] / "canonical_architecture" / "rjsc_scope_registry_v1.json"
+    scope_payload = json.loads(scope_path.read_text(encoding="utf-8"))
+    if (
+        scope_payload.get("schema") != "nlc.rule-assessment-scope"
+        or scope_payload.get("assessment_scope") != "RJSC_ONLY"
+        or len(scope_payload.get("rules", [])) != scope_payload.get("expected_rule_count")
+    ):
+        raise RuntimeError("Cannot persist an invalid RJSC-only rule scope registry")
+    op.create_table(
+        "legal_rule_assessment_scope",
+        sa.Column("rule_id", sa.String(50), sa.ForeignKey("legal_rules.rule_id", ondelete="RESTRICT"), primary_key=True),
+        sa.Column("scope_version", sa.String(100), nullable=False),
+        sa.Column("scope_class", sa.String(32), nullable=False),
+        sa.Column("score_eligible", sa.Boolean(), nullable=False),
+        sa.Column("risk_eligible", sa.Boolean(), nullable=False),
+        sa.Column("rescue_eligible", sa.Boolean(), nullable=False),
+        sa.Column("release_eligible", sa.Boolean(), nullable=False),
+        sa.Column("rationale", sa.Text(), nullable=False),
+        sa.Column("boundary", sa.String(160), nullable=False),
+        sa.CheckConstraint("scope_class IN ('IN_SCOPE_RJSC','OUT_OF_SCOPE')", name="ck_legal_rule_assessment_scope_class"),
+        sa.CheckConstraint("score_eligible = (scope_class = 'IN_SCOPE_RJSC')", name="ck_legal_rule_assessment_scope_score"),
+        sa.CheckConstraint("risk_eligible = (scope_class = 'IN_SCOPE_RJSC')", name="ck_legal_rule_assessment_scope_risk"),
+        sa.CheckConstraint("rescue_eligible = (scope_class = 'IN_SCOPE_RJSC')", name="ck_legal_rule_assessment_scope_rescue"),
+        sa.CheckConstraint("release_eligible = (scope_class = 'IN_SCOPE_RJSC')", name="ck_legal_rule_assessment_scope_release"),
+    )
+    scope_table = sa.table(
+        "legal_rule_assessment_scope",
+        sa.column("rule_id", sa.String()),
+        sa.column("scope_version", sa.String()),
+        sa.column("scope_class", sa.String()),
+        sa.column("score_eligible", sa.Boolean()),
+        sa.column("risk_eligible", sa.Boolean()),
+        sa.column("rescue_eligible", sa.Boolean()),
+        sa.column("release_eligible", sa.Boolean()),
+        sa.column("rationale", sa.Text()),
+        sa.column("boundary", sa.String()),
+    )
+    scope_version = scope_payload["scope_version"]
+    scope_rows = []
+    seen_rule_ids = set()
+    for row in scope_payload["rules"]:
+        rule_id = row.get("rule_id")
+        if not isinstance(rule_id, str) or not rule_id.strip() or rule_id in seen_rule_ids:
+            raise RuntimeError("RJSC scope registry contains a missing or duplicate rule ID")
+        seen_rule_ids.add(rule_id)
+        scope_rows.append({
+            "rule_id": rule_id,
+            "scope_version": scope_version,
+            "scope_class": row["scope_class"],
+            "score_eligible": row["score_eligible"],
+            "risk_eligible": row["risk_eligible"],
+            "rescue_eligible": row["rescue_eligible"],
+            "release_eligible": row["release_eligible"],
+            "rationale": row["rationale"],
+            "boundary": row["boundary"],
+        })
+    if len(scope_rows) != 85:
+        raise RuntimeError("RJSC scope registry must contain exactly 85 unique rules")
+    op.bulk_insert(scope_table, scope_rows)
+    op.execute("ALTER TABLE public.legal_rule_assessment_scope ENABLE ROW LEVEL SECURITY")
+    op.execute("ALTER TABLE public.legal_rule_assessment_scope FORCE ROW LEVEL SECURITY")
+    op.execute("CREATE POLICY legal_rule_assessment_scope_staff_read ON public.legal_rule_assessment_scope FOR SELECT USING (public.nlc_current_user_is_staff())")
+    op.execute("REVOKE ALL ON public.legal_rule_assessment_scope FROM PUBLIC")
+    op.execute("REVOKE ALL ON public.legal_rule_assessment_scope FROM nlc_app_role")
+    op.execute("GRANT SELECT ON public.legal_rule_assessment_scope TO nlc_app_role")
+
     # Independent source authenticity is persisted separately from legal approval.
     op.create_table(
         "legal_source_authentications",
@@ -256,6 +327,17 @@ def upgrade() -> None:
                 hashtextextended(NEW.rule_id, 0)
             );
 
+            IF NEW.validation_state = 'VALIDATED' AND NOT EXISTS (
+                SELECT 1 FROM public.legal_rule_assessment_scope AS scope
+                 WHERE scope.rule_id = NEW.rule_id
+                   AND scope.scope_class = 'IN_SCOPE_RJSC'
+                   AND scope.score_eligible IS TRUE
+                   AND scope.risk_eligible IS TRUE
+                   AND scope.rescue_eligible IS TRUE
+                   AND scope.release_eligible IS TRUE
+            ) THEN
+                RAISE EXCEPTION 'Only explicitly in-scope RJSC rules may receive product legal approval';
+            END IF;
             IF NEW.validation_state = 'VALIDATED' THEN
                 IF NEW.adjudication->>'approved_rule_id' IS DISTINCT FROM NEW.rule_id
                    OR NEW.adjudication->>'approved_by' IS DISTINCT FROM NEW.adjudication->>'reviewer_id'
@@ -417,6 +499,7 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    op.drop_table("legal_rule_assessment_scope")
     op.execute("ALTER TABLE public.legal_proposition_versions DROP CONSTRAINT IF EXISTS ck_legal_proposition_approval_binding")
     op.execute("DROP TRIGGER IF EXISTS legal_source_authentications_runtime_authority_barrier ON public.legal_source_authentications")
     op.execute("DROP TRIGGER IF EXISTS legal_source_authentications_validate ON public.legal_source_authentications")
