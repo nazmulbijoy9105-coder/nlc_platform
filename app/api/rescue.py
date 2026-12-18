@@ -348,8 +348,8 @@ async def create_rescue_plan(
     profile.catalogue_identity_conflicts = catalogue_identity_conflicts
 
     # Rescue evaluations use the same persisted legal approval snapshot as
-    # ordinary compliance evaluations. If the loader is unavailable, retain
-    # candidate-only propositions so no statutory rescue finding is authorized.
+    # ordinary compliance evaluations. If the loader is unavailable, abort the
+    # request rather than continuing with an unverified proposition snapshot.
     try:
         from app.services.legal_proposition_runtime import (
             load_runtime_legal_propositions,
