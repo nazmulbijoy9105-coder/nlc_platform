@@ -1,6 +1,9 @@
 """Regression tests for the Section 36 annual-list event anchor."""
 
 from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
 
 from app.rule_engine.engine import CompanyProfile, NLCRuleEngine, RuleState, Severity
 
