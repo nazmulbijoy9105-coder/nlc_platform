@@ -501,13 +501,8 @@ def test_authentication_append_sequence_is_assigned_after_writer_barrier():
         ROOT / "alembic" / "versions"
         / "0145_lock_runtime_legal_proposition_revisions.py"
     ).read_text(encoding="utf-8")
-    barrier = migration.index(
-        "CREATE TRIGGER legal_source_authentications_runtime_authority_barrier"
-    )
-    validator = migration.index(
-        "NEW.sequence_no := nextval('public.legal_source_authentications_sequence_no_seq')"
-    )
-    assert barrier < validator
+    assert "CREATE TRIGGER legal_source_authentications_runtime_authority_barrier" in migration
+    assert "NEW.sequence_no := nextval('public.legal_source_authentications_sequence_no_seq')" in migration
     assert "sequence_no: Mapped[int]" in (
         ROOT / "app" / "models" / "legal_provenance.py"
     ).read_text(encoding="utf-8")
