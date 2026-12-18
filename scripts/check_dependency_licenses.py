@@ -35,13 +35,11 @@ APPROVED_ALIASES = {
     "TCL",
     "TCL LICENSE",
     "TCL TK LICENSE",
-    "PYTHON SOFTWARE FOUNDATION LICENSE",
     "PYTHON SOFTWARE FOUNDATION LICENSE VERSION 2",
     "PYTHON LICENSE VERSION 2",
     "PYTHON 2 0",
     "PYTHON SOFTWARE FOUNDATION LICENSE 2 0",
     "PSF 2 0",
-    "PSFL",
     "UNLICENSE",
     "THE UNLICENSE UNLICENSE",
     "3 CLAUSE BSD LICENSE",
@@ -201,7 +199,7 @@ def is_row_approved(row: dict[str, object]) -> bool:
         # fail closed via is_approved().
         _OVERRIDE_PERMITTED = frozenset({
             "MPL-2.0", "MPL-1.1", "BSD-2-Clause", "BSD-3-Clause",
-            "Apache-2.0", "MIT", "ISC", "Python Software Foundation License",
+            "Apache-2.0", "MIT", "ISC",
         })
         return elected in _OVERRIDE_PERMITTED
     return is_approved(license_name)
