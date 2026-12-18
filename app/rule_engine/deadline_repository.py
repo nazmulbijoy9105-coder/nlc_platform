@@ -129,6 +129,21 @@ def _deadline_activation_is_authorized(
         and metadata.get("deadline_direction") == definition.deadline_direction
         and metadata.get("deadline_counting_convention") == definition.counting_convention
         and metadata.get("deadline_days") == definition.deadline_days
+        and metadata.get("deadline_exclude_trigger_day") == definition.exclude_trigger_day
+        and metadata.get("deadline_adjustment") == definition.adjustment
+        and metadata.get("deadline_weekend_days") == definition.weekend_days
+        and metadata.get("deadline_holidays") == definition.holidays
+        and metadata.get("deadline_holiday_calendar_complete") == definition.holiday_calendar_complete
+        and metadata.get("deadline_holiday_calendar_start") == (
+            definition.holiday_calendar_start.isoformat()
+            if definition.holiday_calendar_start else None
+        )
+        and metadata.get("deadline_holiday_calendar_end") == (
+            definition.holiday_calendar_end.isoformat()
+            if definition.holiday_calendar_end else None
+        )
+        and metadata.get("deadline_holiday_calendar_version") == definition.holiday_calendar_version
+        and metadata.get("deadline_holiday_source_citation") == definition.holiday_source_citation
     )
 
 
@@ -263,6 +278,9 @@ async def load_deadline_registry(
                 exclude_trigger_day=definition.exclude_trigger_day,
                 holiday_calendar_version=definition.holiday_calendar_version,
                 holiday_source_citation=definition.holiday_source_citation,
+                holiday_calendar_complete=definition.holiday_calendar_complete,
+                holiday_calendar_start=definition.holiday_calendar_start,
+                holiday_calendar_end=definition.holiday_calendar_end,
                 holiday_dates_present=bool(holiday_dates),
                 holiday_dates=holiday_dates,
                 weekend_days=frozenset(int(item) for item in (definition.weekend_days or [])),
