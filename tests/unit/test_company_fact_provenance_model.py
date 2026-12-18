@@ -73,3 +73,35 @@ def test_persisted_fact_converts_to_shared_finding_provenance_contract() -> None
     assert record.asserted_by == str(fact.asserted_by)
     assert record.trust_level.value == "AUTHORIZED_DOCUMENT_BACKED"
     assert "has not yet been verified" in record.finding_disclosure
+
+
+def test_reference_backed_fact_persists_structured_source_without_document_fields() -> None:
+    reviewer_id = uuid.uuid4()
+    source_date = date(2026, 11, 30)
+    fact = CompanyFact(
+        id=uuid.uuid4(),
+        company_id=uuid.uuid4(),
+        fact_key="incorporation_date",
+        fact_value="2020-01-15",
+        trust_level="AUTHORIZED_REFERENCE_BACKED",
+        asserted_by=uuid.uuid4(),
+        observed_on=date(2026, 12, 1),
+        source_reference="RJSC:INC-CERT:2020-001",
+        source_type="RJSC_PORTAL",
+        source_date=source_date,
+        source_issuer="RJSC",
+        verification_status="VERIFIED",
+        verified_by=reviewer_id,
+        verified_at=datetime(2026, 12, 2, 10, tzinfo=timezone.utc),
+        verification_note="Checked the company identifier against the RJSC source record.",
+    )
+
+    payload = fact.provenance_payload()
+    record = fact.to_fact_record()
+
+    assert payload["source_type"] == "RJSC_PORTAL"
+    assert payload["source_date"] == source_date.isoformat()
+    assert payload["source_issuer"] == "RJSC"
+    assert payload["document_id"] is None
+    assert record.is_verified_authoritative_fact is True
+    assert record.is_verified_document_fact is False

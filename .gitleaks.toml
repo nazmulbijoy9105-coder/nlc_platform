@@ -1,0 +1,12 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Legal rule fact_key values are schema identifiers, not credentials."
+regexTarget = "line"
+paths = [
+  '''docs/legal/85_rule_consolidated_authority_register_v1\.json''',
+]
+regexes = [
+  '''"fact_key"\s*:\s*"[a-z][a-z0-9_]*"''',
+]

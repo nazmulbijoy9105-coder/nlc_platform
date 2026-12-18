@@ -61,7 +61,7 @@ def test_85_rule_catalogue_matches_source_review_register_and_engine_allowlist()
             assert status == "REVIEW_REQUIRED"
 
 
-def test_product_scoring_needs_qualified_reviewed_allowlist_but_no_external_counsel_gate(monkeypatch):
+def test_verified_rule_id_allowlist_does_not_replace_runtime_proposition_authorization(monkeypatch):
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AUD-001"}))
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AUD-001"}))
@@ -87,10 +87,10 @@ def test_product_scoring_needs_qualified_reviewed_allowlist_but_no_external_coun
     assert finding.eval_state == "VIOLATION"
     assert finding.score_impact > 0
     assert engine_module.VERIFIED_RULE_IDS == frozenset({"AUD-001"})
-    # This trusted VERIFIED_RULE_IDS fixture represents authenticated source
-    # evidence, qualified Bangladesh practitioner review and a separate owner
-    # disposition. No additional independent external-counsel approval is required.
-    assert output.score_breakdown.category_deductions["AUD"] > 0
+    # A candidate ID allowlist alone does not prove persisted proposition,
+    # reviewer, source-artifact and temporal authorization.
+    assert finding.detail.get("statutory_finding_authorized") is not True
+    assert output.score_breakdown.category_deductions["AUD"] == 0
 
 
 def test_unverified_candidate_remains_non_authoritative_without_counsel_gate(monkeypatch):
