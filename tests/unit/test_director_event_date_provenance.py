@@ -36,3 +36,17 @@ def test_profile_builder_accepts_the_same_injected_evaluation_date():
     assert "as_of_date: date | None = None" in source
     assert "assessment_date = as_of_date or date.today()" in source
     assert "row.financial_year == assessment_date.year" in source
+
+
+def test_director_service_requires_evidence_for_verified_event_dates_and_avoids_static_deadlines():
+    source = (ROOT / "app/services/people_service.py").read_text(encoding="utf-8")
+
+    assert "appointment_date_verified_by: uuid.UUID | None = None" in source
+    assert "departure_date_verified_by: uuid.UUID | None = None" in source
+    assert "appointment_date_evidence_ref" in source
+    assert "departure_date_evidence_ref" in source
+    assert "appointment_date + timedelta(days=14)" not in source
+    assert "departure_date + timedelta(days=14)" not in source
+    assert "departed_still_liable=False" in source
+    assert "verified appointment dates require a fact-evidence reference" in source
+    assert "verified departure dates require a fact-evidence reference" in source
