@@ -155,7 +155,7 @@ async def test_runtime_gate_accepts_qualified_internal_reviewer_without_external
 
 
 @pytest.mark.asyncio
-async def test_invalid_latest_persisted_row_does_not_replace_candidate_with_approval():
+async def test_invalid_latest_persisted_row_is_absent_not_replaced_by_candidate():
     row = _persisted_row()
     row["revision"] = "not-an-integer"
     session = _Session([{
@@ -164,8 +164,28 @@ async def test_invalid_latest_persisted_row_does_not_replace_candidate_with_appr
         "source_artifacts_verified": True,
     }])
     registry, reviewer_ids = await load_runtime_legal_propositions(session)
-    assert registry["AGM-001"] is QUALIFIED_LEGAL_PROPOSITION_REGISTRY["AGM-001"]
+    assert "AGM-001" not in registry
     assert reviewer_ids == frozenset()
+
+
+@pytest.mark.asyncio
+async def test_empty_persisted_register_returns_no_candidate_propositions():
+    session = _Session([])
+    registry, reviewer_ids = await load_runtime_legal_propositions(session)
+    assert registry == {}
+    assert reviewer_ids == frozenset()
+
+
+@pytest.mark.asyncio
+async def test_empty_explicit_persisted_registry_does_not_fall_back_to_candidates():
+    gate = proposition_authorization_status(
+        "AGM-001",
+        qualified_legal_reviewer_ids=frozenset(),
+        proposition_registry={},
+        require_persisted=True,
+    )
+    assert gate["authorized"] is False
+    assert gate["status"] == "MISSING_PROPOSITION"
 
 
 @pytest.mark.asyncio
