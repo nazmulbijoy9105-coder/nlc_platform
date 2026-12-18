@@ -6145,6 +6145,9 @@ class NLCRuleEngine:
             and f.state in (RuleState.NON_COMPLIANT, RuleState.VERIFIED_ABSENT)
             and f.eval_state == "VIOLATION"
             and f.severity in (Severity.RED, Severity.BLACK)
+            and (
+                f.detail or {}
+            ).get("private_limited_applicability", {}).get("assessment_eligible") is True
         ]
         if not actionable:
             return []
