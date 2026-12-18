@@ -247,3 +247,31 @@ The SRO 177 issue is a parent-statute translation/publication provenance issue, 
 - Gold-standard legal labels or empirical benchmark authorised: **NO**.
 
 This follow-up narrows the SRO 177 search and prevents an unsupported citation from propagating. It does not close the 12-case legal-source completeness gate.
+
+
+## 8. Prospective legislative watch — Companies Act 2026 draft (18-Dec-2026)
+
+The 2026 draft-impact pass identified a comparative PDF bearing a Government of Bangladesh / Ministry of Commerce masthead, hosted at:
+https://trw.co/wp-content/uploads/2026/12/companies-act-2026-draft-bangladesh-ministry-of-commerce.pdf
+
+The PDF is not an enacted Gazette. Its retrieved host is non-governmental and its original Ministry upload/version history has not yet been authenticated. FBCCI confirms that a Ministry of Commerce representative presented a “Company Act, 1994 (Third Amendment-2026)” proposal at its 7-Sep-2026 consultation:
+https://www.fbcci.org/web/news/fbcci-organized-a-meeting-on-the-proposed-amendments-of-the-companies-act-1994
+
+The Financial Express reported on 28-Nov-2026 that the Ministry had unveiled a draft Companies Act 2026:
+https://thefinancialexpress.com.bd/home/draft-cos-act-tightens-noose-around-transgressors
+
+The relationship between the September “Third Amendment” consultation version and the later “Companies Act, 2026” draft is not established. Treat as separate draft version records until official revision metadata proves otherwise.
+
+Observed proposal impacts on the 12-case pilot:
+- s.81: extension-application wording;
+- s.85: express electronic notices and meeting modalities;
+- s.159: 21-to-30-day charge-registration proposal;
+- new s.181A: electronic accounting records and immutable audit trail;
+- s.183 terminology plus new s.183A/183B reporting standards and small-company route;
+- s.36 and s.77: penalty/enforcement changes;
+- s.210(3): proposed deletion.
+No direct s.96 or s.34 amendment was identified in the text searched; this is not confirmation that the final draft leaves them unchanged. No s.190 heading was located in the retrieved PDF text; no inference about s.190 is permitted.
+
+**Research control:** draft text is not an operative legal anchor. Preserve current enacted law for event-date adjudication; store proposal separately; require official Ministry source, revision history, final Gazette and commencement/savings analysis before changing the source resolver.
+
+Detailed mapping: `docs/research/BD_COMPANIES_ACT_2026_DRAFT_IMPACT_ON_12_CASES_v1.md`.
