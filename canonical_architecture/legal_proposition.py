@@ -422,7 +422,7 @@ def _persisted_approval_is_current(
     ):
         return False
 
-    def _version_binding(value: Any) -> tuple[str, str, str, str, str | None] | None:
+    def _version_binding(value: Any) -> tuple[str, str, str, str, str] | None:
         if not isinstance(value, Mapping):
             return None
         version_id = str(value.get("version_id") or "")
