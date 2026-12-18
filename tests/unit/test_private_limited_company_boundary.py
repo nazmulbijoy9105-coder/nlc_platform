@@ -93,9 +93,11 @@ def test_private_company_classification_request_requires_all_statutory_criteria(
         "member_limit_verified": True,
         "employee_members_excluded": True,
         "joint_holders_counted_once": True,
+        "one_person_company_excluded_verified": True,
         "member_count": 12,
         "articles_evidence_ref": "rjsc-articles-version-2026",
         "member_register_evidence_ref": "verified-register-of-members-2026",
+        "company_registration_evidence_ref": "rjsc-incorporation-certificate-2026",
     }
     request = PrivateCompanyClassificationReviewRequest(**valid)
     assert request.member_count == 12
@@ -106,6 +108,7 @@ def test_private_company_classification_request_requires_all_statutory_criteria(
         "member_limit_verified",
         "employee_members_excluded",
         "joint_holders_counted_once",
+        "one_person_company_excluded_verified",
     ):
         invalid = {**valid, field: False}
         with pytest.raises(ValidationError):
@@ -154,9 +157,11 @@ def test_service_classification_review_rejects_incomplete_criteria_before_databa
                 member_limit_verified=True,
                 employee_members_excluded=False,
                 joint_holders_counted_once=True,
+                one_person_company_excluded_verified=True,
                 member_count=10,
                 articles_evidence_ref="articles-evidence",
                 member_register_evidence_ref="members-evidence",
+                company_registration_evidence_ref="rjsc-certificate",
                 reviewed_by=__import__("uuid").uuid4(),
             )
         )
@@ -193,6 +198,7 @@ def test_0152_migration_preflights_existing_rows_without_mutating_them():
     assert "private_company_member_count BETWEEN 1 AND 50" in migration
     assert "private_company_employee_exclusion_verified" in migration
     assert "private_company_joint_holders_counted_once_verified" in migration
+    assert "private_company_opc_exclusion_verified" in migration
     assert "private_company_classification_verified_by" in migration
     assert "Do not delete or relabel them" in migration
     assert "DELETE FROM" not in migration
@@ -227,5 +233,6 @@ def test_private_company_classification_register_uses_statutory_criteria_not_lab
     assert "prohibit" in criteria
     assert "50" in criteria
     assert "joint holders" in criteria
+    assert "section 5" in criteria
     assert "user-selected" in payload["classification_authority"]["warning"]
     assert "one person company" in payload["classification_authority"]["warning"].lower()
