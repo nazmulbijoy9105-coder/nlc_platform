@@ -150,6 +150,41 @@ class CompanyUpdateRequest(BaseModel):
 
 
 
+class PrivateCompanyClassificationReviewRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    articles_share_transfer_restriction_verified: bool
+    articles_public_invitation_prohibition_verified: bool
+    member_limit_verified: bool
+    employee_members_excluded: bool
+    joint_holders_counted_once: bool
+    member_count: int = Field(ge=1, le=50)
+    articles_evidence_ref: str = Field(min_length=5, max_length=2000)
+    member_register_evidence_ref: str = Field(min_length=5, max_length=2000)
+
+    @model_validator(mode="after")
+    def require_all_statutory_criteria(self):
+        confirmations = (
+            self.articles_share_transfer_restriction_verified,
+            self.articles_public_invitation_prohibition_verified,
+            self.member_limit_verified,
+            self.employee_members_excluded,
+            self.joint_holders_counted_once,
+        )
+        if any(value is not True for value in confirmations):
+            raise ValueError(
+                "All Companies Act section 2(1)(t) criteria must be independently verified."
+            )
+        return self
+
+
+class PrivateCompanyClassificationResponse(BaseModel):
+    company_id: str
+    classification_status: str
+    verified_at: str
+    evidence_refs: dict[str, str]
+
+
 class CompanyChargeCreateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     creation_date: date
@@ -745,6 +780,67 @@ async def create_company(
         actor_user_id=current_user.id,
     )
     return _company_to_response(company)
+
+
+@router.post(
+    "/{company_id}/private-company-classification",
+    response_model=PrivateCompanyClassificationResponse,
+    dependencies=[
+        Depends(require_roles("LEGAL_STAFF", "SUPER_ADMIN")),
+        Depends(require_company_access("company_id")),
+    ],
+    summary="Verify statutory private-company classification",
+)
+async def verify_private_company_classification(
+    company_id: uuid.UUID,
+    body: PrivateCompanyClassificationReviewRequest,
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db_for_user),
+):
+    """Record reviewer-backed Companies Act section 2(1)(t) evidence."""
+    service = CompanyService(db, actor_id=current_user.id)
+    try:
+        company = await service.record_private_company_classification(
+            company_id,
+            articles_share_transfer_restriction_verified=body.articles_share_transfer_restriction_verified,
+            articles_public_invitation_prohibition_verified=body.articles_public_invitation_prohibition_verified,
+            member_limit_verified=body.member_limit_verified,
+            employee_members_excluded=body.employee_members_excluded,
+            joint_holders_counted_once=body.joint_holders_counted_once,
+            member_count=body.member_count,
+            articles_evidence_ref=body.articles_evidence_ref,
+            member_register_evidence_ref=body.member_register_evidence_ref,
+            reviewed_by=current_user.id,
+        )
+    except ValueError as exc:
+        await db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(exc),
+        ) from exc
+
+    await ActivityService(db).log(
+        action="PRIVATE_COMPANY_CLASSIFICATION_VERIFIED",
+        resource_type="company",
+        resource_id=str(company.id),
+        description=(
+            "Verified Companies Act 1994 section 2(1)(t) private-company criteria "
+            "against Articles and the register of members."
+        ),
+        ip_address=request.client.host if request.client else None,
+        actor_user_id=current_user.id,
+    )
+    return PrivateCompanyClassificationResponse(
+        company_id=str(company.id),
+        classification_status="VERIFIED",
+        verified_at=company.private_company_classification_verified_at.isoformat(),
+        evidence_refs={
+            "articles_share_transfer_restriction": company.private_company_share_transfer_restriction_evidence_ref,
+            "articles_public_invitation_prohibition": company.private_company_public_invitation_prohibition_evidence_ref,
+            "register_of_members": company.private_company_member_limit_evidence_ref,
+        },
+    )
 
 
 @router.get("/{company_id}", response_model=CompanyResponse, dependencies=[Depends(require_company_access("company_id"))], summary="Get company")
