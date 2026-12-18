@@ -322,6 +322,25 @@ def test_two_verified_directors_with_unknown_subsidiary_status_are_not_black():
     assert flag.is_black_override is False
 
 
+def test_private_company_unverified_director_count_is_unknown():
+    result = NLCRuleEngine().evaluate(
+        _profile(
+            current_director_count=1,
+            directors_verified=False,
+            directors_verification_evidence_ref=None,
+            directors_verified_at=None,
+            directors_verified_by=None,
+            verified_fact_keys=frozenset({"company_type"}),
+        ),
+        today=date(2026, 11, 3),
+    )
+    flag = _flag(result, "INC-003")
+    assert flag.state == RuleState.UNKNOWN
+    assert flag.severity == Severity.NOT_EVALUATED
+    assert flag.score_impact == 0
+    assert flag.is_black_override is False
+
+
 def test_private_company_two_directors_without_verified_subsidiary_status_is_unknown():
     result = NLCRuleEngine().evaluate(
         _profile(
