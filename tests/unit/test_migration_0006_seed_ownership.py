@@ -54,3 +54,12 @@ def test_downgrade_preserves_rule_type_values_added_by_0004():
     for value in preserved_values:
         assert f"'{value}'" in guard
         assert f"'{value}'" in recreated_enum
+
+
+def test_legal_rule_orm_matches_migration_0006_varchar_rule_type_storage():
+    from sqlalchemy import String
+    from app.models.rules import LegalRule
+
+    column_type = LegalRule.__table__.c.rule_type.type
+    assert isinstance(column_type, String)
+    assert column_type.length == 50
