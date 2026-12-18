@@ -2,6 +2,12 @@ name: Neon nlc_platform2 staging fresh-install rehearsal
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "alembic/**"
+      - "scripts/rehearse_neon_staging_fresh_install.py"
+      - ".github/workflows/neon-alembic-rehearsal.yml"
 
 permissions:
   contents: read
