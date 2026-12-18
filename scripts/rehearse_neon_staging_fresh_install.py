@@ -110,25 +110,6 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str]:
             $roles$;
             """
         )
-        existing_roles = await connection.fetch(
-            """
-            SELECT rolname, rolsuper
-              FROM pg_roles
-             WHERE rolname = ANY($1::text[])
-             ORDER BY rolname
-            """,
-            [
-                "nlc_migration_owner",
-                "nlc_app_role",
-                "nlc_migration_user",
-                "nlc_ci_audit_role",
-            ],
-        )
-        superuser_roles = [row["rolname"] for row in existing_roles if row["rolsuper"]]
-        if superuser_roles:
-            raise RuntimeError(
-                "Refusing to bootstrap privileged NLC roles; SUPERUSER roles "
-                f"must be recreated safely outside this rehearsal: {superuser_roles}"
         # Neon does not permit a managed non-superuser to change a role's
         # SUPERUSER attribute. New SQL-created roles default to NOSUPERUSER;
         # existing privileged roles must fail closed before any role mutation.
@@ -251,6 +232,48 @@ async def _current_alembic_heads(owner_url: str) -> list[str]:
         await connection.close()
 
 
+async def _assert_empty_fresh_install_target(url: str) -> None:
+    """Refuse to call an inherited or partially migrated branch a fresh install."""
+    dsn, args = _connect_args(url)
+    connection = await asyncpg.connect(dsn, **args)
+    try:
+        state = await connection.fetchrow(
+            """
+            SELECT
+                to_regclass('public.alembic_version') IS NOT NULL AS has_alembic_version,
+                (
+                    SELECT COUNT(*)
+                      FROM information_schema.tables
+                     WHERE table_schema = 'public'
+                ) AS public_table_count,
+                (
+                    SELECT COUNT(*)
+                      FROM pg_roles
+                     WHERE rolname = ANY($1::text[])
+                ) AS existing_nlc_role_count
+            """,
+            [
+                "nlc_migration_owner",
+                "nlc_app_role",
+                "nlc_migration_user",
+                "nlc_ci_audit_role",
+            ],
+        )
+        if (
+            state["has_alembic_version"]
+            or state["public_table_count"] != 0
+            or state["existing_nlc_role_count"] != 0
+        ):
+            raise RuntimeError(
+                "Refusing fresh-install rehearsal on a non-empty Neon child branch: "
+                f"alembic_version={state['has_alembic_version']}, "
+                f"public_tables={state['public_table_count']}, "
+                f"existing_nlc_roles={state['existing_nlc_role_count']}"
+            )
+    finally:
+        await connection.close()
+
+
 async def _check_database(url: str) -> dict:
     dsn, args = _connect_args(url)
     connection = await asyncpg.connect(dsn, **args)
@@ -322,6 +345,7 @@ def main() -> None:
             raise RuntimeError("Disposable Neon child branch did not become ready.")
 
         owner_url = _connection_uri(branch_id, endpoint_id, "neondb_owner")
+        asyncio.run(_assert_empty_fresh_install_target(owner_url))
         migration_password, audit_password = asyncio.run(_bootstrap_roles(owner_url))
         owner_parts = make_url(owner_url)
         migration_url = owner_parts.set(
