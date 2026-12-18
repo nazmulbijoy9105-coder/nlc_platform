@@ -858,7 +858,10 @@ class ComplianceService(BaseService[ComplianceFlag]):
         from app.rule_engine.deadline_repository import load_deadline_registry
         from app.rule_engine.deadlines import configure_deadline_registry
         try:
-            await load_deadline_registry(self.db, as_of=evaluation_date)
+            # A failed registry query must roll back to a savepoint; otherwise
+            # PostgreSQL leaves the outer evaluation transaction aborted.
+            async with self.db.begin_nested():
+                await load_deadline_registry(self.db, as_of=evaluation_date)
         except Exception:
             # Never reuse a prior-day or stale registry after a refresh failure.
             configure_deadline_registry(())
