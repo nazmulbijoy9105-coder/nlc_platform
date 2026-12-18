@@ -56,6 +56,8 @@ def test_repository_graph_has_one_current_head_and_legacy_rehearsal_is_disabled(
     assert "br-sweet-grass-bi0r2b5e" in active_workflow
     assert "scripts/rehearse_neon_staging_fresh_install.py" in active_workflow
     assert EXPECTED_START_REVISION == "0042_dedup_key"
+    from scripts.rehearse_restored_neon_branch import EXPECTED_HEAD_REVISION
+    assert EXPECTED_HEAD_REVISION == "0151_first_annual_list_provenance"
     from scripts.rehearse_restored_neon_branch import LEGACY_REHEARSAL_DISABLED
     assert LEGACY_REHEARSAL_DISABLED is True
 
