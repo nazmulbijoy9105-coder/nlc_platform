@@ -17,10 +17,10 @@ def test_coverage_counts_reconcile_to_register_contents() -> None:
     payload = load_register()
     coverage = payload["coverage"]
     rules = payload["rules"]
-    assert coverage["located_primary_record_anchors"] == len(payload["located_primary_record_anchors"]) == 30
-    assert coverage["amendment_candidate_entries"] == sum(len(r["amendment_candidates"]) for r in rules) == 73
-    assert coverage["rules_with_amendment_candidates"] == sum(bool(r["amendment_candidates"]) for r in rules) == 26
-    assert coverage["rules_without_amendment_candidates"] == sum(not r["amendment_candidates"] for r in rules) == 59
+    assert coverage["located_primary_record_anchors"] == len(payload["located_primary_record_anchors"]) == 27
+    assert coverage["amendment_candidate_entries"] == sum(len(r["amendment_candidates"]) for r in rules) == 76
+    assert coverage["rules_with_amendment_candidates"] == sum(bool(r["amendment_candidates"]) for r in rules) == 29
+    assert coverage["rules_without_amendment_candidates"] == sum(not r["amendment_candidates"] for r in rules) == 56
     assert coverage["rules_with_provision_candidates"] == 84
     assert coverage["rules_missing_provision_candidates"] == 1
     # Coverage counters are derived from the current evidence register. New
@@ -68,7 +68,7 @@ def test_missing_provision_candidates_are_explicit() -> None:
 def test_primary_record_anchors_have_issuer_and_gazette_provenance() -> None:
     payload = load_register()
     anchors = {item["source_id"]: item for item in payload["located_primary_record_anchors"]}
-    assert set(anchors) == {"BD_DPP_SRO_321_LAW_1994", "BD_ACT_7_2020", "BD_ACT_24_2020", "BD_ACT_16_2015_FINANCIAL_REPORTING", "BD_BSEC_CGC_2018", "BD_BSEC_CGC_AMENDMENT_2023", "BD_BSEC_CGC_AMENDMENT_2024", "BD_BSEC_FEMALE_ID_EXTENSION_2026", "BD_BB_GFET_2018", "BD_BB_FE_CIRCULAR_10_2023", "BD_BB_FEID_CIRCULAR_01_2025", "BD_BB_FEID_CIRCULAR_03_2025", "BD_BB_FEFD2_CIRCULAR_12_2026", "BD_CITY_CORP_MODEL_TAX_SCHEDULE_2016", "BD_PAURASHAVA_MODEL_TAX_SCHEDULE_2014", "BD_CITY_CORP_SRO_200_LAW_2017", "BD_PAURASHAVA_AMENDMENT_ACT_60_2026", "BD_CITY_CORP_AMENDMENT_ACT_61_2026", "BD_VAT_AMENDMENT_ACT_77_2026", "BD_FINANCE_ACT_96_2026", "BD_VAT_AMENDMENT_ORDINANCE_38_2026", "BD_BSEC_FINANCIAL_REPORTING_NOTIFICATION_2018", "BD_BIDA_GUIDELINE_2023_21_MAY_COPY", "BD_BB_FEID_CIRCULAR_LETTER_06_2023", "BD_FINANCE_ACT_26_2012_STAMP_SCHEDULE", "BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE", "BD_VAT_AMENDMENT_ACT_113_2026", "BD_FERA_1947_BB_ISSUER_COPY", "BD_BIDA_PROCEDURE_2023_29_MAY", "BD_BSEC_FEMALE_ID_EXTENSION_2025"}
+    assert set(anchors) == {"BD_DPP_SRO_321_LAW_1994", "BD_ACT_7_2020", "BD_ACT_24_2020", "BD_ACT_16_2015_FINANCIAL_REPORTING", "BD_BSEC_CGC_2018", "BD_BSEC_CGC_AMENDMENT_2023", "BD_BSEC_CGC_AMENDMENT_2024", "BD_BSEC_FEMALE_ID_EXTENSION_2026", "BD_BB_GFET_2018", "BD_BB_FE_CIRCULAR_10_2023", "BD_BB_FEID_CIRCULAR_01_2025", "BD_BB_FEID_CIRCULAR_03_2025", "BD_BB_FEFD2_CIRCULAR_12_2026", "BD_CITY_CORP_MODEL_TAX_SCHEDULE_2016", "BD_PAURASHAVA_MODEL_TAX_SCHEDULE_2014", "BD_CITY_CORP_SRO_200_LAW_2017", "BD_PAURASHAVA_AMENDMENT_ACT_60_2026", "BD_CITY_CORP_AMENDMENT_ACT_61_2026", "BD_VAT_AMENDMENT_ACT_77_2026", "BD_FINANCE_ACT_96_2026", "BD_VAT_AMENDMENT_ORDINANCE_38_2026", "BD_BSEC_FINANCIAL_REPORTING_NOTIFICATION_2018", "BD_BIDA_GUIDELINE_2023_21_MAY_COPY", "BD_BB_FEID_CIRCULAR_LETTER_06_2023", "BD_FINANCE_ACT_26_2012_STAMP_SCHEDULE", "BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE", "BD_VAT_AMENDMENT_ACT_113_2026"}
     required_anchor_ids = {
         "BD_DPP_SRO_321_LAW_1994",
         "BD_ACT_7_2020",
@@ -200,7 +200,7 @@ def test_2005_companies_amendment_is_only_an_unresolved_lead() -> None:
     assert candidate["publication_date"] is None
     assert candidate["commencement_date"] is None
     assert candidate["primary_gazette_status"] == "NOT_LOCATED"
-    assert candidate["status"].startswith("CANDIDATE_INSTRUMENT_IDENTITY_AND_ORIGINAL_GAZETTE_UNVERIFIED")
+    assert candidate["status"] == "SECONDARY_CONSOLIDATED_FOOTNOTE_ONLY; ORIGINAL_GAZETTE_AND_EFFECTIVE_DATE_UNVERIFIED"
 
 
 def test_companies_act_2020_amendments_are_not_conflated() -> None:
@@ -256,7 +256,7 @@ def test_provision_gap_records_explain_missing_legal_mapping() -> None:
         rule = by_id[rule_id]
         assert rule["missing_provision_candidate"] is True
         assert any(
-            item.startswith("PROVISION GAP REMAINS:") and required_detail in item
+            item.startswith("PROVISION GAP:") and required_detail in item
             for item in rule["unresolved_items"]
         )
 
@@ -265,7 +265,7 @@ def test_vat_amendment_act_113_is_the_located_current_s64_source() -> None:
     payload = load_register()
     vat = next(rule for rule in payload["rules"] if rule["rule_id"] == "VAT-003")
     assert any(
-        item.startswith("CURRENT LAW UPDATE:")
+        item.startswith("Current-source update:")
         and "Act No. 113 of 2026" in item
         and "Original-byte SHA-256 is pending acquisition" in item
         for item in vat["unresolved_items"]
@@ -301,7 +301,7 @@ def test_bsec_and_bida_source_identity_and_version_gaps_remain_explicit() -> Non
     assert by_id["BSEC-001"]["missing_provision_candidate"] is False
     assert any("SOURCE IDENTITY CONFLICT:" in item for item in by_id["BSEC-001"]["unresolved_items"])
     assert by_id["INC-006"]["missing_provision_candidate"] is False
-    assert any(item.startswith("SOURCE UPDATE:") and "29-May-2023" in item for item in by_id["INC-006"]["unresolved_items"])
+    assert any(item.startswith("VERSION GAP:") and "29-May-2023" in item for item in by_id["INC-006"]["unresolved_items"])
     assert by_id["BSEC-001"]["operative_interval"]["from"] is None
     assert by_id["INC-006"]["operative_interval"]["from"] is None
 
@@ -316,7 +316,7 @@ def test_tr002_share_transfer_stamp_duty_is_instrument_specific() -> None:
     assert events["BD_FINANCE_ACT_26_2012_STAMP_SCHEDULE"]["claimed_effective_from"] == "2012-07-01"
     assert events["BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE"]["claimed_effective_from"] == "2022-07-01"
     assert rule["operative_interval"]["from"] is None
-    assert any(item.startswith("SOURCE CORRECTION:") and "Finance Act 2022" in item for item in rule["unresolved_items"])
+    assert any(item.startswith("RULE SCOPE/INTERVAL REVIEW:") and "Finance Act 2022" in item for item in rule["unresolved_items"])
 
 
 def test_agm003_records_historical_section85_notice_version_candidate():
