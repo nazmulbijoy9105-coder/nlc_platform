@@ -183,3 +183,67 @@ The official Legislative Division 2023 SRO register has now been searched and th
 - SRO 223-Ain/2023 is the proposed draft (dated 12-Jul-2023, Gazette publication 26-Jul-2023). SRO 291-Ain/2023 is the final minimum-workforce regulation (dated 19-Oct-2023, Gazette publication 23-Oct-2023), official Gazette PDF: https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-legislativediv/2024/12/6b58fbfa0e4445979d64ab02ba3248ff.pdf. It fixes minimum workforce at 50 and defines workforce broadly to include permanent, temporary, casual, contractual and outsourced paid/profit-sharing persons. It permits FRC to demand employment/payroll/accounting material, scrutinise it and list the entity as PIE.
 
 These official PDFs were viewed but exact binary files and SHA-256 hashes have not yet been committed to the research branch. The source register must not mark binary capture/hash complete until that is done. The legal issue of whether FRC listing is constitutive or evidentiary/administrative confirmation requires counsel review.
+
+## 7. Official DPP index follow-up — 18-Dec-2026
+
+### 7.1 SRO 177-Law/95 lead: official monthly index check
+
+The DPP extraordinary-Gazette archive was opened directly for October 1995:
+
+- Annual archive: https://dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_month_wise/1995
+- October 1995 index: https://dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1995-10-10
+
+The October index's displayed entries are:
+
+| DPP index date | SRO displayed | Ministry | Gazette pages |
+|---|---|---|---:|
+| 01-Oct-1995 | 175-Law/95 | Finance | 3177 |
+| 08-Oct-1995 | 148-Law/95 | Youth and Sports | 3195–3230 |
+| 10-Oct-1995 | 178-Law/95 | Public Administration | 3237–3238 |
+| 10-Oct-1995 | 180-Law/95 | Public Administration | 3299 |
+| 11-Oct-1995 | 35-Law-95, sa/10/ray-3/95 | Labour and Employment | 3243–3267 |
+| 23-Oct-1995 | 182-Law/95 | Industries | 3327–3328 |
+| 23-Oct-1995 | 183-Law/95 | Power, Energy and Mineral Resources | 3329–3357 |
+| 28-Oct-1995 | 184-Law/95 | Cultural Affairs | 3399–3400 |
+| 29-Oct-1995 | 179-Law/95 | LGRD | 3405–3406 |
+| 29-Oct-1995 | 185-Law/95 | Environment and Forest | 3407–3408 |
+| 30-Oct-1995 | 74-Law/95 | Labour and Employment | 3411–3453 |
+
+**Finding:** the displayed official October 1995 extraordinary-Gazette index does not list SRO 177-Law/95 dated 1-Oct-1995. It lists SRO 175-Law/95 on that date, issued by the Ministry of Finance. It separately lists SRO 178 and 180 on 10-Oct-1995. This is a concrete discrepancy with the repeated secondary-source header attributing the English Companies Act text to “SRO 177-Law dated 1-10-95 of Ministry of Commerce”.
+
+**What this proves:** only that the currently displayed DPP October 1995 extraordinary-Gazette index does not show the alleged SRO 177 entry. It does not conclusively prove that no SRO 177 was issued or that the secondary header is false: the index may be incomplete, the notification may have appeared in another Gazette series/date, or the secondary citation may contain a serial/date transcription error.
+
+**Required disposition:** keep the s.404 English-text publication notification as `UNAUTHENTICATED_PRIMARY_INSTRUMENT`. Do not substitute SRO 175, 178, 179 or another displayed instrument without inspecting its Gazette pages and confirming the text, issuing ministry, subject and statutory authority. Request the actual 1-Oct-1995 Gazette page or a certified copy from DPP/Ministry of Commerce. Until then, use the Bangla enacted text as controlling; s.404 itself says the English translation is the “Authentic English Text” and that the Act prevails in case of conflict.
+
+### 7.2 Original Act XVIII of 1994 promulgation Gazette: archive check
+
+The DPP extraordinary-Gazette annual index for 1994 was opened, and its September 1994 month index was inspected:
+
+- Annual archive: https://dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_month_wise/1994
+- September 1994 index: https://dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-09-15
+
+The displayed September entries run from 1-Sep-1994 (SRO 264-Law/94) through 29-Sep-1994 (SRO 282-Law/94). The displayed list does not identify Act XVIII of 1994 or a Companies Act promulgation Gazette. The BDLaws consolidated Act identifies Act XVIII of 1994 and gives 12-Sep-1994 as its date; that consolidated entry is not a substitute for the original Gazette page.
+
+**Finding:** the original promulgation Gazette has still not been located in the DPP extraordinary-Gazette index pages inspected. The search is not exhaustive of the regular Gazette series, bound Gazette volumes, Parliament records or physical archive. Do not state that the Act was never gazetted or that the DPP archive definitively lacks it.
+
+### 7.3 Corrected source chronology and case impact
+
+Keep these source functions separate:
+
+1. **Enactment:** Companies Act XVIII of 1994, dated 12-Sep-1994 in the BDLaws consolidated heading; original promulgation Gazette page not yet obtained.
+2. **Commencement:** SRO 321-Law/1994, instrument/index date 10-Nov-1994; scanned masthead has previously been read as 14-Nov-1994; operative commencement stated as 1-Dec-1994. These are three distinct dates and must not be collapsed.
+3. **English translation publication:** Companies Act s.404 requires a Gazette-published English translation and gives the Bangla Act priority in a conflict. The often-repeated SRO 177-Law/95 citation is not authenticated; official October index does not display it.
+4. **Later amendments:** Acts 7/2020 and 24/2020 are separate amending Acts with distinct effects; FRA 2015 is a separate PIE-related overlay for ACC-001/ACC-002 propositions.
+
+The SRO 177 issue is a parent-statute translation/publication provenance issue, not a basis to change the operative commencement date or to treat the English reproduction as superior to the enacted Bangla text.
+
+### 7.4 Gate status after this follow-up
+
+- Official DPP October 1995 index inspected: **YES**.
+- SRO 177-Law/95 authenticated: **NO**.
+- Original Companies Act XVIII/1994 promulgation Gazette obtained: **NO**.
+- SRO 321 commencement chronology recorded with date distinctions: **YES, subject to certified-copy confirmation of masthead/publication date**.
+- Exhaustive amendment/corrigendum/savings/delegated-instrument search for all 12 cases: **NO**.
+- Gold-standard legal labels or empirical benchmark authorised: **NO**.
+
+This follow-up narrows the SRO 177 search and prevents an unsupported citation from propagating. It does not close the 12-case legal-source completeness gate.
