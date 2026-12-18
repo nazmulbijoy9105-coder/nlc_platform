@@ -772,27 +772,47 @@ class ComplianceService(BaseService[ComplianceFlag]):
         # independently verified reviewer register for this evaluation. The
         # module-level registry remains candidate-only and cannot authorize.
         from app.services.legal_proposition_runtime import (
+            acquire_runtime_legal_proposition_snapshot,
             load_runtime_legal_propositions,
         )
-        try:
-            (
-                profile.legal_proposition_registry,
-                profile.qualified_legal_reviewer_ids,
-            ) = await load_runtime_legal_propositions(self.db)
-        except Exception:
-            # A missing migration, permission failure or malformed database
-            # response must never fall back to an older approved revision.
-            logger.exception(
-                "Persisted legal proposition loader unavailable; "
-                "all statutory findings remain unauthorized for this evaluation"
+        # Acquire the DB barrier and compatibility marker before the SAVEPOINT.
+        # A pre-upgrade process never calls this function; the database rejects
+        # its immutable evaluation-run INSERT, rolling back all its result writes.
+        # Keep the lock outside the SAVEPOINT so a failed proposition SELECT can
+        # still be recorded as a fail-closed NOT_EVALUATED run.
+        snapshot_acquired = await acquire_runtime_legal_proposition_snapshot(self.db)
+        if snapshot_acquired:
+            try:
+                # Isolate an unavailable/malformed approval SELECT in a SAVEPOINT.
+                # The outer transaction retains tenant RLS context, the company row
+                # lock, the proposition barrier and the database compatibility marker.
+                async with self.db.begin_nested():
+                    (
+                        profile.legal_proposition_registry,
+                        profile.qualified_legal_reviewer_ids,
+                    ) = await load_runtime_legal_propositions(
+                        self.db, lock_acquired=True
+                    )
+            except Exception:
+                # A missing migration, permission failure or malformed database
+                # response must never fall back to an older approved revision.
+                logger.exception(
+                    "Persisted legal proposition loader unavailable; "
+                    "all statutory findings remain unauthorized for this evaluation"
+                )
+                profile.legal_proposition_registry = {}
+                profile.qualified_legal_reviewer_ids = frozenset()
+                profile.legal_proposition_load_failed = True
+        else:
+            # The database function caught lock_not_available, rolled back its
+            # partial lock attempt and marked this transaction for scoreless
+            # NOT_RELEASED persistence. No statutory proposition may be loaded.
+            logger.warning(
+                "Legal proposition snapshot lock timed out; evaluation is NOT_EVALUATED"
             )
-            from canonical_architecture.legal_proposition import (
-                QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
-            )
-            profile.legal_proposition_registry = (
-                QUALIFIED_LEGAL_PROPOSITION_REGISTRY
-            )
+            profile.legal_proposition_registry = {}
             profile.qualified_legal_reviewer_ids = frozenset()
+            profile.legal_proposition_load_failed = True
 
         # Bind the evaluator to the exact active/inactive catalogue snapshot
         # used for this run. Engine logic remains deployed Python; DB metadata
@@ -832,6 +852,19 @@ class ComplianceService(BaseService[ComplianceFlag]):
         # Explicit injection supports deterministic tests and controlled
         # evaluation runs. Production callers retain the canonical engine.
         engine = rule_engine if rule_engine is not None else get_rule_engine()
+        # Refresh the effective-dated deadline snapshot for this evaluation date.
+        # The registry is process-local, so load and evaluate without an intervening
+        # await; this prevents another task from swapping the snapshot mid-evaluation.
+        from app.rule_engine.deadline_repository import load_deadline_registry
+        from app.rule_engine.deadlines import configure_deadline_registry
+        try:
+            await load_deadline_registry(self.db, as_of=evaluation_date)
+        except Exception:
+            # Never reuse a prior-day or stale registry after a refresh failure.
+            configure_deadline_registry(())
+            logger.exception(
+                "Deadline registry refresh failed; deadline findings remain NOT_EVALUATED"
+            )
         output = engine.evaluate(profile)
         from canonical_architecture.rjsc_scope import filter_rjsc_items
         output.flags = filter_rjsc_items(output.flags)
@@ -1152,11 +1185,19 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 "override_applied": output.score_breakdown.override_applied if score_is_released else False,
                 "override_reason": output.score_breakdown.override_reason if score_is_released else None,
             },
-            # rescue_required is the score-derived need; the statutory-action
-            # workflow is authorized independently, so its sequence and status
-            # are reported whether or not scoring is released.
+            # Rescue actions are not exposed from provisional or unauthorized
+            # evaluations. Preserve the workflow outcome separately so blocked,
+            # unentitled, and failed attempts remain observable without publishing
+            # actionable remediation steps.
             "rescue_required": bool(score_is_released and _is_rescue_required(output)),
-            "rescue_sequence": list(output.rescue_sequence or []),
+            "rescue_sequence": (
+                list(output.rescue_sequence or [])
+                if (
+                    score_is_released
+                    and rescue_workflow.status in {"PLAN_CREATED", "ACTIVE_PLAN_RETAINED"}
+                )
+                else []
+            ),
             "rescue_workflow_status": rescue_workflow.status,
             "rescue_workflow_note": rescue_workflow.note,
             "engine_version":  output.engine_version,
@@ -1431,7 +1472,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
             existing_flag = existing.scalar_one_or_none()
             if existing_flag:
                 # Update score impact and description in case rule changed
-                approved = legal_score_is_released() and flag.rule_id in PRODUCT_SCORING_RULE_IDS
+                approved = score_for_current is not None and flag.rule_id in PRODUCT_SCORING_RULE_IDS
                 existing_flag.severity = (
                     SeverityLevel(flag.severity) if approved else SeverityLevel.NOT_EVALUATED
                 )
@@ -1457,7 +1498,21 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 existing_flag.fact_provenance_snapshot = fact_provenance_snapshot
                 self.db.add(existing_flag)
             else:
-                # New flag
+                # New flag. Preserve a missing exposure classification as NULL;
+                # do not attempt ExposureBand(None) when the overall result is
+                # deliberately withheld.
+                raw_exposure_band = getattr(flag, "exposure_band", None)
+                if raw_exposure_band is None:
+                    raw_exposure_band = output.score_breakdown.exposure_band
+                persisted_exposure_band = (
+                    ExposureBand(getattr(raw_exposure_band, "value", raw_exposure_band))
+                    if (
+                        score_for_current is not None
+                        and flag.rule_id in PRODUCT_SCORING_RULE_IDS
+                        and raw_exposure_band is not None
+                    )
+                    else None
+                )
                 new_flag = ComplianceFlag(
                     id=uuid.uuid4(),
                     company_id=company_id,
@@ -1466,20 +1521,16 @@ class ComplianceService(BaseService[ComplianceFlag]):
                     flag_code=flag.rule_id,
                     statutory_basis=(
                         flag.statutory_basis
-                        if legal_score_is_released() and flag.rule_id in PRODUCT_SCORING_RULE_IDS
+                        if score_for_current is not None and flag.rule_id in PRODUCT_SCORING_RULE_IDS
                         else "Independent legal/source verification pending; statutory basis not released."
                     ),
                     severity=SeverityLevel(flag.severity)
-                    if legal_score_is_released() and flag.rule_id in PRODUCT_SCORING_RULE_IDS
+                    if score_for_current is not None and flag.rule_id in PRODUCT_SCORING_RULE_IDS
                     else SeverityLevel.NOT_EVALUATED,
                     score_impact=flag.score_impact
-                    if legal_score_is_released() and flag.rule_id in PRODUCT_SCORING_RULE_IDS
+                    if score_for_current is not None and flag.rule_id in PRODUCT_SCORING_RULE_IDS
                     else 0,
-                    exposure_band=(
-                        ExposureBand(getattr(getattr(flag, "exposure_band", None) or output.score_breakdown.exposure_band, "value", getattr(flag, "exposure_band", None) or output.score_breakdown.exposure_band))
-                        if legal_score_is_released() and flag.rule_id in PRODUCT_SCORING_RULE_IDS
-                        else None
-                    ),
+                    exposure_band=persisted_exposure_band,
                     revenue_tier=RevenueTier(flag.revenue_tier.value if hasattr(flag.revenue_tier, 'value') else flag.revenue_tier),
                     flag_status=FlagStatus.ACTIVE,
                     evaluation_state=str(
@@ -1488,7 +1539,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
                     triggered_date=today,
                     description=(
                         flag.description
-                        if legal_score_is_released() and flag.rule_id in PRODUCT_SCORING_RULE_IDS
+                        if score_for_current is not None and flag.rule_id in PRODUCT_SCORING_RULE_IDS
                         else "Internal review signal only. No legal conclusion, breach, liability, penalty or compliance status is determined."
                     ),
                     detail=_plain_json_mappings(getattr(flag, "detail", None)),
@@ -1501,7 +1552,10 @@ class ComplianceService(BaseService[ComplianceFlag]):
         # ── Score snapshot (monthly, append-only, tamper-evident) ──
         snapshot_month = today.replace(day=1)
         score_hash = hashlib.sha256(
-            f"{company_id}{score_for_current}{risk_band}{snapshot_month}{engine_version}".encode()
+            (
+                f"{company_id}{score_for_current}{risk_band}{snapshot_month}{engine_version}"
+                f"{rule_registry_hash}{deadline_table_hash}"
+            ).encode()
         ).hexdigest()
 
         # Only one snapshot per company per month
@@ -1516,7 +1570,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
             sb = output.score_breakdown
             # Use the engine's validated override count; a BLACK label alone
             # is not authority to trigger BLACK override semantics.
-            black_flags = sb.black_flag_count if legal_score_is_released() else 0
+            black_flags = sb.black_flag_count if score_for_current is not None else 0
             snapshot = ComplianceScoreHistory(
                 id=uuid.uuid4(),
                 company_id=company_id,
@@ -1531,9 +1585,13 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 shareholding_score=sb.shareholding_score if score_for_current is not None else None,
                 active_flags_count=len(persistable_flags),
                 black_flags_count=black_flags,
-                override_applied=sb.override_applied,
+                override_applied=(
+                    sb.override_applied if score_for_current is not None else False
+                ),
                 score_hash=score_hash,
                 engine_version=engine_version,
+                rule_registry_hash=rule_registry_hash,
+                deadline_table_hash=deadline_table_hash,
                 trigger_source=trigger_source,
                 evaluation_status=("COMPLETED" if score_for_current is not None else "NOT_RELEASED"),
             )
@@ -1736,6 +1794,22 @@ class ComplianceService(BaseService[ComplianceFlag]):
         )
         rule_outcomes_hash = hash_rule_outcomes_snapshot(rule_outcomes_snapshot)
 
+        catalogue_binding_payload = _rjsc_catalogue_binding_snapshot(
+            catalogue_rows_for_ledger,
+            catalogue_identity_conflicts or {},
+        )
+        rule_registry_hash = hashlib.sha256(
+            json.dumps(
+                catalogue_binding_payload,
+                sort_keys=True,
+                separators=(",", ":"),
+                ensure_ascii=False,
+                default=str,
+            ).encode("utf-8")
+        ).hexdigest()
+        from app.rule_engine.deadlines import active_deadline_table_hash
+        deadline_table_hash = active_deadline_table_hash()
+
         evaluation_hash = calculate_evaluation_score_hash(
             previous_hash=previous_hash,
             company_id=company_id,
@@ -1749,6 +1823,8 @@ class ComplianceService(BaseService[ComplianceFlag]):
             score_breakdown_snapshot=score_breakdown_snapshot,
             rule_outcomes_hash=rule_outcomes_hash,
             rule_outcomes_snapshot=rule_outcomes_snapshot,
+            rule_registry_hash=rule_registry_hash,
+            deadline_table_hash=deadline_table_hash,
             evaluation_status=(
                 "COMPLETED" if score_for_current is not None else "NOT_RELEASED"
             ),
@@ -1764,6 +1840,8 @@ class ComplianceService(BaseService[ComplianceFlag]):
             risk_band=risk_band,
             calculated_at=now,
             engine_version=engine_version,
+            rule_registry_hash=rule_registry_hash,
+            deadline_table_hash=deadline_table_hash,
             score_hash=evaluation_hash,
             previous_hash=previous_hash,
             evaluation_status=("COMPLETED" if score_for_current is not None else "NOT_RELEASED"),
@@ -1797,7 +1875,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
             "updated_at":               now,
         }
         rescue_workflow = RescueWorkflowOutcome("NOT_APPLICABLE")
-        if rescue_required or bool(getattr(output, "rescue_sequence", None)):
+        if rescue_required:
             if rescue_required:
                 company_svc_update["rescue_triggered_at"] = now
             
@@ -1820,7 +1898,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
         # ── Queue notifications for new RED/BLACK flags ─────────
         notification_flags = [
             flag for flag in collected_new_flags
-            if legal_score_is_released() and flag.rule_id in PRODUCT_SCORING_RULE_IDS
+            if score_for_current is not None and flag.rule_id in PRODUCT_SCORING_RULE_IDS
         ]
         if notification_flags:
             notif_svc = NotificationService(self.db)
