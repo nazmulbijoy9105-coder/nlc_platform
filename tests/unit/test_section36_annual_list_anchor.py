@@ -75,3 +75,14 @@ def test_ar001_requires_verified_first_or_only_ordinary_meeting_anchor():
     assert finding.detail["annual_list_anchor_evidence_ref"] is None
     assert finding.state is RuleState.UNKNOWN
     assert finding.score_impact == 0
+
+
+def test_ar001_uses_the_return_for_the_selected_calendar_year_agm_not_latest_return():
+    service = (ROOT / "app/services/company_service.py").read_text(encoding="utf-8")
+    start = service.index("annual_list_return = next(")
+    end = service.index("# ── Director Changes", start)
+    section = service[start:end]
+    assert "row.financial_year == annual_list_anchor_row.financial_year" in section
+    assert '"annual_list_filed": (' in section
+    assert "annual_list_return.filed_date" in section
+    assert "latest_return.filed_date" not in section
