@@ -82,6 +82,18 @@ class CompanyCreateRequest(BaseModel):
     incorporation_date: date
     registered_address: str = Field(min_length=5, max_length=500)
     company_type: CompanyType = Field(default=CompanyType.PRIVATE_LIMITED)
+
+    @model_validator(mode="before")
+    @classmethod
+    def reject_non_private_company_types(cls, values):
+        # Omission uses the product default; an explicit value is validated.
+        if isinstance(values, dict) and "company_type" in values:
+            supplied_type = values["company_type"]
+            if supplied_type not in (CompanyType.PRIVATE_LIMITED, CompanyType.PRIVATE_LIMITED.value):
+                raise ValueError(
+                    "NLC accepts only PRIVATE_LIMITED companies; ONE_PERSON is a separate statutory category."
+                )
+        return values
     financial_year_end: date | None = None
     revenue_tier: RevenueTier | None = None
     assigned_staff_id: uuid.UUID | None = None
@@ -711,6 +723,12 @@ async def create_company(
             created_by=current_user.id,
             is_manufacturing=body.is_manufacturing,
         )
+    except ValueError as exc:
+        await db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(exc),
+        ) from exc
     except IntegrityError as exc:
         await db.rollback()
         raise HTTPException(
