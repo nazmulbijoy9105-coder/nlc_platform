@@ -27,19 +27,14 @@ async def load_deadline_registry(
     *,
     as_of: date,
 ) -> tuple[DeadlineDefinition, ...]:
-    """Load the active-period deadline rows and fail if an in-scope deadline is absent.
+    """Load effective deadline rows without making registry completeness a startup gate.
 
-    The legal deadline table remains authoritative. A missing normalized period,
-    disabled scope, unresolved counting convention or unverified holiday policy
-    causes evaluation to return INSUFFICIENT_DATA; missing rows fail startup.
+    Missing, disabled, unresolved, or unsupported definitions remain unavailable
+    to evaluation and therefore produce INSUFFICIENT_DATA for affected rules.
+    Ambiguous duplicate definitions remain a configuration error.
     """
-    active_result = await session.execute(
-        select(LegalRule.rule_id).where(LegalRule.is_active.is_(True))
-    )
-    active_rule_ids = set(active_result.scalars().all())
     # Missing/inactive catalogue entries remain unavailable to evaluation;
     # they must not prevent API or worker startup.
-
     rule_result = await session.execute(
         select(LegalRule.rule_id).where(
             LegalRule.rule_type == RuleType.DEADLINE,
