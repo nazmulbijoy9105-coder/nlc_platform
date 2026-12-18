@@ -19,7 +19,6 @@ from canonical_architecture.legal_proposition import (
     TemporalQualification,
 )
 from canonical_architecture.legal_rule_metadata import LEGAL_RULE_METADATA_REGISTRY
-)
 
 
 def _as_date(value: Any) -> date | None:
@@ -120,11 +119,11 @@ def _build_proposition(
 async def load_runtime_legal_propositions(
     session: AsyncSession,
 ) -> tuple[dict[str, QualifiedLegalProposition], frozenset[str]]:
-    """Return latest DB revisions over candidate defaults and verified reviewers.
+    """Return only persisted latest revisions and independently verified reviewers.
 
-    The database function deliberately returns the latest revision even when
-    it is a candidate/review-required revision. Thus a later unapproved revision
-    blocks an older approved revision instead of silently falling back to it.
+    The database function returns the latest revision even when it is a
+    candidate/review-required revision. Missing or malformed persisted rows
+    never fall back to the in-process candidate registry.
     """
     # Only rows returned by the persisted database register enter this map.
     # Missing rows are missing approvals, never invitations to use candidates.
