@@ -12,7 +12,7 @@
     {
       "id": "PROVISION_MAPPING",
       "required": "85/85 rule propositions mapped to specific primary provisions or a documented, fact-dependent exception",
-      "current": "Current 2026-12-14 workpack reports 78/85 candidate exact-provision mappings. Seven unresolved/non-mappable rules: FX-001, INC-005, INC-006, TL-001, TL-002, TR-002 and VAT-003. The authority register contains 79 raw non-empty candidate arrays, but VAT-003 section 64 is not counted as an exact mapping because the recorded annual-return proposition conflicts with the tax-period return structure. The prior 84/85 blocker claim is not reproducible from the current workpack.",
+      "current": "Updated 2026-12-19: 81/85 candidate exact-provision mappings. Four remain unresolved/non-mappable: FX-001 (generic conduct, no transaction-specific substantive provision), TL-001 and TL-002 (local-authority/schedule-dependent), VAT-003 (annual-return label conflicts with section 64 tax-period returns). INC-005, INC-006 and TR-002 now have candidate anchors only; each remains unapproved and subject to scope/temporal/source review.",
       "status": "OPEN",
       "completion_evidence": "Rule-specific provision, enabling authority, exact Bangla pinpoint, scope and applicability; or approved exception explaining why no single provision can be assigned."
     },
