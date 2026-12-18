@@ -383,21 +383,75 @@ def build_qualified_proposition_registry() -> Mapping[str, QualifiedLegalProposi
 QUALIFIED_LEGAL_PROPOSITION_REGISTRY = build_qualified_proposition_registry()
 
 
-def _persisted_approval_is_current(adjudication: Mapping[str, Any]) -> bool:
-    """Require a non-revoked persisted approval with an explicit future expiry."""
+def _persisted_approval_is_current(
+    adjudication: Mapping[str, Any], proposition: QualifiedLegalProposition
+) -> bool:
+    """Require a live approval bound to the exact rule, source and legal interval."""
     if adjudication.get("revoked_at") or adjudication.get("revocation_status") == "REVOKED":
         return False
+    if (
+        adjudication.get("approved_rule_id") != proposition.rule_id
+        or adjudication.get("approved_by") != adjudication.get("reviewer_id")
+        or not adjudication.get("approval_reference")
+    ):
+        return False
+    approved_source_hash = str(adjudication.get("approved_source_sha256") or "").lower()
+    current_source_hash = str(proposition.authority.source_sha256 or "").lower()
+    if not current_source_hash or approved_source_hash != current_source_hash:
+        return False
+    effective_from = proposition.temporal.effective_from
+    effective_to = proposition.temporal.effective_to_exclusive
+    expected_from = effective_from.isoformat() if effective_from else None
+    expected_to = effective_to.isoformat() if effective_to else None
+    if (
+        adjudication.get("approved_effective_from") != expected_from
+        or adjudication.get("approved_effective_to_exclusive") != expected_to
+        or expected_from is None
+    ):
+        return False
+
+    def _version_binding(value: Any) -> tuple[str, str, str, str, str | None] | None:
+        if not isinstance(value, Mapping):
+            return None
+        version_id = str(value.get("version_id") or "")
+        source_record_id = str(value.get("source_record_id") or "")
+        source_sha256 = str(value.get("source_sha256") or "").lower()
+        start = value.get("effective_from")
+        end = value.get("effective_to_exclusive")
+        start_text = start.isoformat() if isinstance(start, date) else str(start or "")
+        end_text = end.isoformat() if isinstance(end, date) else (str(end) if end is not None else None)
+        if not version_id or not source_record_id or not re.fullmatch(r"[0-9a-f]{64}", source_sha256) or not start_text:
+            return None
+        return version_id, source_record_id, source_sha256, start_text, end_text
+
+    current_versions = [_version_binding(item) for item in proposition.temporal_versions]
+    approved_versions = adjudication.get("approved_temporal_versions")
+    if (
+        not current_versions
+        or any(item is None for item in current_versions)
+        or not isinstance(approved_versions, (list, tuple))
+    ):
+        return False
+    approved_bindings = [_version_binding(item) for item in approved_versions]
+    if (
+        any(item is None for item in approved_bindings)
+        or sorted(current_versions) != sorted(approved_bindings)
+    ):
+        return False
+
+    approved_at_raw = adjudication.get("approved_at")
     raw_expiry = adjudication.get("expires_at")
-    if not raw_expiry:
+    if not approved_at_raw or not raw_expiry:
         return False
     try:
+        approved_at = datetime.fromisoformat(str(approved_at_raw).replace("Z", "+00:00"))
         expiry = datetime.fromisoformat(str(raw_expiry).replace("Z", "+00:00"))
     except (TypeError, ValueError):
         return False
-    if expiry.tzinfo is None:
+    if approved_at.tzinfo is None or expiry.tzinfo is None:
         return False
-    return expiry > datetime.now(UTC)
-
+    now = datetime.now(UTC)
+    return approved_at <= now < expiry
 
 def proposition_authorization_status(
     rule_id: str,
@@ -480,7 +534,7 @@ def proposition_authorization_status(
                 and adjudication.get("_runtime_reviewer_qualification_verified") is True
                 and adjudication.get("_runtime_source_artifacts_verified") is True
                 and adjudication.get("_runtime_latest_revision") is True
-                and _persisted_approval_is_current(adjudication)
+                and _persisted_approval_is_current(adjudication, proposition)
             )
         )
         and bool(adjudication.get("reviewer_id"))
