@@ -17,8 +17,8 @@ Writes back all three with these fields populated per rule:
 
 For rules with no mapping (INC-006): all fields set to None/None/SOURCE_NOT_ARCHIVED.
 
-Idempotent: skips rules that already have source_document_hash AND nested
-source_capture_sha256 populated.
+Reconciliatory: refreshes derived capture metadata from the current mapping on
+every run, clearing stale hashes and capture metadata when a mapping disappears.
 
 Does NOT touch: release flags, legal_review_status, operative_interval,
 applicability, evidence_contract, or any authentication field.
