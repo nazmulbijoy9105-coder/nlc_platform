@@ -15,7 +15,7 @@ All six FRC PIE threshold/workforce Gazette source files previously missing from
 - 6/6 files passed the PDF magic-byte check and were larger than 5 KB.
 - 6/6 files were parsed by Poppler; page counts recorded.
 - 5/6 files matched the expected numeric instrument/year markers in extracted text.
-- SRO 291/2023 is archived and hashed, but its expected numeric marker was not confirmed by text extraction. Its exact identity must be manually checked against the official Gazette page before it is treated as content-verified.
+- SRO 291/2023 binary SHA-256, byte count, PDF signature and two-page structure were independently rechecked on 19-Dec-2026. Both pages were rendered and visually inspected. This confirms the Gazette title/date and SRO 291-Ain/2023 identifier, and exposes a prior Gazette page-reference error: the printed pages are 14639-14640, not 14111-14112. Bengali text extraction failed to detect the numeric markers; this is recorded as an extraction false negative, not evidence of a bad PDF. Official-register reconciliation and counsel interpretation remain pending.
 - The SHA-256 values prove byte identity for the archived files; they do not prove legal interpretation, operative effect, completeness, or counsel approval.
 
 ## 2. Archived binary inventory
@@ -27,7 +27,7 @@ All six FRC PIE threshold/workforce Gazette source files previously missing from
 | BD_FRC_SRO_35_2023_PIE_ASSETS | SRO 35-Ain/2023; Gazette 16-Feb-2023, p.2327; instrument dated 8-Feb-2023 | 1 | 86,818 | `4258ddd93fe34ff83ffc6628eb548159c8458fe62439aa6962c8f85b2382dc30` | PDF valid; markers match |
 | BD_FRC_SRO_36_2023_PIE_LIABILITIES | SRO 36-Ain/2023; Gazette 16-Feb-2023, p.2329; instrument dated 8-Feb-2023 | 1 | 86,688 | `6ca7acb6715bf9bbb5209cf10492e83b2d98948bf089377c0f9e27a288076fcc` | PDF valid; markers match |
 | BD_FRC_SRO_223_2023_PIE_EMPLOYEE_RULE_DRAFT | Draft SRO 223-Ain/2023; Gazette 26-Jul-2023, pp.9975–9976; instrument dated 12-Jul-2023 | 2 | 100,085 | `055ba69a3570983b0322c246ff65a52e56667fd2af08cdf997d395eb731630ee` | PDF valid; markers match; draft only |
-| BD_FRC_SRO_291_2023_PIE_EMPLOYEE_RULE_FINAL | SRO 291-Ain/2023; Gazette 23-Oct-2023, pp.14111–14112; instrument dated 19-Oct-2023 | 2 | 111,257 | `beec9f53f5ed2dd584ffdc568f29d194c4593e4f09396fab18ccb4c5fc2e2072` | PDF valid; marker not confirmed; manual identity review required |
+| BD_FRC_SRO_291_2023_PIE_EMPLOYEE_RULE_FINAL | SRO 291-Ain/2023; Gazette 23-Oct-2023, printed pp.14639–14640 (corrected 19-Dec-2026 by visual review); instrument dated 19-Oct-2023 | 2 | 111,257 | `beec9f53f5ed2dd584ffdc568f29d194c4593e4f09396fab18ccb4c5fc2e2072` | PDF valid; SHA-256/bytes/pages independently matched; rendered pages visually confirm SRO number/title/date; official-register/counsel review pending |
 
 ## 3. Permanent file paths
 
@@ -48,14 +48,14 @@ The manifest records the exact official URL, final URL, HTTP status, content typ
 3. SRO 35/2023 is the assets threshold instrument (Tk 30 crore).
 4. SRO 36/2023 is the liabilities-excluding-equity threshold instrument (Tk 10 crore).
 5. SRO 223/2023 is a draft proposal, not the operative final workforce regulation.
-6. SRO 291/2023 is the final workforce regulation. The archive workflow's text-extraction marker mismatch is not evidence that the Gazette is invalid; it is an unresolved file-content verification task. Inspect the archived PDF visually and reconcile it with the official Legislative Division register before closing the identity gate.
+6. SRO 291/2023 is the final workforce regulation. The 19-Dec-2026 visual review resolves the numeric-marker false negative for basic identity: the archived page images show the Bangladesh Gazette Extra issue dated 23-Oct-2023 and SRO 291-Ain/2023 dated 19-Oct-2023. The printed pages are 14639-14640; the prior 14111-14112 reference was wrong. The visual check does not replace an official-register cross-check, qualified Bangla interpretation or counsel approval.
 
 ## 5. Remaining gates
 
 - **Binary acquisition and permanent archival:** PASS for all six files.
 - **PDF structural validation:** PASS for all six.
 - **SHA-256 capture:** PASS for all six.
-- **Extracted numeric marker check:** PASS for five; MANUAL REVIEW for SRO 291/2023.
+- **Extracted numeric marker check:** PASS for five; SRO 291 text-extraction marker check is a recorded false negative, resolved for basic identity by visual page review on 19-Dec-2026.
 - **Legal authenticity and operative-effect review:** NOT CERTIFIED; independent Bangladesh counsel review remains necessary.
 - **Temporal PIE applicability / interaction with Companies Act 1994 s.190(1A):** OPEN; do not infer a single static PIE threshold for all reporting periods.
 - **Draft-to-final relation:** preserve SRO 223 as draft and SRO 291 as final.
