@@ -389,10 +389,22 @@ def _persisted_approval_is_current(
     """Require a live approval bound to the exact rule, source and legal interval."""
     if adjudication.get("revoked_at") or adjudication.get("revocation_status") == "REVOKED":
         return False
+    required_binding_fields = {
+        "approved_rule_id",
+        "approved_by",
+        "approved_source_sha256",
+        "approved_effective_from",
+        "approved_effective_to_exclusive",
+        "approved_temporal_versions",
+        "approval_reference",
+        "approved_at",
+        "expires_at",
+    }
     if (
-        adjudication.get("approved_rule_id") != proposition.rule_id
+        not required_binding_fields.issubset(adjudication)
+        or adjudication.get("approved_rule_id") != proposition.rule_id
         or adjudication.get("approved_by") != adjudication.get("reviewer_id")
-        or not adjudication.get("approval_reference")
+        or not str(adjudication.get("approval_reference") or "").strip()
     ):
         return False
     approved_source_hash = str(adjudication.get("approved_source_sha256") or "").lower()
