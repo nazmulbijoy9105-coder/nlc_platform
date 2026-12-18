@@ -26,6 +26,56 @@ def upgrade() -> None:
         sa.Column("weekend_days", postgresql.JSONB(), nullable=False, server_default=sa.text("'[]'::jsonb")),
         schema="public",
     )
+    op.add_column(
+        "legal_deadline_definitions",
+        sa.Column("holiday_calendar_complete", sa.Boolean(), nullable=False, server_default=sa.false()),
+        schema="public",
+    )
+    op.add_column(
+        "legal_deadline_definitions",
+        sa.Column("holiday_calendar_start", sa.Date(), nullable=True),
+        schema="public",
+    )
+    op.add_column(
+        "legal_deadline_definitions",
+        sa.Column("holiday_calendar_end", sa.Date(), nullable=True),
+        schema="public",
+    )
+    op.alter_column(
+        "legal_deadline_definitions",
+        "exclude_trigger_day",
+        existing_type=sa.Boolean(),
+        existing_server_default=sa.false(),
+        nullable=True,
+        server_default=None,
+        schema="public",
+    )
+    # Older false values may have come from the former database default rather
+    # than an explicit legal convention. Deactivate them; approval must re-state
+    # the trigger-day convention before a deadline can be used.
+    op.execute(
+        """
+        UPDATE public.legal_deadline_definitions
+           SET enabled = false, scope = 'DISABLED', exclude_trigger_day = NULL
+         WHERE exclude_trigger_day IS FALSE
+        """
+    )
+    # Business-day adjustment is disabled unless a complete, date-bounded
+    # holiday calendar is explicitly recorded and reviewed.
+    op.execute(
+        """
+        UPDATE public.legal_deadline_definitions
+           SET enabled = false, scope = 'DISABLED'
+         WHERE adjustment <> 'NONE'
+           AND (
+               holiday_calendar_complete IS NOT TRUE
+               OR holidays = '[]'::jsonb
+               OR holiday_calendar_start IS NULL
+               OR holiday_calendar_end IS NULL
+               OR holiday_calendar_start > holiday_calendar_end
+           )
+        """
+    )
     # AGM notice periods are pre-event clear-day requirements. Backfill legacy
     # rows before enforcing the normalized counting convention constraint.
     op.execute(
@@ -52,7 +102,8 @@ def upgrade() -> None:
         "ck_legal_deadline_agm_notice_clear_days",
         "legal_deadline_definitions",
         "rule_id NOT IN ('AGM-003','AGM-004') OR "
-        "(deadline_direction = 'BEFORE_EVENT' AND counting_convention = 'CLEAR_DAYS')",
+        "(deadline_direction = 'BEFORE_EVENT' AND counting_convention = 'CLEAR_DAYS' "
+        "AND exclude_trigger_day IS TRUE)",
         schema="public",
     )
     op.create_check_constraint(
@@ -75,17 +126,22 @@ def upgrade() -> None:
         "AND anchor_event IS NOT NULL AND btrim(anchor_event) <> '' "
         "AND anchor_event <> 'UNRESOLVED' AND \"offset\" >= 0 "
         "AND unit IN ('DAY','DAYS','CLEAR_DAYS','MONTH','MONTHS') "
+        "AND exclude_trigger_day IS NOT NULL "
         "AND statutory_section IS NOT NULL AND btrim(statutory_section) <> '' "
         "AND source_url IS NOT NULL AND source_url LIKE 'https://%' "
         "AND adjustment IN ('NONE','FOLLOWING','PRECEDING') "
-        "AND (adjustment = 'NONE' OR (holiday_calendar_version IS NOT NULL "
-        "AND btrim(holiday_calendar_version) <> '' AND holiday_source_citation IS NOT NULL "
-        "AND btrim(holiday_source_citation) <> '' AND weekend_days <> '[]'::jsonb)) "
+        "AND (adjustment = 'NONE' OR (holiday_calendar_complete IS TRUE "
+        "AND holiday_calendar_start IS NOT NULL AND holiday_calendar_end IS NOT NULL "
+        "AND holiday_calendar_start <= holiday_calendar_end AND holidays <> '[]'::jsonb "
+        "AND holiday_calendar_version IS NOT NULL AND btrim(holiday_calendar_version) <> '' "
+        "AND holiday_source_citation IS NOT NULL AND btrim(holiday_source_citation) <> '' "
+        "AND weekend_days <> '[]'::jsonb)) "
         "AND (holidays = '[]'::jsonb OR (holiday_calendar_version IS NOT NULL "
         "AND btrim(holiday_calendar_version) <> '' AND holiday_source_citation IS NOT NULL "
         "AND btrim(holiday_source_citation) <> '')) "
         "AND counting_convention IN ('CALENDAR_DAYS','CLEAR_DAYS') "
-        "AND (counting_convention <> 'CLEAR_DAYS' OR deadline_direction = 'BEFORE_EVENT'))",
+        "AND (counting_convention <> 'CLEAR_DAYS' OR "
+        "(deadline_direction = 'BEFORE_EVENT' AND exclude_trigger_day IS TRUE)))",
         schema="public",
     )
     # Enforce rule/source provenance as one relational identity.
