@@ -11,6 +11,14 @@ on:
       - "app/models/**"
       - "app/rule_engine/**"
       - "app/services/compliance_service.py"
+  pull_request:
+    paths:
+      - "scripts/rehearse_neon_staging_fresh_install.py"
+      - ".github/workflows/neon-persistent-schema-build.yml"
+      - "alembic/versions/**"
+      - "app/models/**"
+      - "app/rule_engine/**"
+      - "app/services/compliance_service.py"
   workflow_dispatch:
 
 permissions:
@@ -22,6 +30,14 @@ concurrency:
 
 jobs:
   build:
+    # This job mutates a persistent, non-production Neon branch and receives
+    # NEON_API_KEY. Only the designated same-repository integration branch may
+    # run PR-controlled code with that credential.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       github.event.pull_request.head.ref == 'integration/nlc-production-baseline-20261219')
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
