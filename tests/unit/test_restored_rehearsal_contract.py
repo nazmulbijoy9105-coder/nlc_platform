@@ -48,7 +48,7 @@ def test_repository_graph_has_one_current_head_and_legacy_rehearsal_is_disabled(
                 item for item in down_revision if isinstance(item, str)
             )
 
-    assert revisions - referenced == {"0150_merge_audit_deadlines"}
+    assert revisions - referenced == {"0151_first_annual_list_provenance"}
     legacy_workflow = LEGACY_WORKFLOW.read_text(encoding="utf-8")
     active_workflow = STAGING_WORKFLOW.read_text(encoding="utf-8")
     assert "if: false" in legacy_workflow
@@ -56,6 +56,8 @@ def test_repository_graph_has_one_current_head_and_legacy_rehearsal_is_disabled(
     assert "br-sweet-grass-bi0r2b5e" in active_workflow
     assert "scripts/rehearse_neon_staging_fresh_install.py" in active_workflow
     assert EXPECTED_START_REVISION == "0042_dedup_key"
+    from scripts.rehearse_restored_neon_branch import LEGACY_REHEARSAL_DISABLED
+    assert LEGACY_REHEARSAL_DISABLED is True
 
 
 def test_rehearsal_pre_0042_schema_matches_alembic_env_guard():
