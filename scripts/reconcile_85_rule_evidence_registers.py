@@ -62,7 +62,15 @@ def build_report() -> dict[str, Any]:
     reported_exact_count = int(
         workpack["coverage"]["rules_with_candidate_exact_provisions"]
     )
+    # The workpack coverage field is a count, not an iterable of rule IDs.
+    # Derive the identities from the per-rule candidate mapping records and
+    # independently reconcile that set against the reported count.
     missing_exact_ids = sorted(
+        str(row["rule_id"])
+        for row in workpack_rules
+        if not (row.get("source_validation") or {}).get("candidate_exact_provisions")
+    )
+    reported_missing_exact_count = int(
         workpack["coverage"]["rules_without_candidate_exact_provisions"]
     )
     authority_missing_candidate_ids = sorted(
@@ -71,7 +79,7 @@ def build_report() -> dict[str, Any]:
     non_mappable_candidate_ids = sorted(
         set(missing_exact_ids) - set(authority_missing_candidate_ids)
     )
-    if reported_exact_count != 78 or len(missing_exact_ids) != 7:
+    if reported_exact_count != 78 or len(missing_exact_ids) != 7 or reported_missing_exact_count != len(missing_exact_ids):
         raise ValueError("The current workpack exact-provision reconciliation changed")
     if non_mappable_candidate_ids != ["VAT-003"]:
         raise ValueError(
