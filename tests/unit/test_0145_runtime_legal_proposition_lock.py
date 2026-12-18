@@ -61,7 +61,7 @@ def test_database_persists_and_enforces_the_complete_rjsc_scope_registry():
 
     assert len(scope["rules"]) == 85
     assert len({row["rule_id"] for row in scope["rules"]}) == 85
-    assert 'CREATE TABLE' not in source  # scope is created with Alembic op.create_table below
+    assert 'op.create_table(\n        "legal_rule_assessment_scope"' in source
     assert '"legal_rule_assessment_scope"' in source
     assert '"RJSC_ONLY"' in source
     assert "Only explicitly in-scope RJSC rules may receive product legal approval" in source
