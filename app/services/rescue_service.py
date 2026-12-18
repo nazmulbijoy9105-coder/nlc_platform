@@ -184,9 +184,15 @@ async def _assert_rescue_legal_holds_clear(db, plan: RescuePlan) -> None:
     legal workflow; a rescue-step update is never that workflow.
     """
     source_rule_ids = getattr(plan, "source_rule_ids", None)
-    if not isinstance(source_rule_ids, list) or not set(source_rule_ids).intersection(
-        {"AGM-001", "AGM-002"}
+    if (
+        not isinstance(source_rule_ids, list)
+        or not source_rule_ids
+        or any(not isinstance(rule_id, str) or not rule_id.strip() for rule_id in source_rule_ids)
     ):
+        raise PermissionError(
+            "Rescue action blocked because the plan has no valid statutory rule lineage."
+        )
+    if not set(source_rule_ids).intersection({"AGM-001", "AGM-002"}):
         return
     from app.models.company_fact import CompanyFact
     from app.compliance.fact_provenance import resolve_current_fact_versions
