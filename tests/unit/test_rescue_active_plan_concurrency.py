@@ -33,8 +33,18 @@ class _Savepoint:
         return False
 
 
+def _allow_test_lineage(monkeypatch):
+    import app.services.rescue_service as rescue_module
+    monkeypatch.setattr(
+        rescue_module,
+        "validate_rescue_engine_output",
+        lambda *args, **kwargs: frozenset({"AGM-001"}),
+    )
+
+
 @pytest.mark.asyncio
-async def test_service_locks_company_before_check_and_create():
+async def test_service_locks_company_before_check_and_create(monkeypatch):
+    _allow_test_lineage(monkeypatch)
     company_id = uuid.uuid4()
     plan = SimpleNamespace(id=uuid.uuid4())
     db = MagicMock()
@@ -54,7 +64,7 @@ async def test_service_locks_company_before_check_and_create():
     )
 
     assert result is plan
-    assert len(statements) == 2
+    assert len(statements) == 4
     lock_sql = str(statements[0].compile(dialect=postgresql.dialect()))
     assert "FROM companies" in lock_sql
     assert "FOR UPDATE" in lock_sql
@@ -63,7 +73,8 @@ async def test_service_locks_company_before_check_and_create():
 
 
 @pytest.mark.asyncio
-async def test_service_rejects_second_active_plan_after_company_lock():
+async def test_service_rejects_second_active_plan_after_company_lock(monkeypatch):
+    _allow_test_lineage(monkeypatch)
     company_id = uuid.uuid4()
     active_plan_id = uuid.uuid4()
     db = MagicMock()
@@ -87,7 +98,8 @@ async def test_service_rejects_second_active_plan_after_company_lock():
 
 
 @pytest.mark.asyncio
-async def test_evaluation_can_replace_only_after_its_locked_stale_plan_decision():
+async def test_evaluation_can_replace_only_after_its_locked_stale_plan_decision(monkeypatch):
+    _allow_test_lineage(monkeypatch)
     company_id = uuid.uuid4()
     active_plan_id = uuid.uuid4()
     plan = SimpleNamespace(id=uuid.uuid4())
