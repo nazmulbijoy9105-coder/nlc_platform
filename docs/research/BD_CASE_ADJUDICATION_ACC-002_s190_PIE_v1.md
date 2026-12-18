@@ -2,7 +2,7 @@
 
 **Case:** Financial statements not filed with Registrar  
 **Candidate provisions:** Companies Act 1994 s.190(1), s.190(1A); Financial Reporting Act 2015 ss.2(8), 40 and s.62(b)  
-**Status:** `PROVISIONAL_SOURCE_REVIEW_COMPLETE; COUNSEL_APPROVAL_PENDING; FACTUAL_CASE_NOT_POPULATED; GOLD_LABEL_NOT_FROZEN`  
+**Status:** `PRIMARY_SOURCE_BYTES_VERIFIED_2026-12-19; LEGAL_INTERPRETATION_AND_COUNSEL_APPROVAL_PENDING; FACTUAL_CASE_NOT_POPULATED; GOLD_LABEL_NOT_FROZEN`  
 **Scope:** ordinary Bangladesh private limited company pilot; OPC excluded by casebook scope, but PIE status is not excluded by private-company status.
 
 ## A. Question to be adjudicated
@@ -37,11 +37,11 @@ Source: https://bdlaws.minlaw.gov.bd/act-print-1169.html
 
 | Instrument | Source status | Threshold stated | Temporal note |
 |---|---|---|---|
-| SRO 179/FRC/FRM/Notification/2020-01 | Official DPP original PDF opened; local binary/hash not yet archived | Revenue Tk 5 crore; assets Tk 3 crore; liabilities excluding equity Tk 1 crore | Instrument dated 11-Mar-2020; DPP Gazette publication 06-Jul-2020 |
-| SRO 34-Ain/2023 | Official DPP original PDF opened and text inspected | Annual revenue Tk 50 crore | Instrument dated 08-Feb-2023; Gazette publication 16-Feb-2023; immediate effect |
-| SRO 35-Ain/2023 | Official Legislative Division SRO register and Gazette PDF inspected | Total assets Tk 30 crore | Instrument dated 08-Feb-2023; Gazette publication 16-Feb-2023; immediate effect; exact bytes/hash not yet archived |
-| SRO 36-Ain/2023 | Official Legislative Division SRO register and Gazette PDF inspected | Total liabilities excluding shareholders' equity Tk 10 crore | Instrument dated 08-Feb-2023; Gazette publication 16-Feb-2023; immediate effect; exact bytes/hash not yet archived |
-| SRO 223-Ain/2023 | Official Gazette draft/proposal, dated 12-Jul-2023 and published 26-Jul-2023 | Proposed minimum-workforce regulation | Draft only; not operative final text |\n| SRO 291-Ain/2023 | Official Legislative Division SRO register and final Gazette PDF inspected | Minimum workforce 50 persons; workforce includes permanent, temporary, casual, contractual and outsourced paid/profit-sharing persons; FRC may demand records, scrutinize and list the entity as PIE | Final regulation dated 19-Oct-2023; Gazette publication 23-Oct-2023; archive/hash exact bytes and counsel review still pending |
+| SRO 179/FRC/FRM/Notification/2020-01 | Permanent research-branch binary; 298,252 bytes; SHA-256 `29bf3c38dd1b6e1c7bcb51a957eb7a19b827a516d4f96de84c33b42e86396fb6` | Revenue Tk 5 crore; assets Tk 3 crore; liabilities excluding equity Tk 1 crore | Instrument dated 11-Mar-2020; DPP Gazette publication 06-Jul-2020 |
+| SRO 34-Ain/2023 | Permanent research-branch binary; 86,758 bytes; SHA-256 `e086707701f5e3f640fbe16b822aabf5a7ca2730cc3648b261d7835b573e02db` | Annual revenue Tk 50 crore | Instrument dated 08-Feb-2023; Gazette publication 16-Feb-2023; immediate effect |
+| SRO 35-Ain/2023 | Permanent research-branch binary; 86,818 bytes; SHA-256 `4258ddd93fe34ff83ffc6628eb548159c8458fe62439aa6962c8f85b2382dc30` | Total assets Tk 30 crore | Instrument dated 08-Feb-2023; Gazette publication 16-Feb-2023; immediate effect |
+| SRO 36-Ain/2023 | Permanent research-branch binary; 86,688 bytes; SHA-256 `6ca7acb6715bf9bbb5209cf10492e83b2d98948bf089377c0f9e27a288076fcc` | Total liabilities excluding shareholders' equity Tk 10 crore | Instrument dated 08-Feb-2023; Gazette publication 16-Feb-2023; immediate effect |
+| SRO 223-Ain/2023 | Permanent research-branch binary; 100,085 bytes; SHA-256 `055ba69a3570983b0322c246ff65a52e56667fd2af08cdf997d395eb731630ee` | Proposed minimum-workforce regulation | Draft only; not operative final text |\n| SRO 291-Ain/2023 | Permanent research-branch binary; 111,257 bytes; SHA-256 `beec9f53f5ed2dd584ffdc568f29d194c4593e4f09396fab18ccb4c5fc2e2072`; two pages visually reviewed; printed pages 14639–14640 | Minimum workforce 50 persons; workforce includes permanent, temporary, casual, contractual and outsourced paid/profit-sharing persons; FRC may demand records, scrutinize and list the entity as PIE | Final regulation dated 19-Oct-2023; Gazette publication 23-Oct-2023; qualified translation, official-register reconciliation and counsel review pending |
 
 **SRO-number discrepancy resolved:** an ICAB-hosted reproduction labels a revenue-threshold extract SRO 04-Ain/2023. The official Legislative Division register shows SRO 04-Ain/2023 dated 03-Jan-2023 is an unrelated Home Affairs instrument, while SRO 34-Ain/2023 dated 08-Feb-2023 is the FRC revenue-threshold instrument. The official DPP SRO 34 PDF states Tk 50 crore. Record the ICAB label as a secondary-source error, not an alternative operative instrument.
 
@@ -89,18 +89,16 @@ Source: https://bdlaws.minlaw.gov.bd/act-print-1169.html
 
 ## G. Unresolved items before gold-standard freeze
 
-1. Obtain and hash the exact DPP SRO 179 PDF and DPP SRO 34 PDF in the repository.
-2. Archive/hash the official Legislative Division Gazette PDFs for SRO 35 and SRO 36; their official register entries and PDFs have been inspected and their statutory clause references identified.
-3. Archive/hash SRO 291-Ain/2023 final regulation and adjudicate its operative date, employee-count measurement period, included workforce categories and FRC listing process; retain SRO 223 as draft history.
-4. Preserve the resolved source-quality discrepancy: the ICAB reproduction mislabels the revenue instrument SRO 04; official sources identify SRO 34.
-5. Confirm whether the 2023 threshold instruments supersede/replace all relevant 2020 thresholds for periods after their immediate effective date; preserve any transitional/saving effects if present.
-6. Counsel must confirm strict threshold comparisons, period measurement, employee count basis, and how the combined 'any two' criteria operate.
-7. No real-company facts or evidence have yet been supplied for this case. Do not invent a company outcome.
-8. Independent counsel approval and a separate factual adjudicator's signed decision are required before gold-label freeze.
+1. The six FRC binary files are now permanently archived under `docs/research/source_archive/fra_frc/`; exact byte counts and SHA-256 values are recorded in `FRC_GAZETTE_BINARY_MANIFEST.json`. SRO 291's printed pages were visually corrected to 14639–14640 on 19-Dec-2026.
+2. Preserve the resolved source-quality discrepancy: the ICAB reproduction mislabels the revenue instrument SRO 04; official sources identify SRO 34.
+3. Confirm whether the 2023 threshold instruments supersede/replace all relevant 2020 thresholds for periods after their immediate effective date; preserve any transitional/saving effects if present.
+4. Counsel must confirm strict threshold comparisons, period measurement, employee-count basis, workforce categories, FRC listing mechanism, and how the combined 'any two' criteria operate.
+5. No real-company facts or evidence have yet been supplied for this case. Do not invent a company outcome.
+6. Two independent Bangladesh legal reviewers must separately sign the legal propositions and temporal PIE analysis; a separate factual adjudicator must sign the evidence disposition. Record disagreements rather than averaging them.
 
 ## H. Current adjudication disposition
 
-**Legal status:** `PROVISIONAL_TEXT_AND_PARTIAL_PRIMARY_SOURCE_REVIEW`; no final legal approval.  
+**Legal status:** `PRIMARY_SOURCE_BYTES_VERIFIED; PROVISIONAL_TEXT_AND_TEMPORAL_REVIEW`; no final legal approval. The archived binaries are not a substitute for qualified Bangla translation or counsel interpretation.  
 **Factual status:** `NO_REAL_CASE_EVIDENCE`; no factual finding.  
 **Gold label:** `NOT_FROZEN`.  
 **Benchmark status:** `NOT_RUN`.  
@@ -116,3 +114,13 @@ Source: https://bdlaws.minlaw.gov.bd/act-print-1169.html
 - DPP SRO 179 index: https://www.dpp.gov.bd/bgpress/index.php/document/get_extraordinary/36269
 - Official Legislative Division SRO 291/2023 register and final Gazette: https://legislativediv.gov.bd/pages/static-pages/6940329835ce18e1c055f091 and https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-legislativediv/2024/12/6b58fbfa0e4445979d64ab02ba3248ff.pdf\n- Official Legislative Division draft SRO 223/2023 Gazette: https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-legislativediv/2024/12/35293be529d44f039ed0b77f34b75a91.pdf\n- Professional/chamber reproduction for SRO 35: https://mccibd.org/wp-content/uploads/2023/07/8.-%E0%A6%AE%E0%A7%8B%E0%A6%9F-%E0%A6%AA%E0%A6%B0%E0%A6%BF%E0%A6%B8%E0%A6%AE%E0%A7%8D%E0%A6%AA%E0%A6%A6%E0%A7%87%E0%A6%B0-%E0%A6%AD%E0%A6%BF%E0%A6%A4%E0%A7%8D%E0%A6%A4%E0%A6%BF%E0%A6%A4%E0%A7%87-%E0%A6%9C%E0%A6%A8%E0%A6%B8%E0%A7%8D%E0%A6%AC%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%A5-%E0%A6%B8%E0%A6%82%E0%A6%B8%E0%A7%8D%E0%A6%A5%E0%A6%BE%E0%A6%B0-%E0%A6%B8%E0%A6%82%E0%A6%9C%E0%A7%8D%E0%A6%9E%E0%A6%BE-%E0%A6%B8%E0%A6%82%E0%A6%95%E0%A7%8D%E0%A6%B0%E0%A6%BE%E0%Aন্ত-%E0%A6%AA%E0%A্র%E0%Aজ্ঞ%E0%Aাপন.pdf
 - ICAB-hosted PIE notification extract: https://www.icab.org.bd/icabadmin/uploads/ckeditor/7878Att-7_PIE%20circular%20extract%20as%20per%20FRA%20Act%202015.pdf
+
+## J. Independent review record — required, not yet completed
+
+| Reviewer | Scope | Decision | Signed identity / date | Disagreement reference |
+|---|---|---|---|---|
+| Legal reviewer 1 (Bangladesh company law) | s.190(1), FRA ss.2(8), 40; temporal PIE routes and evidence sufficiency | NOT_RECEIVED | NOT_SIGNED | NONE_RECORDED |
+| Legal reviewer 2 (independent) | Same propositions, independently reasoned | NOT_RECEIVED | NOT_SIGNED | NONE_RECORDED |
+| Factual adjudicator | Company-specific evidence completeness, provenance, contradiction and filing search | NOT_RECEIVED; no real case bundle | NOT_SIGNED | NONE_RECORDED |
+
+This is a prepared adjudication workpaper, not an independent legal opinion. The author must not mark either legal gate approved until the reviewers' signed reasons and source references are attached.
