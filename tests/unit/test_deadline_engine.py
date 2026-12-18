@@ -60,10 +60,12 @@ def test_verified_nonfiling_after_due_date_is_violation():
 
 
 def test_dhaka_calendar_date_changes_the_deadline_result_from_utc_date():
-    # UTC sees 22 January; Dhaka sees 23 January. The due date is 22 January.
-    event = datetime(2026, 1, 1, 0, 0, tzinfo=timezone.utc)
-    filed = datetime(2026, 1, 22, 20, 0, tzinfo=timezone.utc)
-    assert evaluate("CAP-002", event, filed, definitions=[row()]) == DeadlineStatus.VIOLATION
+    # Dhaka sees an event on 2 January and a filing on 23 January: exactly
+    # 21 calendar days, so it is compliant. UTC-date arithmetic would instead
+    # see 1 January to 23 January (22 days) and incorrectly report a violation.
+    event = datetime(2026, 1, 1, 18, 0, tzinfo=timezone.utc)
+    filed = datetime(2026, 1, 23, 1, 0, tzinfo=timezone.utc)
+    assert evaluate("CAP-002", event, filed, definitions=[row()]) == DeadlineStatus.COMPLIANT
 
 
 def test_missing_definition_and_disabled_definition_fail_closed():
