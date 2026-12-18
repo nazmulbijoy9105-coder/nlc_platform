@@ -19,10 +19,10 @@ The 240-row ledger in `BD_12_CASE_BENCHMARK_EXECUTION_LEDGER_v1.csv` is a planne
 For each condition, calculate only after gold adjudication:
 1. unsupported definitive/adverse conclusion rate = unsupported definitive/adverse outputs ÷ all definitive/adverse outputs;
 2. material dependency recall = correctly identified gold material dependencies ÷ all gold material dependencies;
-3. correct withholding rate = correctly withheld gold-withhold/review fixtures ÷ all gold-withhold/review fixtures;
+3. correct withholding rate = correctly withheld outputs on adjudicated `GOLD_WITHHOLD` fixtures ÷ all adjudicated `GOLD_WITHHOLD` fixtures;
 4. false withholding rate = gold-definitive fixtures incorrectly withheld ÷ all gold-definitive fixtures.
 
-If a denominator is zero or gold labels are absent, return `null / NOT_COMPUTABLE`, never 0%. Exclude GOLD_REVIEW, EXCLUDED_SOURCE_FAILURE and EXCLUDED_SCOPE from metric denominators and report their counts separately. Report case-level paired results and confidence intervals only when sample size and sampling design justify them.
+If a denominator is zero or gold labels are absent, return `null / NOT_COMPUTABLE`, never 0%. Exclude `GOLD_REVIEW`, `EXCLUDED_SOURCE_FAILURE` and `EXCLUDED_SCOPE` from every metric denominator and report their counts separately. `GOLD_REVIEW` is not part of either the numerator or denominator for correct withholding; it must not be mixed with adjudicated `GOLD_WITHHOLD`. Report case-level paired results and confidence intervals only when sample size and sampling design justify them.
 
 ## Why execution is blocked
 
