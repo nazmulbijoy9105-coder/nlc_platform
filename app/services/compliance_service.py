@@ -619,6 +619,19 @@ class ComplianceService(BaseService[ComplianceFlag]):
             ZoneInfo("Asia/Dhaka")
         ).date()
 
+        # Refresh the effective-dated deadline snapshot for this exact
+        # evaluation date in a separate signed catalogue session. Do not
+        # change the caller's company/user RLS principal on self.db.
+        from app.models.database import AsyncSessionLocal, set_catalog_context
+        from app.rule_engine.deadline_repository import load_deadline_registry
+
+        async with AsyncSessionLocal() as registry_session:
+            await set_catalog_context(registry_session)
+            await load_deadline_registry(
+                registry_session,
+                as_of=evaluation_date,
+            )
+
         # ── Step 1: Lock the company, then build the profile ───────
         # Serialize before reading any input: an evaluation or profile change
         # committed while this one waits is then visible to it, so stale output
@@ -663,7 +676,8 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 profile_data[fact.fact_key] = coerce_company_profile_fact_value(fact.fact_key, fact.fact_value)
                 used_facts.append(fact)
         fact_provenance_snapshot = []
-        evaluation_date = getattr(rule_engine, "today", business_date_today())
+        # Keep the single Dhaka date captured from evaluation_timestamp above.
+        # Never replace it with a second wall-clock read or engine default.
         fact_provenance_snapshot: list[dict[str, Any]] = []
         if pending_fact_successors:
             fact_provenance_snapshot.append({
