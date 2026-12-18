@@ -916,6 +916,36 @@ async def record_product_owner_decision(
     if source is None:
         raise HTTPException(404, "Source reference not found")
 
+    source_authentication = None
+    if body.decision == "APPROVED":
+        source_authentication = (
+            await db.execute(
+                select(LegalSourceAuthentication)
+                .where(
+                    LegalSourceAuthentication.source_id == source.id,
+                    LegalSourceAuthentication.artifact_sha256 == (source.artifact_sha256 or ""),
+                )
+                .order_by(
+                    LegalSourceAuthentication.created_at.desc(),
+                    LegalSourceAuthentication.id.desc(),
+                )
+                .limit(1)
+            )
+        ).scalar_one_or_none()
+        if (
+            source_authentication is None
+            or source_authentication.authentication_status != "VERIFIED_PRIMARY_SOURCE"
+        ):
+            raise HTTPException(
+                409,
+                "Product-owner approval is blocked until the exact source artifact has independent primary-source authentication.",
+            )
+        if source_authentication.authenticated_by == current_user.id:
+            raise HTTPException(
+                403,
+                "Source authenticator and product-owner approver must be different users.",
+            )
+
     # A product-owner acceptance is the private-beta operational release
     # decision. It must snapshot the exact source identity and legal period.
     # It is deliberately NOT written to legal_rules.verification_status and
@@ -971,6 +1001,18 @@ async def record_product_owner_decision(
             "source_artifact_sha256": source.artifact_sha256,
             "source_artifact_uri": source.artifact_uri,
             "source_artifact_bytes_independently_checked": False,
+            "source_authentication_id": (
+                str(source_authentication.id) if source_authentication else None
+            ),
+            "source_authentication_status": (
+                source_authentication.authentication_status if source_authentication else "NOT_REQUIRED_FOR_REVOCATION"
+            ),
+            "source_authenticated_by": (
+                str(source_authentication.authenticated_by) if source_authentication else None
+            ),
+            "source_authenticated_at": (
+                source_authentication.authenticated_at.isoformat() if source_authentication else None
+            ),
             "provision_citation": mapping.provision_citation,
             "mapping_rationale": mapping.rationale,
             "effective_from": (
@@ -997,6 +1039,15 @@ async def record_product_owner_decision(
         "source_version": source.version_label,
         "source_artifact_sha256": source.artifact_sha256,
         "source_artifact_bytes_independently_checked": False,
+        "source_authentication_status": (
+            source_authentication.authentication_status if source_authentication else "NOT_REQUIRED_FOR_REVOCATION"
+        ),
+        "source_authenticated_by": (
+            str(source_authentication.authenticated_by) if source_authentication else None
+        ),
+        "source_authenticated_at": (
+            source_authentication.authenticated_at.isoformat() if source_authentication else None
+        ),
         "provision_citation": mapping.provision_citation,
         "effective_from": source.effective_from.isoformat() if source.effective_from else None,
         "effective_to": source.effective_to.isoformat() if source.effective_to else None,
