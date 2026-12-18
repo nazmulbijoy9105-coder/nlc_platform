@@ -1,5 +1,6 @@
 """Legal provenance governance: no runtime shortcut may self-approve a rule."""
 
+import inspect
 import uuid
 from copy import deepcopy
 from datetime import date
@@ -456,3 +457,58 @@ def test_legal_proposition_approval_revocation_endpoint_is_super_admin_only():
         or "require_roles" in getattr(dependency.call, "__qualname__", "")
         for dependency in route.dependant.dependencies
     )
+
+def test_legal_proposition_approval_writer_takes_exclusive_barrier_first():
+    from app.api.legal_provenance import record_legal_proposition_approval
+
+    source = inspect.getsource(record_legal_proposition_approval)
+    exclusive_lock = source.index("pg_advisory_xact_lock(918273645)")
+    latest_revision_read = source.index("FROM public.legal_proposition_versions")
+    assert exclusive_lock < latest_revision_read
+    assert "nlc_lock_runtime_legal_propositions()" not in source
+
+
+def test_deadline_registration_persists_normalized_source_bound_fields():
+    from app.api.legal_provenance import register_deadline_definition
+
+    source = inspect.getsource(register_deadline_definition)
+    for field in (
+        "form=body.form",
+        "anchor_event=body.anchor_event",
+        "deadline_days=",
+        "deadline_direction=direction",
+        "counting_convention=convention",
+        "statutory_section=mapping.provision_citation",
+        "source_url=source.official_url",
+        'scope="RJSC_PRIVATE_LTD"',
+        "enabled=False",
+    ):
+        assert field in source
+    assert "Only an explicitly registered RJSC deadline rule" in source
+
+
+def test_deadline_approval_activates_only_complete_normalized_definitions():
+    from app.api.legal_provenance import record_product_owner_decision
+
+    source = inspect.getsource(record_product_owner_decision)
+    assert "deadline_definition.enabled = True" in source
+    assert "deadline_definition.enabled = False" in source
+    assert "complete normalized, source-linked definition" in source
+
+
+def test_authentication_append_sequence_is_assigned_after_writer_barrier():
+    migration = (
+        ROOT / "alembic" / "versions"
+        / "0145_lock_runtime_legal_proposition_revisions.py"
+    ).read_text(encoding="utf-8")
+    barrier = migration.index(
+        "CREATE TRIGGER legal_source_authentications_runtime_authority_barrier"
+    )
+    validator = migration.index(
+        "NEW.sequence_no := nextval('public.legal_source_authentications_sequence_no_seq')"
+    )
+    assert barrier < validator
+    assert "sequence_no: Mapped[int]" in (
+        ROOT / "app" / "models" / "legal_provenance.py"
+    ).read_text(encoding="utf-8")
+
