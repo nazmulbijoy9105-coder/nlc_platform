@@ -72,9 +72,9 @@ def derive_compliance_outcome(flag, *, legal_review_verified: bool) -> str:
     if state == "NON_COMPLIANT" and evaluation in {"VIOLATION", "NON_COMPLIANT", "FAILED", "FAIL"}:
         return "NON_COMPLIANT" if justification_verified else "REVIEW_REQUIRED"
     if state == "VERIFIED_ABSENT" and evaluation in {"VIOLATION", "NON_COMPLIANT", "FAILED", "FAIL"}:
-        return "NON_COMPLIANT" if legal_review_verified else "REVIEW_REQUIRED"
+        return "NON_COMPLIANT" if justification_verified else "REVIEW_REQUIRED"
     if state == "NOT_APPLICABLE":
-        return "NOT_APPLICABLE" if legal_review_verified else "REVIEW_REQUIRED"
+        return "NOT_APPLICABLE" if justification_verified else "REVIEW_REQUIRED"
     if getattr(flag, "resolved", False):
         return "RESOLVED"
     if state == "COMPLIANT" and evaluation in {"COMPLIANT", "PASS", "PASSED"}:
