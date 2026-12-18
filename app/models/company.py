@@ -67,6 +67,10 @@ class Company(FullMixin, Base):
             "OR (first_annual_list_filed IS FALSE AND first_annual_list_filed_date IS NULL)))",
             name="ck_companies_first_annual_list_status_provenance",
         ),
+        CheckConstraint(
+            "company_type = 'PRIVATE_LIMITED'",
+            name="ck_companies_private_limited_only",
+        ),
     )
 
     # ── Core Identity ─────────────────────────────────────────────
