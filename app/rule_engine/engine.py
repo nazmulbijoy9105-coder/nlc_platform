@@ -3187,6 +3187,24 @@ class NLCRuleEngine:
                 else DeadlineStatus.INSUFFICIENT_DATA
             )
 
+            # Section 93(2) consent is a distinct filing from Form XII.
+            # Evaluate it before any branch consumes its status.
+            consent_deadline_status = (
+                evaluate_deadline(
+                    "DIR-007",
+                    change.event_date,
+                    change.consent_filed_date,
+                    evaluation_timestamp=self.today,
+                    filing_absence_verified=(
+                        change.consent_filed is False
+                        and change.consent_verified
+                        and bool(change.consent_evidence_ref)
+                    ),
+                )
+                if is_appointment
+                else DeadlineStatus.INSUFFICIENT_DATA
+            )
+
             if (
                 change.form_filed is None
                 or not change.form_filed_verified
@@ -3368,19 +3386,6 @@ class NLCRuleEngine:
                     eval_state="UNKNOWN",
                 ))
 
-            # Section 93(2) consent is a distinct filing from Form XII. Do not
-            # infer it from form_filed; require its own verified status.
-            consent_deadline_status = evaluate_deadline(
-                "DIR-007",
-                change.event_date,
-                change.consent_filed_date,
-                evaluation_timestamp=self.today,
-                filing_absence_verified=(
-                    change.consent_filed is False
-                    and change.consent_verified
-                    and bool(change.consent_evidence_ref)
-                ),
-            )
             if (
                 change.event_type == "appointment"
                 and change.consent_verified
