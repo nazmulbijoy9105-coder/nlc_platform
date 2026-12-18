@@ -876,10 +876,30 @@ class ComplianceService(BaseService[ComplianceFlag]):
         from canonical_architecture.legal_proposition import (
             temporal_resolution_for_company_evaluation,
         )
-        temporal_selection_records = [
-            temporal_resolution_for_company_evaluation(proposition, profile)
-            for _, proposition in sorted(profile.legal_proposition_registry.items())
-        ]
+        from canonical_architecture.rjsc_scope import RJSC_RULE_SCOPE
+
+        temporal_selection_records = []
+        persisted_propositions = profile.legal_proposition_registry
+        for rule_id in sorted(RJSC_RULE_SCOPE):
+            proposition = persisted_propositions.get(rule_id)
+            if proposition is None:
+                # Missing persisted authority is still represented in the
+                # 85-rule audit. This is an audit placeholder only: it does
+                # not import a candidate proposition or authorize a finding.
+                temporal_selection_records.append({
+                    "rule_id": rule_id,
+                    "status": "REVIEW_REQUIRED",
+                    "selected_versions": [],
+                    "event_date_verification_status": "NOT_EVALUATED",
+                    "scoring_release_eligible": False,
+                    "unresolved_temporal_issues": [
+                        "NO_PERSISTED_LEGAL_PROPOSITION"
+                    ],
+                })
+                continue
+            temporal_selection_records.append(
+                temporal_resolution_for_company_evaluation(proposition, profile)
+            )
         fact_provenance_snapshot.append({
             "record_type": "LEGAL_TEMPORAL_SELECTION_AUDIT",
             "schema_version": "1.0",
