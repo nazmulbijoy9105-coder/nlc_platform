@@ -1,10 +1,10 @@
-name: Controlled Production Release 0112 to 0128
+name: Controlled Production Release 0112 to 0132
 
 on:
   workflow_dispatch:
     inputs:
       confirm_production_release:
-        description: Type APPLY_0128_AND_DEPLOY to authorize the controlled production release
+        description: Type APPLY_0132_AND_DEPLOY to authorize the controlled production release
         required: true
         type: string
       api_url:
@@ -113,8 +113,8 @@ jobs:
           CONFIRM_PRODUCTION_RELEASE: ${{ inputs.confirm_production_release }}
         run: |
           set -euo pipefail
-          if [[ "$CONFIRM_PRODUCTION_RELEASE" != "APPLY_0128_AND_DEPLOY" ]]; then
-            echo "::error::Type APPLY_0128_AND_DEPLOY exactly to authorize this production operation."
+          if [[ "$CONFIRM_PRODUCTION_RELEASE" != "APPLY_0132_AND_DEPLOY" ]]; then
+            echo "::error::Type APPLY_0132_AND_DEPLOY exactly to authorize this production operation."
             exit 1
           fi
           for key in NEON_API_KEY RENDER_API_KEY; do
