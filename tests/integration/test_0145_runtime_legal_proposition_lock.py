@@ -464,13 +464,13 @@ async def test_app_role_cannot_forge_transaction_guards(db):
     privileges = await db.execute(
         text(
             "SELECT has_table_privilege('nlc_app_role', "
-            "'public.nlc_runtime_snapshot_guards', 'SELECT') AS can_select, "
+            "'nlc_internal.nlc_runtime_snapshot_guards', 'SELECT') AS can_select, "
             "has_table_privilege('nlc_app_role', "
-            "'public.nlc_runtime_snapshot_guards', 'INSERT') AS can_insert, "
+            "'nlc_internal.nlc_runtime_snapshot_guards', 'INSERT') AS can_insert, "
             "has_table_privilege('nlc_app_role', "
-            "'public.nlc_runtime_snapshot_guards', 'UPDATE') AS can_update, "
+            "'nlc_internal.nlc_runtime_snapshot_guards', 'UPDATE') AS can_update, "
             "has_table_privilege('nlc_app_role', "
-            "'public.nlc_runtime_snapshot_guards', 'DELETE') AS can_delete, "
+            "'nlc_internal.nlc_runtime_snapshot_guards', 'DELETE') AS can_delete, "
             "has_function_privilege('nlc_app_role', "
             "'public.nlc_acquire_rescue_write_fence()', 'EXECUTE') AS can_acquire_rescue"
         )
