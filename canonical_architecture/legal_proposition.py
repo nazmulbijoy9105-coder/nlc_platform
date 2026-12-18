@@ -220,6 +220,9 @@ def _qualified_legal_reviewer_adjudication(
         and re.fullmatch(r"[0-9a-fA-F]{64}", str(adjudication.get("reviewer_qualification_source_sha256") or ""))
         and adjudication.get("rationale")
         and adjudication.get("status") == "APPROVED"
+        and not adjudication.get("revoked_at")
+        and str(adjudication.get("revocation_status") or "").upper()
+            in {"", "ACTIVE", "NOT_REVOKED"}
         and adjudication.get("approval_reference")
         and adjudication.get("approved_rule_id") == rule_id
         and str(adjudication.get("approved_source_sha256") or "").lower() == str(source_sha256 or "").lower()
