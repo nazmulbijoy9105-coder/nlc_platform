@@ -2,7 +2,7 @@
   "register_type": "NLC_85_RULE_PRIMARY_SOURCE_HASH_REGISTER",
   "as_of_date": "2026-12-14",
   "canonical_rule_count": 85,
-  "hash_coverage": "84/85 rule hashes mapped from the 2026-12-11 acquisition plus the 2026-12-14 Companies Act recapture; INC-006 remains without current primary-source bytes",
+  "hash_coverage": "85/85 historical rule-to-source SHA-256 links recorded; latest acquisition run 48777592727 contains 84/85 current captures; INC-006 link is historical and requires byte-for-byte recapture.",
   "unique_primary_source_count": 10,
   "hash_semantics": "SHA-256 of exact bytes retrieved from the listed official issuer/Gazette URL; byte integrity only, not legal authenticity or legal-effect approval.",
   "sources": [
@@ -126,6 +126,21 @@
       "latest_capture_status": "HASH_AND_SIZE_RECOMPUTED_FROM_RUN_48777592727_ARTIFACT",
       "artifact_path": "artifacts/SRC-e047ceec82f33a01.html",
       "capture_note": "SHA-256 and byte count identify captured bytes only; issuer authenticity, exact provision mapping, amendment completeness, legal effect and operative interval require separate validation."
+    },
+    {
+      "source_id": "BD_BIDA_PROCEDURE_2023_29_MAY",
+      "title": "BIDA Procedure 2023, Memo No. 03.219.344.00.00.1142.2019-849",
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/50274_17214.pdf",
+      "sha256": "42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c",
+      "bytes": 457812,
+      "content_type": "application/pdf",
+      "retrieved_at_utc": "2026-12-10T20:10:53.297518+00:00",
+      "capture_status": "HISTORICAL_HASH_RECORDED_NOT_RECAPTURED",
+      "latest_capture_status": "NOT_CAPTURED_IN_RUN_48777592727",
+      "historical_claimed_sha256": "42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c",
+      "authentication_note": "Product-owner decision 2026-12-14. Sources: BDLaws consolidated Bengali Act, SRO 321-Law/1994 Gazette, Act 7/2020 Gazette, Act 24/2020 Gazette, 2005 TOC §§1-209.",
+      "historical_capture_status": "AUTHENTICATED_BY_PRODUCT_OWNER",
+      "hash_semantics": "Historical SHA-256 claim and byte count recorded 2026-12-10; not recomputed from the latest acquisition artifact. Do not treat as current recapture or legal authentication."
     }
   ],
   "rules": [
@@ -464,6 +479,10 @@
     [
       "VAT-003",
       "SRC-1f6cd87d2e789c4a"
+    ],
+    [
+      "INC-006",
+      "BD_BIDA_PROCEDURE_2023_29_MAY"
     ]
   ],
   "limitations": [
@@ -474,7 +493,8 @@
     "The 2026-12-11 automated apply report propagated hashes to 82/85 rules from an artifact containing 48/54 captured candidate URLs. Subsequent 2026-12-14 post-capture reconciliation matched FX-001 and TR-002 to captured official records, producing the current 84/85 mapping. INC-006 remains the sole rule without current primary-source bytes. Do not treat any historical 85/85 claim as current.",
     "The latest capture artifact's 21-May BIDA PDF is titled as a 2018 Economic Zones visa/work-permit guideline, not the BIDA Procedure 2023. It must not be used as INC-006's primary source.",
     "The 2026-12-14 post-capture reconciliation matched the official BDLaws Foreign Exchange Regulation Act 1947 page to FX-001 and propagated its hash. This establishes byte identity only; exact provision mapping, amendment completeness, legal applicability and operative interval remain unvalidated.",
-    "The latest capture artifact did not contain the BIDA Procedure 2023 DPP Gazette bytes or the Stamp Act 1899 BDLaws consolidated text. INC-006 therefore remains unarchived. TR-002 currently maps to the captured Finance Act 2022 Gazette Schedule I replacement, not a captured consolidated Stamp Act text; source-chain completeness and operative effect remain unverified."
+    "The latest capture artifact did not contain the BIDA Procedure 2023 DPP Gazette bytes or the Stamp Act 1899 BDLaws consolidated text. INC-006 therefore remains unarchived. TR-002 currently maps to the captured Finance Act 2022 Gazette Schedule I replacement, not a captured consolidated Stamp Act text; source-chain completeness and operative effect remain unverified.",
+    "INC-006 now has a rule-to-source link to the historically recorded BIDA Procedure 2023 hash (42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c; 457812 bytes; retrieved 2026-12-10). The latest capture artifact did not contain the PDF, so this is not counted as a current recapture and must be recomputed against preserved original bytes before claiming current byte-integrity verification."
   ],
   "latest_capture": {
     "workflow_run_id": 48777592727,
@@ -491,7 +511,7 @@
     "rules_missing_primary_source_hash_count": 1,
     "captured_artifact_hashes_recomputed_and_verified": 48,
     "captured_artifact_size_checks_passed": 48,
-    "status": "PARTIAL — 84/85 PRIMARY SOURCE BYTES HASHED; INC-006 BIDA PROCEDURE 2023 BYTES STILL NOT IN LATEST ARTIFACT",
+    "status": "PARTIAL — 84/85 PRIMARY SOURCE BYTES CAPTURED IN RUN 48777592727; INC-006 HISTORICAL HASH LINK RESTORED BUT NOT RECAPTURED",
     "workflow_report_count": 82,
     "missing_rule_ids": [
       "INC-006"
@@ -566,5 +586,6 @@
     "content_type": "text/html;charset=UTF-8",
     "retrieved_at_utc": "2026-12-14T01:51:45Z",
     "status": "BYTE_INTEGRITY_ONLY_NOT_LEGAL_AUTHENTICATION"
-  }
+  },
+  "unique_historical_source_count": 1
 }
