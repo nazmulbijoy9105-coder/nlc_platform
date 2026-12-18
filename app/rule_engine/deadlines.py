@@ -62,7 +62,7 @@ class DeadlineDefinition:
             raise ValueError("deadline_days cannot be negative")
         if self.scope not in {"RJSC_PRIVATE_LTD", "RJSC_ONLY", "PARTIAL", "OUT_OF_SCOPE", "DISABLED"}:
             raise ValueError(f"unsupported deadline scope: {self.scope}")
-        if self.deadline_unit.upper() not in {"DAY", "DAYS", "MONTH", "MONTHS"}:
+        if self.deadline_unit.upper() not in {"DAY", "DAYS", "CLEAR_DAYS", "MONTH", "MONTHS", "YEAR", "YEARS"}:
             raise ValueError(f"unsupported deadline unit: {self.deadline_unit}")
         if self.deadline_direction not in {"AFTER_EVENT", "BEFORE_EVENT"}:
             raise ValueError(f"unsupported deadline direction: {self.deadline_direction}")
@@ -159,6 +159,11 @@ def deadline_due_date(
         return local_event + timedelta(days=signed_value)
     if unit in {"MONTH", "MONTHS"}:
         return _add_calendar_months(local_event, signed_value)
+    if unit in {"YEAR", "YEARS"}:
+        try:
+            return local_event.replace(year=local_event.year + signed_value)
+        except ValueError:
+            return local_event.replace(year=local_event.year + signed_value, day=28)
     raise ValueError(f"unsupported deadline unit: {definition.deadline_unit}")
 
 
