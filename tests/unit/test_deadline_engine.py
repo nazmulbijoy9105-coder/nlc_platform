@@ -236,7 +236,7 @@ def test_deadline_rejects_unsupported_adjustment():
 
 
 def test_enabled_business_day_adjustment_requires_cited_calendar():
-    with pytest.raises(ValueError, match="requires a cited holiday calendar"):
+    with pytest.raises(ValueError, match="complete, date-bounded, cited holiday calendar"):
         replace(row(), adjustment="FOLLOWING")
 
 
@@ -621,6 +621,9 @@ def test_following_adjustment_uses_explicit_weekends_and_cited_holidays():
         enabled=True, source_sha256="a" * 64, adjustment="FOLLOWING",
         holiday_calendar_version="BD-RJSC-2026-v1",
         holiday_source_citation="Published Bangladesh holiday calendar, version v1",
+        holiday_calendar_complete=True,
+        holiday_calendar_start=date(2026, 1, 1),
+        holiday_calendar_end=date(2026, 12, 31),
         holiday_dates=frozenset({date(2026, 1, 4)}),
         holiday_dates_present=True, weekend_days=frozenset({4, 5}),
     )
@@ -640,3 +643,50 @@ def test_trigger_day_counting_changes_the_calendar_day_filing_boundary(exclude_t
     assert evaluate(
         "CAP-002", event, due_date + timedelta(days=1), definitions=[definition],
     ) == DeadlineStatus.VIOLATION
+
+
+def test_enabled_deadline_requires_explicit_trigger_day_convention():
+    with pytest.raises(ValueError, match="explicit trigger-day convention"):
+        replace(row(), exclude_trigger_day=None)
+
+
+def test_clear_day_deadline_must_exclude_the_trigger_day():
+    with pytest.raises(ValueError, match="CLEAR_DAYS"):
+        replace(
+            row(),
+            deadline_direction="BEFORE_EVENT",
+            counting_convention="CLEAR_DAYS",
+            exclude_trigger_day=False,
+        )
+
+
+def test_holiday_adjusted_deadline_requires_complete_date_bounded_calendar():
+    with pytest.raises(ValueError, match="complete, date-bounded, cited holiday calendar"):
+        replace(
+            row(),
+            adjustment="FOLLOWING",
+            holiday_calendar_version="BD-2026-v1",
+            holiday_source_citation="Official holiday calendar",
+            holiday_dates=frozenset({date(2026, 1, 1)}),
+            holiday_dates_present=True,
+            weekend_days=frozenset({4, 5}),
+        )
+
+
+def test_holiday_adjustment_fails_when_due_date_is_outside_calendar_coverage():
+    definition = replace(
+        row(1),
+        adjustment="FOLLOWING",
+        holiday_calendar_version="BD-2026-v1",
+        holiday_source_citation="Official holiday calendar",
+        holiday_calendar_complete=True,
+        holiday_calendar_start=date(2026, 1, 1),
+        holiday_calendar_end=date(2026, 12, 31),
+        holiday_dates=frozenset({date(2026, 1, 1)}),
+        holiday_dates_present=True,
+        weekend_days=frozenset({4, 5}),
+    )
+    assert evaluate(
+        "CAP-002", date(2026, 12, 31), date(2027, 1, 1),
+        definitions=[definition],
+    ) == DeadlineStatus.INSUFFICIENT_DATA
