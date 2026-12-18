@@ -103,8 +103,22 @@ def validate_rescue_engine_output(
         severity = getattr(severity_value, "value", severity_value)
         score_impact = getattr(flag, "score_impact", 0)
 
+        detail = getattr(flag, "detail", None)
+        temporal_resolution = (
+            detail.get("legal_temporal_resolution")
+            if isinstance(detail, dict) else None
+        )
+        proposition_gate_ok = bool(
+            isinstance(detail, dict)
+            and detail.get("statutory_finding_authorized") is True
+            and isinstance(temporal_resolution, dict)
+            and temporal_resolution.get("status") == "SELECTED"
+            and temporal_resolution.get("event_date_verification_status") == "VERIFIED"
+            and not temporal_resolution.get("unresolved_temporal_issues")
+        )
         if (
-            getattr(flag, "resolved", None) is False
+            proposition_gate_ok
+            and getattr(flag, "resolved", None) is False
             and getattr(flag, "conditional_applies", None) is True
             and is_rjsc_rule_in_scope(rule_id)
             and rule_id in PRODUCT_SCORING_RULE_IDS

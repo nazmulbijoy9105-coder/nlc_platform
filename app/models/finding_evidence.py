@@ -120,18 +120,21 @@ class ComplianceFindingEvidence(Base):
     __table_args__ = (
         UniqueConstraint("binding_id", "company_fact_id", name="uq_finding_evidence_fact"),
         CheckConstraint("length(btrim(evidence_role)) > 0", name="ck_finding_evidence_role_nonempty"),
-        CheckConstraint("trust_level IN ('USER_ASSERTED','AUTHORIZED_DOCUMENT_BACKED')", name="ck_finding_evidence_trust_level"),
+        CheckConstraint("trust_level IN ('USER_ASSERTED','AUTHORIZED_DOCUMENT_BACKED','AUTHORIZED_REFERENCE_BACKED')", name="ck_finding_evidence_trust_level"),
         CheckConstraint("verification_status IN ('UNVERIFIED','VERIFIED','REJECTED','SUPERSEDED')", name="ck_finding_evidence_verification_status"),
         CheckConstraint("fact_value_hash ~ '^[0-9a-f]{64}$'", name="ck_finding_evidence_fact_value_hash"),
         CheckConstraint("evidence_hash ~ '^[0-9a-f]{64}$'", name="ck_finding_evidence_hash"),
         CheckConstraint("document_sha256 IS NULL OR document_sha256 ~ '^[0-9a-f]{64}$'", name="ck_finding_evidence_document_hash"),
         CheckConstraint(
-            "(trust_level = 'USER_ASSERTED' AND document_id IS NULL AND authorized_uploader_id IS NULL AND uploaded_at IS NULL) OR "
-            "(trust_level = 'AUTHORIZED_DOCUMENT_BACKED' AND document_id IS NOT NULL AND authorized_uploader_id IS NOT NULL AND uploaded_at IS NOT NULL AND source_reference IS NOT NULL AND btrim(source_reference) <> '')",
+            "(trust_level = 'USER_ASSERTED' AND document_id IS NULL AND authorized_uploader_id IS NULL AND uploaded_at IS NULL AND "
+            "((source_type IS NULL AND source_date IS NULL AND source_issuer IS NULL) OR "
+            "(source_type IS NOT NULL AND btrim(source_type) <> '' AND source_date IS NOT NULL AND source_issuer IS NOT NULL AND btrim(source_issuer) <> '' AND source_reference IS NOT NULL AND btrim(source_reference) <> ''))) OR "
+            "(trust_level = 'AUTHORIZED_DOCUMENT_BACKED' AND document_id IS NOT NULL AND authorized_uploader_id IS NOT NULL AND uploaded_at IS NOT NULL AND source_reference IS NOT NULL AND btrim(source_reference) <> '') OR "
+            "(trust_level = 'AUTHORIZED_REFERENCE_BACKED' AND document_id IS NULL AND authorized_uploader_id IS NULL AND uploaded_at IS NULL AND source_reference IS NOT NULL AND btrim(source_reference) <> '' AND source_type IS NOT NULL AND btrim(source_type) <> '' AND source_date IS NOT NULL AND source_issuer IS NOT NULL AND btrim(source_issuer) <> '')",
             name="ck_finding_evidence_source_provenance",
         ),
         CheckConstraint(
-            "(verification_status = 'VERIFIED' AND verified_by IS NOT NULL AND verified_at IS NOT NULL AND trust_level = 'AUTHORIZED_DOCUMENT_BACKED') OR "
+            "(verification_status = 'VERIFIED' AND verified_by IS NOT NULL AND verified_at IS NOT NULL AND trust_level IN ('AUTHORIZED_DOCUMENT_BACKED','AUTHORIZED_REFERENCE_BACKED')) OR "
             "(verification_status <> 'VERIFIED' AND verified_by IS NULL AND verified_at IS NULL)",
             name="ck_finding_evidence_verification_actor",
         ),
@@ -151,6 +154,9 @@ class ComplianceFindingEvidence(Base):
     verification_status: Mapped[str] = mapped_column(String(20), nullable=False)
     observed_on: Mapped[date] = mapped_column(Date, nullable=False)
     source_reference: Mapped[str | None] = mapped_column(Text)
+    source_type: Mapped[str | None] = mapped_column(String(80))
+    source_date: Mapped[date | None] = mapped_column(Date)
+    source_issuer: Mapped[str | None] = mapped_column(String(255))
     document_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("documents.id", ondelete="RESTRICT"))
     document_sha256: Mapped[str | None] = mapped_column(String(64))
     asserted_by: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="RESTRICT"), nullable=False)

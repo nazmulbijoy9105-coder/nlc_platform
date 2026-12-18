@@ -11,6 +11,18 @@ import app.rule_engine.engine as engine_module
 from app.api.rescue import _require_commercial_engagement_release
 
 
+def _authorized_proposition_detail():
+    return {
+        "legal_proposition_status": "AUTHORIZED",
+        "statutory_finding_authorized": True,
+        "legal_temporal_resolution": {
+            "status": "SELECTED",
+            "event_date_verification_status": "VERIFIED",
+            "unresolved_temporal_issues": [],
+        },
+    }
+
+
 def test_commercial_engagement_is_withheld_while_product_score_release_is_closed(monkeypatch):
     monkeypatch.setattr(engine_module, "legal_score_is_released", lambda: False)
     with pytest.raises(HTTPException) as exc:
@@ -58,6 +70,7 @@ def test_rescue_service_requires_released_rule_findings_and_rule_linked_steps(mo
         eval_state="VIOLATION",
         severity="RED",
         score_impact=5,
+        detail=_authorized_proposition_detail(),
     )
     output = SimpleNamespace(
         company_id="company-1",
@@ -66,6 +79,38 @@ def test_rescue_service_requires_released_rule_findings_and_rule_linked_steps(mo
         rescue_sequence=[{"title": "Remediate AGM", "related_rules": ["AGM-001"]}],
     )
     assert validate_rescue_engine_output(output) == frozenset({"AGM-001"})
+
+
+
+def test_rescue_service_rejects_findings_blocked_by_shared_legal_proposition_gate(monkeypatch):
+    from types import SimpleNamespace
+
+    import app.rule_engine.engine as engine_module
+    from app.services.rescue_service import validate_rescue_engine_output
+
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
+    flag = SimpleNamespace(
+        rule_id="AGM-001",
+        resolved=False,
+        conditional_applies=True,
+        state="NON_COMPLIANT",
+        eval_state="VIOLATION",
+        severity="RED",
+        score_impact=5,
+        detail={
+            "legal_proposition_status": "CANDIDATE",
+            "statutory_finding_authorized": False,
+        },
+    )
+    output = SimpleNamespace(
+        company_id="company-1",
+        score_breakdown=SimpleNamespace(risk_band="NOT_EVALUATED", final_score=None),
+        flags=[flag],
+        rescue_sequence=[{"title": "Remediate AGM", "related_rules": ["AGM-001"]}],
+    )
+    with pytest.raises(PermissionError, match="without one unique"):
+        validate_rescue_engine_output(output, expected_company_id="company-1", score_withheld=True)
 
 
 def test_rescue_service_rejects_unknown_or_unapproved_rule_links(monkeypatch):
@@ -108,6 +153,7 @@ def test_rescue_service_rejects_unlinked_steps_and_non_red_black_risk(monkeypatc
         state="NON_COMPLIANT",
         eval_state="VIOLATION",
         score_impact=5,
+        detail=_authorized_proposition_detail(),
     )
     with pytest.raises(ValueError, match="RED or BLACK"):
         validate_rescue_engine_output(SimpleNamespace(
@@ -141,6 +187,7 @@ def test_rescue_service_rejects_missing_score_when_release_is_open(monkeypatch):
         eval_state="VIOLATION",
         severity="RED",
         score_impact=5,
+        detail=_authorized_proposition_detail(),
     )
     for score in (
         SimpleNamespace(risk_band="NOT_EVALUATED", final_score=None),
@@ -174,6 +221,7 @@ def test_rescue_service_accepts_withheld_score_even_when_global_release_is_open(
         eval_state="VIOLATION",
         severity="RED",
         score_impact=5,
+        detail=_authorized_proposition_detail(),
     )
     output = SimpleNamespace(
         company_id="company-1",
@@ -207,6 +255,7 @@ def test_withheld_flag_never_widens_a_closed_release(monkeypatch):
             eval_state="VIOLATION",
             severity="RED",
             score_impact=5,
+            detail=_authorized_proposition_detail(),
         )],
         rescue_sequence=[{"title": "Remediate AGM", "related_rules": ["AGM-001"]}],
     )
@@ -297,6 +346,7 @@ def test_rescue_service_allows_absent_engine_company_id_when_no_mismatch_can_be_
         eval_state="VIOLATION",
         severity="RED",
         score_impact=5,
+        detail=_authorized_proposition_detail(),
     )
     output = SimpleNamespace(
         score_breakdown=SimpleNamespace(risk_band="RED", final_score=40),
@@ -324,6 +374,7 @@ def test_rescue_service_rejects_ambiguous_duplicate_findings(monkeypatch):
         eval_state="VIOLATION",
         severity="RED",
         score_impact=5,
+        detail=_authorized_proposition_detail(),
     )
     output = SimpleNamespace(
         company_id="company-1",
@@ -351,6 +402,7 @@ def test_rescue_service_rejects_finding_from_unreleased_rule_id(monkeypatch):
         eval_state="VIOLATION",
         severity="RED",
         score_impact=5,
+        detail=_authorized_proposition_detail(),
     )
     output = SimpleNamespace(
         company_id="company-1",
@@ -409,6 +461,7 @@ def test_rescue_service_accepts_unverified_rule_when_score_is_unreleased(monkeyp
         eval_state="VIOLATION",
         severity="RED",
         score_impact=5,
+        detail=_authorized_proposition_detail(),
     )
     output = SimpleNamespace(
         company_id="company-1",

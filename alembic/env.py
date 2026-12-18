@@ -198,6 +198,9 @@ MIGRATION_ONLY_TABLES = frozenset({
     "legal_rule_identity_archive",
     "legal_rule_reconciliation_audit",
     "legal_rule_revision_candidates",
+    "legal_proposition_versions",
+    "legal_temporal_selection_audits",
+    "legal_reviewer_qualification_registry",
     "rls_signing_key",
     "section150_legacy_status_snapshot",
     "share_transfer_legacy_status_snapshot",
@@ -607,7 +610,7 @@ def validate_production_migration_role(connection: Connection) -> None:
               FROM pg_roles AS r
               LEFT JOIN pg_class AS audit_table
                 ON audit_table.oid = to_regclass('public.rescue_audit_log')
-              JOIN pg_class AS version_table
+              LEFT JOIN pg_class AS version_table
                 ON version_table.oid = to_regclass('public.alembic_version')
              WHERE r.rolname = current_user
             """
@@ -650,7 +653,7 @@ def validate_production_migration_role(connection: Connection) -> None:
             "nlc_migration_owner does not own public.rescue_audit_log. "
             "Reconcile object ownership before running migrations."
         )
-    if not owns_alembic_version:
+    if owns_alembic_version is False:
         raise RuntimeError(
             "nlc_migration_owner must own public.alembic_version before "
             "Alembic can safely maintain its revision table."

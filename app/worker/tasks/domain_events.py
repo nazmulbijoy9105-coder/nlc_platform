@@ -153,7 +153,8 @@ def dispatch_domain_event_outbox(self, batch_size: int = 100) -> dict[str, Any]:
         }
 
     from app.worker.tasks.core import run_async
-    return run_async(_dispatch())
+    result: dict[str, Any] = run_async(_dispatch())
+    return result
 
 
 async def _consume_and_reevaluate(
@@ -245,13 +246,14 @@ def _run_consumer_task(
     from app.worker.tasks.core import run_async
 
     try:
-        return run_async(
+        result: dict[str, Any] = run_async(
             _consume_and_reevaluate(
                 event_id,
                 consumer_name=consumer_name,
                 allowed_event_types=allowed_event_types,
             )
         )
+        return result
     except Exception as exc:
         if task.request.retries >= MAX_DISPATCH_ATTEMPTS - 1:
             run_async(_mark_consumer_dead_letter(event_id, exc))
