@@ -17,9 +17,9 @@ def test_neon_rehearsal_is_pinned_to_non_default_nlc_platform2_staging():
     assert 'PROJECT_ID = "winter-river-11333171"' in script
     assert 'PARENT_BRANCH_ID = "br-sweet-grass-bi0r2b5e"' in script
     assert 'PARENT_BRANCH_NAME = "nlc-staging"' in script
-    assert 'EXPECTED_HEAD = "0150_merge_audit_deadlines"' in script
+    assert 'EXPECTED_HEAD = "0151_first_annual_list_provenance"' in script
     assert 'parent.get("default") is not False' in script
-    assert 'EXPECTED_HEAD = "0150_merge_audit_deadlines"' in script
+    assert 'EXPECTED_HEAD = "0151_first_annual_list_provenance"' in script
     assert "asyncio.run(_assert_empty_fresh_install_target(owner_url))" in script
     assert "public_table_count" in script
     assert "existing_nlc_role_count" in script
@@ -42,7 +42,7 @@ def test_neon_rehearsal_deletes_only_its_disposable_child():
     assert '"POST",' in script
     assert '"DELETE", f"{API_ROOT}/branches/{branch_id}"' in script
     assert 'PARENT_BRANCH_ID = "br-sweet-grass-bi0r2b5e"' in script
-    assert 'EXPECTED_HEAD = "0150_merge_audit_deadlines"' in script
+    assert 'EXPECTED_HEAD = "0151_first_annual_list_provenance"' in script
 
 
 def test_neon_roles_are_sql_created_without_neon_superuser_membership():
@@ -102,7 +102,9 @@ def test_neon_rehearsal_provisions_login_capable_restricted_app_role():
     assert "CREATE ROLE nlc_app_role LOGIN" in script
     assert "ALTER ROLE nlc_app_role" in script
     assert "LOGIN NOCREATEDB NOCREATEROLE" in script
-    assert "PASSWORD '{app_password}'" in script
+    assert "PASSWORD '{app_password}'" not in script
+    assert "SELECT format('ALTER ROLE %I PASSWORD %L', $1, $2)" in script
+    assert "await connection.execute(statement)" in script
     assert '"app_can_login": True' in script
     assert 'username="nlc_app_role"' in script
     assert 'report["app_identity"]' in script
