@@ -9,6 +9,11 @@ def test_runtime_approval_revision_lock_migration_is_append_only_and_serialized(
     assert 'revision = "0145_lock_runtime_legal_proposition_revisions"' in source
     assert 'down_revision = "0144_revoke_audit_role_rls_helpers"' in source
     assert "nlc_lock_runtime_legal_propositions" in source
+    assert "RETURNS boolean" in source
+    assert "RETURN FALSE" in source
+    assert "'0145_LOCK_TIMEOUT'" in source
+    assert "NEW.score IS NULL" in source
+    assert "NEW.evaluation_status = 'NOT_RELEASED'" in source
 
     assert "LOCK TABLE" in source
     assert "IN SHARE MODE" in source
