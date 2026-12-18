@@ -465,9 +465,11 @@ class CompanyService(BaseService[Company]):
         member_limit_verified: bool,
         employee_members_excluded: bool,
         joint_holders_counted_once: bool,
+        one_person_company_excluded_verified: bool,
         member_count: int,
         articles_evidence_ref: str,
         member_register_evidence_ref: str,
+        company_registration_evidence_ref: str,
         reviewed_by: uuid.UUID,
     ) -> Company:
         """Persist a reviewer-backed Companies Act section 2(1)(t) classification."""
@@ -477,6 +479,7 @@ class CompanyService(BaseService[Company]):
             member_limit_verified,
             employee_members_excluded,
             joint_holders_counted_once,
+            one_person_company_excluded_verified,
         )
         if any(value is not True for value in confirmations):
             raise ValueError(
@@ -486,8 +489,14 @@ class CompanyService(BaseService[Company]):
             raise ValueError(
                 "The verified member count must be between 1 and 50, excluding employees and counting joint holders once."
             )
-        if not articles_evidence_ref.strip() or not member_register_evidence_ref.strip():
-            raise ValueError("Articles and register-of-members evidence references are required.")
+        if (
+            not articles_evidence_ref.strip()
+            or not member_register_evidence_ref.strip()
+            or not company_registration_evidence_ref.strip()
+        ):
+            raise ValueError(
+                "Articles, register-of-members and RJSC incorporation evidence references are required."
+            )
 
         result = await self.db.execute(
             select(Company)
@@ -511,6 +520,8 @@ class CompanyService(BaseService[Company]):
         company.private_company_member_limit_evidence_ref = member_register_evidence_ref.strip()
         company.private_company_employee_exclusion_verified = True
         company.private_company_joint_holders_counted_once_verified = True
+        company.private_company_opc_exclusion_verified = True
+        company.private_company_opc_exclusion_evidence_ref = company_registration_evidence_ref.strip()
         company.private_company_classification_verified_at = reviewed_at
         company.private_company_classification_verified_by = reviewed_by
         await invalidate_company_score(self.db, company_id)
@@ -1197,6 +1208,8 @@ class CompanyService(BaseService[Company]):
                 and company.private_company_member_limit_verified is True
                 and company.private_company_employee_exclusion_verified is True
                 and company.private_company_joint_holders_counted_once_verified is True
+                and company.private_company_opc_exclusion_verified is True
+                and company.private_company_opc_exclusion_evidence_ref
                 and company.private_company_member_count is not None
                 and 1 <= company.private_company_member_count <= 50
                 and company.private_company_member_limit_evidence_ref
@@ -1207,6 +1220,7 @@ class CompanyService(BaseService[Company]):
                 "articles_share_transfer_restriction": company.private_company_share_transfer_restriction_evidence_ref or "",
                 "articles_public_invitation_prohibition": company.private_company_public_invitation_prohibition_evidence_ref or "",
                 "register_of_members": company.private_company_member_limit_evidence_ref or "",
+                "rjsc_incorporation_and_opc_exclusion": company.private_company_opc_exclusion_evidence_ref or "",
             },
             "charges": charge_events,
 
