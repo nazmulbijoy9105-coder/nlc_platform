@@ -124,3 +124,26 @@ A targeted check of the official Bangladesh Government Press extraordinary-Gazet
 **Disposition:** (1) SRO 321-Law/94 remains the identified commencement instrument; (2) the original Act promulgation Gazette remains NOT LOCATED; (3) the s.404 English-text publication notification has a serial-number discrepancy (SRO 177 secondary citation vs SRO 175 in the official index on the same date); (4) neither SRO 175 nor SRO 177 may be substituted for the other without inspecting the Gazette instrument itself. Keep both propositions unresolved pending primary-page inspection or certified Government Press/Legislative Division copy.
 
 **Source boundary:** index metadata and consolidated statutory text establish what those pages display; they do not establish the complete contents of an uninspected Gazette issue. No PDF bytes or SHA-256 for the original Act Gazette or either SRO 175/177 notice were obtained in this follow-up.
+
+
+## 5. Official DPP index follow-up — 18-Dec-2026
+
+The October 1995 DPP extraordinary-Gazette month index was inspected directly:
+https://dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1995-10-10
+
+The displayed 1-Oct-1995 entry is SRO 175-Law/95, Ministry of Finance, p.3177. The displayed October list also includes SRO 178 and 180 on 10-Oct, SRO 182/183 on 23-Oct, SRO 184 on 28-Oct, SRO 179/185 on 29-Oct and SRO 74 on 30-Oct. It does **not** display SRO 177-Law/95 dated 1-Oct-1995 from the Ministry of Commerce, as repeatedly asserted in secondary English reproductions of the Act.
+
+This is a confirmed discrepancy in the displayed DPP index, not proof that SRO 177 never existed. The index may be incomplete or the notice may be in another Gazette series/date. The s.404 English-text publication notification therefore remains unauthenticated; do not replace it with SRO 175 or another nearby serial without inspecting the actual Gazette page and matching subject, ministry and text.
+
+The DPP September 1994 extraordinary-Gazette index was also inspected:
+https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-09-15
+
+Its displayed entries run from 1-Sep (SRO 264-Law/94) through 29-Sep (SRO 282-Law/94) and do not identify the promulgation Gazette for Companies Act XVIII of 1994. This does not exhaust the regular Gazette series, bound volumes or physical archive. The original promulgation Gazette remains NOT LOCATED.
+
+**Corrected parent-statute source status:**
+- Enactment: Act XVIII of 1994; BDLaws heading states 12-Sep-1994; original Gazette page not obtained.
+- Commencement: SRO 321-Law/1994; DPP index/instrument date 10-Nov-1994; scanned masthead previously read as 14-Nov-1994; commencement 1-Dec-1994. Preserve all three date fields.
+- English translation: s.404 publication notice repeatedly cited as SRO 177-Law/95 dated 1-Oct-1995; primary instrument not authenticated and DPP October index does not display that entry.
+- The Bangla enacted text remains the controlling text in any conflict under s.404.
+
+No change to the source-completeness gate: 12-case legal-source completeness remains NOT PASSED; no gold-standard labels or benchmark execution are authorised.
