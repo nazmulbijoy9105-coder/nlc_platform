@@ -18,10 +18,11 @@ Do not treat a rule ID as one observation. Multiple dated variants of the same r
 
 - **B0 — Citation baseline:** rule logic and candidate statutory citation/source link; no complete source-provenance/dependency gate.
 - **B1 — Provenance baseline:** source identity, version metadata, source/evidence references and traceable outputs; no full bounded-dependency dual-gate authorisation.
-- **P1 — Proposed mechanism:** source authentication status, operative version, applicability, dependencies, exceptions, conflict state, legal-basis sufficiency, factual-evidence sufficiency, and controlled authorisation.
+- **REC-1 — Regulatory evidentiary-closure comparator:** a faithful reviewer-facing operationalisation of Gupta's nine-step protocol, including conclusion decomposition, source existence/authority, claim support, material-element mapping, exception/scope/effective-date checks, coverage, abstention/qualification and audit recording/signoff. Record each deviation. If faithful operationalisation is infeasible, retain a protocol-level comparison and mark direct execution NOT_RUN; do not relabel a simplified checklist as REC-1.
+- **P1 — Proposed mechanism:** source authentication status, operative version, applicability, dependencies, exceptions, conflict state, separately typed legal-basis and factual-evidence sufficiency, and controlled authorisation.
 - **C1 — General AI-assisted professional review:** a general-purpose AI assistant plus qualified Bangladesh legal reviewer using the same frozen source pack, facts, time budget and output schema.
 
-Run B0/B1/P1 as controlled ablations against identical cases and software snapshots. C1 must receive the same materials and cannot browse additional sources unless all other conditions receive the same access.
+Run B0/B1/REC-1/P1/C1 against the same frozen case packets. B0/B1/P1 should be controlled ablations on identical inputs and pinned software snapshots. REC-1 is a distinct reviewer-facing closure-protocol arm, not a synonym for B1; preserve reviewer effort and deviations. C1 is the general AI-assisted professional-review arm and must receive the same materials and cannot browse additional sources unless all other conditions receive the same access. If REC-1 cannot be operationalised faithfully, report it as protocol-level comparison only and do not count unexecuted REC-1 rows as completed.
 
 ## 4. Required output schema
 
@@ -112,7 +113,7 @@ The system must identify all affected conclusions and preserve the original deci
 ## 9. Falsification and stopping rules
 
 The proposed mechanism is not supported if:
-- P1 does not reduce unsupported definitive/adverse outputs relative to B0/B1;
+- P1 does not reduce unsupported definitive/adverse outputs relative to B0/B1 and, where faithfully executed, REC-1;
 - the reduction is achieved primarily through excessive false withholding;
 - P1 fails to detect a material dependency or exception in a scored case;
 - independent reviewers cannot reproduce its gate states;
