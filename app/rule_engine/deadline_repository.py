@@ -37,12 +37,8 @@ async def load_deadline_registry(
         select(LegalRule.rule_id).where(LegalRule.is_active.is_(True))
     )
     active_rule_ids = set(active_result.scalars().all())
-    missing_catalogue_rules = set(RJSC_DEADLINE_RULE_IDS) - active_rule_ids
-    if missing_catalogue_rules:
-        raise RuntimeError(
-            "deadline tracker rules are missing or inactive in the legal catalogue: "
-            f"{sorted(missing_catalogue_rules)}"
-        )
+    # Missing/inactive catalogue entries remain unavailable to evaluation;
+    # they must not prevent API or worker startup.
 
     rule_result = await session.execute(
         select(LegalRule.rule_id).where(
@@ -87,10 +83,13 @@ async def load_deadline_registry(
 
     definitions: list[DeadlineDefinition] = []
     for definition, source, mapping in result.all():
-        unit = (definition.unit or "DAY").upper()
+        stored_unit = (definition.unit or "DAY").upper()
+        unit = "DAY" if stored_unit == "CLEAR_DAYS" else stored_unit
         days = definition.deadline_days
-        if days is None and unit in {"DAY", "DAYS"}:
+        if days is None and stored_unit in {"DAY", "DAYS", "CLEAR_DAYS"}:
             days = definition.offset
+        direction = "BEFORE_EVENT" if stored_unit == "CLEAR_DAYS" else definition.deadline_direction
+        convention = "CLEAR_DAYS" if stored_unit == "CLEAR_DAYS" else definition.counting_convention
         definitions.append(
             DeadlineDefinition(
                 rule_id=definition.rule_id,
@@ -99,10 +98,10 @@ async def load_deadline_registry(
                 deadline_days=days,
                 deadline_unit=unit,
                 deadline_value=(
-                    definition.offset if unit in {"MONTH", "MONTHS"} else None
+                    definition.offset if unit in {"MONTH", "MONTHS", "YEAR", "YEARS"} else None
                 ),
-                deadline_direction=definition.deadline_direction,
-                counting_convention=definition.counting_convention,
+                deadline_direction=direction,
+                counting_convention=convention,
                 adjustment=definition.adjustment,
                 exclude_trigger_day=definition.exclude_trigger_day,
                 holiday_calendar_version=definition.holiday_calendar_version,
