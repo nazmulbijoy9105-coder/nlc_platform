@@ -396,14 +396,9 @@ def upgrade() -> None:
                           HINT = 'Upgrade the application instance before changing rescue work.';
             END IF;
 
-            IF TG_TABLE_NAME = 'rescue_steps' THEN
-                IF TG_OP = 'DELETE' THEN
-                    row_plan_id := OLD.rescue_plan_id;
-                    row_company_id := OLD.company_id;
-                ELSE
-                    row_plan_id := NEW.rescue_plan_id;
-                    row_company_id := NEW.company_id;
-                END IF;
+            IF TG_TABLE_NAME = 'rescue_steps' AND TG_OP <> 'DELETE' THEN
+                row_plan_id := NEW.rescue_plan_id;
+                row_company_id := NEW.company_id;
                 SELECT company_id INTO plan_company_id
                   FROM public.rescue_plans
                  WHERE id = row_plan_id;
