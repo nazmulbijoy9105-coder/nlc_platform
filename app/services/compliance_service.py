@@ -624,7 +624,10 @@ class ComplianceService(BaseService[ComplianceFlag]):
         async with AsyncSessionLocal() as catalogue_session:
             await set_catalog_context(catalogue_session)
             deadline_definitions = await load_deadline_registry(
-                catalogue_session, as_of=evaluation_date, install=False,
+                catalogue_session,
+                as_of=evaluation_date,
+                install=False,
+                require_complete=legal_score_is_released(),
             )
         deadline_registry_hash = deadline_table_hash(deadline_definitions)
 
