@@ -159,12 +159,16 @@ def _local_date(value: date | datetime, timezone: str) -> date:
     return value
 
 
-def _add_calendar_months(value: date, months: int) -> date:
+def add_calendar_months(value: date, months: int) -> date:
     month_index = value.year * 12 + value.month - 1 + months
     year, month_zero = divmod(month_index, 12)
     month = month_zero + 1
     day = min(value.day, calendar.monthrange(year, month)[1])
     return date(year, month, day)
+
+
+# Backward-compatible internal alias for existing callers/tests.
+_add_calendar_months = add_calendar_months
 
 
 def deadline_due_date(
@@ -193,7 +197,7 @@ def deadline_due_date(
     if unit in {"DAY", "DAYS"}:
         due = local_event + timedelta(days=signed_value)
     elif unit in {"MONTH", "MONTHS"}:
-        due = _add_calendar_months(local_event, signed_value)
+        due = add_calendar_months(local_event, signed_value)
     else:
         raise ValueError(f"unsupported deadline unit: {definition.deadline_unit}")
 
