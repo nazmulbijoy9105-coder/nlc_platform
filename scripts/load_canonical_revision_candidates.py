@@ -38,6 +38,7 @@ REHEARSAL_PARENT_BRANCH_ID = "br-divine-glade-aovapmi5"
 EXPECTED_CONFIRMATION = "LOAD_85_CANDIDATE_RECORDS"
 EXPECTED_REVISION = "0132_merge_legal_traceability_and_candidate_ledger"
 EXPECTED_NAMESPACE = "NLC_STATIC_STATUTORY_REGISTRY"
+LEGACY_LOADER_DISABLED = True
 SOURCE_PATH = "canonical_architecture/statutory_rules.py"
 
 
@@ -445,6 +446,12 @@ async def _load(manifest: dict[str, Any]) -> dict[str, Any]:
 
 
 async def main() -> int:
+    if LEGACY_LOADER_DISABLED:
+        raise RuntimeError(
+            "Retired legacy candidate loader: this script is pinned to an obsolete "
+            "Neon project/branch and must not connect. Candidate loading requires "
+            "a separately approved new-project staging procedure."
+        )
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, required=True)
     args = parser.parse_args()
