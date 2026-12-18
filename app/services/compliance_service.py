@@ -671,7 +671,6 @@ class ComplianceService(BaseService[ComplianceFlag]):
                     continue
                 profile_data[fact.fact_key] = coerce_company_profile_fact_value(fact.fact_key, fact.fact_value)
                 used_facts.append(fact)
-        evaluation_date = getattr(rule_engine, "today", business_date_today())
         fact_provenance_snapshot: list[dict[str, Any]] = []
         if pending_fact_successors:
             fact_provenance_snapshot.append({
