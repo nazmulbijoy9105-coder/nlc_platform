@@ -118,6 +118,11 @@ def upgrade() -> None:
         AS $function$
         DECLARE source_creator uuid; source_hash text; source_artifact_uri text;
         BEGIN
+            -- The statement-level authority barrier has already acquired the
+            -- exclusive global lock. Allocate the sequence only after that
+            -- serialization point, so it reflects append order rather than
+            -- transaction-start or pre-lock identity evaluation order.
+            NEW.sequence_no := nextval('public.legal_source_authentications_sequence_no_seq');
             SELECT created_by, artifact_sha256, artifact_uri
               INTO source_creator, source_hash, source_artifact_uri
               FROM public.legal_sources WHERE id = NEW.source_id FOR SHARE;
@@ -635,7 +640,6 @@ def upgrade() -> None:
         END;
         $function$
     """)
-    op.execute("""
 def downgrade() -> None:
     op.execute("DROP FUNCTION IF EXISTS public.nlc_lock_runtime_legal_propositions()")
     op.execute("DROP POLICY IF EXISTS legal_rule_assessment_scope_staff_read ON public.legal_rule_assessment_scope")
