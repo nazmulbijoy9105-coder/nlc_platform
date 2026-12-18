@@ -350,8 +350,8 @@ def upgrade() -> None:
                    OR NEW.adjudication->>'reviewer_qualification_verified' IS DISTINCT FROM 'true'
                    OR NEW.adjudication->>'reviewer_qualification_verified_by' IS NULL
                    OR NEW.adjudication->>'reviewer_qualification_verified_by' = NEW.adjudication->>'reviewer_id'
-                   OR NEW.adjudication->>'approved_at' !~ '^\\d{4}-\\d{2}-\\d{2}T'
-                   OR NEW.adjudication->>'expires_at' !~ '^\\d{4}-\\d{2}-\\d{2}T' THEN
+                   OR NEW.adjudication->>'approved_at' !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T'
+                   OR NEW.adjudication->>'expires_at' !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T' THEN
                     RAISE EXCEPTION 'Validated legal proposition requires an exact, complete approval binding';
                 END IF;
                 IF (NEW.adjudication->>'approved_at')::timestamptz > now()
@@ -474,7 +474,7 @@ def upgrade() -> None:
     """)
 
                         OR (nullif(version.value->>'effective_to_exclusive', '') IS NOT NULL
-                            AND version.value->>'effective_to_exclusive' !~ '^\\d{4}-\\d{2}-\\d{2}
+                            AND version.value->>'effective_to_exclusive' !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}
                     RAISE EXCEPTION 'Initial proposition revision cannot supersede another row';
                 END IF;
             ELSE
