@@ -1,4 +1,4 @@
-name: NLC Neon staging fresh install and release-gate rehearsal
+name: LEGACY DISABLED — obsolete Neon rehearsal (do not dispatch)
 
 on:
   workflow_dispatch:
@@ -12,8 +12,9 @@ concurrency:
 
 jobs:
   fresh-install:
-    # Credentialed staging rehearsal is manual and only trusted main-branch code may run.
-    if: github.ref == 'refs/heads/main'
+    # Retired: this workflow targets an obsolete Neon project. The active
+    # replacement is neon-alembic-rehearsal.yml on nlc_platform2 staging.
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
