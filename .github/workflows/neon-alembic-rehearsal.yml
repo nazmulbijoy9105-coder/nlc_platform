@@ -19,6 +19,31 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  dependency-audit:
+    # No deployment or database credentials are exposed to this report job.
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Install dependencies for live audit
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install pip-audit
+      - name: Run full dependency and licence closure audit
+        run: python scripts/check_security_closure.py
+      - name: Retain full dependency audit report
+        if: always() && hashFiles('artifacts/security/pip-audit-current.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: nlc-dependency-audit-${{ github.run_id }}
+          path: artifacts/security/pip-audit-current.json
+          if-no-files-found: warn
+          retention-days: 30
+
   rehearse:
     # This job receives NEON_API_KEY. Never execute PR-controlled code with
     # that credential except from the explicitly trusted integration branch.
