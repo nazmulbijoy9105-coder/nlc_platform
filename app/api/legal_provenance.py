@@ -51,6 +51,12 @@ ReleaseScope = Literal["SCORING", "DEADLINE"]
 Decision = Literal["APPROVED", "REVOKED"]
 
 
+class LegalPropositionApprovalRevocationCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    reason: str = Field(min_length=20, max_length=4000)
+
+
 class LegalPropositionApprovalCreate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
@@ -561,6 +567,120 @@ async def register_source(
         "event_id": str(event.id),
         "event_hash": event.event_hash,
         "note": "Source reference registered; this does not set legal verification to VERIFIED.",
+    }
+
+
+@router.post(
+    "/propositions/{rule_id}/approval/revoke",
+    status_code=201,
+    dependencies=[Depends(require_roles("SUPER_ADMIN"))],
+)
+async def revoke_legal_proposition_approval(
+    rule_id: str,
+    body: LegalPropositionApprovalRevocationCreate,
+    db: AsyncSession = Depends(get_db_for_user),
+    current_user=Depends(get_current_user),
+):
+    """Append a review-required successor so a revoked approval can never fall back."""
+    from canonical_architecture.rjsc_scope import RJSC_IN_SCOPE_RULE_IDS
+    from app.rule_engine.engine import PRODUCT_SCORING_RULE_IDS
+
+    if rule_id not in PRODUCT_SCORING_RULE_IDS.intersection(RJSC_IN_SCOPE_RULE_IDS):
+        raise HTTPException(409, "Approval revocation is restricted to in-scope RJSC scoring rules.")
+    await db.execute(text("SELECT public.nlc_lock_runtime_legal_propositions()"))
+    latest_result = await db.execute(
+        text(
+            "SELECT to_jsonb(v) AS payload "
+            "FROM public.legal_proposition_versions AS v "
+            "WHERE v.rule_id = :rule_id "
+            "ORDER BY v.revision DESC, v.created_at DESC, v.id DESC "
+            "LIMIT 1 FOR UPDATE"
+        ),
+        {"rule_id": rule_id},
+    )
+    latest_row = latest_result.mappings().one_or_none()
+    if latest_row is None:
+        raise HTTPException(404, "No persisted legal-proposition revision exists for this rule.")
+    payload = dict(latest_row["payload"])
+    adjudication = dict(payload.get("adjudication") or {})
+    if payload.get("validation_state") != "VALIDATED" or adjudication.get("status") != "APPROVED":
+        raise HTTPException(409, "The latest proposition revision has no active legal approval to revoke.")
+    adjudication.update({
+        "status": "REVOKED",
+        "revoked_by": str(current_user.id),
+        "revoked_at": datetime.now(timezone.utc).isoformat(),
+        "revocation_reason": body.reason,
+    })
+    insert_result = await db.execute(
+        text(
+            "INSERT INTO public.legal_proposition_versions ("
+            "rule_id, revision, schema_version, proposition_text, validation_state, "
+            "authority, applicability, conditions, dependencies, dependency_mapping_status, "
+            "temporal, exceptions, interpretive_uncertainty, uncertainty_assessment_status, "
+            "evidence_links, contradictory_evidence, contradiction_assessment_status, "
+            "adjudication, supersedes_id, created_by, required_fact_keys, required_evidence_roles, "
+            "temporal_versions, event_date_mapping) VALUES ("
+            ":rule_id, :revision, :schema_version, :proposition_text, 'REVIEW_REQUIRED', "
+            "CAST(:authority AS jsonb), CAST(:applicability AS jsonb), CAST(:conditions AS jsonb), "
+            "CAST(:dependencies AS jsonb), :dependency_mapping_status, CAST(:temporal AS jsonb), "
+            "CAST(:exceptions AS jsonb), CAST(:interpretive_uncertainty AS jsonb), :uncertainty_assessment_status, "
+            "CAST(:evidence_links AS jsonb), CAST(:contradictory_evidence AS jsonb), :contradiction_assessment_status, "
+            "CAST(:adjudication AS jsonb), :supersedes_id, :created_by, CAST(:required_fact_keys AS jsonb), "
+            "CAST(:required_evidence_roles AS jsonb), CAST(:temporal_versions AS jsonb), "
+            "CAST(:event_date_mapping AS jsonb)) RETURNING id, revision"
+        ),
+        {
+            "rule_id": rule_id,
+            "revision": int(payload["revision"]) + 1,
+            "schema_version": payload["schema_version"],
+            "proposition_text": payload.get("proposition_text"),
+            "authority": json.dumps(payload.get("authority") or {}),
+            "applicability": json.dumps(payload.get("applicability") or {}),
+            "conditions": json.dumps(payload.get("conditions") or []),
+            "dependencies": json.dumps(payload.get("dependencies") or []),
+            "dependency_mapping_status": payload.get("dependency_mapping_status", "UNRESOLVED"),
+            "temporal": json.dumps(payload.get("temporal") or {}),
+            "exceptions": json.dumps(payload.get("exceptions") or []),
+            "interpretive_uncertainty": json.dumps(payload.get("interpretive_uncertainty") or []),
+            "uncertainty_assessment_status": payload.get("uncertainty_assessment_status", "UNRESOLVED"),
+            "evidence_links": json.dumps(payload.get("evidence_links") or []),
+            "contradictory_evidence": json.dumps(payload.get("contradictory_evidence") or []),
+            "contradiction_assessment_status": payload.get("contradiction_assessment_status", "NOT_ASSESSED"),
+            "adjudication": json.dumps(adjudication),
+            "supersedes_id": payload["id"],
+            "created_by": current_user.id,
+            "required_fact_keys": json.dumps(payload.get("required_fact_keys") or []),
+            "required_evidence_roles": json.dumps(payload.get("required_evidence_roles") or []),
+            "temporal_versions": json.dumps(payload.get("temporal_versions") or []),
+            "event_date_mapping": json.dumps(payload.get("event_date_mapping") or {}),
+        },
+    )
+    inserted = insert_result.mappings().one()
+    event = await _append_event(
+        db,
+        event_type="LEGAL_PROPOSITION_APPROVAL_REVOKED",
+        actor_id=current_user.id,
+        reason=body.reason,
+        source_id=None,
+        metadata={
+            "rule_id": rule_id,
+            "revoked_proposition_version_id": str(payload["id"]),
+            "successor_proposition_version_id": str(inserted["id"]),
+            "revision": inserted["revision"],
+            "approval_reference": adjudication.get("approval_reference"),
+            "reviewer_id": adjudication.get("reviewer_id"),
+            "revocation_reason": body.reason,
+            "scoring_release_authorized": False,
+        },
+    )
+    return {
+        "rule_id": rule_id,
+        "revision": inserted["revision"],
+        "validation_state": "REVIEW_REQUIRED",
+        "approval_status": "REVOKED",
+        "event_id": str(event.id),
+        "event_hash": event.event_hash,
+        "scoring_release_authorized": False,
     }
 
 
