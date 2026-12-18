@@ -456,6 +456,42 @@ class CompanyService(BaseService[Company]):
         await self.db.refresh(company)
         return company
 
+    async def revoke_private_company_classification(
+        self,
+        company_id: uuid.UUID,
+    ) -> Company:
+        """Fail closed when the Articles or membership basis needs re-review."""
+        result = await self.db.execute(
+            select(Company)
+            .where(
+                Company.id == company_id,
+                Company.company_type == CompanyType.PRIVATE_LIMITED,
+            )
+            .with_for_update()
+        )
+        company = result.scalar_one_or_none()
+        if company is None:
+            raise ValueError("Only an existing PRIVATE_LIMITED company can be reviewed in NLC.")
+
+        company.private_company_share_transfer_restriction_verified = False
+        company.private_company_share_transfer_restriction_evidence_ref = None
+        company.private_company_public_invitation_prohibition_verified = False
+        company.private_company_public_invitation_prohibition_evidence_ref = None
+        company.private_company_member_limit_verified = False
+        company.private_company_member_count = None
+        company.private_company_member_limit_evidence_ref = None
+        company.private_company_employee_exclusion_verified = False
+        company.private_company_joint_holders_counted_once_verified = False
+        company.private_company_opc_exclusion_verified = False
+        company.private_company_opc_exclusion_evidence_ref = None
+        company.private_company_formation_minimum_verified = False
+        company.private_company_classification_verified_at = None
+        company.private_company_classification_verified_by = None
+        await invalidate_company_score(self.db, company_id)
+        await self.db.flush()
+        await self.db.refresh(company)
+        return company
+
     async def record_private_company_classification(
         self,
         company_id: uuid.UUID,
