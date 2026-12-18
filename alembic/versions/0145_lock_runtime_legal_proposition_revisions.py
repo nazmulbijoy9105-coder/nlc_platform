@@ -97,6 +97,8 @@ def upgrade() -> None:
             OR (
                 adjudication->>'approved_rule_id' = rule_id
                 AND adjudication->>'approved_by' = adjudication->>'reviewer_id'
+                AND adjudication->>'approved_mapping_id' = authority->>'mapping_id'
+                AND adjudication->>'approved_provision_citation' = authority->>'provision_citation'
                 AND nullif(btrim(adjudication->>'approval_reference'), '') IS NOT NULL
                 AND adjudication->>'approved_source_sha256' ~ '^[0-9a-fA-F]{64}$'
                 AND lower(adjudication->>'approved_source_sha256') = lower(coalesce(authority->>'source_sha256', ''))
