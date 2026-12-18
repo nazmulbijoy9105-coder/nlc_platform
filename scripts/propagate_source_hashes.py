@@ -75,19 +75,23 @@ def _populate_workpack_rule(rule: dict, source_id: str | None, src: dict | None)
     """Write the 4 required fields + URL mismatch flag. Returns 'joined'/'unresolved'/'skipped'."""
     sv = rule.setdefault("source_validation", {})
 
-    # Idempotent: both top-level and nested already set
-    if rule.get("source_document_hash") and sv.get("source_capture_sha256"):
-        return "skipped"
-
     if src is None:
-        # Unresolved: INC-006 path
-        rule["source_document_hash"]     = None
-        rule["source_hash_source_id"]    = None
-        rule["source_hash_status"]       = UNRESOLVED
-        sv["source_capture_sha256"]      = None
-        sv["source_capture_status"]      = UNRESOLVED
-        sv["source_capture_source_id"]   = None
-        sv["source_url_mismatch"]        = False
+        # Refresh every derived field from the current source mapping. A
+        # removed/changed source must clear stale hashes and capture metadata.
+        rule["source_document_hash"] = None
+        rule["source_hash_source_id"] = None
+        rule["source_hash_status"] = UNRESOLVED
+        for key in (
+            "source_capture_sha256", "source_capture_source_id",
+            "source_capture_url", "source_capture_bytes",
+            "source_capture_content_type", "source_capture_retrieved_at_utc",
+            "source_url_declared", "source_url_captured",
+        ):
+            sv.pop(key, None)
+        sv["source_capture_sha256"] = None
+        sv["source_capture_status"] = UNRESOLVED
+        sv["source_capture_source_id"] = None
+        sv["source_url_mismatch"] = False
         return "unresolved"
 
     h = src["sha256"]
@@ -109,23 +113,32 @@ def _populate_workpack_rule(rule: dict, source_id: str | None, src: dict | None)
     if sv["source_url_mismatch"]:
         sv["source_url_declared"] = declared
         sv["source_url_captured"] = captured
+    else:
+        sv.pop("source_url_declared", None)
+        sv.pop("source_url_captured", None)
 
     return "joined"
 
 
 def _populate_authority_rule(ar: dict, source_id: str | None, src: dict | None) -> None:
     if src is None:
-        ar["source_hash"]           = None
+        ar["source_hash"] = None
         ar["source_hash_source_id"] = None
-        ar["source_hash_status"]    = UNRESOLVED
+        ar["source_hash_status"] = UNRESOLVED
+        if isinstance(ar.get("source_references"), dict):
+            for key in (
+                "source_capture_sha256", "source_capture_status",
+                "source_capture_source_id",
+            ):
+                ar["source_references"].pop(key, None)
         return
     ar["source_hash"]           = src["sha256"]
     ar["source_hash_source_id"] = source_id
     ar["source_hash_status"]    = src.get("capture_status")
     # Mirror into existing source_references block too (if present)
     if "source_references" in ar and isinstance(ar["source_references"], dict):
-        ar["source_references"]["source_capture_sha256"]    = src["sha256"]
-        ar["source_references"]["source_capture_status"]    = src.get("capture_status")
+        ar["source_references"]["source_capture_sha256"] = src["sha256"]
+        ar["source_references"]["source_capture_status"] = src.get("capture_status")
         ar["source_references"]["source_capture_source_id"] = source_id
 
 
@@ -138,7 +151,8 @@ def main() -> int:
     rule_to_src  = _rule_to_source(hash_register)
     auth_by_rule = {r.get("rule_id"): r for r in authority.get("rules", []) or []}
 
-    joined = skipped = 0
+    joined = 0
+    skipped = 0
     unresolved: list[str] = []
     url_mismatch: list[str] = []
 
@@ -154,8 +168,6 @@ def main() -> int:
             joined += 1
             if rule["source_validation"].get("source_url_mismatch"):
                 url_mismatch.append(rid)
-        elif outcome == "skipped":
-            skipped += 1
         elif outcome == "unresolved":
             unresolved.append(rid)
 
@@ -166,7 +178,7 @@ def main() -> int:
     _save(WORKPACK, workpack)
     _save(AUTHORITY, authority)
 
-    print(f"joined={joined}  skipped={skipped}  unresolved={len(unresolved)}  url_mismatch={len(url_mismatch)}")
+    print(f"joined={joined}  unresolved={len(unresolved)}  url_mismatch={len(url_mismatch)}")
     if unresolved:
         print(f"unresolved rule_ids: {unresolved}")
     if url_mismatch:
