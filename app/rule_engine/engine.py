@@ -2814,11 +2814,11 @@ class NLCRuleEngine:
                     },
                 ))
             elif (
-                c.annual_return_filed is True
-                and c.annual_return_filed_date is not None
-                and c.annual_return_filed_date > deadline
+                c.annual_list_filed is True
+                and c.annual_list_filed_date is not None
+                and c.annual_list_filed_date > deadline
             ):
-                delay = (c.annual_return_filed_date - deadline).days
+                delay = (c.annual_list_filed_date - deadline).days
                 severity = Severity.RED if delay > 90 else Severity.YELLOW
                 self._add_flag(ComplianceFlag(
                     rule_id="AR-001",
@@ -2830,11 +2830,11 @@ class NLCRuleEngine:
                     statutory_basis="Section 36 (Schedule X), Companies Act 1994 (Bangladesh)",
                     detail={
                         "delay_days": delay,
-                        "filed_date": str(c.annual_return_filed_date),
+                        "filed_date": str(c.annual_list_filed_date),
                         "deadline": str(deadline),
-                        "evidence_ref": c.annual_return_filing_status_evidence_ref,
-                        "verified_at": str(c.annual_return_filing_status_verified_at),
-                        "verified_by": c.annual_return_filing_status_verified_by,
+                        "evidence_ref": c.annual_list_filing_status_evidence_ref,
+                        "verified_at": str(c.annual_list_filing_status_verified_at),
+                        "verified_by": c.annual_list_filing_status_verified_by,
                     },
                 ))
             elif c.annual_list_filed is None:
@@ -5078,9 +5078,9 @@ class NLCRuleEngine:
             ))
 
         # Section 190(1) has two distinct event anchors. If an AGM occurred,
-        # the 30-day period starts when the accounts were laid before it (not
-        # automatically on the AGM date). If no AGM occurred, it starts from
-        # the last date on which the AGM should have been held under the Act.
+        # the source-linked period starts when the accounts were laid before it
+        # (not automatically on the AGM date). If no AGM occurred, it starts
+        # from the last date on which the AGM should have been held under the Act.
         # A profile boolean or missing RJSC upload is never proof of non-filing.
         if c.financial_statements_filed is False or c.financial_statements_filed is True:
             verified = set(getattr(c, "verified_fact_keys", ()) or ())
@@ -5150,7 +5150,8 @@ class NLCRuleEngine:
                     )
                 )
             candidate_deadline = (
-                trigger_date + timedelta(days=30) if trigger_date is not None else None
+                deadline_due_date_for_rule("ACC-002", trigger_date)
+                if trigger_date is not None else None
             )
             filed_date_verified = (
                 c.financial_statements_filed is True
