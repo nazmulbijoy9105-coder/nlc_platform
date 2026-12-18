@@ -208,3 +208,20 @@ async def test_ambiguous_fact_chain_blocks_agm_rescue_step_update(workflow, monk
         )
     assert workflow.step.step_status == RescueStepStatus.PENDING
     workflow.db.add.assert_not_called()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("source_rule_ids", [None, [], ["AGM-001", None]])
+async def test_missing_or_malformed_plan_lineage_blocks_rescue_step_update(
+    workflow, source_rule_ids,
+):
+    workflow.plan.source_rule_ids = source_rule_ids
+    with pytest.raises(PermissionError, match="valid statutory rule lineage"):
+        await workflow.service.update_step(
+            workflow.step.id, status=RescueStepStatus.COMPLETE,
+        )
+    assert workflow.events == [
+        "step plan lookup", "company lock", "plan lock",
+    ]
+    workflow.db.add.assert_not_called()
+    workflow.db.flush.assert_not_awaited()
