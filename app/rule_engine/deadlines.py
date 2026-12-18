@@ -496,6 +496,13 @@ def deadline_table_hash(definitions: Iterable[DeadlineDefinition]) -> str:
             "exclude_trigger_day": row.exclude_trigger_day,
             "holiday_calendar_version": row.holiday_calendar_version,
             "holiday_source_citation": row.holiday_source_citation,
+            "holiday_calendar_complete": row.holiday_calendar_complete,
+            "holiday_calendar_start": (
+                row.holiday_calendar_start.isoformat() if row.holiday_calendar_start else None
+            ),
+            "holiday_calendar_end": (
+                row.holiday_calendar_end.isoformat() if row.holiday_calendar_end else None
+            ),
             "holiday_dates_present": row.holiday_dates_present,
             "holiday_data_hash": row.holiday_data_hash,
             "holiday_dates": sorted(item.isoformat() for item in row.holiday_dates),
