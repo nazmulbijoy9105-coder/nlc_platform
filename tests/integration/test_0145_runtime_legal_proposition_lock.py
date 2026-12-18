@@ -200,7 +200,7 @@ async def test_source_authentication_registry_is_forced_rls_and_append_only(db):
     assert row["append_only"] is True
 
 @pytest.mark.asyncio
-async def test_rescue_tables_require_database_runtime_fence(db):
+async def test_rescue_tables_require_database_runtime_fence(db, db_company):
     expected = {
         "rescue_plans": "rescue_plans_require_runtime_fence",
         "rescue_steps": "rescue_steps_require_runtime_fence",
@@ -224,15 +224,16 @@ async def test_rescue_tables_require_database_runtime_fence(db):
         text("SELECT set_config('app.nlc_rescue_runtime', '0145', true)")
     )
     with pytest.raises(DBAPIError):
-        await db.execute(
-            text(
-                "INSERT INTO public.rescue_plans "
-                "(id, company_id, plan_name, revenue_tier, initial_risk_band, "
-                "workflow_mode, source_rule_ids, years_in_default, is_active, "
-                "total_steps, completed_steps, blocked_steps, completion_percentage) "
-                "SELECT gen_random_uuid(), c.id, 'fence regression', "
-                "'CORPORATE_RESCUE', 'NOT_EVALUATED', "
-                "'STATUTORY_ACTION_AUTHORIZED', '[]'::jsonb, 0, false, 0, 0, 0, 0 "
-                "FROM public.companies c LIMIT 1"
+        async with db.begin_nested():
+            await db.execute(
+                text(
+                    "INSERT INTO public.rescue_plans "
+                    "(company_id, plan_name, revenue_tier, initial_risk_band, "
+                    "workflow_mode, source_rule_ids, years_in_default, is_active, "
+                    "total_steps, completed_steps, blocked_steps, completion_percentage) "
+                    "VALUES (:company_id, 'fence regression', 'CORPORATE_RESCUE', "
+                    "'NOT_EVALUATED', 'STATUTORY_ACTION_AUTHORIZED', "
+                    "'[]'::jsonb, 0, false, 0, 0, 0, 0)"
+                ),
+                {"company_id": db_company.id},
             )
-        )
