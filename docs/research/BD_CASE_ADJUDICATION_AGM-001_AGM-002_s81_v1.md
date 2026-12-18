@@ -1,7 +1,7 @@
 # Provisional legal adjudication sheets — AGM-001 and AGM-002
 
 **Provision:** Companies Act 1994, s.81(1)  
-**Status:** `PROVISIONAL_OFFICIAL_TEXT_REVIEW; AMENDMENT_HISTORY_NOT_EXHAUSTIVE; COUNSEL_APPROVAL_PENDING; FACTS_NOT_POPULATED; GOLD_LABEL_NOT_FROZEN`  
+**Status:** `OFFICIAL_CONSOLIDATED_TEXT_REVIEWED; SRO_321_BINARY_ARCHIVED_AND_REHASHED; ORIGINAL_PROMULGATION_GAZETTE_NOT_LOCATED; AMENDMENT_HISTORY_NOT_EXHAUSTIVE; INDEPENDENT_COUNSEL_REVIEW_PENDING; FACTS_NOT_POPULATED; GOLD_LABEL_NOT_FROZEN`  
 **Scope:** ordinary Bangladesh private limited companies; OPCs excluded from this pilot.
 
 ## 1. Primary source and operative text
@@ -116,7 +116,7 @@ All are test-design scenarios only. They are not actual company observations or 
 
 ## 6. Amendment/source-history boundary
 
-The current BDLaws consolidated s.81 text is the official current-text starting point. The first amendment-history pass did not identify a direct amendment to s.81 in Act 7/2020 or Act 24/2020. That is not an exhaustive Gazette search and does not prove no amendment, corrigendum or other relevant instrument exists. The parent Act commencement record remains SRO 321-Law/1994, with date distinctions already recorded in the source-version ledger.
+The current BDLaws consolidated s.81 text is the official current-text starting point. The first amendment-history pass did not identify a direct amendment to s.81 in Act 7/2020 or Act 24/2020. That is not an exhaustive Gazette search and does not prove no amendment, corrigendum or other relevant instrument exists. The parent Act commencement record remains SRO 321-Law/1994. Its binary is now permanently archived at `docs/research/source_archive/companies_law/BD_DPP_SRO_321_LAW_1994_Gazette.pdf` (73,337 bytes; independently recomputed SHA-256 on 19-Dec-2026: `d6635802c5a1c18623cd3641d2e9905e81b4acdd57685ad1b56eeba3c3bc21ba`). Preserve distinct instrument date (10-Nov-1994), scanned Gazette masthead date (14-Nov-1994) and commencement date (1-Dec-1994); the original promulgation Gazette for Act XVIII of 1994 remains unlocated.
 
 Before gold-standard freeze, obtain the original 1994 Act Gazette and complete date-bounded Gazette search for s.81; inspect any relevant court decisions and actual Registrar extension orders; then obtain independent counsel approval.
 
@@ -132,3 +132,14 @@ Before gold-standard freeze, obtain the original 1994 Act Gazette and complete d
 |---|---|---|---|---|---|
 | AGM-001 | PROVISIONAL | NOT_RECEIVED | NOT_SIGNED | NOT_FROZEN | NOT_RUN |
 | AGM-002 | PROVISIONAL | NOT_RECEIVED | NOT_SIGNED | NOT_FROZEN | NOT_RUN |
+
+
+## 9. Independent review record — required, not yet completed
+
+| Reviewer | Scope | Decision | Signed identity / date | Disagreement reference |
+|---|---|---|---|---|
+| Legal reviewer 1 (Bangladesh company law) | s.81(1) first-AGM branch, subsequent-AGM cumulative tests, extension proviso and date computation | NOT_RECEIVED | NOT_SIGNED | NONE_RECORDED |
+| Legal reviewer 2 (independent) | Same propositions, independently reasoned | NOT_RECEIVED | NOT_SIGNED | NONE_RECORDED |
+| Factual adjudicator | Incorporation record, complete AGM chronology, meeting validity, extension application/order and provenance | NOT_RECEIVED; no real case bundle | NOT_SIGNED | NONE_RECORDED |
+
+This document is a prepared legal-adjudication workpaper, not an independent legal opinion. The legal reviewers must reach and record separate reasoned decisions; unresolved disagreement remains `GOLD_REVIEW` and no benchmark gold label may be frozen.
