@@ -15,6 +15,7 @@ from app.api.legal_provenance import (
     SourceCreate,
     SourceAuthenticationCreate,
     LegalPropositionApprovalCreate,
+    LegalPropositionApprovalRevocationCreate,
     _source_state,
     _product_owner_acceptance_is_active,
 )
@@ -428,6 +429,27 @@ def test_legal_proposition_approval_endpoint_is_super_admin_only():
     route = next(
         route for route in router.routes
         if getattr(route, "path", None) == "/legal-provenance/propositions/{rule_id}/approval"
+    )
+    assert any(
+        getattr(dependency.call, "__name__", "") == "role_checker"
+        or "require_roles" in getattr(dependency.call, "__qualname__", "")
+        for dependency in route.dependant.dependencies
+    )
+
+def test_legal_proposition_approval_revocation_requires_reason():
+    assert LegalPropositionApprovalRevocationCreate(
+        reason="Revoked after a source authenticity or legal interpretation issue was identified."
+    ).reason
+    with pytest.raises(ValidationError):
+        LegalPropositionApprovalRevocationCreate(reason="revoked")
+
+
+def test_legal_proposition_approval_revocation_endpoint_is_super_admin_only():
+    from app.api.legal_provenance import router
+
+    route = next(
+        route for route in router.routes
+        if getattr(route, "path", None) == "/legal-provenance/propositions/{rule_id}/approval/revoke"
     )
     assert any(
         getattr(dependency.call, "__name__", "") == "role_checker"
