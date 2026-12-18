@@ -106,3 +106,20 @@ def test_neon_rehearsal_provisions_login_capable_restricted_app_role():
     assert 'report["app_identity"]' in script
     assert 'app_identity["login_role"] != "nlc_app_role"' in script
     assert "GRANT CONNECT ON DATABASE neondb TO nlc_app_role" in script
+
+
+def test_neon_api_423_retry_honours_retry_after_and_uses_bounded_fallback():
+    import runpy
+
+    module = runpy.run_path(str(ROOT / "scripts/rehearse_neon_staging_fresh_install.py"))
+    retry_after = module["_retry_after_seconds"]
+
+    assert retry_after({"Retry-After": "12"}, 1) == 12.0
+    assert retry_after({}, 2) == 10.0
+    assert retry_after({}, 99) == 30.0
+    script = (ROOT / "scripts/rehearse_neon_staging_fresh_install.py").read_text(
+        encoding="utf-8"
+    )
+    assert "deadline = time.monotonic() + 300" in script
+    assert "attempt == 8" in script
+    assert "Neon API remained locked after bounded 423 retries." in script
