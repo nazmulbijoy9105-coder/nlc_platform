@@ -52,6 +52,7 @@ async def test_verified_court_hold_blocks_step_update_after_company_lock(monkeyp
         assigned_staff_id=None,
         source_rule_ids=["AGM-001"],
         steps=[step],
+        is_active=True,
     )
 
     class FakeRescueService:
@@ -73,7 +74,9 @@ async def test_verified_court_hold_blocks_step_update_after_company_lock(monkeyp
     lock_result = MagicMock()
     lock_result.scalar_one_or_none.return_value = company_id
     db = MagicMock()
-    db.execute = AsyncMock(side_effect=[lock_result, _Rows()])
+    locked_plan_result = MagicMock()
+    locked_plan_result.scalar_one_or_none.return_value = plan
+    db.execute = AsyncMock(side_effect=[lock_result, locked_plan_result, _Rows()])
 
     monkeypatch.setattr(rescue_api, "RescueService", FakeRescueService)
     monkeypatch.setattr(
@@ -111,4 +114,5 @@ async def test_verified_court_hold_blocks_step_update_after_company_lock(monkeyp
     )
     executed_sql = [str(call.args[0]) for call in db.execute.await_args_list]
     assert "FOR UPDATE" in executed_sql[0].upper()
-    assert "company_facts" in executed_sql[1].lower()
+    assert "FOR UPDATE" in executed_sql[1].upper()
+    assert "company_facts" in executed_sql[2].lower()
