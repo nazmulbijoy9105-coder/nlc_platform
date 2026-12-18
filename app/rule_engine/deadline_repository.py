@@ -183,6 +183,19 @@ async def load_deadline_registry(
             f"{sorted(invalid_persisted_rule_ids)}"
         )
 
+    # Detect prohibited legacy/manual rows before filtering to the tracker set.
+    prohibited_result = await session.execute(
+        select(LegalDeadlineDefinition.rule_id).where(
+            LegalDeadlineDefinition.rule_id.in_(sorted(RJSC_NO_DEADLINE_RULE_IDS))
+        )
+    )
+    prohibited_rule_ids = set(prohibited_result.scalars().all())
+    if prohibited_rule_ids:
+        raise RuntimeError(
+            "deadline definitions are prohibited for no-deadline RJSC rules: "
+            f"{sorted(prohibited_rule_ids)}"
+        )
+
     rule_result = await session.execute(
         select(LegalRule.rule_id).where(
             LegalRule.rule_type == RuleType.DEADLINE,
