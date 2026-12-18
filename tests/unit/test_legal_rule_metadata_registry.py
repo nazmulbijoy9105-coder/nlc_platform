@@ -242,8 +242,11 @@ def test_every_rule_fact_input_matches_the_runtime_company_profile_type() -> Non
         for item in metadata.fact_inputs:
             annotation = profile_types[item.key]
             args = get_args(annotation) or (annotation,)
-            origins = {get_origin(arg) for arg in args} | {get_origin(annotation)}
-            if origins.intersection({list, dict, set, tuple}):
+            origins = {get_origin(arg) for arg in args}
+            container_origins = {list, dict, set, tuple}
+            # Prefer the outer annotation origin so List[DirectorChange] (and similar
+            # generic collections) classify as JSON before element-type checks.
+            if get_origin(annotation) in container_origins or origins.intersection(container_origins):
                 expected = "JSON"
             elif bool in args:
                 expected = "BOOLEAN"
