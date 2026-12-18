@@ -1227,7 +1227,24 @@ class NLCRuleEngine:
             company, "qualified_legal_reviewer_ids", frozenset()
         )
 
+        from canonical_architecture.private_limited_applicability import (
+            is_private_limited_rule_assessment_eligible,
+            private_limited_rule_applicability,
+        )
+
         for flag in self._flags:
+            # RJSC scope and private-company applicability are separate gates.
+            # A Companies Act citation or RJSC scope label is not a finding
+            # that the proposition applies to every private limited company.
+            applicability_record = private_limited_rule_applicability(flag.rule_id)
+            applicability_approved = is_private_limited_rule_assessment_eligible(flag.rule_id)
+            detail = dict(flag.detail or {})
+            detail["private_limited_applicability"] = {
+                "status": applicability_record.get("private_limited_applicability_status"),
+                "assessment_eligible": applicability_approved,
+                "registry_version": "PRIVATE_LIMITED_APPLICABILITY_2026-12-19.1",
+            }
+            flag.detail = detail
             # Legal authorization also governs non-scoring RJSC findings that
             # may enter rescue or counsel-review workflows. Scoring eligibility
             # remains independently restricted in _eligible_scoring_flags().
@@ -1289,7 +1306,8 @@ class NLCRuleEngine:
                 and application_assessment.get("status") == "READY_FOR_RULE_EVALUATION"
             )
             statutory_authorized = bool(
-                proposition_gate.get("authorized") is True
+                applicability_approved
+                and proposition_gate.get("authorized") is True
                 and temporal_selection_authorized
                 and application_ready
             )
@@ -1299,7 +1317,9 @@ class NLCRuleEngine:
             if not statutory_authorized:
                 detail.update({
                     "legal_validation_status": (
-                        "PENDING_REQUIRED_FACT_OR_EVIDENCE_VERIFICATION"
+                        "PENDING_PRIVATE_LIMITED_APPLICABILITY_REVIEW"
+                        if not applicability_approved
+                        else "PENDING_REQUIRED_FACT_OR_EVIDENCE_VERIFICATION"
                         if proposition_gate.get("authorized") is True
                         and temporal_selection_authorized
                         else "PENDING_COMPANY_EVENT_DATE_TEMPORAL_SELECTION"
