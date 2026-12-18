@@ -74,6 +74,8 @@ def _build_proposition(
         authentication_status=str(
             authority_data.get("authentication_status") or "UNVERIFIED"
         ),
+        mapping_id=(str(authority_data.get("mapping_id")) if authority_data.get("mapping_id") else None),
+        provision_citation=(str(authority_data.get("provision_citation")) if authority_data.get("provision_citation") else None),
     )
     temporal = TemporalQualification(
         publication_date=_as_date(temporal_data.get("publication_date")),
