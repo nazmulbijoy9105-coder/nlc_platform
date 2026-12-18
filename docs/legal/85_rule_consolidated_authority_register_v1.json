@@ -111,19 +111,21 @@
     "authority_rules_without_raw_candidate_provisions": [
       "FX-001"
     ],
-    "source_hash_register_rule_mapping_count": 84,
-    "source_hash_register_missing_rule_ids": [
-      "INC-006"
-    ],
+    "source_hash_register_rule_mapping_count": 85,
+    "source_hash_register_missing_rule_ids": [],
     "prior_blocker_hash_claim": "85/85 rule hashes; 11 unique primary-source byte artifacts",
-    "current_hash_register_claim": "84/85 rule-to-source SHA-256 mappings; 10 unique primary-source byte artifacts; INC-006 has no captured primary-source bytes",
-    "hash_claim_discrepancy_status": "RECONCILED_TO_CURRENT_HASH_REGISTER_NOT_LEGAL_AUTHENTICATION",
+    "current_hash_register_claim": "85/85 historical rule-to-source SHA-256 links recorded; 84/85 latest acquisition captures are current; INC-006 is a historical hash link not recaptured in run 48777592727.",
+    "hash_claim_discrepancy_status": "RECONCILED_85_HISTORICAL_LINKS_84_LATEST_CAPTURE; NOT_LEGAL_AUTHENTICATION",
     "legal_authentication_status": "NOT_ESTABLISHED",
     "independently_authenticated_issuers": 0,
     "approved_rules": 0,
     "resolved_rule_specific_operative_intervals": 0,
     "non_exhaustive_amendment_histories": 85,
-    "reconciliation_as_of": "2026-12-15"
+    "reconciliation_as_of": "2026-12-15",
+    "historical_hash_link_rule_ids": [
+      "INC-006"
+    ],
+    "latest_capture_current_byte_hash_count": 84
   },
   "rules": [
     {
