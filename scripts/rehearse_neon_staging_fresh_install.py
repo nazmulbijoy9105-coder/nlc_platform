@@ -264,26 +264,49 @@ def main() -> None:
     ):
         raise RuntimeError("Refusing rehearsal: Neon parent is not the pinned non-default nlc-staging branch.")
 
-    run_tag = os.environ.get("GITHUB_RUN_ID") or str(int(time.time()))
-    branch_name = f"nlc-fresh-install-{run_tag}-{secrets.token_hex(3)}"
-    created = _request(
-        "POST",
-        f"{API_ROOT}/branches",
-        {
-            "branch": {"name": branch_name, "parent_id": PARENT_BRANCH_ID},
-            "endpoints": [{"type": "read_write"}],
-        },
-    )
-    branch_id = str((created.get("branch") or {}).get("id") or "")
-    endpoints = created.get("endpoints") or []
-    endpoint_id = str(endpoints[0].get("id") or "") if endpoints else ""
+    target_branch_id = os.environ.get("NEON_TARGET_BRANCH_ID", "").strip()
+    persistent_target = bool(target_branch_id)
+    if persistent_target:
+        target = _request("GET", f"{API_ROOT}/branches/{target_branch_id}").get("branch", {})
+        expected_name = "nlc-application-schema-0146-20261219"
+        if (
+            target.get("id") != target_branch_id
+            or target.get("name") != expected_name
+            or target.get("parent_id") != PARENT_BRANCH_ID
+            or target.get("default") is not False
+        ):
+            raise RuntimeError(
+                "Refusing persistent schema build: target is not the pinned "
+                "non-default child of nlc-staging."
+            )
+        branch_id = target_branch_id
+        branch_name = expected_name
+        endpoint_id = os.environ.get("NEON_TARGET_ENDPOINT_ID", "").strip()
+        if not endpoint_id:
+            raise RuntimeError("NEON_TARGET_ENDPOINT_ID is required for persistent schema build.")
+    else:
+        run_tag = os.environ.get("GITHUB_RUN_ID") or str(int(time.time()))
+        branch_name = f"nlc-fresh-install-{run_tag}-{secrets.token_hex(3)}"
+        created = _request(
+            "POST",
+            f"{API_ROOT}/branches",
+            {
+                "branch": {"name": branch_name, "parent_id": PARENT_BRANCH_ID},
+                "endpoints": [{"type": "read_write"}],
+            },
+        )
+        branch_id = str((created.get("branch") or {}).get("id") or "")
+        endpoints = created.get("endpoints") or []
+        endpoint_id = str(endpoints[0].get("id") or "") if endpoints else ""
     report = {
         "status": "RUNNING",
         "project_id": PROJECT_ID,
         "parent_branch_id": PARENT_BRANCH_ID,
         "parent_branch_name": PARENT_BRANCH_NAME,
-        "temporary_branch_id": branch_id or None,
-        "temporary_branch_name": branch_name,
+        "temporary_branch_id": None if persistent_target else (branch_id or None),
+        "temporary_branch_name": None if persistent_target else branch_name,
+        "persistent_branch_id": branch_id if persistent_target else None,
+        "persistent_branch_name": branch_name if persistent_target else None,
         "expected_alembic_head": EXPECTED_HEAD,
         "legal_release_authorized": False,
         "scoring_release_authorized": False,
@@ -341,6 +364,84 @@ def main() -> None:
                     f"Fresh Neon install reached {current_heads!r}, expected only {EXPECTED_HEAD}."
                 )
 
+            async def _inventory_and_app_connectivity() -> dict:
+                dsn, args = _connect_args(owner_url)
+                conn = await asyncpg.connect(dsn, **args)
+                try:
+                    tables = await conn.fetch(
+                        """
+                        SELECT c.relname AS table_name,
+                               c.relrowsecurity AS rls_enabled,
+                               c.relforcerowsecurity AS rls_forced
+                          FROM pg_class c
+                          JOIN pg_namespace n ON n.oid = c.relnamespace
+                         WHERE n.nspname = 'public' AND c.relkind IN ('r','p')
+                         ORDER BY c.relname
+                        """
+                    )
+                    counts = await conn.fetchrow(
+                        """
+                        SELECT
+                          (SELECT count(*) FROM pg_constraint c
+                            JOIN pg_namespace n ON n.oid=c.connamespace
+                           WHERE n.nspname='public') AS constraints,
+                          (SELECT count(*) FROM pg_indexes WHERE schemaname='public') AS indexes,
+                          (SELECT count(*) FROM pg_policies WHERE schemaname='public') AS policies,
+                          (SELECT count(*) FROM pg_class c
+                            JOIN pg_namespace n ON n.oid=c.relnamespace
+                           WHERE n.nspname='public' AND c.relkind IN ('r','p')
+                             AND c.relrowsecurity) AS rls_tables
+                        """
+                    )
+                    roles = await conn.fetch(
+                        """
+                        SELECT rolname, rolcanlogin, rolsuper, rolbypassrls,
+                               rolcreatedb, rolcreaterole
+                          FROM pg_roles
+                         WHERE rolname IN ('nlc_migration_owner','nlc_migration_user',
+                                           'nlc_app_role','nlc_ci_audit_role')
+                         ORDER BY rolname
+                        """
+                    )
+                    await conn.execute("SET ROLE nlc_app_role")
+                    app_identity = await conn.fetchrow(
+                        "SELECT current_user AS effective_role, session_user AS login_role, 1 AS connectivity"
+                    )
+                    await conn.execute("RESET ROLE")
+                    role_map = {r["rolname"]: dict(r) for r in roles}
+                    required_roles = {
+                        "nlc_migration_owner", "nlc_migration_user",
+                        "nlc_app_role", "nlc_ci_audit_role"
+                    }
+                    if set(role_map) != required_roles:
+                        raise RuntimeError(f"Required NLC roles missing: {sorted(required_roles-set(role_map))}")
+                    if role_map["nlc_app_role"]["rolbypassrls"] or role_map["nlc_app_role"]["rolsuper"]:
+                        raise RuntimeError("NLC application role is privileged; refusing schema acceptance.")
+                    if role_map["nlc_ci_audit_role"]["rolbypassrls"] or role_map["nlc_ci_audit_role"]["rolsuper"]:
+                        raise RuntimeError("NLC audit role is privileged; refusing schema acceptance.")
+                    if not role_map["nlc_migration_owner"]["rolbypassrls"] or role_map["nlc_migration_owner"]["rolcanlogin"]:
+                        raise RuntimeError("NLC migration owner role contract failed.")
+                    if role_map["nlc_migration_user"]["rolbypassrls"] or role_map["nlc_migration_user"]["rolsuper"]:
+                        raise RuntimeError("NLC migration login role contract failed.")
+                    if app_identity["effective_role"] != "nlc_app_role":
+                        raise RuntimeError("SET ROLE nlc_app_role connectivity check failed.")
+                    if not tables or int(counts["constraints"]) == 0 or int(counts["policies"]) == 0:
+                        raise RuntimeError("NLC public schema inventory is unexpectedly empty.")
+                    return {
+                        "table_count": len(tables),
+                        "tables": [dict(t) for t in tables],
+                        "constraint_count": int(counts["constraints"]),
+                        "index_count": int(counts["indexes"]),
+                        "policy_count": int(counts["policies"]),
+                        "rls_table_count": int(counts["rls_tables"]),
+                        "roles": role_map,
+                        "application_role_connectivity": dict(app_identity),
+                    }
+                finally:
+                    await conn.close()
+
+            report["database_inventory"] = asyncio.run(_inventory_and_app_connectivity())
+
             os.environ["DATABASE_URL"] = audit_url
             sys.argv = [
                 "audit_rule_parity.py",
@@ -372,9 +473,11 @@ def main() -> None:
         report["finished_at_utc"] = datetime.now(timezone.utc).isoformat()
         cleanup_error = None
         try:
-            if branch_id:
+            if branch_id and not persistent_target:
                 _request("DELETE", f"{API_ROOT}/branches/{branch_id}")
                 report["temporary_branch_deleted"] = True
+            elif persistent_target:
+                report["persistent_branch_retained"] = True
         except Exception as cleanup_exc:
             report["temporary_branch_deleted"] = False
             report["cleanup_error"] = type(cleanup_exc).__name__
