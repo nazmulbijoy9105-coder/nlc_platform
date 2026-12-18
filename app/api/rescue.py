@@ -41,6 +41,7 @@ from app.core.dependencies import (
 from app.models.user import User
 from app.models.company import Company
 from app.models.company_fact import CompanyFact
+from app.models.rescue import RescuePlan
 from app.compliance.fact_provenance import (
     business_date_today,
     coerce_company_profile_fact_value,
@@ -612,6 +613,31 @@ async def update_rescue_step(
     )
     if company_lock.scalar_one_or_none() is None:
         raise HTTPException(status_code=404, detail="Company not found.")
+
+    # Reload and lock the plan after the company lock. The earlier lookup is
+    # only for tenant/entitlement preflight; it may be stale if another request
+    # deactivated or replaced the plan while this request waited for the lock.
+    locked_plan_result = await db.execute(
+        select(RescuePlan)
+        .where(
+            RescuePlan.id == plan_id,
+            RescuePlan.company_id == plan.company_id,
+        )
+        .execution_options(populate_existing=True)
+        .with_for_update()
+    )
+    locked_plan = locked_plan_result.scalar_one_or_none()
+    if locked_plan is None or locked_plan.is_active is not True:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Rescue action blocked because this plan is no longer active.",
+        )
+    plan = locked_plan
+    await ensure_staff_company_scope(
+        plan.company_id, current_user, db,
+        additional_staff_id=plan.assigned_staff_id,
+    )
+    await _assert_rescue_entitlement(plan.company_id, current_user, db)
 
     # Re-check persisted legal authority at action time. A plan created under
     # an earlier approval must not remain actionable after expiry, revocation,
