@@ -117,9 +117,9 @@ def test_bida_usd_50000_requirement_is_conditional_and_version_sensitive() -> No
     assert "not a universal minimum capital rule" in rule["rule_claim_assessment"]["assessment"]
     update = [e for e in rule["amendment_candidates"] if "29-May-2023" in e["instrument_title"]]
     assert len(update) == 1
-    assert update[0]["claimed_effective_from"] == "2023-05-29"
-    assert update[0]["source_claim_status"] == "UPDATED_29_MAY_2023_VERSION_LOCATED; FINAL_APPLICABILITY_AND_RULE_MAPPING_REVIEW_REQUIRED"
+    assert update[0]["claimed_effective_from"] is None
     assert update[0]["source_claim_status"] == "UPDATED_VERSION_REFERENCE_CONFIRMED_BY_BB; ORIGINAL_BIDA_PDF_NOT_RETRIEVED"
+    assert update[0]["nlc_product_scope_status"] == "OUT_OF_SCOPE_RJSC_PRIVATE_LIMITED"
 
 
 def test_bsec_quarterly_reporting_uses_financial_reporting_condition_4_not_cgc_condition_8() -> None:
