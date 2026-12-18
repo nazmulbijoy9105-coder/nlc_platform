@@ -166,21 +166,9 @@ async def _source_authentication_is_current(
     for source_ref, digest in sorted(pairs):
         result = await session.execute(
             text(
-                "SELECT count(DISTINCT ls.id) "
-                "FROM public.legal_sources AS ls "
-                "JOIN LATERAL ("
-                " SELECT sa.authentication_status, sa.authenticated_by "
-                " FROM public.legal_source_authentications AS sa "
-                " WHERE sa.source_id = ls.id "
-                "   AND lower(sa.artifact_sha256) = lower(:digest) "
-                " ORDER BY sa.created_at DESC, sa.id DESC LIMIT 1"
-                ") AS latest_auth ON TRUE "
-                "WHERE (ls.id::text = :source_ref OR ls.source_key = :source_ref) "
-                "  AND lower(coalesce(ls.artifact_sha256, '')) = lower(:digest) "
-                "  AND latest_auth.authentication_status = 'VERIFIED_PRIMARY_SOURCE' "
-                "  AND latest_auth.authenticated_by::text <> :source_creator_id "
-                "  AND latest_auth.authenticated_by::text <> :legal_reviewer_id "
-                "  AND latest_auth.authenticated_by::text <> :qualification_verifier_id"
+                "SELECT public.nlc_is_legal_source_artifact_authenticated("
+                ":source_ref, :digest, :source_creator_id, "
+                ":legal_reviewer_id, :qualification_verifier_id)"
             ),
             {
                 "source_ref": source_ref,
@@ -188,7 +176,7 @@ async def _source_authentication_is_current(
                 **blocked_actor_ids,
             },
         )
-        if result.scalar_one() != 1:
+        if result.scalar_one() is not True:
             return False
     return True
 
