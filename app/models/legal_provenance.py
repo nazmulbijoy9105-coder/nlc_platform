@@ -78,7 +78,7 @@ class LegalDeadlineDefinition(Base):
             name="ck_legal_deadline_counting_convention",
         ),
         CheckConstraint(
-            "rule_id NOT IN ('AGM-003','AGM-004') OR "
+            "NOT enabled OR rule_id NOT IN ('AGM-003','AGM-004') OR "
             "(deadline_direction = 'BEFORE_EVENT' AND counting_convention = 'CLEAR_DAYS')",
             name="ck_legal_deadline_agm_notice_clear_days",
         ),
@@ -90,7 +90,7 @@ class LegalDeadlineDefinition(Base):
             "NOT enabled OR (scope IN ('RJSC_PRIVATE_LTD','RJSC_ONLY') AND form IS NOT NULL "
             "AND btrim(form) <> '' AND form <> 'UNRESOLVED' "
             "AND anchor_event IS NOT NULL AND btrim(anchor_event) <> '' "
-            "AND anchor_event <> 'UNRESOLVED' AND offset >= 0 "
+            "AND anchor_event <> 'UNRESOLVED' AND "offset" >= 0 "
             "AND unit IN ('DAY','DAYS','MONTH','MONTHS') "
             "AND statutory_section IS NOT NULL AND btrim(statutory_section) <> '' "
             "AND source_url IS NOT NULL AND source_url LIKE 'https://%' "
