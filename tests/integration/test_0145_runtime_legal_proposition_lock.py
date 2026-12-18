@@ -237,3 +237,35 @@ async def test_rescue_tables_require_database_runtime_fence(db, db_company):
                 ),
                 {"company_id": db_company.id},
             )
+
+
+@pytest.mark.asyncio
+async def test_legal_authority_revocation_triggers_global_score_invalidation(db):
+    expected = {
+        "legal_proposition_versions",
+        "legal_sources",
+        "legal_reviewer_qualification_registry",
+        "legal_source_authentications",
+    }
+    rows = await db.execute(
+        text(
+            "SELECT c.relname, t.tgname "
+            "FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid "
+            "JOIN pg_namespace n ON n.oid = c.relnamespace "
+            "WHERE n.nspname = 'public' AND NOT t.tgisinternal "
+            "AND t.tgname = c.relname || '_invalidate_company_scores'"
+        )
+    )
+    installed = {row[0] for row in rows.all()}
+    assert installed == expected
+
+    function_definition = await db.scalar(
+        text(
+            "SELECT pg_get_functiondef(p.oid) FROM pg_proc p "
+            "JOIN pg_namespace n ON n.oid = p.pronamespace "
+            "WHERE n.nspname = 'public' "
+            "AND p.proname = 'nlc_invalidate_scores_after_legal_authority_change'"
+        )
+    )
+    assert "UPDATE public.companies" in function_definition
+    assert "SET updated_at = clock_timestamp()" in function_definition
