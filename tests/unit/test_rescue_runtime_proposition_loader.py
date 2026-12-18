@@ -66,11 +66,21 @@ async def test_direct_rescue_retains_verified_court_order_with_unverified_succes
     )
     facts_result = MagicMock()
     facts_result.scalars.return_value.all.return_value = [verified, successor]
+    from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
+
     catalogue_result = MagicMock()
-    catalogue_result.all.return_value = [SimpleNamespace(
-        rule_id="AGM-001", rule_version="test-v1", is_active=True,
-        statutory_basis="Section 81(1), Companies Act 1994 (Bangladesh)",
-    )]
+    # The evaluator is run with catalogue binding enabled. Supply the complete
+    # canonical identity set so unrelated missing rows cannot mask the intended
+    # verified-court-order hold assertion.
+    catalogue_result.all.return_value = [
+        SimpleNamespace(
+            rule_id=rule_id,
+            rule_version="test-v1",
+            is_active=True,
+            statutory_basis=getattr(rule, "law", None),
+        )
+        for rule_id, rule in STATUTORY_RULE_REGISTRY.items()
+    ]
     db = MagicMock(execute=AsyncMock(side_effect=[MagicMock(), facts_result, catalogue_result]))
     company_service = SimpleNamespace(
         get_by_id_or_404=AsyncMock(return_value=SimpleNamespace(id=company_id)),
