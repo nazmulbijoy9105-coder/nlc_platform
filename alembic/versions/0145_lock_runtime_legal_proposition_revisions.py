@@ -735,8 +735,6 @@ def downgrade() -> None:
     op.execute("DROP TRIGGER IF EXISTS rescue_plans_require_runtime_fence ON public.rescue_plans")
     op.execute("DROP FUNCTION IF EXISTS public.nlc_require_rescue_write_fence()")
     op.execute("DROP FUNCTION IF EXISTS public.nlc_acquire_rescue_write_fence()")
-    op.execute("DROP INDEX IF EXISTS public.ix_nlc_runtime_snapshot_guards_created_at")
-    op.execute("DROP TABLE IF EXISTS public.nlc_runtime_snapshot_guards")
     for table in (
         "legal_proposition_versions",
         "legal_sources",
@@ -770,6 +768,8 @@ def downgrade() -> None:
         DROP FUNCTION IF EXISTS
             public.nlc_require_runtime_legal_proposition_snapshot()
     """)
+    op.execute("DROP INDEX IF EXISTS public.ix_nlc_runtime_snapshot_guards_created_at")
+    op.execute("DROP TABLE IF EXISTS public.nlc_runtime_snapshot_guards")
     # Restore the original lineage guard; no proposition rows are modified.
     op.execute("""
         DROP TRIGGER IF EXISTS legal_reviewer_qualification_runtime_authority_barrier
