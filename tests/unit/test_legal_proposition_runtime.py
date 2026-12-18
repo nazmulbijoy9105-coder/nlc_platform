@@ -103,8 +103,8 @@ class _Session:
         sql = str(statement)
         self.sql.append(sql)
         self.params.append(params)
-        if "legal_source_authentications" in sql:
-            value = self.auth_results.pop(0) if self.auth_results else 1
+        if "nlc_is_legal_source_artifact_authenticated" in sql:
+            value = self.auth_results.pop(0) if self.auth_results else True
             return _Result([], scalar=value)
         return _Result(self.rows)
 
@@ -257,15 +257,15 @@ async def test_missing_or_revoked_source_authentication_blocks_persisted_approva
         "proposition": _persisted_row(),
         "reviewer_qualification_verified": True,
         "source_artifacts_verified": True,
-    }], auth_results=[1, 0])
+    }], auth_results=[True, False])
     registry, reviewer_ids = await load_runtime_legal_propositions(session)
     proposition = registry["AGM-001"]
     assert proposition.adjudication["_runtime_source_artifacts_verified"] is False
     assert reviewer_ids == frozenset()
-    assert len([sql for sql in session.sql if "legal_source_authentications" in sql]) == 2
+    assert len([sql for sql in session.sql if "nlc_is_legal_source_artifact_authenticated" in sql]) == 2
     auth_params = [
         params for sql, params in zip(session.sql, session.params)
-        if "legal_source_authentications" in sql
+        if "nlc_is_legal_source_artifact_authenticated" in sql
     ]
     assert all(
         params["source_creator_id"] == "00000000-0000-0000-0000-000000000001"
@@ -281,7 +281,7 @@ async def test_current_source_authentication_is_required_for_every_temporal_arti
         "proposition": _persisted_row(),
         "reviewer_qualification_verified": True,
         "source_artifacts_verified": True,
-    }], auth_results=[1, 1])
+    }], auth_results=[True, True])
     registry, reviewer_ids = await load_runtime_legal_propositions(session)
     assert registry["AGM-001"].adjudication["_runtime_source_artifacts_verified"] is True
     assert reviewer_ids == frozenset({"reviewer-1"})
