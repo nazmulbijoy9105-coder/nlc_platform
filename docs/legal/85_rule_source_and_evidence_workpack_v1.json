@@ -20567,7 +20567,9 @@
         "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "source_capture_source_id": "SRC-1f6cd87d2e789c4a",
         "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-1106.html",
-        "source_capture_retrieved_at_utc": "2026-12-10T20:09:43.453443+00:00"
+        "source_capture_retrieved_at_utc": "2026-12-10T20:09:43.453443+00:00",
+        "candidate_exact_mapping_disposition": "NON_MAPPABLE_PENDING_RULE_REDESIGN",
+        "candidate_exact_mapping_exclusion_reason": "Section 64 is recorded in this workpack as a tax-period return provision; that candidate conflicts with the VAT-003 annual-return proposition and is not counted as an exact rule mapping. Redesign or identify the correct authority before legal review."
       },
       "source_document_hash": "d26d5bbb5b2e27119c011d58c91e330aaf7307247df297d59d63cb68eada6f5a",
       "source_hash_source_id": "SRC-1f6cd87d2e789c4a",
