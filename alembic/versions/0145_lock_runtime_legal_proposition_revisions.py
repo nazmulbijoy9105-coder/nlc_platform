@@ -108,6 +108,34 @@ def upgrade() -> None:
     """)
     op.execute("REVOKE ALL ON FUNCTION public.nlc_is_legal_source_artifact_authenticated(text,text,text,text,text) FROM PUBLIC")
     op.execute("GRANT EXECUTE ON FUNCTION public.nlc_is_legal_source_artifact_authenticated(text,text,text,text,text) TO nlc_app_role")
+    # A VALIDATED revision is a persisted legal approval, not a free-standing status label.
+    # Existing rows are checked by the runtime gate; NOT VALID enforces every new write.
+    op.execute("""
+        ALTER TABLE public.legal_proposition_versions
+        ADD CONSTRAINT ck_legal_proposition_approval_binding
+        CHECK (
+            validation_state <> 'VALIDATED'
+            OR (
+                adjudication->>'approved_rule_id' = rule_id
+                AND adjudication->>'approved_by' = adjudication->>'reviewer_id'
+                AND nullif(btrim(adjudication->>'approval_reference'), '') IS NOT NULL
+                AND lower(coalesce(adjudication->>'approved_source_sha256', '')) =
+                    lower(coalesce(authority->>'source_sha256', ''))
+                AND adjudication->>'approved_effective_from' = temporal->>'effective_from'
+                AND adjudication ? 'approved_effective_to_exclusive'
+                AND temporal ? 'effective_to_exclusive'
+                AND adjudication->'approved_effective_to_exclusive' IS NOT DISTINCT FROM
+                    temporal->'effective_to_exclusive'
+                AND CASE
+                    WHEN jsonb_typeof(adjudication->'approved_temporal_versions') = 'array'
+                    THEN jsonb_array_length(adjudication->'approved_temporal_versions') > 0
+                    ELSE false
+                END
+                AND nullif(btrim(adjudication->>'approved_at'), '') IS NOT NULL
+                AND nullif(btrim(adjudication->>'expires_at'), '') IS NOT NULL
+            )
+        ) NOT VALID
+    """)
     # Alembic runs each revision in its own transaction in this repository.
     # Install the compatibility fence in THIS migration, atomically with the
     # shared-lock function, so there is no 0145/0146 rolling-deploy gap.
@@ -276,6 +304,7 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    op.execute("ALTER TABLE public.legal_proposition_versions DROP CONSTRAINT IF EXISTS ck_legal_proposition_approval_binding")
     op.execute("DROP TRIGGER IF EXISTS legal_source_authentications_runtime_authority_barrier ON public.legal_source_authentications")
     op.execute("DROP TRIGGER IF EXISTS legal_source_authentications_validate ON public.legal_source_authentications")
     op.execute("DROP TRIGGER IF EXISTS legal_source_authentications_append_only ON public.legal_source_authentications")
