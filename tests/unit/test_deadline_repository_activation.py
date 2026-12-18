@@ -25,6 +25,15 @@ def _fixture():
         deadline_direction="AFTER_EVENT",
         counting_convention="CALENDAR_DAYS",
         deadline_days=None,
+        exclude_trigger_day=True,
+        adjustment="NONE",
+        weekend_days=[],
+        holidays=[],
+        holiday_calendar_complete=False,
+        holiday_calendar_start=None,
+        holiday_calendar_end=None,
+        holiday_calendar_version=None,
+        holiday_source_citation=None,
         source_url="https://bdlaws.minlaw.gov.bd/act-788.html",
     )
     source = SimpleNamespace(
@@ -83,6 +92,15 @@ def _fixture():
         "deadline_direction": definition.deadline_direction,
         "deadline_counting_convention": definition.counting_convention,
         "deadline_days": None,
+        "deadline_exclude_trigger_day": True,
+        "deadline_adjustment": "NONE",
+        "deadline_weekend_days": [],
+        "deadline_holidays": [],
+        "deadline_holiday_calendar_complete": False,
+        "deadline_holiday_calendar_start": None,
+        "deadline_holiday_calendar_end": None,
+        "deadline_holiday_calendar_version": None,
+        "deadline_holiday_source_citation": None,
     }
     event = SimpleNamespace(
         event_type="PRODUCT_OWNER_APPROVED",
@@ -139,3 +157,23 @@ def test_enabled_deadline_requires_authenticated_source_and_resolved_interval():
     assert not _deadline_activation_is_authorized(
         definition, source, mapping, legal_rule, event, legal_metadata
     )
+
+
+def test_deadline_approval_is_bound_to_every_calculation_field():
+    mutations = {
+        "deadline_exclude_trigger_day": False,
+        "deadline_adjustment": "FOLLOWING",
+        "deadline_weekend_days": [4, 5],
+        "deadline_holidays": ["2026-01-01"],
+        "deadline_holiday_calendar_complete": True,
+        "deadline_holiday_calendar_start": "2026-01-01",
+        "deadline_holiday_calendar_end": "2026-12-31",
+        "deadline_holiday_calendar_version": "BD-2026-v1",
+        "deadline_holiday_source_citation": "Official calendar citation",
+    }
+    for key, value in mutations.items():
+        definition, source, mapping, legal_rule, event, legal_metadata = _fixture()
+        event.event_metadata[key] = value
+        assert not _deadline_activation_is_authorized(
+            definition, source, mapping, legal_rule, event, legal_metadata
+        ), key
