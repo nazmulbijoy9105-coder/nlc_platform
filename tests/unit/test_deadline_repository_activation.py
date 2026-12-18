@@ -1,0 +1,119 @@
+from datetime import date, datetime, timezone
+from types import SimpleNamespace
+from uuid import uuid4
+
+from app.rule_engine.deadline_repository import _deadline_activation_is_authorized
+
+
+def _fixture():
+    rule_id = "AGM-001"
+    definition_id, source_id, mapping_id, actor_id = (uuid4() for _ in range(4))
+    definition = SimpleNamespace(
+        id=definition_id,
+        rule_id=rule_id,
+        source_id=source_id,
+        mapping_id=mapping_id,
+        enabled=True,
+        effective_from=date(2020, 1, 1),
+        effective_to=None,
+        event_type="FIRST_AGM",
+        anchor_event="incorporation_date",
+        form="FORM_XII",
+        scope="RJSC_PRIVATE_LTD",
+        offset=18,
+        unit="MONTHS",
+        deadline_direction="AFTER_EVENT",
+        counting_convention="CALENDAR_DAYS",
+        deadline_days=None,
+        source_url="https://bdlaws.minlaw.gov.bd/act-788.html",
+    )
+    source = SimpleNamespace(
+        id=source_id,
+        official_url=definition.source_url,
+        artifact_sha256="a" * 64,
+        artifact_uri="https://artifacts.example/source.pdf",
+        effective_from=date(1994, 9, 12),
+        effective_to=None,
+        version_label="verified-version",
+    )
+    mapping = SimpleNamespace(
+        id=mapping_id,
+        rule_id=rule_id,
+        source_id=source_id,
+        mapping_kind="DEADLINE_BASIS",
+        provision_citation="Companies Act 1994, section 81(1)",
+        rationale="Exact statutory provision mapping for the first AGM deadline.",
+    )
+    legal_rule = SimpleNamespace(verification_status="VERIFIED")
+    metadata = {
+        "reviewer_id": str(actor_id),
+        "reviewer_name": "Authorized Reviewer",
+        "reviewer_role": "SUPER_ADMIN",
+        "accepted_rule_id": rule_id,
+        "source_version": source.version_label,
+        "source_artifact_sha256": source.artifact_sha256,
+        "source_artifact_uri": source.artifact_uri,
+        "effective_from": source.effective_from.isoformat(),
+        "effective_to": None,
+        "provision_citation": mapping.provision_citation,
+        "mapping_rationale": mapping.rationale,
+        "deadline_effective_from": definition.effective_from.isoformat(),
+        "deadline_effective_to": None,
+        "deadline_definition_version": "2020-01-01:open",
+        "deadline_event_type": definition.event_type,
+        "deadline_anchor_event": definition.anchor_event,
+        "deadline_form": definition.form,
+        "deadline_scope": definition.scope,
+        "deadline_offset": definition.offset,
+        "deadline_unit": definition.unit,
+        "deadline_direction": definition.deadline_direction,
+        "deadline_counting_convention": definition.counting_convention,
+        "deadline_days": None,
+    }
+    event = SimpleNamespace(
+        event_type="PRODUCT_OWNER_APPROVED",
+        release_scope="DEADLINE",
+        decision="APPROVED",
+        created_at=datetime.now(timezone.utc),
+        actor_id=actor_id,
+        rule_id=rule_id,
+        source_id=source_id,
+        mapping_id=mapping_id,
+        deadline_definition_id=definition_id,
+        event_metadata=metadata,
+    )
+    return definition, source, mapping, legal_rule, event
+
+
+def test_enabled_deadline_requires_matching_persisted_super_admin_approval():
+    assert _deadline_activation_is_authorized(*_fixture())
+
+
+def test_enabled_deadline_without_approval_fails_closed():
+    definition, source, mapping, legal_rule, _ = _fixture()
+    assert not _deadline_activation_is_authorized(
+        definition, source, mapping, legal_rule, None
+    )
+
+
+def test_enabled_deadline_rejects_revoked_or_mismatched_approval():
+    definition, source, mapping, legal_rule, event = _fixture()
+    event.event_type = "PRODUCT_OWNER_REVOKED"
+    event.decision = "REVOKED"
+    assert not _deadline_activation_is_authorized(
+        definition, source, mapping, legal_rule, event
+    )
+    event.event_type = "PRODUCT_OWNER_APPROVED"
+    event.decision = "APPROVED"
+    event.event_metadata["source_artifact_sha256"] = "b" * 64
+    assert not _deadline_activation_is_authorized(
+        definition, source, mapping, legal_rule, event
+    )
+
+
+def test_enabled_deadline_requires_independent_legal_verification():
+    definition, source, mapping, legal_rule, event = _fixture()
+    legal_rule.verification_status = "PENDING"
+    assert not _deadline_activation_is_authorized(
+        definition, source, mapping, legal_rule, event
+    )
