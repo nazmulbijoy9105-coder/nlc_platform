@@ -243,6 +243,9 @@ class CompanyProfile:
     company_id: str
     company_name: str
     company_type: str = "PRIVATE_LIMITED"
+    private_company_classification_review_required: bool = False
+    private_company_classification_verified: bool = False
+    private_company_classification_evidence_refs: dict[str, str] = field(default_factory=dict)
     # Section 36(1) applies to companies having share capital; this is a
     # verified applicability fact, not inferred from the PRIVATE_LIMITED label.
     has_share_capital: bool | None = None
@@ -1145,10 +1148,22 @@ class NLCRuleEngine:
         # NLC is a private-limited-only RJSC product. A different statutory
         # company type is rejected before any rule, score or rescue work runs.
         company_type = str(getattr(company.company_type, "value", company.company_type)).upper()
-        if company_type != "PRIVATE_LIMITED":
+        classification_review_required = (
+            getattr(company, "private_company_classification_review_required", False) is True
+        )
+        classification_verified = (
+            getattr(company, "private_company_classification_verified", False) is True
+        )
+        if company_type != "PRIVATE_LIMITED" or (
+            classification_review_required and not classification_verified
+        ):
             blocked_profile = replace(company, legal_proposition_load_failed=True)
             score = self._calculate_score([], blocked_profile)
-            score.override_reason = "COMPANY_TYPE_OUT_OF_SCOPE"
+            score.override_reason = (
+                "COMPANY_TYPE_OUT_OF_SCOPE"
+                if company_type != "PRIVATE_LIMITED"
+                else "PRIVATE_COMPANY_CLASSIFICATION_UNVERIFIED"
+            )
             return EngineOutput(
                 company_id=company.company_id,
                 evaluation_date=self.today,
