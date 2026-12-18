@@ -201,7 +201,7 @@ def upgrade() -> None:
     # between authorization loading and evaluation/rescue persistence.
     op.execute("""
         CREATE FUNCTION public.nlc_lock_runtime_legal_propositions()
-        RETURNS void
+        RETURNS boolean
         LANGUAGE plpgsql
         SECURITY DEFINER
         SET search_path = pg_catalog, public
@@ -211,44 +211,47 @@ def upgrade() -> None:
             target record;
             previous_lock_timeout text;
         BEGIN
-            -- Enforce a deadline inside the database function as well as in
-            -- the Python caller. Direct callers and maintenance paths must
-            -- not wait indefinitely for a revision writer.
             previous_lock_timeout := current_setting('lock_timeout');
             PERFORM set_config('lock_timeout', '5s', true);
 
-            -- Global revision/evaluation barrier is acquired before per-rule
-            -- locks by both readers and writers. This prevents a multi-rule
-            -- INSERT from taking exclusive locks in a different order than
-            -- the sorted shared-lock scan below.
-            PERFORM pg_advisory_xact_lock_shared(918273645);
-            FOR target IN
-                SELECT rule_id
-                  FROM public.legal_rules
-                 ORDER BY rule_id
-            LOOP
-                PERFORM pg_advisory_xact_lock_shared(
-                    hashtextextended(target.rule_id, 0)
+            -- The nested PL/pgSQL block rolls back every lock acquired in the
+            -- failed attempt before returning a controlled fail-closed result.
+            BEGIN
+                PERFORM pg_advisory_xact_lock_shared(918273645);
+                FOR target IN
+                    SELECT rule_id
+                      FROM public.legal_rules
+                     ORDER BY rule_id
+                LOOP
+                    PERFORM pg_advisory_xact_lock_shared(
+                        hashtextextended(target.rule_id, 0)
+                    );
+                END LOOP;
+                LOCK TABLE
+                    public.legal_proposition_versions,
+                    public.legal_reviewer_qualification_registry,
+                    public.legal_sources,
+                    public.legal_source_authentications
+                IN SHARE MODE;
+            EXCEPTION WHEN lock_not_available THEN
+                -- A timeout must never authorize findings or scores. The
+                -- evaluation trigger permits only a scoreless NOT_RELEASED
+                -- record under this marker so the caller can record UNKNOWN.
+                PERFORM set_config(
+                    'app.nlc_legal_proposition_runtime',
+                    '0145_LOCK_TIMEOUT', true
                 );
-            END LOOP;
-            -- Hold database-enforced relation locks for the exact persisted
-            -- authority inputs. The write trigger checks pg_locks, so setting
-            -- the custom GUC alone cannot impersonate a locked snapshot.
-            LOCK TABLE
-                public.legal_proposition_versions,
-                public.legal_reviewer_qualification_registry,
-                public.legal_sources,
-                public.legal_source_authentications
-            IN SHARE MODE;
-            -- This transaction-local marker is required by the database
-            -- compatibility trigger on evaluation-run persistence. Old
-            -- application binaries do not call this function and therefore
-            -- cannot commit an evaluation built without the locked snapshot.
+                PERFORM set_config(
+                    'lock_timeout', previous_lock_timeout, true
+                );
+                RETURN FALSE;
+            END;
+
             PERFORM set_config(
                 'app.nlc_legal_proposition_runtime', '0145', true
             );
-            -- Restore the caller's setting after every required lock is held.
             PERFORM set_config('lock_timeout', previous_lock_timeout, true);
+            RETURN TRUE;
         END;
         $function$
     """)
@@ -270,6 +273,17 @@ def upgrade() -> None:
         SET search_path = pg_catalog, public
         AS $function$
         BEGIN
+            IF current_setting(
+                'app.nlc_legal_proposition_runtime', true
+            ) = '0145_LOCK_TIMEOUT' THEN
+                IF NEW.score IS NULL
+                   AND NEW.risk_band::text = 'NOT_EVALUATED'
+                   AND NEW.evaluation_status = 'NOT_RELEASED' THEN
+                    RETURN NEW;
+                END IF;
+                RAISE EXCEPTION
+                    'A legal snapshot lock timeout permits only a scoreless NOT_RELEASED evaluation';
+            END IF;
             IF current_setting(
                 'app.nlc_legal_proposition_runtime', true
             ) IS DISTINCT FROM '0145'
