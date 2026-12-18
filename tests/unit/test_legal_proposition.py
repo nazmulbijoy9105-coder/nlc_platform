@@ -706,3 +706,37 @@ def test_tr002_candidate_preserves_unresolved_stamp_act_cross_reference_conflict
     gate = proposition_authorization_status("TR-002")
     assert gate["authorized"] is False
     assert gate["status"] == "CANDIDATE"
+
+
+def test_persisted_approval_cannot_be_reused_for_changed_rule_source_or_interval():
+    item = _fully_adjudicated_proposition()
+    base_adjudication = {
+        **dict(item.adjudication),
+        "_runtime_persisted": True,
+        "_runtime_latest_revision": True,
+        "_runtime_reviewer_qualification_verified": True,
+        "_runtime_source_artifacts_verified": True,
+    }
+    mutations = (
+        {"approved_rule_id": "AGM-002"},
+        {"approved_by": "another-reviewer"},
+        {"approved_source_sha256": "d" * 64},
+        {"approved_effective_from": "2020-11-26"},
+        {"approved_effective_to_exclusive": "2020-11-26"},
+        {"approved_temporal_versions": [{
+            "version_id": "synthetic-v1",
+            "source_record_id": "test-source-amendment",
+            "source_sha256": "d" * 64,
+            "effective_from": "1994-12-01",
+            "effective_to_exclusive": None,
+        }]},
+    )
+    for mutation in mutations:
+        persisted = replace(item, adjudication={**base_adjudication, **mutation})
+        result = proposition_authorization_status(
+            persisted.rule_id,
+            qualified_legal_reviewer_ids=frozenset({"counsel-1"}),
+            proposition_registry={persisted.rule_id: persisted},
+            require_persisted=True,
+        )
+        assert result["authorized"] is False, mutation
