@@ -94,3 +94,18 @@ def test_database_persists_and_enforces_the_complete_rjsc_scope_registry():
     assert "ENABLE ROW LEVEL SECURITY" in source
     assert "FORCE ROW LEVEL SECURITY" in source
     assert "GRANT SELECT ON public.legal_rule_assessment_scope TO nlc_app_role" in source
+
+
+def test_0145_has_one_downgrade_and_removes_rescue_write_fence():
+    source = MIGRATION.read_text(encoding="utf-8")
+    assert source.count("def downgrade() -> None:") == 1
+    assert "DROP TRIGGER IF EXISTS rescue_steps_require_runtime_fence" in source
+    assert "DROP TRIGGER IF EXISTS rescue_plans_require_runtime_fence" in source
+    assert "DROP FUNCTION IF EXISTS public.nlc_require_rescue_write_fence()" in source
+
+
+def test_rescue_service_acquires_database_fence_for_every_mutation_path():
+    source = (ROOT / "app/services/rescue_service.py").read_text(encoding="utf-8")
+    assert source.count("await self._acquire_database_write_fence()") == 3
+    assert "pg_advisory_xact_lock(918273646)" in source
+    assert "set_config('app.nlc_rescue_runtime', '0145', true)" in source
