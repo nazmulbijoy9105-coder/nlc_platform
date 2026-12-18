@@ -1,8 +1,8 @@
 """merge audit and deadline heads
 
 NEUM LEX COUNSEL — Database Migration
-Revision:  0148_merge_audit_deadlines
-Previous:  0145_lock_runtime_legal_proposition_revisions, 0147_director_event_date_provenance
+Revision:  0150_merge_audit_deadlines
+Previous:  0147_lock_runtime_legal_proposition_revisions, 0149_director_event_date_provenance
 Created:   2026-12-14 17:14:19.204602+06:00
 
 Release Governance Protocol (Part III §7):
