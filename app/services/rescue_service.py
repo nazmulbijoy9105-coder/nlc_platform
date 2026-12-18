@@ -189,7 +189,7 @@ async def _assert_rescue_legal_holds_clear(db, plan: RescuePlan) -> None:
     ):
         return
     from app.models.company_fact import CompanyFact
-    from app.services.company_fact_service import resolve_current_fact_versions
+    from app.compliance.fact_provenance import resolve_current_fact_versions
 
     result = await db.execute(
         select(CompanyFact).where(CompanyFact.company_id == plan.company_id)
