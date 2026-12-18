@@ -277,6 +277,11 @@ class RescueService(BaseService[RescuePlan]):
             raise PermissionError(
                 "Rescue plan creation is limited to private limited companies in the NLC RJSC product."
             )
+        source_rule_ids = validate_rescue_engine_output(
+            engine_output,
+            expected_company_id=company_id,
+            score_withheld=score_withheld,
+        )
         await _assert_rescue_legal_holds_clear(
             self.db, company_id=company_id, source_rule_ids=sorted(source_rule_ids)
         )
