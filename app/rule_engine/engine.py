@@ -2261,7 +2261,7 @@ class NLCRuleEngine:
                             base_deadline,
                             deadline_basis,
                         ) = deadline_components
-                    if agm_deadline is None:
+                    if agm_deadline is None and c.agm_extension_granted_until is not None:
                         self._add_flag(ComplianceFlag(
                             rule_id="AGM-002", flag_code="AGM_EXTENSION_REQUIRES_REVIEW",
                             severity=Severity.NOT_EVALUATED, score_impact=0,
@@ -2270,6 +2270,18 @@ class NLCRuleEngine:
                             statutory_basis="Section 81(1), Companies Act 1994 (Bangladesh)",
                             state=RuleState.REQUIRES_LAWYER_JUDGMENT, eval_state="UNKNOWN",
                             detail={"extension_until": str(c.agm_extension_granted_until)},
+                        ))
+                    elif agm_deadline is None:
+                        self._add_flag(ComplianceFlag(
+                            rule_id="AGM-002",
+                            flag_code="SUBSEQUENT_AGM_DEADLINE_UNRESOLVED",
+                            severity=Severity.NOT_EVALUATED,
+                            score_impact=0,
+                            revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                            description="The operative subsequent-AGM deadline could not be resolved from verified AGM history and the effective-dated rule definition; no extension defect or default is inferred.",
+                            statutory_basis="Section 81(1), Companies Act 1994 (Bangladesh)",
+                            state=RuleState.UNKNOWN,
+                            eval_state="UNKNOWN",
                         ))
                     elif self.today > agm_deadline:
                         delay = (self.today - agm_deadline).days
@@ -2349,6 +2361,18 @@ class NLCRuleEngine:
                     state=RuleState.UNKNOWN,
                     eval_state="UNKNOWN",
                 ))
+            elif notice_deadline is None:
+                self._add_flag(ComplianceFlag(
+                    rule_id="AGM-003",
+                    flag_code="AGM_NOTICE_DEADLINE_UNRESOLVED",
+                    severity=Severity.NOT_EVALUATED,
+                    score_impact=0,
+                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                    description="The effective-dated AGM notice deadline is unavailable or disabled; no notice defect is determined.",
+                    statutory_basis="Section 84, Companies Act 1994 (Bangladesh)",
+                    state=RuleState.UNKNOWN,
+                    eval_state="UNKNOWN",
+                ))
             elif notice_deadline is not None and c.notice_sent_date > notice_deadline:
                 required_days = (
                     notice_definition.deadline_value or notice_definition.deadline_days
@@ -2418,7 +2442,19 @@ class NLCRuleEngine:
                 "notice_sent_date" in verified_keys
                 and self._fact_has_evidence_context(c, "notice_sent_date")
             )
-            if warn is not None and self.today >= warn:
+            if warn is None:
+                self._add_flag(ComplianceFlag(
+                    rule_id="AGM-004",
+                    flag_code="AGM_NOTICE_WARNING_DEADLINE_UNRESOLVED",
+                    severity=Severity.NOT_EVALUATED,
+                    score_impact=0,
+                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                    description="The effective-dated pre-AGM notice warning deadline is unavailable or disabled; no notice failure is inferred.",
+                    statutory_basis="Section 84, Companies Act 1994 (Bangladesh)",
+                    state=RuleState.UNKNOWN,
+                    eval_state="UNKNOWN",
+                ))
+            elif self.today >= warn:
                 days_rem = (c.agm_scheduled_date - self.today).days
                 required_days = (
                     notice_definition.deadline_value or notice_definition.deadline_days
@@ -2606,6 +2642,26 @@ class NLCRuleEngine:
                         "evidence_ref": c.annual_return_filing_status_evidence_ref,
                         "verified_at": str(c.annual_return_filing_status_verified_at),
                         "verified_by": c.annual_return_filing_status_verified_by,
+                    },
+                ))
+            elif (
+                c.annual_return_filed is True
+                and c.annual_return_filed_date is not None
+                and c.annual_return_filed_date > self.today
+            ):
+                self._add_flag(ComplianceFlag(
+                    rule_id="AR-001",
+                    flag_code="ANNUAL_RETURN_FILING_DATE_FUTURE",
+                    severity=Severity.NOT_EVALUATED,
+                    score_impact=0,
+                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                    description="The reported annual-return filing date is later than the evaluation date; filing timeliness remains indeterminate pending correction or verification.",
+                    statutory_basis="Section 36 (Schedule X), Companies Act 1994 (Bangladesh)",
+                    state=RuleState.UNKNOWN,
+                    eval_state="UNKNOWN",
+                    detail={
+                        "reported_filed_date": c.annual_return_filed_date.isoformat(),
+                        "evaluation_date": self.today.isoformat(),
                     },
                 ))
             elif (
@@ -3402,6 +3458,7 @@ class NLCRuleEngine:
     def _run_office_rules(self, c: CompanyProfile) -> None:
         if not c.registered_office_change_date or c.form_vi_filed is not False:
             return
+        resolution_definition = get_deadline_definition("OFF-001")
         deadline = deadline_due_date_for_rule(
             "OFF-001", c.registered_office_change_date
         )
