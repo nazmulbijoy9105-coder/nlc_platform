@@ -91,31 +91,25 @@
     "workpack_rule_count": 85,
     "interval_register_rule_count": 85,
     "legacy_authority_evidence_rows": 59,
-    "workpack_candidate_exact_provision_rule_count": 78,
+    "workpack_candidate_exact_provision_rule_count": 81,
     "workpack_rules_without_candidate_exact_provisions": [
       "FX-001",
-      "INC-005",
-      "INC-006",
       "TL-001",
       "TL-002",
-      "TR-002",
       "VAT-003"
     ],
     "blocker_register_provision_mapping_claim": "84/85 provision candidates; FX-001 remains unmapped",
-    "discrepancy": "Reconciled on 2026-12-15 as a counting-basis discrepancy, not as legal completion. The authority register contains 79 non-empty raw candidate-provision arrays; VAT-003 is not counted as an exact rule mapping because the workpack records that VAT Act section 64 concerns tax-period returns and conflicts with the rule's annual-return proposition. The current workpack therefore reports 78/85 candidate exact-provision mappings and seven unresolved/non-mappable rules. The blocker register's 84/85 claim is not reproducible from the current workpack and must not be used as an exact-mapping count. No candidate has been promoted to a confirmed provision.",
-    "discrepancy_status": "RECONCILED_COUNTING_BASIS_LEGAL_MAPPING_OPEN",
+    "discrepancy": "Updated 2026-12-19: three additional rule-level candidate anchors are recorded for INC-005 (GFET Ch.9 para 2(A)), INC-006 (BIDA Procedure 2023 paras 6.5.2.3 and 6.5.4), and TR-002 (Stamp Act Schedule I Article 61(a), conflict open). TL-001/TL-002 carry jurisdictional candidates but remain non-mappable until the applicable local authority and schedule are known. FX-001 remains generic and has no substantive provision; VAT-003 s.64 remains non-mappable because the rule says annual return while the Act requires tax-period returns. None are confirmed or score-approved.",
+    "discrepancy_status": "CANDIDATE_MAPPING_EXPANDED_LEGAL_VALIDATION_OPEN",
     "discrepancy_resolved": true,
-    "raw_authority_candidate_provision_rule_count": 79,
+    "raw_authority_candidate_provision_rule_count": 84,
     "non_mappable_raw_candidate_rule_ids": [
+      "TL-001",
+      "TL-002",
       "VAT-003"
     ],
     "authority_rules_without_raw_candidate_provisions": [
-      "FX-001",
-      "INC-005",
-      "INC-006",
-      "TL-001",
-      "TL-002",
-      "TR-002"
+      "FX-001"
     ],
     "source_hash_register_rule_mapping_count": 84,
     "source_hash_register_missing_rule_ids": [
@@ -14949,7 +14943,9 @@
           "source_capture_content_type": "text/html;charset=UTF-16",
           "source_capture_retrieved_at_utc": "2026-12-11T12:01:04.638409+00:00",
           "source_capture_artifact_path": "artifacts/SRC-e047ceec82f33a01.html",
-          "source_capture_workflow_run_id": 48777592727
+          "source_capture_workflow_run_id": 48777592727,
+          "candidate_exact_mapping_disposition": "NON_MAPPABLE_PENDING_RULE_REDESIGN",
+          "provision_mapping_note": "The rule's generic 'foreign_exchange_violation' Boolean does not identify a transaction, actor, date, direction, purpose or applicable circular. FERA section 20(3) is an enabling power, not the substantive violation provision. No exact provision may be assigned until the rule is redesigned around a transaction-specific legal proposition. OUT_OF_SCOPE_RJSC."
         },
         "legacy_59_row": null,
         "scope_mapping_status": "OUT_OF_SCOPE_RJSC; FOREIGN_EXCHANGE_OBLIGATION_DOES_NOT_AFFECT_RJSC_SCORE_RISK_RESCUE_RELEASE_OR_DECISION_HASH"
@@ -16057,7 +16053,9 @@
           "effective_to": null,
           "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
         },
-        "candidate_provisions": [],
+        "candidate_provisions": [
+          "GFET-2018, Volume 1, Chapter 9, paragraph 2(A)"
+        ],
         "amendment_events": [],
         "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
         "current_source_claim": {
@@ -16069,7 +16067,9 @@
         },
         "source_validation": {
           "jurisdiction": "BD",
-          "candidate_exact_provisions": [],
+          "candidate_exact_provisions": [
+            "GFET-2018, Volume 1, Chapter 9, paragraph 2(A)"
+          ],
           "confirmed_exact_provisions": [],
           "primary_source_url": "https://www.bb.org.bd/mediaroom/circulars/fepd/mar042018fepd08e.pdf",
           "operative_interval_status": "NOT_VALIDATED",
@@ -16095,7 +16095,9 @@
               "publication_date": "2025-09-30",
               "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
             }
-          ]
+          ],
+          "candidate_exact_mapping_disposition": "CANDIDATE_MAPPING_REQUIRES_CURRENT_CIRCULAR_CHAIN_REVIEW",
+          "provision_mapping_note": "Bangladesh Bank FEID Circular No. 03 dated 30-Sep-2025 expressly requires post-incorporation AD notification under GFET-2018 Vol.1 Ch.9 para 2(A), including encashment certificate with online transaction ID and account statements. Current rule hash points only to FE Circular No.08 cover/issuance notice, not the full GFET guide PDF; the guide body hash and subsequent circular chain must be captured. External Bangladesh Bank reporting is outside RJSC scoring."
         },
         "legacy_59_row": null
       },
@@ -16281,7 +16283,10 @@
           "effective_to": null,
           "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
         },
-        "candidate_provisions": [],
+        "candidate_provisions": [
+          "BIDA Procedure 2023, paragraph 6.5.2.3 (initial capital/remittance requirement)",
+          "BIDA Procedure 2023, paragraph 6.5.4 (foreign-worker work-permit requirement)"
+        ],
         "amendment_events": [],
         "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
         "current_source_claim": {
@@ -16293,12 +16298,17 @@
         },
         "source_validation": {
           "jurisdiction": "BD",
-          "candidate_exact_provisions": [],
+          "candidate_exact_provisions": [
+            "BIDA Procedure 2023, paragraph 6.5.2.3 (initial capital/remittance requirement)",
+            "BIDA Procedure 2023, paragraph 6.5.4 (foreign-worker work-permit requirement)"
+          ],
           "confirmed_exact_provisions": [],
           "primary_source_url": "https://www.dpp.gov.bd/upload_file/gazettes/50274_17214.pdf",
           "operative_interval_status": "NOT_VALIDATED",
           "legal_review_status": "NOT_VALIDATED",
-          "historical_version_mapping_status": "NOT_VALIDATED"
+          "historical_version_mapping_status": "NOT_VALIDATED",
+          "candidate_exact_mapping_disposition": "CANDIDATE_MAPPING_OUT_OF_SCOPE_RJSC",
+          "provision_mapping_note": "The official DPP Gazette text contains paragraph 6.5.2.3 (minimum USD 50,000 inward remittance within two months for specified authorised foreign commercial offices) and paragraph 6.5.4 (work-permit process for foreign personnel). These are distinct propositions and should be split before any product use. BIDA foreign-commercial-office/work-permit controls are outside NLC's RJSC-only private-limited-company scoring scope. Historical source hash is linked but not recaptured in the latest acquisition."
         },
         "legacy_59_row": null
       },
@@ -21936,7 +21946,10 @@
           "effective_to": null,
           "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
         },
-        "candidate_provisions": [],
+        "candidate_provisions": [
+          "Local Government (City Corporation) Act 2009, section 84 read with Fourth Schedule item 22 and the applicable City Corporation Model Tax Schedule",
+          "Local Government (Paurashava) Act 2009, sections 98 and 100 and the applicable Paurashava tax schedule"
+        ],
         "amendment_events": [],
         "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
         "current_source_claim": {
@@ -21948,7 +21961,10 @@
         },
         "source_validation": {
           "jurisdiction": "BD",
-          "candidate_exact_provisions": [],
+          "candidate_exact_provisions": [
+            "Local Government (City Corporation) Act 2009, section 84 read with Fourth Schedule item 22 and the applicable City Corporation Model Tax Schedule",
+            "Local Government (Paurashava) Act 2009, sections 98 and 100 and the applicable Paurashava tax schedule"
+          ],
           "confirmed_exact_provisions": [],
           "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-1026.html",
           "operative_interval_status": "NOT_VALIDATED",
@@ -21969,7 +21985,9 @@
               "publication_date": "2026-04-10",
               "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
             }
-          ]
+          ],
+          "candidate_exact_mapping_disposition": "NON_MAPPABLE_PENDING_RULE_REDESIGN",
+          "provision_mapping_note": "Trade-licence authority is jurisdiction-dependent. City Corporation Act section 84 and its Fourth Schedule support corporation licence fees; Paurashava licensing/tax authority follows a different statutory and schedule chain. The rule must first bind the company address, local authority, applicable schedule/SRO and licence category. Do not collapse the alternatives into one universal provision."
         },
         "legacy_59_row": null
       },
@@ -22131,7 +22149,10 @@
           "effective_to": null,
           "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
         },
-        "candidate_provisions": [],
+        "candidate_provisions": [
+          "Local Government (City Corporation) Act 2009, section 84 read with Fourth Schedule item 22 and the applicable City Corporation Model Tax Schedule",
+          "Local Government (Paurashava) Act 2009, sections 98 and 100 and the applicable Paurashava tax schedule"
+        ],
         "amendment_events": [],
         "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
         "current_source_claim": {
@@ -22143,7 +22164,10 @@
         },
         "source_validation": {
           "jurisdiction": "BD",
-          "candidate_exact_provisions": [],
+          "candidate_exact_provisions": [
+            "Local Government (City Corporation) Act 2009, section 84 read with Fourth Schedule item 22 and the applicable City Corporation Model Tax Schedule",
+            "Local Government (Paurashava) Act 2009, sections 98 and 100 and the applicable Paurashava tax schedule"
+          ],
           "confirmed_exact_provisions": [],
           "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-1026.html",
           "operative_interval_status": "NOT_VALIDATED",
@@ -22164,7 +22188,9 @@
               "publication_date": "2026-04-10",
               "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
             }
-          ]
+          ],
+          "candidate_exact_mapping_disposition": "NON_MAPPABLE_PENDING_RULE_REDESIGN",
+          "provision_mapping_note": "Trade-licence expiry and renewal are tied to the actual licence and applicable local-authority schedule/by-law. The seed claim of a universal 31 March renewal deadline is not established and must not drive a breach. Bind local authority, licence validity date, schedule/SRO and renewal receipt before evaluation."
         },
         "legacy_59_row": null
       },
@@ -22680,7 +22706,9 @@
           "artifact_source_id": "SRC-63a9ad112d1edb48",
           "historical_artifact_sha256": "27eb505ad892fee51a8240b72649b22f4ac20268833b3f07b933786b00fc8426"
         },
-        "candidate_provisions": [],
+        "candidate_provisions": [
+          "Stamp Act 1899, Schedule I, Article 61(a), as substituted by Finance Act 2022 (Act XIII of 2022), section 3"
+        ],
         "amendment_events": [
           {
             "instrument": "Finance Act, 2022 (Act No. 13 of 2022), section 3 — Stamp Act Schedule I Article 61(a) amendment",
@@ -22709,7 +22737,9 @@
         },
         "source_validation": {
           "jurisdiction": "BD",
-          "candidate_exact_provisions": [],
+          "candidate_exact_provisions": [
+            "Stamp Act 1899, Schedule I, Article 61(a), as substituted by Finance Act 2022 (Act XIII of 2022), section 3"
+          ],
           "confirmed_exact_provisions": [],
           "primary_source_url": "https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf",
           "operative_interval_status": "NOT_VALIDATED",
@@ -22757,7 +22787,9 @@
               "required_disposition": "Qualified Bangladesh counsel must determine the correct cross-reference and operative schedule item for the relevant execution date, including the effect of the 2022 substitution, any later amendments, and the listed-company exemption.",
               "disposition": null
             }
-          ]
+          ],
+          "candidate_exact_mapping_disposition": "CANDIDATE_MAPPING_CONFLICT_OPEN",
+          "provision_mapping_note": "The DPP Finance Act 2022 Gazette identifies Article 61(a) as transfer of shares. The BDLaws consolidated Stamp Act section 29 cross-reference still points to Schedule I No.62(a). Preserve both source observations and require qualified Bangladesh counsel to resolve the apparent renumbering/consolidation conflict for the instrument execution date; do not mark confirmed."
         },
         "legacy_59_row": {
           "recorded_basis": "Stamp Act 1899, current Schedule I and applicable amendments",
@@ -24629,7 +24661,9 @@
               "effective_from": "2026-10-01",
               "status": "DPP_ORIGINAL_GAZETTE_LOCATED_BYTE_HASH_PENDING"
             }
-          ]
+          ],
+          "candidate_exact_mapping_disposition": "NON_MAPPABLE_PENDING_RULE_REDESIGN",
+          "provision_mapping_note": "Section 64 regulates returns for each tax period (current 2026 version: within 15 days after period-end), not a universal annual return. Rule must be redesigned around taxpayer registration/category, tax period, applicable rules/SRO and event date; do not map annual-return label to section 64 or score."
         },
         "legacy_59_row": null
       },
