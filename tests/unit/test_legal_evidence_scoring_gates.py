@@ -763,6 +763,7 @@ def test_verified_absence_is_scored_but_unknown_is_not(monkeypatch):
         description="Verified statutory absence.",
         statutory_basis="Section 81, Companies Act 1994 (Bangladesh)",
         state=RuleState.VERIFIED_ABSENT,
+        detail={"statutory_finding_authorized": True},
     )
     score = NLCRuleEngine()._calculate_score([verified_absent], profile)
     assert score.agm_score == 0
@@ -969,6 +970,7 @@ def test_black_severity_without_authorised_override_does_not_force_zero_score(mo
         state=RuleState.NON_COMPLIANT,
         eval_state="VIOLATION",
         is_black_override=True,
+        detail={"statutory_finding_authorized": True},
     )
     score = NLCRuleEngine()._calculate_score([unapproved_black], profile)
     assert score.final_score == 85

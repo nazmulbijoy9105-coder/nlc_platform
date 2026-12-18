@@ -171,6 +171,8 @@ def test_official_source_urls_do_not_auto_approve_the_85_rules() -> None:
     assert companies.operative_interval_from is None
     assert companies.operative_interval_status == "UNRESOLVED_RULE_SPECIFIC_INTERVAL"
     assert companies.source_text_sha256 is None
+    assert companies.source_capture_sha256 == "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f"
+    assert companies.source_capture_status == "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     assert companies.source_verified_by is None
     assert companies.legal_validation_status == "SOURCE_AUTHENTICATION_PENDING"
 
@@ -242,6 +244,8 @@ def test_every_rule_fact_input_matches_the_runtime_company_profile_type() -> Non
             args = get_args(annotation) or (annotation,)
             origins = {get_origin(arg) for arg in args}
             container_origins = {list, dict, set, tuple}
+            # Prefer the outer annotation origin so List[DirectorChange] (and similar
+            # generic collections) classify as JSON before element-type checks.
             if get_origin(annotation) in container_origins or origins.intersection(container_origins):
                 expected = "JSON"
             elif bool in args:
