@@ -64,7 +64,7 @@ async def test_service_locks_company_before_check_and_create(monkeypatch):
     )
 
     assert result is plan
-    assert len(statements) == 4
+    assert len(statements) == 5
     lock_sql = str(statements[0].compile(dialect=postgresql.dialect()))
     assert "FROM companies" in lock_sql
     assert "FOR UPDATE" in lock_sql
@@ -83,7 +83,7 @@ async def test_service_rejects_second_active_plan_after_company_lock(monkeypatch
         statements.append(statement)
         if len(statements) == 1:
             return _result((company_id, "PRIVATE_LIMITED"))
-        if len(statements) == 4:
+        if len(statements) == 5:
             return _result(active_plan_id)
         return _result(None)
 
@@ -96,7 +96,7 @@ async def test_service_rejects_second_active_plan_after_company_lock(monkeypatch
             company_id, engine_output=SimpleNamespace(), score_withheld=True
         )
 
-    assert len(statements) == 4
+    assert len(statements) == 5
     assert "FOR UPDATE" in str(statements[0].compile(dialect=postgresql.dialect()))
     assert "pg_advisory_xact_lock(918273646)" in str(statements[1])
     assert "set_config('app.nlc_rescue_runtime'" in str(statements[2])
@@ -115,7 +115,7 @@ async def test_evaluation_can_replace_only_after_its_locked_stale_plan_decision(
         statements.append(statement)
         if len(statements) == 1:
             return _result((company_id, "PRIVATE_LIMITED"))
-        if len(statements) == 4:
+        if len(statements) == 5:
             return _result(active_plan_id)
         return _result(None)
 
