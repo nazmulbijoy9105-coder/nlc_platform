@@ -145,8 +145,18 @@ async def test_legacy_evaluation_insert_is_rejected_and_locked_runtime_insert_is
         async with db.begin_nested():
             await insert_evaluation_run()
 
+    # A caller can set arbitrary custom GUC values. The database must reject
+    # a spoofed marker unless the SECURITY DEFINER snapshot function also holds
+    # every required relation lock in this transaction.
+    with pytest.raises(DBAPIError):
+        async with db.begin_nested():
+            await db.execute(
+                text("SET LOCAL app.nlc_legal_proposition_runtime = '0145'")
+            )
+            await insert_evaluation_run()
+
     # This is the upgraded path: the database lock function sets the marker
-    # consumed by the BEFORE INSERT compatibility trigger.
+    # and holds the verified relation locks consumed by the trigger.
     async with db.begin_nested():
         await db.execute(
             text("SELECT public.nlc_lock_runtime_legal_propositions()")
