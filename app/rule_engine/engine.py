@@ -36,6 +36,7 @@ from app.compliance.fact_provenance import business_date_today
 from app.models.enums import CalendarEventType
 from app.rule_engine.deadlines import (
     DeadlineStatus,
+    add_calendar_months,
     deadline_due_date_for_rule,
     evaluate as evaluate_deadline,
     get_deadline_definition,
@@ -2716,7 +2717,7 @@ class NLCRuleEngine:
                     "annual_list_anchor_verified": c.annual_list_anchor_verified,
                     "annual_list_anchor_evidence_ref": c.annual_list_anchor_evidence_ref,
                     "section36_first_list_18_month_deadline_candidate": (
-                        self._add_months(c.incorporation_date, 18).isoformat()
+                        add_calendar_months(c.incorporation_date, 18).isoformat()
                         if (
                             c.incorporation_date is not None
                             and "incorporation_date" in verified
@@ -2795,7 +2796,7 @@ class NLCRuleEngine:
                         "deadline_period_unit": period_unit,
                         "anchor_event": "first_or_only_ordinary_general_meeting_in_calendar_year",
                         "section36_first_list_18_month_deadline_candidate": (
-                            self._add_months(c.incorporation_date, 18).isoformat()
+                            add_calendar_months(c.incorporation_date, 18).isoformat()
                             if (
                                 c.incorporation_date is not None
                                 and "incorporation_date" in verified
@@ -2812,7 +2813,7 @@ class NLCRuleEngine:
                 and c.annual_return_filed_date is not None
                 and c.annual_return_filed_date > deadline
             ):
-                delay = (c.annual_list_filed_date - deadline).days
+                delay = (c.annual_return_filed_date - deadline).days
                 severity = Severity.RED if delay > 90 else Severity.YELLOW
                 self._add_flag(ComplianceFlag(
                     rule_id="AR-001",
@@ -2824,7 +2825,7 @@ class NLCRuleEngine:
                     statutory_basis="Section 36 (Schedule X), Companies Act 1994 (Bangladesh)",
                     detail={
                         "delay_days": delay,
-                        "filed_date": str(c.annual_list_filed_date),
+                        "filed_date": str(c.annual_return_filed_date),
                         "deadline": str(deadline),
                         "evidence_ref": c.annual_return_filing_status_evidence_ref,
                         "verified_at": str(c.annual_return_filing_status_verified_at),
@@ -5123,6 +5124,7 @@ class NLCRuleEngine:
             potentially_late = bool(
                 filed_date_verified
                 and candidate_deadline is not None
+                and c.financial_statements_filed_date is not None
                 and c.financial_statements_filed_date > candidate_deadline
             )
             self._add_flag(ComplianceFlag(
