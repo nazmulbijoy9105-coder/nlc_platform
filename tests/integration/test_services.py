@@ -1505,6 +1505,7 @@ def test_rule_evaluator_scores_only_with_synthetic_persisted_legal_authorization
             "selected_fact_key": selected_fact_key,
         },
         required_fact_keys=(selected_fact_key,),
+        required_evidence_roles=(),
     )
     monkeypatch.setattr(
         legal_proposition,
