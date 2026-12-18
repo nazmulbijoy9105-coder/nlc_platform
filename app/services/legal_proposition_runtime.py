@@ -157,13 +157,11 @@ async def _source_authentication_is_current(
         return False
 
     blocked_actor_ids = {
-        str(value)
-        for value in (
-            payload.get("created_by"),
-            adjudication.get("reviewer_id"),
-            adjudication.get("reviewer_qualification_verified_by"),
-        )
-        if value
+        "source_creator_id": str(payload.get("created_by") or ""),
+        "legal_reviewer_id": str(adjudication.get("reviewer_id") or ""),
+        "qualification_verifier_id": str(
+            adjudication.get("reviewer_qualification_verified_by") or ""
+        ),
     }
     for source_ref, digest in sorted(pairs):
         result = await session.execute(
@@ -181,12 +179,14 @@ async def _source_authentication_is_current(
                 "  AND lower(coalesce(ls.artifact_sha256, '')) = lower(:digest) "
                 "  AND latest_auth.authentication_status IN "
                 "      ('VERIFIED_PRIMARY_SOURCE', 'AUTHENTICATED') "
-                "  AND latest_auth.authenticated_by::text <> ALL(:blocked_actor_ids)"
+                "  AND latest_auth.authenticated_by::text <> :source_creator_id "
+                "  AND latest_auth.authenticated_by::text <> :legal_reviewer_id "
+                "  AND latest_auth.authenticated_by::text <> :qualification_verifier_id"
             ),
             {
                 "source_ref": source_ref,
                 "digest": digest,
-                "blocked_actor_ids": sorted(blocked_actor_ids) or [""],
+                **blocked_actor_ids,
             },
         )
         if result.scalar_one() != 1:
