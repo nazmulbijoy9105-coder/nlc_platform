@@ -1371,6 +1371,7 @@ class NLCRuleEngine:
                     and bool(c.subsidiary_status_evidence_ref)
                     and c.subsidiary_status_verified_at is not None
                     and bool(c.subsidiary_status_verified_by)
+                    and c.is_private_subsidiary_of_public_company is not None
                 )
                 if count == 2 and not subsidiary_status_verified:
                     self._add_flag(ComplianceFlag(
