@@ -925,6 +925,40 @@ async def record_product_owner_decision(
                 "Deadline activation requires an independently VERIFIED legal rule; "
                 "product-owner approval alone cannot activate an unverified rule.",
             )
+        legal_metadata = LEGAL_RULE_METADATA_REGISTRY.get(body.rule_id)
+        legal_source_metadata = (
+            legal_metadata.legal_source if legal_metadata is not None else None
+        )
+        if (
+            legal_source_metadata is None
+            or legal_source_metadata.source_status != "VERIFIED_PRIMARY_SOURCE"
+            or legal_source_metadata.official_source_uri != source.official_url
+            or legal_source_metadata.source_text_sha256 != source.artifact_sha256
+            or not legal_source_metadata.source_verified_by
+            or legal_source_metadata.source_verified_at is None
+            or not legal_source_metadata.source_verification_rationale
+            or legal_source_metadata.operative_interval_status != "RESOLVED"
+            or legal_source_metadata.operative_interval_from is None
+            or legal_source_metadata.legal_validation_status
+                != "SOURCE_AND_TEMPORAL_VALIDATION_COMPLETE"
+            or mapping.provision_citation not in legal_source_metadata.candidate_provisions
+            or deadline_definition.effective_from
+                < legal_source_metadata.operative_interval_from
+            or (
+                legal_source_metadata.operative_interval_to_exclusive is not None
+                and (
+                    deadline_definition.effective_to is None
+                    or deadline_definition.effective_to
+                        >= legal_source_metadata.operative_interval_to_exclusive
+                )
+            )
+        ):
+            raise HTTPException(
+                409,
+                "Deadline activation requires an exact authenticated primary-source "
+                "approval, exact provision mapping and resolved operative interval. "
+                "A recorded artifact hash alone is not legal authentication.",
+            )
         if (
             deadline_definition is None
             or deadline_definition.scope not in {"RJSC_PRIVATE_LTD", "RJSC_ONLY"}
