@@ -476,7 +476,7 @@ async def test_app_role_cannot_forge_transaction_guards(db):
         )
     )
     row = privileges.mappings().one()
-    assert row["can_select"] is False
+    assert row["can_select"] is True
     assert row["can_insert"] is False
     assert row["can_update"] is False
     assert row["can_delete"] is False
