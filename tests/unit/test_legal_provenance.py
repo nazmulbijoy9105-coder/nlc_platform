@@ -16,9 +16,6 @@ from app.api.legal_provenance import (
     _source_state,
     _product_owner_acceptance_is_active,
 )
-ROOT = Path(__file__).resolve().parents[2]
-
-
 from app.services.legal_deadline_engine import (
     DeadlineRule,
     calculate_deadline,
@@ -33,6 +30,9 @@ from canonical_architecture.statutory_rules import (
     ProvisionStatus,
     STATUTORY_RULE_REGISTRY,
 )
+
+
+ROOT = Path(__file__).resolve().parents[2]
 
 
 @pytest.fixture(autouse=True)
