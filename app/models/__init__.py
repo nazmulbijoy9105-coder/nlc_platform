@@ -127,6 +127,7 @@ from .legal_provenance import (
     LegalRuleReleaseEvent,
     LegalRuleSourceMapping,
     LegalSource,
+    LegalSourceAuthentication,
 )
 
 # ── Users ────────────────────────────────────────────────────────────
@@ -191,6 +192,7 @@ __all__ = [
     "LegalRuleReleaseEvent",
     "LegalRuleSourceMapping",
     "LegalSource",
+    "LegalSourceAuthentication",
     "LegalRule",
     "LegalRuleAlias",
     "LegalRuleIdentity",
