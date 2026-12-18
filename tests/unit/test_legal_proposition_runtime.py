@@ -285,4 +285,4 @@ async def test_current_source_authentication_is_required_for_every_temporal_arti
     registry, reviewer_ids = await load_runtime_legal_propositions(session)
     assert registry["AGM-001"].adjudication["_runtime_source_artifacts_verified"] is True
     assert reviewer_ids == frozenset({"reviewer-1"})
-    assert len([sql for sql in session.sql if "legal_source_authentications" in sql]) == 2
+    assert len([sql for sql in session.sql if "nlc_is_legal_source_artifact_authenticated" in sql]) == 2
