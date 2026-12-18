@@ -1177,12 +1177,18 @@ class CompanyService(BaseService[Company]):
                 latest_audit.financial_year if latest_audit is not None else None
             ),
             "accounts_agm_held": (
-                accounts_agm_row.agm_held if accounts_agm_verified else None
+                accounts_agm_row.agm_held
+                if accounts_agm_verified and accounts_agm_row is not None
+                else None
             ),
             "accounts_agm_held_verified": accounts_agm_verified,
             "accounts_agm_date": (
                 accounts_agm_row.agm_date
-                if accounts_agm_verified and accounts_agm_row.agm_held is True
+                if (
+                    accounts_agm_verified
+                    and accounts_agm_row is not None
+                    and accounts_agm_row.agm_held is True
+                )
                 else None
             ),
             "agm_minutes_prepared":       agm_profile_evidence["agm_minutes_prepared"],
