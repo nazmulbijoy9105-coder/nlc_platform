@@ -554,38 +554,6 @@ def upgrade() -> None:
         END;
         $function$
     """)
-    op.execute("""
-        REVOKE ALL ON FUNCTION
-            public.nlc_lock_runtime_legal_propositions() FROM nlc_app_role
-    """)
-    op.execute("""
-        DROP FUNCTION IF EXISTS public.nlc_lock_runtime_legal_propositions()
-    """)
-
-                        OR (nullif(version.value->>'effective_to_exclusive', '') IS NOT NULL
-                            AND version.value->>'effective_to_exclusive' !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}
-                    RAISE EXCEPTION 'Initial proposition revision cannot supersede another row';
-                END IF;
-            ELSE
-                IF NEW.supersedes_id IS NULL THEN
-                    RAISE EXCEPTION 'Every later proposition revision must supersede its immediate predecessor';
-                END IF;
-                SELECT rule_id, revision
-                  INTO parent_rule_id, parent_revision
-                  FROM public.legal_proposition_versions
-                 WHERE id = NEW.supersedes_id
-                 FOR UPDATE;
-                IF NOT FOUND
-                   OR parent_rule_id IS DISTINCT FROM NEW.rule_id
-                   OR parent_revision IS DISTINCT FROM NEW.revision - 1 THEN
-                    RAISE EXCEPTION 'Proposition revision must supersede the immediately preceding revision of the same rule';
-                END IF;
-            END IF;
-            RETURN NEW;
-        END;
-        $function$
-    """)
-
 
 def downgrade() -> None:
     op.drop_table("legal_rule_assessment_scope")
