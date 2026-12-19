@@ -26,6 +26,8 @@ def test_outcome_is_fail_closed(state, evaluation, verified, expected):
         eval_state=evaluation,
         resolved=False,
         conditional_applies=True,
+        statutory_basis="Test-only statutory basis",
+        detail={"evidence_ref": "test-evidence:verified-fact"},
     )
     assert derive_compliance_outcome(flag, legal_review_verified=verified) == expected
 
@@ -57,6 +59,8 @@ def test_not_applicable_condition_is_not_positive_compliance():
         eval_state="PASS",
         resolved=False,
         conditional_applies=False,
+        statutory_basis="Test-only statutory basis",
+        detail={"evidence_ref": "test-evidence:applicability"},
     )
     assert derive_compliance_outcome(flag, legal_review_verified=True) == "NOT_APPLICABLE"
 
@@ -73,5 +77,7 @@ def test_resolved_lifecycle_does_not_mask_failed_evaluation():
     flag = SimpleNamespace(
         state="UNKNOWN", eval_state="FAILED", resolved=True,
         conditional_applies=True,
+        statutory_basis="Test-only statutory basis",
+        detail={"evidence_ref": "test-evidence:failed-evaluation"},
     )
     assert derive_compliance_outcome(flag, legal_review_verified=True) == "FAILED"
