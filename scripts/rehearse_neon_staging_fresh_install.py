@@ -51,12 +51,36 @@ def _request(method: str, url: str, payload: dict | None = None) -> dict:
             "Content-Type": "application/json",
         },
     )
-    try:
-        with urlopen(request, timeout=45) as response:
-            raw = response.read()
-    except (HTTPError, URLError, TimeoutError) as exc:
-        raise RuntimeError(f"Neon API {method} request failed: {type(exc).__name__}") from exc
-    return json.loads(raw.decode("utf-8")) if raw else {}
+    # GET and DELETE are safe to retry. Branch-creation POST is deliberately
+    # single-attempt: retrying after a lost response could create duplicate
+    # disposable branches because Neon does not expose an idempotency key.
+    attempts = 5 if method in {"GET", "DELETE"} else 1
+    for attempt in range(attempts):
+        try:
+            with urlopen(request, timeout=45) as response:
+                raw = response.read()
+            return json.loads(raw.decode("utf-8")) if raw else {}
+        except HTTPError as exc:
+            if method == "DELETE" and exc.code == 404:
+                return {}
+            retryable = exc.code in {423, 429, 500, 502, 503, 504}
+            if not retryable or attempt + 1 >= attempts:
+                raise RuntimeError(
+                    f"Neon API {method} request failed: HTTP {exc.code}"
+                ) from exc
+            retry_after = exc.headers.get("Retry-After")
+            try:
+                delay = min(30.0, max(0.0, float(retry_after)))
+            except (TypeError, ValueError):
+                delay = min(8.0, float(2 ** attempt))
+        except (URLError, TimeoutError) as exc:
+            if attempt + 1 >= attempts:
+                raise RuntimeError(
+                    f"Neon API {method} request failed: {type(exc).__name__}"
+                ) from exc
+            delay = min(8.0, float(2 ** attempt))
+        time.sleep(delay)
+    raise RuntimeError(f"Neon API {method} request exhausted its retry budget.")
 
 
 def _connection_uri(branch_id: str, endpoint_id: str, role_name: str) -> str:
