@@ -125,9 +125,11 @@ production-artifact scope exclusion, not a license approval.
    [50399170838](https://github.com/nazmulbijoy9105-coder/nlc_platform/actions/runs/50399170838))
    reported 199 packages and 34 vulnerabilities. The subsequent audit attempt
    [50425582345](https://github.com/nazmulbijoy9105-coder/nlc_platform/actions/runs/50425582345)
-   failed before creating a job and produced no report artifact. Keep this
-   finding OPEN until fresh PyPI and OSV JSON reports are retained and both
-   resolve to zero vulnerabilities.
+   failed before creating a job and produced no report artifact. A fresh audit
+   run [50426018359](https://github.com/nazmulbijoy9105-coder/nlc_platform/actions/runs/50426018359)
+   is queued after the audit-toolchain pin update; it has not produced evidence
+   yet. Keep this finding OPEN until fresh PyPI and OSV JSON reports are retained
+   and both resolve to zero vulnerabilities.
 3. **Compatibility:** run the complete backend suite against the upgraded
    FastAPI/Starlette, filelock, Pillow, and other dependency versions before
    deployment. Do not deploy this branch based only on successful resolution.
