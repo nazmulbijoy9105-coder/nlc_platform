@@ -2111,8 +2111,8 @@ def test_rjsc_rule_specific_evidence_contracts_are_not_generic():
     from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
     expected = {
         "DIR-001": {"appointment_or_change_board_resolution", "Form_XII_submitted_copy", "RJSC_filing_ack_or_certified_extract"},
-        "DIR-005": {"executed_contract_or_arrangement", "director_interest_and_nature", "company_type_and_parent_subsidiary_status"},
-        "DIR-006": {"s130_1_covered_contract_or_arrangement", "separate_s130_3_register", "company_type_and_public_parent_status"},
+        "DIR-005": {"executed_contract_or_arrangement", "director_interest_and_nature", "interest_acquisition_date"},
+        "DIR-006": {"s130_1_covered_contract_or_arrangement", "separate_s130_3_register", "registered_office_and_member_inspection_evidence"},
         "BOD-001": {"company_type_and_OPC_status", "board_meeting_dates_for_full_relevant_year"},
         "BOD-002": {"director_location_in_or_out_of_Bangladesh", "written_notice_copy", "dispatch_and_delivery_evidence"},
         "SH-002": {"allotment_event_and_date", "registered_transfer_event_and_registration_date", "certificate_creation_and_ready_for_delivery_date"},
