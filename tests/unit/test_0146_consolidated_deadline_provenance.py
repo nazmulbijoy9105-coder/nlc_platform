@@ -54,7 +54,7 @@ def test_consolidated_migration_chain_has_one_successor_per_revision():
     assert "0152_private_limited_company_boundary.py" not in names
 
 
-def test_0146_preserves_deadline_and_first_annual_list_provenance_contracts():
+def test_0146_preserves_deadline_first_annual_list_and_director_provenance():
     source = (MIGRATIONS / "0146_consolidated_deadline_provenance.py").read_text(
         encoding="utf-8"
     )
@@ -65,17 +65,6 @@ def test_0146_preserves_deadline_and_first_annual_list_provenance_contracts():
         "auditor_appointment_info_received_date",
         "first_annual_list_status_verified",
         "ck_companies_first_annual_list_status_provenance",
-    )
-    assert all(token in source for token in required)
-    assert "raise RuntimeError(" in source
-    assert "forward-only" in source
-
-
-def test_0148_adds_director_event_date_provenance_contracts():
-    source = (MIGRATIONS / "0148_director_event_date_provenance.py").read_text(
-        encoding="utf-8"
-    )
-    required = (
         "appointment_date_verified",
         "appointment_date_evidence_ref",
         "appointment_date_verified_at",
@@ -88,4 +77,16 @@ def test_0148_adds_director_event_date_provenance_contracts():
         "ck_directors_departure_date_provenance",
     )
     assert all(token in source for token in required)
+    assert "raise RuntimeError(" in source
+    assert "forward-only" in source
+
+
+def test_0148_does_not_duplicate_director_event_date_schema():
+    source = (MIGRATIONS / "0148_director_event_date_provenance.py").read_text(
+        encoding="utf-8"
+    )
+    assert "appointment_date_verified" not in source.split("def upgrade", 1)[1]
+    assert "departure_date_verified" not in source.split("def upgrade", 1)[1]
+    assert "op.add_column" not in source
+    assert "op.create_check_constraint" not in source
     assert "forward-only" in source
