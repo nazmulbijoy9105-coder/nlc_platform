@@ -5,12 +5,14 @@ on:
   pull_request:
     paths:
       - "requirements.txt"
+      - "requirements-runtime.txt"
       - "Dockerfile"
       - ".github/workflows/security-dependency-audit.yml"
   push:
     branches: [main]
     paths:
       - "requirements.txt"
+      - "requirements-runtime.txt"
       - "Dockerfile"
       - ".github/workflows/security-dependency-audit.yml"
 
