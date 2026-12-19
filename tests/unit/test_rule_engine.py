@@ -2011,6 +2011,55 @@ def test_s90_director_threshold_is_unknown_when_company_type_is_unverified():
     assert finding.severity == engine_module.Severity.NOT_EVALUATED
     assert finding.score_impact == 0
 
+def test_s90_private_company_missing_director_count_is_unknown():
+    profile = engine_module.CompanyProfile(
+        company_id="s90-missing-count",
+        company_name="S90 Missing Count Ltd",
+        company_type="PRIVATE_LIMITED",
+        current_director_count=None,
+        verified_fact_keys=frozenset({"company_type"}),
+    )
+    engine = engine_module.NLCRuleEngine(today=date(2026, 12, 9))
+    engine._flags = []
+    engine._rule_versions = {}
+    engine._rule_active = {}
+    engine._rule_bases = {}
+    engine._catalogue_binding_required = False
+    engine._run_incorporation_rules(profile)
+
+    finding = next(flag for flag in engine._flags if flag.rule_id == "INC-003")
+    assert finding.flag_code == "DIRECTOR_COUNT_UNAVAILABLE"
+    assert finding.state == engine_module.RuleState.UNKNOWN
+    assert finding.severity == engine_module.Severity.NOT_EVALUATED
+    assert finding.score_impact == 0
+
+
+def test_s90_verified_private_company_below_minimum_remains_black():
+    profile = engine_module.CompanyProfile(
+        company_id="s90-confirmed-breach",
+        company_name="S90 Confirmed Breach Ltd",
+        company_type="PRIVATE_LIMITED",
+        current_director_count=1,
+        directors_verified=True,
+        directors_verification_evidence_ref="rjsc://director-register",
+        directors_verified_at=date(2026, 12, 1),
+        directors_verified_by="reviewer-1",
+        verified_fact_keys=frozenset({"company_type", "current_director_count"}),
+    )
+    engine = engine_module.NLCRuleEngine(today=date(2026, 12, 9))
+    engine._flags = []
+    engine._rule_versions = {}
+    engine._rule_active = {}
+    engine._rule_bases = {}
+    engine._catalogue_binding_required = False
+    engine._run_incorporation_rules(profile)
+
+    finding = next(flag for flag in engine._flags if flag.rule_id == "INC-003")
+    assert finding.flag_code == "MINIMUM_DIRECTORS_NOT_MET"
+    assert finding.severity == engine_module.Severity.BLACK
+    assert finding.is_black_override is True
+    assert finding.state != engine_module.RuleState.UNKNOWN
+
 
 def test_legal_authorization_gate_covers_all_in_scope_rjsc_findings_not_only_scored_rules():
     import inspect

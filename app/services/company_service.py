@@ -1160,7 +1160,7 @@ class CompanyService(BaseService[Company]):
             "disqualification_details": list(company.disqualification_details or []),
             "penalty_notices_received":     company.penalty_notices_received,
             "penalty_notices_resolved":     company.penalty_notices_resolved,
-            "current_director_count": len([d for d in company.directors if d.director_status.value == "ACTIVE"]) if company.directors is not None else None,
+            "current_director_count": len([d for d in company.directors if d.is_active is True and d.director_status.value == "ACTIVE"]) if company.directors is not None else None,
             "directors_verified": (
                 company.directors_verified is True
                 and bool(company.directors_verification_evidence_ref)
