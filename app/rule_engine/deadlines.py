@@ -55,6 +55,8 @@ class DeadlineDefinition:
     holiday_source_citation: str | None = None
     holiday_dates_present: bool = False
     holiday_data_hash: str | None = None
+    effective_from: date | None = None
+    effective_to: date | None = None
 
     def __post_init__(self) -> None:
         if not self.rule_id.strip():
@@ -330,6 +332,8 @@ def deadline_table_hash(definitions: Iterable[DeadlineDefinition]) -> str:
         {
             "rule_id": row.rule_id,
             "event_type": row.event_type,
+            "effective_from": row.effective_from.isoformat() if row.effective_from else None,
+            "effective_to": row.effective_to.isoformat() if row.effective_to else None,
             "form": row.form,
             "anchor_event": row.anchor_event,
             "deadline_days": row.deadline_days,
