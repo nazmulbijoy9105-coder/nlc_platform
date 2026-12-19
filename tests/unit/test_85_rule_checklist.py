@@ -1,6 +1,7 @@
 import json
 import subprocess
 import sys
+
 from scripts.build_85_rule_checklist import FILES, assert_parity, build
 
 def load_all():
