@@ -322,6 +322,7 @@ def verify_worker_runtime_security(**kwargs: Any) -> dict[str, Any]:
                     as_of=datetime.now(ZoneInfo("Asia/Dhaka")).date(),
                 )
                 return {
+                    "activation_status": "ACTIVE" if definitions else "NO_ACTIVE_APPROVED_DEFINITIONS",
                     "active_definition_count": len(definitions),
                     "active_rule_ids": sorted({definition.rule_id for definition in definitions}),
                     "runtime_source": "PERSISTED_DATABASE_DEADLINE_REGISTRY",
