@@ -1,4 +1,6 @@
 import json
+import subprocess
+import sys
 from scripts.build_85_rule_checklist import FILES, assert_parity, build
 
 def load_all():
@@ -25,3 +27,29 @@ def test_captured_bytes_are_not_misclassified_as_legal_authentication():
     for row in report["rules"]:
         check = next(c for c in row["checks"] if c["key"] == "legal_authenticity")
         assert check["passed"] is False
+
+
+def test_checklist_generator_executes_and_writes_both_outputs(tmp_path):
+    root = FILES["authority"].parents[2]
+    json_output = tmp_path / "checklist.json"
+    markdown_output = tmp_path / "checklist.md"
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(root / "scripts" / "build_85_rule_checklist.py"),
+            "--json-out", str(json_output),
+            "--markdown-out", str(markdown_output),
+        ],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    generated = json.loads(json_output.read_text(encoding="utf-8"))
+    assert generated["canonical_rule_count"] == 85
+    assert generated["parity_assertion"]["exact_id_parity"] is True
+    assert generated["legal_release_authorized"] is False
+    assert generated["scoring_release_authorized"] is False
+    assert len(generated["rules"]) == 85
+    assert markdown_output.read_text(encoding="utf-8").count("### ") == 85
