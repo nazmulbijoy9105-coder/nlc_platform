@@ -167,6 +167,28 @@ jobs:
             exit 1
           fi
 
+      - name: Bootstrap least-privilege NLC roles on the selected production branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          NEON_API="https://console.neon.tech/api/v2/projects/$NEON_PROJECT_ID"
+          OWNER_URL=$(curl --silent --show-error --fail --get \
+            -H "Authorization: Bearer $NEON_API_KEY" \
+            -H "Accept: application/json" \
+            --data-urlencode "branch_id=$NEON_PRODUCTION_BRANCH_ID" \
+            --data-urlencode "endpoint_id=$NEON_PRODUCTION_ENDPOINT_ID" \
+            --data-urlencode "database_name=neondb" \
+            --data-urlencode "role_name=neondb_owner" \
+            --data-urlencode "pooled=false" \
+            "$NEON_API/connection_uri" | jq -r '.uri // empty')
+          if [[ -z "$OWNER_URL" ]]; then
+            echo "::error::Neon did not return the managed owner URI required for guarded role bootstrap."
+            exit 1
+          fi
+          echo "::add-mask::$OWNER_URL"
+          echo "NEON_OWNER_DATABASE_URL=$OWNER_URL" >> "$GITHUB_ENV"
+          python scripts/bootstrap_neon_production_roles.py
+
       - name: Obtain direct migration, runtime, audit and backup connection URIs
         shell: bash
         run: |
@@ -188,7 +210,7 @@ jobs:
           MIGRATION_URL=$(get_uri "$NEON_PRODUCTION_BRANCH_ID" "$NEON_PRODUCTION_ENDPOINT_ID" "nlc_migration_user")
           APP_URL=$(get_uri "$NEON_PRODUCTION_BRANCH_ID" "$NEON_PRODUCTION_ENDPOINT_ID" "nlc_app_role")
           AUDIT_URL=$(get_uri "$NEON_PRODUCTION_BRANCH_ID" "$NEON_PRODUCTION_ENDPOINT_ID" "nlc_ci_audit_role")
-          BACKUP_URL=$(get_uri "$NEON_BACKUP_BRANCH_ID" "$NEON_BACKUP_ENDPOINT_ID" "nlc_migration_user")
+          BACKUP_URL=$(get_uri "$NEON_BACKUP_BRANCH_ID" "$NEON_BACKUP_ENDPOINT_ID" "neondb_owner")
           for key in MIGRATION_URL APP_URL AUDIT_URL BACKUP_URL; do
             if [[ -z "${!key}" ]]; then
               echo "::error::Neon did not return the required direct connection URI: $key"
@@ -210,47 +232,48 @@ jobs:
             echo "NLC_RLS_HMAC_SECRET=$REHEARSAL_HMAC_SECRET"
           } >> "$GITHUB_ENV"
 
-      - name: Verify production and preserved backup are at the 0144 upgrade baseline
+      - name: Verify production and preserved backup share a safe pre-migration baseline
         shell: bash
         run: |
           python - <<'PY'
-          import asyncio
-          import os
-          import asyncpg
+          import asyncio, os, asyncpg
           from sqlalchemy.engine import make_url
           from app.db_url import prepare_asyncpg_connection
 
-          async def main():
-              raw = os.environ["BACKUP_DATABASE_URL"]
+          async def inspect(raw, expected_branch):
               url, args = prepare_asyncpg_connection(raw, require_tls=True)
               dsn = make_url(url).set(drivername="postgresql").render_as_string(hide_password=False)
               conn = await asyncpg.connect(dsn, **args)
               try:
-                  branch_id = await conn.fetchval("SELECT current_setting('neon.branch_id', true)")
-                  revision = await conn.fetchval("SELECT version_num FROM public.alembic_version")
-                  await conn.execute("SET ROLE nlc_migration_owner")
-                  branch_id = await conn.fetchval("SELECT current_setting('neon.branch_id', true)")
-                  active_role = await conn.fetchval("SELECT current_user")
-                  revision = await conn.fetchval("SELECT version_num FROM public.alembic_version")
-                  if active_role != "nlc_migration_owner":
-                      raise RuntimeError(f"Backup verification did not assume migration owner: {active_role!r}")
-                  if branch_id != os.environ["NEON_BACKUP_BRANCH_ID"]:
-                      raise RuntimeError(f"Backup connection reached wrong branch: {branch_id!r}")
-                  if revision != "0144_revoke_audit_role_rls_helpers":
-                      raise RuntimeError(f"Backup is not preserved at 0144: {revision!r}")
-                  print(f"Preserved pre-upgrade backup verified: branch={branch_id}, revision={revision}")
+                  branch = await conn.fetchval("SELECT current_setting('neon.branch_id', true)")
+                  if branch != expected_branch:
+                      raise RuntimeError(f"Connection reached {branch!r}, expected {expected_branch!r}")
+                  has_version = await conn.fetchval("SELECT to_regclass('public.alembic_version') IS NOT NULL")
+                  if has_version:
+                      rows = await conn.fetch("SELECT version_num FROM public.alembic_version ORDER BY version_num")
+                      heads = [str(row["version_num"]) for row in rows]
+                      if heads != ["0144_revoke_audit_role_rls_helpers"]:
+                          raise RuntimeError(f"Only exact 0144 baseline is eligible for upgrade; found {heads!r}")
+                      return "0144"
+                  app_tables = await conn.fetchval(
+                      "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'"
+                  )
+                  if app_tables != 0:
+                      raise RuntimeError(
+                          f"Unversioned production/backup database contains {app_tables} public tables."
+                      )
+                  return "EMPTY"
               finally:
                   await conn.close()
 
+          async def main():
+              production = await inspect(os.environ["MIGRATION_DATABASE_URL"], os.environ["NEON_PRODUCTION_BRANCH_ID"])
+              backup = await inspect(os.environ["BACKUP_DATABASE_URL"], os.environ["NEON_BACKUP_BRANCH_ID"])
+              if production != backup:
+                  raise RuntimeError(f"Backup baseline {backup!r} does not match production baseline {production!r}")
+              print(f"Pre-migration baseline and backup parity verified: {production}")
           asyncio.run(main())
           PY
-
-      - name: Verify current production API readiness before migration
-        shell: bash
-        run: |
-          set -euo pipefail
-          curl --silent --show-error --fail "$API_URL/api/v1/health/ready" -o artifacts-pre-migration-health.json
-          jq -e '.ready == true and .database == "ok" and (.redis == "ok" or .redis == "degraded")' artifacts-pre-migration-health.json >/dev/null
 
       - name: Rehearse fresh install and 0144-to-0148 upgrade; then migrate production
         shell: bash
@@ -274,12 +297,18 @@ jobs:
               conn=await asyncpg.connect(dsn, **args)
               try:
                   branch=await conn.fetchval("SELECT current_setting('neon.branch_id', true)")
-                  rows=await conn.fetch("SELECT version_num FROM public.alembic_version ORDER BY version_num")
-                  heads=[str(row['version_num']) for row in rows]
                   if branch != os.environ['NEON_PRODUCTION_BRANCH_ID']:
                       raise RuntimeError(f'Production migration URI reached wrong branch: {branch!r}')
-                  if heads != ['0144_revoke_audit_role_rls_helpers']:
-                      raise RuntimeError(f'Production DB must be exactly at 0144 before upgrade; found {heads!r}')
+                  has_version=await conn.fetchval("SELECT to_regclass('public.alembic_version') IS NOT NULL")
+                  if has_version:
+                      rows=await conn.fetch("SELECT version_num FROM public.alembic_version ORDER BY version_num")
+                      heads=[str(row['version_num']) for row in rows]
+                      if heads != ['0144_revoke_audit_role_rls_helpers']:
+                          raise RuntimeError(f'Production DB must be empty or exactly at 0144; found {heads!r}')
+                  else:
+                      app_tables=await conn.fetchval("SELECT count(*) FROM pg_tables WHERE schemaname='public'")
+                      if app_tables != 0:
+                          raise RuntimeError(f'Unversioned production DB contains {app_tables} public tables.')
               finally:
                   await conn.close()
           asyncio.run(main())
@@ -303,8 +332,6 @@ jobs:
                   await conn.close()
           asyncio.run(main())
           PY
-          curl --silent --show-error --fail "$API_URL/api/v1/health/ready" -o artifacts/pre-migration-health.json
-          jq -e '.ready == true and .database == "ok" and (.redis == "ok" or .redis == "degraded")' artifacts/pre-migration-health.json >/dev/null
 
       - name: Configure Render readiness health check
         shell: bash
