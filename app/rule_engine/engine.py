@@ -1325,8 +1325,6 @@ class NLCRuleEngine:
             and c.directors_verified_at is not None
             and bool(c.directors_verified_by)
         )
-        inc003_basis = "Sections 90(1) and 90(2), Companies Act 1994 (Bangladesh)"
-
         # A zero derived from no local director rows is absence of evidence,
         # not a verified zero-director finding. Do not emit INC-003 in that case.
         if count == 0 and not director_count_verified:
@@ -1339,7 +1337,7 @@ class NLCRuleEngine:
                 score_impact=0,
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                 description="Company classification is not independently verified as a type governed by the applicable Section 90 director minimum; no threshold or breach is inferred.",
-                statutory_basis=inc003_basis,
+                statutory_basis="Sections 90(1) and 90(2), Companies Act 1994 (Bangladesh)",
                 state=RuleState.UNKNOWN,
                 eval_state="UNKNOWN",
                 detail={"current_count": count, "company_type": c.company_type},
@@ -1354,7 +1352,7 @@ class NLCRuleEngine:
                 score_impact=0,
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                 description="The current director count is unavailable or lacks independently verified RJSC/company-record provenance; no breach is inferred.",
-                statutory_basis=inc003_basis,
+                statutory_basis="Sections 90(1) and 90(2), Companies Act 1994 (Bangladesh)",
                 state=RuleState.UNKNOWN,
                 eval_state="UNKNOWN",
                 detail={"current_count": count, "verification_status": "MISSING" if count is None else "PENDING"},
@@ -1370,7 +1368,7 @@ class NLCRuleEngine:
                     is_black_override=True,
                     revenue_tier=RevenueTier.STRUCTURED_REGULARIZATION,
                     description=f"Verified public limited company has {count} director(s); Section 90(1) requires at least {required}.",
-                    statutory_basis=inc003_basis,
+                    statutory_basis="Sections 90(1) and 90(2), Companies Act 1994 (Bangladesh)",
                     detail={"current_count": count, "required": required, "company_type": c.company_type},
                 ))
         elif c.company_type == "PRIVATE_LIMITED":
@@ -1390,7 +1388,7 @@ class NLCRuleEngine:
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description="Two directors are verified, but private-subsidiary status is not; the applicable Section 90 threshold cannot be selected and no breach is inferred.",
-                    statutory_basis=inc003_basis,
+                    statutory_basis="Sections 90(1) and 90(2), Companies Act 1994 (Bangladesh)",
                     state=RuleState.UNKNOWN,
                     eval_state="UNKNOWN",
                     detail={"current_count": count, "subsidiary_status": "UNKNOWN"},
@@ -1406,7 +1404,7 @@ class NLCRuleEngine:
                         is_black_override=True,
                         revenue_tier=RevenueTier.STRUCTURED_REGULARIZATION,
                         description=f"Verified private limited company has {count} director(s); the applicable Section 90 minimum is {required}.",
-                        statutory_basis=inc003_basis,
+                        statutory_basis="Sections 90(1) and 90(2), Companies Act 1994 (Bangladesh)",
                         detail={"current_count": count, "required": required,
                                 "private_subsidiary_of_public_company": c.is_private_subsidiary_of_public_company},
                     ))
