@@ -113,6 +113,7 @@ def build(data: dict) -> dict:
         if isinstance(source, dict)
     }
 
+    provenance = {row["rule_id"]: row for row in data["manifest"]["rules"]}
     rows = []
     for rule in sorted(authority["rules"], key=lambda item: item["rule_id"]):
         rule_id = rule["rule_id"]
@@ -121,6 +122,25 @@ def build(data: dict) -> dict:
         locator = source_validation.get("captured_text_locator_verification") or {}
         interval = intervals.get(rule_id, {})
         operative = interval.get("operative_interval") or {}
+        workpack_rule = workpack.get(rule_id, {})
+        manifest_rule = provenance.get(rule_id, {})
+        applicability = rule.get("applicability") or {}
+        fact_schema = rule.get("fact_schema") or {}
+        authority_block = rule.get("authority") or {}
+        primary_instrument = authority_block.get("primary_instrument") or {}
+        source_validation = authority_block.get("source_validation") or {}
+        legal_review = rule.get("legal_review") or {}
+        product_decision = rule.get("product_decision") or {}
+        release = rule.get("release") or {}
+        scope = applicability.get("manifest_scope") or manifest_rule.get("company_scope") or {}
+        required_fact_keys = [
+            item.get("fact_key")
+            for item in fact_schema.get("required_facts", [])
+            if isinstance(item, dict) and item.get("fact_key")
+        ]
+        unresolved_items = list(interval.get("unresolved_items") or [])
+        unresolved_questions = list(rule.get("unresolved_questions") or [])
+        unresolved_questions.extend(manifest_rule.get("unresolved_questions") or [])
         source_id = source_mapping.get(rule_id)
         source = sources.get(source_id, {})
 
@@ -185,12 +205,29 @@ def build(data: dict) -> dict:
                 "rule_name": rule.get("rule_name"),
                 "recorded_statutory_basis": rule.get("recorded_statutory_basis"),
                 "record_status": rule.get("record_status"),
-                "candidate_provisions": (rule.get("authority") or {}).get(
-                    "candidate_provisions", []
-                ),
-                "confirmed_provisions": source_validation.get(
+                "canonical_identity": rule.get("canonical_identity") or {},
+                "rjsc_scope": scope,
+                "scope_mapping_status": applicability.get("model_status")
+                or manifest_rule.get("company_scope", {}).get("status"),
+                "primary_instrument": primary_instrument,
+                "candidate_provisions": authority_block.get("candidate_provisions", []),
+                "confirmed_exact_provisions": source_validation.get(
                     "confirmed_exact_provisions", []
                 ),
+                "amendment_events": authority_block.get("amendment_events", []),
+                "amendment_completeness": authority_block.get("amendment_completeness"),
+                "source_validation": source_validation,
+                "operative_interval": rule.get("temporal", {}).get("rule_interval")
+                or operative,
+                "evidence_contract": rule.get("evidence_contract")
+                or workpack_rule.get("evidence_contract", {}),
+                "fact_schema": fact_schema,
+                "required_fact_keys": required_fact_keys,
+                "legal_review": legal_review,
+                "unresolved_items": unresolved_items,
+                "unresolved_questions": sorted(set(unresolved_questions)),
+                "product_decision": product_decision,
+                "release": release,
                 "source_id": source_id,
                 "source_sha256": source.get("sha256"),
                 "source_capture_status": source.get("capture_status"),
@@ -214,10 +251,16 @@ def build(data: dict) -> dict:
         "source_register_id": authority.get("register_id"),
         "as_of_date": authority.get("as_of_date"),
         "canonical_rule_count": len(rows),
+        "legal_verification_status": authority.get("legal_verification_status"),
+        "legal_release_authorized": authority.get("legal_release_authorized") is True,
+        "scoring_release_authorized": authority.get("scoring_release_authorized") is True,
+        "approved_rules": sum(
+            row["legal_review"].get("status") == "APPROVED"
+            and row["product_decision"].get("status") == "APPROVED"
+            for row in rows
+        ),
         "parity_assertion": assert_parity(data),
         "release_policy": "CHECKLIST_ONLY_NO_LEGAL_OR_SCORING_RELEASE_AUTHORITY",
-        "legal_release_authorized": False,
-        "scoring_release_authorized": False,
         "rules": rows,
     }
 
@@ -260,14 +303,22 @@ def render_md(report: dict) -> str:
             [
                 f"### {rule['rule_id']} — {rule['rule_name']}",
                 f"- Basis: {rule.get('recorded_statutory_basis') or 'NOT RECORDED'}",
-                (
-                    "- Candidate provisions: "
-                    f"{', '.join(rule.get('candidate_provisions') or []) or 'NONE'}"
-                ),
-                (
-                    "- Confirmed provisions: "
-                    f"{', '.join(rule.get('confirmed_provisions') or []) or 'NONE'}"
-                ),
+                f"- Canonical identity: {rule['canonical_identity']}",
+                f"- RJSC scope: {rule['rjsc_scope']}; mapping: {rule['scope_mapping_status']}",
+                f"- Primary instrument: {rule['primary_instrument']}",
+                f"- Candidate provisions: {rule['candidate_provisions']}",
+                f"- Confirmed exact provisions: {rule['confirmed_exact_provisions']}",
+                f"- Amendment events: {rule['amendment_events']}; completeness: {rule['amendment_completeness']}",
+                f"- Source validation: {rule['source_validation']}",
+                f"- Operative interval: {rule['operative_interval']}",
+                f"- Evidence contract: {rule['evidence_contract']}",
+                f"- Fact schema: {rule['fact_schema']}",
+                f"- Required fact keys: {rule['required_fact_keys']}",
+                f"- Legal review: {rule['legal_review']}",
+                f"- Unresolved items: {rule['unresolved_items']}",
+                f"- Unresolved questions: {rule['unresolved_questions']}",
+                f"- Product decision: {rule['product_decision']}",
+                f"- Release: {rule['release']}",
                 (
                     f"- Source ID: {rule.get('source_id') or 'UNMAPPED'}; "
                     f"SHA-256: {rule.get('source_sha256') or 'MISSING'}"
