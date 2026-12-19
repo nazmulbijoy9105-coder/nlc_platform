@@ -132,6 +132,8 @@ def test_fresh_and_upgrade_rehearsals_verify_real_app_login_and_worker_deadline_
         assert 'report["api_runtime_role_verified"] = True' in script
         assert 'verify_worker_runtime_security()' in script
         assert 'report["worker_runtime"]' in script
+        assert 'report["deadline_runtime_activation"]' in script
         assert 'NLC_RLS_HMAC_SECRET' in script
     assert 'active_definition_count' in worker
+    assert 'NO_ACTIVE_APPROVED_DEFINITIONS' in worker
     assert 'load_deadline_registry(' in worker
