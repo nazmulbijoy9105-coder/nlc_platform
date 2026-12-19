@@ -194,9 +194,14 @@ def is_internal_profile_fact_key(fact_key: str) -> bool:
         "filing_status_verified",
     }:
         return True
+    # Form XII status/evidence are typed, rule-specific company assertions.
+    # They remain USER_ASSERTED/UNVERIFIED in the fact ledger and cannot
+    # establish independent verification or scoring eligibility by themselves.
+    if key in {"form_xii_status_verified", "form_xii_evidence_ref"}:
+        return False
     if key.endswith(("_verified", "_evidence_ref")):
-        # Rule-specific status/evidence assertions may be recorded only when
-        # explicitly declared in the canonical metadata. CompanyFactService
+        # Other rule-specific status/evidence assertions may be recorded only
+        # when explicitly declared as canonical rule inputs. CompanyFactService
         # stores them as USER_ASSERTED/UNVERIFIED; this does not confer trust.
         try:
             from canonical_architecture.legal_rule_metadata import LEGAL_RULE_METADATA_REGISTRY
