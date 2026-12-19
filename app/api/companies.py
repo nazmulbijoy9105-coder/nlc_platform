@@ -113,6 +113,51 @@ class CompanyCreateRequest(BaseModel):
     is_manufacturing: bool | None = None
 
 
+class PrivateCompanyClassificationReviewRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    articles_share_transfer_restriction_verified: bool
+    articles_public_invitation_prohibition_verified: bool
+    member_limit_verified: bool
+    employee_members_excluded: bool
+    joint_holders_counted_once: bool
+    one_person_company_excluded_verified: bool
+    formation_by_two_or_more_persons_verified: bool
+    member_count: int = Field(ge=1, le=50)
+    articles_evidence_ref: str = Field(min_length=5, max_length=2000)
+    member_register_evidence_ref: str = Field(min_length=5, max_length=2000)
+    company_registration_evidence_ref: str = Field(min_length=5, max_length=2000)
+
+    @model_validator(mode="after")
+    def require_all_statutory_criteria(self):
+        confirmations = (
+            self.articles_share_transfer_restriction_verified,
+            self.articles_public_invitation_prohibition_verified,
+            self.member_limit_verified,
+            self.employee_members_excluded,
+            self.joint_holders_counted_once,
+            self.one_person_company_excluded_verified,
+            self.formation_by_two_or_more_persons_verified,
+        )
+        if any(value is not True for value in confirmations):
+            raise ValueError(
+                "All Companies Act section 2(1)(t) criteria must be independently verified."
+            )
+        return self
+
+
+class PrivateCompanyClassificationResponse(BaseModel):
+    company_id: str
+    classification_status: str
+    verified_at: str
+    evidence_refs: dict[str, str]
+
+
+class PrivateCompanyClassificationRevocationRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    reason: str = Field(min_length=20, max_length=4000)
+
+
 class CompanyUpdateRequest(BaseModel):
     company_name: str | None = Field(None, min_length=2, max_length=255)
     registered_address: str | None = None
@@ -881,6 +926,280 @@ async def delete_company(company_id: uuid.UUID, request: Request, current_user: 
     await svc.soft_delete(company_id)
     await activity.log(action="COMPANY_DELETED", resource_type="company", resource_id=str(company_id), description=f"Company soft-deleted: {company.company_name}", ip_address=request.client.host if request.client else None, actor_user_id=current_user.id)
     return MessageResponse(message="Company deactivated.")
+
+
+@router.post(
+    "/{company_id}/private-company-classification",
+    response_model=PrivateCompanyClassificationResponse,
+    dependencies=[
+        Depends(require_roles("LEGAL_STAFF", "SUPER_ADMIN")),
+        Depends(require_company_access("company_id")),
+    ],
+    summary="Verify statutory private-company classification",
+)
+async def verify_private_company_classification(
+    company_id: uuid.UUID,
+    body: PrivateCompanyClassificationReviewRequest,
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db_for_user),
+):
+    """Record reviewer-backed Companies Act section 2(1)(t) evidence."""
+    service = CompanyService(db, actor_id=current_user.id)
+    try:
+        company = await service.record_private_company_classification(
+            company_id,
+            articles_share_transfer_restriction_verified=body.articles_share_transfer_restriction_verified,
+            articles_public_invitation_prohibition_verified=body.articles_public_invitation_prohibition_verified,
+            member_limit_verified=body.member_limit_verified,
+            employee_members_excluded=body.employee_members_excluded,
+            joint_holders_counted_once=body.joint_holders_counted_once,
+            one_person_company_excluded_verified=body.one_person_company_excluded_verified,
+            formation_by_two_or_more_persons_verified=body.formation_by_two_or_more_persons_verified,
+            member_count=body.member_count,
+            articles_evidence_ref=body.articles_evidence_ref,
+            member_register_evidence_ref=body.member_register_evidence_ref,
+            company_registration_evidence_ref=body.company_registration_evidence_ref,
+            reviewed_by=current_user.id,
+        )
+    except ValueError as exc:
+        await db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(exc),
+        ) from exc
+
+    await ActivityService(db).log(
+        action="PRIVATE_COMPANY_CLASSIFICATION_VERIFIED",
+        resource_type="company",
+        resource_id=str(company.id),
+        description=(
+            "Verified Companies Act 1994 section 2(1)(t) private-company criteria "
+            "against Articles and the register of members."
+        ),
+        ip_address=request.client.host if request.client else None,
+        actor_user_id=current_user.id,
+    )
+    return PrivateCompanyClassificationResponse(
+        company_id=str(company.id),
+        classification_status="VERIFIED",
+        verified_at=company.private_company_classification_verified_at.isoformat(),
+        evidence_refs={
+            "articles_share_transfer_restriction": company.private_company_share_transfer_restriction_evidence_ref,
+            "articles_public_invitation_prohibition": company.private_company_public_invitation_prohibition_evidence_ref,
+            "register_of_members": company.private_company_member_limit_evidence_ref,
+            "rjsc_incorporation_and_opc_exclusion": company.private_company_opc_exclusion_evidence_ref,
+        },
+    )
+
+
+@router.post(
+    "/{company_id}/private-company-classification/revoke",
+    dependencies=[
+        Depends(require_roles("LEGAL_STAFF", "SUPER_ADMIN")),
+        Depends(require_company_access("company_id")),
+    ],
+    summary="Revoke stale statutory private-company classification",
+)
+async def revoke_private_company_classification(
+    company_id: uuid.UUID,
+    body: PrivateCompanyClassificationRevocationRequest,
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db_for_user),
+):
+    """Revoke classification when Articles or membership evidence changes."""
+    service = CompanyService(db, actor_id=current_user.id)
+    try:
+        company = await service.revoke_private_company_classification(company_id)
+    except ValueError as exc:
+        await db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(exc),
+        ) from exc
+
+    await ActivityService(db).log(
+        action="PRIVATE_COMPANY_CLASSIFICATION_REVOKED",
+        resource_type="company",
+        resource_id=str(company.id),
+        description=f"Revoked section 2(1)(t) classification: {body.reason.strip()}",
+        ip_address=request.client.host if request.client else None,
+        actor_user_id=current_user.id,
+    )
+    return {
+        "company_id": str(company.id),
+        "classification_status": "REVIEW_REQUIRED",
+        "reason": body.reason.strip(),
+    }
+
+
+@router.get("/{company_id}", response_model=CompanyResponse, dependencies=[Depends(require_company_access("company_id"))], summary="Get company")
+async def get_company(company_id: uuid.UUID, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db_for_user)):
+    svc = CompanyService(db)
+    company = await svc.get_with_relations(company_id)
+    if not company:
+        raise HTTPException(status_code=404, detail="Company not found.")
+    financial_ids = await _financial_access_ids(db, current_user, [company.id])
+    evaluation_run = await ComplianceService(db).get_latest_evaluation_run(company_id)
+    return _company_to_response(
+        company,
+        can_view_financials=company.id in financial_ids,
+        evaluation_run=evaluation_run,
+    )
+
+
+@router.get(
+    "/{company_id}/compliance/coverage",
+    dependencies=[
+        Depends(require_company_access("company_id")),
+        Depends(require_entitlement("compliance_package")),
+    ],
+    summary="Live six-state rule coverage",
+)
+async def get_company_rule_coverage(
+    company_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db_for_user),
+):
+    """Return registered/implemented/active plus explicit run-scoped applicability/evaluation."""
+    try:
+        return await load_live_rule_coverage(db, company_id)
+    except CoverageInvariantError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail={
+                "code": "RULE_COVERAGE_INVARIANT_FAILURE",
+                "message": str(exc),
+            },
+        ) from exc
+    except RuntimeError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Live rule coverage could not be collected from the deployed rule engine.",
+        ) from exc
+
+
+@router.get(
+    "/{company_id}/activity",
+    dependencies=[Depends(require_company_access("company_id"))],
+    summary="Company lifecycle activity for the client dashboard",
+)
+async def get_company_lifecycle_activity(
+    company_id: uuid.UUID,
+    limit: int = Query(default=25, ge=1, le=100),
+    db: AsyncSession = Depends(get_db_for_user),
+):
+    """Return a tenant-scoped, payload-free lifecycle timeline."""
+    result = await db.execute(
+        select(DomainEventOutbox)
+        .where(DomainEventOutbox.company_id == company_id)
+        .order_by(DomainEventOutbox.occurred_at.desc(), DomainEventOutbox.id.desc())
+        .limit(limit)
+    )
+    labels = {
+        "company.created": "Company record created",
+        "company.director.changed": "Director record changed",
+        "company.shareholder.changed": "Shareholder record changed",
+        "company.share_transfer.changed": "Share transfer recorded",
+        "company.registered_office.changed": "Registered office changed",
+        "company.charge.recorded": "Company charge recorded",
+        "company.charge.evidence_state_changed": "Company charge evidence reviewed",
+        "filing.agm.recorded": "AGM record created",
+        "filing.agm.held_recorded": "AGM recorded as held",
+        "filing.annual_return.recorded": "Annual return record created",
+        "filing.annual_return.filed": "Annual return filing receipt recorded",
+        "filing.receipt.recorded": "Filing receipt recorded",
+        "evidence.verification.completed": "Evidence verification completed",
+        "evidence.document.generated": "Document draft generated",
+        "evidence.document.approved": "Document draft approved",
+        "evidence.document.released": "Document released",
+        "company.fact.asserted": "Company fact recorded",
+        "company.fact.verified": "Company fact reviewed",
+        "deadline.calendar.generated": "Compliance deadline updated",
+    }
+    return [
+        {
+            "event_id": str(event.id),
+            "event_type": event.event_type,
+            "title": labels.get(event.event_type, "Company record updated"),
+            "occurred_at": event.occurred_at.isoformat(),
+            "status": (
+                "attention_required"
+                if event.dead_lettered_at is not None
+                else "dispatched"
+                if event.processed_at is not None
+                else "pending"
+            ),
+        }
+        for event in result.scalars().all()
+    ]
+
+
+@router.patch("/{company_id}", response_model=CompanyResponse, dependencies=[Depends(require_roles("ADMIN_STAFF", "SUPER_ADMIN")), Depends(require_company_access("company_id"))], summary="Update company")
+async def update_company(company_id: uuid.UUID, body: CompanyUpdateRequest, request: Request, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db_for_user)):
+    svc = CompanyService(db)
+    activity = ActivityService(db)
+    update_data = body.model_dump(exclude_none=True)
+    has_manufacturing_update = "is_manufacturing" in body.model_fields_set
+    if not update_data and not has_manufacturing_update:
+        raise HTTPException(status_code=400, detail="No fields provided for update.")
+    _field_map = {"assigned_officer_id": "assigned_staff_id", "notes": "internal_notes"}
+    mapped_data = {}
+    for k, v in update_data.items():
+        mapped_data[_field_map.get(k, k)] = v
+    # Preserve an explicit null: it resets this tri-state fact to UNKNOWN.
+    if has_manufacturing_update:
+        mapped_data["is_manufacturing"] = body.is_manufacturing
+    for _non_model in ("is_fdi_registered", "is_dormant"):
+        mapped_data.pop(_non_model, None)
+    existing_company = await db.get(Company, company_id)
+    previous_registered_address = existing_company.registered_address if existing_company else None
+    company = await svc.update_by_id(company_id, **mapped_data)
+    if not company:
+        raise HTTPException(status_code=404, detail="Company not found.")
+    if (
+        "registered_address" in mapped_data
+        and mapped_data["registered_address"] != previous_registered_address
+    ):
+        changed_on = date.today()
+        await db.execute(
+            update(RegisteredOfficeHistory)
+            .where(
+                RegisteredOfficeHistory.company_id == company_id,
+                RegisteredOfficeHistory.is_current.is_(True),
+            )
+            .values(is_current=False)
+        )
+        office = RegisteredOfficeHistory(
+            company_id=company_id,
+            address=mapped_data["registered_address"],
+            effective_date=changed_on,
+            change_date=changed_on,
+            is_current=True,
+        )
+        db.add(office)
+        await db.flush()
+        await publish_domain_event(
+            db, company_id=company_id,
+            event_type=DomainEventType.REGISTERED_OFFICE_CHANGED,
+            aggregate_type="registered_office_history", aggregate_id=office.id,
+            actor_id=current_user.id,
+            payload={"change": "address_updated", "effective_date": changed_on.isoformat(),
+                     "rjsc_filing_status": "UNKNOWN"},
+        )
+    await activity.log(action="COMPANY_UPDATED", resource_type="company", resource_id=str(company_id), description=f"Updated fields: {list(mapped_data.keys())}", ip_address=request.client.host if request.client else None, actor_user_id=current_user.id)
+    return _company_to_response(company)
+
+
+@router.delete("/{company_id}", response_model=MessageResponse, dependencies=[Depends(require_roles("SUPER_ADMIN"))], summary="Soft-delete company")
+async def delete_company(company_id: uuid.UUID, request: Request, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db_for_user)):
+    svc = CompanyService(db)
+    activity = ActivityService(db)
+    company = await svc.get_by_id_or_404(company_id)
+    await svc.soft_delete(company_id)
+    await activity.log(action="COMPANY_DELETED", resource_type="company", resource_id=str(company_id), description=f"Company soft-deleted: {company.company_name}", ip_address=request.client.host if request.client else None, actor_user_id=current_user.id)
+    return MessageResponse(message="Company deactivated.")
+
 
 
 @router.post("/{company_id}/evaluate", response_model=ComplianceSummaryResponse, dependencies=[Depends(require_roles("ADMIN_STAFF", "SUPER_ADMIN", "LEGAL_STAFF")), Depends(require_company_access("company_id"))], summary="Trigger compliance evaluation")
