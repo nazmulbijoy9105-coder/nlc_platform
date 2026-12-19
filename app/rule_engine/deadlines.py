@@ -35,7 +35,8 @@ class DeadlineStatus(StrEnum):
 @dataclass(frozen=True, slots=True)
 class DeadlineDefinition:
     rule_id: str
-    form: str
+    event_type: str = ""
+    form: str = None
     anchor_event: str
     deadline_days: int | None
     statutory_section: str
@@ -176,6 +177,7 @@ def evaluate(
     definitions: Iterable[DeadlineDefinition] | None = None,
     evaluation_timestamp: date | datetime | None = None,
     filing_absence_verified: bool = False,
+    event_type: str | None = None,
 ) -> DeadlineStatus:
     """Evaluate one rule using its persisted definition and an injected clock.
 
@@ -190,7 +192,10 @@ def evaluate(
             f"{rule_id} is classified as a no-deadline rule; deadline evaluation is prohibited"
         )
     active_definitions = _ACTIVE_DEFINITIONS if definitions is None else tuple(definitions)
-    rows = [row for row in active_definitions if row.rule_id == rule_id]
+    rows = [
+        row for row in active_definitions
+        if row.rule_id == rule_id and _matches_event_type(row, event_type)
+    ]
     if len(rows) != 1:
         return DeadlineStatus.INSUFFICIENT_DATA
     definition = rows[0]
@@ -265,9 +270,28 @@ def validate_deadline_registry(
     # INSUFFICIENT_DATA for those rules, while startup remains available.
 
 
-def get_deadline_definition(rule_id: str) -> DeadlineDefinition | None:
-    """Return the unique loaded definition for a rule, including disabled candidates."""
-    rows = [row for row in _ACTIVE_DEFINITIONS if row.rule_id == rule_id]
+def _matches_event_type(definition: DeadlineDefinition, event_type: str | None) -> bool:
+    return event_type is None or not definition.event_type or definition.event_type == event_type
+
+
+def get_deadline_definition(
+    rule_id: str,
+    event_date: date | datetime | None = None,
+    *,
+    event_type: str | None = None,
+) -> DeadlineDefinition | None:
+    """Return the unique loaded definition matching rule, event and operative date."""
+    rows = [
+        row for row in _ACTIVE_DEFINITIONS
+        if row.rule_id == rule_id and _matches_event_type(row, event_type)
+    ]
+    if event_date is not None:
+        local_event = _local_date(event_date, DEFAULT_TIMEZONE)
+        rows = [
+            row for row in rows
+            if (row.effective_from is None or row.effective_from <= local_event)
+            and (row.effective_to is None or local_event <= row.effective_to)
+        ]
     return rows[0] if len(rows) == 1 else None
 
 
@@ -275,12 +299,13 @@ def deadline_due_date_for_rule(
     rule_id: str,
     event_date: date | datetime | None,
     *,
+    event_type: str | None = None,
     timezone: str = DEFAULT_TIMEZONE,
 ) -> date | None:
     """Return the due date from the active table snapshot; unresolved rows fail closed."""
     if event_date is None:
         return None
-    definition = get_deadline_definition(rule_id)
+    definition = get_deadline_definition(rule_id, event_date, event_type=event_type)
     if definition is None:
         return None
     if (
@@ -304,6 +329,7 @@ def deadline_table_hash(definitions: Iterable[DeadlineDefinition]) -> str:
     payload = [
         {
             "rule_id": row.rule_id,
+            "event_type": row.event_type,
             "form": row.form,
             "anchor_event": row.anchor_event,
             "deadline_days": row.deadline_days,
@@ -324,7 +350,7 @@ def deadline_table_hash(definitions: Iterable[DeadlineDefinition]) -> str:
             "holiday_dates_present": row.holiday_dates_present,
             "holiday_data_hash": row.holiday_data_hash,
         }
-        for row in sorted(definitions, key=lambda item: item.rule_id)
+        for row in sorted(definitions, key=lambda item: (item.rule_id, item.event_type))
     ]
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
