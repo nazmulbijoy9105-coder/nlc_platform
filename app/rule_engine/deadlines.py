@@ -35,14 +35,14 @@ class DeadlineStatus(StrEnum):
 @dataclass(frozen=True, slots=True)
 class DeadlineDefinition:
     rule_id: str
-    event_type: str = ""
-    form: str = None
+    form: str
     anchor_event: str
     deadline_days: int | None
     statutory_section: str
     source_url: str
     scope: str
     definition_version: str
+    event_type: str = ""
     enabled: bool = False
     source_sha256: str | None = None
     deadline_unit: str = "DAY"
