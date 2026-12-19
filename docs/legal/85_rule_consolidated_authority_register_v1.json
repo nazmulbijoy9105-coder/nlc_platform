@@ -17903,11 +17903,14 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": null
+        "legacy_evidence_path": null,
+        "source_capture_sha256": "42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c",
+        "source_capture_source_id": "BD_BIDA_PROCEDURE_2023_29_MAY",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": null,
-      "source_hash_source_id": null,
-      "source_hash_status": "SOURCE_NOT_ARCHIVED"
+      "source_hash": "42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c",
+      "source_hash_source_id": "BD_BIDA_PROCEDURE_2023_29_MAY",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "INC-007",
