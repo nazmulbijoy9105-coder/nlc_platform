@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rehearse the 0144-to-0147 upgrade on a disposable child of pinned NLC staging.
+"""Rehearse the 0144-to-0148 upgrade on a disposable child of pinned NLC staging.
 
 The parent branch is read-only. All role bootstrap, extensions, migrations and
 parity checks run on a temporary child that is deleted in the finally block.
@@ -30,7 +30,7 @@ from tools import audit_rule_parity
 PROJECT_ID = "winter-river-11333171"
 PARENT_BRANCH_ID = "br-sweet-grass-bi0r2b5e"
 PARENT_BRANCH_NAME = "nlc-staging"
-EXPECTED_HEAD = "0147_private_limited_company_boundary"
+EXPECTED_HEAD = "0148_director_event_date_provenance"
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "artifacts" / "neon-staging-upgrade-rehearsal.json"
 API_ROOT = f"https://console.neon.tech/api/v2/projects/{PROJECT_ID}"
@@ -296,7 +296,7 @@ def main() -> None:
     endpoint_id = str(endpoints[0].get("id") or "") if endpoints else ""
     report = {
         "status": "RUNNING",
-        "rehearsal_type": "0144_to_0147_upgrade",
+        "rehearsal_type": "0144_to_0148_upgrade",
         "project_id": PROJECT_ID,
         "parent_branch_id": PARENT_BRANCH_ID,
         "parent_branch_name": PARENT_BRANCH_NAME,
