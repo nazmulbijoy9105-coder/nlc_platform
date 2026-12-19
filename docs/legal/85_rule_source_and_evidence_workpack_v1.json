@@ -14736,11 +14736,11 @@
           "title": "Bangladesh Investment Development Authority (BIDA) Procedure 2023 — Gazette copy dated 29 May 2023",
           "url": "https://www.dpp.gov.bd/upload_file/gazettes/50274_17214.pdf",
           "date": "2023-05-29",
-          "note": "The DPP Gazette URL is identified. The latest acquisition artifact did not capture these bytes; source hash remains pending.",
+          "note": "The 29-May-2023 DPP Gazette bytes were captured in the 2026-12-19 acquisition. The separately identified BIDA-hosted Guideline2023.pdf updated-version URL remains unacquired; do not treat the Gazette copy as a substitute for that distinct URL.",
           "publication_date": "2023-09-07",
           "effective_from": null,
           "effective_to": null,
-          "status": "OFFICIAL_DPP_GAZETTE_LOCATED; ORIGINAL_BYTES_RECAPTURE_REQUIRED; LEGAL_EFFECT_AND_SCOPE_REVIEW_REQUIRED",
+          "status": "OFFICIAL_DPP_GAZETTE_LOCATED; BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED; LEGAL_EFFECT_AND_SCOPE_REVIEW_REQUIRED",
           "source_id": "BD_BIDA_PROCEDURE_2023_29_MAY",
           "official_primary_record_id": "BD_BIDA_PROCEDURE_2023_29_MAY",
           "gazette_date": "2023-09-07",
@@ -14881,16 +14881,17 @@
         "source_capture_sha256": "42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c",
         "historical_version_mapping_status": "NOT_VALIDATED",
         "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
-        "source_capture_source_id": null,
+        "source_capture_source_id": "BD_BIDA_PROCEDURE_2023_29_MAY",
         "source_capture_url": "https://www.dpp.gov.bd/upload_file/gazettes/50274_17214.pdf",
         "source_capture_bytes": 457812,
         "source_capture_retrieved_at_utc": "2026-12-19T01:13:47.125088+00:00",
-        "historical_source_capture_sha256": "42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c"
+        "historical_source_capture_sha256": "42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c",
+        "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "additional_scope_note": " The file previously labelled as the 21 May 2023 BIDA Procedure is actually the 2018 Economic Zones visa/work-permit guideline and must not be relied upon for INC-006. The 29 May 2023 DPP Gazette copy is the corrected primary source candidate.",
-      "source_document_hash": null,
-      "source_hash_source_id": null,
-      "source_hash_status": "SOURCE_NOT_ARCHIVED"
+      "additional_scope_note": "The 29-May-2023 DPP Gazette copy has been captured as bytes but is not legally authenticated. Bangladesh Bank FEID Circular Letter No. 06 separately identifies the BIDA-hosted updated Guideline2023.pdf URL, which remains unacquired; the two records must not be treated as interchangeable.",
+      "source_document_hash": "42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c",
+      "source_hash_source_id": "BD_BIDA_PROCEDURE_2023_29_MAY",
+      "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
       "rule_id": "INC-007",
