@@ -115,14 +115,19 @@ production-artifact scope exclusion, not a license approval.
 2. **Full dependency graph:** run `pip-audit -r requirements.txt` against the
    resolved production environment and retain the machine-readable report.
    Evidence: [dependency audit reports, hashes and environment](security-evidence/2026-11-26-security-closure.md).
-   Status: CLOSED
+   Status: OPEN
    Historical evidence (2026-11-25): `pip-audit -r requirements.txt` reported
    222 packages and 0 known vulnerabilities; the dated report is retained at
    `docs/security/pip-audit-2026-11-25.json`. That report predates the final
-   `celery-redbeat==2.4.2` pin (it lists `celery-redbeat 2.2.0`) and is
-   therefore not used as closure evidence for the current dependency set. Each
-   release reruns the audit against the then-current resolved graph; only that
-   live result can satisfy the release gate.
+   `celery-redbeat==2.4.2` pin (it lists `celery-redbeat 2.2.0`) and is not
+   closure evidence for the current dependency set. The latest completed live
+   audit evidence available (GitHub Actions run
+   [50399170838](https://github.com/nazmulbijoy9105-coder/nlc_platform/actions/runs/50399170838))
+   reported 199 packages and 34 vulnerabilities. The subsequent audit attempt
+   [50425582345](https://github.com/nazmulbijoy9105-coder/nlc_platform/actions/runs/50425582345)
+   failed before creating a job and produced no report artifact. Keep this
+   finding OPEN until fresh PyPI and OSV JSON reports are retained and both
+   resolve to zero vulnerabilities.
 3. **Compatibility:** run the complete backend suite against the upgraded
    FastAPI/Starlette, filelock, Pillow, and other dependency versions before
    deployment. Do not deploy this branch based only on successful resolution.
