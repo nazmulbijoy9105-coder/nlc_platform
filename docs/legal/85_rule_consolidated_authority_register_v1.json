@@ -14464,7 +14464,7 @@
         "current_source_claim": {
           "law": "Companies Act 1994 (Bangladesh), sections 130(1), 130(3), 130(4)",
           "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), sections 130(1), 130(3), 130(4)",
-          "requirement": "Section 130(1) requires interested director disclosure at the relevant board meeting or first meeting after acquiring interest/contract, subject to general notice. Section 130(3) requires a separate register of covered contracts/arrangements. Private companies are excluded except private subsidiaries of public companies; verify company status.",
+          "requirement": "Section 130(1) requires every interested director to disclose the nature of the interest at the relevant board meeting or first board meeting after acquiring the interest/contract, subject to the general-notice mechanism. Section 130(3) requires a separate register of all contracts/arrangements to which subsection (1) applies, open to member inspection at the registered office. The current section 130 text contains no private-company exclusion.",
           "source_path": "canonical_architecture/statutory_rules.py",
           "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING",
           "primary_source_urls": [
@@ -14563,7 +14563,7 @@
       },
       "applicability": {
         "status": "CONDITIONAL",
-        "condition": "Apply only to s.130(1)-covered contracts/arrangements and after verifying s.130(3) private-company exclusion and public-company-subsidiary proviso."
+        "condition": "Only contracts/arrangements within the s.130(1) director-interest disclosure class; s.130(3) register applies to all companies when such covered transactions exist."
       },
       "fact_schema": {
         "required_facts": [
@@ -14655,14 +14655,14 @@
             "status": "CANDIDATE_REQUIREMENT_REQUIRES_AUTHENTICATION_AND_COUNSEL_REVIEW"
           },
           {
-            "evidence_type": "company_type_and_parent_subsidiary_status",
+            "evidence_type": "registered_office_inspection_record",
             "expected_issuer_class": "Company statutory-record custodian or relevant counterparty",
             "issuer_status": "NOT_INDEPENDENTLY_VERIFIED",
             "status": "CANDIDATE_REQUIREMENT_REQUIRES_AUTHENTICATION_AND_COUNSEL_REVIEW"
           },
           {
-            "evidence_type": "registered_office_inspection_record",
-            "expected_issuer_class": "Company statutory-record custodian or relevant counterparty",
+            "evidence_type": "s130_1_covered_contract_or_arrangement",
+            "expected_issuer_class": "Company contract custodian and relevant counterparty",
             "issuer_status": "NOT_INDEPENDENTLY_VERIFIED",
             "status": "CANDIDATE_REQUIREMENT_REQUIRES_AUTHENTICATION_AND_COUNSEL_REVIEW"
           }
@@ -14806,7 +14806,7 @@
         "current_source_claim": {
           "law": "Companies Act 1994 (Bangladesh), sections 130(1), 130(3), 130(4)",
           "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), sections 130(1), 130(3), 130(4)",
-          "requirement": "Section 130(3) creates a separate register duty only for contracts/arrangements within s.130(1), subject to the private-company exclusion and public-company-subsidiary proviso. Not a universal register of all contracts.",
+          "requirement": "Section 130(3) requires a separate register of contracts/arrangements to which s.130(1) applies, open to member inspection at the registered office. It is not a register of all contracts, but the duty is not excluded merely because the company is private.",
           "source_path": "canonical_architecture/statutory_rules.py",
           "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING",
           "primary_source_urls": [
@@ -14905,7 +14905,7 @@
       },
       "applicability": {
         "status": "CONDITIONAL",
-        "condition": "Register covers only s.130(1)-covered contracts/arrangements; private-company exclusion applies except the public-company-subsidiary proviso."
+        "condition": "Only contracts/arrangements within the s.130(1) director-interest disclosure class; s.130(3) register applies to all companies when such covered transactions exist."
       },
       "fact_schema": {
         "required_facts": [
@@ -14971,14 +14971,14 @@
             "status": "CANDIDATE_REQUIREMENT_REQUIRES_AUTHENTICATION_AND_COUNSEL_REVIEW"
           },
           {
-            "evidence_type": "company_type_and_public_parent_status",
+            "evidence_type": "registered_office_and_member_inspection_evidence",
             "expected_issuer_class": "Company statutory-record custodian or relevant counterparty",
             "issuer_status": "NOT_INDEPENDENTLY_VERIFIED",
             "status": "CANDIDATE_REQUIREMENT_REQUIRES_AUTHENTICATION_AND_COUNSEL_REVIEW"
           },
           {
-            "evidence_type": "registered_office_and_member_inspection_evidence",
-            "expected_issuer_class": "Company statutory-record custodian or relevant counterparty",
+            "evidence_type": "s130_1_covered_contract_or_arrangement",
+            "expected_issuer_class": "Company contract custodian and relevant counterparty",
             "issuer_status": "NOT_INDEPENDENTLY_VERIFIED",
             "status": "CANDIDATE_REQUIREMENT_REQUIRES_AUTHENTICATION_AND_COUNSEL_REVIEW"
           }
