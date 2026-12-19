@@ -102,13 +102,16 @@ def test_persistent_schema_build_targets_only_the_isolated_nonproduction_branch(
 
 
 
-def test_dependency_audit_job_retains_report_without_neon_credentials():
-    workflow = (ROOT / ".github/workflows/neon-alembic-rehearsal.yml").read_text(
+
+
+def test_security_closure_workflow_retains_full_audit_report_without_secrets():
+    workflow = (ROOT / ".github/workflows/security-closure-release-reminder.yml").read_text(
         encoding="utf-8"
     )
-    audit_job = workflow.split("  rehearse:", 1)[0]
-    assert "  dependency-audit:" in audit_job
-    assert "run: python scripts/check_security_closure.py" in audit_job
-    assert "actions/upload-artifact@v4" in audit_job
-    assert "artifacts/security/pip-audit-current.json" in audit_job
-    assert "NEON_API_KEY" not in audit_job
+    assert "  pull_request:" in workflow
+    assert "requirements.txt" in workflow
+    assert "pip install -r requirements.txt" in workflow
+    assert "pip install pip-audit" not in workflow
+    assert "artifacts/security/pip-audit-current.json" in workflow
+    assert "actions/upload-artifact@v4" in workflow
+    assert "secrets." not in workflow
