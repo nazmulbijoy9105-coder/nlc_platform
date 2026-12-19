@@ -41,6 +41,8 @@ def test_neon_fresh_install_and_upgrade_reject_nonempty_parent_children():
     for script in (fresh, upgrade):
         assert "async def _assert_empty_public_schema" in script
         assert "to_regclass('public.alembic_version')" in script
+        assert "relkind IN ('r', 'p', 'v', 'm', 'S', 'f')" in script
+        assert "public_relations" in script
         assert "Fresh-install parent is not empty" in script
     assert "asyncio.run(_assert_empty_public_schema(owner_url))" in fresh
     assert "if not persistent_target:" in fresh
