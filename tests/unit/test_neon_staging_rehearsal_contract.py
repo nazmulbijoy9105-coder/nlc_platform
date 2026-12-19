@@ -20,8 +20,12 @@ def test_neon_rehearsal_is_pinned_to_non_default_nlc_platform2_staging():
     assert 'EXPECTED_HEAD = "0147_private_limited_company_boundary"' in script
     assert 'parent.get("default") is not False' in script
     assert 'os.environ.pop("DATABASE_URL", None)' in script
-    assert 'os.environ.pop("APP_DATABASE_URL", None)' in script
+    assert 'os.environ["APP_DATABASE_URL"] = app_url' in script
     assert 'os.environ["MIGRATION_DATABASE_URL"] = migration_url' in script
+    assert 'os.environ["NLC_RLS_HMAC_SECRET"] = secrets.token_hex(32)' in script
+    assert 'verify_runtime_database_role()' in script
+    assert 'verify_worker_runtime_security()' in script
+    assert '"app_can_login": True' in script
     assert 'os.environ["DATABASE_URL"] = audit_url' in script
     assert '"legal_release_authorized": False' in script
     assert '"scoring_release_authorized": False' in script
@@ -115,3 +119,19 @@ def test_security_closure_workflow_retains_full_audit_report_without_secrets():
     assert "artifacts/security/pip-audit-current.json" in workflow
     assert "actions/upload-artifact@v4" in workflow
     assert "secrets." not in workflow
+
+
+
+def test_fresh_and_upgrade_rehearsals_verify_real_app_login_and_worker_deadline_loader():
+    fresh = (ROOT / "scripts/rehearse_neon_staging_fresh_install.py").read_text(encoding="utf-8")
+    upgrade = (ROOT / "scripts/rehearse_neon_staging_upgrade.py").read_text(encoding="utf-8")
+    worker = (ROOT / "app/worker/celery_app.py").read_text(encoding="utf-8")
+    for script in (fresh, upgrade):
+        assert 'username="nlc_app_role"' in script
+        assert 'report["application_identity"]' in script
+        assert 'report["api_runtime_role_verified"] = True' in script
+        assert 'verify_worker_runtime_security()' in script
+        assert 'report["worker_runtime"]' in script
+        assert 'NLC_RLS_HMAC_SECRET' in script
+    assert 'active_definition_count' in worker
+    assert 'load_deadline_registry(' in worker
