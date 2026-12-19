@@ -429,3 +429,31 @@ def test_out_of_scope_allowlist_entry_cannot_open_rjsc_release_gate(monkeypatch,
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({rule_id}))
     assert engine_module.legal_score_is_released() is False
+
+
+def test_foreign_shareholding_partial_rule_remains_an_informational_prompt():
+    from app.rule_engine.engine import CompanyProfile, NLCRuleEngine
+
+    profile = CompanyProfile(
+        company_id="partial-scope-test",
+        company_name="Partial Scope Ltd",
+        has_foreign_shareholder=True,
+        encashment_certificate_uploaded=False,
+    )
+    engine = NLCRuleEngine(today=date(2026, 12, 19))
+    engine._run_companies_act_extended_rules(profile)
+
+    partial_findings = [
+        flag for flag in engine._flags
+        if flag.rule_id in RJSC_PARTIAL_RULE_IDS
+    ]
+    informational_flags = [
+        {"rule_id": flag.rule_id} for flag in partial_findings
+    ]
+
+    assert informational_flags
+    assert {"rule_id": "INC-005"} in informational_flags
+    inc005 = next(flag for flag in partial_findings if flag.rule_id == "INC-005")
+    assert inc005.eval_state == "UNKNOWN"
+    assert inc005.score_impact == 0
+    assert inc005.detail["breach_determined"] is False
