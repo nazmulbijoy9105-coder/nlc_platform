@@ -134,6 +134,9 @@ def _add_calendar_months(value: date, months: int) -> date:
     return date(year, month, day)
 
 
+add_calendar_months = _add_calendar_months
+
+
 def deadline_due_date(
     definition: DeadlineDefinition,
     event_date: date | datetime,
