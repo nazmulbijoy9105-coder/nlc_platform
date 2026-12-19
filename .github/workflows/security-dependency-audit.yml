@@ -22,7 +22,6 @@ permissions:
 concurrency:
   group: dependency-audit-${{ github.ref }}
   cancel-in-progress: false
-  queue: max
 
 jobs:
   pip-audit:
