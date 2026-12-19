@@ -27599,7 +27599,7 @@
       "VAT-003"
     ],
     "runtime_invariance_test_path": "tests/unit/test_rjsc_scope_registry.py",
-    "runtime_invariance_test_name": "test_conditional_and_excluded_rules_are_inactive_for_all_decision_gates",
+    "runtime_invariance_test_name": "test_conditional_rules_are_inactive_until_applicability_is_established",
     "status": "REQUIRES_EXACT_SHA_CI_PASS",
     "limitation": "Product scope does not establish statutory validity, company-specific applicability, source authenticity or legal effect."
   },
