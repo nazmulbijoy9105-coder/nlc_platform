@@ -46,8 +46,6 @@ async def _invalidate_private_company_classification(db, company_id) -> None:
             private_company_classification_verified_by=None,
         )
     )
-    await invalidate_company_score(db, company_id)
-
 
 # ═══════════════════════════════════════════════════════════════════════
 # DIRECTOR SERVICE
