@@ -58,7 +58,7 @@ def _flag(
         state=state,
         resolved=resolved,
         conditional_applies=applies,
-        detail=detail or {},
+        detail=detail if detail is not None else {"statutory_finding_authorized": True},
     )
 
 

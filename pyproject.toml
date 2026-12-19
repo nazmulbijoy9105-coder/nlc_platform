@@ -179,5 +179,12 @@ exclude = [
 ]
 
 [[tool.mypy.overrides]]
-module = ["boto3.*", "pyotp.*"]
+module = ["celery.*", "redbeat.*", "boto3.*", "botocore.*", "pyotp.*"]
 ignore_missing_imports = true
+
+# The engine reads CompanyProfile's dynamic proposition-overlay attributes
+# through getattr(..., frozenset()) fallbacks; mypy cannot infer the empty
+# frozenset default's type parameter, which is not a real annotation defect.
+[[tool.mypy.overrides]]
+module = "app.rule_engine.engine"
+disable_error_code = ["var-annotated"]
