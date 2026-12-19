@@ -35,15 +35,26 @@ def test_consolidated_deadline_migration_is_single_successor_to_0145():
     ) == 1
 
 
-def test_competing_0147_to_0149_migration_chain_is_not_present():
-    names = {path.name for path in MIGRATIONS.glob("*.py")}
-    assert not any(
-        name.startswith(("0147_", "0148_", "0149_"))
-        for name in names
+def test_consolidated_migration_chain_has_one_successor_per_revision():
+    private = (MIGRATIONS / "0147_private_limited_company_boundary.py").read_text(
+        encoding="utf-8"
     )
+    director = (MIGRATIONS / "0148_director_event_date_provenance.py").read_text(
+        encoding="utf-8"
+    )
+    assert 'revision = "0147_private_limited_company_boundary"' in private
+    assert 'down_revision = "0146_consolidated_deadline_provenance"' in private
+    assert 'revision = "0148_director_event_date_provenance"' in director
+    assert 'down_revision = "0147_private_limited_company_boundary"' in director
+
+    names = {path.name for path in MIGRATIONS.glob("*.py")}
+    assert "0148_auditor_appointment_info_received_date.py" not in names
+    assert "0149_director_event_date_provenance.py" not in names
+    assert "0151_first_annual_list_provenance.py" not in names
+    assert "0152_private_limited_company_boundary.py" not in names
 
 
-def test_0146_preserves_deadline_and_event_provenance_contracts():
+def test_0146_preserves_deadline_and_first_annual_list_provenance_contracts():
     source = (MIGRATIONS / "0146_consolidated_deadline_provenance.py").read_text(
         encoding="utf-8"
     )
@@ -52,11 +63,29 @@ def test_0146_preserves_deadline_and_event_provenance_contracts():
         "rule_registry_hash",
         "deadline_table_hash",
         "auditor_appointment_info_received_date",
-        "appointment_date_verified",
-        "departure_date_verified",
         "first_annual_list_status_verified",
         "ck_companies_first_annual_list_status_provenance",
     )
     assert all(token in source for token in required)
     assert "raise RuntimeError(" in source
+    assert "forward-only" in source
+
+
+def test_0148_adds_director_event_date_provenance_contracts():
+    source = (MIGRATIONS / "0148_director_event_date_provenance.py").read_text(
+        encoding="utf-8"
+    )
+    required = (
+        "appointment_date_verified",
+        "appointment_date_evidence_ref",
+        "appointment_date_verified_at",
+        "appointment_date_verified_by",
+        "departure_date_verified",
+        "departure_date_evidence_ref",
+        "departure_date_verified_at",
+        "departure_date_verified_by",
+        "ck_directors_appointment_date_provenance",
+        "ck_directors_departure_date_provenance",
+    )
+    assert all(token in source for token in required)
     assert "forward-only" in source
