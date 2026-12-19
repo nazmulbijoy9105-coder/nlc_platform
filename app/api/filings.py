@@ -793,7 +793,7 @@ async def verify_annual_return_filing_status(
         description="Annual-return filing status independently verified against RJSC evidence.",
         ip_address=request.client.host if request.client else None,
         actor_user_id=current_user.id,
-        detail={"filed": body.filed, "evidence_ref": body.evidence_ref.strip()},
+        detail={"filed": body.filed, "evidence_ref": evidence_ref},
     )
     _dispatch_reevaluation(annual_return.company_id, "ANNUAL_RETURN_FILING_STATUS_VERIFIED")
     await db.refresh(annual_return)
@@ -834,6 +834,12 @@ async def verify_first_annual_list_filing_status(
             status_code=422,
             detail="A future first annual-list filing date cannot be verified.",
         )
+    evidence_ref = body.evidence_ref.strip()
+    if len(evidence_ref) < 4:
+        raise HTTPException(
+            status_code=422,
+            detail="A non-empty evidence reference of at least four characters is required.",
+        )
 
     result = await db.execute(
         select(Company)
@@ -855,7 +861,7 @@ async def verify_first_annual_list_filing_status(
     company.first_annual_list_filed = body.filed
     company.first_annual_list_filed_date = body.filed_date
     company.first_annual_list_status_verified = True
-    company.first_annual_list_status_evidence_ref = body.evidence_ref.strip()
+    company.first_annual_list_status_evidence_ref = evidence_ref
     company.first_annual_list_status_verified_at = datetime.now(UTC)
     company.first_annual_list_status_verified_by = current_user.id
     await db.flush()
