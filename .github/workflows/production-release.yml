@@ -187,6 +187,7 @@ jobs:
           fi
           echo "::add-mask::$OWNER_URL"
           echo "NEON_OWNER_DATABASE_URL=$OWNER_URL" >> "$GITHUB_ENV"
+          export NEON_OWNER_DATABASE_URL="$OWNER_URL"
           python scripts/bootstrap_neon_production_roles.py
 
       - name: Obtain direct migration, runtime, audit and backup connection URIs
