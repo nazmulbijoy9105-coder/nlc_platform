@@ -167,7 +167,7 @@ def validate(register: dict[str, Any], workpack: dict[str, Any], manifest: dict[
         errors.append("scope boundary must declare 28 core, 41 conditional and 16 excluded rules")
     scope_test=ROOT / boundary.get("runtime_invariance_test_path","")
     if not scope_test.is_file() or boundary.get("runtime_invariance_test_name","") not in scope_test.read_text(encoding="utf-8"):
-        errors.append("26-rule RJSC out-of-scope injection invariance test is missing")
+        errors.append("conditional-rule inactivity / excluded-rule invariance test is missing")
     try:
         from canonical_architecture.rjsc_scope import RJSC_IN_SCOPE_RULE_IDS, RJSC_PARTIAL_RULE_IDS, RJSC_OUT_OF_SCOPE_RULE_IDS
         if (len(RJSC_OUT_OF_SCOPE_RULE_IDS), len(RJSC_PARTIAL_RULE_IDS), len(RJSC_IN_SCOPE_RULE_IDS)) != (16, 41, 28):
