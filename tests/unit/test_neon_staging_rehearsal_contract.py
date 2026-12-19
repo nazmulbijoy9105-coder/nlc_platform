@@ -31,6 +31,33 @@ def test_neon_rehearsal_is_pinned_to_non_default_nlc_platform2_staging():
     assert '"scoring_release_authorized": False' in script
 
 
+def test_neon_fresh_install_and_upgrade_reject_nonempty_parent_children():
+    fresh = (ROOT / "scripts/rehearse_neon_staging_fresh_install.py").read_text(
+        encoding="utf-8"
+    )
+    upgrade = (ROOT / "scripts/rehearse_neon_staging_upgrade.py").read_text(
+        encoding="utf-8"
+    )
+    for script in (fresh, upgrade):
+        assert "async def _assert_empty_public_schema" in script
+        assert "to_regclass('public.alembic_version')" in script
+        assert "Fresh-install parent is not empty" in script
+    assert "asyncio.run(_assert_empty_public_schema(owner_url))" in fresh
+    assert "if not persistent_target:" in fresh
+    assert "asyncio.run(_assert_empty_public_schema(owner_url))" in upgrade
+
+
+def test_disposable_neon_branch_creation_recovers_lost_post_response():
+    for path in (
+        "scripts/rehearse_neon_staging_fresh_install.py",
+        "scripts/rehearse_neon_staging_upgrade.py",
+    ):
+        script = (ROOT / path).read_text(encoding="utf-8")
+        assert 'f"{API_ROOT}/branches?limit=100"' in script
+        assert 'item.get("name") == branch_name' in script
+        assert 'item.get("parent_id") == PARENT_BRANCH_ID' in script
+
+
 def test_neon_rehearsal_deletes_only_its_disposable_child():
     script = (ROOT / "scripts/rehearse_neon_staging_fresh_install.py").read_text(
         encoding="utf-8"
@@ -80,13 +107,24 @@ def test_neon_role_bootstrap_fails_closed_on_preexisting_superuser_roles():
 
 
 
-def test_credentialed_neon_pull_request_job_is_limited_to_trusted_integration_branch():
+def test_credentialed_neon_rehearsal_never_runs_on_pull_requests():
     workflow = (ROOT / ".github/workflows/neon-alembic-rehearsal.yml").read_text(
         encoding="utf-8"
     )
     assert "github.event_name == 'workflow_dispatch'" in workflow
-    assert "github.event.pull_request.head.repo.full_name == github.repository" in workflow
-    assert "github.event.pull_request.head.ref == 'integration/nlc-production-baseline-20261219'" in workflow
+    assert "github.event_name == 'push'" in workflow
+    assert "github.event_name == 'pull_request'" not in workflow.split("jobs:", 1)[1]
+    assert "github.ref == 'refs/heads/integration/nlc-production-baseline-20261219'" in workflow
+
+
+def test_persistent_schema_writer_never_runs_on_pull_requests():
+    workflow = (ROOT / ".github/workflows/neon-persistent-schema-build.yml").read_text(
+        encoding="utf-8"
+    )
+    assert "github.event_name == 'workflow_dispatch'" in workflow
+    assert "github.event_name == 'push'" in workflow
+    assert "github.event_name == 'pull_request'" not in workflow.split("jobs:", 1)[1]
+    assert "github.ref == 'refs/heads/integration/nlc-production-baseline-20261219'" in workflow
 
 
 
@@ -100,8 +138,8 @@ def test_persistent_schema_build_targets_only_the_isolated_nonproduction_branch(
     assert "NEON_TARGET_BRANCH_ID: br-bitter-snow-biwv3hzg" in workflow
     assert "NEON_TARGET_ENDPOINT_ID: ep-damp-mud-bikd2y8y" in workflow
     assert "github.event_name == 'workflow_dispatch'" in workflow
-    assert "github.event.pull_request.head.repo.full_name == github.repository" in workflow
-    assert "github.event.pull_request.head.ref == 'integration/nlc-production-baseline-20261219'" in workflow
+    assert "github.event_name == 'push'" in workflow
+    assert "github.event_name == 'pull_request'" not in workflow.split("jobs:", 1)[1]
 
 
 

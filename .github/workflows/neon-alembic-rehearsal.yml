@@ -1,6 +1,9 @@
 name: Neon nlc_platform2 staging fresh-install rehearsal
 
 on:
+  push:
+    branches:
+      - integration/nlc-production-baseline-20261219
   pull_request:
     paths:
       - "alembic/versions/**"
@@ -20,14 +23,13 @@ concurrency:
 
 jobs:
   rehearse:
-    # This job receives NEON_API_KEY. Never execute PR-controlled code with
-    # that credential except from the explicitly trusted integration branch.
+    # This job receives NEON_API_KEY. Run only on a trusted branch push
+    # or a manual dispatch explicitly targeting that same branch; never on PRs.
     if: >-
       (github.event_name == 'workflow_dispatch' &&
        github.ref == 'refs/heads/integration/nlc-production-baseline-20261219') ||
-      (github.event_name == 'pull_request' &&
-       github.event.pull_request.head.repo.full_name == github.repository &&
-       github.event.pull_request.head.ref == 'integration/nlc-production-baseline-20261219')
+      (github.event_name == 'push' &&
+       github.ref == 'refs/heads/integration/nlc-production-baseline-20261219')
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:

@@ -237,6 +237,34 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str, str]:
     return migration_password, audit_password, app_password
 
 
+async def _assert_empty_public_schema(owner_url: str) -> None:
+    """Refuse to call a rehearsal fresh when its parent already has app objects."""
+    dsn, args = _connect_args(owner_url)
+    connection = await asyncpg.connect(dsn, **args)
+    try:
+        state = await connection.fetchrow(
+            """
+            SELECT
+                to_regclass('public.alembic_version') IS NOT NULL AS has_alembic_version,
+                (
+                    SELECT count(*)
+                      FROM pg_class c
+                      JOIN pg_namespace n ON n.oid = c.relnamespace
+                     WHERE n.nspname = 'public'
+                       AND c.relkind IN ('r', 'p', 'v', 'm', 'S', 'f')
+                ) AS public_relations
+            """
+        )
+        if state["has_alembic_version"] or int(state["public_relations"]) != 0:
+            raise RuntimeError(
+                "Fresh-install parent is not empty: "
+                f"alembic_version={state['has_alembic_version']}, "
+                f"public_relations={state['public_relations']}."
+            )
+    finally:
+        await connection.close()
+
+
 async def _current_alembic_heads(owner_url: str) -> list[str]:
     dsn, args = _connect_args(owner_url)
     connection = await asyncpg.connect(dsn, **args)
@@ -346,6 +374,7 @@ def main() -> None:
             raise RuntimeError("Disposable Neon child branch did not become ready.")
 
         owner_url = _connection_uri(branch_id, endpoint_id, "neondb_owner")
+        asyncio.run(_assert_empty_public_schema(owner_url))
         migration_password, audit_password, app_password = asyncio.run(_bootstrap_roles(owner_url))
         owner_parts = make_url(owner_url)
         migration_url = owner_parts.set(
