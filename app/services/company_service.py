@@ -444,6 +444,118 @@ class CompanyService(BaseService[Company]):
         await self.db.refresh(company)
         return company
 
+    async def revoke_private_company_classification(
+        self,
+        company_id: uuid.UUID,
+    ) -> Company:
+        """Fail closed when the Articles or membership basis needs re-review."""
+        result = await self.db.execute(
+            select(Company)
+            .where(
+                Company.id == company_id,
+                Company.company_type == CompanyType.PRIVATE_LIMITED,
+            )
+            .with_for_update()
+        )
+        company = result.scalar_one_or_none()
+        if company is None:
+            raise ValueError("Only an existing PRIVATE_LIMITED company can be reviewed in NLC.")
+
+        company.private_company_share_transfer_restriction_verified = False
+        company.private_company_share_transfer_restriction_evidence_ref = None
+        company.private_company_public_invitation_prohibition_verified = False
+        company.private_company_public_invitation_prohibition_evidence_ref = None
+        company.private_company_member_limit_verified = False
+        company.private_company_member_count = None
+        company.private_company_member_limit_evidence_ref = None
+        company.private_company_employee_exclusion_verified = False
+        company.private_company_joint_holders_counted_once_verified = False
+        company.private_company_opc_exclusion_verified = False
+        company.private_company_opc_exclusion_evidence_ref = None
+        company.private_company_formation_minimum_verified = False
+        company.private_company_classification_verified_at = None
+        company.private_company_classification_verified_by = None
+        await invalidate_company_score(self.db, company_id)
+        await self.db.flush()
+        await self.db.refresh(company)
+        return company
+
+    async def record_private_company_classification(
+        self,
+        company_id: uuid.UUID,
+        *,
+        articles_share_transfer_restriction_verified: bool,
+        articles_public_invitation_prohibition_verified: bool,
+        member_limit_verified: bool,
+        employee_members_excluded: bool,
+        joint_holders_counted_once: bool,
+        one_person_company_excluded_verified: bool,
+        formation_by_two_or_more_persons_verified: bool,
+        member_count: int,
+        articles_evidence_ref: str,
+        member_register_evidence_ref: str,
+        company_registration_evidence_ref: str,
+        reviewed_by: uuid.UUID,
+    ) -> Company:
+        """Persist a reviewer-backed Companies Act section 2(1)(t) classification."""
+        confirmations = (
+            articles_share_transfer_restriction_verified,
+            articles_public_invitation_prohibition_verified,
+            member_limit_verified,
+            employee_members_excluded,
+            joint_holders_counted_once,
+            one_person_company_excluded_verified,
+            formation_by_two_or_more_persons_verified,
+        )
+        if any(value is not True for value in confirmations):
+            raise ValueError(
+                "Private-company classification requires all section 2(1)(t) criteria to be verified."
+            )
+        if not 1 <= member_count <= 50:
+            raise ValueError(
+                "The verified member count must be between 1 and 50, excluding employees and counting joint holders once."
+            )
+        if (
+            not articles_evidence_ref.strip()
+            or not member_register_evidence_ref.strip()
+            or not company_registration_evidence_ref.strip()
+        ):
+            raise ValueError(
+                "Articles, register-of-members and RJSC incorporation evidence references are required."
+            )
+
+        result = await self.db.execute(
+            select(Company)
+            .where(
+                Company.id == company_id,
+                Company.company_type == CompanyType.PRIVATE_LIMITED,
+            )
+            .with_for_update()
+        )
+        company = result.scalar_one_or_none()
+        if company is None:
+            raise ValueError("Only an existing PRIVATE_LIMITED company can be classified in NLC.")
+
+        reviewed_at = datetime.now(UTC)
+        company.private_company_share_transfer_restriction_verified = True
+        company.private_company_share_transfer_restriction_evidence_ref = articles_evidence_ref.strip()
+        company.private_company_public_invitation_prohibition_verified = True
+        company.private_company_public_invitation_prohibition_evidence_ref = articles_evidence_ref.strip()
+        company.private_company_member_limit_verified = True
+        company.private_company_member_count = member_count
+        company.private_company_member_limit_evidence_ref = member_register_evidence_ref.strip()
+        company.private_company_employee_exclusion_verified = True
+        company.private_company_joint_holders_counted_once_verified = True
+        company.private_company_opc_exclusion_verified = True
+        company.private_company_formation_minimum_verified = True
+        company.private_company_opc_exclusion_evidence_ref = company_registration_evidence_ref.strip()
+        company.private_company_classification_verified_at = reviewed_at
+        company.private_company_classification_verified_by = reviewed_by
+        await invalidate_company_score(self.db, company_id)
+        await self.db.flush()
+        await self.db.refresh(company)
+        return company
+
     # ── READ ──────────────────────────────────────────────────────
 
     async def get_with_relations(
@@ -474,7 +586,10 @@ class CompanyService(BaseService[Company]):
                 selectinload(Company.engagements),
                 selectinload(Company.statutory_registers),
             )
-            .where(Company.id == company_id)
+            .where(
+                Company.id == company_id,
+                Company.company_type == CompanyType.PRIVATE_LIMITED,
+            )
         )
         if refresh:
             statement = statement.execution_options(populate_existing=True)
@@ -488,7 +603,8 @@ class CompanyService(BaseService[Company]):
         """Fetch company by RJSC registration number (unique)."""
         result = await self.db.execute(
             select(Company).where(
-                Company.registration_number == registration_number.strip().upper()
+                Company.registration_number == registration_number.strip().upper(),
+                Company.company_type == CompanyType.PRIVATE_LIMITED,
             )
         )
         return result.scalar_one_or_none()
@@ -514,7 +630,10 @@ class CompanyService(BaseService[Company]):
         company_ids_filter: used for client roles (from JWT).
         search: full-text search on company name or registration number.
         """
-        filters: list[ColumnElement[bool]] = [Company.is_active.is_(True)]
+        filters: list[ColumnElement[bool]] = [
+            Company.is_active.is_(True),
+            Company.company_type == CompanyType.PRIVATE_LIMITED,
+        ]
 
         if risk_band:
             filters.append(Company.current_risk_band == risk_band)  # type: ignore
