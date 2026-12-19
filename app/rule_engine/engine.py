@@ -2115,6 +2115,9 @@ class NLCRuleEngine:
         return c.agm_extension_granted_until
 
     def _run_agm_rules(self, c: CompanyProfile) -> None:
+        # Always initialise the verified-fact set: court-order evidence is optional,
+        # but first-AGM deadline anchoring below also depends on verified dates.
+        verified_keys = set(getattr(c, "verified_fact_keys", ()) or ())
         # Section 81 deadlines depend on a complete, verified AGM history.
         # Missing history is an explicit UNKNOWN review state, not an assumed
         # absence of meetings and not a deadline breach.
