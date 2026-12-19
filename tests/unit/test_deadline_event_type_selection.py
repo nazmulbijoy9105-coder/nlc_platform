@@ -11,6 +11,13 @@ from app.rule_engine.deadlines import (
 )
 
 
+@pytest.fixture(autouse=True)
+def reset_deadline_registry():
+    configure_deadline_registry(())
+    yield
+    configure_deadline_registry(())
+
+
 def _definition(event_type: str, months: int) -> DeadlineDefinition:
     return DeadlineDefinition(
         rule_id="AR-001",
