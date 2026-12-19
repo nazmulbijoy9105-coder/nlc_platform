@@ -2,7 +2,7 @@
   "schema_version": "1.1.0",
   "register_type": "85_RULE_PROVISION_LEVEL_AMENDMENT_AND_OPERATIVE_INTERVAL_REGISTER",
   "jurisdiction": "BD",
-  "as_of_date": "2026-12-09",
+  "as_of_date": "2026-12-19",
   "source_workpack_revision": "research/85-rule-source-evidence-contracts-20261118",
   "canonical_rule_count": 85,
   "status_policy": "FAIL_CLOSED_NO_INFERRED_OPERATIVE_INTERVALS",
