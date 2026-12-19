@@ -121,7 +121,12 @@ def test_product_allowlisted_rule_can_score_in_controlled_release_fixture(monkey
 
     eligible = engine._eligible_scoring_flags([flag])
     assert eligible == [flag]
-    assert engine._category_deductions(eligible)["AGM"] == 10
+    score = engine._calculate_score(
+        [flag], CompanyProfile(company_id="unapproved-agm", company_name="Unapproved Ltd.")
+    )
+    assert score.category_deductions["AGM"] == 0
+    assert score.final_score is None
+    assert score.risk_band == Severity.NOT_EVALUATED
 
 
 def test_product_allowlisted_black_fact_can_activate_authorized_override(monkeypatch):
@@ -140,7 +145,7 @@ def test_product_allowlisted_black_fact_can_activate_authorized_override(monkeyp
     )
 
     assert score.override_applied is False
-    assert score.override_reason is None
+    assert score.override_reason == "LEGAL_APPROVAL_SNAPSHOT_INCOMPLETE"
     assert score.final_score is None
     assert score.risk_band == Severity.NOT_EVALUATED
 
