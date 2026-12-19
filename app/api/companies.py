@@ -252,6 +252,7 @@ class CompanyResponse(BaseModel):
     compliance_score: int | None
     band: str | None
     evaluation_status: str = "NOT_EVALUATED"
+    legal_evaluation_status: str = "NOT_EVALUATED"
     score_label: str = "Screening score"
     screening_only: bool = True
     legal_advice: bool = False
@@ -913,6 +914,7 @@ async def evaluate_company(company_id: uuid.UUID, request: Request, current_user
         evaluation_hash=evaluation_run.score_hash if evaluation_run else result.get("evaluation_hash"),
         evaluation_run_status=_evaluation_run_response_status(company, evaluation_run) or result.get("evaluation_run_status"),
         evaluation_status=evaluation_status,
+        legal_evaluation_status=result.get("legal_evaluation_status", "NOT_EVALUATED"),
         evaluation_calculated_at=evaluation_run.calculated_at.isoformat() if evaluation_run else result.get("evaluation_calculated_at"),
         engine_version=evaluation_run.engine_version if evaluation_run else result.get("engine_version"),
         ilrmf_version=(evaluation_run.score_breakdown_snapshot or {}).get("ilrmf_version") if evaluation_run and isinstance(evaluation_run.score_breakdown_snapshot, dict) else result.get("ilrmf_version"),
@@ -956,6 +958,10 @@ async def get_compliance(company_id: uuid.UUID, db: AsyncSession = Depends(get_d
         evaluation_hash=evaluation_run.score_hash if evaluation_run else None,
         evaluation_run_status=_evaluation_run_response_status(company, evaluation_run),
         evaluation_status=evaluation_status,
+        legal_evaluation_status=score_snapshot.get(
+            "legal_evaluation_status",
+            "RELEASED" if score_is_current else "NOT_EVALUATED",
+        ),
         evaluation_calculated_at=evaluation_run.calculated_at.isoformat() if evaluation_run else None,
         engine_version=evaluation_run.engine_version if evaluation_run else None,
         ilrmf_version=score_snapshot.get("ilrmf_version"),
