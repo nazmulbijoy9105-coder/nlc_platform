@@ -60,5 +60,5 @@ def test_first_annual_list_status_has_an_evidence_gated_api_write_path():
     assert "FirstAnnualListVerifyStatusRequest" in source
     assert "company.first_annual_list_status_verified_by = current_user.id" in source
     assert "company.first_annual_list_status_verified_at = datetime.now(UTC)" in source
-    assert "company.first_annual_list_status_evidence_ref = body.evidence_ref.strip()" in source
+    assert "company.first_annual_list_status_evidence_ref = evidence_ref" in source
     assert "await ensure_staff_company_scope(company_id, current_user, db)" in source
