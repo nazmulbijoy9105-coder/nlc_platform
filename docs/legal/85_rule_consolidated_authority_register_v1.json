@@ -390,9 +390,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -679,9 +682,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -963,9 +969,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -1295,9 +1304,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -1738,9 +1750,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -2188,9 +2203,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -2638,9 +2656,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -3115,7 +3136,10 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
       "excluded_provision_candidates": [
         {
@@ -3123,7 +3147,7 @@
           "reason": "Section 89 concerns minutes; it is not the AGM quorum provision. Retain s.89 under AGM-006 only."
         }
       ],
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -3401,9 +3425,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -3720,7 +3747,10 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
       "excluded_provision_candidates": [
         {
@@ -3731,7 +3761,7 @@
       "unresolved_items": [
         "Citation correction: section 130 is not supported for adjourned-meeting notice. Section 85(1)(a) is only a candidate; the operative Articles and adjournment-specific requirements must be reviewed."
       ],
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -4024,9 +4054,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -4331,7 +4364,10 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
       "excluded_provision_candidates": [
         {
@@ -4339,7 +4375,7 @@
           "reason": "Section 346 is the Registrar's defunct-company strike-off procedure, not the annual-return obligation. Annual return duty is s.36 read with Schedule X; strike-off process is separate and should be handled by ESC rules."
         }
       ],
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -4644,7 +4680,10 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
       "excluded_provision_candidates": [
         {
@@ -4652,7 +4691,7 @@
           "reason": "Section 346 is the Registrar's defunct-company strike-off procedure, not the annual-return obligation. Annual return duty is s.36 read with Schedule X; strike-off process is separate and should be handled by ESC rules."
         }
       ],
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -4920,9 +4959,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -5202,9 +5244,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -5516,9 +5561,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -5836,9 +5884,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -6115,9 +6166,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -6391,9 +6445,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -6621,9 +6678,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": null
+        "legacy_evidence_path": null,
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -6878,9 +6938,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": null
+        "legacy_evidence_path": null,
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -7108,9 +7171,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": null
+        "legacy_evidence_path": null,
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -7397,9 +7463,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -7687,9 +7756,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -7977,9 +8049,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -8257,7 +8332,10 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": null
+        "legacy_evidence_path": null,
+        "source_capture_sha256": "72ae5382fa965d5515a880727f56c9f06811bce8bebc30669cb8794abdf96ab9",
+        "source_capture_source_id": "SRC-794eff44a6487e87",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
       "source_hash": "72ae5382fa965d5515a880727f56c9f06811bce8bebc30669cb8794abdf96ab9",
       "source_hash_source_id": "SRC-794eff44a6487e87",
@@ -8573,7 +8651,10 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": null
+        "legacy_evidence_path": null,
+        "source_capture_sha256": "d57cc282ab771c1caa34883a8ebe737ac98ff66c06608fd44a03c766a2ed5ed4",
+        "source_capture_source_id": "BD_BSEC_CGC_2018",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
       "source_hash": "d57cc282ab771c1caa34883a8ebe737ac98ff66c06608fd44a03c766a2ed5ed4",
       "source_hash_source_id": "BD_BSEC_CGC_2018",
@@ -8903,7 +8984,10 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": null
+        "legacy_evidence_path": null,
+        "source_capture_sha256": "d57cc282ab771c1caa34883a8ebe737ac98ff66c06608fd44a03c766a2ed5ed4",
+        "source_capture_source_id": "BD_BSEC_CGC_2018",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
       "source_hash": "d57cc282ab771c1caa34883a8ebe737ac98ff66c06608fd44a03c766a2ed5ed4",
       "source_hash_source_id": "BD_BSEC_CGC_2018",
@@ -9221,7 +9305,10 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": null
+        "legacy_evidence_path": null,
+        "source_capture_sha256": "d57cc282ab771c1caa34883a8ebe737ac98ff66c06608fd44a03c766a2ed5ed4",
+        "source_capture_source_id": "BD_BSEC_CGC_2018",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
       "source_hash": "d57cc282ab771c1caa34883a8ebe737ac98ff66c06608fd44a03c766a2ed5ed4",
       "source_hash_source_id": "BD_BSEC_CGC_2018",
@@ -9604,9 +9691,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -10000,9 +10090,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -10313,9 +10406,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -10607,9 +10703,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -11003,9 +11102,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -11414,9 +11516,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -11696,9 +11801,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -12055,9 +12163,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -12379,9 +12490,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -12813,9 +12927,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -13174,9 +13291,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -13445,9 +13565,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -13696,9 +13819,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -14146,9 +14272,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -14445,9 +14574,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -14728,9 +14860,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -15047,9 +15182,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": null
+        "legacy_evidence_path": null,
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -15371,9 +15509,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": null
+        "legacy_evidence_path": null,
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -15664,9 +15805,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": null
+        "legacy_evidence_path": null,
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -15894,9 +16038,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": null
+        "legacy_evidence_path": null,
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -16127,9 +16274,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": null
+        "legacy_evidence_path": null,
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -16414,7 +16564,10 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": null
+        "legacy_evidence_path": null,
+        "source_capture_sha256": "9f46f7b4e8786611b3a1fcfeaffd4dbc443e40b64e00b4b993790d139934de54",
+        "source_capture_source_id": "SRC-e047ceec82f33a01",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
       "rjsc_scope": {
         "scope_version": "RJSC_SCOPE_2026-11-24.1",
@@ -16777,9 +16930,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -17117,9 +17273,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -17428,9 +17587,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -17689,7 +17851,10 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": null
+        "legacy_evidence_path": null,
+        "source_capture_sha256": "23dd3f50cfe1ea67747fc933e890f55f0230d8b104dc3e8db63a000ae5eee59f",
+        "source_capture_source_id": "SRC-8bfb709675d8b51b",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
       "source_hash": "23dd3f50cfe1ea67747fc933e890f55f0230d8b104dc3e8db63a000ae5eee59f",
       "source_hash_source_id": "SRC-8bfb709675d8b51b",
@@ -18319,9 +18484,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -18765,9 +18933,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": null
+        "legacy_evidence_path": null,
+        "source_capture_sha256": "b22fa1b57681ff79e11b6efb9edfd8b000c15db23aafd512a92d7179ed5cee07",
+        "source_capture_source_id": "SRC-b93cacbb37271cae",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "f7ac2be5cec95e7648e77d1047cc7b844121691d3e7d3b23dadb4ca936001f4d",
+      "source_hash": "b22fa1b57681ff79e11b6efb9edfd8b000c15db23aafd512a92d7179ed5cee07",
       "source_hash_source_id": "SRC-b93cacbb37271cae",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -19211,9 +19382,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": null
+        "legacy_evidence_path": null,
+        "source_capture_sha256": "b22fa1b57681ff79e11b6efb9edfd8b000c15db23aafd512a92d7179ed5cee07",
+        "source_capture_source_id": "SRC-b93cacbb37271cae",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "f7ac2be5cec95e7648e77d1047cc7b844121691d3e7d3b23dadb4ca936001f4d",
+      "source_hash": "b22fa1b57681ff79e11b6efb9edfd8b000c15db23aafd512a92d7179ed5cee07",
       "source_hash_source_id": "SRC-b93cacbb37271cae",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -19455,9 +19629,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": null
+        "legacy_evidence_path": null,
+        "source_capture_sha256": "b22fa1b57681ff79e11b6efb9edfd8b000c15db23aafd512a92d7179ed5cee07",
+        "source_capture_source_id": "SRC-b93cacbb37271cae",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "f7ac2be5cec95e7648e77d1047cc7b844121691d3e7d3b23dadb4ca936001f4d",
+      "source_hash": "b22fa1b57681ff79e11b6efb9edfd8b000c15db23aafd512a92d7179ed5cee07",
       "source_hash_source_id": "SRC-b93cacbb37271cae",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -19739,9 +19916,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -20041,9 +20221,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -20325,9 +20508,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -20688,9 +20874,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -21004,9 +21193,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -21280,9 +21472,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -21556,9 +21751,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -21832,9 +22030,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -22145,9 +22346,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -22464,9 +22668,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -22772,9 +22979,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -23012,9 +23222,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": null
+        "legacy_evidence_path": null,
+        "source_capture_sha256": "c32439e8ba7def011bb5bb0f6e3aaf7e62d2e533862cd720eef40341390b2612",
+        "source_capture_source_id": "SRC-67c0507d721695c4",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "323499e232db743602ec2f0ad904f927e084530a0fdc3b55f15b35055915ad3e",
+      "source_hash": "c32439e8ba7def011bb5bb0f6e3aaf7e62d2e533862cd720eef40341390b2612",
       "source_hash_source_id": "SRC-67c0507d721695c4",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -23329,9 +23542,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": null
+        "legacy_evidence_path": null,
+        "source_capture_sha256": "ed52b161e172f630ad48f168457cc8e208377cb40b034603f3c517604db345ee",
+        "source_capture_source_id": "SRC-1f6cd87d2e789c4a",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "d26d5bbb5b2e27119c011d58c91e330aaf7307247df297d59d63cb68eada6f5a",
+      "source_hash": "ed52b161e172f630ad48f168457cc8e208377cb40b034603f3c517604db345ee",
       "source_hash_source_id": "SRC-1f6cd87d2e789c4a",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -23569,9 +23785,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": null
+        "legacy_evidence_path": null,
+        "source_capture_sha256": "c32439e8ba7def011bb5bb0f6e3aaf7e62d2e533862cd720eef40341390b2612",
+        "source_capture_source_id": "SRC-67c0507d721695c4",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "323499e232db743602ec2f0ad904f927e084530a0fdc3b55f15b35055915ad3e",
+      "source_hash": "c32439e8ba7def011bb5bb0f6e3aaf7e62d2e533862cd720eef40341390b2612",
       "source_hash_source_id": "SRC-67c0507d721695c4",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -23853,9 +24072,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": null
+        "legacy_evidence_path": null,
+        "source_capture_sha256": "c32439e8ba7def011bb5bb0f6e3aaf7e62d2e533862cd720eef40341390b2612",
+        "source_capture_source_id": "SRC-67c0507d721695c4",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "323499e232db743602ec2f0ad904f927e084530a0fdc3b55f15b35055915ad3e",
+      "source_hash": "c32439e8ba7def011bb5bb0f6e3aaf7e62d2e533862cd720eef40341390b2612",
       "source_hash_source_id": "SRC-67c0507d721695c4",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -24062,9 +24284,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": null
+        "legacy_evidence_path": null,
+        "source_capture_sha256": "e268a2d84222ee969c56899e4a6cef451641849dd36fdaeba344e1572a44633b",
+        "source_capture_source_id": "SRC-b82b72d0e1d0f1a4",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "0af2b3047e734ffcddae12b081e128a4ef2131ea283d36a2ac71ea1f84d6804a",
+      "source_hash": "e268a2d84222ee969c56899e4a6cef451641849dd36fdaeba344e1572a44633b",
       "source_hash_source_id": "SRC-b82b72d0e1d0f1a4",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -24271,9 +24496,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": null
+        "legacy_evidence_path": null,
+        "source_capture_sha256": "e268a2d84222ee969c56899e4a6cef451641849dd36fdaeba344e1572a44633b",
+        "source_capture_source_id": "SRC-b82b72d0e1d0f1a4",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "0af2b3047e734ffcddae12b081e128a4ef2131ea283d36a2ac71ea1f84d6804a",
+      "source_hash": "e268a2d84222ee969c56899e4a6cef451641849dd36fdaeba344e1572a44633b",
       "source_hash_source_id": "SRC-b82b72d0e1d0f1a4",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -24647,9 +24875,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -25039,7 +25270,10 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "76fb0baa2122930c66d054da5a9d18c4e1b0a5cf47ff8f281c2618959b1a21eb",
+        "source_capture_source_id": "BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
       "source_hash": "76fb0baa2122930c66d054da5a9d18c4e1b0a5cf47ff8f281c2618959b1a21eb",
       "source_hash_source_id": "BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE",
@@ -25378,7 +25612,10 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
       "excluded_amendment_candidates": [
         {
@@ -25387,7 +25624,7 @@
           "reason": "Original Gazette s.4 inserts new Companies Act s.38(3A); it does not amend the rule's cited s.38(4) or s.38(7) text. Retain only if a qualified reviewer identifies an indirect effect."
         }
       ],
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -25725,7 +25962,10 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
       "excluded_amendment_candidates": [
         {
@@ -25734,7 +25974,7 @@
           "reason": "Original Gazette s.4 inserts new Companies Act s.38(3A); it does not amend the rule's cited s.38(4) or s.38(7) text. Retain only if a qualified reviewer identifies an indirect effect."
         }
       ],
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -26090,7 +26330,10 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
       "excluded_amendment_candidates": [
         {
@@ -26099,7 +26342,7 @@
           "reason": "Original Gazette s.4 inserts new Companies Act s.38(3A); it does not amend the rule's cited s.38(4) or s.38(7) text. Retain only if a qualified reviewer identifies an indirect effect."
         }
       ],
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -26405,9 +26648,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv"
+        "legacy_evidence_path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
+        "source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "source_capture_source_id": "SRC-618b6f0bce839c6c",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -26701,9 +26947,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": null
+        "legacy_evidence_path": null,
+        "source_capture_sha256": "ed52b161e172f630ad48f168457cc8e208377cb40b034603f3c517604db345ee",
+        "source_capture_source_id": "SRC-1f6cd87d2e789c4a",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "d26d5bbb5b2e27119c011d58c91e330aaf7307247df297d59d63cb68eada6f5a",
+      "source_hash": "ed52b161e172f630ad48f168457cc8e208377cb40b034603f3c517604db345ee",
       "source_hash_source_id": "SRC-1f6cd87d2e789c4a",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
@@ -27001,9 +27250,12 @@
         "workpack_rule_path": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
         "provenance_manifest_path": "docs/legal/85_rule_provenance_manifest.json",
         "interval_register_path": "docs/legal/85_rule_operating_interval_register_v1.json",
-        "legacy_evidence_path": null
+        "legacy_evidence_path": null,
+        "source_capture_sha256": "ed52b161e172f630ad48f168457cc8e208377cb40b034603f3c517604db345ee",
+        "source_capture_source_id": "SRC-1f6cd87d2e789c4a",
+        "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
       },
-      "source_hash": "d26d5bbb5b2e27119c011d58c91e330aaf7307247df297d59d63cb68eada6f5a",
+      "source_hash": "ed52b161e172f630ad48f168457cc8e208377cb40b034603f3c517604db345ee",
       "source_hash_source_id": "SRC-1f6cd87d2e789c4a",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     }
