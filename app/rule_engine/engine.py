@@ -5197,11 +5197,13 @@ class NLCRuleEngine:
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                 description=(
                     "The company profile reports that financial statements were not "
-                    "filed. No authenticated RJSC filing search, filing receipt or "
-                    "registry-unavailability record is bound to this field. Verify "
-                    "the Section 190 filing obligation, the applicable AGM/last due "
-                    "date, the filing receipt and any correction or extension before "
-                    "determining a default."
+                    "filed. Section 190(1) runs 30 days from AGM presentation, or, "
+                    "where no AGM is held, from the latest date by which the AGM "
+                    "should have been held. Section 190(2) also requires the relevant "
+                    "statement where the balance sheet is not approved or the AGM "
+                    "is not held. No authenticated RJSC filing search, receipt or "
+                    "statutory due-date evidence is bound to this profile field; "
+                    "therefore this remains an evidence-review prompt, not a breach."
                 ),
                 statutory_basis="Section 190, Companies Act 1994 (Bangladesh)",
                 state=RuleState.UNKNOWN,
@@ -5213,7 +5215,8 @@ class NLCRuleEngine:
                     "required_evidence": [
                         "AUTHENTICATED_RJSC_FILING_SEARCH_OR_RESPONSE",
                         "FILING_RECEIPT_OR_ACKNOWLEDGEMENT",
-                        "AGM_OR_STATUTORY_DUE_DATE_EVIDENCE",
+                        "AGM_PRESENTATION_DATE_OR_LATEST_LAWFUL_AGM_DUE_DATE_IF_NO_AGM",
+                        "SECTION_190_2_NON_APPROVAL_OR_NO_AGM_STATEMENT_IF_APPLICABLE",
                         "EXTENSION_OR_COURT_ORDER_IF_ANY",
                     ],
                 },
