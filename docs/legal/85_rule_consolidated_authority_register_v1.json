@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "register_id": "NLC_BD_85_RULE_CONSOLIDATED_LEGAL_AUTHORITY_REGISTER",
   "jurisdiction": "BD",
-  "as_of_date": "2026-12-11",
+  "as_of_date": "2026-12-19",
   "canonical_rule_count": 85,
   "status_policy": "FAIL_CLOSED_NO_INFERRED_LEGAL_VERIFICATION",
   "legal_verification_status": "NOT_ESTABLISHED",
@@ -71,8 +71,8 @@
     },
     "operative_interval_register": {
       "path": "docs/legal/85_rule_operating_interval_register_v1.json",
-      "blob_sha": "f20c25363494739ed37fe8593041c7832f7731bc",
-      "as_of_date": "2026-11-18"
+      "blob_sha": "7e7956f87ebd3ab533f2cb371816feee2edbfd49",
+      "as_of_date": "2026-12-19"
     },
     "legacy_authority_evidence_register": {
       "path": "docs/legal/authority-register/NLC_RJSC_59_authority_evidence_register_2026-11-28.csv",
