@@ -4870,7 +4870,7 @@ class NLCRuleEngine:
                 rule_id="DIR-005", flag_code="DIRECTOR_INTEREST_REGISTER_REQUIRES_REVIEW",
                 severity=Severity.NOT_EVALUATED, score_impact=0,
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                description="Section 130(1) requires disclosure of a director interest in a covered contract or arrangement; s.130(3) requires a separate register of covered contracts. The private-company exclusion and public-company-subsidiary proviso must be checked before applicability.",
+                description="Section 130(1) requires disclosure of a director interest in a covered contract or arrangement; s.130(3) requires a separate register of covered contracts. Applicability depends on whether the contract/arrangement falls within s.130(1).",
                 statutory_basis="Sections 130(1), 130(3) and 130(4), Companies Act 1994 (Bangladesh)",
                 state=RuleState.REQUIRES_LAWYER_JUDGMENT, eval_state="UNKNOWN"))
         if c.register_of_contracts is False:
@@ -4878,7 +4878,7 @@ class NLCRuleEngine:
                 rule_id="DIR-006", flag_code="REGISTER_OF_CONTRACTS_REQUIRES_REVIEW",
                 severity=Severity.NOT_EVALUATED, score_impact=0,
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                description="Section 130(3) requires a separate register only for contracts/arrangements covered by s.130(1), subject to the private-company exclusion and public-company-subsidiary proviso. It is not a universal register of all contracts.",
+                description="Section 130(3) requires a separate register only for contracts/arrangements covered by s.130(1), without a private-company exclusion. It is not a universal register of all contracts.",
                 statutory_basis="Sections 130(1) and 130(3), Companies Act 1994 (Bangladesh)",
                 state=RuleState.REQUIRES_LAWYER_JUDGMENT, eval_state="UNKNOWN"))
         if c.voluntary_winding_up:
