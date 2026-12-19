@@ -241,6 +241,11 @@ class CompanyProfile:
     company_id: str
     company_name: str
     company_type: str = "PRIVATE_LIMITED"
+    private_company_classification_review_required: bool = False
+    private_company_classification_verified: bool = False
+    private_company_classification_evidence_refs: dict[str, str] = field(default_factory=dict)
+    # Section 36(1) applies only where share capital is independently verified.
+    has_share_capital: bool | None = None
     incorporation_date: date | None = None
     financial_year_end: Optional[date] = field(default=None)
     agm_count: int | None = None
@@ -258,6 +263,22 @@ class CompanyProfile:
     agm_court_order_lawyer_decision: dict[str, Any] | None = None
     articles_version_at_meeting: str | None = None
     last_agm_date: Optional[date] = None
+    # Section 36(3): first/only ordinary general meeting in the calendar year.
+    annual_list_anchor_date: date | None = None
+    annual_list_anchor_verified: bool = False
+    annual_list_anchor_evidence_ref: str | None = None
+    first_annual_list_filed: bool | None = None
+    first_annual_list_filed_date: date | None = None
+    first_annual_list_status_verified: bool = False
+    first_annual_list_status_evidence_ref: str | None = None
+    first_annual_list_status_verified_at: date | None = None
+    first_annual_list_status_verified_by: str | None = None
+    annual_list_filed: bool | None = None
+    annual_list_filed_date: date | None = None
+    annual_list_filing_status_verified: bool = False
+    annual_list_filing_status_evidence_ref: str | None = None
+    annual_list_filing_status_verified_at: date | None = None
+    annual_list_filing_status_verified_by: str | None = None
     agm_extension_granted_until: date | None = None
     agm_extension_application_date: date | None = None
     agm_extension_verified: bool = False
@@ -1140,10 +1161,22 @@ class NLCRuleEngine:
         # companies. Do not run public, one-person or foreign-branch profiles
         # through RJSC rules, scoring, risk or rescue workflows.
         company_type = str(getattr(company.company_type, "value", company.company_type)).upper()
-        if company_type != "PRIVATE_LIMITED":
+        classification_review_required = (
+            getattr(company, "private_company_classification_review_required", False) is True
+        )
+        classification_verified = (
+            getattr(company, "private_company_classification_verified", False) is True
+        )
+        if company_type != "PRIVATE_LIMITED" or (
+            classification_review_required and not classification_verified
+        ):
             blocked_profile = replace(company, legal_proposition_load_failed=True)
             score = self._calculate_score([], blocked_profile)
-            score.override_reason = "COMPANY_TYPE_OUT_OF_SCOPE"
+            score.override_reason = (
+                "COMPANY_TYPE_OUT_OF_SCOPE"
+                if company_type != "PRIVATE_LIMITED"
+                else "PRIVATE_COMPANY_CLASSIFICATION_UNVERIFIED"
+            )
             return EngineOutput(
                 company_id=company.company_id,
                 evaluation_date=self.today,
@@ -1208,7 +1241,23 @@ class NLCRuleEngine:
             company, "qualified_legal_reviewer_ids", frozenset()
         )
 
+        from canonical_architecture.private_limited_applicability import (
+            is_private_limited_rule_assessment_eligible,
+            private_limited_rule_applicability,
+        )
+
         for flag in self._flags:
+            if not is_rjsc_rule_in_scope(flag.rule_id):
+                continue
+            applicability_record = private_limited_rule_applicability(flag.rule_id)
+            applicability_approved = is_private_limited_rule_assessment_eligible(flag.rule_id)
+            detail = dict(flag.detail or {})
+            detail["private_limited_applicability"] = {
+                "status": applicability_record.get("private_limited_applicability_status"),
+                "assessment_eligible": applicability_approved,
+                "registry_version": "PRIVATE_LIMITED_APPLICABILITY_2026-12-19.1",
+            }
+            flag.detail = detail
             # Legal authorization also governs non-scoring RJSC findings that
             # may enter rescue or counsel-review workflows. Scoring eligibility
             # remains independently restricted in _eligible_scoring_flags().
@@ -1270,7 +1319,8 @@ class NLCRuleEngine:
                 and application_assessment.get("status") == "READY_FOR_RULE_EVALUATION"
             )
             statutory_authorized = bool(
-                proposition_gate.get("authorized") is True
+                applicability_approved
+                and proposition_gate.get("authorized") is True
                 and temporal_selection_authorized
                 and application_ready
             )
@@ -1280,7 +1330,9 @@ class NLCRuleEngine:
             if not statutory_authorized:
                 detail.update({
                     "legal_validation_status": (
-                        "PENDING_REQUIRED_FACT_OR_EVIDENCE_VERIFICATION"
+                        "PENDING_PRIVATE_LIMITED_APPLICABILITY_REVIEW"
+                        if not applicability_approved
+                        else "PENDING_REQUIRED_FACT_OR_EVIDENCE_VERIFICATION"
                         if proposition_gate.get("authorized") is True
                         and temporal_selection_authorized
                         else "PENDING_COMPANY_EVENT_DATE_TEMPORAL_SELECTION"
