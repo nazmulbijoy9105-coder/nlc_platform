@@ -7450,7 +7450,7 @@
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
           "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
-          "rule_to_proposition_fit": "PRIMARY_TEXT_LOCATOR_REVIEWED; LEGAL_PROPOSITION_NOT_APPROVED"
+          "rule_to_proposition_fit": "PARTIAL_PRIMARY_TEXT_CHECK; RULE_TO_PROPOSITION_FIT_NOT_ESTABLISHED"
         },
         "legacy_59_row": {
           "recorded_basis": "Section 96, Companies Act 1994 (Bangladesh)",
@@ -7788,7 +7788,7 @@
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
           "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
-          "rule_to_proposition_fit": "PRIMARY_TEXT_LOCATOR_REVIEWED; LEGAL_PROPOSITION_NOT_APPROVED"
+          "rule_to_proposition_fit": "PARTIAL_PRIMARY_TEXT_CHECK; RULE_TO_PROPOSITION_FIT_NOT_ESTABLISHED"
         },
         "legacy_59_row": {
           "recorded_basis": "Section 95, Companies Act 1994 (Bangladesh)",
@@ -8141,7 +8141,7 @@
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
           "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
-          "rule_to_proposition_fit": "PRIMARY_TEXT_LOCATOR_REVIEWED; LEGAL_PROPOSITION_NOT_APPROVED"
+          "rule_to_proposition_fit": "PARTIAL_PRIMARY_TEXT_CHECK; RULE_TO_PROPOSITION_FIT_NOT_ESTABLISHED"
         },
         "legacy_59_row": {
           "recorded_basis": "Section 89, Companies Act 1994 (Bangladesh)",
@@ -9706,7 +9706,7 @@
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
           "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
-          "rule_to_proposition_fit": "PRIMARY_TEXT_LOCATOR_REVIEWED; LEGAL_PROPOSITION_NOT_APPROVED"
+          "rule_to_proposition_fit": "PARTIAL_PRIMARY_TEXT_CHECK; RULE_TO_PROPOSITION_FIT_NOT_ESTABLISHED"
         },
         "legacy_59_row": {
           "recorded_basis": "Sections 53, 54 and 56, Companies Act 1994 (Bangladesh)",
@@ -10176,7 +10176,7 @@
             "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
             "checked_on": "2026-12-19"
           },
-          "rule_to_proposition_fit": "PRIMARY_TEXT_LOCATOR_REVIEWED; LEGAL_PROPOSITION_NOT_APPROVED"
+          "rule_to_proposition_fit": "PARTIAL_PRIMARY_TEXT_CHECK; RULE_TO_PROPOSITION_FIT_NOT_ESTABLISHED"
         },
         "legacy_59_row": {
           "recorded_basis": "Section 159(1), Companies Act 1994 (Bangladesh)",
@@ -10644,7 +10644,7 @@
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
           "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
-          "rule_to_proposition_fit": "PRIMARY_TEXT_LOCATOR_REVIEWED; LEGAL_PROPOSITION_NOT_APPROVED"
+          "rule_to_proposition_fit": "PARTIAL_PRIMARY_TEXT_CHECK; RULE_TO_PROPOSITION_FIT_NOT_ESTABLISHED"
         },
         "legacy_59_row": {
           "recorded_basis": "Sections 59-60, Companies Act 1994 (Bangladesh)",
@@ -11047,7 +11047,7 @@
             "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
             "checked_on": "2026-12-19"
           },
-          "rule_to_proposition_fit": "PRIMARY_TEXT_LOCATOR_REVIEWED; LEGAL_PROPOSITION_NOT_APPROVED"
+          "rule_to_proposition_fit": "PARTIAL_PRIMARY_TEXT_CHECK; RULE_TO_PROPOSITION_FIT_NOT_ESTABLISHED"
         },
         "legacy_59_row": {
           "recorded_basis": "Section 88, Companies Act 1994 (Bangladesh)",
@@ -11426,7 +11426,7 @@
             "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
             "checked_on": "2026-12-19"
           },
-          "rule_to_proposition_fit": "PRIMARY_TEXT_LOCATOR_REVIEWED; LEGAL_PROPOSITION_NOT_APPROVED"
+          "rule_to_proposition_fit": "PARTIAL_PRIMARY_TEXT_CHECK; RULE_TO_PROPOSITION_FIT_NOT_ESTABLISHED"
         },
         "legacy_59_row": {
           "recorded_basis": "Section 172(1), read with Section 159, Companies Act 1994 (Bangladesh)",
@@ -12541,22 +12541,20 @@
           "artifact_source_id": "SRC-618b6f0bce839c6c"
         },
         "candidate_provisions": [
-          "115(1)",
           "115(2)"
         ],
         "amendment_events": [],
         "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
         "current_source_claim": {
-          "law": "Companies Act 1994 (Bangladesh), sections 115(1), 115(2)",
+          "law": "Section 115(2), Companies Act 1994 (Bangladesh)",
           "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), sections 115(1), 115(2)",
-          "requirement": "Section 115(1) requires an internal director/manager particulars register at the registered office. Section 115(2) requires initial particulars within 14 days of first appointment and changes within 14 days. Registrar filing is distinct from appointment validity.",
+          "requirement": "Section 115(1) requires an internal director/manager particulars register at the registered office. Section 115(2) requires initial particulars within 14 days of first appointment and changes within 14 days. Registrar filing is distinct from appointment validity. Section 115(1) internal-register maintenance is a separate obligation and is not this filing trigger.",
           "source_path": "canonical_architecture/statutory_rules.py",
           "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING"
         },
         "source_validation": {
           "jurisdiction": "BD",
           "candidate_exact_provisions": [
-            "115(1)",
             "115(2)"
           ],
           "confirmed_exact_provisions": [],
@@ -12601,7 +12599,7 @@
             "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
             "checked_on": "2026-12-19"
           },
-          "rule_to_proposition_fit": "PRIMARY_TEXT_LOCATOR_REVIEWED; LEGAL_PROPOSITION_NOT_APPROVED"
+          "rule_to_proposition_fit": "PARTIAL_PRIMARY_TEXT_CHECK; RULE_TO_PROPOSITION_FIT_NOT_ESTABLISHED"
         },
         "legacy_59_row": {
           "recorded_basis": "Section 90, Companies Act 1994 (Bangladesh)",
@@ -12998,22 +12996,20 @@
           "artifact_source_id": "SRC-618b6f0bce839c6c"
         },
         "candidate_provisions": [
-          "115(1)",
           "115(2)"
         ],
         "amendment_events": [],
         "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
         "current_source_claim": {
-          "law": "Companies Act 1994 (Bangladesh), sections 115(1), 115(2)",
+          "law": "Section 115(2), Companies Act 1994 (Bangladesh)",
           "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), sections 115(1), 115(2)",
-          "requirement": "Section 115(2) requires notice of a change in director particulars within 14 days. Establish legal effective cessation date and event type independently; non-filing does not itself determine cessation or liability.",
+          "requirement": "Section 115(2) requires notice of a change in director particulars within 14 days. Establish legal effective cessation date and event type independently; non-filing does not itself determine cessation or liability. Section 115(1) internal-register maintenance is a separate obligation and is not this filing trigger.",
           "source_path": "canonical_architecture/statutory_rules.py",
           "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING"
         },
         "source_validation": {
           "jurisdiction": "BD",
           "candidate_exact_provisions": [
-            "115(1)",
             "115(2)"
           ],
           "confirmed_exact_provisions": [],
@@ -13058,7 +13054,7 @@
             "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
             "checked_on": "2026-12-19"
           },
-          "rule_to_proposition_fit": "PRIMARY_TEXT_LOCATOR_REVIEWED; LEGAL_PROPOSITION_NOT_APPROVED"
+          "rule_to_proposition_fit": "PARTIAL_PRIMARY_TEXT_CHECK; RULE_TO_PROPOSITION_FIT_NOT_ESTABLISHED"
         },
         "legacy_59_row": {
           "recorded_basis": "Section 93, Companies Act 1994 (Bangladesh)",
@@ -13471,7 +13467,7 @@
             "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
             "checked_on": "2026-12-19"
           },
-          "rule_to_proposition_fit": "PRIMARY_TEXT_LOCATOR_REVIEWED; LEGAL_PROPOSITION_NOT_APPROVED"
+          "rule_to_proposition_fit": "PARTIAL_PRIMARY_TEXT_CHECK; RULE_TO_PROPOSITION_FIT_NOT_ESTABLISHED"
         },
         "legacy_59_row": {
           "recorded_basis": "Section 115(2), Companies Act 1994 (Bangladesh); 365-day threshold is NLC policy only",
@@ -13993,7 +13989,7 @@
             "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
             "checked_on": "2026-12-19"
           },
-          "rule_to_proposition_fit": "PRIMARY_TEXT_LOCATOR_REVIEWED; LEGAL_PROPOSITION_NOT_APPROVED"
+          "rule_to_proposition_fit": "PARTIAL_PRIMARY_TEXT_CHECK; RULE_TO_PROPOSITION_FIT_NOT_ESTABLISHED"
         },
         "legacy_59_row": {
           "recorded_basis": "Section 109, Companies Act 1994 (Bangladesh)",
@@ -14430,7 +14426,7 @@
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
           "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
-          "rule_to_proposition_fit": "PRIMARY_TEXT_LOCATOR_REVIEWED; LEGAL_PROPOSITION_NOT_APPROVED"
+          "rule_to_proposition_fit": "PARTIAL_PRIMARY_TEXT_CHECK; RULE_TO_PROPOSITION_FIT_NOT_ESTABLISHED"
         },
         "legacy_59_row": {
           "recorded_basis": "Section 130, Companies Act 1994 (Bangladesh)",
@@ -14767,7 +14763,7 @@
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
           "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
-          "rule_to_proposition_fit": "PRIMARY_TEXT_LOCATOR_REVIEWED; LEGAL_PROPOSITION_NOT_APPROVED"
+          "rule_to_proposition_fit": "PARTIAL_PRIMARY_TEXT_CHECK; RULE_TO_PROPOSITION_FIT_NOT_ESTABLISHED"
         },
         "legacy_59_row": {
           "recorded_basis": "Section 130, Companies Act 1994 (Bangladesh)",
@@ -15107,7 +15103,7 @@
             "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
             "checked_on": "2026-12-19"
           },
-          "rule_to_proposition_fit": "PRIMARY_TEXT_LOCATOR_REVIEWED; LEGAL_PROPOSITION_NOT_APPROVED"
+          "rule_to_proposition_fit": "PARTIAL_PRIMARY_TEXT_CHECK; RULE_TO_PROPOSITION_FIT_NOT_ESTABLISHED"
         },
         "legacy_59_row": {
           "recorded_basis": "Section 93(2), Companies Act 1994 (Bangladesh); section 92/Form IX mapping requires review",
@@ -15616,7 +15612,7 @@
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
           "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
-          "rule_to_proposition_fit": "PRIMARY_TEXT_LOCATOR_REVIEWED; LEGAL_PROPOSITION_NOT_APPROVED"
+          "rule_to_proposition_fit": "PARTIAL_PRIMARY_TEXT_CHECK; RULE_TO_PROPOSITION_FIT_NOT_ESTABLISHED"
         },
         "legacy_59_row": {
           "recorded_basis": "Sections 195 and 197; section 199 where related entities are included, Companies Act 1994 (Bangladesh)",
@@ -15967,7 +15963,7 @@
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
           "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
-          "rule_to_proposition_fit": "PRIMARY_TEXT_LOCATOR_REVIEWED; LEGAL_PROPOSITION_NOT_APPROVED"
+          "rule_to_proposition_fit": "PARTIAL_PRIMARY_TEXT_CHECK; RULE_TO_PROPOSITION_FIT_NOT_ESTABLISHED"
         },
         "legacy_59_row": {
           "recorded_basis": "Section 110, Companies Act 1994 (Bangladesh)",
@@ -16311,7 +16307,7 @@
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
           "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
-          "rule_to_proposition_fit": "PRIMARY_TEXT_LOCATOR_REVIEWED; LEGAL_PROPOSITION_NOT_APPROVED"
+          "rule_to_proposition_fit": "PARTIAL_PRIMARY_TEXT_CHECK; RULE_TO_PROPOSITION_FIT_NOT_ESTABLISHED"
         },
         "legacy_59_row": null,
         "commencement_instrument": {
@@ -16706,7 +16702,7 @@
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
           "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
-          "rule_to_proposition_fit": "PRIMARY_TEXT_LOCATOR_REVIEWED; LEGAL_PROPOSITION_NOT_APPROVED"
+          "rule_to_proposition_fit": "PARTIAL_PRIMARY_TEXT_CHECK; RULE_TO_PROPOSITION_FIT_NOT_ESTABLISHED"
         },
         "legacy_59_row": null,
         "commencement_instrument": {
@@ -17090,7 +17086,7 @@
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
           "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
-          "rule_to_proposition_fit": "PRIMARY_TEXT_LOCATOR_REVIEWED; LEGAL_PROPOSITION_NOT_APPROVED"
+          "rule_to_proposition_fit": "PARTIAL_PRIMARY_TEXT_CHECK; RULE_TO_PROPOSITION_FIT_NOT_ESTABLISHED"
         },
         "legacy_59_row": null,
         "commencement_instrument": {
@@ -17433,7 +17429,7 @@
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
           "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
-          "rule_to_proposition_fit": "PRIMARY_TEXT_LOCATOR_REVIEWED; LEGAL_PROPOSITION_NOT_APPROVED"
+          "rule_to_proposition_fit": "PARTIAL_PRIMARY_TEXT_CHECK; RULE_TO_PROPOSITION_FIT_NOT_ESTABLISHED"
         },
         "legacy_59_row": null,
         "commencement_instrument": {
@@ -17731,7 +17727,7 @@
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
           "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
-          "rule_to_proposition_fit": "PRIMARY_TEXT_LOCATOR_REVIEWED; LEGAL_PROPOSITION_NOT_APPROVED"
+          "rule_to_proposition_fit": "PARTIAL_PRIMARY_TEXT_CHECK; RULE_TO_PROPOSITION_FIT_NOT_ESTABLISHED"
         },
         "legacy_59_row": null,
         "commencement_instrument": {
@@ -21683,7 +21679,7 @@
             "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
             "checked_on": "2026-12-19"
           },
-          "rule_to_proposition_fit": "PRIMARY_TEXT_LOCATOR_REVIEWED; LEGAL_PROPOSITION_NOT_APPROVED"
+          "rule_to_proposition_fit": "PARTIAL_PRIMARY_TEXT_CHECK; RULE_TO_PROPOSITION_FIT_NOT_ESTABLISHED"
         },
         "legacy_59_row": {
           "recorded_basis": "Section 77, Companies Act 1994 (Bangladesh)",
@@ -22063,7 +22059,7 @@
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
           "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
-          "rule_to_proposition_fit": "PRIMARY_TEXT_LOCATOR_REVIEWED; LEGAL_PROPOSITION_NOT_APPROVED"
+          "rule_to_proposition_fit": "PARTIAL_PRIMARY_TEXT_CHECK; RULE_TO_PROPOSITION_FIT_NOT_ESTABLISHED"
         },
         "legacy_59_row": {
           "recorded_basis": "Section 34, Companies Act 1994 (Bangladesh)",
@@ -22411,7 +22407,7 @@
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
           "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
-          "rule_to_proposition_fit": "PRIMARY_TEXT_LOCATOR_REVIEWED; LEGAL_PROPOSITION_NOT_APPROVED"
+          "rule_to_proposition_fit": "PARTIAL_PRIMARY_TEXT_CHECK; RULE_TO_PROPOSITION_FIT_NOT_ESTABLISHED"
         },
         "legacy_59_row": {
           "recorded_basis": "Sections 34, 89, 115, 174, Companies Act 1994 (Bangladesh)",
@@ -22824,7 +22820,7 @@
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
           "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
-          "rule_to_proposition_fit": "PRIMARY_TEXT_LOCATOR_REVIEWED; LEGAL_PROPOSITION_NOT_APPROVED"
+          "rule_to_proposition_fit": "PARTIAL_PRIMARY_TEXT_CHECK; RULE_TO_PROPOSITION_FIT_NOT_ESTABLISHED"
         },
         "legacy_59_row": {
           "recorded_basis": "Section 34(2), Companies Act 1994 (Bangladesh)",
@@ -23218,7 +23214,7 @@
             "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
             "checked_on": "2026-12-19"
           },
-          "rule_to_proposition_fit": "PRIMARY_TEXT_LOCATOR_REVIEWED; LEGAL_PROPOSITION_NOT_APPROVED"
+          "rule_to_proposition_fit": "PARTIAL_PRIMARY_TEXT_CHECK; RULE_TO_PROPOSITION_FIT_NOT_ESTABLISHED"
         },
         "legacy_59_row": {
           "recorded_basis": "Section 151, Companies Act 1994 (Bangladesh)",
@@ -23555,7 +23551,7 @@
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
           "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
-          "rule_to_proposition_fit": "PRIMARY_TEXT_LOCATOR_REVIEWED; LEGAL_PROPOSITION_NOT_APPROVED"
+          "rule_to_proposition_fit": "PARTIAL_PRIMARY_TEXT_CHECK; RULE_TO_PROPOSITION_FIT_NOT_ESTABLISHED"
         },
         "legacy_59_row": {
           "recorded_basis": "Section 158, Companies Act 1994 (Bangladesh)",
@@ -23914,7 +23910,7 @@
             "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
             "checked_on": "2026-12-19"
           },
-          "rule_to_proposition_fit": "PRIMARY_TEXT_LOCATOR_REVIEWED; LEGAL_PROPOSITION_NOT_APPROVED"
+          "rule_to_proposition_fit": "PARTIAL_PRIMARY_TEXT_CHECK; RULE_TO_PROPOSITION_FIT_NOT_ESTABLISHED"
         },
         "legacy_59_row": {
           "recorded_basis": "Section 56, Companies Act 1994 (Bangladesh)",
@@ -24291,7 +24287,7 @@
             "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
             "checked_on": "2026-12-19"
           },
-          "rule_to_proposition_fit": "PRIMARY_TEXT_LOCATOR_REVIEWED; LEGAL_PROPOSITION_NOT_APPROVED"
+          "rule_to_proposition_fit": "PARTIAL_PRIMARY_TEXT_CHECK; RULE_TO_PROPOSITION_FIT_NOT_ESTABLISHED"
         },
         "legacy_59_row": {
           "recorded_basis": "Section 20, Companies Act 1994 (Bangladesh)",
@@ -24712,7 +24708,7 @@
             "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
             "checked_on": "2026-12-19"
           },
-          "rule_to_proposition_fit": "PRIMARY_TEXT_LOCATOR_REVIEWED; LEGAL_PROPOSITION_NOT_APPROVED"
+          "rule_to_proposition_fit": "PARTIAL_PRIMARY_TEXT_CHECK; RULE_TO_PROPOSITION_FIT_NOT_ESTABLISHED"
         },
         "legacy_59_row": {
           "recorded_basis": "Section 17, Companies Act 1994 (Bangladesh)",
@@ -25117,7 +25113,7 @@
             "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
             "checked_on": "2026-12-19"
           },
-          "rule_to_proposition_fit": "PRIMARY_TEXT_LOCATOR_REVIEWED; LEGAL_PROPOSITION_NOT_APPROVED"
+          "rule_to_proposition_fit": "PARTIAL_PRIMARY_TEXT_CHECK; RULE_TO_PROPOSITION_FIT_NOT_ESTABLISHED"
         },
         "legacy_59_row": {
           "recorded_basis": "Section 18, Companies Act 1994 (Bangladesh)",
