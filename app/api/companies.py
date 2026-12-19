@@ -350,6 +350,7 @@ class ComplianceSummaryResponse(BaseModel):
     evaluation_hash: str | None = None
     evaluation_run_status: str | None = None
     evaluation_status: str = "NOT_EVALUATED"
+    legal_evaluation_status: str = "NOT_EVALUATED"
     evaluation_calculated_at: str | None = None
     engine_version: str | None = None
     ilrmf_version: str | None = None
