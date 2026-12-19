@@ -11,6 +11,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  neon-alembic-rehearsal:
+    # Retired Neon project: the replacement staging workflow is authoritative.
+    if: ${{ false }}
   rehearse:
     runs-on: ubuntu-latest
     timeout-minutes: 90

@@ -412,6 +412,18 @@ async def test_engine(request):
     await engine.dispose()
 
 
+@pytest_asyncio.fixture(scope="session")
+async def migration_engine(test_engine):
+    """Dedicated migration-login engine for owner-only database contract tests."""
+    engine = create_async_engine(
+        _require_test_migration_url(),
+        echo=False,
+        poolclass=NullPool,
+    )
+    yield engine
+    await engine.dispose()
+
+
 # ---------------------------------------------------------------------------
 # Privileged migration-owner fixtures for schema/trigger contract tests only.
 # Ordinary application tests must continue to use db (nlc_app_role).

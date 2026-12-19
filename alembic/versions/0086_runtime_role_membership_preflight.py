@@ -38,10 +38,12 @@ def upgrade() -> None:
             "Required restricted runtime roles are missing: " + ", ".join(missing)
         )
 
-    # Match the narrowly-scoped Neon control-plane exception introduced in
-    # 0050. Neon grants these two roles to neondb_owner via cloud_admin with
-    # ADMIN OPTION only; the owner cannot revoke a grant it did not make.
-    # Every other membership involving either restricted NLC role fails closed.
+    # Neon control-plane role grants vary by project generation. On current
+    # Neon projects, cloud_admin grants nlc_migrator ADMIN OPTION membership
+    # in the two restricted roles; older projects expose the equivalent grant
+    # through neondb_owner. Neither principal may SET either restricted role:
+    # inherit_option and set_option must both remain false. The restricted
+    # application/audit roles themselves must have no other memberships.
     membership_exists = bind.execute(
         sa.text(
             """
@@ -56,7 +58,7 @@ def upgrade() -> None:
                      OR granted_role.rolname IN ('nlc_app_role', 'nlc_ci_audit_role')
                  )
                    AND NOT (
-                        member_role.rolname = 'neondb_owner'
+                        member_role.rolname IN ('neondb_owner', 'nlc_migrator')
                     AND granted_role.rolname IN ('nlc_app_role', 'nlc_ci_audit_role')
                     AND grantor_role.rolname = 'cloud_admin'
                     AND membership.admin_option IS TRUE
