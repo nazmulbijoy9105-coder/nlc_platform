@@ -34,7 +34,7 @@ def test_controlled_production_release_checks_security_closure_before_operations
     for production_step in (
         "Verify production branch, preserved backup and Render target",
         "Obtain direct migration, runtime, audit and backup connection URIs",
-        "Apply and verify production migrations 0112 through 0128",
+        "Rehearse fresh install and 0144-to-0148 upgrade; then migrate production",
         "Deploy exact main SHA and verify Render deployment",
     ):
         assert gate_index < names.index(production_step), production_step
@@ -78,7 +78,6 @@ def test_ci_triggered_render_deploy_checks_security_closure_before_migrations():
     )
 
 
-
 def test_main_security_closure_workflow_retains_audit_report_after_gate():
     steps = _workflow_steps(
         ".github/workflows/security-closure-release-reminder.yml", "full-closure"
@@ -96,7 +95,6 @@ def test_main_security_closure_workflow_retains_audit_report_after_gate():
     assert index > gate_index
     assert step.get("if") == "always()"
     assert step.get("with", {}).get("if-no-files-found") == "warn"
-
 
 
 def test_security_closure_audits_dependency_changes_on_pull_requests():

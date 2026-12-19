@@ -283,24 +283,15 @@ def main() -> None:
 
     run_tag = os.environ.get("GITHUB_RUN_ID") or str(int(time.time()))
     branch_name = f"nlc-fresh-install-{run_tag}-{secrets.token_hex(3)}"
-    created = _request(
-        "POST",
-        f"{API_ROOT}/branches",
-        {
-            "branch": {"name": branch_name, "parent_id": PARENT_BRANCH_ID},
-            "endpoints": [{"type": "read_write"}],
-        },
-    )
-    branch_id = str((created.get("branch") or {}).get("id") or "")
-    endpoints = created.get("endpoints") or []
-    endpoint_id = str(endpoints[0].get("id") or "") if endpoints else ""
+    branch_id = ""
+    endpoint_id = ""
     report = {
         "status": "RUNNING",
         "rehearsal_type": "0144_to_0148_upgrade",
         "project_id": PROJECT_ID,
         "parent_branch_id": PARENT_BRANCH_ID,
         "parent_branch_name": PARENT_BRANCH_NAME,
-        "temporary_branch_id": branch_id or None,
+        "temporary_branch_id": None,
         "temporary_branch_name": branch_name,
         "expected_alembic_head": EXPECTED_HEAD,
         "legal_release_authorized": False,
@@ -308,8 +299,42 @@ def main() -> None:
         "started_at_utc": datetime.now(timezone.utc).isoformat(),
     }
     try:
+        try:
+            created = _request(
+                "POST",
+                f"{API_ROOT}/branches",
+                {
+                    "branch": {"name": branch_name, "parent_id": PARENT_BRANCH_ID},
+                    "endpoints": [{"type": "read_write"}],
+                },
+            )
+        except Exception:
+            # Neon may create the child but the client can lose the POST
+            # response. Recover its ID by the unique name so finally can
+            # delete it instead of leaking an orphaned branch.
+            for _ in range(5):
+                try:
+                    branches = _request("GET", f"{API_ROOT}/branches?limit=100").get("branches", [])
+                    match = next((
+                        item for item in branches
+                        if item.get("name") == branch_name
+                        and item.get("parent_id") == PARENT_BRANCH_ID
+                    ), None)
+                    if match and match.get("id"):
+                        branch_id = str(match["id"])
+                        report["temporary_branch_id"] = branch_id
+                        break
+                except Exception:
+                    pass
+                time.sleep(2)
+            raise
+        branch_id = str((created.get("branch") or {}).get("id") or "")
+        report["temporary_branch_id"] = branch_id or None
+        endpoints = created.get("endpoints") or []
+        endpoint_id = str(endpoints[0].get("id") or "") if endpoints else ""
         if not branch_id or not endpoint_id:
             raise RuntimeError("Neon did not return a disposable branch and read-write endpoint.")
+
         ready = False
         for _ in range(40):
             state = _request("GET", f"{API_ROOT}/branches/{branch_id}").get("branch", {})
