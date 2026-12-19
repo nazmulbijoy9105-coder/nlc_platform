@@ -157,7 +157,9 @@ async def test_closed_score_release_exposes_rescue_workflow(evaluation, monkeypa
     assert result["rescue_sequence"] == []
     assert result["rescue_workflow_status"] == outcome.status
     assert result["rescue_workflow_note"] == outcome.note
-    evaluation.build_profile.assert_awaited_once_with(evaluation.company_id, refresh=True)
+    evaluation.build_profile.assert_awaited_once()
+    assert evaluation.build_profile.await_args.kwargs["refresh"] is True
+    assert isinstance(evaluation.build_profile.await_args.kwargs["as_of_date"], date)
     evaluation.engine.evaluate.assert_called_once()
     assert isinstance(evaluation.engine.evaluate.call_args.args[0], CompanyProfile)
     evaluation.persist.assert_awaited_once()
