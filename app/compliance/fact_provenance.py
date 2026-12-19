@@ -177,19 +177,11 @@ def is_internal_profile_fact_key(fact_key: str) -> bool:
     # old workpack accidentally lists them as candidate inputs.
     if key.endswith(("_verified_at", "_verified_by", "_evidence_reference")):
         return True
+    # Verification flags and evidence references are trust controls, not
+    # company facts. They must only be populated by authorised server workflows,
+    # even if a legacy/candidate metadata record lists them as inputs.
     if key.endswith(("_verified", "_evidence_ref")):
-        # Permit only fields explicitly declared in the canonical rule metadata.
-        # Their CompanyFact rows still start USER_ASSERTED and cannot influence
-        # legal evaluation until independently verified by authorised staff.
-        try:
-            from canonical_architecture.legal_rule_metadata import LEGAL_RULE_METADATA_REGISTRY
-            declared = any(
-                key in {item.key for item in rule.fact_inputs}
-                for rule in LEGAL_RULE_METADATA_REGISTRY.values()
-            )
-        except (ImportError, RuntimeError):
-            declared = False
-        return not declared
+        return True
     return False
 
 
