@@ -71,7 +71,7 @@
     },
     "operative_interval_register": {
       "path": "docs/legal/85_rule_operating_interval_register_v1.json",
-      "blob_sha": "67e121ed2bc121b6d28aa9bff08569a6241d4f6c",
+      "blob_sha": "13d66f1204346618f0ccb0fe13293c577f79c7b1",
       "as_of_date": "2026-12-19"
     },
     "legacy_authority_evidence_register": {
