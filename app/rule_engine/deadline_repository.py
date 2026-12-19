@@ -3,11 +3,20 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import date
+from datetime import date, datetime, timezone
+from zoneinfo import ZoneInfo
+
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import LegalDeadlineDefinition, LegalRule, LegalRuleSourceMapping, LegalSource
+from app.models import (
+    LegalDeadlineDefinition,
+    LegalRule,
+    LegalRuleReleaseEvent,
+    LegalRuleSourceMapping,
+    LegalSource,
+    LegalSourceAuthentication,
+)
 from app.models.enums import RuleType
 from canonical_architecture.rjsc_scope import (
     RJSC_DEADLINE_RULE_IDS,
@@ -20,6 +29,95 @@ from .deadlines import (
     configure_deadline_registry,
     validate_deadline_registry,
 )
+
+
+_DHAKA = ZoneInfo("Asia/Dhaka")
+
+
+def _dhaka_date(value: datetime | None) -> date | None:
+    if value is None:
+        return None
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    return value.astimezone(_DHAKA).date()
+
+
+def _deadline_definition_has_current_approval(
+    definition,
+    source,
+    mapping,
+    latest_event,
+    latest_authentication,
+    *,
+    as_of: date,
+) -> bool:
+    """Require a current, append-only owner approval and source authentication.
+
+    The mutable enabled column is not an authority source. The latest
+    release event and latest source-authentication event determine runtime
+    activation for the requested Dhaka business date.
+    """
+    if (
+        definition.scope not in {"RJSC_PRIVATE_LTD", "RJSC_ONLY"}
+        or not definition.form
+        or definition.form.strip().upper() == "UNRESOLVED"
+        or not definition.anchor_event
+        or definition.anchor_event.strip().upper() == "UNRESOLVED"
+        or not definition.statutory_section
+        or not definition.source_url
+        or not definition.source_url.startswith("https://")
+        or definition.adjustment != "NONE"
+        or definition.exclude_trigger_day is not True
+        or bool(definition.holidays)
+        or definition.counting_convention not in {"CALENDAR_DAYS", "CLEAR_DAYS"}
+        or (
+            definition.counting_convention == "CLEAR_DAYS"
+            and definition.deadline_direction != "BEFORE_EVENT"
+        )
+        or latest_event is None
+        or latest_authentication is None
+    ):
+        return False
+
+    event = latest_event
+    authentication = latest_authentication
+    metadata = event.event_metadata or {}
+    return bool(
+        event.event_type == "PRODUCT_OWNER_APPROVED"
+        and event.decision == "APPROVED"
+        and event.release_scope == "DEADLINE"
+        and event.deadline_definition_id == definition.id
+        and event.rule_id == definition.rule_id
+        and event.source_id == definition.source_id
+        and event.mapping_id == definition.mapping_id
+        and _dhaka_date(event.created_at) is not None
+        and _dhaka_date(event.created_at) <= as_of
+        and _dhaka_date(authentication.authenticated_at) is not None
+        and _dhaka_date(authentication.authenticated_at) <= as_of
+        and authentication.authentication_status == "VERIFIED_PRIMARY_SOURCE"
+        and authentication.source_id == source.id
+        and authentication.artifact_sha256 == source.artifact_sha256
+        and authentication.authenticated_by != event.actor_id
+        and metadata.get("decision_basis") == "AUTHENTICATED_SUPER_ADMIN_PRODUCT_OWNER"
+        and metadata.get("product_release_state") == "ACTIVE"
+        and metadata.get("accepted_rule_id") == definition.rule_id
+        and metadata.get("deadline_definition_id") == str(definition.id)
+        and metadata.get("source_authentication_id") == str(authentication.id)
+        and metadata.get("source_authentication_status") == authentication.authentication_status
+        and metadata.get("source_authentication_artifact_sha256") == authentication.artifact_sha256
+        and metadata.get("source_authenticated_by") == str(authentication.authenticated_by)
+        and metadata.get("source_authenticated_at") == authentication.authenticated_at.isoformat()
+        and metadata.get("source_artifact_sha256") == source.artifact_sha256
+        and metadata.get("source_artifact_uri") == source.artifact_uri
+        and metadata.get("source_version") == source.version_label
+        and metadata.get("provision_citation") == mapping.provision_citation
+        and metadata.get("effective_from") == (
+            source.effective_from.isoformat() if source.effective_from else None
+        )
+        and metadata.get("effective_to") == (
+            source.effective_to.isoformat() if source.effective_to else None
+        )
+    )
 
 
 async def load_deadline_registry(
@@ -76,8 +174,59 @@ async def load_deadline_registry(
         )
     )
 
+    rows = result.all()
+    definition_ids = [definition.id for definition, _source, _mapping in rows]
+    source_ids = {source.id for _definition, source, _mapping in rows}
+
+    latest_events = {}
+    latest_authentications = {}
+    if definition_ids:
+        event_rows = (
+            await session.execute(
+                select(LegalRuleReleaseEvent)
+                .where(
+                    LegalRuleReleaseEvent.deadline_definition_id.in_(definition_ids),
+                    LegalRuleReleaseEvent.release_scope == "DEADLINE",
+                    LegalRuleReleaseEvent.decision.in_(["APPROVED", "REVOKED"]),
+                )
+                .order_by(LegalRuleReleaseEvent.sequence_no.desc())
+            )
+        ).scalars().all()
+        for event in event_rows:
+            event_date = _dhaka_date(event.created_at)
+            if event_date is not None and event_date <= as_of:
+                latest_events.setdefault(event.deadline_definition_id, event)
+
+    if source_ids:
+        authentication_rows = (
+            await session.execute(
+                select(LegalSourceAuthentication)
+                .where(LegalSourceAuthentication.source_id.in_(source_ids))
+                .order_by(LegalSourceAuthentication.sequence_no.desc())
+            )
+        ).scalars().all()
+        for authentication in authentication_rows:
+            authentication_date = _dhaka_date(authentication.authenticated_at)
+            if authentication_date is not None and authentication_date <= as_of:
+                latest_authentications.setdefault(
+                    (authentication.source_id, authentication.artifact_sha256),
+                    authentication,
+                )
+
     definitions: list[DeadlineDefinition] = []
-    for definition, source, mapping in result.all():
+    for definition, source, mapping in rows:
+        latest_event = latest_events.get(definition.id)
+        latest_authentication = latest_authentications.get(
+            (source.id, source.artifact_sha256)
+        )
+        approved = _deadline_definition_has_current_approval(
+            definition,
+            source,
+            mapping,
+            latest_event,
+            latest_authentication,
+            as_of=as_of,
+        )
         stored_unit = (definition.unit or "DAY").upper()
         unit = "DAY" if stored_unit == "CLEAR_DAYS" else stored_unit
         days = definition.deadline_days
@@ -120,7 +269,7 @@ async def load_deadline_registry(
                     f"{definition.effective_from.isoformat()}:"
                     f"{definition.effective_to.isoformat() if definition.effective_to else 'open'}"
                 ),
-                enabled=definition.enabled,
+                enabled=approved,
                 source_sha256=source.artifact_sha256,
             )
         )
