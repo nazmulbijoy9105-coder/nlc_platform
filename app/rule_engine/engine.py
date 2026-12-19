@@ -5545,9 +5545,19 @@ class NLCRuleEngine:
         flags = filter_rjsc_items(flags)
         active = [f for f in flags if not f.resolved and f.conditional_applies]
 
+        # Every in-scope product scoring rule needs a current persisted
+        # approval before even internal score deductions are calculated.
+        # This gate is independent of whether a rule emitted an adverse finding.
+        approval_snapshot_complete = persisted_scoring_approval_snapshot_complete(
+            company
+        )
         # One eligibility filter and one category-cap implementation are
         # shared with the pre-escalation score to prevent calculation drift.
-        scored = self._eligible_scoring_flags(flags)
+        scored = (
+            self._eligible_scoring_flags(flags)
+            if approval_snapshot_complete
+            else []
+        )
         deductions = self._category_deductions(scored)
         tax_ded = deductions["TAX"]
         agm_ded = deductions["AGM"]
@@ -5569,9 +5579,6 @@ class NLCRuleEngine:
         # product scoring rule, not only rules that happen to produce an adverse
         # finding in this evaluation. This prevents an unapproved/expired rule
         # from being silently omitted when its facts are currently uneventful.
-        approval_snapshot_complete = persisted_scoring_approval_snapshot_complete(
-            company
-        )
         release_authorized = bool(
             legal_score_is_released()
             and approval_snapshot_complete
