@@ -763,13 +763,20 @@ async def verify_annual_return_filing_status(
         filed_date=body.filed_date,
     )
 
+    evidence_ref = body.evidence_ref.strip()
+    if len(evidence_ref) < 4:
+        raise HTTPException(
+            status_code=422,
+            detail="A non-empty RJSC evidence reference of at least four characters is required.",
+        )
+
     annual_return.filed_date = body.filed_date
     annual_return.rjsc_receipt_number = (
         body.rjsc_acknowledgment_number.strip()
         if body.filed and body.rjsc_acknowledgment_number else None
     )
     annual_return.filing_status_verified = True
-    annual_return.filing_status_evidence_ref = body.evidence_ref.strip()
+    annual_return.filing_status_evidence_ref = evidence_ref
     annual_return.filing_status_verified_at = datetime.now(UTC)
     annual_return.filing_status_verified_by = current_user.id
     if annual_return.filing_deadline is not None:
