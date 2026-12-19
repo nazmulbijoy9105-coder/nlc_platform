@@ -182,6 +182,7 @@ def is_internal_profile_fact_key(fact_key: str) -> bool:
     # older candidate workpack happens to list them as inputs.
     if key in {
         "moa_aoa_verified",
+        "moa_aoa_evidence_ref",
         "first_auditor_appointment_verified",
         "agm_history_verified",
         "annual_return_filing_status_verified",
