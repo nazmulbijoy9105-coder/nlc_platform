@@ -1332,19 +1332,18 @@ class NLCRuleEngine:
         if count == 0 and not director_count_verified:
             pass
         elif not company_type_verified or c.company_type not in ("PRIVATE_LIMITED", "PUBLIC_LIMITED"):
-            if count is not None:
-                self._add_flag(ComplianceFlag(
-                    rule_id="INC-003",
-                    flag_code="DIRECTOR_MINIMUM_COMPANY_TYPE_UNKNOWN",
-                    severity=Severity.NOT_EVALUATED,
-                    score_impact=0,
-                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description="Company classification is not independently verified as a type governed by the applicable Section 90 director minimum; no threshold or breach is inferred.",
-                    statutory_basis=inc003_basis,
-                    state=RuleState.UNKNOWN,
-                    eval_state="UNKNOWN",
-                    detail={"current_count": count, "company_type": c.company_type},
-                ))
+            self._add_flag(ComplianceFlag(
+                rule_id="INC-003",
+                flag_code="DIRECTOR_MINIMUM_COMPANY_TYPE_UNKNOWN",
+                severity=Severity.NOT_EVALUATED,
+                score_impact=0,
+                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                description="Company classification is not independently verified as a type governed by the applicable Section 90 director minimum; no threshold or breach is inferred.",
+                statutory_basis=inc003_basis,
+                state=RuleState.UNKNOWN,
+                eval_state="UNKNOWN",
+                detail={"current_count": count, "company_type": c.company_type},
+            ))
         elif count is None or not director_count_verified:
             # Preserve an explicit UNKNOWN when there is a non-zero or missing
             # count, but never convert local records into a statutory breach.
