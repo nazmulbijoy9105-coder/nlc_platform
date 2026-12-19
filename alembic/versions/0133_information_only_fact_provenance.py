@@ -122,7 +122,7 @@ def upgrade() -> None:
                    OR NEW.uploaded_at IS NOT NULL
                    OR NEW.source_reference IS NULL OR length(btrim(NEW.source_reference)) = 0
                    OR NEW.source_type IS NULL OR length(btrim(NEW.source_type)) = 0
-                   OR NEW.source_date IS NULL OR NEW.source_date > CURRENT_DATE
+                   OR NEW.source_date IS NULL OR NEW.source_date > (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Dhaka')::date
                    OR NEW.source_issuer IS NULL OR length(btrim(NEW.source_issuer)) = 0
                    OR NEW.verification_status <> 'VERIFIED'
                    OR NEW.verified_by IS NULL OR NEW.verified_at IS NULL
