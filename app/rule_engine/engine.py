@@ -2363,9 +2363,24 @@ class NLCRuleEngine:
                                 "delay_days": delay,
                                 "deadline": deadline.isoformat(),
                                 "deadline_anchor_event": deadline_definition.anchor_event,
-                                "deadline_period_value": deadline_definition.deadline_value or deadline_definition.deadline_days,
+                                "deadline_period_value": period_value,
                                 "deadline_period_unit": deadline_definition.deadline_unit,
-
+                                "deadline_basis": (
+                                    f"{period_value}_CALENDAR_MONTHS_FROM_INCORPORATION"
+                                    if (
+                                        deadline_definition.deadline_unit in {"MONTH", "MONTHS"}
+                                        and deadline_definition.anchor_event == "incorporation_date"
+                                    )
+                                    else (
+                                        f"{period_value}_{deadline_definition.deadline_unit}_FROM_"
+                                        f"{deadline_definition.anchor_event.upper()}"
+                                    )
+                                ),
+                                "statutory_period_months": (
+                                    period_value
+                                    if deadline_definition.deadline_unit in {"MONTH", "MONTHS"}
+                                    else None
+                                ),
                                 "incorporation_date": c.incorporation_date.isoformat(),
                             },
                         ))
