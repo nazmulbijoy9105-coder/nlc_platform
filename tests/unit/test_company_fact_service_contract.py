@@ -235,3 +235,30 @@ def test_identical_pending_assertion_retry_is_idempotent() -> None:
     assert not CompanyFactService._is_identical_unverified_assertion(
         SimpleNamespace(**{**existing.__dict__, "verification_status": "VERIFIED"}), **kwargs
     )
+
+def test_reference_fact_database_trigger_uses_dhaka_business_date() -> None:
+    from pathlib import Path
+
+    migration = (
+        Path(__file__).resolve().parents[2]
+        / "alembic"
+        / "versions"
+        / "0133_information_only_fact_provenance.py"
+    ).read_text(encoding="utf-8")
+    assert "NEW.source_date > (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Dhaka')::date" in migration
+    assert "NEW.source_date > CURRENT_DATE" not in migration
+
+
+def test_deadline_release_locks_company_and_fact_and_checks_freshness() -> None:
+    import inspect
+    from app.api.legal_provenance import preview_or_release_deadline
+
+    source = inspect.getsource(preview_or_release_deadline)
+    company_lock = source.index("select(Company.id)")
+    company_lock_for_update = source.index(".with_for_update()", company_lock)
+    fact_read = source.index("select(CompanyFact)")
+    fact_lock = source.index(".with_for_update()", fact_read)
+    freshness_check = source.index("fact_freshness_status(")
+    calendar_write = source.index("db.add(existing)")
+    assert company_lock < company_lock_for_update < fact_read < fact_lock < freshness_check < calendar_write
+    assert '"TRIGGER_FACT_STALE"' in source
