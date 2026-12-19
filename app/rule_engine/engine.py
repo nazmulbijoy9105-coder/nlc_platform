@@ -3228,7 +3228,7 @@ class NLCRuleEngine:
                 or not change.event_date_verified
                 or not change.event_date_evidence_ref
             ):
-                if change.event_type in ("appointment", "resignation", "removal", "death"):
+                if change.event_type in ("appointment", "resignation", "removal", "death") and rule_id is not None:
                     self._add_flag(ComplianceFlag(
                         rule_id=rule_id,
                         flag_code="DIRECTOR_EVENT_DATE_INSUFFICIENT_DATA",
@@ -3268,9 +3268,12 @@ class NLCRuleEngine:
             )
 
             if (
-                change.form_filed is None
-                or not change.form_filed_verified
-                or not change.form_filed_evidence_ref
+                rule_id is not None
+                and (
+                    change.form_filed is None
+                    or not change.form_filed_verified
+                    or not change.form_filed_evidence_ref
+                )
             ):
                 self._add_flag(ComplianceFlag(
                     rule_id=rule_id,
@@ -3290,7 +3293,8 @@ class NLCRuleEngine:
                 ))
 
             if (
-                change.form_filed is False
+                rule_id is not None
+                and change.form_filed is False
                 and change.form_filed_verified
                 and bool(change.form_filed_evidence_ref)
                 and director_deadline_status == DeadlineStatus.INSUFFICIENT_DATA
