@@ -22,7 +22,7 @@ from pathlib import Path
 from collections import defaultdict
 
 BASE = Path("docs/legal")
-EXPECTED_MAPPING_COUNT = 84   # per hash_register.latest_capture.rules_with_primary_source_hash_count
+EXPECTED_MAPPING_COUNT = 85   # 85/85 primary-source rule mappings in the reconciled hash register
 EXPECTED_RULE_COUNT = 85      # canonical_rule_count
 
 
@@ -161,13 +161,13 @@ def main() -> int:
     if len(workpack_ids) != EXPECTED_RULE_COUNT:
         print(f"❌ FATAL: rule count {len(workpack_ids)} != expected {EXPECTED_RULE_COUNT}")
         return 2
-    if len(missing) != 1 or missing != ["INC-006"]:
-        print(f"❌ FATAL: expected missing == ['INC-006'], got {missing}")
+    if missing:
+        print(f"❌ FATAL: missing rule mappings: {missing}")
         return 2
     if extra:
         print(f"❌ FATAL: extra mappings not in workpack: {extra}")
         return 2
-    print("✅ Mapping coverage matches expected invariant (84 mapped, INC-006 unresolved)\n")
+    print("✅ Mapping coverage matches expected invariant (85/85 mapped)\n")
 
     # ── PER-RULE FIELD-CONSISTENCY CHECK ───────────────────────────────
     all_failures: list[str] = []
@@ -249,8 +249,7 @@ def main() -> int:
         print(f"❌ RELEASE-FLAG FAIL: {bad_flags}")
         return 1
     print("✅ DATA-INTEGRITY PASS")
-    print("   - all 84 mapped rules: every hash field consistent with register")
-    print("   - INC-006: correctly SOURCE_NOT_ARCHIVED")
+    print("   - all 85 mapped rules: every hash field consistent with register")
     print("   - release flags: all false / zero")
     print()
     print("⚠  This is NOT legal verification. Gates 2, 9, 10 remain at 0.")
