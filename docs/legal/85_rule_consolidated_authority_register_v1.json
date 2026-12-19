@@ -7431,7 +7431,12 @@
           "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), sections 96, 392চ",
           "requirement": "Section 96 requires at least one board meeting every three months and four each year. The Second Amendment Act 2020 inserted s.392চ for one-person companies: at least one board meeting in each half-calendar year. Do not apply s.96 to an OPC without separate treatment.",
           "source_path": "canonical_architecture/statutory_rules.py",
-          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING"
+          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING",
+          "primary_source_urls": [
+            "https://bdlaws.minlaw.gov.bd/act-788/act-part-print-355.html"
+          ],
+          "source_language": "Bengali",
+          "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
         },
         "source_validation": {
           "jurisdiction": "BD",
@@ -7770,7 +7775,12 @@
           "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), section 95",
           "requirement": "Section 95 requires written notice of each board meeting to every director then present in Bangladesh, sent to that director's Bangladesh address. Establish presence, address, dispatch and service.",
           "source_path": "canonical_architecture/statutory_rules.py",
-          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING"
+          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING",
+          "primary_source_urls": [
+            "https://bdlaws.minlaw.gov.bd/act-788/section-32919.html?lang=bn"
+          ],
+          "source_language": "Bengali",
+          "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
         },
         "source_validation": {
           "jurisdiction": "BD",
@@ -8122,7 +8132,12 @@
           "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), sections 89(1), 89(2)",
           "requirement": "Section 89 requires concise minutes of general and board meetings in the minute book. A signed minute by the chair or subsequent chair is evidence under s.89(2). Missing upload alone is not proof of non-creation.",
           "source_path": "canonical_architecture/statutory_rules.py",
-          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING"
+          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING",
+          "primary_source_urls": [
+            "https://bdlaws.minlaw.gov.bd/act-print-788.html"
+          ],
+          "source_language": "Bengali",
+          "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
         },
         "source_validation": {
           "jurisdiction": "BD",
@@ -9686,7 +9701,12 @@
           "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), sections 53, 54, 56",
           "requirement": "Separate capital alteration types: s.53 Articles-authorised alterations; s.54 specified consolidation/conversion/subdivision and notice; s.56 increase of registered share capital. Do not use one generic trigger or presume special resolution.",
           "source_path": "canonical_architecture/statutory_rules.py",
-          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING"
+          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING",
+          "primary_source_urls": [
+            "https://bdlaws.minlaw.gov.bd/act-print-788.html"
+          ],
+          "source_language": "Bengali",
+          "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
         },
         "source_validation": {
           "jurisdiction": "BD",
@@ -10131,7 +10151,12 @@
           "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), sections 159(1), 160(1), 167(1), 171(1)",
           "requirement": "Section 159(1) applies only to enumerated registrable charge categories and requires filing within 21 days. Section 160 separately covers acquisition of property already subject to registrable charge, 21 days from acquisition completion. Section 167 permits company or interested-person filing; s.171 court extension/correction.",
           "source_path": "canonical_architecture/statutory_rules.py",
-          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING"
+          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING",
+          "primary_source_urls": [
+            "https://bdlaws.minlaw.gov.bd/act-788/section-33506.html?lang=en"
+          ],
+          "source_language": "Bengali",
+          "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
         },
         "source_validation": {
           "jurisdiction": "BD",
@@ -10625,7 +10650,12 @@
           "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), sections 59, 60",
           "requirement": "Capital reduction requires statutory resolution and court-confirmation process, including creditor/Registrar steps and registration of court order. Pending workflow alone is not proof of unlawful completed reduction.",
           "source_path": "canonical_architecture/statutory_rules.py",
-          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING"
+          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING",
+          "primary_source_urls": [
+            "https://bdlaws.minlaw.gov.bd/act-788/act-part-print-354.html"
+          ],
+          "source_language": "Bengali",
+          "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
         },
         "source_validation": {
           "jurisdiction": "BD",
@@ -10998,7 +11028,12 @@
           "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), section 88(1)",
           "requirement": "Copy of every special and extraordinary resolution must be filed with Registrar within 15 days after passage. Filing duty is distinct from substantive approval, court confirmation or effectiveness of underlying transaction.",
           "source_path": "canonical_architecture/statutory_rules.py",
-          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING"
+          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING",
+          "primary_source_urls": [
+            "https://bdlaws.minlaw.gov.bd/act-print-788.html"
+          ],
+          "source_language": "Bengali",
+          "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
         },
         "source_validation": {
           "jurisdiction": "BD",
@@ -11376,7 +11411,12 @@
           "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), sections 172(1), 159",
           "requirement": "Section 172(1) requires satisfaction/discharge notice within 21 days only for a charge whose registration is required by s.159. Verify registrability, satisfaction date, filing and any s.171 court order.",
           "source_path": "canonical_architecture/statutory_rules.py",
-          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING"
+          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING",
+          "primary_source_urls": [
+            "https://bdlaws.minlaw.gov.bd/act-788/section-33519.html?hl=1"
+          ],
+          "source_language": "Bengali",
+          "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
         },
         "source_validation": {
           "jurisdiction": "BD",
@@ -12550,7 +12590,12 @@
           "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), sections 115(1), 115(2)",
           "requirement": "Section 115(1) requires an internal director/manager particulars register at the registered office. Section 115(2) requires initial particulars within 14 days of first appointment and changes within 14 days. Registrar filing is distinct from appointment validity. Section 115(1) internal-register maintenance is a separate obligation and is not this filing trigger.",
           "source_path": "canonical_architecture/statutory_rules.py",
-          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING"
+          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING",
+          "primary_source_urls": [
+            "https://bdlaws.minlaw.gov.bd/act-788/act-part-print-355.html"
+          ],
+          "source_language": "Bengali",
+          "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
         },
         "source_validation": {
           "jurisdiction": "BD",
@@ -13005,7 +13050,12 @@
           "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), sections 115(1), 115(2)",
           "requirement": "Section 115(2) requires notice of a change in director particulars within 14 days. Establish legal effective cessation date and event type independently; non-filing does not itself determine cessation or liability. Section 115(1) internal-register maintenance is a separate obligation and is not this filing trigger.",
           "source_path": "canonical_architecture/statutory_rules.py",
-          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING"
+          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING",
+          "primary_source_urls": [
+            "https://bdlaws.minlaw.gov.bd/act-788/act-part-print-355.html"
+          ],
+          "source_language": "Bengali",
+          "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
         },
         "source_validation": {
           "jurisdiction": "BD",
@@ -13425,7 +13475,12 @@
           "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), section 115(2)",
           "requirement": "The statutory particulars filing duty is 14 days under s.115(2). The 365-day threshold is NLC escalation policy only, not an additional statutory deadline, offence or penalty.",
           "source_path": "canonical_architecture/statutory_rules.py",
-          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING"
+          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING",
+          "primary_source_urls": [
+            "https://bdlaws.minlaw.gov.bd/act-788/act-part-print-355.html"
+          ],
+          "source_language": "Bengali",
+          "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
         },
         "source_validation": {
           "jurisdiction": "BD",
@@ -13940,7 +13995,12 @@
           "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), sections 109, 115(1), 115(2)",
           "requirement": "Review only. Separate legal effectiveness of resignation/removal/death from s.115(2) Registrar-notice duty. Non-filing alone does not prove continued office, authority or personal liability; third-party reliance needs case-specific review.",
           "source_path": "canonical_architecture/statutory_rules.py",
-          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING"
+          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING",
+          "primary_source_urls": [
+            "https://bdlaws.minlaw.gov.bd/act-788/act-part-print-355.html"
+          ],
+          "source_language": "Bengali",
+          "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
         },
         "source_validation": {
           "jurisdiction": "BD",
@@ -14406,7 +14466,12 @@
           "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), sections 130(1), 130(3), 130(4)",
           "requirement": "Section 130(1) requires interested director disclosure at the relevant board meeting or first meeting after acquiring interest/contract, subject to general notice. Section 130(3) requires a separate register of covered contracts/arrangements. Private companies are excluded except private subsidiaries of public companies; verify company status.",
           "source_path": "canonical_architecture/statutory_rules.py",
-          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING"
+          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING",
+          "primary_source_urls": [
+            "https://bdlaws.minlaw.gov.bd/act-788/section-33281.html?hl=1"
+          ],
+          "source_language": "Bengali",
+          "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
         },
         "source_validation": {
           "jurisdiction": "BD",
@@ -14743,7 +14808,12 @@
           "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), sections 130(1), 130(3), 130(4)",
           "requirement": "Section 130(3) creates a separate register duty only for contracts/arrangements within s.130(1), subject to the private-company exclusion and public-company-subsidiary proviso. Not a universal register of all contracts.",
           "source_path": "canonical_architecture/statutory_rules.py",
-          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING"
+          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING",
+          "primary_source_urls": [
+            "https://bdlaws.minlaw.gov.bd/act-788/section-33281.html?hl=1"
+          ],
+          "source_language": "Bengali",
+          "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
         },
         "source_validation": {
           "jurisdiction": "BD",
@@ -15053,7 +15123,12 @@
           "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), sections 92, 93(2)",
           "requirement": "Distinguish s.92 consent/eligibility before appointment from s.93(2) written consent filing after appointment within 30 days. Confirm appointment event and current RJSC form; Form IX alone does not prove valid appointment.",
           "source_path": "canonical_architecture/statutory_rules.py",
-          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING"
+          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING",
+          "primary_source_urls": [
+            "https://bdlaws.minlaw.gov.bd/act-print-788.html"
+          ],
+          "source_language": "Bengali",
+          "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
         },
         "source_validation": {
           "jurisdiction": "BD",
@@ -15594,7 +15669,12 @@
           "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), section 104",
           "requirement": "Section 104 is a conditional office-of-profit restriction requiring general-meeting consent, subject to statutory exclusions. Identify exact office, director/company relationship and exceptions; a profile boolean is insufficient.",
           "source_path": "canonical_architecture/statutory_rules.py",
-          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING"
+          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING",
+          "primary_source_urls": [
+            "https://bdlaws.minlaw.gov.bd/act-print-788.html"
+          ],
+          "source_language": "Bengali",
+          "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
         },
         "source_validation": {
           "jurisdiction": "BD",
@@ -15945,7 +16025,12 @@
           "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), section 110",
           "requirement": "Section 110 term limit cannot be evaluated from elapsed years alone. Verify appointment instrument, term, reappointment/renewal, approval, company classification and exceptions.",
           "source_path": "canonical_architecture/statutory_rules.py",
-          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING"
+          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING",
+          "primary_source_urls": [
+            "https://bdlaws.minlaw.gov.bd/act-print-788.html"
+          ],
+          "source_language": "Bengali",
+          "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
         },
         "source_validation": {
           "jurisdiction": "BD",
@@ -16286,7 +16371,12 @@
           "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), sections 346(1), 346(2), 346(3), 346(4)",
           "requirement": "Section 346 is a Registrar-led process on reasonable grounds to believe the company is not carrying on business or in operation, with inquiry letters, response periods and Gazette notice. Filing backlog/internal risk flags are not statutory grounds or proof process began.",
           "source_path": "canonical_architecture/statutory_rules.py",
-          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING"
+          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING",
+          "primary_source_urls": [
+            "https://bdlaws.minlaw.gov.bd/act-788/part-356.html?lang=en"
+          ],
+          "source_language": "Bengali",
+          "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
         },
         "source_validation": {
           "jurisdiction": "BD",
@@ -16681,7 +16771,12 @@
           "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), sections 346(1), 346(2), 346(3), 346(4)",
           "requirement": "Require actual s.346 process stage: Registrar letters, proof of service, response windows, Gazette notice and current register status. Unfiled-return count or scraped list cannot establish imminent/completed strike-off.",
           "source_path": "canonical_architecture/statutory_rules.py",
-          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING"
+          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING",
+          "primary_source_urls": [
+            "https://bdlaws.minlaw.gov.bd/act-788/part-356.html?lang=en"
+          ],
+          "source_language": "Bengali",
+          "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
         },
         "source_validation": {
           "jurisdiction": "BD",
@@ -17070,7 +17165,12 @@
           "provision": "NON_STATUTORY_POLICY",
           "requirement": "NLC internal scoring/rescue policy only; not a Companies Act breach, statutory band or automatic legal consequence.",
           "source_path": "canonical_architecture/statutory_rules.py",
-          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING"
+          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING",
+          "primary_source_urls": [
+            "https://bdlaws.minlaw.gov.bd/act-print-788.html"
+          ],
+          "source_language": "Bengali",
+          "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
         },
         "source_validation": {
           "jurisdiction": "BD",
@@ -17405,7 +17505,12 @@
           "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), sections 286, 287, 288, 289, 290, 291, 292",
           "requirement": "Voluntary winding-up is a distinct Part V process, not s.346 strike-off. Determine member/creditor route, resolution, solvency declaration where applicable, liquidator, notices and status.",
           "source_path": "canonical_architecture/statutory_rules.py",
-          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING"
+          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING",
+          "primary_source_urls": [
+            "https://bdlaws.minlaw.gov.bd/act-print-788.html"
+          ],
+          "source_language": "Bengali",
+          "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
         },
         "source_validation": {
           "jurisdiction": "BD",
@@ -17707,7 +17812,12 @@
           "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), sections 195, 197, 199",
           "requirement": "Investigation is separate. Require authenticated inspector appointment/order, scope, subjects and procedural status. Investigation is not a finding of liability or strike-off.",
           "source_path": "canonical_architecture/statutory_rules.py",
-          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING"
+          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING",
+          "primary_source_urls": [
+            "https://bdlaws.minlaw.gov.bd/act-print-788.html"
+          ],
+          "source_language": "Bengali",
+          "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
         },
         "source_validation": {
           "jurisdiction": "BD",
@@ -21638,7 +21748,12 @@
           "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), sections 77(1), 77(2)",
           "requirement": "Section 77 requires registered office by earlier of business commencement or day 28 after incorporation, and notice of location/change to Registrar within 28 days. Do not infer legal service consequences from profile address alone.",
           "source_path": "canonical_architecture/statutory_rules.py",
-          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING"
+          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING",
+          "primary_source_urls": [
+            "https://bdlaws.minlaw.gov.bd/act-print-788.html"
+          ],
+          "source_language": "Bengali",
+          "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
         },
         "source_validation": {
           "jurisdiction": "BD",
@@ -22036,7 +22151,12 @@
           "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), sections 34, 41, 89, 115(1), 130(3), 174",
           "requirement": "Aggregate register-count threshold is an internal completeness prompt only. Each register requires its own statutory basis, scope and exception. A count below six is not a statutory breach; s.130(3) register applies only where legally applicable.",
           "source_path": "canonical_architecture/statutory_rules.py",
-          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING"
+          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING",
+          "primary_source_urls": [
+            "https://bdlaws.minlaw.gov.bd/act-print-788.html"
+          ],
+          "source_language": "Bengali",
+          "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
         },
         "source_validation": {
           "jurisdiction": "BD",
@@ -22387,7 +22507,12 @@
           "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), sections 34(1), 89(1), 174(1)",
           "requirement": "Keep distinct duties: register of members (s.34), general/board minutes (s.89), and register of charges (s.174). Do not infer missing records from aggregate flag or Registrar filing status.",
           "source_path": "canonical_architecture/statutory_rules.py",
-          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING"
+          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING",
+          "primary_source_urls": [
+            "https://bdlaws.minlaw.gov.bd/act-788/act-part-print-354.html"
+          ],
+          "source_language": "Bengali",
+          "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
         },
         "source_validation": {
           "jurisdiction": "BD",
@@ -22801,7 +22926,12 @@
           "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), sections 34, 41",
           "requirement": "Location proposition remains unresolved. Section 34(2) is not accepted as source for a location breach. Do not infer breach from profile mismatch; verify precise location provision, lawful alternative place and notice, Articles and company type.",
           "source_path": "canonical_architecture/statutory_rules.py",
-          "verification_status": "LOCATION_PROPOSITION_UNRESOLVED_NO_BREACH_INFERENCE"
+          "verification_status": "LOCATION_PROPOSITION_UNRESOLVED_NO_BREACH_INFERENCE",
+          "primary_source_urls": [
+            "https://bdlaws.minlaw.gov.bd/act-print-788.html"
+          ],
+          "source_language": "Bengali",
+          "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
         },
         "source_validation": {
           "jurisdiction": "BD",
@@ -23174,7 +23304,12 @@
           "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), section 151(1)",
           "requirement": "Section 151(1) requires a share-capital company to file prescribed return of allotment and supporting particulars within 60 days after allotment. Verify each allotment event and actual filing.",
           "source_path": "canonical_architecture/statutory_rules.py",
-          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING"
+          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING",
+          "primary_source_urls": [
+            "https://bdlaws.minlaw.gov.bd/act-print-788/section-print-33367.html"
+          ],
+          "source_language": "Bengali",
+          "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
         },
         "source_validation": {
           "jurisdiction": "BD",
@@ -23533,7 +23668,12 @@
           "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), section 158(1)",
           "requirement": "Section 158(1) requires certificates ready for delivery within 90 days after allotment, or after registration of transfer of previously allotted shares. Track each allotment and transfer as separate deadline events; check issue terms.",
           "source_path": "canonical_architecture/statutory_rules.py",
-          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING"
+          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING",
+          "primary_source_urls": [
+            "https://bdlaws.minlaw.gov.bd/act-print-788.html"
+          ],
+          "source_language": "Bengali",
+          "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
         },
         "source_validation": {
           "jurisdiction": "BD",
@@ -23870,7 +24010,12 @@
           "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), section 56(1)",
           "requirement": "Section 56 concerns notice to Registrar following increase of registered share capital. Trigger is legally effective capital increase, not paid-up-versus-authorised comparison. Confirm exact 15-day period, subsection and prescribed form before breach classification.",
           "source_path": "canonical_architecture/statutory_rules.py",
-          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING"
+          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING",
+          "primary_source_urls": [
+            "https://bdlaws.minlaw.gov.bd/act-print-788.html"
+          ],
+          "source_language": "Bengali",
+          "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
         },
         "source_validation": {
           "jurisdiction": "BD",
@@ -24230,7 +24375,12 @@
           "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), sections 11, 88(1)",
           "requirement": "Name change: verify special resolution, filing, Registrar approval/registration and fresh certificate. The 15-day s.88(1) clock runs from resolution passage, not a later profile name-change date.",
           "source_path": "canonical_architecture/statutory_rules.py",
-          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING"
+          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING",
+          "primary_source_urls": [
+            "https://bdlaws.minlaw.gov.bd/act-print-788.html"
+          ],
+          "source_language": "Bengali",
+          "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
         },
         "source_validation": {
           "jurisdiction": "BD",
@@ -24635,7 +24785,12 @@
           "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), sections 12, 15, 16, 88(1)",
           "requirement": "Object-clause alteration under s.12 requires special resolution and court-confirmation/registration steps under ss.15-16 as applicable. The 15-day s.88(1) filing is separate and does not complete the alteration.",
           "source_path": "canonical_architecture/statutory_rules.py",
-          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING"
+          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING",
+          "primary_source_urls": [
+            "https://bdlaws.minlaw.gov.bd/act-print-788.html"
+          ],
+          "source_language": "Bengali",
+          "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
         },
         "source_validation": {
           "jurisdiction": "BD",
@@ -25056,7 +25211,12 @@
           "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), sections 20, 88(1)",
           "requirement": "Articles alteration under s.20 requires valid special resolution and filing of copy under s.88(1) within 15 days; separately verify registration/filing of altered Articles and any statutory exception.",
           "source_path": "canonical_architecture/statutory_rules.py",
-          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING"
+          "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING",
+          "primary_source_urls": [
+            "https://bdlaws.minlaw.gov.bd/act-print-788.html"
+          ],
+          "source_language": "Bengali",
+          "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
         },
         "source_validation": {
           "jurisdiction": "BD",
