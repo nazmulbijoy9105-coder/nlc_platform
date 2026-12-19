@@ -41,16 +41,23 @@ def assess_scope_source_completeness(register: dict[str, Any], workpack: dict[st
         source_id = row.get("source_hash_source_id") or source.get("source_capture_source_id")
         digest = source.get("source_capture_sha256")
         candidate_provisions = source.get("candidate_exact_provisions") or []
+        locator_check = source.get("captured_text_locator_verification") or {}
+        locator_rows = locator_check.get("provision_locators") or []
+        locators_verified = (
+            locator_check.get("status") == "LOCATOR_FOUND_IN_CAPTURED_TEXT"
+            and bool(locator_rows)
+            and all(item.get("locator_found") is True for item in locator_rows)
+        )
         source_url = source.get("primary_source_url")
         mapped_source_id = rule_sources.get(rule_id)
         captured = sources.get(mapped_source_id) if mapped_source_id else None
         status = source.get("source_capture_status")
+        capture_present = bool(status) and status not in {"DOWNLOAD_FAILED", "NOT_CAPTURED", "MISSING", "REJECTED"}
         if status:
             integrity_status_counts[status] = integrity_status_counts.get(status, 0) + 1
-        if not (candidate_provisions and _nonempty(source_url) and _sha(digest)
+        if not (candidate_provisions and locators_verified and _nonempty(source_url) and _sha(digest)
                 and mapped_source_id == source_id and captured
-                and captured.get("sha256") == digest
-                and status == "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"):
+                and captured.get("sha256") == digest and capture_present):
             missing.append(rule_id)
     return {
         "scope_class": "IN_SCOPE_RJSC",
@@ -59,6 +66,7 @@ def assess_scope_source_completeness(register: dict[str, Any], workpack: dict[st
         "complete": len(core_ids) == 28 and not missing,
         "missing_or_incomplete_rule_ids": missing,
         "capture_integrity_status_counts": integrity_status_counts,
+        "provision_text_locator_checks_required": True,
         "legal_approval_records_required": False,
         "legal_authenticity_established": False,
         "legal_effect_established": False,
