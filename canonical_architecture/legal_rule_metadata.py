@@ -28,7 +28,7 @@ from canonical_architecture.legal_source_catalogue import (
 )
 
 EXPECTED_RULE_COUNT = 85
-METADATA_SCHEMA_VERSION = "1.2.0"
+METADATA_SCHEMA_VERSION = "1.3.0"
 PROVENANCE_REQUIRED_FIELDS = (
     "source_type", "source_reference", "source_date", "source_issuer",
 )
@@ -87,6 +87,8 @@ class FactInformationInput:
     label: str
     value_type: Literal["BOOLEAN", "DATE", "INTEGER", "DECIMAL", "STRING", "JSON"]
     required_for_assessment: bool
+    conditional_for_assessment: bool
+    requiredness_status: str
     collection_prompt: str
     validation_contract: str
     source_mapping_status: str
@@ -303,7 +305,23 @@ def _fact_input(rule_id: str, fact: dict[str, Any]) -> FactInformationInput:
         key=key,
         label=label,
         value_type=data_type,  # type: ignore[arg-type]
-        required_for_assessment=True,
+        # Workpack inventory and seed/applicability candidates are not
+        # mandatory merely because they are listed under required_facts.
+        # Mandatory status requires an explicit, rule-specific approved record.
+        required_for_assessment=(
+            fact.get("required_for_assessment") is True
+            and fact.get("requiredness_approval_status") == "APPROVED"
+        ),
+        conditional_for_assessment=not (
+            fact.get("required_for_assessment") is True
+            and fact.get("requiredness_approval_status") == "APPROVED"
+        ),
+        requiredness_status=(
+            "APPROVED_RULE_SPECIFIC_MANDATORY_INPUT"
+            if fact.get("required_for_assessment") is True
+            and fact.get("requiredness_approval_status") == "APPROVED"
+            else "CANDIDATE_OR_CONDITIONAL_INPUT_NOT_MANDATORY"
+        ),
         collection_prompt=(
             f"Enter {label.lower()} for {rule_id} through the "
             + ("existing typed company-record workflow" if data_type == "JSON" else "company fact information form")
