@@ -113,5 +113,6 @@ def test_scope_source_completeness_does_not_require_individual_legal_approval_re
     assert result["expected_rule_count"] == 28
     assert result["complete"] is True
     assert result["legal_approval_records_required"] is False
+    assert result["provision_text_locator_checks_required"] is True
     assert result["legal_authenticity_established"] is False
     assert result["scoring_release_authorized"] is False
