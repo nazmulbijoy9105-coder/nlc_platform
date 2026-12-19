@@ -2300,7 +2300,8 @@
       "rule_name": "Board Meeting Not Held Within Quarter",
       "recorded_basis": "Section 96, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "96"
+        "96",
+        "392চ"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -2316,14 +2317,29 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [],
+      "amendment_candidates": [
+        {
+          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+          "assent_date": "2020-02-25",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
+        },
+        {
+          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+          "assent_date": "2020-11-26",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
+        }
+      ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -2332,7 +2348,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ]
     },
     {
@@ -2356,14 +2373,29 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [],
+      "amendment_candidates": [
+        {
+          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+          "assent_date": "2020-02-25",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
+        },
+        {
+          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+          "assent_date": "2020-11-26",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
+        }
+      ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -2372,7 +2404,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ]
     },
     {
@@ -2380,7 +2413,8 @@
       "rule_name": "Board Meeting Minutes Not Prepared",
       "recorded_basis": "Section 89, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "89"
+        "89(1)",
+        "89(2)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -2396,14 +2430,29 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [],
+      "amendment_candidates": [
+        {
+          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+          "assent_date": "2020-02-25",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
+        },
+        {
+          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+          "assent_date": "2020-11-26",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
+        }
+      ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -2412,7 +2461,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ]
     },
     {
@@ -2990,14 +3040,29 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [],
+      "amendment_candidates": [
+        {
+          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+          "assent_date": "2020-02-25",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
+        },
+        {
+          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+          "assent_date": "2020-11-26",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
+        }
+      ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -3006,7 +3071,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ]
     },
     {
@@ -3014,7 +3080,10 @@
       "rule_name": "Charge Not Registered With RJSC Within 21 Days",
       "recorded_basis": "Section 159(1), Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "159(1)"
+        "159(1)",
+        "160(1)",
+        "167(1)",
+        "171(1)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -3030,14 +3099,29 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [],
+      "amendment_candidates": [
+        {
+          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+          "assent_date": "2020-02-25",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
+        },
+        {
+          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+          "assent_date": "2020-11-26",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
+        }
+      ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -3046,7 +3130,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ],
       "captured_text_locator_verification": {
         "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
@@ -3095,14 +3180,29 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [],
+      "amendment_candidates": [
+        {
+          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+          "assent_date": "2020-02-25",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
+        },
+        {
+          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+          "assent_date": "2020-11-26",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
+        }
+      ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -3111,7 +3211,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ]
     },
     {
@@ -3119,7 +3220,6 @@
       "rule_name": "Special Resolution Not Filed With RJSC",
       "recorded_basis": "Section 88, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "88",
         "88(1)"
       ],
       "primary_instrument": {
@@ -3136,14 +3236,29 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [],
+      "amendment_candidates": [
+        {
+          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+          "assent_date": "2020-02-25",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
+        },
+        {
+          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+          "assent_date": "2020-11-26",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
+        }
+      ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -3152,7 +3267,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ],
       "captured_text_locator_verification": {
         "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
@@ -3208,14 +3324,29 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [],
+      "amendment_candidates": [
+        {
+          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+          "assent_date": "2020-02-25",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
+        },
+        {
+          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+          "assent_date": "2020-11-26",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
+        }
+      ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -3224,7 +3355,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ],
       "captured_text_locator_verification": {
         "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
@@ -3344,7 +3476,7 @@
       "rule_name": "Director Appointment Not Filed Within 14 Days",
       "recorded_basis": "Section 90, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "90",
+        "115(1)",
         "115(2)"
       ],
       "primary_instrument": {
@@ -3361,14 +3493,29 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [],
+      "amendment_candidates": [
+        {
+          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+          "assent_date": "2020-02-25",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
+        },
+        {
+          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+          "assent_date": "2020-11-26",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
+        }
+      ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -3377,7 +3524,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ],
       "captured_text_locator_verification": {
         "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
@@ -3416,7 +3564,7 @@
       "rule_name": "Director Departure Not Filed Within 14 Days",
       "recorded_basis": "Section 93, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "93",
+        "115(1)",
         "115(2)"
       ],
       "primary_instrument": {
@@ -3433,14 +3581,29 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [],
+      "amendment_candidates": [
+        {
+          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+          "assent_date": "2020-02-25",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
+        },
+        {
+          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+          "assent_date": "2020-11-26",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
+        }
+      ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -3449,7 +3612,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ],
       "captured_text_locator_verification": {
         "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
@@ -3504,14 +3668,29 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [],
+      "amendment_candidates": [
+        {
+          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+          "assent_date": "2020-02-25",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
+        },
+        {
+          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+          "assent_date": "2020-11-26",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
+        }
+      ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -3520,7 +3699,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ],
       "captured_text_locator_verification": {
         "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
@@ -3553,7 +3733,8 @@
       "recorded_basis": "Section 109, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
         "109",
-        "115"
+        "115(1)",
+        "115(2)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -3569,14 +3750,29 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [],
+      "amendment_candidates": [
+        {
+          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+          "assent_date": "2020-02-25",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
+        },
+        {
+          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+          "assent_date": "2020-11-26",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
+        }
+      ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -3585,7 +3781,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ],
       "captured_text_locator_verification": {
         "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
@@ -3622,7 +3819,9 @@
       "rule_name": "Register of Directors Interests Missing",
       "recorded_basis": "Section 130, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "130"
+        "130(1)",
+        "130(3)",
+        "130(4)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -3638,14 +3837,29 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [],
+      "amendment_candidates": [
+        {
+          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+          "assent_date": "2020-02-25",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
+        },
+        {
+          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+          "assent_date": "2020-11-26",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
+        }
+      ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -3654,7 +3868,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ]
     },
     {
@@ -3662,7 +3877,9 @@
       "rule_name": "Register of Contracts Missing",
       "recorded_basis": "Section 130, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "130"
+        "130(1)",
+        "130(3)",
+        "130(4)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -3678,14 +3895,29 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [],
+      "amendment_candidates": [
+        {
+          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+          "assent_date": "2020-02-25",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
+        },
+        {
+          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+          "assent_date": "2020-11-26",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
+        }
+      ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -3694,7 +3926,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ]
     },
     {
@@ -3702,8 +3935,8 @@
       "rule_name": "Director Consent Not Filed Within 30 Days",
       "recorded_basis": "Section 93(2), Companies Act 1994 (Bangladesh); section 92/Form IX mapping requires review",
       "candidate_provisions": [
-        "93(2)",
-        "92"
+        "92",
+        "93(2)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -3719,14 +3952,29 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [],
+      "amendment_candidates": [
+        {
+          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+          "assent_date": "2020-02-25",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
+        },
+        {
+          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+          "assent_date": "2020-11-26",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
+        }
+      ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -3735,7 +3983,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ],
       "captured_text_locator_verification": {
         "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
@@ -3774,9 +4023,6 @@
       "rule_name": "Director Holding Office of Profit Without Consent",
       "recorded_basis": "Sections 195 and 197; section 199 where related entities are included, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "195",
-        "197",
-        "199",
         "104"
       ],
       "primary_instrument": {
@@ -3793,14 +4039,29 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [],
+      "amendment_candidates": [
+        {
+          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+          "assent_date": "2020-02-25",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
+        },
+        {
+          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+          "assent_date": "2020-11-26",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
+        }
+      ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -3809,7 +4070,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ]
     },
     {
@@ -3833,14 +4095,29 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [],
+      "amendment_candidates": [
+        {
+          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+          "assent_date": "2020-02-25",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
+        },
+        {
+          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+          "assent_date": "2020-11-26",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
+        }
+      ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -3849,7 +4126,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ]
     },
     {
@@ -3857,7 +4135,10 @@
       "rule_name": "Strike-Off Process Status Requires Verification",
       "recorded_basis": "Section 346, Companies Act 1994 (Bangladesh); Registrar process and case-specific evidence required",
       "candidate_provisions": [
-        "346"
+        "346(1)",
+        "346(2)",
+        "346(3)",
+        "346(4)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -3873,14 +4154,29 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [],
+      "amendment_candidates": [
+        {
+          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+          "assent_date": "2020-02-25",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
+        },
+        {
+          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+          "assent_date": "2020-11-26",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
+        }
+      ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -3889,7 +4185,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ]
     },
     {
@@ -3897,7 +4194,10 @@
       "rule_name": "Strike-Off Status Requires Verification",
       "recorded_basis": "Section 346, Companies Act 1994 (Bangladesh); Registrar process and case-specific evidence required",
       "candidate_provisions": [
-        "346"
+        "346(1)",
+        "346(2)",
+        "346(3)",
+        "346(4)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -3913,14 +4213,29 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [],
+      "amendment_candidates": [
+        {
+          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+          "assent_date": "2020-02-25",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
+        },
+        {
+          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+          "assent_date": "2020-11-26",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
+        }
+      ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -3929,19 +4244,15 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ]
     },
     {
       "rule_id": "ESC-003",
       "rule_name": "Corporate Rescue Mandatory — Systemic Failure",
       "recorded_basis": "Sections 81, 115, 36, 346 (aggregate), Companies Act 1994 (Bangladesh)",
-      "candidate_provisions": [
-        "81",
-        "115",
-        "36",
-        "346"
-      ],
+      "candidate_provisions": [],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
         "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
@@ -3956,14 +4267,29 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [],
+      "amendment_candidates": [
+        {
+          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+          "assent_date": "2020-02-25",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
+        },
+        {
+          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+          "assent_date": "2020-11-26",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
+        }
+      ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -3972,7 +4298,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ]
     },
     {
@@ -3980,8 +4307,13 @@
       "rule_name": "Voluntary Winding Up",
       "recorded_basis": "Section 130, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "130",
-        "286"
+        "286",
+        "287",
+        "288",
+        "289",
+        "290",
+        "291",
+        "292"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -3997,14 +4329,29 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [],
+      "amendment_candidates": [
+        {
+          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+          "assent_date": "2020-02-25",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
+        },
+        {
+          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+          "assent_date": "2020-11-26",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
+        }
+      ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -4013,7 +4360,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ]
     },
     {
@@ -4039,14 +4387,29 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [],
+      "amendment_candidates": [
+        {
+          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+          "assent_date": "2020-02-25",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
+        },
+        {
+          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+          "assent_date": "2020-11-26",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
+        }
+      ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -4055,7 +4418,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ]
     },
     {
@@ -5080,7 +5444,8 @@
       "rule_name": "Change of Registered Office Not Filed Within 28 Days",
       "recorded_basis": "Section 77, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "77"
+        "77(1)",
+        "77(2)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -5096,14 +5461,29 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [],
+      "amendment_candidates": [
+        {
+          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+          "assent_date": "2020-02-25",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
+        },
+        {
+          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+          "assent_date": "2020-11-26",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
+        }
+      ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -5112,7 +5492,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ],
       "captured_text_locator_verification": {
         "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
@@ -5142,49 +5523,11 @@
       "rule_name": "Statutory Registers Incomplete",
       "recorded_basis": "Section 34, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "34"
-      ],
-      "primary_instrument": {
-        "title": "Companies Act, 1994 (Act XVIII of 1994)",
-        "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "publication_date": "1994-09-12",
-        "commencement_date": "1994-12-01",
-        "commencement_evidence": "SRO No. 321-Law/1994 dated 1994-11-10, footnoted in official section 1 text",
-        "artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
-        "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
-        "artifact_bytes": 2030544,
-        "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
-        "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
-      },
-      "amendment_candidates": [],
-      "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
-      "operative_interval": {
-        "from": null,
-        "to_exclusive": null,
-        "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
-        "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
-      },
-      "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
-      "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
-      "missing_provision_candidate": false,
-      "unresolved_items": [
-        "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
-        "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
-        "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
-    },
-    {
-      "rule_id": "REG-002",
-      "rule_name": "Core Statutory Registers Missing",
-      "recorded_basis": "Sections 34, 89, 115, 174, Companies Act 1994 (Bangladesh)",
-      "candidate_provisions": [
         "34",
+        "41",
         "89",
-        "115",
+        "115(1)",
+        "130(3)",
         "174"
       ],
       "primary_instrument": {
@@ -5201,14 +5544,29 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [],
+      "amendment_candidates": [
+        {
+          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+          "assent_date": "2020-02-25",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
+        },
+        {
+          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+          "assent_date": "2020-11-26",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
+        }
+      ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -5217,7 +5575,66 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
+      ]
+    },
+    {
+      "rule_id": "REG-002",
+      "rule_name": "Core Statutory Registers Missing",
+      "recorded_basis": "Sections 34, 89, 115, 174, Companies Act 1994 (Bangladesh)",
+      "candidate_provisions": [
+        "34(1)",
+        "89(1)",
+        "174(1)"
+      ],
+      "primary_instrument": {
+        "title": "Companies Act, 1994 (Act XVIII of 1994)",
+        "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "publication_date": "1994-09-12",
+        "commencement_date": "1994-12-01",
+        "commencement_evidence": "SRO No. 321-Law/1994 dated 1994-11-10, footnoted in official section 1 text",
+        "artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "artifact_bytes": 2030544,
+        "artifact_content_type": "text/html;charset=UTF-8",
+        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "artifact_source_id": "SRC-618b6f0bce839c6c"
+      },
+      "amendment_candidates": [
+        {
+          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+          "assent_date": "2020-02-25",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
+        },
+        {
+          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+          "assent_date": "2020-11-26",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
+        }
+      ],
+      "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
+      "operative_interval": {
+        "from": null,
+        "to_exclusive": null,
+        "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
+        "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
+      },
+      "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
+      "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
+      "missing_provision_candidate": false,
+      "unresolved_items": [
+        "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
+        "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
+        "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ]
     },
     {
@@ -5225,7 +5642,8 @@
       "rule_name": "Registers Not Kept at Registered Office",
       "recorded_basis": "Section 34(2), Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "34(2)"
+        "34",
+        "41"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -5241,14 +5659,29 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [],
+      "amendment_candidates": [
+        {
+          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+          "assent_date": "2020-02-25",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
+        },
+        {
+          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+          "assent_date": "2020-11-26",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
+        }
+      ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -5257,7 +5690,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ]
     },
     {
@@ -5265,7 +5699,7 @@
       "rule_name": "Share Allotment Not Filed — Form XV",
       "recorded_basis": "Section 151, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "151"
+        "151(1)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -5281,14 +5715,29 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [],
+      "amendment_candidates": [
+        {
+          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+          "assent_date": "2020-02-25",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
+        },
+        {
+          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+          "assent_date": "2020-11-26",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
+        }
+      ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -5297,7 +5746,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ],
       "captured_text_locator_verification": {
         "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
@@ -5327,7 +5777,7 @@
       "rule_name": "Share Certificates Not Issued Within 60 Days",
       "recorded_basis": "Section 158, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "158"
+        "158(1)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -5343,14 +5793,29 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [],
+      "amendment_candidates": [
+        {
+          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+          "assent_date": "2020-02-25",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
+        },
+        {
+          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+          "assent_date": "2020-11-26",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
+        }
+      ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -5359,7 +5824,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ]
     },
     {
@@ -5367,7 +5833,7 @@
       "rule_name": "Capital Increase Not Filed — Form IV",
       "recorded_basis": "Section 56, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "56"
+        "56(1)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -5383,14 +5849,29 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [],
+      "amendment_candidates": [
+        {
+          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+          "assent_date": "2020-02-25",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
+        },
+        {
+          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+          "assent_date": "2020-11-26",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
+        }
+      ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -5399,7 +5880,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ],
       "captured_text_locator_verification": {
         "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
@@ -5429,7 +5911,6 @@
       "rule_name": "Name Change Not Filed",
       "recorded_basis": "Section 20, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "20",
         "11",
         "88(1)"
       ],
@@ -5447,14 +5928,29 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [],
+      "amendment_candidates": [
+        {
+          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+          "assent_date": "2020-02-25",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
+        },
+        {
+          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+          "assent_date": "2020-11-26",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
+        }
+      ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -5463,7 +5959,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ],
       "captured_text_locator_verification": {
         "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
@@ -5509,7 +6006,6 @@
       "rule_name": "Object Clause Change Not Filed",
       "recorded_basis": "Section 17, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "17",
         "12",
         "15",
         "16",
@@ -5529,14 +6025,29 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [],
+      "amendment_candidates": [
+        {
+          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+          "assent_date": "2020-02-25",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
+        },
+        {
+          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+          "assent_date": "2020-11-26",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
+        }
+      ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -5545,7 +6056,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ],
       "captured_text_locator_verification": {
         "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
@@ -5605,7 +6117,6 @@
       "rule_name": "AoA Alteration Not Filed",
       "recorded_basis": "Section 18, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "18",
         "20",
         "88(1)"
       ],
@@ -5623,14 +6134,29 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [],
+      "amendment_candidates": [
+        {
+          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+          "assent_date": "2020-02-25",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
+        },
+        {
+          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
+          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+          "assent_date": "2020-11-26",
+          "commencement": "IMMEDIATE_EFFECT",
+          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
+        }
+      ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -5639,7 +6165,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ],
       "captured_text_locator_verification": {
         "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
