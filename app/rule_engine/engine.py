@@ -1845,7 +1845,7 @@ class NLCRuleEngine:
                         "the source-linked deadline. Confirm the governing instrument "
                         "and any applicable extension before taking action."
                     ),
-                    statutory_basis=deadline_definition.statutory_section,
+                    statutory_basis="Section 210(6), Companies Act 1994 (Bangladesh)",
                     state=RuleState.NON_COMPLIANT,
                     eval_state="VIOLATION",
                     detail={
