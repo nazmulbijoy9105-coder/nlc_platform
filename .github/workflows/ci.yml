@@ -118,7 +118,7 @@ jobs:
       - name: Validate backup tooling syntax
         run: |
           bash -n scripts/backup_to_s3.sh
-          python -m py_compile scripts/verify_backup.py scripts/rehearse_restored_neon_branch.py
+          python -m py_compile scripts/verify_backup.py scripts/rehearse_restored_neon_branch.py scripts/rehearse_neon_staging_upgrade.py scripts/bootstrap_neon_production_roles.py
 
       - name: Lint scoring and migration release changes
         run: |
