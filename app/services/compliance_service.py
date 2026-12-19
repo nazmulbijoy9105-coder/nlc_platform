@@ -1133,7 +1133,12 @@ class ComplianceService(BaseService[ComplianceFlag]):
             "risk_band_semantics": "NLC_INTERNAL_RISK_CLASSIFICATION_NOT_LEGAL_LIABILITY",
             "exposure_band": output.score_breakdown.exposure_band if score_is_released else None,
             "legal_evaluation_status": (
-                "RELEASED" if score_is_released
+                "RELEASED"
+                if score_is_released
+                else "NOT_EVALUATED_LEGAL_APPROVAL_SNAPSHOT_INCOMPLETE"
+                if output.score_breakdown.override_reason == "LEGAL_APPROVAL_SNAPSHOT_INCOMPLETE"
+                else "NOT_EVALUATED_APPLICABILITY_UNRESOLVED"
+                if applicability_unresolved_rule_ids
                 else "NOT_EVALUATED_PRODUCT_SCORING_DISABLED"
             ),
             # Product-allowlisted findings are exposed as internal product-risk
