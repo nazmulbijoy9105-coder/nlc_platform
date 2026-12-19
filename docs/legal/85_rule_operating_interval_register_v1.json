@@ -3476,7 +3476,6 @@
       "rule_name": "Director Appointment Not Filed Within 14 Days",
       "recorded_basis": "Section 90, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "115(1)",
         "115(2)"
       ],
       "primary_instrument": {
@@ -3564,7 +3563,6 @@
       "rule_name": "Director Departure Not Filed Within 14 Days",
       "recorded_basis": "Section 93, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "115(1)",
         "115(2)"
       ],
       "primary_instrument": {
