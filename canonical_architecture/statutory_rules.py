@@ -108,14 +108,14 @@ _RULES = (
         ProvisionStatus.RECONCILE, "CITY_CORPORATION", ("TRADE_LICENSE",),
         Severity.NOT_EVALUATED, 0),
     StatutoryRule(
-        "DIR-005", "Corporate", "Companies Act 1994, Section 130 (director-interest disclosure); generic register duty/title requires legal reconciliation",
+        "DIR-005", "Corporate", "Companies Act 1994, Section 130(1) director-interest disclosure; event-specific applicability review required",
         "Review prompt only: Section 130 concerns disclosure of a director's interest in a company contract or arrangement; it does not by itself establish this generic register obligation. Verify the actual duty, Articles and documentary evidence.",
-        "UNVERIFIED CANDIDATE — Companies Act 1994, Section 130 (director-interest disclosure); generic register duty/title requires legal reconciliation", ProvisionStatus.RECONCILE, "INTERNAL",
+        "UNVERIFIED CANDIDATE — Companies Act 1994, Section 130(1) director-interest disclosure; event-specific applicability review required", ProvisionStatus.RECONCILE, "INTERNAL",
         ("REGISTER_DIR_005",), Severity.NOT_EVALUATED, 0),
     StatutoryRule(
-        "DIR-006", "Corporate", "Companies Act 1994 and applicable Articles; exact register obligation requires counsel verification",
+        "DIR-006", "Corporate", "Companies Act 1994, Sections 130(1) and 130(3); separate register only for covered contracts/arrangements",
         "Review prompt only: no universal register-of-contracts duty has been established for this generic rule. Verify the exact statutory provision, company Articles, contract category and evidence.",
-        "UNVERIFIED CANDIDATE — Companies Act 1994 and applicable Articles; exact register obligation requires counsel verification", ProvisionStatus.RECONCILE, "INTERNAL",
+        "UNVERIFIED CANDIDATE — Companies Act 1994, Sections 130(1) and 130(3); separate register only for covered contracts/arrangements", ProvisionStatus.RECONCILE, "INTERNAL",
         ("REGISTER_DIR_006",), Severity.NOT_EVALUATED, 0),
 )
 
@@ -552,7 +552,7 @@ _LEGACY_RULE_DICTS: Dict[str, Dict[str, Any]] = {
         "rule_id": "SH-002",
         "legal_domain": "Corporate",
         "law": "Section 158, Companies Act 1994 (Bangladesh)",
-        "requirement": "Section 158 requires share certificates within 90 days after allotment or registration of transfer. This rule currently models allotment date only; transfer-registration events must be added before complete coverage can be claimed.",
+        "requirement": "Section 158(1) requires certificates to be prepared and kept ready for delivery within 90 days after allotment or registration of transfer, unless the share issue terms provide otherwise. This evaluator is a non-scoring review prompt; a missing certificate_issued field does not itself establish breach of the readiness duty.",
         "provision": "UNVERIFIED CANDIDATE — Section 158, Companies Act 1994 (Bangladesh)",
         "provision_status": ProvisionStatus.RECONCILE,
         "applicability": "ALL_ACTIVE_COMPANIES",
@@ -1046,9 +1046,9 @@ _LEGACY_RULE_DICTS: Dict[str, Dict[str, Any]] = {
     "DIR-005": {
         "rule_id": "DIR-005",
         "legal_domain": "Corporate",
-        "law": "Companies Act 1994, Section 130 (director-interest disclosure); generic register duty/title requires legal reconciliation",
+        "law": "Companies Act 1994, Section 130(1) director-interest disclosure; event-specific applicability review required",
         "requirement": "Review prompt only: Section 130 concerns disclosure of a director's interest in a company contract or arrangement; it does not by itself establish this generic register obligation. Verify the actual duty, Articles and documentary evidence.",
-        "provision": "UNVERIFIED CANDIDATE — Companies Act 1994, Section 130 (director-interest disclosure); generic register duty/title requires legal reconciliation",
+        "provision": "UNVERIFIED CANDIDATE — Companies Act 1994, Section 130(1) director-interest disclosure; event-specific applicability review required",
         "provision_status": ProvisionStatus.RECONCILE,
         "applicability": "CONDITIONAL_S130_1_COVERED_TRANSACTION",
         "exceptions": [],
@@ -1061,9 +1061,9 @@ _LEGACY_RULE_DICTS: Dict[str, Dict[str, Any]] = {
     "DIR-006": {
         "rule_id": "DIR-006",
         "legal_domain": "Corporate",
-        "law": "Companies Act 1994 and applicable Articles; exact register obligation requires counsel verification",
+        "law": "Companies Act 1994, Sections 130(1) and 130(3); separate register only for covered contracts/arrangements",
         "requirement": "Review prompt only: no universal register-of-contracts duty has been established for this generic rule. Verify the exact statutory provision, company Articles, contract category and evidence.",
-        "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 and applicable Articles; exact register obligation requires counsel verification",
+        "provision": "UNVERIFIED CANDIDATE — Companies Act 1994, Sections 130(1) and 130(3); separate register only for covered contracts/arrangements",
         "provision_status": ProvisionStatus.RECONCILE,
         "applicability": "CONDITIONAL_S130_1_COVERED_TRANSACTION",
         "exceptions": [],
