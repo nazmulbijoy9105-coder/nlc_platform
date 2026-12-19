@@ -34,7 +34,8 @@ jobs:
     # NEON_API_KEY. Only the designated same-repository integration branch may
     # run PR-controlled code with that credential.
     if: >-
-      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_dispatch' &&
+       github.ref == 'refs/heads/integration/nlc-production-baseline-20261219') ||
       (github.event_name == 'push' &&
        github.ref == 'refs/heads/integration/nlc-production-baseline-20261219') ||
       (github.event_name == 'pull_request' &&
