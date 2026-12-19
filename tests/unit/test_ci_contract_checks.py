@@ -90,6 +90,7 @@ def test_production_image_and_license_sbom_use_runtime_requirements():
     dockerfile = Path("Dockerfile").read_text(encoding="utf-8")
     license_workflow = Path(".github/workflows/license-policy.yml").read_text(encoding="utf-8")
     sbom_workflow = Path(".github/workflows/sbom.yml").read_text(encoding="utf-8")
+    dependency_audit_workflow = Path(".github/workflows/security-dependency-audit.yml").read_text(encoding="utf-8")
     runtime_requirements = Path("requirements-runtime.txt").read_text(encoding="utf-8")
     development_requirements = Path("requirements.txt").read_text(encoding="utf-8")
 
@@ -102,6 +103,10 @@ def test_production_image_and_license_sbom_use_runtime_requirements():
     assert "-r requirements-runtime.txt" in dockerfile
     assert ".venv-app/bin/python -m pip install -r requirements-runtime.txt" in license_workflow
     assert "cyclonedx-py requirements requirements-runtime.txt" in sbom_workflow
+    assert "TEMP_WHEEL_DIR" in dependency_audit_workflow
+    assert '"retained_wheel": False' in dependency_audit_workflow
+    assert '"distribution_approval": "NOT_GRANTED"' in dependency_audit_workflow
+    assert "artifacts/security-audit/defusedxml-0.7.1-*.whl" not in dependency_audit_workflow
     assert "pytest==" not in runtime_requirements
     assert "ruff==" not in runtime_requirements
     assert "mypy==" not in runtime_requirements
