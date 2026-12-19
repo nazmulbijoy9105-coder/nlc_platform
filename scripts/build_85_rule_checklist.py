@@ -208,7 +208,7 @@ def build(data: dict) -> dict:
                 "canonical_identity": rule.get("canonical_identity") or {},
                 "rjsc_scope": scope,
                 "scope_mapping_status": applicability.get("model_status")
-                or manifest_rule.get("company_scope", {}).get("status"),
+                or (manifest_rule.get("company_scope") or {}).get("status"),
                 "primary_instrument": primary_instrument,
                 "candidate_provisions": authority_block.get("candidate_provisions", []),
                 "confirmed_exact_provisions": source_validation.get(
