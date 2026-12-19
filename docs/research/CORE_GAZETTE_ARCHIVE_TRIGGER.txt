@@ -1,0 +1,1 @@
+Trigger the controlled GitHub Actions workflow to download, validate, SHA-256 hash and permanently archive the official DPP Gazette PDFs for SRO 321-Law/1994, Companies (Amendment) Act 7/2020, Companies (Second Amendment) Act 24/2020, and Financial Reporting Act 16/2015. Do not infer legal authenticity or interpretation from the archive hash.
