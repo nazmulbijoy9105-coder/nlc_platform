@@ -2105,3 +2105,23 @@ def test_ACC002_missing_filing_assertion_stays_unknown_and_records_both_statutor
     assert "where no AGM is held" in flag.description
     assert "AGM_PRESENTATION_DATE_OR_LATEST_LAWFUL_AGM_DUE_DATE_IF_NO_AGM" in flag.detail["required_evidence"]
     assert "SECTION_190_2_NON_APPROVAL_OR_NO_AGM_STATEMENT_IF_APPLICABLE" in flag.detail["required_evidence"]
+
+
+def test_rjsc_rule_specific_evidence_contracts_are_not_generic():
+    from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
+    expected = {
+        "DIR-001": {"appointment_or_change_board_resolution", "Form_XII_submitted_copy", "RJSC_filing_ack_or_certified_extract"},
+        "DIR-005": {"executed_contract_or_arrangement", "director_interest_and_nature", "company_type_and_parent_subsidiary_status"},
+        "DIR-006": {"s130_1_covered_contract_or_arrangement", "separate_s130_3_register", "company_type_and_public_parent_status"},
+        "BOD-001": {"company_type_and_OPC_status", "board_meeting_dates_for_full_relevant_year"},
+        "BOD-002": {"director_location_in_or_out_of_Bangladesh", "written_notice_copy", "dispatch_and_delivery_evidence"},
+        "SH-002": {"allotment_event_and_date", "registered_transfer_event_and_registration_date", "certificate_creation_and_ready_for_delivery_date"},
+        "REG-002": {"members_register_with_required_particulars", "AGM_and_board_minute_books", "register_of_charges_with_property_amount_and_chargeholder"},
+        "OFF-001": {"actual_office_change_decision_and_effective_date", "Form_VI_or_prescribed_notice", "RJSC_receipt_and_recorded_address"},
+        "CAP-002": {"security_property_and_charge_category", "creation_or_acquisition_completion_date", "court_extension_or_correction_order"},
+        "CHG-001": {"original_charge_and_s159_category", "satisfaction_effective_date", "RJSC_receipt_and_filing_date"},
+        "ESC-002": {"Registrar_first_inquiry_letter_and_service", "second_registered_letter_and_service", "Gazette_notice_and_publication_date"},
+        "STR-001": {"special_resolution_and_passed_date", "Registrar_name_change_certificate", "updated_certificate_of_incorporation_and_RJSC_extract"},
+    }
+    for rule_id, required in expected.items():
+        assert required.issubset(set(STATUTORY_RULE_REGISTRY[rule_id].evidence_required))
