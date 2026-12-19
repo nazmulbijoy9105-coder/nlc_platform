@@ -6187,7 +6187,9 @@ class NLCRuleEngine:
         if c.agm_count == 0:
             if c.incorporation_date is None:
                 return 0
-            deadline: date | None = deadline_due_date_for_rule("AGM-001", c.incorporation_date)
+            deadline: date | None = deadline_due_date_for_rule(
+                "AGM-001", c.incorporation_date, event_type=CalendarEventType.FIRST_AGM
+            )
         else:
             if c.last_agm_date is None:
                 return 0
