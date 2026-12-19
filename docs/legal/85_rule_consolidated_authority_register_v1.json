@@ -13947,7 +13947,7 @@
     {
       "rule_id": "DIR-004",
       "rule_name": "Departed Director Still Active on RJSC Register",
-      "recorded_statutory_basis": "Companies Act 1994 (Bangladesh), sections 109, 115(1), 115(2)",
+      "recorded_statutory_basis": "Companies Act 1994 (Bangladesh), sections 115(1) and 115(2)",
       "record_status": "UNRESOLVED",
       "canonical_identity": {
         "canonical_rule_uuid": null,
@@ -13972,7 +13972,6 @@
           "artifact_source_id": "SRC-618b6f0bce839c6c"
         },
         "candidate_provisions": [
-          "109",
           "115(1)",
           "115(2)"
         ],
@@ -13993,7 +13992,6 @@
         "source_validation": {
           "jurisdiction": "BD",
           "candidate_exact_provisions": [
-            "109",
             "115(1)",
             "115(2)"
           ],
@@ -14105,7 +14103,8 @@
           ],
           "not_a_negative_certification": true,
           "full_amendment_history_pending": true
-        }
+        },
+        "amendment_screening_note": "The prior candidate reference to section 109 was incorrect: s.109 concerns restrictions on appointment of managing directors, not director cessation or Form XII cessation particulars. DIR-004 is confined to s.115(1)-(2) register/notification duties; the legal effect of resignation, removal, death and third-party reliance remains case-specific and may depend on the Articles and underlying instrument."
       },
       "applicability": {
         "manifest_scope": {
@@ -23621,7 +23620,7 @@
     },
     {
       "rule_id": "SH-002",
-      "rule_name": "Share Certificates Not Issued Within 60 Days",
+      "rule_name": "Share Certificate Readiness — Evidence Review Required",
       "recorded_statutory_basis": "Companies Act 1994 (Bangladesh), section 158(1)",
       "record_status": "UNRESOLVED",
       "canonical_identity": {
@@ -23654,7 +23653,7 @@
         "current_source_claim": {
           "law": "Companies Act 1994 (Bangladesh), section 158(1)",
           "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh), section 158(1)",
-          "requirement": "Section 158(1) requires certificates ready for delivery within 90 days after allotment, or after registration of transfer of previously allotted shares. Track each allotment and transfer as separate deadline events; check issue terms.",
+          "requirement": "Section 158(1) requires the company to complete preparation of certificates and keep them ready for delivery within 90 days after allotment or, for previously allotted shares, within 90 days after registration of transfer, unless the share issue terms provide otherwise. A missing or false 'certificate_issued' profile field does not by itself prove that the statutory readiness duty was breached; this evaluator remains a non-scoring review prompt.",
           "source_path": "canonical_architecture/statutory_rules.py",
           "verification_status": "PRIMARY_CONSOLIDATED_TEXT_LOCATED; FULL_AMENDMENT_HISTORY_AND_LEGAL_REVIEW_PENDING",
           "primary_source_urls": [
