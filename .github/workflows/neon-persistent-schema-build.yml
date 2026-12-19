@@ -30,17 +30,13 @@ concurrency:
 
 jobs:
   build:
-    # This job mutates a persistent, non-production Neon branch and receives
-    # NEON_API_KEY. Only the designated same-repository integration branch may
-    # run PR-controlled code with that credential.
+    # This job mutates a persistent non-production Neon branch and receives
+    # NEON_API_KEY. Never execute PR-controlled code with that credential.
     if: >-
       (github.event_name == 'workflow_dispatch' &&
        github.ref == 'refs/heads/integration/nlc-production-baseline-20261219') ||
       (github.event_name == 'push' &&
-       github.ref == 'refs/heads/integration/nlc-production-baseline-20261219') ||
-      (github.event_name == 'pull_request' &&
-       github.event.pull_request.head.repo.full_name == github.repository &&
-       github.event.pull_request.head.ref == 'integration/nlc-production-baseline-20261219')
+       github.ref == 'refs/heads/integration/nlc-production-baseline-20261219')
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
