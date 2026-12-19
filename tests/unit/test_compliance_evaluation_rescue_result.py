@@ -367,3 +367,17 @@ def test_real_engine_with_failed_approval_load_cannot_publish_score(monkeypatch)
     assert output.score_breakdown.raw_total is None
     assert output.score_breakdown.risk_band == "NOT_EVALUATED"
     assert output.score_breakdown.override_reason == "LEGAL_APPROVAL_SNAPSHOT_INCOMPLETE"
+
+
+@pytest.mark.asyncio
+async def test_evaluation_passes_dhaka_local_date_to_rule_engine(evaluation):
+    timestamp = datetime(2026, 12, 18, 18, 0, tzinfo=UTC)
+
+    await evaluation.service.evaluate_company(
+        evaluation.company_id,
+        rule_engine=evaluation.engine,
+        evaluation_timestamp=timestamp,
+    )
+
+    evaluation.engine.evaluate.assert_called_once()
+    assert evaluation.engine.evaluate.call_args.kwargs["today"] == date(2026, 12, 19)
