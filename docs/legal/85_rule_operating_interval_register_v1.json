@@ -837,7 +837,8 @@
       "rule_name": "Financial Statements Not Filed with Registrar",
       "recorded_basis": "Section 190, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "190"
+        "190(1)",
+        "190(1A)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -933,7 +934,11 @@
       "rule_name": "Books of Account Not Kept",
       "recorded_basis": "Section 181, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "181"
+        "181(1)",
+        "181(2)",
+        "181(3)",
+        "181(4)",
+        "181(5)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
