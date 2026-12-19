@@ -618,7 +618,7 @@ async def test_flag_evaluation_finding_and_evidence_rollback_atomically(db):
                 description="Integration fixture only; not a legal finding.",
             ))
             await _lock_legal_proposition_snapshot(db)
-    db.add(ComplianceEvaluationRun(
+            db.add(ComplianceEvaluationRun(
                 id=run_id,
                 company_id=company_id,
                 risk_band=RiskBand.NOT_EVALUATED,
