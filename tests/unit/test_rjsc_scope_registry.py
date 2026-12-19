@@ -441,10 +441,10 @@ def test_foreign_shareholding_partial_rule_remains_an_informational_prompt():
         encashment_certificate_uploaded=False,
     )
     engine = NLCRuleEngine(today=date(2026, 12, 19))
-    engine._run_companies_act_extended_rules(profile)
+    output = engine.evaluate(profile, today=date(2026, 12, 19))
 
     partial_findings = [
-        flag for flag in engine._flags
+        flag for flag in output.flags
         if flag.rule_id in RJSC_PARTIAL_RULE_IDS
     ]
     informational_flags = [
