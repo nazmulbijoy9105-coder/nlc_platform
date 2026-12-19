@@ -3341,7 +3341,8 @@ class NLCRuleEngine:
                 ))
 
             if (
-                change.form_filed is False
+                rule_id is not None
+                and change.form_filed is False
                 and change.form_filed_verified
                 and bool(change.form_filed_evidence_ref)
                 and director_deadline_status == DeadlineStatus.VIOLATION
