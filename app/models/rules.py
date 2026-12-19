@@ -29,7 +29,7 @@ from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .base import Base
-from .enums import RevenueTier, RuleType, SeverityLevel
+from .enums import RevenueTier, SeverityLevel
 from .mixins import TimestampMixin, UUIDPrimaryKeyMixin
 
 if TYPE_CHECKING:
@@ -51,8 +51,12 @@ class LegalRule(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         comment="e.g. AGM-001, AUD-003, TR-005 — immutable identifier"
     )
     rule_name: Mapped[str] = mapped_column(String(500), nullable=False)
-    rule_type: Mapped[RuleType] = mapped_column(
-        Enum(RuleType, name="rule_type"), nullable=False, index=True
+    # Migration 0006 intentionally converts this column to VARCHAR(50) and
+    # drops the PostgreSQL rule_type enum to support the expanded rule taxonomy.
+    # Keep the ORM type aligned with the persisted schema; RuleType values remain
+    # string-compatible at call sites.
+    rule_type: Mapped[str] = mapped_column(
+        String(50), nullable=False, index=True
     )
 
     # ── Legal Basis ───────────────────────────────────────────────

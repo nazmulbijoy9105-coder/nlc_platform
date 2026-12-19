@@ -1,7 +1,8 @@
 """Evaluation results expose rescue workflows independently of score release."""
 
 import ast
-from datetime import UTC, datetime
+from dataclasses import replace
+from datetime import UTC, date, datetime
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
@@ -12,6 +13,13 @@ from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
 from scripts.seed_rules import ILRMF_RULES
 
 from app.rule_engine import CompanyProfile
+from app.rule_engine.deadlines import (
+    active_deadline_table_hash,
+    configure_deadline_registry,
+    deadline_due_date_for_rule,
+    deadline_table_hash,
+    get_deadline_definition,
+)
 from app.services.compliance_service import ComplianceService, RescueWorkflowOutcome
 
 
@@ -44,6 +52,13 @@ def _catalogue_rows():
 @pytest.fixture
 def evaluation(monkeypatch):
     company_id = uuid4()
+    catalogue_session = AsyncMock()
+    catalogue_context = MagicMock()
+    catalogue_context.__aenter__.return_value = catalogue_session
+    load_deadlines = AsyncMock(return_value=())
+    monkeypatch.setattr("app.models.database.AsyncSessionLocal", lambda: catalogue_context)
+    monkeypatch.setattr("app.models.database.set_catalog_context", AsyncMock())
+    monkeypatch.setattr("app.rule_engine.deadline_repository.load_deadline_registry", load_deadlines)
     db = MagicMock()
     facts_result = MagicMock()
     facts_result.scalars.return_value.all.return_value = []
@@ -93,6 +108,7 @@ def evaluation(monkeypatch):
     return SimpleNamespace(
         service=ComplianceService(db), company_id=company_id, engine=engine,
         persist=persist, run=run, sequence=sequence, build_profile=build_profile,
+        load_deadlines=load_deadlines, catalogue_session=catalogue_session,
     )
 
 
@@ -113,13 +129,57 @@ async def test_closed_score_release_exposes_rescue_workflow(evaluation, monkeypa
 
     assert result["score"] is None
     assert result["rescue_required"] is False
-    assert result["rescue_sequence"] == evaluation.sequence
+    assert result["rescue_sequence"] == []
     assert result["rescue_workflow_status"] == outcome.status
     assert result["rescue_workflow_note"] == outcome.note
-    evaluation.build_profile.assert_awaited_once_with(evaluation.company_id, refresh=True)
+    evaluation.build_profile.assert_awaited_once_with(
+        evaluation.company_id,
+        refresh=True,
+        as_of_date=evaluation.load_deadlines.await_args.kwargs["as_of"],
+    )
     evaluation.engine.evaluate.assert_called_once()
     assert isinstance(evaluation.engine.evaluate.call_args.args[0], CompanyProfile)
     evaluation.persist.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_evaluation_persists_the_digest_of_its_pinned_deadline_snapshot(evaluation):
+    event = date(2026, 1, 1)
+    timestamp = datetime(2026, 2, 1, 12, tzinfo=UTC)
+    evaluation.engine.today = timestamp.date()
+    definition = get_deadline_definition("CAP-002")
+    assert definition is not None
+    snapshot = (replace(definition, deadline_days=21),)
+    other_snapshot = (replace(definition, deadline_days=28),)
+    evaluation.load_deadlines.return_value = snapshot
+
+    async def change_default_during_profile_build(*args, **kwargs):
+        configure_deadline_registry(other_snapshot)
+        return evaluation.build_profile.return_value
+
+    def evaluate_with_snapshot(profile, *, today):
+        assert isinstance(profile, CompanyProfile)
+        assert today == timestamp.date()
+        assert deadline_due_date_for_rule("CAP-002", event) == date(2026, 1, 22)
+        assert active_deadline_table_hash() == deadline_table_hash(snapshot)
+        return evaluation.engine.evaluate.return_value
+
+    evaluation.build_profile.side_effect = change_default_during_profile_build
+    evaluation.engine.evaluate.side_effect = evaluate_with_snapshot
+
+    await evaluation.service.evaluate_company(
+        evaluation.company_id, rule_engine=evaluation.engine, evaluation_timestamp=timestamp,
+    )
+
+    evaluation.load_deadlines.assert_awaited_once_with(
+        evaluation.catalogue_session, as_of=timestamp.date(), install=False,
+    )
+    evaluation.engine.evaluate.assert_called_once()
+    evaluation.persist.assert_awaited_once()
+    assert evaluation.persist.await_args.kwargs["deadline_registry_hash"] == deadline_table_hash(
+        snapshot,
+    )
+    assert active_deadline_table_hash() == deadline_table_hash(other_snapshot)
 
 
 @pytest.mark.asyncio
@@ -138,7 +198,7 @@ async def test_release_switch_does_not_bypass_unresolved_applicability_and_expos
     assert result["legal_evaluation_status"] == "NOT_EVALUATED_PRODUCT_SCORING_DISABLED"
     assert result["score"] is None
     assert result["risk_band"] == "NOT_EVALUATED"
-    assert result["rescue_sequence"] == evaluation.sequence
+    assert result["rescue_sequence"] == []
     assert result["rescue_workflow_status"] == "PLAN_CREATED"
     assert result["rescue_workflow_note"] is None
 
@@ -182,7 +242,8 @@ def test_persisted_rescue_outcome_and_public_sequence_contract():
                       if isinstance(node, ast.Return) and isinstance(node.value, ast.Dict)]
     assert any(
         isinstance(key, ast.Constant) and key.value == "rescue_sequence"
-        and ast.unparse(value) == "list(output.rescue_sequence or [])"
+        and ast.unparse(value).startswith("list(output.rescue_sequence or []) if score_is_released")
+        and "ACTIVE_PLAN_RETAINED" in ast.unparse(value)
         for returned in returned_dicts
         for key, value in zip(returned.keys, returned.values, strict=True)
     )

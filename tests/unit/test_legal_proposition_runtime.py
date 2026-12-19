@@ -1,3 +1,5 @@
+from contextlib import asynccontextmanager
+
 import pytest
 
 from app.services.legal_proposition_runtime import load_runtime_legal_propositions
@@ -88,12 +90,32 @@ class _Result:
 
 
 class _Session:
-    def __init__(self, rows):
+    def __init__(self, rows, *, fail_on=None):
         self.rows = rows
-        self.sql = None
+        self.fail_on = fail_on
+        self.calls = []
+        self.in_savepoint = False
+
+    @asynccontextmanager
+    async def begin_nested(self):
+        self.calls.append("begin")
+        self.in_savepoint = True
+        try:
+            yield
+        except Exception:
+            self.calls.append("rollback to savepoint")
+            raise
+        else:
+            self.calls.append("release savepoint")
+        finally:
+            self.in_savepoint = False
 
     async def execute(self, statement):
-        self.sql = str(statement)
+        assert self.in_savepoint
+        statement = str(statement)
+        self.calls.append(statement)
+        if self.fail_on is not None and self.fail_on in statement:
+            raise RuntimeError("database function unavailable")
         return _Result(self.rows)
 
 
@@ -105,7 +127,10 @@ async def test_latest_database_candidate_overrides_candidate_registry_and_blocks
         "source_artifacts_verified": False,
     }])
     registry, reviewer_ids = await load_runtime_legal_propositions(session)
-    assert "nlc_get_runtime_legal_propositions" in session.sql
+    assert session.calls[0] == "begin"
+    assert session.calls[1] == "SELECT public.nlc_lock_runtime_legal_propositions()"
+    assert "FROM public.nlc_get_runtime_legal_propositions()" in session.calls[2]
+    assert session.calls[3:] == ["release savepoint"]
     assert registry["AGM-001"].revision == 2
     assert registry["AGM-001"].validation_state == "CANDIDATE"
     assert reviewer_ids == frozenset()
@@ -170,3 +195,26 @@ async def test_persisted_contradictory_evidence_survives_loader_and_blocks_autho
         require_persisted=True,
     )
     assert gate["authorized"] is False
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "fail_on, expect_authorization_read",
+    [("nlc_lock_runtime_legal_propositions", False),
+     ("nlc_get_runtime_legal_propositions", True)],
+)
+async def test_database_failure_rolls_back_savepoint_and_exposes_no_approvals(
+    fail_on, expect_authorization_read,
+):
+    session = _Session([{
+        "proposition": _persisted_row(),
+        "reviewer_qualification_verified": True,
+        "source_artifacts_verified": True,
+    }], fail_on=fail_on)
+
+    with pytest.raises(RuntimeError, match="database function unavailable"):
+        await load_runtime_legal_propositions(session)
+
+    assert session.calls[-1] == "rollback to savepoint"
+    assert any("nlc_get_runtime_legal_propositions" in call
+               for call in session.calls) is expect_authorization_read

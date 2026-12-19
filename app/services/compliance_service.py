@@ -23,10 +23,13 @@ import hashlib
 import logging
 import uuid
 from collections.abc import Mapping
-from fastapi.encoders import jsonable_encoder
 from dataclasses import fields as dataclass_fields
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
+from pathlib import Path
 from typing import Any, NamedTuple
+from zoneinfo import ZoneInfo
+
+from fastapi.encoders import jsonable_encoder
 
 from sqlalchemy import and_, false, func, select, text, true, update
 
@@ -42,6 +45,7 @@ from app.compliance.fact_provenance import (
     verified_authoritative_fact_keys,
 )
 from app.models.rules import LegalRule
+from app.rule_engine.deadlines import deadline_table_hash, use_deadline_registry
 from app.compliance.fact_provenance import coerce_company_profile_fact_value
 from app.compliance.outcome_status import derive_compliance_outcome
 from app.compliance.evaluation_integrity import (
@@ -192,6 +196,7 @@ def _rjsc_catalogue_binding_snapshot(catalogue_rows, catalogue_identity_conflict
     """Return hash material that cannot vary with classified out-of-scope rows."""
     from canonical_architecture.rjsc_scope import (
         RJSC_OUT_OF_SCOPE_RULE_IDS,
+        RJSC_PARTIAL_RULE_IDS,
         RJSC_SCOPE_VERSION,
         RJSC_RULE_SCOPE,
         is_rjsc_rule_in_scope,
@@ -225,12 +230,14 @@ def _rjsc_catalogue_binding_snapshot(catalogue_rows, catalogue_identity_conflict
         "assessment_scope": "RJSC_ONLY",
         "scope_version": RJSC_SCOPE_VERSION,
         "rules": rules,
+        "partial_rule_ids": sorted(RJSC_PARTIAL_RULE_IDS),
         "out_of_scope_rule_ids": sorted(RJSC_OUT_OF_SCOPE_RULE_IDS),
         "identity_conflicts": relevant_conflicts,
         "disclosure": (
-            "This snapshot binds only RJSC-in-scope finding metadata and activation. "
-            "Out-of-scope rules are represented by the immutable scope registry and "
-            "cannot affect the RJSC evaluation hash. This does not prove statutory "
+            "This snapshot binds RJSC-in-scope finding metadata and activation, "
+            "plus the explicit partial and disabled scope classifications. "
+            "Partial rules are information-only; disabled rules are excluded from "
+            "the RJSC assessment and evaluation hash. This does not prove statutory "
             "correctness or a completed qualified legal review."
         ),
     }
@@ -576,6 +583,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
         company_id: uuid.UUID,
         trigger_source: str = "API_REQUEST",
         rule_engine=None,
+        evaluation_timestamp: datetime | None = None,
     ) -> dict:
         """
         Full compliance evaluation pipeline:
@@ -596,6 +604,33 @@ class ComplianceService(BaseService[ComplianceFlag]):
         )
         from app.services.company_service import CompanyService
 
+        # Capture one timezone-aware instant at the service boundary. Tests
+        # may inject it; all profile construction, fact freshness and rule
+        # evaluation use the same Dhaka business date.
+        if evaluation_timestamp is None:
+            evaluation_timestamp = datetime.now(UTC)
+        elif evaluation_timestamp.tzinfo is None:
+            raise ValueError("evaluation_timestamp must be timezone-aware")
+        evaluation_timestamp = evaluation_timestamp.astimezone(UTC)
+        evaluation_date = evaluation_timestamp.astimezone(
+            ZoneInfo("Asia/Dhaka")
+        ).date()
+
+        # Capture deadline definitions for this run without replacing the
+        # startup default. A separate catalogue session preserves tenant RLS.
+        from app.models.database import AsyncSessionLocal, set_catalog_context
+        from app.rule_engine.deadline_repository import load_deadline_registry
+
+        async with AsyncSessionLocal() as catalogue_session:
+            await set_catalog_context(catalogue_session)
+            deadline_definitions = await load_deadline_registry(
+                catalogue_session,
+                as_of=evaluation_date,
+                install=False,
+                require_complete=legal_score_is_released(),
+            )
+        deadline_registry_hash = deadline_table_hash(deadline_definitions)
+
         # ── Step 1: Lock the company, then build the profile ───────
         # Serialize before reading any input: an evaluation or profile change
         # committed while this one waits is then visible to it, so stale output
@@ -605,7 +640,9 @@ class ComplianceService(BaseService[ComplianceFlag]):
             select(Company.id).where(Company.id == company_id).with_for_update()
         )
         company_svc = CompanyService(self.db)
-        profile_data = await company_svc.build_company_profile(company_id, refresh=True)
+        profile_data = await company_svc.build_company_profile(
+            company_id, refresh=True, as_of_date=evaluation_date
+        )
         if not profile_data:
             raise ValueError(f"Company {company_id} not found or inactive.")
 
@@ -637,7 +674,6 @@ class ComplianceService(BaseService[ComplianceFlag]):
                     continue
                 profile_data[fact.fact_key] = coerce_company_profile_fact_value(fact.fact_key, fact.fact_value)
                 used_facts.append(fact)
-        evaluation_date = getattr(rule_engine, "today", business_date_today())
         fact_provenance_snapshot: list[dict[str, Any]] = []
         if pending_fact_successors:
             fact_provenance_snapshot.append({
@@ -832,7 +868,8 @@ class ComplianceService(BaseService[ComplianceFlag]):
         # Explicit injection supports deterministic tests and controlled
         # evaluation runs. Production callers retain the canonical engine.
         engine = rule_engine if rule_engine is not None else get_rule_engine()
-        output = engine.evaluate(profile)
+        with use_deadline_registry(deadline_definitions):
+            output = engine.evaluate(profile, today=evaluation_date)
         from canonical_architecture.rjsc_scope import filter_rjsc_items
         output.flags = filter_rjsc_items(output.flags)
 
@@ -938,17 +975,18 @@ class ComplianceService(BaseService[ComplianceFlag]):
         # out-of-scope obligation cannot contribute a deduction or rescue step.
         if not_applicable_rule_ids or applicability_unresolved_rule_ids:
             scoped_applicability_flags = filter_rjsc_items(output.flags)
-            output.score_breakdown = engine._calculate_score(
-                scoped_applicability_flags, profile
-            )
-            output.rescue_sequence = engine._generate_rescue_sequence(
-                profile, scoped_applicability_flags, output.score_breakdown
-            )
-            output.rescue_dispositions = engine._build_rescue_dispositions(
-                scoped_applicability_flags,
-                output.score_breakdown,
-                output.rescue_sequence,
-            )
+            with use_deadline_registry(deadline_definitions):
+                output.score_breakdown = engine._calculate_score(
+                    scoped_applicability_flags, profile
+                )
+                output.rescue_sequence = engine._generate_rescue_sequence(
+                    profile, scoped_applicability_flags, output.score_breakdown
+                )
+                output.rescue_dispositions = engine._build_rescue_dispositions(
+                    scoped_applicability_flags,
+                    output.score_breakdown,
+                    output.rescue_sequence,
+                )
 
         fact_provenance_snapshot.append({
             "record_type": "RULE_APPLICABILITY_AUDIT",
@@ -1004,6 +1042,9 @@ class ComplianceService(BaseService[ComplianceFlag]):
             applicability_results=applicability_results,
             catalogue_snapshot=catalogue_rows,
             catalogue_identity_conflicts=catalogue_identity_conflicts,
+            deadline_registry_hash=deadline_registry_hash,
+            evaluation_timestamp=evaluation_timestamp,
+            evaluation_date=evaluation_date,
         )
 
         logger.info(
@@ -1156,7 +1197,14 @@ class ComplianceService(BaseService[ComplianceFlag]):
             # workflow is authorized independently, so its sequence and status
             # are reported whether or not scoring is released.
             "rescue_required": bool(score_is_released and _is_rescue_required(output)),
-            "rescue_sequence": list(output.rescue_sequence or []),
+            "rescue_sequence": (
+                list(output.rescue_sequence or [])
+                if (
+                    score_is_released
+                    and rescue_workflow.status in {"PLAN_CREATED", "ACTIVE_PLAN_RETAINED"}
+                )
+                else []
+            ),
             "rescue_workflow_status": rescue_workflow.status,
             "rescue_workflow_note": rescue_workflow.note,
             "engine_version":  output.engine_version,
@@ -1291,10 +1339,14 @@ class ComplianceService(BaseService[ComplianceFlag]):
         company_id: uuid.UUID,
         output,  # EngineOutput from C_rule_engine.py
         trigger_source: str,
+        *,
         fact_provenance_snapshot: list[dict] | None = None,
         applicability_results: dict[str, dict] | None = None,
         catalogue_snapshot: list[LegalRule] | None = None,
         catalogue_identity_conflicts: dict[str, dict] | None = None,
+        deadline_registry_hash: str,
+        evaluation_timestamp: datetime,
+        evaluation_date: date,
     ) -> tuple[ComplianceEvaluationRun, RescueWorkflowOutcome]:
         """
         Persist all evaluation results to DB atomically.
@@ -1352,8 +1404,8 @@ class ComplianceService(BaseService[ComplianceFlag]):
         await self.db.execute(
             select(Company.id).where(Company.id == company_id).with_for_update()
         )
-        now = datetime.now(UTC)
-        today = business_date_today()
+        now = evaluation_timestamp
+        today = evaluation_date
         score = output.score_breakdown.final_score
         risk_band_value = getattr(output.score_breakdown.risk_band, 'value', output.score_breakdown.risk_band)
         risk_band = RiskBand(risk_band_value)
@@ -1498,10 +1550,23 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 self.db.add(new_flag)
                 collected_new_flags.append(new_flag)
 
+        project_root = Path(__file__).resolve().parents[2]
+        registry_material = b"\0".join(
+            path.read_bytes()
+            for path in (
+                project_root / "canonical_architecture" / "statutory_rules.py",
+                project_root / "canonical_architecture" / "rjsc_scope_registry_v1.json",
+            )
+        )
+        rule_registry_hash = hashlib.sha256(registry_material).hexdigest()
+
         # ── Score snapshot (monthly, append-only, tamper-evident) ──
         snapshot_month = today.replace(day=1)
         score_hash = hashlib.sha256(
-            f"{company_id}{score_for_current}{risk_band}{snapshot_month}{engine_version}".encode()
+            (
+                f"{company_id}{score_for_current}{risk_band}{snapshot_month}"
+                f"{engine_version}{rule_registry_hash}{deadline_registry_hash}"
+            ).encode()
         ).hexdigest()
 
         # Only one snapshot per company per month
@@ -1534,6 +1599,8 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 override_applied=sb.override_applied,
                 score_hash=score_hash,
                 engine_version=engine_version,
+                rule_registry_hash=rule_registry_hash,
+                deadline_table_hash=deadline_registry_hash,
                 trigger_source=trigger_source,
                 evaluation_status=("COMPLETED" if score_for_current is not None else "NOT_RELEASED"),
             )
@@ -1606,7 +1673,9 @@ class ComplianceService(BaseService[ComplianceFlag]):
         sb = output.score_breakdown
         score_breakdown_snapshot = (
             {
-                "snapshot_schema_version": 2,
+                "snapshot_schema_version": 3,
+                "rule_registry_hash": rule_registry_hash,
+                "deadline_table_hash": deadline_registry_hash,
                 # Version identity remains auditable even when all score data
                 # is withheld. Never make a NOT_RELEASED run look unversioned.
                 "engine_version": engine_version,
@@ -1625,7 +1694,10 @@ class ComplianceService(BaseService[ComplianceFlag]):
             }
             if score_for_current is None
             else {
+            "snapshot_schema_version": 3,
             "engine_version": engine_version,
+            "rule_registry_hash": rule_registry_hash,
+            "deadline_table_hash": deadline_registry_hash,
             "rjsc_scope_version": RJSC_SCOPE_VERSION,
             "scoring_spec_version": SCORING_SPEC_VERSION,
             "ilrmf_version": str(getattr(output, "ilrmf_version", "") or ""),
@@ -1732,6 +1804,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 output.flags,
                 applicability_results=applicability_results,
                 catalogue_identity_conflicts=catalogue_identity_conflicts or {},
+                informational_flags=getattr(output, "informational_flags", []),
             )
         )
         rule_outcomes_hash = hash_rule_outcomes_snapshot(rule_outcomes_snapshot)
@@ -1764,6 +1837,8 @@ class ComplianceService(BaseService[ComplianceFlag]):
             risk_band=risk_band,
             calculated_at=now,
             engine_version=engine_version,
+            rule_registry_hash=rule_registry_hash,
+            deadline_table_hash=deadline_registry_hash,
             score_hash=evaluation_hash,
             previous_hash=previous_hash,
             evaluation_status=("COMPLETED" if score_for_current is not None else "NOT_RELEASED"),
@@ -2044,6 +2119,8 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 "black_flags": row.black_flags_count if released else 0,
                 "override": row.override_applied if released else False,
                 "calculated_at": row.calculated_at.isoformat(),
+                "rule_registry_hash": row.rule_registry_hash,
+                "deadline_table_hash": row.deadline_table_hash,
             })
         return history
 

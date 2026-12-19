@@ -212,6 +212,7 @@ async def create_rescue_plan(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db_for_user),
 ):
+    evaluation_date = business_date_today()
     company_svc = CompanyService(db)
     rescue_svc = RescueService(db)
     activity = ActivityService(db)
@@ -236,6 +237,25 @@ async def create_rescue_plan(
             ),
         )
 
+    # Match compliance evaluation: use a signed, read-only catalogue session
+    # without changing the tenant identity on the request transaction.
+    from app.models.database import AsyncSessionLocal, set_catalog_context
+    from app.rule_engine.deadline_repository import load_deadline_registry
+    from app.rule_engine.deadlines import use_deadline_registry
+
+    try:
+        async with AsyncSessionLocal() as catalogue_session:
+            await set_catalog_context(catalogue_session)
+            deadline_definitions = await load_deadline_registry(
+                catalogue_session, as_of=evaluation_date, install=False,
+            )
+    except Exception as exc:
+        logger.exception("Deadline catalogue snapshot unavailable for rescue")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Rescue evaluation is unavailable because the deadline catalogue could not be loaded.",
+        ) from exc
+
     # Run the rule engine to generate rescue sequence
     from app.rule_engine import CompanyProfile
     from app.rule_engine.engine import NLCRuleEngine
@@ -246,7 +266,9 @@ async def create_rescue_plan(
         _reconcile_engine_output_identity_conflicts,
     )
 
-    profile_data = await company_svc.build_company_profile(body.company_id, refresh=True)
+    profile_data = await company_svc.build_company_profile(
+        body.company_id, refresh=True, as_of_date=evaluation_date,
+    )
     if not profile_data:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Company profile data not found")
     profile = CompanyProfile(**_company_profile_kwargs(profile_data, CompanyProfile))
@@ -289,7 +311,7 @@ async def create_rescue_plan(
             ))
             used_facts.append(fact)
     profile.verified_fact_keys = verified_document_fact_keys(
-        used_facts, as_of=business_date_today()
+        used_facts, as_of=evaluation_date
     )
     if (
         profile.first_agm_date is not None
@@ -316,7 +338,7 @@ async def create_rescue_plan(
             "finding_disclosure": fact.to_fact_record().finding_disclosure,
             "verification_status": getattr(fact.verification_status, "value", fact.verification_status),
             "freshness_status": fact_freshness_status(
-                fact.fact_key, fact.observed_on, business_date_today()
+                fact.fact_key, fact.observed_on, evaluation_date
             ),
             "observed_on": fact.observed_on.isoformat(),
             "verified_by": fact.verified_by,
@@ -373,8 +395,9 @@ async def create_rescue_plan(
         profile.legal_proposition_registry = QUALIFIED_LEGAL_PROPOSITION_REGISTRY
         profile.qualified_legal_reviewer_ids = frozenset()
 
-    engine = NLCRuleEngine()
-    engine_output = engine.evaluate(profile)
+    engine = NLCRuleEngine(today=evaluation_date)
+    with use_deadline_registry(deadline_definitions):
+        engine_output = engine.evaluate(profile, today=evaluation_date)
     _reconcile_engine_output_identity_conflicts(
         engine_output, catalogue_identity_conflicts
     )

@@ -24,7 +24,9 @@ concurrency:
 
 jobs:
   release:
-    if: github.ref == 'refs/heads/main'
+    # Disabled until the new nlc_platform2 production branch, restricted roles,
+    # backup target and exact-SHA staging rehearsal have all been validated.
+    if: false
     runs-on: ubuntu-latest
     environment: production
     timeout-minutes: 90

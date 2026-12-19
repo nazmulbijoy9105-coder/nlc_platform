@@ -51,3 +51,32 @@ def test_extraordinary_meeting_is_excluded_without_invalidating_annual_history()
     assert result["agm_history_verified"] is True
     assert result["agm_count"] == 1
     assert result["last_agm_date"] == date(2025, 6, 30)
+
+
+def test_section36_uses_first_ordinary_general_meeting_in_calendar_year():
+    result = _agm_history_summary(
+        [
+            _agm(financial_year=2024, agm_date=date(2025, 6, 30)),
+            _agm(financial_year=2025, agm_date=date(2025, 9, 30)),
+            _agm(
+                financial_year=2026,
+                agm_type="EXTRAORDINARY",
+                agm_date=date(2025, 2, 1),
+            ),
+        ],
+        history_marker_verified=True,
+    )
+
+    first_in_2025 = result["annual_list_meetings_by_calendar_year"][2025]
+    assert first_in_2025.agm_date == date(2025, 6, 30)
+    assert first_in_2025.agm_type == "ANNUAL"
+
+
+def test_section36_calendar_year_anchor_is_absent_when_history_is_unverified():
+    result = _agm_history_summary(
+        [_agm(financial_year=2024, agm_date=date(2025, 6, 30))],
+        history_marker_verified=False,
+    )
+
+    assert result["agm_history_verified"] is False
+    assert result["annual_list_meetings_by_calendar_year"] == {}

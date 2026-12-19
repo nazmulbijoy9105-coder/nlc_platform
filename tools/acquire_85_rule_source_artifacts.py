@@ -39,11 +39,27 @@ def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def source_candidates(register: dict) -> list[dict]:
+def source_candidates(register: dict) -> tuple[list[dict], list[dict]]:
     by_url: dict[str, dict] = {}
+    scope_exclusions: list[dict] = []
 
     def add(obj: object, rule_id: str | None, role: str) -> None:
         if not isinstance(obj, dict):
+            return
+        if obj.get("nlc_product_scope_status") == "OUT_OF_SCOPE_RJSC_PRIVATE_LIMITED":
+            scope_exclusions.append({
+                "url": next(
+                    (obj.get(field) for field in URL_FIELDS
+                     if isinstance(obj.get(field), str) and obj.get(field).startswith("https://")),
+                    None,
+                ),
+                "title": obj.get("title") or obj.get("instrument_title") or obj.get("instrument") or "Untitled source",
+                "source_id": obj.get("source_id") or obj.get("primary_record_id"),
+                "rule_id": rule_id,
+                "source_role": role,
+                "scope_status": obj["nlc_product_scope_status"],
+                "reason": obj.get("nlc_product_scope_reason"),
+            })
             return
         title = obj.get("title") or obj.get("instrument_title") or obj.get("instrument") or "Untitled source"
         for field in URL_FIELDS:
@@ -79,7 +95,7 @@ def source_candidates(register: dict) -> list[dict]:
             add(event, rid, "RULE_AMENDMENT_CANDIDATE")
     for candidate in register.get("unresolved_instrument_candidates", []):
         add(candidate, None, "UNRESOLVED_INSTRUMENT_CANDIDATE")
-    return sorted(by_url.values(), key=lambda x: x["url"])
+    return sorted(by_url.values(), key=lambda x: x["url"]), scope_exclusions
 
 
 def safe_filename(source_id: str, url: str) -> str:
@@ -136,7 +152,7 @@ def main() -> int:
     args = parser.parse_args()
     register = json.loads(args.register.read_text(encoding="utf-8"))
     args.out.mkdir(parents=True, exist_ok=True)
-    candidates = source_candidates(register)
+    candidates, scope_exclusions = source_candidates(register)
     with ThreadPoolExecutor(max_workers=4) as pool:
         records = list(pool.map(lambda item: acquire(item, args.out), candidates))
     rule_ids = sorted(row["rule_id"] for row in register.get("rules", []))
@@ -175,6 +191,8 @@ def main() -> int:
         "register_as_of": register.get("as_of_date"),
         "canonical_rule_count": len(rule_ids),
         "unique_recorded_source_urls": len(candidates),
+        "scope_excluded_source_candidate_count": len(scope_exclusions),
+        "scope_excluded_source_candidates": scope_exclusions,
         "captured_source_urls": len(captured_urls),
         "failed_or_rejected_source_urls": len(candidates) - len(captured_urls),
         "rules_with_missing_source_urls": sum(bool(v) for v in missing_url_by_rule.values()),

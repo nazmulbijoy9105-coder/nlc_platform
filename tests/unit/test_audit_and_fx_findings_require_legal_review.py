@@ -1,13 +1,7 @@
-"""Audit-readiness and FX profile facts must not be overstated as breaches."""
-
+"""Audit-readiness prompts are informational; FX is outside RJSC scope."""
 from datetime import date
 
-from app.rule_engine.engine import (
-    CompanyProfile,
-    NLCRuleEngine,
-    RuleState,
-    Severity,
-)
+from app.rule_engine.engine import CompanyProfile, NLCRuleEngine
 
 
 def _evaluate(**overrides):
@@ -20,13 +14,22 @@ def _evaluate(**overrides):
     return NLCRuleEngine(today=date(2026, 11, 15)).evaluate(profile)
 
 
-def _one_flag(output, rule_id: str):
-    matches = [flag for flag in output.flags if flag.rule_id == rule_id]
+def _partial_information_row(output, rule_id: str):
+    matches = [
+        row for row in output.informational_flags if row["rule_id"] == rule_id
+    ]
     assert len(matches) == 1
-    return matches[0]
+    row = matches[0]
+    assert row["scope"] == "PARTIAL"
+    assert row["evaluation_state"] == "REQUIRES_LEGAL_REVIEW"
+    assert row["reason"] == "PARTIAL_SCOPE_NON_SCORING"
+    # Partial-scope serialization intentionally carries no legal finding,
+    # severity, breach state or score impact.
+    assert not {"severity", "state", "score_impact", "eval_state"} & set(row)
+    return row
 
 
-def test_aud002_pre_agm_readiness_is_not_a_statutory_default():
+def test_aud002_pre_agm_readiness_is_an_information_only_prompt():
     output = _evaluate(
         agm_scheduled_date=date(2026, 11, 20),
         audit_complete=False,
@@ -35,16 +38,11 @@ def test_aud002_pre_agm_readiness_is_not_a_statutory_default():
         audit_completion_verified_at=date(2026, 11, 14),
         audit_completion_verified_by="reviewer-1",
     )
-    finding = _one_flag(output, "AUD-002")
-    assert finding.flag_code == "AUDIT_READINESS_REQUIRES_REVIEW"
-    assert finding.severity == Severity.NOT_EVALUATED
-    assert finding.state == RuleState.UNKNOWN
-    assert finding.eval_state == "UNKNOWN"
-    assert finding.score_impact == 0
-    assert finding.detail["statutory_default_established"] is False
+    row = _partial_information_row(output, "AUD-002")
+    assert "review prompt" in row["description"].lower()
 
 
-def test_aud003_incomplete_audit_at_agm_remains_lawyer_review_not_red_finding():
+def test_aud003_incomplete_audit_at_agm_is_an_information_only_prompt():
     output = _evaluate(
         agm_held_this_cycle=True,
         audit_complete=False,
@@ -53,21 +51,11 @@ def test_aud003_incomplete_audit_at_agm_remains_lawyer_review_not_red_finding():
         audit_completion_verified_at=date(2026, 11, 14),
         audit_completion_verified_by="reviewer-1",
     )
-    finding = _one_flag(output, "AUD-003")
-    assert finding.severity == Severity.NOT_EVALUATED
-    assert finding.state == RuleState.REQUIRES_LAWYER_JUDGMENT
-    assert finding.detail["candidate_state"] == RuleState.REQUIRES_LAWYER_JUDGMENT.value
-    assert finding.eval_state == "UNKNOWN"
-    assert finding.score_impact == 0
+    row = _partial_information_row(output, "AUD-003")
+    assert "review prompt" in row["description"].lower()
 
 
-def test_fx_profile_boolean_does_not_establish_a_foreign_exchange_violation():
+def test_fx_profile_boolean_does_not_enter_rjsc_assessment():
     output = _evaluate(foreign_exchange_violation=True)
-    finding = _one_flag(output, "FX-001")
-    assert finding.flag_code == "FOREIGN_EXCHANGE_TRANSACTION_REQUIRES_LEGAL_REVIEW"
-    assert finding.severity == Severity.NOT_EVALUATED
-    assert finding.state == RuleState.REQUIRES_LAWYER_JUDGMENT
-    assert finding.detail["candidate_state"] == RuleState.REQUIRES_LAWYER_JUDGMENT.value
-    assert finding.eval_state == "UNKNOWN"
-    assert finding.score_impact == 0
-    assert "UNDERLYING_TRANSACTION_DOCUMENTS" in finding.detail["required_evidence"]
+    assert not any(flag.rule_id == "FX-001" for flag in output.flags)
+    assert not any(row["rule_id"] == "FX-001" for row in output.informational_flags)

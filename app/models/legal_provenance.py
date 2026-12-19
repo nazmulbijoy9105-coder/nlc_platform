@@ -64,6 +64,52 @@ class LegalRuleSourceMapping(Base):
 
 class LegalDeadlineDefinition(Base):
     __tablename__ = "legal_deadline_definitions"
+    __table_args__ = (
+        CheckConstraint(
+            "deadline_days IS NULL OR deadline_days >= 0",
+            name="ck_legal_deadline_days_nonnegative",
+        ),
+        CheckConstraint(
+            "deadline_direction IN ('AFTER_EVENT','BEFORE_EVENT')",
+            name="ck_legal_deadline_direction",
+        ),
+        CheckConstraint(
+            "counting_convention IN ('CALENDAR_DAYS','CLEAR_DAYS')",
+            name="ck_legal_deadline_counting_convention",
+        ),
+        CheckConstraint(
+            "rule_id NOT IN ('AGM-003','AGM-004') OR NOT enabled OR "
+            "(deadline_direction = 'BEFORE_EVENT' AND counting_convention = 'CLEAR_DAYS' AND exclude_trigger_day IS TRUE)",
+            name="ck_legal_deadline_agm_notice_clear_days",
+        ),
+        CheckConstraint(
+            "scope IN ('RJSC_PRIVATE_LTD','RJSC_ONLY','PARTIAL','OUT_OF_SCOPE','DISABLED')",
+            name="ck_legal_deadline_scope",
+        ),
+        CheckConstraint(
+            "NOT enabled OR (scope IN ('RJSC_PRIVATE_LTD','RJSC_ONLY') AND form IS NOT NULL "
+            "AND btrim(form) <> '' AND form <> 'UNRESOLVED' "
+            "AND anchor_event IS NOT NULL AND btrim(anchor_event) <> '' "
+            "AND anchor_event <> 'UNRESOLVED' AND \"offset\" >= 0 "
+            "AND unit IN ('DAY','DAYS','CLEAR_DAYS','MONTH','MONTHS') AND exclude_trigger_day IS NOT NULL "
+            "AND statutory_section IS NOT NULL AND btrim(statutory_section) <> '' "
+            "AND source_url IS NOT NULL AND source_url LIKE 'https://%' "
+            "AND adjustment IN ('NONE','FOLLOWING','PRECEDING') "
+            "AND (adjustment = 'NONE' OR (holiday_calendar_complete IS TRUE "
+            "AND holiday_calendar_start IS NOT NULL AND holiday_calendar_end IS NOT NULL "
+            "AND holiday_calendar_start <= holiday_calendar_end AND holidays <> '[]'::jsonb "
+            "AND holiday_calendar_version IS NOT NULL AND btrim(holiday_calendar_version) <> '' "
+            "AND holiday_source_citation IS NOT NULL AND btrim(holiday_source_citation) <> '' "
+            "AND weekend_days <> '[]'::jsonb)) "
+            "AND (holidays = '[]'::jsonb OR (holiday_calendar_version IS NOT NULL "
+            "AND btrim(holiday_calendar_version) <> '' AND holiday_source_citation IS NOT NULL "
+            "AND btrim(holiday_source_citation) <> '')) "
+            "AND counting_convention IN ('CALENDAR_DAYS','CLEAR_DAYS') "
+            "AND (counting_convention <> 'CLEAR_DAYS' OR "
+            "(deadline_direction = 'BEFORE_EVENT' AND exclude_trigger_day IS TRUE)))",
+            name="ck_legal_deadline_enabled_complete",
+        ),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()")
@@ -79,18 +125,32 @@ class LegalDeadlineDefinition(Base):
         nullable=False,
     )
     event_type: Mapped[str] = mapped_column(String(50), nullable=False)
+    # Normalized deadline fields consumed by the single deterministic evaluator.
+    form: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    anchor_event: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    deadline_days: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    deadline_direction: Mapped[str] = mapped_column(String(20), nullable=False, server_default="AFTER_EVENT")
+    counting_convention: Mapped[str] = mapped_column(String(20), nullable=False, server_default="CALENDAR_DAYS")
+    statutory_section: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    source_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    scope: Mapped[str] = mapped_column(String(32), nullable=False, server_default="DISABLED")
+    enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
     title: Mapped[str] = mapped_column(String(300), nullable=False)
     trigger_fact_key: Mapped[str] = mapped_column(String(120), nullable=False)
     period_label: Mapped[str] = mapped_column(String(100), nullable=False)
     offset: Mapped[int] = mapped_column(Integer, nullable=False)
     unit: Mapped[str] = mapped_column(String(20), nullable=False)
     adjustment: Mapped[str] = mapped_column(String(20), nullable=False, server_default="NONE")
-    exclude_trigger_day: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
+    exclude_trigger_day: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
     effective_from: Mapped[date] = mapped_column(Date, nullable=False)
     effective_to: Mapped[date | None] = mapped_column(Date, nullable=True)
     holiday_calendar_version: Mapped[str | None] = mapped_column(String(100), nullable=True)
     holiday_source_citation: Mapped[str | None] = mapped_column(Text, nullable=True)
+    holiday_calendar_complete: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
+    holiday_calendar_start: Mapped[date | None] = mapped_column(Date, nullable=True)
+    holiday_calendar_end: Mapped[date | None] = mapped_column(Date, nullable=True)
     holidays: Mapped[list[Any]] = mapped_column(JSONB, nullable=False, server_default=text("'[]'::jsonb"))
+    weekend_days: Mapped[list[int]] = mapped_column(JSONB, nullable=False, server_default=text("'[]'::jsonb"))
     created_by: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("users.id", ondelete="RESTRICT"), nullable=False
     )

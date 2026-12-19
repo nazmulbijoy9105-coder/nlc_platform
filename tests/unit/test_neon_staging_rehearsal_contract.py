@@ -17,8 +17,16 @@ def test_neon_rehearsal_is_pinned_to_non_default_nlc_platform2_staging():
     assert 'PROJECT_ID = "winter-river-11333171"' in script
     assert 'PARENT_BRANCH_ID = "br-sweet-grass-bi0r2b5e"' in script
     assert 'PARENT_BRANCH_NAME = "nlc-staging"' in script
-    assert 'EXPECTED_HEAD = "0144_revoke_audit_role_rls_helpers"' in script
+    assert 'EXPECTED_HEAD = "0151_first_annual_list_provenance"' in script
     assert 'parent.get("default") is not False' in script
+    assert 'EXPECTED_HEAD = "0151_first_annual_list_provenance"' in script
+    assert "asyncio.run(_assert_empty_fresh_install_target(owner_url))" in script
+    assert "public_table_count" in script
+    assert "existing_nlc_role_count" in script
+    assert "workflow_dispatch:" in workflow
+    assert "branches: [main]" in workflow
+    assert "NLC_EXPECTED_SOURCE_SHA: ${{ github.sha }}" in workflow
+    assert "source_commit_sha_verified" in script
     assert 'os.environ.pop("DATABASE_URL", None)' in script
     assert 'os.environ.pop("APP_DATABASE_URL", None)' in script
     assert 'os.environ["MIGRATION_DATABASE_URL"] = migration_url' in script
@@ -34,7 +42,7 @@ def test_neon_rehearsal_deletes_only_its_disposable_child():
     assert '"POST",' in script
     assert '"DELETE", f"{API_ROOT}/branches/{branch_id}"' in script
     assert 'PARENT_BRANCH_ID = "br-sweet-grass-bi0r2b5e"' in script
-    assert 'EXPECTED_HEAD = "0144_revoke_audit_role_rls_helpers"' in script
+    assert 'EXPECTED_HEAD = "0151_first_annual_list_provenance"' in script
 
 
 def test_neon_roles_are_sql_created_without_neon_superuser_membership():
@@ -73,3 +81,68 @@ def test_neon_role_bootstrap_fails_closed_on_preexisting_superuser_roles():
     )
     assert '"audit_is_superuser": False' in script
     assert '"app_is_superuser": False' in script
+
+
+def test_neon_fresh_install_checks_clean_target_before_creating_roles_or_migrating():
+    script = (ROOT / "scripts/rehearse_neon_staging_fresh_install.py").read_text(
+        encoding="utf-8"
+    )
+    assert script.index("_assert_empty_fresh_install_target(owner_url)") < script.index(
+        "_bootstrap_roles(owner_url)"
+    )
+    assert script.index("_assert_empty_fresh_install_target(owner_url)") < script.index(
+        "alembic_command.upgrade(alembic_config, \"head\")"
+    )
+
+
+def test_neon_rehearsal_provisions_login_capable_restricted_app_role():
+    script = (ROOT / "scripts/rehearse_neon_staging_fresh_install.py").read_text(
+        encoding="utf-8"
+    )
+    assert "CREATE ROLE nlc_app_role LOGIN" in script
+    assert "ALTER ROLE nlc_app_role" in script
+    assert "LOGIN NOCREATEDB NOCREATEROLE" in script
+    assert "PASSWORD '{app_password}'" not in script
+    assert "SELECT format('ALTER ROLE %I PASSWORD %L', $1, $2)" in script
+    assert "await connection.execute(statement)" in script
+    assert '"app_can_login": True' in script
+    assert 'username="nlc_app_role"' in script
+    assert 'report["app_identity"]' in script
+    assert 'app_identity["login_role"] != "nlc_app_role"' in script
+    assert "GRANT CONNECT ON DATABASE neondb TO nlc_app_role" in script
+
+
+def test_neon_api_423_retry_honours_retry_after_and_uses_bounded_fallback():
+    import runpy
+
+    module = runpy.run_path(str(ROOT / "scripts/rehearse_neon_staging_fresh_install.py"))
+    retry_after = module["_retry_after_seconds"]
+
+    assert retry_after({"Retry-After": "12"}, 1) == 12.0
+    assert retry_after({}, 2) == 10.0
+    assert retry_after({}, 99) == 30.0
+    script = (ROOT / "scripts/rehearse_neon_staging_fresh_install.py").read_text(
+        encoding="utf-8"
+    )
+    assert "deadline = time.monotonic() + 300" in script
+    assert "attempt == 8" in script
+    assert "Neon API remained locked after bounded 423 retries." in script
+
+
+def test_legacy_production_rehearsal_cannot_connect_to_obsolete_neon():
+    script = (
+        ROOT / "scripts/rehearse_production_0112_to_0128.py"
+    ).read_text(encoding="utf-8")
+    assert "LEGACY_REHEARSAL_DISABLED = True" in script
+    assert "if LEGACY_REHEARSAL_DISABLED:" in script
+    assert "must not connect" in script
+
+
+def test_obsolete_neon_jobs_are_disabled_until_new_production_target_is_validated():
+    ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    production = (ROOT / ".github/workflows/production-release.yml").read_text(encoding="utf-8")
+    role_audit = (ROOT / ".github/workflows/neon-role-membership-audit.yml").read_text(encoding="utf-8")
+    legacy_job_start = ci.index("  neon-staging-fresh-install:")
+    assert "if: false" in ci[legacy_job_start:legacy_job_start + 500]
+    assert "if: false" in production[production.index("  release:"):]
+    assert "if: false" in role_audit[role_audit.index("  audit-role-memberships:"):]

@@ -26,7 +26,8 @@ PROJECT_ID = "rapid-bonus-26545234"
 PARENT_BRANCH_ID = "br-divine-glade-aovapmi5"
 DATABASE = "neondb"
 START_REVISION = "0112_runtime_acl_and_alembic_rls"
-HEAD_REVISION = "0132_merge_legal_traceability_and_candidate_ledger"
+HEAD_REVISION = "0151_first_annual_list_provenance"
+LEGACY_REHEARSAL_DISABLED = True
 AGM_MIGRATION_REVISION = "0125_reconcile_agm001_statutory_basis"
 AGM_PRE_0125_REVISION = "0124_restore_85_rule_catalogue_parity"
 AGM_POST_0125_REVISION = "0125_reconcile_agm001_statutory_basis"
@@ -61,7 +62,7 @@ LEGACY_FINGERPRINTS = {
          "paid_up_capital_bdt > 0 AND form_iii_filed == False AND days_since_incorporation > 28"),
     },
 }
-REPORT = Path("artifacts/neon-production-0112-to-0132.json")
+REPORT = Path("artifacts/neon-production-0112-to-0147.json")
 
 
 
@@ -848,6 +849,12 @@ async def _audit_view_parity() -> dict[str, Any]:
 
 
 async def main() -> None:
+    if LEGACY_REHEARSAL_DISABLED:
+        raise RuntimeError(
+            "Retired legacy rehearsal: this script is pinned to an obsolete Neon "
+            "project/branch and must not connect. Use the nlc_platform2 staging "
+            "fresh-install rehearsal instead."
+        )
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     conn = await _connect()
     started = datetime.now(timezone.utc).isoformat()
