@@ -80,13 +80,24 @@ def test_neon_role_bootstrap_fails_closed_on_preexisting_superuser_roles():
 
 
 
-def test_credentialed_neon_pull_request_job_is_limited_to_trusted_integration_branch():
+def test_credentialed_neon_rehearsal_never_runs_on_pull_requests():
     workflow = (ROOT / ".github/workflows/neon-alembic-rehearsal.yml").read_text(
         encoding="utf-8"
     )
     assert "github.event_name == 'workflow_dispatch'" in workflow
-    assert "github.event.pull_request.head.repo.full_name == github.repository" in workflow
-    assert "github.event.pull_request.head.ref == 'integration/nlc-production-baseline-20261219'" in workflow
+    assert "github.event_name == 'push'" in workflow
+    assert "github.event_name == 'pull_request'" not in workflow.split("jobs:", 1)[1]
+    assert "github.ref == 'refs/heads/integration/nlc-production-baseline-20261219'" in workflow
+
+
+def test_persistent_schema_writer_never_runs_on_pull_requests():
+    workflow = (ROOT / ".github/workflows/neon-persistent-schema-build.yml").read_text(
+        encoding="utf-8"
+    )
+    assert "github.event_name == 'workflow_dispatch'" in workflow
+    assert "github.event_name == 'push'" in workflow
+    assert "github.event_name == 'pull_request'" not in workflow.split("jobs:", 1)[1]
+    assert "github.ref == 'refs/heads/integration/nlc-production-baseline-20261219'" in workflow
 
 
 
@@ -100,8 +111,8 @@ def test_persistent_schema_build_targets_only_the_isolated_nonproduction_branch(
     assert "NEON_TARGET_BRANCH_ID: br-bitter-snow-biwv3hzg" in workflow
     assert "NEON_TARGET_ENDPOINT_ID: ep-damp-mud-bikd2y8y" in workflow
     assert "github.event_name == 'workflow_dispatch'" in workflow
-    assert "github.event.pull_request.head.repo.full_name == github.repository" in workflow
-    assert "github.event.pull_request.head.ref == 'integration/nlc-production-baseline-20261219'" in workflow
+    assert "github.event_name == 'push'" in workflow
+    assert "github.event_name == 'pull_request'" not in workflow.split("jobs:", 1)[1]
 
 
 
