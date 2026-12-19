@@ -630,7 +630,9 @@ class ComplianceService(BaseService[ComplianceFlag]):
             select(Company.id).where(Company.id == company_id).with_for_update()
         )
         company_svc = CompanyService(self.db)
-        profile_data = await company_svc.build_company_profile(company_id, refresh=True)
+        profile_data = await company_svc.build_company_profile(
+            company_id, refresh=True, as_of_date=evaluation_date
+        )
         if not profile_data:
             raise ValueError(f"Company {company_id} not found or inactive.")
 
