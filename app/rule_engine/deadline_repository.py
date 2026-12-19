@@ -237,6 +237,7 @@ async def load_deadline_registry(
         definitions.append(
             DeadlineDefinition(
                 rule_id=definition.rule_id,
+                event_type=definition.event_type,
                 form=definition.form or "UNRESOLVED",
                 anchor_event=definition.anchor_event or "UNRESOLVED",
                 deadline_days=days,
@@ -271,6 +272,8 @@ async def load_deadline_registry(
                 ),
                 enabled=approved,
                 source_sha256=source.artifact_sha256,
+                effective_from=definition.effective_from,
+                effective_to=definition.effective_to,
             )
         )
 
