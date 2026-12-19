@@ -118,7 +118,7 @@ def test_dependency_license_expression_parser_preserves_fail_closed_policy():
     assert is_approved("Apache-2.0 OR BSD-3-Clause")
     assert is_approved("Apache-2.0 AND BSD-2-Clause")
     assert is_approved("MIT OR (Apache-2.0 AND BSD-3-Clause)")
-    assert is_approved("Python Software Foundation License")
+    assert not is_approved("Python Software Foundation License")
     assert is_approved("BSD-2-Clause AND Unlicense AND MIT")
     assert is_approved("3-Clause BSD License")
     assert is_approved("The Unlicense (Unlicense)")
