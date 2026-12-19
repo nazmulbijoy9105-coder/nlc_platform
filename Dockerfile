@@ -21,6 +21,17 @@ RUN pip install --upgrade "pip==24.0" && \
     pip install --no-cache-dir --no-deps --only-binary=:all: -r requirements-runtime.txt && \
     pip uninstall -y pip setuptools
 
+# Defusedxml, py-serializable and CycloneDX are CI inventory-tool dependencies,
+# not application runtime dependencies. Fail the image build if they re-enter.
+RUN python - <<'PY'
+import importlib.util
+
+for module in ("defusedxml", "serializable", "cyclonedx", "boolean"):
+    assert importlib.util.find_spec(module) is None, (
+        f"CI-only module {module!r} leaked into the production runtime image"
+    )
+PY
+
 # STAGE 2: runtime-base
 FROM python:3.11-slim-bookworm AS runtime-base
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 TZ=UTC \

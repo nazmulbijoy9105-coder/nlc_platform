@@ -32,11 +32,11 @@ from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
 from scripts.build_canonical_revision_candidates import SOURCE_DEPENDENCY_PATHS, _git, _normalise
 
 
-PROJECT_ID = "rapid-bonus-26545234"
-PRODUCTION_BRANCH_ID = "br-purple-fog-aodj8s04"
-REHEARSAL_PARENT_BRANCH_ID = "br-divine-glade-aovapmi5"
+PROJECT_ID = "winter-river-11333171"
+PRODUCTION_BRANCH_ID = "br-shy-dew-biwey3yz"
+REHEARSAL_PARENT_BRANCH_ID = "br-sweet-grass-bi0r2b5e"
 EXPECTED_CONFIRMATION = "LOAD_85_CANDIDATE_RECORDS"
-EXPECTED_REVISION = "0132_merge_legal_traceability_and_candidate_ledger"
+EXPECTED_REVISION = "0148_director_event_date_provenance"
 EXPECTED_NAMESPACE = "NLC_STATIC_STATUTORY_REGISTRY"
 SOURCE_PATH = "canonical_architecture/statutory_rules.py"
 

@@ -324,6 +324,10 @@ def verified_document_fact_keys(facts: Any, *, as_of: date) -> frozenset[str]:
 
 
 def _json_safe_fact_value(value: Any) -> Any:
+    # bool subclasses int; preserve the JSON boolean type before any numeric
+    # handling so False is never serialized as 0 or a truthy string.
+    if isinstance(value, bool):
+        return value
     if isinstance(value, (date, datetime)):
         return value.isoformat()
     if isinstance(value, UUID):

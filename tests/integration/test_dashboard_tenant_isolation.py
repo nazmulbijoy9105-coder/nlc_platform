@@ -20,6 +20,10 @@ async def test_risk_distribution_aggregates_only_the_authenticated_users_members
     from app.rule_engine.engine import RULE_ENGINE_VERSION, SCORING_SPEC_VERSION
 
     await set_admin_context(db)
+    # The database compatibility trigger requires the same transaction-local
+    # proposition snapshot barrier used by the production evaluation service.
+    from sqlalchemy import text
+    await db.execute(text("SELECT public.nlc_lock_runtime_legal_propositions()"))
     evaluated_at = datetime.now(timezone.utc)
     db_company.current_compliance_score = 85
     db_company.current_risk_band = RiskBand.GREEN
@@ -251,6 +255,9 @@ async def test_dashboard_aggregates_withhold_pending_cached_black_band(
     from app.services.compliance_service import ComplianceService
 
     await set_admin_context(db)
+    # Mark this synthetic evaluation as written by the current runtime contract;
+    # do not weaken the database trigger for legacy application instances.
+    await db.execute(text("SELECT public.nlc_lock_runtime_legal_propositions()"))
     now = datetime.now(timezone.utc)
     db_company.current_compliance_score = 85
     db_company.current_risk_band = RiskBand.GREEN
@@ -320,6 +327,10 @@ async def test_dashboard_aggregates_withhold_completed_but_stale_profile_band(
     from app.services.compliance_service import ComplianceService
 
     await set_admin_context(db)
+    # Use the current runtime compatibility barrier before inserting a
+    # synthetic evaluation row in this dashboard aggregation test.
+    from sqlalchemy import text
+    await db.execute(text("SELECT public.nlc_lock_runtime_legal_propositions()"))
     # The run is deliberately older than the row's transaction timestamp.
     # The companies.updated_at trigger uses transaction_timestamp(), so this
     # simulates a later profile change without fighting the database trigger.

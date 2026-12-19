@@ -257,9 +257,11 @@ def _fully_adjudicated_proposition(**overrides):
         ),
         "temporal_versions": ({
             "version_id": "synthetic-v1",
+            "source_record_id": "test-source-amendment",
             "official_uri": "https://example.invalid/provision",
             "source_sha256": "c" * 64,
             "effective_from": "1994-12-01",
+            "effective_to_exclusive": None,
             "transitional_status": "RESOLVED",
             "legal_effect_status": "CONFIRMED_APPLIES",
             "source_authentication_status": "VERIFIED_PRIMARY_SOURCE",
@@ -281,6 +283,21 @@ def _fully_adjudicated_proposition(**overrides):
             "reviewer_qualification_verified_by": "verifier-2",
             "reviewer_qualification_verified_at": "2026-12-01T00:00:00+00:00",
             "reviewer_qualification_source_sha256": "b" * 64,
+            "approved_rule_id": "AGM-001",
+            "approved_by": "counsel-1",
+            "approved_source_sha256": "a" * 64,
+            "approved_effective_from": "1994-12-01",
+            "approved_effective_to_exclusive": None,
+            "approved_temporal_versions": [{
+                "version_id": "synthetic-v1",
+                "source_record_id": "test-source-amendment",
+                "source_sha256": "c" * 64,
+                "effective_from": "1994-12-01",
+                "effective_to_exclusive": None,
+            }],
+            "approval_reference": "legal-approval:AGM-001:synthetic-v1",
+            "approved_at": "2026-12-01T00:00:00+00:00",
+            "expires_at": "2099-12-31T23:59:59+00:00",
         },
         "required_fact_keys": ("agm_held", "agm_event_date"),
         "required_evidence_roles": ("OFFICIAL_FILINGS",),
@@ -464,6 +481,16 @@ def test_qualified_internal_legal_reviewer_does_not_require_external_counsel_sig
     )
 
     reviewer_id = "internal-bangladesh-legal-practitioner"
+    from datetime import UTC, datetime, timedelta
+
+    now = datetime.now(UTC)
+    versions = ({
+        "version_id": "companies-act-1994-v1",
+        "source_record_id": "source-1",
+        "source_sha256": "b" * 64,
+        "effective_from": "1994-09-12",
+        "effective_to_exclusive": None,
+    },)
     adjudication = {
         "status": "APPROVED",
         "reviewer_id": reviewer_id,
@@ -471,11 +498,58 @@ def test_qualified_internal_legal_reviewer_does_not_require_external_counsel_sig
         "reviewer_qualification_verified": True,
         "reviewer_qualification_evidence_ref": "credential-record:test-only",
         "reviewer_qualification_verified_by": "authorised-product-owner",
-        "reviewer_qualification_verified_at": "2026-12-11T00:00:00Z",
+        "reviewer_qualification_verified_at": now.isoformat(),
         "reviewer_qualification_source_sha256": "a" * 64,
+        "approved_rule_id": "AGM-001",
+        "approved_source_sha256": "b" * 64,
+        "approved_effective_from": "1994-09-12",
+        "approved_effective_to_exclusive": None,
+        "approved_temporal_versions": list(versions),
+        "approval_reference": "review-record:test-only",
+        "approved_at": (now - timedelta(days=1)).isoformat(),
+        "expires_at": (now + timedelta(days=30)).isoformat(),
     }
     assert _qualified_legal_reviewer_adjudication(
-        adjudication, frozenset({reviewer_id})
+        adjudication,
+        frozenset({reviewer_id}),
+        rule_id="AGM-001",
+        source_sha256="b" * 64,
+        effective_from=date(1994, 9, 12),
+        effective_to_exclusive=None,
+        temporal_versions=versions,
+    )
+    assert not _qualified_legal_reviewer_adjudication(
+        {**adjudication, "expires_at": (now - timedelta(seconds=1)).isoformat()},
+        frozenset({reviewer_id}),
+        rule_id="AGM-001",
+        source_sha256="b" * 64,
+        effective_from=date(1994, 9, 12),
+        effective_to_exclusive=None,
+        temporal_versions=versions,
+    )
+    assert not _qualified_legal_reviewer_adjudication(
+        {**adjudication, "status": "REVOKED"},
+        frozenset({reviewer_id}),
+        rule_id="AGM-001",
+        source_sha256="b" * 64,
+        effective_from=date(1994, 9, 12),
+        effective_to_exclusive=None,
+        temporal_versions=versions,
+    )
+    assert not _qualified_legal_reviewer_adjudication(
+        adjudication, frozenset({reviewer_id}), rule_id="AGM-002",
+        source_sha256="b" * 64, effective_from=date(1994, 9, 12),
+        effective_to_exclusive=None, temporal_versions=versions,
+    )
+    assert not _qualified_legal_reviewer_adjudication(
+        adjudication, frozenset({reviewer_id}), rule_id="AGM-001",
+        source_sha256="c" * 64, effective_from=date(1994, 9, 12),
+        effective_to_exclusive=None, temporal_versions=versions,
+    )
+    assert not _qualified_legal_reviewer_adjudication(
+        adjudication, frozenset({reviewer_id}), rule_id="AGM-001",
+        source_sha256="b" * 64, effective_from=date(1994, 9, 13),
+        effective_to_exclusive=None, temporal_versions=versions,
     )
 
 
@@ -610,6 +684,7 @@ def test_runtime_authorization_requires_persisted_latest_revision_and_database_p
             "_runtime_latest_revision": True,
             "_runtime_reviewer_qualification_verified": True,
             "_runtime_source_artifacts_verified": True,
+            "expires_at": "2099-12-31T23:59:59+00:00",
         },
     )
     authorized = proposition_authorization_status(
@@ -688,3 +763,69 @@ def test_tr002_candidate_preserves_unresolved_stamp_act_cross_reference_conflict
     gate = proposition_authorization_status("TR-002")
     assert gate["authorized"] is False
     assert gate["status"] == "CANDIDATE"
+
+
+def test_persisted_approval_cannot_be_reused_for_changed_rule_source_or_interval():
+    item = _fully_adjudicated_proposition()
+    base_adjudication = {
+        **dict(item.adjudication),
+        "_runtime_persisted": True,
+        "_runtime_latest_revision": True,
+        "_runtime_reviewer_qualification_verified": True,
+        "_runtime_source_artifacts_verified": True,
+    }
+    mutations = (
+        {"approved_rule_id": "AGM-002"},
+        {"approved_by": "another-reviewer"},
+        {"approved_source_sha256": "d" * 64},
+        {"approved_effective_from": "2020-11-26"},
+        {"approved_effective_to_exclusive": "2020-11-26"},
+        {"approved_temporal_versions": [{
+            "version_id": "synthetic-v1",
+            "source_record_id": "test-source-amendment",
+            "source_sha256": "d" * 64,
+            "effective_from": "1994-12-01",
+            "effective_to_exclusive": None,
+        }]},
+    )
+    for mutation in mutations:
+        persisted = replace(item, adjudication={**base_adjudication, **mutation})
+        result = proposition_authorization_status(
+            persisted.rule_id,
+            qualified_legal_reviewer_ids=frozenset({"counsel-1"}),
+            proposition_registry={persisted.rule_id: persisted},
+            require_persisted=True,
+        )
+        assert result["authorized"] is False, mutation
+
+
+
+
+def test_shared_authorization_uses_real_qualified_internal_reviewer_without_external_counsel():
+    from canonical_architecture.legal_proposition import proposition_authorization_status
+
+    reviewer_id = "internal-bangladesh-legal-practitioner"
+    item = _fully_adjudicated_proposition(
+        adjudication={
+            **dict(_fully_adjudicated_proposition().adjudication),
+            "reviewer_id": reviewer_id,
+            "approved_by": reviewer_id,
+            "reviewer_qualification_verified_by": "authorised-product-owner",
+        }
+    )
+    result = proposition_authorization_status(
+        "AGM-001",
+        qualified_legal_reviewer_ids=frozenset({reviewer_id}),
+        proposition_registry={"AGM-001": item},
+        require_persisted=False,
+    )
+    assert result["status"] == "AUTHORIZED"
+    assert result["authorized"] is True
+
+    unqualified = proposition_authorization_status(
+        "AGM-001",
+        qualified_legal_reviewer_ids=frozenset(),
+        proposition_registry={"AGM-001": item},
+        require_persisted=False,
+    )
+    assert unqualified["authorized"] is False

@@ -1,3 +1,4 @@
+name: DISABLED — legacy 0112–0132 production release (0146 rehearsal required)
 name: Controlled Production Release 0112 to 0132
 
 on:
@@ -24,18 +25,21 @@ concurrency:
 
 jobs:
   release:
-    if: github.ref == 'refs/heads/main'
+    # Fail closed: this legacy workflow targets the retired Neon project and
+    # migration head 0132. Do not enable until a separately reviewed 0146
+    # production release workflow and backup branch exist on winter-river.
+    if: false
     runs-on: ubuntu-latest
     environment: production
     timeout-minutes: 90
     env:
       NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
       RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
-      NEON_PROJECT_ID: shiny-mode-66620616
-      NEON_PRODUCTION_BRANCH_ID: br-purple-fog-aodj8s04
-      NEON_PRODUCTION_ENDPOINT_ID: ep-broad-darkness-aoou0pie
-      NEON_BACKUP_BRANCH_ID: br-divine-glade-aovapmi5
-      NEON_BACKUP_ENDPOINT_ID: ep-nameless-shadow-ao2rhjhj
+      NEON_PROJECT_ID: winter-river-11333171
+      NEON_PRODUCTION_BRANCH_ID: br-shy-dew-biwey3yz
+      NEON_PRODUCTION_ENDPOINT_ID: ep-bold-wildflower-biypajt7
+      NEON_BACKUP_BRANCH_ID: br-raspy-shape-bitb5tey
+      NEON_BACKUP_ENDPOINT_ID: ep-crimson-sky-bi4nhp9l
       RENDER_SERVICE_ID: srv-d72sam94tr6s73dk8etg
       API_URL: ${{ inputs.api_url }}
       EXPECTED_DEPLOYED_SHA: ${{ github.sha }}
@@ -147,7 +151,7 @@ jobs:
             echo "::error::Production target is not the expected default Neon branch."
             exit 1
           fi
-          if [[ "$BACKUP_NAME" != "nlc-prod-backup-2026-11-20-before-0122" || "$BACKUP_PARENT" != "$NEON_PRODUCTION_BRANCH_ID" || "$BACKUP_DEFAULT" != "false" ]]; then
+          if [[ "$BACKUP_NAME" != "nlc-production-backup-2026-12-19" || "$BACKUP_PARENT" != "$NEON_PRODUCTION_BRANCH_ID" || "$BACKUP_DEFAULT" != "false" ]]; then
             echo "::error::The preserved 0112 backup branch is missing or not a child of production."
             exit 1
           fi

@@ -19,7 +19,7 @@ async def test_evaluation_locks_before_building_fresh_profile(monkeypatch):
         def __init__(self, db):
             pass
 
-        async def build_company_profile(self, company_id, *, refresh=False):
+        async def build_company_profile(self, company_id, *, refresh=False, as_of_date=None):
             events.append(("build_company_profile", refresh))
             return None
 

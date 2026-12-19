@@ -171,7 +171,7 @@ def test_official_source_urls_do_not_auto_approve_the_85_rules() -> None:
     assert companies.operative_interval_from is None
     assert companies.operative_interval_status == "UNRESOLVED_RULE_SPECIFIC_INTERVAL"
     assert companies.source_text_sha256 is None
-    assert companies.source_capture_sha256 == "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f"
+    assert companies.source_capture_sha256 == "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89"
     assert companies.source_capture_status == "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     assert companies.source_verified_by is None
     assert companies.legal_validation_status == "SOURCE_AUTHENTICATION_PENDING"
@@ -264,6 +264,15 @@ def test_every_rule_fact_input_matches_the_runtime_company_profile_type() -> Non
             assert item.input_channel == (
                 "DEDICATED_TYPED_WORKFLOW" if expected == "JSON" else "COMPANY_FACT_LEDGER"
             )
+
+    maintained_registers = next(
+        item
+        for metadata in LEGAL_RULE_METADATA_REGISTRY.values()
+        for item in metadata.fact_inputs
+        if item.key == "maintained_registers"
+    )
+    assert maintained_registers.value_type == "JSON"
+    assert maintained_registers.input_channel == "DEDICATED_TYPED_WORKFLOW"
 
 
 def test_coverage_summary_confirms_all_85_rules_have_source_references() -> None:

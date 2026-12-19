@@ -602,9 +602,12 @@ class TestDirectorRules:
         change.form_filed_evidence_ref = "RJSC-SEARCH-DIR001-VERIFIED"
         output = rule_engine.evaluate(build_profile(director_changes=[change]))
         flag = next(f for f in output.flags if f.rule_id == "DIR-001")
-        assert flag.state == RuleState.NON_COMPLIANT
-        assert flag.eval_state == "VIOLATION"
-        assert flag.score_impact == 10
+        assert flag.state == RuleState.UNKNOWN
+        assert flag.eval_state == "UNKNOWN"
+        assert flag.score_impact == 0
+        assert flag.detail["candidate_state"] == RuleState.NON_COMPLIANT.value
+        assert flag.detail["candidate_eval_state"] == "VIOLATION"
+        assert flag.detail["candidate_score_impact"] == 10
         assert flag.detail["filing_status_verified"] is True
 
 
@@ -844,9 +847,12 @@ class TestRegisterRules:
         )
         output = rule_engine.evaluate(profile)
         flag = next(flag for flag in output.flags if flag.rule_id == "REG-002")
-        assert flag.state == RuleState.VERIFIED_ABSENT
-        assert flag.eval_state == "VIOLATION"
-        assert flag.score_impact == 12
+        assert flag.state == RuleState.UNKNOWN
+        assert flag.eval_state == "UNKNOWN"
+        assert flag.score_impact == 0
+        assert flag.detail["candidate_state"] == RuleState.VERIFIED_ABSENT.value
+        assert flag.detail["candidate_eval_state"] == "VIOLATION"
+        assert flag.detail["candidate_score_impact"] == 12
 
     def test_REG002_ignores_unattributed_legacy_register_inventory(self, rule_engine, build_profile):
         profile = build_profile(
@@ -1108,7 +1114,10 @@ class TestEscalationRules:
             for f in output.flags
         )
         assert has_black_override is False
-        assert output.score_breakdown.final_score == 70
+        # The legacy switch alone cannot publish a score without a persisted,
+        # current legal-approval snapshot. The BLACK-override assertion above
+        # remains meaningful while the public score is withheld.
+        assert output.score_breakdown.final_score is None
         assert output.score_breakdown.risk_band != Severity.BLACK
         assert output.score_breakdown.override_applied is False
 
@@ -1168,8 +1177,9 @@ class TestEscalationRules:
         esc003_fired = any(f.rule_id == "ESC-003" for f in output.flags)
         assert esc003_fired is False
         assert output.score_breakdown.override_applied is False
-        # ESC-003 is not a score-bearing finding in scoring spec 2.0.0.
-        assert output.score_breakdown.final_score == 65
+        # No persisted legal-approval snapshot is supplied by this unit fixture.
+        # The legacy switch cannot turn that candidate evaluation into a score.
+        assert output.score_breakdown.final_score is None
 
 class TestScoreBanding:
     """Verify score → band mapping is correct and non-overlapping."""
@@ -1218,9 +1228,12 @@ class TestScoreBanding:
         output = rule_engine.evaluate(compliant_profile)
         assert output.score_breakdown.final_score <= 100
 
-    def test_score_never_below_zero(self, rule_engine, black_band_profile):
+    def test_score_is_withheld_without_persisted_legal_authority(
+        self, rule_engine, black_band_profile
+    ):
         output = rule_engine.evaluate(black_band_profile)
-        assert output.score_breakdown.final_score >= 0
+        assert output.score_breakdown.final_score is None
+        assert output.score_breakdown.risk_band != Severity.BLACK
 
     def test_black_override_forces_score_below_29(self, rule_engine, build_profile):
         """Any BLACK override rule must force final_score ≤ 29."""
@@ -1578,7 +1591,8 @@ class TestEngineIntegrity:
         )
         output = rule_engine.evaluate(profile)
         assert output.score_breakdown.risk_band != "BLACK"
-        assert output.score_breakdown.final_score == 85
+        # This isolated engine fixture has no persisted legal proposition snapshot.
+        assert output.score_breakdown.final_score is None
         assert output.score_breakdown.override_applied is False
 
 
@@ -1765,9 +1779,12 @@ class TestUntestedRules:
             verified_fact_keys=frozenset({"special_resolution_date", "special_resolution_filed"}),
         )
         flag = next(flag for flag in rule_engine.evaluate(profile).flags if flag.rule_id == "CAP-004")
-        assert flag.state == RuleState.VERIFIED_ABSENT
-        assert flag.eval_state == "VIOLATION"
-        assert flag.score_impact == 8
+        assert flag.state == RuleState.UNKNOWN
+        assert flag.eval_state == "UNKNOWN"
+        assert flag.score_impact == 0
+        assert flag.detail["candidate_state"] == RuleState.VERIFIED_ABSENT.value
+        assert flag.detail["candidate_eval_state"] == "VIOLATION"
+        assert flag.detail["candidate_score_impact"] == 8
 
     def test_DEF001_triggers(self, rule_engine, build_profile):
         # Issue 1 fix: DEF-001 now requires actual disqualification details, not just the bool flag.
@@ -1799,8 +1816,11 @@ class TestUntestedRules:
             }],
         ))
         flag = self._def001(out)
-        assert flag.score_impact == 10
-        assert flag.severity == Severity.RED
+        assert flag.score_impact == 0
+        assert flag.severity == Severity.NOT_EVALUATED
+        assert flag.detail["candidate_state"] == RuleState.NON_COMPLIANT.value
+        assert flag.detail["candidate_severity"] == Severity.RED.value
+        assert flag.detail["candidate_score_impact"] == 10
         assert flag.is_black_override is False
         assert "1 director" in flag.description or "1 director(s)" in flag.description
 
@@ -1818,8 +1838,11 @@ class TestUntestedRules:
             ],
         ))
         flag = self._def001(out)
-        assert flag.score_impact == 10
-        assert flag.severity == Severity.RED
+        assert flag.score_impact == 0
+        assert flag.severity == Severity.NOT_EVALUATED
+        assert flag.detail["candidate_state"] == RuleState.NON_COMPLIANT.value
+        assert flag.detail["candidate_severity"] == Severity.RED.value
+        assert flag.detail["candidate_score_impact"] == 10
         assert flag.is_black_override is False
         assert "2 director" in flag.description
 
@@ -2025,3 +2048,47 @@ def test_legal_authorization_gate_covers_all_in_scope_rjsc_findings_not_only_sco
     assert "assess_proposition_application(" in gate
     assert 'application_assessment.get("status") == "READY_FOR_RULE_EVALUATION"' in gate
     assert '"CONFLICTED" if key in conflicted_fact_keys' in gate
+
+def test_unapproved_statutory_candidate_is_unknown_and_cannot_generate_rescue():
+    profile = engine_module.CompanyProfile(
+        company_id="unapproved-inc003",
+        company_name="Unapproved Candidate Ltd",
+        company_type="PRIVATE_LIMITED",
+        current_director_count=1,
+        directors_verified=True,
+        directors_verification_evidence_ref="rjsc://director-register",
+        directors_verified_at=date(2026, 12, 1),
+        directors_verified_by="reviewer-1",
+        verified_fact_keys=frozenset({"company_type", "current_director_count"}),
+    )
+    output = engine_module.NLCRuleEngine(today=date(2026, 12, 14)).evaluate(profile)
+    finding = next(flag for flag in output.flags if flag.rule_id == "INC-003")
+    assert finding.state == engine_module.RuleState.UNKNOWN
+    assert finding.eval_state == "UNKNOWN"
+    assert finding.severity == engine_module.Severity.NOT_EVALUATED
+    assert finding.score_impact == 0
+    assert finding.detail["legal_finding_disposition"] == "UNVERIFIED_CANDIDATE_NOT_A_BREACH"
+    assert output.rescue_sequence == []
+
+
+def test_legal_approval_loader_failure_marks_evaluation_unknown():
+    profile = engine_module.CompanyProfile(
+        company_id="approval-db-failure",
+        company_name="Approval DB Failure Ltd",
+        company_type="PRIVATE_LIMITED",
+        current_director_count=1,
+        directors_verified=True,
+        directors_verification_evidence_ref="rjsc://director-register",
+        directors_verified_at=date(2026, 12, 1),
+        directors_verified_by="reviewer-1",
+        verified_fact_keys=frozenset({"company_type", "current_director_count"}),
+        legal_proposition_load_failed=True,
+    )
+    output = engine_module.NLCRuleEngine(today=date(2026, 12, 14)).evaluate(profile)
+    finding = next(flag for flag in output.flags if flag.rule_id == "INC-003")
+    assert finding.state == engine_module.RuleState.UNKNOWN
+    assert finding.eval_state == "UNKNOWN"
+    assert finding.severity == engine_module.Severity.NOT_EVALUATED
+    assert finding.score_impact == 0
+    assert finding.detail["legal_validation_status"] == "LEGAL_APPROVAL_REGISTER_UNAVAILABLE"
+    assert output.rescue_sequence == []

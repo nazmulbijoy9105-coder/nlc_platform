@@ -51,9 +51,9 @@ jobs:
       - name: Validate restore tooling
         run: |
           set -euo pipefail
-          test -f scripts/rehearse_restored_neon_branch.py
+          test -f scripts/rehearse_neon_staging_upgrade.py
           test -f scripts/verify_backup.py
-          python -m py_compile scripts/rehearse_restored_neon_branch.py scripts/verify_backup.py
+          python -m py_compile scripts/rehearse_neon_staging_upgrade.py scripts/verify_backup.py
           bash -n scripts/backup_to_s3.sh
 
       - name: Create, verify and restore this run's database backup
@@ -112,25 +112,16 @@ jobs:
                 AND table_name IN ('webhook_endpoints','webhook_deliveries','rescue_audit_log')
             " | grep -qx PASS
 
-      - name: Run pinned isolated Neon migration rehearsal when configured
+      - name: Run current winter-river isolated Neon upgrade rehearsal when configured
         env:
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
-          NEON_PROJECT_ID: ${{ secrets.NEON_PROJECT_ID }}
-          NLC_RESTORED_REHEARSAL_DATABASE_URL: ${{ secrets.NLC_RESTORED_REHEARSAL_DATABASE_URL }}
-          NLC_RESTORED_REHEARSAL_APP_DATABASE_URL: ${{ secrets.NLC_RESTORED_REHEARSAL_APP_DATABASE_URL }}
         run: |
           set -euo pipefail
-          if [[ -z "${NEON_API_KEY:-}" && -z "${NEON_PROJECT_ID:-}" ]]; then
-            echo "Neon branch migration rehearsal not configured; isolated PostgreSQL backup restore completed."
+          if [[ -z "${NEON_API_KEY:-}" ]]; then
+            echo "Neon API key not configured; isolated PostgreSQL backup restore completed without the optional Neon branch rehearsal."
             exit 0
           fi
-          if [[ -z "${NEON_API_KEY:-}" || -z "${NEON_PROJECT_ID:-}" ||
-                -z "${NLC_RESTORED_REHEARSAL_DATABASE_URL:-}" ||
-                -z "${NLC_RESTORED_REHEARSAL_APP_DATABASE_URL:-}" ]]; then
-            echo "All four Neon rehearsal secrets are required when the Neon path is enabled." >&2
-            exit 1
-          fi
-          python scripts/rehearse_restored_neon_branch.py
+          python scripts/rehearse_neon_staging_upgrade.py
 
       - name: Upload restore evidence
         if: always()
