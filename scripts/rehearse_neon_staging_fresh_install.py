@@ -254,6 +254,33 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str, str]:
     return migration_password, audit_password, app_password
 
 
+async def _assert_empty_public_schema(owner_url: str) -> None:
+    """Refuse to call a rehearsal fresh when its parent already has app objects."""
+    dsn, args = _connect_args(owner_url)
+    connection = await asyncpg.connect(dsn, **args)
+    try:
+        state = await connection.fetchrow(
+            """
+            SELECT
+                to_regclass('public.alembic_version') IS NOT NULL AS has_alembic_version,
+                count(*) FILTER (
+                    WHERE c.relkind IN ('r', 'p', 'v', 'm', 'S', 'f')
+                ) AS public_relations
+              FROM pg_class c
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'public'
+            """
+        )
+        if state["has_alembic_version"] or int(state["public_relations"]) != 0:
+            raise RuntimeError(
+                "Fresh-install parent is not empty: "
+                f"alembic_version={state['has_alembic_version']}, "
+                f"public_relations={state['public_relations']}."
+            )
+    finally:
+        await connection.close()
+
+
 async def _current_alembic_heads(owner_url: str) -> list[str]:
     dsn, args = _connect_args(owner_url)
     connection = await asyncpg.connect(dsn, **args)
@@ -321,17 +348,8 @@ def main() -> None:
     else:
         run_tag = os.environ.get("GITHUB_RUN_ID") or str(int(time.time()))
         branch_name = f"nlc-fresh-install-{run_tag}-{secrets.token_hex(3)}"
-        created = _request(
-            "POST",
-            f"{API_ROOT}/branches",
-            {
-                "branch": {"name": branch_name, "parent_id": PARENT_BRANCH_ID},
-                "endpoints": [{"type": "read_write"}],
-            },
-        )
-        branch_id = str((created.get("branch") or {}).get("id") or "")
-        endpoints = created.get("endpoints") or []
-        endpoint_id = str(endpoints[0].get("id") or "") if endpoints else ""
+        branch_id = ""
+        endpoint_id = ""
     report = {
         "status": "RUNNING",
         "project_id": PROJECT_ID,
@@ -347,6 +365,42 @@ def main() -> None:
         "started_at_utc": datetime.now(timezone.utc).isoformat(),
     }
     try:
+        if not persistent_target:
+            try:
+                created = _request(
+                    "POST",
+                    f"{API_ROOT}/branches",
+                    {
+                        "branch": {"name": branch_name, "parent_id": PARENT_BRANCH_ID},
+                        "endpoints": [{"type": "read_write"}],
+                    },
+                )
+            except Exception:
+                # The branch may exist even when the POST response is lost.
+                # Recover its ID by unique name so the finally block can delete it.
+                for _ in range(5):
+                    try:
+                        branches = _request("GET", f"{API_ROOT}/branches?limit=100").get("branches", [])
+                        match = next(
+                            (
+                                item for item in branches
+                                if item.get("name") == branch_name
+                                and item.get("parent_id") == PARENT_BRANCH_ID
+                            ),
+                            None,
+                        )
+                        if match and match.get("id"):
+                            branch_id = str(match["id"])
+                            report["temporary_branch_id"] = branch_id
+                            break
+                    except Exception:
+                        pass
+                    time.sleep(2)
+                raise
+            branch_id = str((created.get("branch") or {}).get("id") or "")
+            report["temporary_branch_id"] = branch_id or None
+            endpoints = created.get("endpoints") or []
+            endpoint_id = str(endpoints[0].get("id") or "") if endpoints else ""
         if not branch_id or not endpoint_id:
             raise RuntimeError("Neon did not return a disposable branch and read-write endpoint.")
         ready = False
@@ -360,6 +414,8 @@ def main() -> None:
             raise RuntimeError("Disposable Neon child branch did not become ready.")
 
         owner_url = _connection_uri(branch_id, endpoint_id, "neondb_owner")
+        if not persistent_target:
+            asyncio.run(_assert_empty_public_schema(owner_url))
         migration_password, audit_password, app_password = asyncio.run(_bootstrap_roles(owner_url))
         owner_parts = make_url(owner_url)
         migration_url = owner_parts.set(
