@@ -306,6 +306,8 @@ class CompanyResponse(BaseModel):
     director_count: int = 0
     violation_count: int = 0
     company_type: str | None = None
+    private_company_classification_verified: bool = False
+    private_company_classification_verified_at: str | None = None
     company_status: str | None = None
     financial_year_end: date | None = None
     registered_address: str | None = None
@@ -624,6 +626,28 @@ def _company_to_response(
         director_count=director_count,
         violation_count=violation_count,
         company_type=_s(getattr(company, "company_type", None)),
+        private_company_classification_verified=bool(
+            getattr(company, "private_company_share_transfer_restriction_verified", False) is True
+            and getattr(company, "private_company_share_transfer_restriction_evidence_ref", None)
+            and getattr(company, "private_company_public_invitation_prohibition_verified", False) is True
+            and getattr(company, "private_company_public_invitation_prohibition_evidence_ref", None)
+            and getattr(company, "private_company_member_limit_verified", False) is True
+            and getattr(company, "private_company_employee_exclusion_verified", False) is True
+            and getattr(company, "private_company_joint_holders_counted_once_verified", False) is True
+            and getattr(company, "private_company_opc_exclusion_verified", False) is True
+            and getattr(company, "private_company_formation_minimum_verified", False) is True
+            and getattr(company, "private_company_opc_exclusion_evidence_ref", None)
+            and getattr(company, "private_company_member_count", None) is not None
+            and 1 <= getattr(company, "private_company_member_count", 0) <= 50
+            and getattr(company, "private_company_member_limit_evidence_ref", None)
+            and getattr(company, "private_company_classification_verified_at", None) is not None
+            and getattr(company, "private_company_classification_verified_by", None) is not None
+        ),
+        private_company_classification_verified_at=(
+            company.private_company_classification_verified_at.isoformat()
+            if getattr(company, "private_company_classification_verified_at", None)
+            else None
+        ),
         company_status=_s(getattr(company, "company_status", None)),
         financial_year_end=company.financial_year_end.isoformat() if getattr(company, "financial_year_end", None) else None,
         registered_address=getattr(company, "registered_address", None),
