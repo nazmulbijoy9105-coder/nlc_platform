@@ -669,6 +669,23 @@
         "AR-002",
         "AR-003"
       ]
+    },
+    {
+      "source_id": "BD_DPP_SRO_321_LAW_1994",
+      "title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+      "sha256": "d6635802c5a1c18623cd3641d2e9905e81b4acdd57685ad1b56eeba3c3bc21ba",
+      "bytes": 73337,
+      "content_type": "application/pdf",
+      "retrieved_at_utc": "2026-12-18T23:40:23.912503Z",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_roles": [
+        "COMMENCEMENT_INSTRUMENT"
+      ],
+      "rule_ids": [],
+      "limitations": [
+        "DPP index date and original Gazette page publication date discrepancy remains open; commencement date is located as 1994-12-01; rule-specific operative intervals remain unresolved."
+      ]
     }
   ],
   "historical_rule_source_mappings": [],
@@ -682,7 +699,7 @@
     "recorded_at_utc": "2026-12-19",
     "note": "The preserved 2026-12-14 review is historical and predates the 2026-12-18 capture. The later capture recorded 49/50 URLs; one BIDA-hosted URL failed. This is not a review or legal authentication of the later capture."
   },
-  "unique_related_source_capture_count": 6,
+  "unique_related_source_capture_count": 7,
   "amendment_capture_reconciliation": {
     "status": "CAPTURED_BYTES_INDEXED_NOT_LEGALLY_AUTHENTICATED",
     "captured_amendment_instruments": [
