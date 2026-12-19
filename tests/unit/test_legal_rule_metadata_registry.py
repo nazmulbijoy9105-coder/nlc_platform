@@ -180,7 +180,7 @@ def test_official_source_urls_do_not_auto_approve_the_85_rules() -> None:
     assert companies.operative_interval_from is None
     assert companies.operative_interval_status == "UNRESOLVED_RULE_SPECIFIC_INTERVAL"
     assert companies.source_text_sha256 is None
-    assert companies.source_capture_sha256 == "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f"
+    assert companies.source_capture_sha256 == "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
     assert companies.source_capture_status == "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     assert companies.source_verified_by is None
     assert companies.legal_validation_status == "SOURCE_AUTHENTICATION_PENDING"

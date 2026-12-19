@@ -38,8 +38,8 @@ def main():
     if len(authority) != 85:
         errors.append(f"Expected 85 authority rules; found {len(authority)}")
 
-    if len(mapping) != 84:
-        errors.append(f"Expected 84 explicit mappings; found {len(mapping)}")
+    if len(mapping) != 85:
+        errors.append(f"Expected 85 explicit mappings; found {len(mapping)}")
 
     if set(mapping) - set(work):
         errors.append("Mapping contains unknown rule IDs")
@@ -95,10 +95,10 @@ def main():
         ):
             errors.append(f"{rid}: authority/workpack hash fields differ")
 
-    if hashed != 84:
-        errors.append(f"Expected 84 propagated hashes; found {hashed}")
-    if unresolved != ["INC-006"]:
-        errors.append(f"Expected only INC-006 unresolved; found {unresolved!r}")
+    if hashed != 85:
+        errors.append(f"Expected 85 propagated hashes; found {hashed}")
+    if unresolved:
+        errors.append(f"Expected no unresolved rule mappings; found {unresolved!r}")
 
     for key in ("legal_release_authorized", "scoring_release_authorized"):
         if a.get(key) is not False:
@@ -111,7 +111,7 @@ def main():
         return 1
 
     print("VALIDATION PASSED")
-    print("Mapped and propagated hashes:", hashed, "/ 84")
+    print("Mapped and propagated hashes:", hashed, "/ 85")
     print("Unresolved:", unresolved)
     print("Legal release:", a["legal_release_authorized"])
     print("Scoring release:", a["scoring_release_authorized"])

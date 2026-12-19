@@ -34,7 +34,6 @@ def test_85_rule_source_evidence_workpack_is_complete_as_an_inventory_and_fail_c
     assert len(set(rule_ids)) == 85
     assert rule_ids == sorted(rule_ids)
 
-    missing_capture_ids = []
     captured_rule_ids = []
     for rule in data["rules"]:
         source = rule["source_validation"]
@@ -51,16 +50,16 @@ def test_85_rule_source_evidence_workpack_is_complete_as_an_inventory_and_fail_c
         assert source["reviewer_qualification"] is None
         assert source["reviewed_at"] is None
         assert source["reviewer_decision_reference"] is None
+        capture_hash = source.get("source_capture_sha256")
+        assert isinstance(capture_hash, str) and len(capture_hash) == 64
+        assert all(character in "0123456789abcdef" for character in capture_hash)
+        assert source["source_capture_status"] == "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
+        captured_rule_ids.append(rule["rule_id"])
         if rule["rule_id"] == "INC-006":
-            assert source.get("source_capture_sha256") is None
-            assert source["source_capture_status"] == "SOURCE_NOT_ARCHIVED"
-            missing_capture_ids.append(rule["rule_id"])
-        else:
-            capture_hash = source.get("source_capture_sha256")
-            assert isinstance(capture_hash, str) and len(capture_hash) == 64
-            assert all(character in "0123456789abcdef" for character in capture_hash)
-            assert source["source_capture_status"] == "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
-            captured_rule_ids.append(rule["rule_id"])
+            assert capture_hash == "42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c"
+            assert source["source_capture_source_id"] == "BD_BIDA_PROCEDURE_2023_29_MAY"
+            assert rule["source_hash_status"] == "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
+            assert "updated Guideline2023.pdf" in rule["additional_scope_note"]
         assert source["historical_version_mapping_status"] == "NOT_VALIDATED"
         assert rule["statutory_chain"]["primary_instrument"]
         assert rule["statutory_chain"]["operative_interval"]["status"] == (
@@ -90,8 +89,7 @@ def test_85_rule_source_evidence_workpack_is_complete_as_an_inventory_and_fail_c
             assert role["collection_procedure"]
             assert role["verification_standard"]
 
-    assert missing_capture_ids == ["INC-006"]
-    assert len(captured_rule_ids) == 84
+    assert len(captured_rule_ids) == 85
 
     # The October 2026 Bangladesh Bank circular supersedes GFET-2018 Vol.1
     # except monthly reporting in Vol.2; the exact FX-001 mapping stays open.

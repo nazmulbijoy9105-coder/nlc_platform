@@ -15,7 +15,7 @@ Writes back all three with these fields populated per rule:
   Authority top-level:
     source_hash, source_hash_source_id, source_hash_status mirrored
 
-For rules with no mapping (INC-006): all fields set to None/None/SOURCE_NOT_ARCHIVED.
+All 85 rule mappings now resolve to captured primary-source records. The separate failed BIDA updated-guideline URL remains an acquisition blocker; it is not replaced by the distinct DPP Gazette capture.
 
 Idempotent: skips rules that already have source_document_hash AND nested
 source_capture_sha256 populated.
@@ -80,7 +80,7 @@ def _populate_workpack_rule(rule: dict, source_id: str | None, src: dict | None)
         return "skipped"
 
     if src is None:
-        # Unresolved: INC-006 path
+        # No mapped captured source record: preserve explicit fail-closed state.
         rule["source_document_hash"]     = None
         rule["source_hash_source_id"]    = None
         rule["source_hash_status"]       = UNRESOLVED

@@ -83,7 +83,13 @@ def test_primary_record_anchors_have_issuer_and_gazette_provenance() -> None:
             assert anchor["issuer_official_url"].startswith("https://" + anchor["official_issuer_host"] + "/")
         assert anchor["publication_date"]
         assert anchor["document_authentication_status"] != "FULLY_AUTHENTICATED"
-        assert anchor["artifact_sha256"] is None
+        artifact_hash = anchor["artifact_sha256"]
+        if artifact_hash is None:
+            continue
+        assert isinstance(artifact_hash, str) and len(artifact_hash) == 64
+        assert all(character in "0123456789abcdef" for character in artifact_hash)
+        assert anchor["artifact_capture_status"] == "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
+    assert sum(anchor["artifact_sha256"] is not None for anchor in anchors.values()) == 15
 
 
 def test_stamp_duty_share_transfer_schedule_history_and_instrument_types() -> None:
