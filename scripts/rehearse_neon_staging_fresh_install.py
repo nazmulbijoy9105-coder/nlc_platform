@@ -155,6 +155,28 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str, str]:
                 "Refusing Neon role bootstrap: pre-existing SUPERUSER roles "
                 f"cannot be safely demoted by this managed connection: {names!r}"
             )
+        # Managed Neon roles cannot be revoked by a non-superuser. New SQL-
+        # created roles are not members; pre-existing membership must fail closed.
+        managed_memberships = await connection.fetch(
+            """
+            SELECT member.rolname
+              FROM pg_auth_members m
+              JOIN pg_roles parent ON parent.oid = m.roleid
+              JOIN pg_roles member ON member.oid = m.member
+             WHERE parent.rolname = 'neon_superuser'
+               AND member.rolname IN (
+                   'nlc_migration_owner', 'nlc_app_role',
+                   'nlc_migration_user', 'nlc_ci_audit_role'
+               )
+             ORDER BY member.rolname
+            """
+        )
+        if managed_memberships:
+            names = [str(row["rolname"]) for row in managed_memberships]
+            raise RuntimeError(
+                "Refusing Neon role bootstrap: existing application roles inherit "
+                f"managed neon_superuser membership and cannot be safely revoked: {names!r}"
+            )
         await connection.execute(
             f"""
             ALTER ROLE nlc_migration_owner
@@ -171,10 +193,6 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str, str]:
                 LOGIN NOCREATEDB NOCREATEROLE
                 NOINHERIT NOREPLICATION NOBYPASSRLS
                 PASSWORD '{audit_password}';
-            REVOKE neon_superuser FROM nlc_migration_owner;
-            REVOKE neon_superuser FROM nlc_migration_user;
-            REVOKE neon_superuser FROM nlc_ci_audit_role;
-            REVOKE neon_superuser FROM nlc_app_role;
             REVOKE nlc_migration_owner FROM nlc_migration_user;
             GRANT nlc_migration_owner TO nlc_migration_user
                 WITH ADMIN FALSE, INHERIT FALSE, SET TRUE;
