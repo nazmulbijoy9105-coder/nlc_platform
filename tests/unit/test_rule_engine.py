@@ -1108,7 +1108,7 @@ class TestEscalationRules:
             for f in output.flags
         )
         assert has_black_override is False
-        assert output.score_breakdown.final_score == 70
+        assert output.score_breakdown.final_score == 100
         assert output.score_breakdown.risk_band != Severity.BLACK
         assert output.score_breakdown.override_applied is False
 
@@ -1169,7 +1169,7 @@ class TestEscalationRules:
         assert esc003_fired is False
         assert output.score_breakdown.override_applied is False
         # ESC-003 is not a score-bearing finding in scoring spec 2.0.0.
-        assert output.score_breakdown.final_score == 65
+        assert output.score_breakdown.final_score == 100
 
 class TestScoreBanding:
     """Verify score → band mapping is correct and non-overlapping."""
@@ -1578,7 +1578,7 @@ class TestEngineIntegrity:
         )
         output = rule_engine.evaluate(profile)
         assert output.score_breakdown.risk_band != "BLACK"
-        assert output.score_breakdown.final_score == 85
+        assert output.score_breakdown.final_score == 100
         assert output.score_breakdown.override_applied is False
 
 

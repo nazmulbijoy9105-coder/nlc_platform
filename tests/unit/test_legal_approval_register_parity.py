@@ -77,6 +77,7 @@ def test_verified_rule_id_allowlist_does_not_replace_runtime_proposition_authori
         first_auditor_appointment_verified_by="reviewer-1",
         verified_fact_keys=frozenset({"incorporation_date", "first_auditor_appointed"}),
     )
+
     output = NLCRuleEngine(today=date(2026, 11, 15)).evaluate(profile)
     matches = [flag for flag in output.flags if flag.rule_id == "AUD-001"]
     assert len(matches) == 1
@@ -89,7 +90,7 @@ def test_verified_rule_id_allowlist_does_not_replace_runtime_proposition_authori
     assert engine_module.VERIFIED_RULE_IDS == frozenset({"AUD-001"})
     # A candidate ID allowlist alone does not prove persisted proposition,
     # reviewer, source-artifact and temporal authorization.
-    assert finding.detail.get("statutory_finding_authorized") is not True
+    assert finding.detail["statutory_finding_authorized"] is False
     assert output.score_breakdown.category_deductions["AUD"] == 0
 
 

@@ -1122,17 +1122,21 @@ class NLCRuleEngine:
         # adjudicated statutory findings until the proposition has authenticated
         # authority, resolved qualifications and a recorded adjudication.
         from canonical_architecture.legal_proposition import (
-            QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
             assess_proposition_application,
             proposition_authorization_status,
             temporal_resolution_for_company_evaluation,
         )
 
-        # The per-evaluation DB snapshot is authoritative. The module registry
-        # is retained only as an unauthorized candidate fallback.
+        # The per-evaluation DB snapshot is authoritative. An absent or
+        # explicitly empty snapshot must never be replaced with the in-process
+        # candidate registry; candidates are not persisted legal approvals.
+        persisted_registry_snapshot = getattr(
+            company, "legal_proposition_registry", None
+        )
         proposition_registry = (
-            getattr(company, "legal_proposition_registry", None)
-            or QUALIFIED_LEGAL_PROPOSITION_REGISTRY
+            persisted_registry_snapshot
+            if persisted_registry_snapshot is not None
+            else {}
         )
         qualified_reviewer_ids: frozenset[str] = getattr(
             company, "qualified_legal_reviewer_ids", frozenset()

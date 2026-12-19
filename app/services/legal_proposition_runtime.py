@@ -7,7 +7,7 @@ reviewer/source checks returned by the restricted database function.
 from __future__ import annotations
 
 from datetime import date
-from typing import Any
+from typing import Any, Literal
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -17,8 +17,8 @@ from canonical_architecture.legal_proposition import (
     EvidenceLink,
     QualifiedLegalProposition,
     TemporalQualification,
-    QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
 )
+from canonical_architecture.legal_rule_metadata import LEGAL_RULE_METADATA_REGISTRY
 
 
 def _as_date(value: Any) -> date | None:
@@ -30,6 +30,14 @@ def _as_date(value: Any) -> date | None:
 
 
 def _evidence_link(value: dict[str, Any]) -> EvidenceLink:
+    raw_polarity = str(value.get("polarity") or "")
+    polarity: Literal["SUPPORTS", "CONTRADICTS", "CONTEXT"]
+    if raw_polarity == "SUPPORTS":
+        polarity = "SUPPORTS"
+    elif raw_polarity == "CONTRADICTS":
+        polarity = "CONTRADICTS"
+    else:
+        polarity = "CONTEXT"
     return EvidenceLink(
         evidence_id=str(value.get("evidence_id") or value.get("id") or ""),
         evidence_kind=str(value.get("evidence_kind") or value.get("kind") or ""),
@@ -37,11 +45,7 @@ def _evidence_link(value: dict[str, Any]) -> EvidenceLink:
         source_date=_as_date(value.get("source_date")),
         issuer=value.get("issuer"),
         verification_status=str(value.get("verification_status") or "UNVERIFIED"),
-        polarity=str(
-            value.get("polarity")
-            if value.get("polarity") in {"SUPPORTS", "CONTRADICTS", "CONTEXT"}
-            else "CONTEXT"
-        ),  # type: ignore[arg-type]
+        polarity=polarity,
         notes=str(value.get("notes") or ""),
     )
 
@@ -115,14 +119,22 @@ def _build_proposition(
 async def load_runtime_legal_propositions(
     session: AsyncSession,
 ) -> tuple[dict[str, QualifiedLegalProposition], frozenset[str]]:
-    """Return latest DB revisions over candidate defaults and verified reviewers.
+    """Return only persisted latest revisions and independently verified reviewers.
 
-    The database function deliberately returns the latest revision even when
-    it is a candidate/review-required revision. Thus a later unapproved revision
-    blocks an older approved revision instead of silently falling back to it.
+    The database function returns the latest revision even when it is a
+    candidate/review-required revision. Missing or malformed persisted rows
+    never fall back to the in-process candidate registry.
     """
-    registry = dict(QUALIFIED_LEGAL_PROPOSITION_REGISTRY)
+    # Only rows returned by the persisted database register enter this map.
+    # Missing rows are missing approvals, never invitations to use candidates.
+    registry: dict[str, QualifiedLegalProposition] = {}
     reviewer_ids: set[str] = set()
+    # Hold database locks through the caller's transaction. The database
+    # function blocks concurrent proposition revisions, reviewer-qualification
+    # changes and source-record changes until evaluation persistence completes.
+    await session.execute(
+        text("SELECT public.nlc_lock_runtime_legal_propositions()")
+    )
     result = await session.execute(
         text(
             "SELECT proposition, reviewer_qualification_verified, "
@@ -135,7 +147,7 @@ async def load_runtime_legal_propositions(
         if not isinstance(payload, dict):
             continue
         rule_id = str(payload.get("rule_id") or "")
-        if rule_id not in registry:
+        if rule_id not in LEGAL_RULE_METADATA_REGISTRY:
             continue
         reviewer_verified = row["reviewer_qualification_verified"] is True
         source_verified = row["source_artifacts_verified"] is True
@@ -147,7 +159,7 @@ async def load_runtime_legal_propositions(
             )
         except (KeyError, TypeError, ValueError):
             # A malformed latest revision is not allowed to fall back to an
-            # older approved record. The candidate default remains unauthorized.
+            # older approval; this rule remains absent from the runtime snapshot.
             continue
         registry[rule_id] = proposition
         if reviewer_verified and proposition.adjudication.get("reviewer_id"):

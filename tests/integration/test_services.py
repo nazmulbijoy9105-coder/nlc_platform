@@ -1433,13 +1433,79 @@ def test_rule_evaluator_scores_only_with_synthetic_persisted_legal_authorization
     )
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AUD-001"}))
 
+    from dataclasses import replace
+
     from canonical_architecture import legal_proposition
-    monkeypatch.setattr(
-        legal_proposition,
-        "proposition_authorization_status",
-        lambda _rule_id, **_kwargs: {
-            "status": "AUTHORIZED", "authorized": True, "reason": "SYNTHETIC_TEST_FIXTURE"
+    from canonical_architecture.legal_proposition import (
+        AuthorityReference,
+        QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
+        TemporalQualification,
+    )
+
+    # Use the production authorization function with a fully synthetic but
+    # structurally valid persisted proposition and qualified internal reviewer.
+    reviewer_id = "synthetic-qualified-internal-reviewer"
+    selected_fact_key = "first_auditor_appointed"
+    candidate = QUALIFIED_LEGAL_PROPOSITION_REGISTRY["AUD-001"]
+    proposition = replace(
+        candidate,
+        revision=2,
+        validation_state="VALIDATED",
+        proposition_text="Synthetic integration fixture; not a statement of law.",
+        authority=AuthorityReference(
+            jurisdiction="BD",
+            instrument_title="Synthetic integration source",
+            citation="Synthetic AUD-001 provision",
+            official_uri="https://example.test/aud-001",
+            source_record_ids=("synthetic-source-aud-001",),
+            source_sha256="a" * 64,
+            authentication_status="VERIFIED_PRIMARY_SOURCE",
+        ),
+        applicability={**dict(candidate.applicability), "mapping_status": "RESOLVED"},
+        conditions=tuple({**dict(item), "status": "ADJUDICATED"} for item in candidate.conditions),
+        exceptions=tuple({**dict(item), "status": "ADJUDICATED"} for item in candidate.exceptions),
+        dependency_mapping_status="RESOLVED",
+        temporal=TemporalQualification(
+            publication_date=date(1994, 12, 1),
+            commencement_date=date(1994, 12, 1),
+            effective_from=date(1994, 12, 1),
+            effective_to_exclusive=None,
+            interval_status="RESOLVED",
+            rationale="Synthetic integration fixture.",
+        ),
+        uncertainty_assessment_status="RESOLVED",
+        contradiction_assessment_status="ASSESSED",
+        adjudication={
+            "status": "APPROVED",
+            "reviewer_id": reviewer_id,
+            "reviewer_qualification_verified": True,
+            "reviewer_qualification_evidence_ref": "synthetic-reviewer-qualification",
+            "reviewer_qualification_verified_by": "synthetic-independent-verifier",
+            "reviewer_qualification_verified_at": "2026-11-01T00:00:00+00:00",
+            "reviewer_qualification_source_sha256": "b" * 64,
+            "amendment_chain_status": "COMPLETE",
+            "rationale": "Synthetic test-only approval.",
+            "_runtime_persisted": True,
+            "_runtime_latest_revision": True,
+            "_runtime_reviewer_qualification_verified": True,
+            "_runtime_source_artifacts_verified": True,
         },
+        temporal_versions=({
+            "version_id": "synthetic-aud-001-v1",
+            "official_uri": "https://example.test/aud-001",
+            "source_sha256": "a" * 64,
+            "effective_from": "1994-12-01",
+            "effective_to_exclusive": None,
+            "transitional_status": "RESOLVED",
+            "legal_effect_status": "CONFIRMED_APPLIES",
+            "source_authentication_status": "VERIFIED_PRIMARY_SOURCE",
+        },),
+        event_date_mapping={
+            "status": "RESOLVED",
+            "selected_fact_key": selected_fact_key,
+        },
+        required_fact_keys=(selected_fact_key,),
+        required_evidence_roles=(),
     )
     monkeypatch.setattr(
         legal_proposition,
@@ -1466,6 +1532,8 @@ def test_rule_evaluator_scores_only_with_synthetic_persisted_legal_authorization
         first_auditor_appointment_verified_by="integration-reviewer",
         verified_fact_keys=frozenset({"incorporation_date", "first_auditor_appointed"}),
     )
+    profile.legal_proposition_registry = {"AUD-001": proposition}
+    profile.qualified_legal_reviewer_ids = frozenset({reviewer_id})
     output = engine_module.NLCRuleEngine(today=date(2026, 11, 15)).evaluate(profile)
     finding = next(flag for flag in output.flags if flag.rule_id == "AUD-001")
 

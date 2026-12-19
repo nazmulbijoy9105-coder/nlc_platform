@@ -1,10 +1,7 @@
 import pytest
 
 from app.services.legal_proposition_runtime import load_runtime_legal_propositions
-from canonical_architecture.legal_proposition import (
-    QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
-    proposition_authorization_status,
-)
+from canonical_architecture.legal_proposition import proposition_authorization_status
 
 
 def _persisted_row(*, validation_state="VALIDATED"):
@@ -91,9 +88,11 @@ class _Session:
     def __init__(self, rows):
         self.rows = rows
         self.sql = None
+        self.statements = []
 
     async def execute(self, statement):
         self.sql = str(statement)
+        self.statements.append(self.sql)
         return _Result(self.rows)
 
 
@@ -105,7 +104,8 @@ async def test_latest_database_candidate_overrides_candidate_registry_and_blocks
         "source_artifacts_verified": False,
     }])
     registry, reviewer_ids = await load_runtime_legal_propositions(session)
-    assert "nlc_get_runtime_legal_propositions" in session.sql
+    assert "nlc_lock_runtime_legal_propositions" in session.statements[0]
+    assert "nlc_get_runtime_legal_propositions" in session.statements[1]
     assert registry["AGM-001"].revision == 2
     assert registry["AGM-001"].validation_state == "CANDIDATE"
     assert reviewer_ids == frozenset()
@@ -129,7 +129,33 @@ async def test_verified_persisted_revision_carries_database_proof_markers():
 
 
 @pytest.mark.asyncio
-async def test_invalid_latest_persisted_row_does_not_replace_candidate_with_approval():
+@pytest.mark.parametrize("reviewer_verified", [True, False])
+async def test_runtime_gate_accepts_qualified_internal_reviewer_without_external_signoff(
+    reviewer_verified,
+):
+    row = _persisted_row()
+    reviewer_id = "internal-practitioner-test-only"
+    row["adjudication"]["reviewer_id"] = reviewer_id
+    session = _Session([{
+        "proposition": row,
+        "reviewer_qualification_verified": reviewer_verified,
+        "source_artifacts_verified": True,
+    }])
+
+    registry, reviewer_ids = await load_runtime_legal_propositions(session)
+    gate = proposition_authorization_status(
+        row["rule_id"],
+        qualified_legal_reviewer_ids=reviewer_ids,
+        proposition_registry=registry,
+        require_persisted=True,
+    )
+
+    assert reviewer_ids == (frozenset({reviewer_id}) if reviewer_verified else frozenset())
+    assert gate["authorized"] is reviewer_verified
+
+
+@pytest.mark.asyncio
+async def test_invalid_latest_persisted_row_is_absent_not_replaced_by_candidate():
     row = _persisted_row()
     row["revision"] = "not-an-integer"
     session = _Session([{
@@ -138,8 +164,36 @@ async def test_invalid_latest_persisted_row_does_not_replace_candidate_with_appr
         "source_artifacts_verified": True,
     }])
     registry, reviewer_ids = await load_runtime_legal_propositions(session)
-    assert registry["AGM-001"] is QUALIFIED_LEGAL_PROPOSITION_REGISTRY["AGM-001"]
+    assert "AGM-001" not in registry
     assert reviewer_ids == frozenset()
+
+
+@pytest.mark.asyncio
+async def test_empty_persisted_register_returns_no_candidate_propositions():
+    session = _Session([])
+    registry, reviewer_ids = await load_runtime_legal_propositions(session)
+    assert registry == {}
+    assert reviewer_ids == frozenset()
+
+
+@pytest.mark.asyncio
+async def test_empty_explicit_persisted_registry_does_not_fall_back_to_candidates():
+    gate = proposition_authorization_status(
+        "AGM-001",
+        qualified_legal_reviewer_ids=frozenset(),
+        proposition_registry={},
+        require_persisted=True,
+    )
+    assert gate["authorized"] is False
+    assert gate["status"] == "MISSING_PROPOSITION"
+    missing_snapshot_gate = proposition_authorization_status(
+        "AGM-001",
+        qualified_legal_reviewer_ids=frozenset(),
+        proposition_registry=None,
+        require_persisted=True,
+    )
+    assert missing_snapshot_gate["authorized"] is False
+    assert missing_snapshot_gate["reason"] == "PERSISTED_PROPOSITION_MISSING"
 
 
 @pytest.mark.asyncio

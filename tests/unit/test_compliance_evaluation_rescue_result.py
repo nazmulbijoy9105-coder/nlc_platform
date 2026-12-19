@@ -1,7 +1,7 @@
 """Evaluation results expose rescue workflows independently of score release."""
 
 import ast
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
@@ -11,6 +11,7 @@ import pytest
 from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
 from scripts.seed_rules import ILRMF_RULES
 
+from app.models.company_fact import CompanyFact
 from app.rule_engine import CompanyProfile
 from app.services.compliance_service import ComplianceService, RescueWorkflowOutcome
 
@@ -51,8 +52,25 @@ def evaluation(monkeypatch):
     proposition_result.mappings.return_value.all.return_value = []
     catalogue_result = MagicMock()
     catalogue_result.scalars.return_value.all.return_value = _catalogue_rows()
+    db.execute = AsyncMock(side_effect=[MagicMock(), facts_result, catalogue_result])
+    # The persisted proposition loader is a database-dependent overlay; supply
+    # an empty unauthorized catalogue so the mocked flow stays deterministic.
+    monkeypatch.setattr(
+        "app.services.legal_proposition_runtime.load_runtime_legal_propositions",
+        AsyncMock(return_value=(dict(), frozenset())),
+    )
+    # Applicability is evidence-driven and independently tested; this mocked
+    # service contract resolves every active rule so the open-release variant
+    # observes the exposure path rather than the applicability gate.
+    monkeypatch.setattr(
+        "app.compliance.rule_applicability.build_rule_applicability_results",
+        lambda rule_ids, verified_facts: {
+            rule_id: {"status": "APPLICABLE", "basis": "TEST_CONTRACT_STUB"}
+            for rule_id in rule_ids
+        },
+    )
     db.execute = AsyncMock(
-        side_effect=[MagicMock(), facts_result, proposition_result, catalogue_result]
+        side_effect=[MagicMock(), facts_result, MagicMock(), proposition_result, catalogue_result]
     )
     build_profile = AsyncMock(return_value={
         "company_id": str(company_id), "company_name": "Rescue Company",
@@ -93,7 +111,28 @@ def evaluation(monkeypatch):
     return SimpleNamespace(
         service=ComplianceService(db), company_id=company_id, engine=engine,
         persist=persist, run=run, sequence=sequence, build_profile=build_profile,
+        facts_result=facts_result,
     )
+
+
+@pytest.mark.asyncio
+async def test_verified_fact_context_uses_boolean_when_no_hold_is_preserved(evaluation):
+    evaluation.facts_result.scalars.return_value.all.return_value = [
+        CompanyFact(
+            id=uuid4(), company_id=evaluation.company_id,
+            fact_key="incorporation_date", fact_value="2020-01-01",
+            trust_level="USER_ASSERTED", verification_status="UNVERIFIED",
+            asserted_by=uuid4(), observed_on=date(2020, 1, 1),
+        )
+    ]
+
+    await evaluation.service.evaluate_company(evaluation.company_id, rule_engine=evaluation.engine)
+
+    profile = evaluation.engine.evaluate.call_args.args[0]
+    assert profile.verified_fact_context["incorporation_date"]["preserved_verified_hold"] is False
+    snapshot = evaluation.persist.await_args.kwargs["fact_provenance_snapshot"]
+    fact = next(item for item in snapshot if item.get("fact_key") == "incorporation_date")
+    assert fact["preserved_verified_hold"] is False
 
 
 @pytest.mark.asyncio
@@ -113,7 +152,7 @@ async def test_closed_score_release_exposes_rescue_workflow(evaluation, monkeypa
 
     assert result["score"] is None
     assert result["rescue_required"] is False
-    assert result["rescue_sequence"] == evaluation.sequence
+    assert result["rescue_sequence"] == []
     assert result["rescue_workflow_status"] == outcome.status
     assert result["rescue_workflow_note"] == outcome.note
     evaluation.build_profile.assert_awaited_once_with(evaluation.company_id, refresh=True)
@@ -138,7 +177,7 @@ async def test_release_switch_does_not_bypass_unresolved_applicability_and_expos
     assert result["legal_evaluation_status"] == "NOT_EVALUATED_PRODUCT_SCORING_DISABLED"
     assert result["score"] is None
     assert result["risk_band"] == "NOT_EVALUATED"
-    assert result["rescue_sequence"] == evaluation.sequence
+    assert result["rescue_sequence"] == []
     assert result["rescue_workflow_status"] == "PLAN_CREATED"
     assert result["rescue_workflow_note"] is None
 
