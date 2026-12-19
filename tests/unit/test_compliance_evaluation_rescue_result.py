@@ -346,3 +346,24 @@ async def test_approval_snapshot_blocker_has_distinct_public_status(evaluation, 
     )
     assert result["score"] is None
     assert result["risk_band"] == "NOT_EVALUATED"
+
+
+def test_real_engine_with_failed_approval_load_cannot_publish_score(monkeypatch):
+    import app.rule_engine.engine as engine_module
+
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda: True)
+
+    profile = CompanyProfile(
+        company_id="approval-load-failure",
+        company_name="Approval Load Failure Ltd",
+        legal_proposition_registry={},
+        qualified_legal_reviewer_ids=frozenset(),
+        legal_proposition_load_failed=True,
+    )
+    output = NLCRuleEngine(today=date(2026, 12, 19)).evaluate(profile)
+
+    assert output.score_breakdown.final_score is None
+    assert output.score_breakdown.raw_total is None
+    assert output.score_breakdown.risk_band == "NOT_EVALUATED"
+    assert output.score_breakdown.override_reason == "LEGAL_APPROVAL_SNAPSHOT_INCOMPLETE"
