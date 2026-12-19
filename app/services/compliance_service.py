@@ -1743,7 +1743,16 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 "reason": (
                     UNRELEASED_REASON_GATE_CLOSED
                     if not legal_score_is_released()
+                    else "LEGAL_APPROVAL_SNAPSHOT_INCOMPLETE"
+                    if sb.override_reason == "LEGAL_APPROVAL_SNAPSHOT_INCOMPLETE"
                     else UNRELEASED_REASON_INSUFFICIENT_EVIDENCE
+                ),
+                "legal_evaluation_status": (
+                    "NOT_EVALUATED_PRODUCT_SCORING_DISABLED"
+                    if not legal_score_is_released()
+                    else "NOT_EVALUATED_LEGAL_APPROVAL_SNAPSHOT_INCOMPLETE"
+                    if sb.override_reason == "LEGAL_APPROVAL_SNAPSHOT_INCOMPLETE"
+                    else "NOT_EVALUATED_INSUFFICIENT_EVIDENCE"
                 ),
                 "score": None,
                 "risk_band": "NOT_EVALUATED",
