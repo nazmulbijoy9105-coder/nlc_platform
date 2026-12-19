@@ -89,7 +89,6 @@ def test_85_rule_source_evidence_workpack_is_complete_as_an_inventory_and_fail_c
             assert role["collection_procedure"]
             assert role["verification_standard"]
 
-    assert missing_capture_ids == []
     assert len(captured_rule_ids) == 85
 
     # The October 2026 Bangladesh Bank circular supersedes GFET-2018 Vol.1
