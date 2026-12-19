@@ -267,6 +267,29 @@ jobs:
           asyncio.run(main())
           PY
 
+          # The branch-parent relationship and Alembic head alone do not prove
+          # the backup contains the same schema and data. Compare normalized
+          # logical schema and data dumps before accepting it as a recovery point.
+          TEMP_DIR="$(mktemp -d)"
+          trap 'rm -rf "$TEMP_DIR"' EXIT
+          pg_dump --schema-only --no-owner --no-privileges --no-comments \
+            "$NEON_OWNER_DATABASE_URL" > "$TEMP_DIR/production-schema.sql"
+          pg_dump --schema-only --no-owner --no-privileges --no-comments \
+            "$BACKUP_DATABASE_URL" > "$TEMP_DIR/backup-schema.sql"
+          pg_dump --data-only --no-owner --no-privileges --no-comments \
+            "$NEON_OWNER_DATABASE_URL" > "$TEMP_DIR/production-data.sql"
+          pg_dump --data-only --no-owner --no-privileges --no-comments \
+            "$BACKUP_DATABASE_URL" > "$TEMP_DIR/backup-data.sql"
+          cmp --silent "$TEMP_DIR/production-schema.sql" "$TEMP_DIR/backup-schema.sql" || {
+            echo "::error::Production and backup schema dumps differ; refusing to accept backup."
+            exit 1
+          }
+          cmp --silent "$TEMP_DIR/production-data.sql" "$TEMP_DIR/backup-data.sql" || {
+            echo "::error::Production and backup data dumps differ; refusing to accept backup."
+            exit 1
+          }
+          echo "Production/backup logical schema and data parity verified."
+
       - name: Rehearse fresh install and 0144-to-0148 upgrade; then migrate production
         shell: bash
         run: |
