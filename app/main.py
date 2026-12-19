@@ -44,6 +44,7 @@ from app.api import (
     finance,
     health,
     legal_provenance,
+    mcp,
     legal_traceability,
     notifications,
     portfolio_compliance,
@@ -417,8 +418,8 @@ def create_app() -> FastAPI:
         allow_origins=settings.allowed_origins,
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-        allow_headers=["Authorization", "Content-Type", "X-Request-ID", "X-Requested-With"],
-        expose_headers=["X-Request-ID", "X-Total-Count", "X-Page", "X-Page-Size"],
+        allow_headers=["Authorization", "Content-Type", "X-Request-ID", "X-Requested-With", "MCP-Protocol-Version"],
+        expose_headers=["X-Request-ID", "X-Total-Count", "X-Page", "X-Page-Size", "MCP-Protocol-Version"],
         max_age=3600,
     )
 
@@ -449,6 +450,9 @@ def create_app() -> FastAPI:
 
     # Health — no auth required
     app.include_router(health.router, prefix=API_PREFIX, tags=["Health"])
+
+    # MCP — authenticated, stateless, read-only legal-rule catalogue tools.
+    app.include_router(mcp.router, prefix=API_PREFIX, tags=["MCP"])
 
     # Auth — no auth on login endpoints, 2FA endpoints are semi-protected
     app.include_router(auth.router, prefix=f"{API_PREFIX}/auth", tags=["Authentication"])
