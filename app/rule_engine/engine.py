@@ -3197,19 +3197,20 @@ class NLCRuleEngine:
 # ───────────────────────────────────────────────────────────────────
     def _run_director_rules(self, c: CompanyProfile) -> None:
         for change in c.director_changes:
-            deadline_rule_id = (
-                "DIR-001" if change.event_type == "appointment"
-                else "DIR-002" if change.event_type in ("resignation", "removal", "death")
-                else None
-            )
+            if change.event_type == "appointment":
+                rule_id = "DIR-001"
+            elif change.event_type in ("resignation", "removal", "death"):
+                rule_id = "DIR-002"
+            else:
+                rule_id = None
             if (
                 change.event_date is None
                 or not change.event_date_verified
                 or not change.event_date_evidence_ref
             ):
-                if deadline_rule_id is not None:
+                if rule_id is not None:
                     self._add_flag(ComplianceFlag(
-                        rule_id=deadline_rule_id,
+                        rule_id=rule_id,
                         flag_code="DIRECTOR_EVENT_DATE_INSUFFICIENT_DATA",
                         severity=Severity.NOT_EVALUATED,
                         score_impact=0,
@@ -3227,7 +3228,7 @@ class NLCRuleEngine:
             delay = (self.today - change.event_date).days
             director_deadline_status = (
                 evaluate_deadline(
-                    deadline_rule_id,
+                    rule_id,
                     change.event_date,
                     (
                         change.form_filed_date
@@ -3242,7 +3243,7 @@ class NLCRuleEngine:
                     ),
                     event_type=CalendarEventType.FORM_XII,
                 )
-                if deadline_rule_id is not None
+                if rule_id is not None
                 else DeadlineStatus.INSUFFICIENT_DATA
             )
 
@@ -3252,7 +3253,7 @@ class NLCRuleEngine:
                 or not change.form_filed_evidence_ref
             ):
                 self._add_flag(ComplianceFlag(
-                    rule_id=deadline_rule_id or "DIR-001",
+                    rule_id=rule_id or "DIR-001",
                     flag_code="DIRECTOR_FORM_XII_STATUS_UNKNOWN",
                     severity=Severity.NOT_EVALUATED,
                     score_impact=0,
