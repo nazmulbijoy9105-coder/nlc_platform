@@ -23,7 +23,8 @@ jobs:
     # This job receives NEON_API_KEY. Never execute PR-controlled code with
     # that credential except from the explicitly trusted integration branch.
     if: >-
-      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_dispatch' &&
+       github.ref == 'refs/heads/integration/nlc-production-baseline-20261219') ||
       (github.event_name == 'pull_request' &&
        github.event.pull_request.head.repo.full_name == github.repository &&
        github.event.pull_request.head.ref == 'integration/nlc-production-baseline-20261219')
