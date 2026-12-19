@@ -189,9 +189,11 @@ class ComplianceScoreHistory(UUIDPrimaryKeyMixin, Base):
     # ── Tamper-Evidence ───────────────────────────────────────────
     score_hash: Mapped[str] = mapped_column(
         String(64), nullable=False,
-        comment="SHA256(company_id+score+band+date+engine_version)"
+        comment="SHA256(company_id+score+band+date+engine_version+rule_registry_hash+deadline_table_hash)"
     )
     engine_version: Mapped[str] = mapped_column(String(20), nullable=False)
+    rule_registry_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    deadline_table_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
 
     # ── Trigger ───────────────────────────────────────────────────
     evaluation_status: Mapped[str] = mapped_column(
@@ -245,6 +247,8 @@ class ComplianceEvaluationRun(UUIDPrimaryKeyMixin, Base):
         DateTime(timezone=True), nullable=False
     )
     engine_version: Mapped[str] = mapped_column(String(50), nullable=False)
+    rule_registry_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    deadline_table_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
     score_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     previous_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
     evaluation_status: Mapped[str] = mapped_column(

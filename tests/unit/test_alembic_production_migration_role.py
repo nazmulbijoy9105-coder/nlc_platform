@@ -37,6 +37,15 @@ def test_production_role_preflight_runs_before_any_alembic_migrations():
     assert preflight < migrations
 
 
+def test_production_role_preflight_allows_only_a_genuinely_empty_fresh_database():
+    source = (ROOT / "alembic" / "env.py").read_text(encoding="utf-8")
+
+    assert "LEFT JOIN pg_class AS version_table" in source
+    assert "WHEN version_table.oid IS NULL THEN NULL" in source
+    assert "No public.alembic_version exists, but the migration-managed" in source
+    assert "Refusing to treat a partial/orphaned database as a fresh install" in source
+    assert "if owns_alembic_version is None:" in source
+    assert "if owns_alembic_version is not True:" in source
 def test_fresh_install_migration_preflight_allows_missing_alembic_version_table():
     source = (ROOT / "alembic" / "env.py").read_text(encoding="utf-8")
 
