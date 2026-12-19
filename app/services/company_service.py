@@ -14,6 +14,8 @@ from __future__ import annotations
 import uuid
 from datetime import UTC, date, datetime
 
+from app.compliance.fact_provenance import business_date_today
+
 from sqlalchemy import func, or_, select, text, update
 from sqlalchemy.orm import selectinload
 from sqlalchemy.sql.elements import ColumnElement
@@ -265,8 +267,18 @@ def _agm_history_summary(active_agms, history_marker_verified: bool) -> dict:
         max((row.agm_date for row in verified_held_agms), default=None)
         if history_verified else None
     )
+    # Section 36 uses the first or only ordinary general meeting in each
+    # calendar year; do not substitute the latest AGM or financial-year label.
+    annual_list_meetings_by_calendar_year: dict[int, Any] = {}
+    if history_verified:
+        for row in verified_held_agms:
+            year = row.agm_date.year
+            existing = annual_list_meetings_by_calendar_year.get(year)
+            if existing is None or row.agm_date < existing.agm_date:
+                annual_list_meetings_by_calendar_year[year] = row
     return {
         "annual_agms": annual_agms,
+        "annual_list_meetings_by_calendar_year": annual_list_meetings_by_calendar_year,
         "agm_history_verified": history_verified,
         "agm_count": len(verified_held_agms) if history_verified else None,
         "last_agm_date": last_verified_agm_date,
@@ -938,7 +950,11 @@ class CompanyService(BaseService[Company]):
     # ── RULE ENGINE PROFILE BUILDER ───────────────────────────────
 
     async def build_company_profile(
-        self, company_id: uuid.UUID, *, refresh: bool = False
+        self,
+        company_id: uuid.UUID,
+        *,
+        refresh: bool = False,
+        as_of_date: date | None = None,
     ) -> dict | None:
         """
         Assemble a CompanyProfile dict for the rule engine from verified DB data.
@@ -952,6 +968,7 @@ class CompanyService(BaseService[Company]):
         company = await self.get_with_relations(company_id, refresh=refresh)
         if not company:
             return None
+        assessment_date = as_of_date or business_date_today()
 
         # ── AGM State ─────────────────────────────────────────────
         active_agms = [row for row in company.agms if row.is_active]
@@ -967,6 +984,9 @@ class CompanyService(BaseService[Company]):
         agm_history_verified = agm_history["agm_history_verified"]
         agm_count = agm_history["agm_count"]
         last_verified_agm_date = agm_history["last_agm_date"]
+        annual_list_anchor_row = agm_history[
+            "annual_list_meetings_by_calendar_year"
+        ].get(assessment_date.year)
         first_agm_date = agm_history["first_agm_date"]
         first_agm_date_verified = agm_history["first_agm_date_verified"]
         first_agm_date_evidence_ref = agm_history["first_agm_date_evidence_ref"]
@@ -1002,6 +1022,14 @@ class CompanyService(BaseService[Company]):
             company.annual_returns, key=lambda r: r.financial_year, reverse=True
         )
         latest_return = returns_sorted[0] if returns_sorted else None
+        annual_list_return = next(
+            (
+                row for row in company.annual_returns
+                if annual_list_anchor_row is not None
+                and row.financial_year == annual_list_anchor_row.financial_year
+            ),
+            None,
+        )
         unfiled_returns = len([r for r in company.annual_returns if r.is_default])
 
         # ── Director Changes ──────────────────────────────────────
@@ -1165,6 +1193,30 @@ class CompanyService(BaseService[Company]):
             "company_id":   str(company.id),
             "company_name": company.company_name,
             "company_type": company.company_type,
+            "private_company_classification_review_required": True,
+            "private_company_classification_verified": bool(
+                company.private_company_share_transfer_restriction_verified is True
+                and company.private_company_share_transfer_restriction_evidence_ref
+                and company.private_company_public_invitation_prohibition_verified is True
+                and company.private_company_public_invitation_prohibition_evidence_ref
+                and company.private_company_member_limit_verified is True
+                and company.private_company_employee_exclusion_verified is True
+                and company.private_company_joint_holders_counted_once_verified is True
+                and company.private_company_opc_exclusion_verified is True
+                and company.private_company_formation_minimum_verified is True
+                and company.private_company_opc_exclusion_evidence_ref
+                and company.private_company_member_count is not None
+                and 1 <= company.private_company_member_count <= 50
+                and company.private_company_member_limit_evidence_ref
+                and company.private_company_classification_verified_at is not None
+                and company.private_company_classification_verified_by is not None
+            ),
+            "private_company_classification_evidence_refs": {
+                "articles_share_transfer_restriction": company.private_company_share_transfer_restriction_evidence_ref or "",
+                "articles_public_invitation_prohibition": company.private_company_public_invitation_prohibition_evidence_ref or "",
+                "register_of_members": company.private_company_member_limit_evidence_ref or "",
+                "rjsc_incorporation_and_opc_exclusion": company.private_company_opc_exclusion_evidence_ref or "",
+            },
             "charges": charge_events,
 
             # Dates
@@ -1174,6 +1226,72 @@ class CompanyService(BaseService[Company]):
             # AGM State
             "agm_count": agm_count,
             "last_agm_date": last_verified_agm_date,
+            "annual_list_anchor_date": (
+                annual_list_anchor_row.agm_date if annual_list_anchor_row else None
+            ),
+            "annual_list_anchor_verified": bool(
+                agm_history_verified and annual_list_anchor_row is not None
+            ),
+            "annual_list_anchor_evidence_ref": (
+                annual_list_anchor_row.agm_held_evidence_ref
+                if annual_list_anchor_row else None
+            ),
+            "first_annual_list_filed": (
+                company.first_annual_list_filed
+                if company.first_annual_list_status_verified else None
+            ),
+            "first_annual_list_filed_date": (
+                company.first_annual_list_filed_date
+                if company.first_annual_list_status_verified else None
+            ),
+            "first_annual_list_status_verified": bool(
+                company.first_annual_list_status_verified
+                and company.first_annual_list_filed is not None
+                and company.first_annual_list_status_evidence_ref
+                and company.first_annual_list_status_verified_at
+                and company.first_annual_list_status_verified_by
+            ),
+            "first_annual_list_status_evidence_ref": (
+                company.first_annual_list_status_evidence_ref
+                if company.first_annual_list_status_verified else None
+            ),
+            "first_annual_list_status_verified_at": (
+                company.first_annual_list_status_verified_at.date()
+                if company.first_annual_list_status_verified_at else None
+            ),
+            "first_annual_list_status_verified_by": (
+                str(company.first_annual_list_status_verified_by)
+                if company.first_annual_list_status_verified_by else None
+            ),
+            "annual_list_filed": (
+                annual_list_return.filed_date is not None
+                if annual_list_return is not None else None
+            ),
+            "annual_list_filed_date": (
+                annual_list_return.filed_date if annual_list_return is not None else None
+            ),
+            "annual_list_filing_status_verified": bool(
+                annual_list_return is not None
+                and annual_list_return.filing_status_verified
+                and annual_list_return.filing_status_evidence_ref
+                and annual_list_return.filing_status_verified_at
+                and annual_list_return.filing_status_verified_by
+            ),
+            "annual_list_filing_status_evidence_ref": (
+                annual_list_return.filing_status_evidence_ref
+                if annual_list_return is not None
+                and annual_list_return.filing_status_verified else None
+            ),
+            "annual_list_filing_status_verified_at": (
+                annual_list_return.filing_status_verified_at.date()
+                if annual_list_return is not None
+                and annual_list_return.filing_status_verified_at else None
+            ),
+            "annual_list_filing_status_verified_by": (
+                str(annual_list_return.filing_status_verified_by)
+                if annual_list_return is not None
+                and annual_list_return.filing_status_verified_by else None
+            ),
             "agm_history_verified": agm_history_verified,
             "agm_history_evidence_ref": company.agm_history_evidence_ref if agm_history_verified else None,
             "agm_history_verified_at": (
