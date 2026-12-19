@@ -116,3 +116,13 @@ def test_security_closure_audits_dependency_changes_on_pull_requests():
         "docs/SECURITY_RISK_ACCEPTANCE.md",
         ".github/workflows/security-closure-release-reminder.yml",
     } <= paths
+
+
+def test_automatic_render_migration_and_deploy_remain_disabled_until_release_gates_pass():
+    workflow = yaml.safe_load(
+        (ROOT / ".github/workflows/deploy-vercel-backend.yml").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert workflow["jobs"]["deploy-render"]["if"] is False
+    assert workflow["jobs"]["deploy-render"]["environment"] == "production"
