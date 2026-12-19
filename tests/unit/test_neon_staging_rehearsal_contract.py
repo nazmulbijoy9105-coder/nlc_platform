@@ -31,6 +31,33 @@ def test_neon_rehearsal_is_pinned_to_non_default_nlc_platform2_staging():
     assert '"scoring_release_authorized": False' in script
 
 
+def test_neon_fresh_install_and_upgrade_reject_nonempty_parent_children():
+    fresh = (ROOT / "scripts/rehearse_neon_staging_fresh_install.py").read_text(
+        encoding="utf-8"
+    )
+    upgrade = (ROOT / "scripts/rehearse_neon_staging_upgrade.py").read_text(
+        encoding="utf-8"
+    )
+    for script in (fresh, upgrade):
+        assert "async def _assert_empty_public_schema" in script
+        assert "to_regclass('public.alembic_version')" in script
+        assert "Fresh-install parent is not empty" in script
+    assert "asyncio.run(_assert_empty_public_schema(owner_url))" in fresh
+    assert "if not persistent_target:" in fresh
+    assert "asyncio.run(_assert_empty_public_schema(owner_url))" in upgrade
+
+
+def test_disposable_neon_branch_creation_recovers_lost_post_response():
+    for path in (
+        "scripts/rehearse_neon_staging_fresh_install.py",
+        "scripts/rehearse_neon_staging_upgrade.py",
+    ):
+        script = (ROOT / path).read_text(encoding="utf-8")
+        assert 'f"{API_ROOT}/branches?limit=100"' in script
+        assert 'item.get("name") == branch_name' in script
+        assert 'item.get("parent_id") == PARENT_BRANCH_ID' in script
+
+
 def test_neon_rehearsal_deletes_only_its_disposable_child():
     script = (ROOT / "scripts/rehearse_neon_staging_fresh_install.py").read_text(
         encoding="utf-8"
