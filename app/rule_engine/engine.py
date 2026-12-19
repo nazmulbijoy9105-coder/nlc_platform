@@ -18,7 +18,9 @@ from enum import Enum
 from typing import Any, Dict, List, Mapping, Optional
 
 from app.compliance.fact_provenance import business_date_today
+from app.models.enums import CalendarEventType
 from app.rule_engine.deadlines import (
+    add_calendar_months,
     DeadlineStatus,
     deadline_due_date_for_rule,
     evaluate as evaluate_deadline,
