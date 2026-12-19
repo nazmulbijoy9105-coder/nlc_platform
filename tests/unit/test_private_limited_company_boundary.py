@@ -268,10 +268,10 @@ def test_rescue_service_keeps_an_independent_private_only_guard():
     assert "PRIVATE_LIMITED" in source
 
 
-def test_0152_migration_preflights_existing_rows_without_mutating_them():
+def test_0147_migration_preflights_existing_rows_without_mutating_them():
     migration = (
         Path(__file__).resolve().parents[2]
-        / "alembic/versions/0152_private_limited_company_boundary.py"
+        / "alembic/versions/0147_private_limited_company_boundary.py"
     ).read_text(encoding="utf-8")
     assert "SELECT count(*) FROM public.companies" in migration
     assert "company_type::text <> 'PRIVATE_LIMITED'" in migration
