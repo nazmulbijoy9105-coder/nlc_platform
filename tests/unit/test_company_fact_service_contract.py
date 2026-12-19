@@ -189,3 +189,49 @@ def test_fact_service_and_compliance_share_verified_hold_chain_resolver():
     compliance_source = inspect.getsource(compliance_service.ComplianceService.evaluate_company)
     assert "resolve_current_fact_versions" in list_current_source
     assert "resolve_current_fact_versions" in compliance_source
+
+def test_metadata_declared_verification_and_evidence_reference_facts_are_assertable() -> None:
+    assert CompanyFactService._normalize_fact_key("form_xii_status_verified") == "form_xii_status_verified"
+    assert CompanyFactService._normalize_fact_key("form_xii_evidence_ref") == "form_xii_evidence_ref"
+
+
+def test_reviewer_identity_and_timestamp_fields_remain_system_managed() -> None:
+    for key in ("form_xii_verified_by", "form_xii_verified_at"):
+        with pytest.raises(HTTPException) as exc:
+            CompanyFactService._normalize_fact_key(key)
+        assert exc.value.status_code == 422
+
+
+def test_identical_pending_assertion_retry_is_idempotent() -> None:
+    from datetime import date
+    from types import SimpleNamespace
+    from uuid import UUID
+
+    actor = UUID("00000000-0000-0000-0000-000000000001")
+    existing = SimpleNamespace(
+        trust_level="USER_ASSERTED",
+        verification_status="UNVERIFIED",
+        asserted_by=actor,
+        fact_value={"value": "A"},
+        observed_on=date(2026, 12, 18),
+        source_reference="register:page-1",
+        source_type="COMPANY_REGISTER",
+        source_date=date(2026, 12, 18),
+        source_issuer="Company",
+    )
+    kwargs = {
+        "fact_value": {"value": "A"},
+        "actor_id": actor,
+        "observed_on": date(2026, 12, 18),
+        "source_reference": "register:page-1",
+        "source_type": "COMPANY_REGISTER",
+        "source_date": date(2026, 12, 18),
+        "source_issuer": "Company",
+    }
+    assert CompanyFactService._is_identical_unverified_assertion(existing, **kwargs)
+    assert not CompanyFactService._is_identical_unverified_assertion(
+        existing, **{**kwargs, "source_reference": "register:page-2"}
+    )
+    assert not CompanyFactService._is_identical_unverified_assertion(
+        SimpleNamespace(**{**existing.__dict__, "verification_status": "VERIFIED"}), **kwargs
+    )
