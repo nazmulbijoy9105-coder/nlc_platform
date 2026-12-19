@@ -45,12 +45,38 @@ def main() -> int:
             await connection.close()
 
     asyncio.run(verify_branch())
-    # Random passwords are generated in memory and returned only to this
-    # process. Neon connection_uri resolves them later for each role.
-    asyncio.run(_bootstrap_roles(owner_url))
+    # SQL-created roles deliberately avoid Neon API-created role membership.
+    # Build direct URIs from the passwords returned by the bootstrap routine;
+    # the Neon connection_uri endpoint cannot be assumed to know SQL-set secrets.
+    migration_password, audit_password, app_password = asyncio.run(
+        _bootstrap_roles(owner_url)
+    )
+    from sqlalchemy.engine import make_url
+
+    owner_parts = make_url(owner_url)
+    audit_url = owner_parts.set(
+        username="nlc_ci_audit_role", password=audit_password
+    ).render_as_string(hide_password=False)
+    role_urls = {
+        "MIGRATION_DATABASE_URL": owner_parts.set(
+            username="nlc_migration_user", password=migration_password
+        ).render_as_string(hide_password=False),
+        "APP_DATABASE_URL": owner_parts.set(
+            username="nlc_app_role", password=app_password
+        ).render_as_string(hide_password=False),
+        "NLC_AUDIT_DATABASE_URL": audit_url,
+        "NLC_PRODUCTION_DATABASE_URL": audit_url,
+    }
+    github_env = os.environ.get("GITHUB_ENV")
+    if not github_env:
+        raise RuntimeError("GITHUB_ENV is required; refusing to discard generated role credentials.")
+    with open(github_env, "a", encoding="utf-8") as stream:
+        for key, value in role_urls.items():
+            print(f"::add-mask::{value}")
+            stream.write(f"{key}={value}\\n")
     print(
-        "NLC least-privilege roles bootstrapped and verified on the selected "
-        f"production branch {expected_branch}."
+        "NLC least-privilege roles bootstrapped and direct role URIs exported "
+        f"for selected production branch {expected_branch}."
     )
     return 0
 
