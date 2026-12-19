@@ -31,6 +31,17 @@ def test_neon_rehearsal_is_pinned_to_non_default_nlc_platform2_staging():
     assert '"scoring_release_authorized": False' in script
 
 
+def test_0144_to_0148_upgrade_rehearsal_uses_one_atomic_migration_transaction():
+    env = (ROOT / "alembic/env.py").read_text(encoding="utf-8")
+    upgrade = (ROOT / "scripts/rehearse_neon_staging_upgrade.py").read_text(
+        encoding="utf-8"
+    )
+    assert 'NLC_ATOMIC_MIGRATION_CHAIN' in env
+    assert 'transaction_per_migration=not _atomic_release_migration_chain()' in env
+    assert 'os.environ["NLC_ATOMIC_MIGRATION_CHAIN"] = "1"' in upgrade
+    assert '"NLC_ATOMIC_MIGRATION_CHAIN"' in upgrade
+
+
 def test_neon_fresh_install_and_upgrade_reject_nonempty_parent_children():
     fresh = (ROOT / "scripts/rehearse_neon_staging_fresh_install.py").read_text(
         encoding="utf-8"

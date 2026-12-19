@@ -401,7 +401,7 @@ def main() -> None:
 
         previous_env = {
             key: os.environ.get(key)
-            for key in ("DATABASE_URL", "APP_DATABASE_URL", "MIGRATION_DATABASE_URL", "ENVIRONMENT", "NLC_RLS_HMAC_SECRET")
+            for key in ("DATABASE_URL", "APP_DATABASE_URL", "MIGRATION_DATABASE_URL", "ENVIRONMENT", "NLC_RLS_HMAC_SECRET", "NLC_ATOMIC_MIGRATION_CHAIN")
         }
         previous_argv = sys.argv[:]
         previous_cwd = Path.cwd()
@@ -411,6 +411,7 @@ def main() -> None:
             os.environ["MIGRATION_DATABASE_URL"] = migration_url
             os.environ["ENVIRONMENT"] = "production"
             os.environ["NLC_RLS_HMAC_SECRET"] = secrets.token_hex(32)
+            os.environ["NLC_ATOMIC_MIGRATION_CHAIN"] = "1"
             os.chdir(ROOT)
             alembic_config = Config(str(ROOT / "alembic.ini"))
             # Build the exact current-main schema first, then exercise the
