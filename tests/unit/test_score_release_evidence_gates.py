@@ -95,22 +95,21 @@ def test_unknown_never_enters_scoring_even_if_impact_was_supplied(monkeypatch):
     assert NLCRuleEngine(today=TODAY)._eligible_scoring_flags([unknown]) == []
 
 
-def test_product_allowlist_scores_confirmed_finding_after_source_verification(monkeypatch):
+def test_product_allowlist_without_persisted_approval_keeps_score_withheld(monkeypatch):
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001", "AUD-001"}))
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001", "AUD-001"}))
     flag = _finding(rule_id="AUD-001")
     engine = NLCRuleEngine(today=TODAY)
 
+    # Environment switches and source hashes do not replace persisted approvals.
     assert engine._eligible_scoring_flags([flag]) == [flag]
-    assert engine._category_deductions(engine._eligible_scoring_flags([flag]))["AUD"] == 10
-
     score = engine._calculate_score([flag], CompanyProfile(
         company_id="fixture-score", company_name="Score Fixture Ltd."
     ))
-    assert score.category_deductions["AUD"] == 10
-    assert score.final_score == 90
-    assert score.risk_band == Severity.RED
+    assert score.category_deductions["AUD"] == 0
+    assert score.final_score is None
+    assert score.risk_band == Severity.NOT_EVALUATED
 
 
 def test_product_allowlisted_rule_can_score_in_controlled_release_fixture(monkeypatch):
@@ -140,9 +139,10 @@ def test_product_allowlisted_black_fact_can_activate_authorized_override(monkeyp
         CompanyProfile(company_id="fixture-black", company_name="Black Fixture Ltd."),
     )
 
-    assert score.override_applied is True
-    assert score.override_reason == "BLACK: INC-003"
-    assert score.final_score == 0
+    assert score.override_applied is False
+    assert score.override_reason is None
+    assert score.final_score is None
+    assert score.risk_band == Severity.NOT_EVALUATED
 
 
 def test_identical_evidence_and_release_versions_produce_identical_score_hashes():
