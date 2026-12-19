@@ -192,6 +192,7 @@ def _rjsc_catalogue_binding_snapshot(catalogue_rows, catalogue_identity_conflict
     """Return hash material that cannot vary with classified out-of-scope rows."""
     from canonical_architecture.rjsc_scope import (
         RJSC_OUT_OF_SCOPE_RULE_IDS,
+        RJSC_PARTIAL_RULE_IDS,
         RJSC_SCOPE_VERSION,
         RJSC_RULE_SCOPE,
         is_rjsc_rule_in_scope,
@@ -225,13 +226,15 @@ def _rjsc_catalogue_binding_snapshot(catalogue_rows, catalogue_identity_conflict
         "assessment_scope": "RJSC_ONLY",
         "scope_version": RJSC_SCOPE_VERSION,
         "rules": rules,
+        "conditional_rule_ids": sorted(RJSC_PARTIAL_RULE_IDS),
         "out_of_scope_rule_ids": sorted(RJSC_OUT_OF_SCOPE_RULE_IDS),
         "identity_conflicts": relevant_conflicts,
         "disclosure": (
-            "This snapshot binds only RJSC-in-scope finding metadata and activation. "
-            "Out-of-scope rules are represented by the immutable scope registry and "
-            "cannot affect the RJSC evaluation hash. This does not prove statutory "
-            "correctness or a completed qualified legal review."
+            "This snapshot binds only core RJSC-in-scope finding metadata and activation. "
+            "Conditional rules remain inactive until their rule-specific applicability facts "
+            "are established; excluded rules remain outside all RJSC decisions. Both sets are "
+            "represented by the immutable scope registry and cannot affect the RJSC evaluation "
+            "hash. This does not prove statutory correctness or legal-source authenticity."
         ),
     }
 
