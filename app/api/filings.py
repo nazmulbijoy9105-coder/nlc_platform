@@ -41,6 +41,7 @@ from app.core.dependencies import (
     require_roles,
 )
 from app.core.entitlement import require_entitlement
+from app.models.company import Company
 from app.models.filings import AGM, AGMNoticeEvidence, AnnualReturn
 from app.models.people import ShareComplianceEvent, Shareholder, ShareTransfer
 from app.models.user import User
