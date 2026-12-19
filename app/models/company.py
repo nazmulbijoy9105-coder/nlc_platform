@@ -67,6 +67,43 @@ class Company(FullMixin, Base):
             "OR (first_annual_list_filed IS FALSE AND first_annual_list_filed_date IS NULL)))",
             name="ck_companies_first_annual_list_status_provenance",
         ),
+        CheckConstraint(
+            "company_type::text = 'PRIVATE_LIMITED'",
+            name="ck_companies_private_limited_only",
+        ),
+        CheckConstraint(
+            "private_company_member_count IS NULL OR "
+            "private_company_member_count BETWEEN 1 AND 50",
+            name="ck_companies_private_member_count_range",
+        ),
+        CheckConstraint(
+            "NOT (private_company_share_transfer_restriction_verified "
+            "OR private_company_public_invitation_prohibition_verified "
+            "OR private_company_member_limit_verified "
+            "OR private_company_employee_exclusion_verified "
+            "OR private_company_joint_holders_counted_once_verified "
+            "OR private_company_opc_exclusion_verified "
+            "OR private_company_formation_minimum_verified) OR ("
+            "private_company_share_transfer_restriction_verified "
+            "AND private_company_share_transfer_restriction_evidence_ref IS NOT NULL "
+            "AND btrim(private_company_share_transfer_restriction_evidence_ref) <> '' "
+            "AND private_company_public_invitation_prohibition_verified "
+            "AND private_company_public_invitation_prohibition_evidence_ref IS NOT NULL "
+            "AND btrim(private_company_public_invitation_prohibition_evidence_ref) <> '' "
+            "AND private_company_member_limit_verified "
+            "AND private_company_employee_exclusion_verified "
+            "AND private_company_joint_holders_counted_once_verified "
+            "AND private_company_opc_exclusion_verified "
+            "AND private_company_formation_minimum_verified "
+            "AND private_company_opc_exclusion_evidence_ref IS NOT NULL "
+            "AND btrim(private_company_opc_exclusion_evidence_ref) <> '' "
+            "AND private_company_member_count BETWEEN 1 AND 50 "
+            "AND private_company_member_limit_evidence_ref IS NOT NULL "
+            "AND btrim(private_company_member_limit_evidence_ref) <> '' "
+            "AND private_company_classification_verified_at IS NOT NULL "
+            "AND private_company_classification_verified_by IS NOT NULL)",
+            name="ck_companies_private_classification_provenance",
+        ),
     )
 
     # ── Core Identity ─────────────────────────────────────────────
@@ -80,6 +117,41 @@ class Company(FullMixin, Base):
     )
     company_type: Mapped[CompanyType] = mapped_column(
         Enum(CompanyType, name="company_type"), nullable=False
+    )
+
+    # Section 2(1)(t) classification is separately reviewed from the intake
+    # enum. The company_type label alone never establishes private-company status.
+    private_company_share_transfer_restriction_verified: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
+    private_company_share_transfer_restriction_evidence_ref: Mapped[str | None] = mapped_column(Text, nullable=True)
+    private_company_public_invitation_prohibition_verified: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
+    private_company_public_invitation_prohibition_evidence_ref: Mapped[str | None] = mapped_column(Text, nullable=True)
+    private_company_member_limit_verified: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
+    private_company_member_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    private_company_member_limit_evidence_ref: Mapped[str | None] = mapped_column(Text, nullable=True)
+    private_company_employee_exclusion_verified: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
+    private_company_joint_holders_counted_once_verified: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
+    private_company_opc_exclusion_verified: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
+    private_company_formation_minimum_verified: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
+    private_company_opc_exclusion_evidence_ref: Mapped[str | None] = mapped_column(Text, nullable=True)
+    private_company_classification_verified_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    private_company_classification_verified_by: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="RESTRICT"), nullable=True
     )
     company_status: Mapped[CompanyStatus] = mapped_column(
         Enum(CompanyStatus, name="company_status"),
