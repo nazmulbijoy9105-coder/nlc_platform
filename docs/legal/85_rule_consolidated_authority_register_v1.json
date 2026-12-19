@@ -168,7 +168,29 @@
           "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
-          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00"
+          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+          "captured_text_locator_verification": {
+            "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
+            "source_id": "SRC-618b6f0bce839c6c",
+            "source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+            "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+            "source_language": "Bangla",
+            "verification_method": "Inspected the captured official consolidated HTML text and checked each listed section number and subsection/clause marker. Section 85(1)(a) is represented in the Bangla text by clause marker (ক).",
+            "provision_locators": [
+              {
+                "candidate": "183",
+                "section_number": 183,
+                "subsection_path": [],
+                "source_clause_marker": null,
+                "locator_found": true
+              }
+            ],
+            "rule_to_proposition_fit": "NOT_ESTABLISHED_BY_LOCATOR_CHECK",
+            "amendment_completeness": "NOT_ESTABLISHED",
+            "operative_interval": "NOT_ESTABLISHED",
+            "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+            "checked_on": "2026-12-19"
+          }
         },
         "legacy_59_row": {
           "recorded_basis": "Section 183, Companies Act 1994 (Bangladesh)",
@@ -454,7 +476,29 @@
           "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
-          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00"
+          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+          "captured_text_locator_verification": {
+            "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
+            "source_id": "SRC-618b6f0bce839c6c",
+            "source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+            "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+            "source_language": "Bangla",
+            "verification_method": "Inspected the captured official consolidated HTML text and checked each listed section number and subsection/clause marker. Section 85(1)(a) is represented in the Bangla text by clause marker (ক).",
+            "provision_locators": [
+              {
+                "candidate": "190",
+                "section_number": 190,
+                "subsection_path": [],
+                "source_clause_marker": null,
+                "locator_found": true
+              }
+            ],
+            "rule_to_proposition_fit": "NOT_ESTABLISHED_BY_LOCATOR_CHECK",
+            "amendment_completeness": "NOT_ESTABLISHED",
+            "operative_interval": "NOT_ESTABLISHED",
+            "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+            "checked_on": "2026-12-19"
+          }
         },
         "legacy_59_row": {
           "recorded_basis": "Section 190, Companies Act 1994 (Bangladesh)",
@@ -1024,7 +1068,31 @@
           "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
-          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00"
+          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+          "captured_text_locator_verification": {
+            "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
+            "source_id": "SRC-618b6f0bce839c6c",
+            "source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+            "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+            "source_language": "Bangla",
+            "verification_method": "Inspected the captured official consolidated HTML text and checked each listed section number and subsection/clause marker. Section 85(1)(a) is represented in the Bangla text by clause marker (ক).",
+            "provision_locators": [
+              {
+                "candidate": "81(1)",
+                "section_number": 81,
+                "subsection_path": [
+                  "1"
+                ],
+                "source_clause_marker": null,
+                "locator_found": true
+              }
+            ],
+            "rule_to_proposition_fit": "NOT_ESTABLISHED_BY_LOCATOR_CHECK",
+            "amendment_completeness": "NOT_ESTABLISHED",
+            "operative_interval": "NOT_ESTABLISHED",
+            "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+            "checked_on": "2026-12-19"
+          }
         },
         "legacy_59_row": {
           "recorded_basis": "Section 81, Companies Act 1994 (Bangladesh)",
@@ -1352,7 +1420,38 @@
           "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
-          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00"
+          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+          "captured_text_locator_verification": {
+            "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
+            "source_id": "SRC-618b6f0bce839c6c",
+            "source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+            "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+            "source_language": "Bangla",
+            "verification_method": "Inspected the captured official consolidated HTML text and checked each listed section number and subsection/clause marker. Section 85(1)(a) is represented in the Bangla text by clause marker (ক).",
+            "provision_locators": [
+              {
+                "candidate": "81",
+                "section_number": 81,
+                "subsection_path": [],
+                "source_clause_marker": null,
+                "locator_found": true
+              },
+              {
+                "candidate": "81(1)",
+                "section_number": 81,
+                "subsection_path": [
+                  "1"
+                ],
+                "source_clause_marker": null,
+                "locator_found": true
+              }
+            ],
+            "rule_to_proposition_fit": "NOT_ESTABLISHED_BY_LOCATOR_CHECK",
+            "amendment_completeness": "NOT_ESTABLISHED",
+            "operative_interval": "NOT_ESTABLISHED",
+            "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+            "checked_on": "2026-12-19"
+          }
         },
         "legacy_59_row": {
           "recorded_basis": "Section 81, Companies Act 1994 (Bangladesh)",
@@ -1836,7 +1935,45 @@
           "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
-          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00"
+          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+          "captured_text_locator_verification": {
+            "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
+            "source_id": "SRC-618b6f0bce839c6c",
+            "source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+            "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+            "source_language": "Bangla",
+            "verification_method": "Inspected the captured official consolidated HTML text and checked each listed section number and subsection/clause marker. Section 85(1)(a) is represented in the Bangla text by clause marker (ক).",
+            "provision_locators": [
+              {
+                "candidate": "85(1)(a)",
+                "section_number": 85,
+                "subsection_path": [
+                  "1",
+                  "a"
+                ],
+                "source_clause_marker": "ক",
+                "locator_found": true
+              }
+            ],
+            "rule_to_proposition_fit": "NOT_ESTABLISHED_BY_LOCATOR_CHECK",
+            "amendment_completeness": "NOT_ESTABLISHED",
+            "operative_interval": "NOT_ESTABLISHED",
+            "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+            "checked_on": "2026-12-19",
+            "relevant_amendment": {
+              "instrument": "Companies (Second Amendment) Act 2020 (Act No. 24 of 2020)",
+              "amendment_section": "section 5(a)",
+              "amended_provision": "Companies Act 1994 section 85(1)(a)",
+              "effect": "replaced fourteen days with twenty-one days",
+              "effective_from": "2020-11-26",
+              "source_id": "BD_ACT_24_2020",
+              "source_url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+              "captured_html_sha256": "25bd9e81b90a150a827f052b86d9554c433c334bbdfba05a1191ddb92bbd1966",
+              "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+              "status": "AMENDMENT_TEXT_LOCATED_NOT_LEGALLY_AUTHENTICATED",
+              "note": "Companies (Amendment) Act 2020 (Act 7 of 2020), section 8, alters section 85(2)(ch) seal wording and is not treated as changing the section 85(1)(a) notice period."
+            }
+          }
         },
         "legacy_59_row": {
           "recorded_basis": "Section 85, Companies Act 1994 (Bangladesh)",
@@ -2281,7 +2418,45 @@
           "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
-          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00"
+          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+          "captured_text_locator_verification": {
+            "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
+            "source_id": "SRC-618b6f0bce839c6c",
+            "source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+            "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+            "source_language": "Bangla",
+            "verification_method": "Inspected the captured official consolidated HTML text and checked each listed section number and subsection/clause marker. Section 85(1)(a) is represented in the Bangla text by clause marker (ক).",
+            "provision_locators": [
+              {
+                "candidate": "85(1)(a)",
+                "section_number": 85,
+                "subsection_path": [
+                  "1",
+                  "a"
+                ],
+                "source_clause_marker": "ক",
+                "locator_found": true
+              }
+            ],
+            "rule_to_proposition_fit": "NOT_ESTABLISHED_BY_LOCATOR_CHECK",
+            "amendment_completeness": "NOT_ESTABLISHED",
+            "operative_interval": "NOT_ESTABLISHED",
+            "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+            "checked_on": "2026-12-19",
+            "relevant_amendment": {
+              "instrument": "Companies (Second Amendment) Act 2020 (Act No. 24 of 2020)",
+              "amendment_section": "section 5(a)",
+              "amended_provision": "Companies Act 1994 section 85(1)(a)",
+              "effect": "replaced fourteen days with twenty-one days",
+              "effective_from": "2020-11-26",
+              "source_id": "BD_ACT_24_2020",
+              "source_url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+              "captured_html_sha256": "25bd9e81b90a150a827f052b86d9554c433c334bbdfba05a1191ddb92bbd1966",
+              "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+              "status": "AMENDMENT_TEXT_LOCATED_NOT_LEGALLY_AUTHENTICATED",
+              "note": "Companies (Amendment) Act 2020 (Act 7 of 2020), section 8, alters section 85(2)(ch) seal wording and is not treated as changing the section 85(1)(a) notice period."
+            }
+          }
         },
         "legacy_59_row": {
           "recorded_basis": "Section 85, Companies Act 1994 (Bangladesh)",
@@ -3761,7 +3936,29 @@
           "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
-          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00"
+          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+          "captured_text_locator_verification": {
+            "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
+            "source_id": "SRC-618b6f0bce839c6c",
+            "source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+            "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+            "source_language": "Bangla",
+            "verification_method": "Inspected the captured official consolidated HTML text and checked each listed section number and subsection/clause marker. Section 85(1)(a) is represented in the Bangla text by clause marker (ক).",
+            "provision_locators": [
+              {
+                "candidate": "36",
+                "section_number": 36,
+                "subsection_path": [],
+                "source_clause_marker": null,
+                "locator_found": true
+              }
+            ],
+            "rule_to_proposition_fit": "NOT_ESTABLISHED_BY_LOCATOR_CHECK",
+            "amendment_completeness": "NOT_ESTABLISHED",
+            "operative_interval": "NOT_ESTABLISHED",
+            "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+            "checked_on": "2026-12-19"
+          }
         },
         "legacy_59_row": {
           "recorded_basis": "Section 36 (Schedule X), Companies Act 1994 (Bangladesh)",
@@ -4087,7 +4284,29 @@
           "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
-          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00"
+          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+          "captured_text_locator_verification": {
+            "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
+            "source_id": "SRC-618b6f0bce839c6c",
+            "source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+            "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+            "source_language": "Bangla",
+            "verification_method": "Inspected the captured official consolidated HTML text and checked each listed section number and subsection/clause marker. Section 85(1)(a) is represented in the Bangla text by clause marker (ক).",
+            "provision_locators": [
+              {
+                "candidate": "36",
+                "section_number": 36,
+                "subsection_path": [],
+                "source_clause_marker": null,
+                "locator_found": true
+              }
+            ],
+            "rule_to_proposition_fit": "NOT_ESTABLISHED_BY_LOCATOR_CHECK",
+            "amendment_completeness": "NOT_ESTABLISHED",
+            "operative_interval": "NOT_ESTABLISHED",
+            "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+            "checked_on": "2026-12-19"
+          }
         },
         "legacy_59_row": {
           "recorded_basis": "Section 36 and Schedule X (annual-return duty); Section 346 is a separate Registrar strike-off process",
@@ -4395,7 +4614,29 @@
           "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
-          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00"
+          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+          "captured_text_locator_verification": {
+            "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
+            "source_id": "SRC-618b6f0bce839c6c",
+            "source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+            "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+            "source_language": "Bangla",
+            "verification_method": "Inspected the captured official consolidated HTML text and checked each listed section number and subsection/clause marker. Section 85(1)(a) is represented in the Bangla text by clause marker (ক).",
+            "provision_locators": [
+              {
+                "candidate": "36",
+                "section_number": 36,
+                "subsection_path": [],
+                "source_clause_marker": null,
+                "locator_found": true
+              }
+            ],
+            "rule_to_proposition_fit": "NOT_ESTABLISHED_BY_LOCATOR_CHECK",
+            "amendment_completeness": "NOT_ESTABLISHED",
+            "operative_interval": "NOT_ESTABLISHED",
+            "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+            "checked_on": "2026-12-19"
+          }
         },
         "legacy_59_row": {
           "recorded_basis": "Section 36 and Schedule X (annual-return duty); Section 346 requires separate Registrar grounds and notice steps",
@@ -4669,7 +4910,29 @@
           "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
-          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00"
+          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+          "captured_text_locator_verification": {
+            "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
+            "source_id": "SRC-618b6f0bce839c6c",
+            "source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+            "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+            "source_language": "Bangla",
+            "verification_method": "Inspected the captured official consolidated HTML text and checked each listed section number and subsection/clause marker. Section 85(1)(a) is represented in the Bangla text by clause marker (ক).",
+            "provision_locators": [
+              {
+                "candidate": "36",
+                "section_number": 36,
+                "subsection_path": [],
+                "source_clause_marker": null,
+                "locator_found": true
+              }
+            ],
+            "rule_to_proposition_fit": "NOT_ESTABLISHED_BY_LOCATOR_CHECK",
+            "amendment_completeness": "NOT_ESTABLISHED",
+            "operative_interval": "NOT_ESTABLISHED",
+            "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+            "checked_on": "2026-12-19"
+          }
         },
         "legacy_59_row": {
           "recorded_basis": "Section 36, Schedule X, Companies Act 1994 (Bangladesh)",
@@ -4936,7 +5199,31 @@
           "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
-          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00"
+          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+          "captured_text_locator_verification": {
+            "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
+            "source_id": "SRC-618b6f0bce839c6c",
+            "source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+            "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+            "source_language": "Bangla",
+            "verification_method": "Inspected the captured official consolidated HTML text and checked each listed section number and subsection/clause marker. Section 85(1)(a) is represented in the Bangla text by clause marker (ক).",
+            "provision_locators": [
+              {
+                "candidate": "210(6)",
+                "section_number": 210,
+                "subsection_path": [
+                  "6"
+                ],
+                "source_clause_marker": null,
+                "locator_found": true
+              }
+            ],
+            "rule_to_proposition_fit": "NOT_ESTABLISHED_BY_LOCATOR_CHECK",
+            "amendment_completeness": "NOT_ESTABLISHED",
+            "operative_interval": "NOT_ESTABLISHED",
+            "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+            "checked_on": "2026-12-19"
+          }
         },
         "legacy_59_row": {
           "recorded_basis": "Section 210(6), Companies Act 1994 (Bangladesh)",
@@ -9554,7 +9841,31 @@
           "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
-          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00"
+          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+          "captured_text_locator_verification": {
+            "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
+            "source_id": "SRC-618b6f0bce839c6c",
+            "source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+            "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+            "source_language": "Bangla",
+            "verification_method": "Inspected the captured official consolidated HTML text and checked each listed section number and subsection/clause marker. Section 85(1)(a) is represented in the Bangla text by clause marker (ক).",
+            "provision_locators": [
+              {
+                "candidate": "159(1)",
+                "section_number": 159,
+                "subsection_path": [
+                  "1"
+                ],
+                "source_clause_marker": null,
+                "locator_found": true
+              }
+            ],
+            "rule_to_proposition_fit": "NOT_ESTABLISHED_BY_LOCATOR_CHECK",
+            "amendment_completeness": "NOT_ESTABLISHED",
+            "operative_interval": "NOT_ESTABLISHED",
+            "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+            "checked_on": "2026-12-19"
+          }
         },
         "legacy_59_row": {
           "recorded_basis": "Section 159(1), Companies Act 1994 (Bangladesh)",
@@ -10259,7 +10570,38 @@
           "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
-          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00"
+          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+          "captured_text_locator_verification": {
+            "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
+            "source_id": "SRC-618b6f0bce839c6c",
+            "source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+            "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+            "source_language": "Bangla",
+            "verification_method": "Inspected the captured official consolidated HTML text and checked each listed section number and subsection/clause marker. Section 85(1)(a) is represented in the Bangla text by clause marker (ক).",
+            "provision_locators": [
+              {
+                "candidate": "88",
+                "section_number": 88,
+                "subsection_path": [],
+                "source_clause_marker": null,
+                "locator_found": true
+              },
+              {
+                "candidate": "88(1)",
+                "section_number": 88,
+                "subsection_path": [
+                  "1"
+                ],
+                "source_clause_marker": null,
+                "locator_found": true
+              }
+            ],
+            "rule_to_proposition_fit": "NOT_ESTABLISHED_BY_LOCATOR_CHECK",
+            "amendment_completeness": "NOT_ESTABLISHED",
+            "operative_interval": "NOT_ESTABLISHED",
+            "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+            "checked_on": "2026-12-19"
+          }
         },
         "legacy_59_row": {
           "recorded_basis": "Section 88, Companies Act 1994 (Bangladesh)",
@@ -10550,7 +10892,38 @@
           "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
-          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00"
+          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+          "captured_text_locator_verification": {
+            "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
+            "source_id": "SRC-618b6f0bce839c6c",
+            "source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+            "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+            "source_language": "Bangla",
+            "verification_method": "Inspected the captured official consolidated HTML text and checked each listed section number and subsection/clause marker. Section 85(1)(a) is represented in the Bangla text by clause marker (ক).",
+            "provision_locators": [
+              {
+                "candidate": "172(1)",
+                "section_number": 172,
+                "subsection_path": [
+                  "1"
+                ],
+                "source_clause_marker": null,
+                "locator_found": true
+              },
+              {
+                "candidate": "159",
+                "section_number": 159,
+                "subsection_path": [],
+                "source_clause_marker": null,
+                "locator_found": true
+              }
+            ],
+            "rule_to_proposition_fit": "NOT_ESTABLISHED_BY_LOCATOR_CHECK",
+            "amendment_completeness": "NOT_ESTABLISHED",
+            "operative_interval": "NOT_ESTABLISHED",
+            "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+            "checked_on": "2026-12-19"
+          }
         },
         "legacy_59_row": {
           "recorded_basis": "Section 172(1), read with Section 159, Companies Act 1994 (Bangladesh)",
@@ -11630,7 +12003,38 @@
           "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
-          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00"
+          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+          "captured_text_locator_verification": {
+            "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
+            "source_id": "SRC-618b6f0bce839c6c",
+            "source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+            "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+            "source_language": "Bangla",
+            "verification_method": "Inspected the captured official consolidated HTML text and checked each listed section number and subsection/clause marker. Section 85(1)(a) is represented in the Bangla text by clause marker (ক).",
+            "provision_locators": [
+              {
+                "candidate": "90",
+                "section_number": 90,
+                "subsection_path": [],
+                "source_clause_marker": null,
+                "locator_found": true
+              },
+              {
+                "candidate": "115(2)",
+                "section_number": 115,
+                "subsection_path": [
+                  "2"
+                ],
+                "source_clause_marker": null,
+                "locator_found": true
+              }
+            ],
+            "rule_to_proposition_fit": "NOT_ESTABLISHED_BY_LOCATOR_CHECK",
+            "amendment_completeness": "NOT_ESTABLISHED",
+            "operative_interval": "NOT_ESTABLISHED",
+            "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+            "checked_on": "2026-12-19"
+          }
         },
         "legacy_59_row": {
           "recorded_basis": "Section 90, Companies Act 1994 (Bangladesh)",
@@ -11986,7 +12390,38 @@
           "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
-          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00"
+          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+          "captured_text_locator_verification": {
+            "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
+            "source_id": "SRC-618b6f0bce839c6c",
+            "source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+            "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+            "source_language": "Bangla",
+            "verification_method": "Inspected the captured official consolidated HTML text and checked each listed section number and subsection/clause marker. Section 85(1)(a) is represented in the Bangla text by clause marker (ক).",
+            "provision_locators": [
+              {
+                "candidate": "93",
+                "section_number": 93,
+                "subsection_path": [],
+                "source_clause_marker": null,
+                "locator_found": true
+              },
+              {
+                "candidate": "115(2)",
+                "section_number": 115,
+                "subsection_path": [
+                  "2"
+                ],
+                "source_clause_marker": null,
+                "locator_found": true
+              }
+            ],
+            "rule_to_proposition_fit": "NOT_ESTABLISHED_BY_LOCATOR_CHECK",
+            "amendment_completeness": "NOT_ESTABLISHED",
+            "operative_interval": "NOT_ESTABLISHED",
+            "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+            "checked_on": "2026-12-19"
+          }
         },
         "legacy_59_row": {
           "recorded_basis": "Section 93, Companies Act 1994 (Bangladesh)",
@@ -12305,7 +12740,31 @@
           "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
-          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00"
+          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+          "captured_text_locator_verification": {
+            "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
+            "source_id": "SRC-618b6f0bce839c6c",
+            "source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+            "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+            "source_language": "Bangla",
+            "verification_method": "Inspected the captured official consolidated HTML text and checked each listed section number and subsection/clause marker. Section 85(1)(a) is represented in the Bangla text by clause marker (ক).",
+            "provision_locators": [
+              {
+                "candidate": "115(2)",
+                "section_number": 115,
+                "subsection_path": [
+                  "2"
+                ],
+                "source_clause_marker": null,
+                "locator_found": true
+              }
+            ],
+            "rule_to_proposition_fit": "NOT_ESTABLISHED_BY_LOCATOR_CHECK",
+            "amendment_completeness": "NOT_ESTABLISHED",
+            "operative_interval": "NOT_ESTABLISHED",
+            "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+            "checked_on": "2026-12-19"
+          }
         },
         "legacy_59_row": {
           "recorded_basis": "Section 115(2), Companies Act 1994 (Bangladesh); 365-day threshold is NLC policy only",
@@ -12738,7 +13197,36 @@
           "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
-          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00"
+          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+          "captured_text_locator_verification": {
+            "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
+            "source_id": "SRC-618b6f0bce839c6c",
+            "source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+            "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+            "source_language": "Bangla",
+            "verification_method": "Inspected the captured official consolidated HTML text and checked each listed section number and subsection/clause marker. Section 85(1)(a) is represented in the Bangla text by clause marker (ক).",
+            "provision_locators": [
+              {
+                "candidate": "109",
+                "section_number": 109,
+                "subsection_path": [],
+                "source_clause_marker": null,
+                "locator_found": true
+              },
+              {
+                "candidate": "115",
+                "section_number": 115,
+                "subsection_path": [],
+                "source_clause_marker": null,
+                "locator_found": true
+              }
+            ],
+            "rule_to_proposition_fit": "NOT_ESTABLISHED_BY_LOCATOR_CHECK",
+            "amendment_completeness": "NOT_ESTABLISHED",
+            "operative_interval": "NOT_ESTABLISHED",
+            "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+            "checked_on": "2026-12-19"
+          }
         },
         "legacy_59_row": {
           "recorded_basis": "Section 109, Companies Act 1994 (Bangladesh)",
@@ -13612,7 +14100,38 @@
           "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
-          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00"
+          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+          "captured_text_locator_verification": {
+            "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
+            "source_id": "SRC-618b6f0bce839c6c",
+            "source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+            "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+            "source_language": "Bangla",
+            "verification_method": "Inspected the captured official consolidated HTML text and checked each listed section number and subsection/clause marker. Section 85(1)(a) is represented in the Bangla text by clause marker (ক).",
+            "provision_locators": [
+              {
+                "candidate": "93(2)",
+                "section_number": 93,
+                "subsection_path": [
+                  "2"
+                ],
+                "source_clause_marker": null,
+                "locator_found": true
+              },
+              {
+                "candidate": "92",
+                "section_number": 92,
+                "subsection_path": [],
+                "source_clause_marker": null,
+                "locator_found": true
+              }
+            ],
+            "rule_to_proposition_fit": "NOT_ESTABLISHED_BY_LOCATOR_CHECK",
+            "amendment_completeness": "NOT_ESTABLISHED",
+            "operative_interval": "NOT_ESTABLISHED",
+            "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+            "checked_on": "2026-12-19"
+          }
         },
         "legacy_59_row": {
           "recorded_basis": "Section 93(2), Companies Act 1994 (Bangladesh); section 92/Form IX mapping requires review",
@@ -16314,7 +16833,29 @@
           "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
-          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00"
+          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+          "captured_text_locator_verification": {
+            "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
+            "source_id": "SRC-618b6f0bce839c6c",
+            "source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+            "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+            "source_language": "Bangla",
+            "verification_method": "Inspected the captured official consolidated HTML text and checked each listed section number and subsection/clause marker. Section 85(1)(a) is represented in the Bangla text by clause marker (ক).",
+            "provision_locators": [
+              {
+                "candidate": "23",
+                "section_number": 23,
+                "subsection_path": [],
+                "source_clause_marker": null,
+                "locator_found": true
+              }
+            ],
+            "rule_to_proposition_fit": "NOT_ESTABLISHED_BY_LOCATOR_CHECK",
+            "amendment_completeness": "NOT_ESTABLISHED",
+            "operative_interval": "NOT_ESTABLISHED",
+            "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+            "checked_on": "2026-12-19"
+          }
         },
         "legacy_59_row": {
           "recorded_basis": "Section 23, Companies Act 1994 (Bangladesh)",
@@ -16661,7 +17202,40 @@
           "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
-          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00"
+          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+          "captured_text_locator_verification": {
+            "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
+            "source_id": "SRC-618b6f0bce839c6c",
+            "source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+            "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+            "source_language": "Bangla",
+            "verification_method": "Inspected the captured official consolidated HTML text and checked each listed section number and subsection/clause marker. Section 85(1)(a) is represented in the Bangla text by clause marker (ক).",
+            "provision_locators": [
+              {
+                "candidate": "90(2)",
+                "section_number": 90,
+                "subsection_path": [
+                  "2"
+                ],
+                "source_clause_marker": null,
+                "locator_found": true
+              },
+              {
+                "candidate": "90(1)",
+                "section_number": 90,
+                "subsection_path": [
+                  "1"
+                ],
+                "source_clause_marker": null,
+                "locator_found": true
+              }
+            ],
+            "rule_to_proposition_fit": "NOT_ESTABLISHED_BY_LOCATOR_CHECK",
+            "amendment_completeness": "NOT_ESTABLISHED",
+            "operative_interval": "NOT_ESTABLISHED",
+            "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+            "checked_on": "2026-12-19"
+          }
         },
         "legacy_59_row": {
           "recorded_basis": "Section 90(2), Companies Act 1994 (Bangladesh)",
@@ -19303,7 +19877,29 @@
           "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
-          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00"
+          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+          "captured_text_locator_verification": {
+            "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
+            "source_id": "SRC-618b6f0bce839c6c",
+            "source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+            "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+            "source_language": "Bangla",
+            "verification_method": "Inspected the captured official consolidated HTML text and checked each listed section number and subsection/clause marker. Section 85(1)(a) is represented in the Bangla text by clause marker (ক).",
+            "provision_locators": [
+              {
+                "candidate": "222",
+                "section_number": 222,
+                "subsection_path": [],
+                "source_clause_marker": null,
+                "locator_found": true
+              }
+            ],
+            "rule_to_proposition_fit": "NOT_ESTABLISHED_BY_LOCATOR_CHECK",
+            "amendment_completeness": "NOT_ESTABLISHED",
+            "operative_interval": "NOT_ESTABLISHED",
+            "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+            "checked_on": "2026-12-19"
+          }
         },
         "legacy_59_row": {
           "recorded_basis": "Section 222, Companies Act 1994 (Bangladesh)",
@@ -19584,7 +20180,29 @@
           "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
-          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00"
+          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+          "captured_text_locator_verification": {
+            "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
+            "source_id": "SRC-618b6f0bce839c6c",
+            "source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+            "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+            "source_language": "Bangla",
+            "verification_method": "Inspected the captured official consolidated HTML text and checked each listed section number and subsection/clause marker. Section 85(1)(a) is represented in the Bangla text by clause marker (ক).",
+            "provision_locators": [
+              {
+                "candidate": "77",
+                "section_number": 77,
+                "subsection_path": [],
+                "source_clause_marker": null,
+                "locator_found": true
+              }
+            ],
+            "rule_to_proposition_fit": "NOT_ESTABLISHED_BY_LOCATOR_CHECK",
+            "amendment_completeness": "NOT_ESTABLISHED",
+            "operative_interval": "NOT_ESTABLISHED",
+            "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+            "checked_on": "2026-12-19"
+          }
         },
         "legacy_59_row": {
           "recorded_basis": "Section 77, Companies Act 1994 (Bangladesh)",
@@ -20837,7 +21455,29 @@
           "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
-          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00"
+          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+          "captured_text_locator_verification": {
+            "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
+            "source_id": "SRC-618b6f0bce839c6c",
+            "source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+            "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+            "source_language": "Bangla",
+            "verification_method": "Inspected the captured official consolidated HTML text and checked each listed section number and subsection/clause marker. Section 85(1)(a) is represented in the Bangla text by clause marker (ক).",
+            "provision_locators": [
+              {
+                "candidate": "151",
+                "section_number": 151,
+                "subsection_path": [],
+                "source_clause_marker": null,
+                "locator_found": true
+              }
+            ],
+            "rule_to_proposition_fit": "NOT_ESTABLISHED_BY_LOCATOR_CHECK",
+            "amendment_completeness": "NOT_ESTABLISHED",
+            "operative_interval": "NOT_ESTABLISHED",
+            "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+            "checked_on": "2026-12-19"
+          }
         },
         "legacy_59_row": {
           "recorded_basis": "Section 151, Companies Act 1994 (Bangladesh)",
@@ -21383,7 +22023,29 @@
           "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
-          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00"
+          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+          "captured_text_locator_verification": {
+            "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
+            "source_id": "SRC-618b6f0bce839c6c",
+            "source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+            "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+            "source_language": "Bangla",
+            "verification_method": "Inspected the captured official consolidated HTML text and checked each listed section number and subsection/clause marker. Section 85(1)(a) is represented in the Bangla text by clause marker (ক).",
+            "provision_locators": [
+              {
+                "candidate": "56",
+                "section_number": 56,
+                "subsection_path": [],
+                "source_clause_marker": null,
+                "locator_found": true
+              }
+            ],
+            "rule_to_proposition_fit": "NOT_ESTABLISHED_BY_LOCATOR_CHECK",
+            "amendment_completeness": "NOT_ESTABLISHED",
+            "operative_interval": "NOT_ESTABLISHED",
+            "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+            "checked_on": "2026-12-19"
+          }
         },
         "legacy_59_row": {
           "recorded_basis": "Section 56, Companies Act 1994 (Bangladesh)",
@@ -21660,7 +22322,45 @@
           "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
-          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00"
+          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+          "captured_text_locator_verification": {
+            "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
+            "source_id": "SRC-618b6f0bce839c6c",
+            "source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+            "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+            "source_language": "Bangla",
+            "verification_method": "Inspected the captured official consolidated HTML text and checked each listed section number and subsection/clause marker. Section 85(1)(a) is represented in the Bangla text by clause marker (ক).",
+            "provision_locators": [
+              {
+                "candidate": "20",
+                "section_number": 20,
+                "subsection_path": [],
+                "source_clause_marker": null,
+                "locator_found": true
+              },
+              {
+                "candidate": "11",
+                "section_number": 11,
+                "subsection_path": [],
+                "source_clause_marker": null,
+                "locator_found": true
+              },
+              {
+                "candidate": "88(1)",
+                "section_number": 88,
+                "subsection_path": [
+                  "1"
+                ],
+                "source_clause_marker": null,
+                "locator_found": true
+              }
+            ],
+            "rule_to_proposition_fit": "NOT_ESTABLISHED_BY_LOCATOR_CHECK",
+            "amendment_completeness": "NOT_ESTABLISHED",
+            "operative_interval": "NOT_ESTABLISHED",
+            "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+            "checked_on": "2026-12-19"
+          }
         },
         "legacy_59_row": {
           "recorded_basis": "Section 20, Companies Act 1994 (Bangladesh)",
@@ -21974,7 +22674,59 @@
           "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
-          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00"
+          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+          "captured_text_locator_verification": {
+            "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
+            "source_id": "SRC-618b6f0bce839c6c",
+            "source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+            "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+            "source_language": "Bangla",
+            "verification_method": "Inspected the captured official consolidated HTML text and checked each listed section number and subsection/clause marker. Section 85(1)(a) is represented in the Bangla text by clause marker (ক).",
+            "provision_locators": [
+              {
+                "candidate": "17",
+                "section_number": 17,
+                "subsection_path": [],
+                "source_clause_marker": null,
+                "locator_found": true
+              },
+              {
+                "candidate": "12",
+                "section_number": 12,
+                "subsection_path": [],
+                "source_clause_marker": null,
+                "locator_found": true
+              },
+              {
+                "candidate": "15",
+                "section_number": 15,
+                "subsection_path": [],
+                "source_clause_marker": null,
+                "locator_found": true
+              },
+              {
+                "candidate": "16",
+                "section_number": 16,
+                "subsection_path": [],
+                "source_clause_marker": null,
+                "locator_found": true
+              },
+              {
+                "candidate": "88(1)",
+                "section_number": 88,
+                "subsection_path": [
+                  "1"
+                ],
+                "source_clause_marker": null,
+                "locator_found": true
+              }
+            ],
+            "rule_to_proposition_fit": "NOT_ESTABLISHED_BY_LOCATOR_CHECK",
+            "amendment_completeness": "NOT_ESTABLISHED",
+            "operative_interval": "NOT_ESTABLISHED",
+            "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+            "checked_on": "2026-12-19"
+          }
         },
         "legacy_59_row": {
           "recorded_basis": "Section 17, Companies Act 1994 (Bangladesh)",
@@ -22286,7 +23038,45 @@
           "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
           "source_capture_bytes": 2030544,
-          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00"
+          "source_capture_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+          "captured_text_locator_verification": {
+            "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
+            "source_id": "SRC-618b6f0bce839c6c",
+            "source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+            "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+            "source_language": "Bangla",
+            "verification_method": "Inspected the captured official consolidated HTML text and checked each listed section number and subsection/clause marker. Section 85(1)(a) is represented in the Bangla text by clause marker (ক).",
+            "provision_locators": [
+              {
+                "candidate": "18",
+                "section_number": 18,
+                "subsection_path": [],
+                "source_clause_marker": null,
+                "locator_found": true
+              },
+              {
+                "candidate": "20",
+                "section_number": 20,
+                "subsection_path": [],
+                "source_clause_marker": null,
+                "locator_found": true
+              },
+              {
+                "candidate": "88(1)",
+                "section_number": 88,
+                "subsection_path": [
+                  "1"
+                ],
+                "source_clause_marker": null,
+                "locator_found": true
+              }
+            ],
+            "rule_to_proposition_fit": "NOT_ESTABLISHED_BY_LOCATOR_CHECK",
+            "amendment_completeness": "NOT_ESTABLISHED",
+            "operative_interval": "NOT_ESTABLISHED",
+            "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+            "checked_on": "2026-12-19"
+          }
         },
         "legacy_59_row": {
           "recorded_basis": "Section 18, Companies Act 1994 (Bangladesh)",
@@ -26829,5 +27619,11 @@
   "source_capture_integrity_review_reconciliation": {
     "recorded_at_utc": "2026-12-19",
     "note": "The preserved 2026-12-14 review is historical and predates the 2026-12-18 capture. The later capture recorded 49/50 URLs; one BIDA-hosted URL failed. This is not a review or legal authentication of the later capture."
+  },
+  "core_scope_provision_locator_verification": {
+    "checked_rule_count": 28,
+    "status": "LOCATORS_FOUND_NOT_LEGAL_PROPOSITION_APPROVAL",
+    "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+    "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
   }
 }
