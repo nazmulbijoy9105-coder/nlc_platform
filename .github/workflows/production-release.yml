@@ -236,7 +236,8 @@ jobs:
               dsn = make_url(url).set(drivername="postgresql").render_as_string(hide_password=False)
               conn = await asyncpg.connect(dsn, **args)
               try:
-                  await conn.execute("SET ROLE nlc_migration_owner")
+                  if await conn.fetchval("SELECT session_user") == "nlc_migration_user":
+                      await conn.execute("SET ROLE nlc_migration_owner")
                   branch = await conn.fetchval("SELECT current_setting('neon.branch_id', true)")
                   if branch != expected_branch:
                       raise RuntimeError(f"Connection reached {branch!r}, expected {expected_branch!r}")
@@ -272,14 +273,15 @@ jobs:
           # logical schema and data dumps before accepting it as a recovery point.
           TEMP_DIR="$(mktemp -d)"
           trap 'rm -rf "$TEMP_DIR"' EXIT
+          command -v pg_dump >/dev/null
           pg_dump --schema-only --no-owner --no-privileges --no-comments \
-            "$NEON_OWNER_DATABASE_URL" > "$TEMP_DIR/production-schema.sql"
+            "$NEON_OWNER_DATABASE_URL" | sed -E '/^\\(restrict|unrestrict) /d' > "$TEMP_DIR/production-schema.sql"
           pg_dump --schema-only --no-owner --no-privileges --no-comments \
-            "$BACKUP_DATABASE_URL" > "$TEMP_DIR/backup-schema.sql"
+            "$BACKUP_DATABASE_URL" | sed -E '/^\\(restrict|unrestrict) /d' > "$TEMP_DIR/backup-schema.sql"
           pg_dump --data-only --no-owner --no-privileges --no-comments \
-            "$NEON_OWNER_DATABASE_URL" > "$TEMP_DIR/production-data.sql"
+            "$NEON_OWNER_DATABASE_URL" | sed -E '/^\\(restrict|unrestrict) /d' > "$TEMP_DIR/production-data.sql"
           pg_dump --data-only --no-owner --no-privileges --no-comments \
-            "$BACKUP_DATABASE_URL" > "$TEMP_DIR/backup-data.sql"
+            "$BACKUP_DATABASE_URL" | sed -E '/^\\(restrict|unrestrict) /d' > "$TEMP_DIR/backup-data.sql"
           cmp --silent "$TEMP_DIR/production-schema.sql" "$TEMP_DIR/backup-schema.sql" || {
             echo "::error::Production and backup schema dumps differ; refusing to accept backup."
             exit 1
@@ -311,7 +313,8 @@ jobs:
               dsn=make_url(url).set(drivername="postgresql").render_as_string(hide_password=False)
               conn=await asyncpg.connect(dsn, **args)
               try:
-                  await conn.execute("SET ROLE nlc_migration_owner")
+                  if await conn.fetchval("SELECT session_user") == "nlc_migration_user":
+                      await conn.execute("SET ROLE nlc_migration_owner")
                   branch=await conn.fetchval("SELECT current_setting('neon.branch_id', true)")
                   if branch != os.environ['NEON_PRODUCTION_BRANCH_ID']:
                       raise RuntimeError(f'Production migration URI reached wrong branch: {branch!r}')
@@ -345,7 +348,8 @@ jobs:
               dsn=make_url(url).set(drivername="postgresql").render_as_string(hide_password=False)
               conn=await asyncpg.connect(dsn, **args)
               try:
-                  await conn.execute("SET ROLE nlc_migration_owner")
+                  if await conn.fetchval("SELECT session_user") == "nlc_migration_user":
+                      await conn.execute("SET ROLE nlc_migration_owner")
                   rows=await conn.fetch("SELECT version_num FROM public.alembic_version ORDER BY version_num")
                   heads=[str(row['version_num']) for row in rows]
                   if heads != ['0148_director_event_date_provenance']:
