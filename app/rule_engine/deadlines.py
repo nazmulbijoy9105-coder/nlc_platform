@@ -42,7 +42,6 @@ class DeadlineDefinition:
     source_url: str
     scope: str
     definition_version: str
-    event_type: str = ""
     enabled: bool = False
     source_sha256: str | None = None
     deadline_unit: str = "DAY"
@@ -57,6 +56,7 @@ class DeadlineDefinition:
     holiday_data_hash: str | None = None
     effective_from: date | None = None
     effective_to: date | None = None
+    event_type: str = ""
 
     def __post_init__(self) -> None:
         if not self.rule_id.strip():
