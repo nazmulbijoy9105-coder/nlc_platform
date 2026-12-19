@@ -15,7 +15,9 @@ Writes back all three with these fields populated per rule:
   Authority top-level:
     source_hash, source_hash_source_id, source_hash_status mirrored
 
-For rules with no mapping (INC-006): all fields set to None/None/SOURCE_NOT_ARCHIVED.
+For rules with no valid capture mapping: rule-level hash and source identity are absent,
+while capture status is SOURCE_NOT_ARCHIVED. The source-level acquisition record is
+retained independently in the hash register.
 
 Reconciliatory: refreshes derived capture metadata from the current mapping on
 every run, clearing stale hashes and capture metadata when a mapping disappears.
@@ -89,9 +91,9 @@ def _populate_workpack_rule(rule: dict, source_id: str | None, src: dict | None)
             "source_url_declared", "source_url_captured",
         ):
             sv.pop(key, None)
-        sv["source_capture_sha256"] = None
+        # Keep an explicit unresolved state, but do not publish null digest or
+        # source-identity fields as if a rule had a captured artifact.
         sv["source_capture_status"] = UNRESOLVED
-        sv["source_capture_source_id"] = None
         sv["source_url_mismatch"] = False
         return "unresolved"
 
@@ -145,6 +147,7 @@ def _populate_authority_rule(ar: dict, source_id: str | None, src: dict | None) 
         if isinstance(references, dict):
             for key in capture_fields:
                 references.pop(key, None)
+            references["source_capture_status"] = UNRESOLVED
         return
 
     ar["source_hash"] = src["sha256"]
