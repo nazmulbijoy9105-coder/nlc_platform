@@ -30,7 +30,9 @@ from canonical_architecture.legal_rule_metadata import (
 
 from app.core.company_authorization import ensure_staff_company_scope
 from app.core.dependencies import get_current_user, get_db_for_user, require_company_access, require_roles
+from app.compliance.fact_provenance import business_date_today, fact_freshness_status
 from app.core.entitlement import require_entitlement
+from app.models.company import Company
 from app.models.company_fact import CompanyFact
 from app.models.compliance_calendar import ComplianceCalendarEvent
 from app.models.enums import CalendarEventStatus, CalendarEventType
@@ -1176,6 +1178,16 @@ async def preview_or_release_deadline(
 ):
     if current_user.role == "LEGAL_STAFF":
         await ensure_staff_company_scope(company_id, current_user, db)
+
+    # Verification and deadline release use the same company -> fact lock order.
+    # A concurrent rejection therefore commits either before this read or after
+    # this transaction's calendar write, never between verification and release.
+    company_lock = await db.execute(
+        select(Company.id).where(Company.id == company_id).with_for_update()
+    )
+    if company_lock.scalar_one_or_none() is None:
+        raise HTTPException(404, "Company not found")
+
     definition = (
         await db.execute(
             select(LegalDeadlineDefinition).where(
@@ -1190,7 +1202,7 @@ async def preview_or_release_deadline(
             select(CompanyFact).where(
                 CompanyFact.id == body.fact_id,
                 CompanyFact.company_id == company_id,
-            )
+            ).with_for_update()
         )
     ).scalar_one_or_none()
     if fact is None:
@@ -1300,12 +1312,21 @@ async def preview_or_release_deadline(
             and bool(fact.source_issuer)
         )
     )
-    release_ready = is_owner_approved and fact_is_verified
+    trigger_fact_freshness = fact_freshness_status(
+        fact.fact_key, fact.observed_on, business_date_today()
+    )
+    fact_is_fresh = trigger_fact_freshness in {"FRESH", "NOT_TIME_LIMITED"}
+    release_ready = is_owner_approved and fact_is_verified and fact_is_fresh
     if not release_ready:
         return {
             "status": "PREVIEW_ONLY",
             "candidate_due_date": candidate.isoformat(),
-            "release_state": "PRODUCT_OWNER_NOT_APPROVED" if not is_owner_approved else "TRIGGER_FACT_NOT_VERIFIED",
+            "release_state": (
+                "PRODUCT_OWNER_NOT_APPROVED" if not is_owner_approved
+                else "TRIGGER_FACT_STALE" if fact_is_verified and not fact_is_fresh
+                else "TRIGGER_FACT_NOT_VERIFIED"
+            ),
+            "trigger_fact_freshness": trigger_fact_freshness,
             "trigger_fact_id": str(fact.id),
             "trigger_fact_verification": fact.verification_status,
             "source_state": _source_state(source),
