@@ -82,15 +82,19 @@ def test_verified_rule_id_allowlist_does_not_replace_runtime_proposition_authori
     assert len(matches) == 1
 
     finding = matches[0]
-    assert finding.severity == Severity.YELLOW
-    assert finding.state == RuleState.NON_COMPLIANT
-    assert finding.eval_state == "VIOLATION"
-    assert finding.score_impact > 0
-    assert engine_module.VERIFIED_RULE_IDS == frozenset({"AUD-001"})
-    # A candidate ID allowlist alone does not prove persisted proposition,
-    # reviewer, source-artifact and temporal authorization.
+    # The candidate evaluator may retain a raw audit disposition, but the
+    # absence of a persisted approval/reviewer/source/temporal gate means it
+    # cannot publish a statutory breach or create a rescue action.
+    assert finding.detail.get("candidate_state") == "NON_COMPLIANT"
     assert finding.detail.get("statutory_finding_authorized") is not True
+    assert finding.detail.get("legal_finding_disposition") == "UNVERIFIED_CANDIDATE_NOT_A_BREACH"
+    assert finding.severity == Severity.NOT_EVALUATED
+    assert finding.state == RuleState.UNKNOWN
+    assert finding.eval_state == "UNKNOWN"
+    assert finding.score_impact == 0
+    assert engine_module.VERIFIED_RULE_IDS == frozenset({"AUD-001"})
     assert output.score_breakdown.category_deductions["AUD"] == 0
+    assert output.rescue_sequence == []
 
 
 def test_unverified_candidate_remains_non_authoritative_without_counsel_gate(monkeypatch):
@@ -114,5 +118,10 @@ def test_unverified_candidate_remains_non_authoritative_without_counsel_gate(mon
 
     assert finding.detail["legal_validation_status"] == "PENDING_SOURCE_VERIFICATION_AND_OWNER_DISPOSITION"
     assert finding.detail["statutory_finding_authorized"] is False
+    assert finding.state == RuleState.UNKNOWN
+    assert finding.eval_state == "UNKNOWN"
+    assert finding.severity == Severity.NOT_EVALUATED
+    assert finding.score_impact == 0
     assert output.score_breakdown.category_deductions.get("AUD", 0) == 0
-    assert output.score_breakdown.final_score == 100
+    assert output.score_breakdown.final_score is None
+    assert output.rescue_sequence == []

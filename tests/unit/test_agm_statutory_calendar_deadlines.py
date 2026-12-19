@@ -39,7 +39,8 @@ def test_agm001_becomes_overdue_the_day_after_deadline(rule_engine, build_profil
     assert flags[0].flag_code == "FIRST_AGM_DEFAULT"
     assert flags[0].detail["deadline"] == deadline.isoformat()
     assert flags[0].detail["delay_days"] == 1
-    assert flags[0].severity == Severity.RED
+    assert flags[0].severity == Severity.NOT_EVALUATED
+    assert flags[0].detail["candidate_severity"] == Severity.RED.value
 
 
 def test_agm001_august_31_deadline_clamps_to_february_28(rule_engine, build_profile):
@@ -95,7 +96,8 @@ def test_agm001_delay_of_365_days_remains_red(rule_engine, build_profile):
 
     assert len(flags) == 1
     assert flags[0].detail["delay_days"] == 365
-    assert flags[0].severity == Severity.RED
+    assert flags[0].severity == Severity.NOT_EVALUATED
+    assert flags[0].detail["candidate_severity"] == Severity.RED.value
 
 
 def test_agm001_delay_of_366_days_is_black(rule_engine, build_profile):
@@ -111,7 +113,8 @@ def test_agm001_delay_of_366_days_is_black(rule_engine, build_profile):
 
     assert len(flags) == 1
     assert flags[0].detail["delay_days"] == 366
-    assert flags[0].severity == Severity.BLACK
+    assert flags[0].severity == Severity.NOT_EVALUATED
+    assert flags[0].detail["candidate_severity"] == Severity.BLACK.value
 
 
 def test_agm001_only_applies_when_verified_agm_count_is_zero(

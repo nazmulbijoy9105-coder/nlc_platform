@@ -175,6 +175,55 @@ def _derive_plan_target(explicit: date | None, steps: list) -> date | None:
     return max(targets) if targets else None  # type: ignore[type-var]
 
 
+async def _assert_rescue_legal_holds_clear(
+    db, plan: RescuePlan | None = None, *,
+    company_id: uuid.UUID | None = None,
+    source_rule_ids: list[str] | None = None,
+) -> None:
+    """Keep court-order and counsel-review facts as hard rescue-action holds.
+
+    A current or ambiguous AGM order/decision fact is a hold regardless of
+    whether the fact is VERIFIED, pending, stale, or superseded by an
+    unverified successor. Clearing the hold requires a separately reviewed
+    legal workflow; a rescue-step update is never that workflow.
+    """
+    company_id = company_id or getattr(plan, "company_id", None)
+    source_rule_ids = source_rule_ids if source_rule_ids is not None else getattr(plan, "source_rule_ids", None)
+    if (
+        not isinstance(source_rule_ids, list)
+        or not source_rule_ids
+        or any(not isinstance(rule_id, str) or not rule_id.strip() for rule_id in source_rule_ids)
+    ):
+        raise PermissionError(
+            "Rescue action blocked because the plan has no valid statutory rule lineage."
+        )
+    if not set(source_rule_ids).intersection({"AGM-001", "AGM-002"}):
+        return
+    if company_id is None:
+        raise PermissionError("Rescue action blocked because the company identity is unavailable.")
+    from app.models.company_fact import CompanyFact
+    from app.compliance.fact_provenance import resolve_current_fact_versions
+
+    result = await db.execute(
+        select(CompanyFact).where(CompanyFact.company_id == company_id)
+    )
+    facts = list(result.scalars().all())
+    try:
+        current_facts, _pending_successors = resolve_current_fact_versions(facts)
+    except ValueError as exc:
+        raise PermissionError(
+            "Rescue action blocked by an ambiguous company-fact chain containing a possible legal hold."
+        ) from exc
+    hold_keys = {
+        "agm_court_order_evidence",
+        "agm_court_order_lawyer_decision",
+    }
+    if any(getattr(fact, "fact_key", None) in hold_keys for fact in current_facts):
+        raise PermissionError(
+            "Rescue action blocked by a court-order or counsel-review hold."
+        )
+
+
 class RescueService(BaseService[RescuePlan]):
     model = RescuePlan
 
@@ -204,10 +253,21 @@ class RescueService(BaseService[RescuePlan]):
         # active plans. PostgreSQL serializes competing requests on this row;
         # the partial unique index remains the database-level backstop.
         company_lock = await self.db.execute(
-            select(Company.id).where(Company.id == company_id).with_for_update()
+            select(Company.id, Company.company_type)
+            .where(Company.id == company_id)
+            .with_for_update()
         )
-        if company_lock.scalar_one_or_none() is None:
+        locked_company = company_lock.one_or_none()
+        if locked_company is None:
             raise ValueError("Cannot create a rescue plan for an unknown company.")
+        _locked_company_id, company_type = locked_company
+        if str(getattr(company_type, "value", company_type)).upper() != "PRIVATE_LIMITED":
+            raise PermissionError(
+                "Rescue plan creation is limited to private limited companies in the NLC RJSC product."
+            )
+        await _assert_rescue_legal_holds_clear(
+            self.db, company_id=company_id, source_rule_ids=sorted(source_rule_ids)
+        )
 
         active_plan = await self.db.execute(
             select(RescuePlan.id).where(
@@ -261,6 +321,9 @@ class RescueService(BaseService[RescuePlan]):
             engine_output,
             expected_company_id=company_id,
             score_withheld=score_withheld,
+        )
+        await _assert_rescue_legal_holds_clear(
+            self.db, company_id=company_id, source_rule_ids=sorted(source_rule_ids)
         )
 
         rescue_data = engine_output.rescue_sequence
@@ -459,27 +522,50 @@ class RescueService(BaseService[RescuePlan]):
         updated_by: uuid.UUID | None = None,
     ) -> RescueStep | None:
         """
-        Update rescue step status.
+        Update a rescue step only after company, plan and legal-hold checks.
         COMPLETE status triggers plan progress recalculation.
         Step 8 COMPLETE triggers full compliance re-evaluation.
         """
         plan_lookup = await self.db.execute(
-            select(RescueStep.rescue_plan_id).where(RescueStep.id == step_id)
+            select(RescueStep.rescue_plan_id, RescueStep.company_id).where(
+                RescueStep.id == step_id
+            )
         )
-        plan_id = plan_lookup.scalar_one_or_none()
-        if plan_id is None:
+        step_identity = plan_lookup.one_or_none()
+        if step_identity is None:
             return None
+        plan_id, company_id = step_identity
 
-        # Progress is derived from every step of the plan. Serialize updates
-        # on the plan row so concurrent completions cannot each miss the
-        # other's change, overwrite its counts and skip the completion-
-        # triggered re-evaluation. Later reads must bypass any step state this
-        # session loaded before the lock was granted.
-        locked_plan = await self.db.execute(
-            select(RescuePlan.id).where(RescuePlan.id == plan_id).with_for_update()
+        # Use the same company-first serialization order as fact writers and
+        # the rescue API. This prevents a new court-order/counsel hold from
+        # committing between the hold check and step mutation.
+        company_lock = await self.db.execute(
+            select(Company.id, Company.company_type)
+            .where(Company.id == company_id)
+            .with_for_update()
         )
-        if locked_plan.scalar_one_or_none() is None:
+        locked_company = company_lock.one_or_none()
+        if locked_company is None:
             return None
+        _locked_company_id, company_type = locked_company
+        if str(getattr(company_type, "value", company_type)).upper() != "PRIVATE_LIMITED":
+            raise PermissionError(
+                "Rescue action blocked because NLC RJSC rescue is limited to private limited companies."
+            )
+
+        # Progress is derived from every step of the plan. Lock and refresh the
+        # plan after the company lock, then enforce its persisted legal holds.
+        locked_plan = await self.db.execute(
+            select(RescuePlan).where(RescuePlan.id == plan_id).with_for_update()
+        )
+        plan = locked_plan.scalar_one_or_none()
+        if plan is None:
+            return None
+        if plan.is_active is not True:
+            raise PermissionError(
+                "Rescue action blocked because the plan is no longer active."
+            )
+        await _assert_rescue_legal_holds_clear(self.db, plan)
 
         result = await self.db.execute(
             select(RescueStep)
@@ -492,7 +578,7 @@ class RescueService(BaseService[RescuePlan]):
 
         updates: dict = {
             "step_status": status,
-            "updated_by":  updated_by,
+            "updated_by": updated_by,
         }
         if status == RescueStepStatus.IN_PROGRESS:
             updates["started_at"] = datetime.now(UTC)
@@ -502,13 +588,12 @@ class RescueService(BaseService[RescuePlan]):
         elif status == RescueStepStatus.BLOCKED:
             updates["blocked_reason"] = blocked_reason
 
-        for k, v in updates.items():
-            if v is not None:
-                setattr(step, k, v)
+        for key, value in updates.items():
+            if value is not None:
+                setattr(step, key, value)
         self.db.add(step)
         await self.db.flush()
 
-        # Recalculate plan progress
         await self._update_plan_progress(step.rescue_plan_id)
         return step
 
