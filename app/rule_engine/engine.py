@@ -1312,8 +1312,9 @@ class NLCRuleEngine:
             ))
 
 
-        # NLC evaluates INC-003 only for verified private limited company facts.
-        # User assertions and stale/unverified director rows cannot create a breach.
+        # INC-003 is evaluated only from independently verified classification
+        # and director-count facts. An empty local collection is not evidence
+        # that RJSC records zero directors.
         verified = set(getattr(c, "verified_fact_keys", ()) or ())
         count = c.current_director_count
         company_type_verified = "company_type" in verified
@@ -1324,115 +1325,92 @@ class NLCRuleEngine:
             and c.directors_verified_at is not None
             and bool(c.directors_verified_by)
         )
-        if count is not None and not company_type_verified:
-            self._add_flag(ComplianceFlag(
-                rule_id="INC-003",
-                flag_code="DIRECTOR_MINIMUM_FACTS_NOT_VERIFIED",
-                severity=Severity.NOT_EVALUATED,
-                score_impact=0,
-                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                description="Director count or company type lacks the required verified provenance; no statutory minimum or breach is inferred.",
-                statutory_basis="Section 90, Companies Act 1994 (Bangladesh)",
-                state=RuleState.UNKNOWN,
-                eval_state="UNKNOWN",
-                detail={"current_count": count, "company_type": c.company_type},
-            ))
-        elif c.company_type == "PRIVATE_LIMITED" and count is None:
-            self._add_flag(ComplianceFlag(
-                rule_id="INC-003",
-                flag_code="DIRECTOR_COUNT_UNAVAILABLE",
-                severity=Severity.NOT_EVALUATED,
-                score_impact=0,
-                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                description="The current director count is unavailable; no statutory minimum or breach is inferred.",
-                statutory_basis="Section 90(2), Companies Act 1994 (Bangladesh)",
-                state=RuleState.UNKNOWN,
-                eval_state="UNKNOWN",
-                detail={"current_count": None, "verification_status": "MISSING"},
-            ))
-        elif c.company_type == "PRIVATE_LIMITED" and count is not None:
-            if not director_count_verified:
+        inc003_basis = "Sections 90(1) and 90(2), Companies Act 1994 (Bangladesh)"
+
+        # A zero derived from no local director rows is absence of evidence,
+        # not a verified zero-director finding. Do not emit INC-003 in that case.
+        if count == 0 and not director_count_verified:
+            pass
+        elif not company_type_verified or c.company_type not in ("PRIVATE_LIMITED", "PUBLIC_LIMITED"):
+            if count is not None:
                 self._add_flag(ComplianceFlag(
                     rule_id="INC-003",
-                    flag_code="DIRECTOR_COUNT_NOT_VERIFIED",
+                    flag_code="DIRECTOR_MINIMUM_COMPANY_TYPE_UNKNOWN",
                     severity=Severity.NOT_EVALUATED,
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description="The recorded director count is not independently verified against current RJSC/company records; no breach is inferred.",
-                    statutory_basis="Section 90(2), Companies Act 1994 (Bangladesh)",
+                    description="Company classification is not independently verified as a type governed by the applicable Section 90 director minimum; no threshold or breach is inferred.",
+                    statutory_basis=inc003_basis,
                     state=RuleState.UNKNOWN,
                     eval_state="UNKNOWN",
-                    detail={"current_count": count, "verification_status": "PENDING"},
+                    detail={"current_count": count, "company_type": c.company_type},
+                ))
+        elif count is None or not director_count_verified:
+            # Preserve an explicit UNKNOWN when there is a non-zero or missing
+            # count, but never convert local records into a statutory breach.
+            self._add_flag(ComplianceFlag(
+                rule_id="INC-003",
+                flag_code="DIRECTOR_COUNT_UNAVAILABLE" if count is None else "DIRECTOR_COUNT_NOT_VERIFIED",
+                severity=Severity.NOT_EVALUATED,
+                score_impact=0,
+                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                description="The current director count is unavailable or lacks independently verified RJSC/company-record provenance; no breach is inferred.",
+                statutory_basis=inc003_basis,
+                state=RuleState.UNKNOWN,
+                eval_state="UNKNOWN",
+                detail={"current_count": count, "verification_status": "MISSING" if count is None else "PENDING"},
+            ))
+        elif c.company_type == "PUBLIC_LIMITED":
+            required = 3
+            if count < required:
+                self._add_flag(ComplianceFlag(
+                    rule_id="INC-003",
+                    flag_code="MINIMUM_DIRECTORS_NOT_MET",
+                    severity=Severity.BLACK,
+                    score_impact=15,
+                    is_black_override=True,
+                    revenue_tier=RevenueTier.STRUCTURED_REGULARIZATION,
+                    description=f"Verified public limited company has {count} director(s); Section 90(1) requires at least {required}.",
+                    statutory_basis=inc003_basis,
+                    detail={"current_count": count, "required": required, "company_type": c.company_type},
+                ))
+        elif c.company_type == "PRIVATE_LIMITED":
+            subsidiary_status_verified = (
+                "is_private_subsidiary_of_public_company" in verified
+                and c.subsidiary_status_verified is True
+                and bool(c.subsidiary_status_evidence_ref)
+                and c.subsidiary_status_verified_at is not None
+                and bool(c.subsidiary_status_verified_by)
+                and c.is_private_subsidiary_of_public_company is not None
+            )
+            if count == 2 and not subsidiary_status_verified:
+                self._add_flag(ComplianceFlag(
+                    rule_id="INC-003",
+                    flag_code="DIRECTOR_MINIMUM_APPLICABILITY_UNKNOWN",
+                    severity=Severity.NOT_EVALUATED,
+                    score_impact=0,
+                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                    description="Two directors are verified, but private-subsidiary status is not; the applicable Section 90 threshold cannot be selected and no breach is inferred.",
+                    statutory_basis=inc003_basis,
+                    state=RuleState.UNKNOWN,
+                    eval_state="UNKNOWN",
+                    detail={"current_count": count, "subsidiary_status": "UNKNOWN"},
                 ))
             else:
-                subsidiary_status_verified = (
-                    "is_private_subsidiary_of_public_company" in verified
-                    and c.subsidiary_status_verified is True
-                    and bool(c.subsidiary_status_evidence_ref)
-                    and c.subsidiary_status_verified_at is not None
-                    and bool(c.subsidiary_status_verified_by)
-                    and c.is_private_subsidiary_of_public_company is not None
-                )
-                if count == 2 and not subsidiary_status_verified:
+                required = 3 if count == 2 and c.is_private_subsidiary_of_public_company is True else 2
+                if count < required:
                     self._add_flag(ComplianceFlag(
                         rule_id="INC-003",
-                        flag_code="DIRECTOR_MINIMUM_APPLICABILITY_UNKNOWN",
-                        severity=Severity.NOT_EVALUATED,
-                        score_impact=0,
-                        revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                        description="Two directors are verified, but private-subsidiary status is not; the applicable Section 90(2) threshold cannot be selected and no breach is inferred.",
-                        statutory_basis="Section 90(2), Companies Act 1994 (Bangladesh)",
-                        state=RuleState.UNKNOWN,
-                        eval_state="UNKNOWN",
-                        detail={"current_count": count, "subsidiary_status": "UNKNOWN"},
+                        flag_code="MINIMUM_DIRECTORS_NOT_MET",
+                        severity=Severity.BLACK,
+                        score_impact=15,
+                        is_black_override=True,
+                        revenue_tier=RevenueTier.STRUCTURED_REGULARIZATION,
+                        description=f"Verified private limited company has {count} director(s); the applicable Section 90 minimum is {required}.",
+                        statutory_basis=inc003_basis,
+                        detail={"current_count": count, "required": required,
+                                "private_subsidiary_of_public_company": c.is_private_subsidiary_of_public_company},
                     ))
-                else:
-                    required = 3 if (
-                        count == 2 and c.is_private_subsidiary_of_public_company is True
-                    ) else 2
-                    if count < required:
-                        self._add_flag(ComplianceFlag(
-                            rule_id="INC-003",
-                            flag_code="MINIMUM_DIRECTORS_NOT_MET",
-                            severity=Severity.BLACK,
-                            score_impact=15,
-                            is_black_override=True,
-                            revenue_tier=RevenueTier.STRUCTURED_REGULARIZATION,
-                            description=f"Verified private limited company has {count} director(s); Section 90(2) requires at least {required}.",
-                            statutory_basis="Section 90(2), Companies Act 1994 (Bangladesh)",
-                            detail={"current_count": count, "required": required,
-                                    "private_subsidiary_of_public_company": c.is_private_subsidiary_of_public_company},
-                        ))
-
-        elif c.company_type in ("PUBLIC_LIMITED", "ONE_PERSON", "FOREIGN_BRANCH"):
-            # These entity types are outside NLC's private-limited-company rule scope.
-            pass
-        elif count is None:
-            self._add_flag(ComplianceFlag(
-                rule_id="INC-003",
-                flag_code="DIRECTOR_MINIMUM_FACTS_NOT_VERIFIED",
-                severity=Severity.NOT_EVALUATED,
-                score_impact=0,
-                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                description="The current director count or company classification is unavailable; no statutory minimum or breach is inferred.",
-                statutory_basis="Section 90, Companies Act 1994 (Bangladesh)",
-                state=RuleState.UNKNOWN,
-                eval_state="UNKNOWN",
-                detail={"current_count": None, "company_type": c.company_type},
-            ))
-        elif count is not None:
-            self._add_flag(ComplianceFlag(
-                rule_id="INC-003",
-                flag_code="DIRECTOR_MINIMUM_COMPANY_TYPE_UNKNOWN",
-                severity=Severity.NOT_EVALUATED,
-                score_impact=0,
-                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                description="Company type is not recognised for the private-limited director rule; no minimum or breach is inferred.",
-                statutory_basis="Section 90, Companies Act 1994 (Bangladesh)",
-                state=RuleState.UNKNOWN,
-                eval_state="UNKNOWN",
-                detail={"current_count": count, "company_type": c.company_type},
-            ))
 
         if c.paid_up_capital_bdt > c.authorized_capital_bdt:
             self._add_flag(ComplianceFlag(
