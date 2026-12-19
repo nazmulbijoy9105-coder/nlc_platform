@@ -208,25 +208,15 @@ jobs:
               "$NEON_API/connection_uri" | jq -r '.uri // empty'
           }
 
-          MIGRATION_URL=$(get_uri "$NEON_PRODUCTION_BRANCH_ID" "$NEON_PRODUCTION_ENDPOINT_ID" "nlc_migration_user")
-          APP_URL=$(get_uri "$NEON_PRODUCTION_BRANCH_ID" "$NEON_PRODUCTION_ENDPOINT_ID" "nlc_app_role")
-          AUDIT_URL=$(get_uri "$NEON_PRODUCTION_BRANCH_ID" "$NEON_PRODUCTION_ENDPOINT_ID" "nlc_ci_audit_role")
           BACKUP_URL=$(get_uri "$NEON_BACKUP_BRANCH_ID" "$NEON_BACKUP_ENDPOINT_ID" "neondb_owner")
-          for key in MIGRATION_URL APP_URL AUDIT_URL BACKUP_URL; do
-            if [[ -z "${!key}" ]]; then
-              echo "::error::Neon did not return the required direct connection URI: $key"
-              exit 1
-            fi
-            echo "::add-mask::${!key}"
-          done
-
+          if [[ -z "$BACKUP_URL" ]]; then
+            echo "::error::Neon did not return the managed owner URI for the preserved backup."
+            exit 1
+          fi
+          echo "::add-mask::$BACKUP_URL"
           REHEARSAL_HMAC_SECRET=$(python -c 'import secrets; print(secrets.token_urlsafe(48))')
           echo "::add-mask::$REHEARSAL_HMAC_SECRET"
           {
-            echo "MIGRATION_DATABASE_URL=$MIGRATION_URL"
-            echo "APP_DATABASE_URL=$APP_URL"
-            echo "NLC_AUDIT_DATABASE_URL=$AUDIT_URL"
-            echo "NLC_PRODUCTION_DATABASE_URL=$AUDIT_URL"
             echo "BACKUP_DATABASE_URL=$BACKUP_URL"
             echo "NLC_REHEARSAL_BRANCH_ID=$NEON_PRODUCTION_BRANCH_ID"
             echo "NLC_TARGET_BRANCH_ID=$NEON_PRODUCTION_BRANCH_ID"
