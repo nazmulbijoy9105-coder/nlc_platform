@@ -102,3 +102,52 @@ def test_unresolved_authority_source_clears_nested_mirrors():
         "source_capture_source_id",
     ):
         assert key not in nested
+
+
+
+def test_captured_bytes_propagate_without_promoting_legal_authentication():
+    rule = {
+        "source_validation": {
+            "legal_authentication_status": "NOT_AUTHENTICATED",
+            "legal_review_status": "PENDING",
+            "operative_interval_status": "UNRESOLVED",
+        }
+    }
+    source = {
+        "sha256": "d" * 64,
+        "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "url": "https://official.example/act.pdf",
+        "bytes": 256,
+        "content_type": "application/pdf",
+        "retrieved_at_utc": "2026-12-18T00:00:00Z",
+    }
+
+    assert _populate_workpack_rule(rule, "source-1", source) == "joined"
+
+    validation = rule["source_validation"]
+    assert validation["source_capture_sha256"] == "d" * 64
+    assert validation["source_capture_status"] == "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
+    assert validation["legal_authentication_status"] == "NOT_AUTHENTICATED"
+    assert validation["legal_review_status"] == "PENDING"
+    assert validation["operative_interval_status"] == "UNRESOLVED"
+
+
+def test_unverified_or_invalid_digest_is_not_a_captured_source():
+    from scripts.propagate_source_hashes import _source_index
+
+    register = {
+        "sources": [
+            {
+                "source_id": "failed-download",
+                "sha256": "e" * 64,
+                "capture_status": "DOWNLOAD_FAILED",
+            },
+            {
+                "source_id": "malformed-digest",
+                "sha256": "not-a-sha256",
+                "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+            },
+        ]
+    }
+
+    assert _source_index(register) == {}
