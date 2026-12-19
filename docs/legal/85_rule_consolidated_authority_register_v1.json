@@ -450,7 +450,8 @@
           "artifact_source_id": "SRC-618b6f0bce839c6c"
         },
         "candidate_provisions": [
-          "190"
+          "190(1)",
+          "190(1A)"
         ],
         "amendment_events": [
           {
@@ -459,7 +460,10 @@
             "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1169.html",
             "status": "OFFICIAL_AMENDING_PROVISION_AND_CONSOLIDATED_FOOTNOTE_LOCATED; COMMENCEMENT_AND_FULL_HISTORY_REVIEW_PENDING",
             "source_claim_status": "PRIMARY_BDLaws_TEXT_LOCATED; BYTES_NOT_INDEPENDENTLY_AUTHENTICATED",
-            "scope_note": "Section 62(b) inserted Companies Act 1994 section 190(1A). This adds a public-interest-entity financial-reporting-standard condition to filing; it does not replace the s.190(1) 30-day trigger. The Act's exact commencement treatment and any transitional/savings effects remain to be authenticated. Do not set an operative interval or infer applicability to every company."
+            "scope_note": "Section 62(b) inserted Companies Act 1994 section 190(1A). This adds a public-interest-entity financial-reporting-standard condition to filing; it does not replace the s.190(1) 30-day trigger. The Act's exact commencement treatment and any transitional/savings effects remain to be authenticated. Do not set an operative interval or infer applicability to every company.",
+            "amended_sections": [
+              "190(1A)"
+            ]
           }
         ],
         "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -768,7 +772,11 @@
           "artifact_source_id": "SRC-618b6f0bce839c6c"
         },
         "candidate_provisions": [
-          "181"
+          "181(1)",
+          "181(2)",
+          "181(3)",
+          "181(4)",
+          "181(5)"
         ],
         "amendment_events": [
           {
