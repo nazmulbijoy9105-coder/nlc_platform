@@ -2125,3 +2125,31 @@ def test_rjsc_rule_specific_evidence_contracts_are_not_generic():
     }
     for rule_id, required in expected.items():
         assert required.issubset(set(STATUTORY_RULE_REGISTRY[rule_id].evidence_required))
+
+
+def test_rule_specific_evidence_contract_is_attached_to_runtime_flags(rule_engine, build_profile):
+    output = rule_engine.evaluate(build_profile(register_of_contracts=False))
+    flag = next(flag for flag in output.flags if flag.rule_id == "DIR-006")
+    assert "s130_1_covered_contract_or_arrangement" in flag.detail["required_evidence"]
+    assert "separate_s130_3_register" in flag.detail["required_evidence"]
+    assert flag.eval_state == "UNKNOWN"
+    assert flag.score_impact == 0
+
+
+def test_share_certificate_partial_rule_never_scores_and_requires_certificate_evidence(rule_engine, build_profile):
+    from app.rule_engine.engine import ShareComplianceEventEvidence
+    event = ShareComplianceEventEvidence(
+        event_reference="SH-CERT-TRANSFER-1",
+        event_type="TRANSFER_REGISTERED",
+        event_date=date(2026, 1, 1),
+        event_verified=True,
+        event_evidence_ref="company-transfer-register-entry",
+        certificate_issued=False,
+        certificate_status_verified=True,
+        certificate_evidence_ref="company-certificate-register-extract",
+    )
+    output = rule_engine.evaluate(build_profile(share_compliance_events=[event]), today=date(2026, 12, 19))
+    flag = next(flag for flag in output.flags if flag.rule_id == "SH-002")
+    assert flag.score_impact == 0
+    assert flag.eval_state == "UNKNOWN"
+    assert "registered_transfer_event_and_registration_date" in flag.detail["required_evidence"]
