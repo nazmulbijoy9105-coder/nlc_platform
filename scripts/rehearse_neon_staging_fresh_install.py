@@ -263,12 +263,13 @@ async def _assert_empty_public_schema(owner_url: str) -> None:
             """
             SELECT
                 to_regclass('public.alembic_version') IS NOT NULL AS has_alembic_version,
-                count(*) FILTER (
-                    WHERE c.relkind IN ('r', 'p', 'v', 'm', 'S', 'f')
+                (
+                    SELECT count(*)
+                      FROM pg_class c
+                      JOIN pg_namespace n ON n.oid = c.relnamespace
+                     WHERE n.nspname = 'public'
+                       AND c.relkind IN ('r', 'p', 'v', 'm', 'S', 'f')
                 ) AS public_relations
-              FROM pg_class c
-              JOIN pg_namespace n ON n.oid = c.relnamespace
-             WHERE n.nspname = 'public'
             """
         )
         if state["has_alembic_version"] or int(state["public_relations"]) != 0:
