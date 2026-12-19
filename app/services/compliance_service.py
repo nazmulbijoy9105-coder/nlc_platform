@@ -873,13 +873,20 @@ class ComplianceService(BaseService[ComplianceFlag]):
         # Refresh the effective-dated deadline snapshot for this evaluation date.
         # The registry is process-local, so load and evaluate without an intervening
         # await; this prevents another task from swapping the snapshot mid-evaluation.
+        from app.models.database import AsyncSessionLocal, set_catalog_context
         from app.rule_engine.deadline_repository import load_deadline_registry
         from app.rule_engine.deadlines import configure_deadline_registry
         try:
-            # A failed registry query must roll back to a savepoint; otherwise
-            # PostgreSQL leaves the outer evaluation transaction aborted.
-            async with self.db.begin_nested():
-                await load_deadline_registry(self.db, as_of=evaluation_date)
+            # Deadline/source rows are protected by catalogue RLS. Do not
+            # overwrite the tenant-scoped evaluation session's signed principal;
+            # load the immutable snapshot through a separate signed CATALOG
+            # session and close it before evaluating this company.
+            async with AsyncSessionLocal() as catalogue_session:
+                await set_catalog_context(catalogue_session)
+                async with catalogue_session.begin_nested():
+                    await load_deadline_registry(
+                        catalogue_session, as_of=evaluation_date
+                    )
         except Exception:
             # Never reuse a prior-day or stale registry after a refresh failure.
             configure_deadline_registry(())
