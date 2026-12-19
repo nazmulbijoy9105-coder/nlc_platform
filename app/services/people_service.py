@@ -11,8 +11,9 @@ from __future__ import annotations
 from datetime import date, timedelta
 from typing import TYPE_CHECKING
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 
+from app.models.company import Company
 from app.models.enums import DirectorStatus, TransferStatus
 from app.models.people import Director, Shareholder, ShareTransfer
 from app.services.base import BaseService
@@ -21,6 +22,32 @@ from app.services.score_invalidation import invalidate_company_score
 
 if TYPE_CHECKING:
     import uuid
+
+
+async def _invalidate_private_company_classification(db, company_id) -> None:
+    """Membership or share-transfer changes invalidate the reviewed section 2(1)(t) basis."""
+    await db.execute(
+        update(Company)
+        .where(Company.id == company_id)
+        .values(
+            private_company_share_transfer_restriction_verified=False,
+            private_company_share_transfer_restriction_evidence_ref=None,
+            private_company_public_invitation_prohibition_verified=False,
+            private_company_public_invitation_prohibition_evidence_ref=None,
+            private_company_member_limit_verified=False,
+            private_company_member_count=None,
+            private_company_member_limit_evidence_ref=None,
+            private_company_employee_exclusion_verified=False,
+            private_company_joint_holders_counted_once_verified=False,
+            private_company_opc_exclusion_verified=False,
+            private_company_opc_exclusion_evidence_ref=None,
+            private_company_formation_minimum_verified=False,
+            private_company_classification_verified_at=None,
+            private_company_classification_verified_by=None,
+        )
+    )
+    await invalidate_company_score(db, company_id)
+
 
 # ═══════════════════════════════════════════════════════════════════════
 # DIRECTOR SERVICE
@@ -220,6 +247,7 @@ class ShareholderService(BaseService[Shareholder]):
             rjsc_filing_date=rjsc_filing_date,
         )
         await self.db.flush()
+        await _invalidate_private_company_classification(self.db, company_id)
         await invalidate_company_score(self.db, company_id)
         await publish_domain_event(
             self.db, company_id=company_id,
@@ -259,6 +287,7 @@ class ShareholderService(BaseService[Shareholder]):
             percentage_holding=percentage,
         )
         await self.db.flush()
+        await _invalidate_private_company_classification(self.db, updated.company_id)
         await invalidate_company_score(self.db, updated.company_id)
         await publish_domain_event(
             self.db, company_id=updated.company_id,
@@ -351,6 +380,7 @@ class ShareTransferService(BaseService[ShareTransfer]):
             irregularity_notes="\n".join(irregularities) if irregularities else None,
         )
         await self.db.flush()
+        await _invalidate_private_company_classification(self.db, company_id)
         await invalidate_company_score(self.db, company_id)
         await publish_domain_event(
             self.db, company_id=company_id,
