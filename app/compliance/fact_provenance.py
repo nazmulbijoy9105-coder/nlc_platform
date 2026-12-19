@@ -171,15 +171,26 @@ INTERNAL_PROFILE_FACT_KEYS = frozenset({
 def is_internal_profile_fact_key(fact_key: str) -> bool:
     """Identify reviewer/system trust metadata that is never a user company fact."""
     key = fact_key.strip()
-    return (
-        key in INTERNAL_PROFILE_FACT_KEYS
-        or key.startswith("catalogue_")
-        # Evidence-reference values and independently reviewable status facts
-        # may be recorded as USER_ASSERTED CompanyFacts. They remain unusable for
-        # legal evaluation until the normal independent verification workflow.
-        # Reviewer identity/timestamp fields remain system-managed.
-        or key.endswith(("_verified_at", "_verified_by"))
-    )
+    if key in INTERNAL_PROFILE_FACT_KEYS or key.startswith("catalogue_"):
+        return True
+    # Reviewer identity/timestamp fields are always server-managed, even if an
+    # old workpack accidentally lists them as candidate inputs.
+    if key.endswith(("_verified_at", "_verified_by", "_evidence_reference")):
+        return True
+    if key.endswith(("_verified", "_evidence_ref")):
+        # Permit only fields explicitly declared in the canonical rule metadata.
+        # Their CompanyFact rows still start USER_ASSERTED and cannot influence
+        # legal evaluation until independently verified by authorised staff.
+        try:
+            from canonical_architecture.legal_rule_metadata import LEGAL_RULE_METADATA_REGISTRY
+            declared = any(
+                key in {item.key for item in rule.fact_inputs}
+                for rule in LEGAL_RULE_METADATA_REGISTRY.values()
+            )
+        except (ImportError, RuntimeError):
+            declared = False
+        return not declared
+    return False
 
 
 FACT_NO_EXPIRY_KEYS = frozenset({
