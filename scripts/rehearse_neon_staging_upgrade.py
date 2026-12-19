@@ -385,6 +385,13 @@ def main() -> None:
             from app.worker.celery_app import verify_worker_runtime_security
             report["worker_runtime"] = verify_worker_runtime_security()
             report["worker_runtime"]["database_login_role"] = report["application_identity"]["login_role"]
+            report["deadline_runtime_activation"] = {
+                "status": report["worker_runtime"]["activation_status"],
+                "active_definition_count": report["worker_runtime"]["active_definition_count"],
+                "active_rule_ids": report["worker_runtime"]["active_rule_ids"],
+                "database_runtime_loader_executed": True,
+                "no_approval_or_activation_inferred_from_source_capture": True,
+            }
 
             os.environ["DATABASE_URL"] = audit_url
             sys.argv = [
