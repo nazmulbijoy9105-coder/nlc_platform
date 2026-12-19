@@ -428,12 +428,6 @@ async def migration_test_engine():
     await engine.dispose()
 
 
-@pytest_asyncio.fixture
-async def migration_db(migration_test_engine) -> AsyncGenerator[AsyncSession, None]:
-    async with migration_test_engine.connect() as conn:
-        transaction = await conn.begin()
-        await conn.execute(text("SET LOCAL ROLE nlc_migration_owner"))
-        session = AsyncSession(bind=conn, expire_on_commit=False)
 # Privileged migration-owner fixtures for schema/trigger contract tests only.
 # Ordinary application tests must continue to use db (nlc_app_role).
 # ---------------------------------------------------------------------------
