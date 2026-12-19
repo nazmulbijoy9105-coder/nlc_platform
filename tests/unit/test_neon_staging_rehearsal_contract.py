@@ -17,7 +17,7 @@ def test_neon_rehearsal_is_pinned_to_non_default_nlc_platform2_staging():
     assert 'PROJECT_ID = "winter-river-11333171"' in script
     assert 'PARENT_BRANCH_ID = "br-sweet-grass-bi0r2b5e"' in script
     assert 'PARENT_BRANCH_NAME = "nlc-staging"' in script
-    assert 'EXPECTED_HEAD = "0146_consolidated_deadline_provenance"' in script
+    assert 'EXPECTED_HEAD = "0147_private_limited_company_boundary"' in script
     assert 'parent.get("default") is not False' in script
     assert 'os.environ.pop("DATABASE_URL", None)' in script
     assert 'os.environ.pop("APP_DATABASE_URL", None)' in script
@@ -34,7 +34,7 @@ def test_neon_rehearsal_deletes_only_its_disposable_child():
     assert '"POST",' in script
     assert '"DELETE", f"{API_ROOT}/branches/{branch_id}"' in script
     assert 'PARENT_BRANCH_ID = "br-sweet-grass-bi0r2b5e"' in script
-    assert 'EXPECTED_HEAD = "0146_consolidated_deadline_provenance"' in script
+    assert 'EXPECTED_HEAD = "0147_private_limited_company_boundary"' in script
 
 
 def test_neon_roles_are_sql_created_without_neon_superuser_membership():
