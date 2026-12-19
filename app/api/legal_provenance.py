@@ -1595,7 +1595,7 @@ async def list_rule_mapping_completion(
     _user=Depends(get_current_user),
 ) -> dict[str, Any]:
     """Return the 85-rule legal mapping closure ledger without changing release state."""
-    return jsonable_encoder(legal_mapping_completion_report())
+    return legal_mapping_completion_report()
 
 @router.get("/rules/{rule_id}")
 async def get_rule_provenance(
