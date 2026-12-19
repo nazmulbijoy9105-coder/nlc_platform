@@ -1,7 +1,27 @@
 from datetime import date
 
 from app.compliance.fact_provenance import coerce_company_profile_fact_value
+from app.rule_engine.deadlines import DeadlineDefinition, use_deadline_registry
 from app.rule_engine.engine import CompanyProfile, NLCRuleEngine, RuleState, Severity
+
+
+def _first_agm_test_definition():
+    # Isolated test data for deadline arithmetic; not a legal source approval.
+    return DeadlineDefinition(
+        rule_id="AGM-001",
+        form="AGM",
+        anchor_event="incorporation_date",
+        deadline_days=None,
+        statutory_section="Section 81(1), Companies Act 1994 (Bangladesh)",
+        source_url="https://example.invalid/test-only/companies-act-1994",
+        scope="RJSC_PRIVATE_LTD",
+        definition_version="TEST_ONLY_AGM001_18_MONTHS",
+        enabled=True,
+        source_sha256="a" * 64,
+        deadline_unit="MONTHS",
+        deadline_value=18,
+        event_type="FIRST_AGM",
+    )
 
 
 def _profile_with_order(*, verified=True, decision=None, affected_event="FIRST_AGM_2026"):
@@ -72,7 +92,8 @@ def _run_agm(profile):
         "AGM-007": "Companies Act 1994, Section 85 and the company Articles; exact adjournment provision requires legal mapping",
     }
     engine = NLCRuleEngine(today=date(2026, 11, 27))
-    engine.evaluate(profile)
+    with use_deadline_registry((_first_agm_test_definition(),)):
+        engine.evaluate(profile)
     engine._flags = [flag for flag in engine._flags if flag.rule_id.startswith("AGM-")]
     assert all(
         "rule_catalogue_binding" not in (flag.detail or {})
@@ -122,7 +143,10 @@ def test_unverified_company_fact_cannot_authenticate_court_order():
     default_flag = next(
         item for item in engine._flags if item.flag_code == "FIRST_AGM_DEFAULT"
     )
-    assert default_flag.score_impact > 0
+    assert default_flag.state == RuleState.UNKNOWN
+    assert default_flag.severity == Severity.NOT_EVALUATED
+    assert default_flag.score_impact == 0
+    assert default_flag.detail["candidate_score_impact"] > 0
 
 
 def test_scoped_lawyer_decision_still_withholds_scoring_until_rule_logic_is_implemented():

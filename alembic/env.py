@@ -237,6 +237,13 @@ def compare_type(context, inspected_column, metadata_column, inspected_type, met
     return None  # Use Alembic default comparison
 
 
+def _atomic_release_migration_chain() -> bool:
+    """Use one transaction only for the reviewed 0144-to-0148 release chain."""
+    return os.environ.get("NLC_ATOMIC_MIGRATION_CHAIN", "").strip().lower() in {
+        "1", "true", "yes"
+    }
+
+
 # ── OFFLINE MODE ──────────────────────────────────────────────────────
 def run_migrations_offline() -> None:
     """
@@ -256,7 +263,7 @@ def run_migrations_offline() -> None:
         compare_server_default=True,
         # Include PostgreSQL-specific features
         render_as_batch=False,
-        transaction_per_migration=True,
+        transaction_per_migration=not _atomic_release_migration_chain(),
     )
     with context.begin_transaction():
         context.run_migrations()
@@ -397,7 +404,7 @@ def do_run_migrations(connection: Connection) -> None:
         include_object=include_object,
         compare_type=True,
         compare_server_default=True,
-        transaction_per_migration=True,
+        transaction_per_migration=not _atomic_release_migration_chain(),
         # Alembic will create/drop enums correctly
         include_schemas=True,
     )

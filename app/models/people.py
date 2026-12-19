@@ -44,6 +44,22 @@ if TYPE_CHECKING:
 # ═══════════════════════════════════════════════════════════════════
 class Director(FullMixin, Base):
     __tablename__ = "directors"
+    __table_args__ = (
+        CheckConstraint(
+            "NOT appointment_date_verified OR "
+            "(appointment_date IS NOT NULL AND appointment_date_evidence_ref IS NOT NULL "
+            "AND btrim(appointment_date_evidence_ref) <> '' "
+            "AND appointment_date_verified_at IS NOT NULL AND appointment_date_verified_by IS NOT NULL)",
+            name="ck_directors_appointment_date_provenance",
+        ),
+        CheckConstraint(
+            "NOT departure_date_verified OR "
+            "(departure_date IS NOT NULL AND departure_date_evidence_ref IS NOT NULL "
+            "AND btrim(departure_date_evidence_ref) <> '' "
+            "AND departure_date_verified_at IS NOT NULL AND departure_date_verified_by IS NOT NULL)",
+            name="ck_directors_departure_date_provenance",
+        ),
+    )
 
     company_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
@@ -65,6 +81,10 @@ class Director(FullMixin, Base):
 
     # ── Appointment ───────────────────────────────────────────────
     appointment_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    appointment_date_verified: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    appointment_date_evidence_ref: Mapped[str | None] = mapped_column(Text, nullable=True)
+    appointment_date_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    appointment_date_verified_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="RESTRICT"), nullable=True)
     appointment_filed_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     appointment_filing_delayed: Mapped[bool] = mapped_column(Boolean, default=False)
     appointment_delay_days: Mapped[int] = mapped_column(Integer, default=0)
@@ -91,6 +111,10 @@ class Director(FullMixin, Base):
         index=True,
     )
     departure_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    departure_date_verified: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    departure_date_evidence_ref: Mapped[str | None] = mapped_column(Text, nullable=True)
+    departure_date_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    departure_date_verified_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="RESTRICT"), nullable=True)
     departure_filed_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     departure_filing_delayed: Mapped[bool] = mapped_column(Boolean, default=False)
     departure_delay_days: Mapped[int] = mapped_column(Integer, default=0)
