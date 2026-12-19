@@ -25,6 +25,8 @@
 | Bangladesh Labour Rules 2015 and amendments | Ministry / Gazette official text required | Check all rule amendments, factory/establishment classes, licence forms, renewal and Government directions | LBR-001/002 | NOT YET EXHAUSTIVELY REVIEWED |
 | Other sector-specific instruments (BIDA, Bangladesh Bank, local authorities, RJSC) | Must be identified per factual trigger | Identify transaction-specific circular, local by-law, licence direction, RJSC form and effective date; no blanket source | INC, FX, TL, TR, BSEC, LBR | OPEN — RULE-SPECIFIC |
 
+| Financial Reporting Act 2015, Act XVI of 2015, s.62(a)–(d) | BDLaws Act 1169; published 9 September 2015 | Inserts Companies Act ss.185(2A)–(2B), 190(1A), 181(4) and 181(5). s.190(1A) and s.185(2A)–(2B) are PIE-specific; s.181(4) addresses branch accounting and s.181(5) book/voucher retention. Exact commencement, transition/savings and Gazette byte authentication remain open. | ACC-002, ACC-003, AUD-002, AUD-003 | PRIMARY TEXT LOCATED; RULE-LEVEL EFFECTIVE-DATE AND SCOPE REVIEW OPEN |
+
 ## Official discovery locations
 
 - Companies Act: https://bdlaws.minlaw.gov.bd/act-print-788.html
