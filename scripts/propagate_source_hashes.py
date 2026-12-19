@@ -53,12 +53,31 @@ def _source_index(hash_register: dict) -> dict[str, dict]:
     idx: dict[str, dict] = {}
     for rec in hash_register.get("sources", []) or []:
         sid = rec.get("source_id")
-        if sid and rec.get("sha256"):
+        digest = rec.get("sha256")
+        capture_status = rec.get("capture_status")
+        if (
+            sid
+            and isinstance(digest, str)
+            and len(digest) == 64
+            and all(char in "0123456789abcdef" for char in digest.lower())
+            and isinstance(capture_status, str)
+            and capture_status.startswith("BYTES_CAPTURED")
+        ):
             idx[sid] = rec
     # related_sources are not referenced by any rule per the diagnostic
     for rec in hash_register.get("related_sources", []) or []:
         sid = rec.get("source_id")
-        if sid and rec.get("sha256") and sid not in idx:
+        digest = rec.get("sha256")
+        capture_status = rec.get("capture_status")
+        if (
+            sid
+            and sid not in idx
+            and isinstance(digest, str)
+            and len(digest) == 64
+            and all(char in "0123456789abcdef" for char in digest.lower())
+            and isinstance(capture_status, str)
+            and capture_status.startswith("BYTES_CAPTURED")
+        ):
             idx[sid] = rec
     return idx
 
