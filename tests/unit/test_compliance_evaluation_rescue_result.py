@@ -292,3 +292,26 @@ async def test_evaluation_timestamp_controls_engine_date_and_persisted_run(evalu
 
     assert evaluation.engine.today == date(2026, 12, 19)
     assert evaluation.persist.await_args.kwargs["evaluation_timestamp"] == timestamp
+
+
+@pytest.mark.asyncio
+async def test_approval_snapshot_blocker_has_distinct_public_status(evaluation, monkeypatch):
+    monkeypatch.setattr(
+        "app.rule_engine.engine.legal_score_is_released",
+        lambda: True,
+    )
+    breakdown = evaluation.engine.evaluate.return_value.score_breakdown
+    breakdown.risk_band = "NOT_EVALUATED"
+    breakdown.final_score = None
+    breakdown.override_reason = "LEGAL_APPROVAL_SNAPSHOT_INCOMPLETE"
+
+    result = await evaluation.service.evaluate_company(
+        evaluation.company_id,
+        rule_engine=evaluation.engine,
+    )
+
+    assert result["legal_evaluation_status"] == (
+        "NOT_EVALUATED_LEGAL_APPROVAL_SNAPSHOT_INCOMPLETE"
+    )
+    assert result["score"] is None
+    assert result["risk_band"] == "NOT_EVALUATED"
