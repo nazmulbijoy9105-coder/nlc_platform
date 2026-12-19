@@ -215,7 +215,36 @@ def parse_engine_rule_ids(engine_source: str, filename: str = "app/rule_engine/e
             errors.append(f"line {node.lineno}: ComplianceFlag rule_id selector {rule_node.id!r} is not statically resolvable")
             continue
         if not isinstance(rule_node, ast.Constant) or not isinstance(rule_node.value, str):
-            errors.append(f"line {node.lineno}: ComplianceFlag rule_id must be a string literal or statically resolvable selector")
+            owner = next(
+                (
+                    function
+                    for function in ast.walk(tree)
+                    if isinstance(function, (ast.FunctionDef, ast.AsyncFunctionDef))
+                    and any(child is node for child in ast.walk(function))
+                ),
+                None,
+            )
+            selector_names = {
+                child.id for child in ast.walk(rule_node) if isinstance(child, ast.Name)
+            }
+            resolved = _literal_rule_id_values(rule_node)
+            if owner is not None:
+                for selector_name in selector_names:
+                    for assignment in ast.walk(owner):
+                        if (
+                            isinstance(assignment, ast.Assign)
+                            and any(
+                                isinstance(target, ast.Name) and target.id == selector_name
+                                for target in assignment.targets
+                            )
+                        ):
+                            resolved.update(_literal_rule_id_values(assignment.value))
+            if resolved:
+                rule_ids.update(resolved)
+                continue
+            errors.append(
+                f"line {node.lineno}: ComplianceFlag rule_id expression is not statically resolvable"
+            )
             continue
         rule_id = rule_node.value
         if not _is_rule_id(rule_id):
