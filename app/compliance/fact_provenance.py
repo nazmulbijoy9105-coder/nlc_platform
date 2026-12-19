@@ -174,13 +174,11 @@ def is_internal_profile_fact_key(fact_key: str) -> bool:
     return (
         key in INTERNAL_PROFILE_FACT_KEYS
         or key.startswith("catalogue_")
-        or key.endswith((
-            "_verified",
-            "_verified_at",
-            "_verified_by",
-            "_evidence_ref",
-            "_evidence_reference",
-        ))
+        # Evidence-reference values and independently reviewable status facts
+        # may be recorded as USER_ASSERTED CompanyFacts. They remain unusable for
+        # legal evaluation until the normal independent verification workflow.
+        # Reviewer identity/timestamp fields remain system-managed.
+        or key.endswith(("_verified_at", "_verified_by"))
     )
 
 
