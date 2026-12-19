@@ -452,19 +452,29 @@
         "candidate_provisions": [
           "190"
         ],
-        "amendment_events": [],
+        "amendment_events": [
+          {
+            "instrument": "Financial Reporting Act, 2015 (Act XVI of 2015)",
+            "publication_date": "2015-09-09",
+            "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1169.html",
+            "status": "OFFICIAL_AMENDING_PROVISION_AND_CONSOLIDATED_FOOTNOTE_LOCATED; COMMENCEMENT_AND_FULL_HISTORY_REVIEW_PENDING",
+            "source_claim_status": "PRIMARY_BDLaws_TEXT_LOCATED; BYTES_NOT_INDEPENDENTLY_AUTHENTICATED",
+            "scope_note": "Section 62(b) inserted Companies Act 1994 section 190(1A). This adds a public-interest-entity financial-reporting-standard condition to filing; it does not replace the s.190(1) 30-day trigger. The Act's exact commencement treatment and any transitional/savings effects remain to be authenticated. Do not set an operative interval or infer applicability to every company."
+          }
+        ],
         "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
         "current_source_claim": {
           "law": "Section 190, Companies Act 1994 (Bangladesh)",
           "provision": "UNVERIFIED CANDIDATE — Section 190, Companies Act 1994 (Bangladesh)",
-          "requirement": "Balance sheet not filed within 30 days of AGM. Section 190.",
+          "requirement": "Section 190(1): file the balance sheet and profit/loss or income/expenditure account within 30 days after AGM presentation; if no AGM is held, within 30 days after the latest date by which the AGM should have been held. Section 190(2) requires an accompanying statement where the balance sheet is not approved or the AGM is not held. Section 190(1A), inserted by Financial Reporting Act 2015 s.62(b), adds a public-interest-entity reporting-standard condition.",
           "source_path": "canonical_architecture/statutory_rules.py",
-          "verification_status": "UNVERIFIED_CANDIDATE_NOT_LEGAL_APPROVAL"
+          "verification_status": "PRIMARY_TEXT_LOCATED_RULE_SCOPE_AND_COMMENCEMENT_REVIEW_PENDING_NOT_LEGAL_APPROVAL"
         },
         "source_validation": {
           "jurisdiction": "BD",
           "candidate_exact_provisions": [
-            "190"
+            "190(1)",
+            "190(1A)"
           ],
           "confirmed_exact_provisions": [],
           "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
@@ -760,19 +770,36 @@
         "candidate_provisions": [
           "181"
         ],
-        "amendment_events": [],
+        "amendment_events": [
+          {
+            "instrument": "Financial Reporting Act, 2015 (Act XVI of 2015)",
+            "publication_date": "2015-09-09",
+            "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1169.html",
+            "status": "OFFICIAL_AMENDING_PROVISION_AND_CONSOLIDATED_FOOTNOTE_LOCATED; COMMENCEMENT_AND_FULL_HISTORY_REVIEW_PENDING",
+            "source_claim_status": "PRIMARY_BDLaws_TEXT_LOCATED; BYTES_NOT_INDEPENDENTLY_AUTHENTICATED",
+            "scope_note": "Section 62(c) and (d) inserted Companies Act 1994 s.181(5) (12-year retention of books/vouchers) and s.181(4) (branch-office accounting and periodic summaries), respectively. The Act's exact commencement treatment and transitional/savings effects remain to be authenticated. Do not set an operative interval.",
+            "amended_sections": [
+              "181(4)",
+              "181(5)"
+            ]
+          }
+        ],
         "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
         "current_source_claim": {
           "law": "Section 181, Companies Act 1994 (Bangladesh)",
           "provision": "UNVERIFIED CANDIDATE — Section 181, Companies Act 1994 (Bangladesh)",
-          "requirement": "Proper books of account not maintained. Section 181.",
+          "requirement": "Section 181(1)-(2) requires specified accounting books with a true and fair description and sufficient explanation; s.181(3) governs location and director inspection; s.181(4) provides branch-office accounting and periodic summaries; s.181(5) requires retention of books and vouchers for the statutory 12-year period (or the company's shorter existence).",
           "source_path": "canonical_architecture/statutory_rules.py",
-          "verification_status": "UNVERIFIED_CANDIDATE_NOT_LEGAL_APPROVAL"
+          "verification_status": "PRIMARY_TEXT_LOCATED_RULE_SCOPE_AND_COMMENCEMENT_REVIEW_PENDING_NOT_LEGAL_APPROVAL"
         },
         "source_validation": {
           "jurisdiction": "BD",
           "candidate_exact_provisions": [
-            "181"
+            "181(1)",
+            "181(2)",
+            "181(3)",
+            "181(4)",
+            "181(5)"
           ],
           "confirmed_exact_provisions": [],
           "primary_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
@@ -5478,7 +5505,20 @@
         "candidate_provisions": [
           "183"
         ],
-        "amendment_events": [],
+        "amendment_events": [
+          {
+            "instrument": "Financial Reporting Act, 2015 (Act XVI of 2015)",
+            "publication_date": "2015-09-09",
+            "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1169.html",
+            "status": "OFFICIAL_AMENDING_PROVISION_AND_CONSOLIDATED_FOOTNOTE_LOCATED; COMMENCEMENT_AND_FULL_HISTORY_REVIEW_PENDING",
+            "source_claim_status": "PRIMARY_BDLaws_TEXT_LOCATED; BYTES_NOT_INDEPENDENTLY_AUTHENTICATED",
+            "scope_note": "Financial Reporting Act 2015 s.62(a) inserted Companies Act s.185(2A)-(2B): public-interest-entity companies must present the prescribed listed auditor report and supporting documents; RJSC is directed not to accept the annual report without that report. This is a conditional PIE-specific requirement and does not establish that an ordinary private company is subject to it. Commencement, transitional and company-status scope still require review.",
+            "amended_sections": [
+              "185(2A)",
+              "185(2B)"
+            ]
+          }
+        ],
         "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
         "current_source_claim": {
           "law": "Section 183, Companies Act 1994 (Bangladesh)",
@@ -5791,7 +5831,20 @@
           "210",
           "183"
         ],
-        "amendment_events": [],
+        "amendment_events": [
+          {
+            "instrument": "Financial Reporting Act, 2015 (Act XVI of 2015)",
+            "publication_date": "2015-09-09",
+            "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1169.html",
+            "status": "OFFICIAL_AMENDING_PROVISION_AND_CONSOLIDATED_FOOTNOTE_LOCATED; COMMENCEMENT_AND_FULL_HISTORY_REVIEW_PENDING",
+            "source_claim_status": "PRIMARY_BDLaws_TEXT_LOCATED; BYTES_NOT_INDEPENDENTLY_AUTHENTICATED",
+            "scope_note": "Financial Reporting Act 2015 s.62(a) inserted Companies Act s.185(2A)-(2B): public-interest-entity companies must present the prescribed listed auditor report and supporting documents; RJSC is directed not to accept the annual report without that report. This is a conditional PIE-specific requirement and does not establish that an ordinary private company is subject to it. Commencement, transitional and company-status scope still require review.",
+            "amended_sections": [
+              "185(2A)",
+              "185(2B)"
+            ]
+          }
+        ],
         "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
         "current_source_claim": {
           "law": "Sections 183 and 210, Companies Act 1994 (Bangladesh)",
