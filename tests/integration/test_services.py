@@ -1465,6 +1465,12 @@ def test_rule_evaluator_scores_only_with_synthetic_persisted_legal_authorization
         first_auditor_appointment_verified_at=date(2026, 11, 1),
         first_auditor_appointment_verified_by="integration-reviewer",
         verified_fact_keys=frozenset({"incorporation_date", "first_auditor_appointed"}),
+        # This test's patched gate represents a synthetic persisted revision;
+        # supply its proposition object explicitly rather than relying on the
+        # in-process candidate fallback.
+        legal_proposition_registry={
+            "AUD-001": legal_proposition.QUALIFIED_LEGAL_PROPOSITION_REGISTRY["AUD-001"]
+        },
     )
     output = engine_module.NLCRuleEngine(today=date(2026, 11, 15)).evaluate(profile)
     finding = next(flag for flag in output.flags if flag.rule_id == "AUD-001")

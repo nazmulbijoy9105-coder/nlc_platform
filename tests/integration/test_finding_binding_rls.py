@@ -114,6 +114,8 @@ async def test_database_manifest_verifier_reconstructs_exact_python_evidence_sha
 @pytest.mark.asyncio
 async def test_unassigned_user_cannot_read_existing_finding_binding(db):
     """Exercise tenant RLS against a real row, not an empty relation."""
+    await set_admin_context(db)
+    await db.execute(text("SELECT public.nlc_lock_runtime_legal_propositions()"))
     company_id = uuid.uuid4()
     flag_id = uuid.uuid4()
     run_id = uuid.uuid4()
@@ -207,6 +209,7 @@ async def test_unassigned_user_cannot_read_existing_finding_binding(db):
     # actor. This ensures the attempted INSERT cannot fail merely because of
     # a missing FK parent; the expected rejection is the tenant INSERT policy.
     await set_admin_context(db)
+    await db.execute(text("SELECT public.nlc_lock_runtime_legal_propositions()"))
     denied_company_id = uuid.uuid4()
     denied_flag_id = uuid.uuid4()
     denied_run_id = uuid.uuid4()
@@ -330,6 +333,7 @@ async def test_nonempty_evidence_manifest_matches_database_rows_at_commit(db):
     await db.flush()
     # Company facts require an actor-attributed insert and explicit tenant access.
     await set_rls_context(db, str(user_id))
+    await db.execute(text("SELECT public.nlc_lock_runtime_legal_propositions()"))
 
     rule_result = await db.execute(
         text("SELECT rule_id FROM legal_rules ORDER BY rule_id LIMIT 1")
@@ -594,6 +598,7 @@ async def test_flag_evaluation_finding_and_evidence_rollback_atomically(db):
             # This USER_ASSERTED fact must be attributed to the signed actor
             # and backed by explicit company edit membership under forced RLS.
             await set_rls_context(db, str(user_id))
+            await db.execute(text("SELECT public.nlc_lock_runtime_legal_propositions()"))
             db.add(ComplianceFlag(
                 id=flag_id,
                 company_id=company_id,
@@ -754,6 +759,48 @@ async def test_legal_proposition_versions_require_persisted_temporal_mapping_fie
     assert "event_date_mapping" in definition
     assert "selected_fact_key" in definition
     assert "temporal_versions" in definition
+
+
+@pytest.mark.asyncio
+async def test_runtime_snapshot_serializes_reviewer_and_source_mutations(db, migration_db):
+    """A live snapshot must block INSERT/UPDATE/DELETE/TRUNCATE authority mutations."""
+    runtime_engine = db.bind.engine
+    migration_engine = migration_db.bind.engine
+
+    async with runtime_engine.connect() as reader, migration_engine.connect() as writer:
+        reader_tx = await reader.begin()
+        try:
+            await reader.execute(
+                text("SELECT public.nlc_lock_runtime_legal_propositions()")
+            )
+
+            mutation_statements = (
+                "UPDATE public.legal_reviewer_qualification_registry "
+                "SET verification_status = verification_status WHERE false",
+                "UPDATE public.legal_sources "
+                "SET artifact_uri = artifact_uri WHERE false",
+                "TRUNCATE TABLE public.legal_reviewer_qualification_registry",
+                "TRUNCATE TABLE public.legal_sources",
+            )
+            for statement in mutation_statements:
+                writer_tx = await writer.begin()
+                try:
+                    await writer.execute(text("SET LOCAL ROLE nlc_migration_owner"))
+                    await writer.execute(text("SET LOCAL lock_timeout = '100ms'"))
+                    with pytest.raises(DBAPIError) as exc_info:
+                        await writer.execute(text(statement))
+                    sqlstate = (
+                        getattr(exc_info.value.orig, "sqlstate", None)
+                        or getattr(exc_info.value.orig, "pgcode", None)
+                    )
+                    assert sqlstate == "55P03", (
+                        "authority mutation must be blocked by the runtime snapshot "
+                        f"barrier, not by an unrelated database error: {sqlstate!r}"
+                    )
+                finally:
+                    await writer_tx.rollback()
+        finally:
+            await reader_tx.rollback()
 
 
 @pytest.mark.asyncio

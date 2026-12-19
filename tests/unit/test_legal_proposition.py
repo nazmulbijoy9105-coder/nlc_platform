@@ -610,6 +610,7 @@ def test_runtime_authorization_requires_persisted_latest_revision_and_database_p
             "_runtime_latest_revision": True,
             "_runtime_reviewer_qualification_verified": True,
             "_runtime_source_artifacts_verified": True,
+            "expires_at": "2099-12-31T23:59:59+00:00",
         },
     )
     authorized = proposition_authorization_status(

@@ -1,0 +1,113 @@
+"""Behavioral PostgreSQL checks for runtime legal-authority serialization."""
+
+import uuid
+
+import pytest
+from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models.database import set_admin_context
+
+pytestmark = pytest.mark.integration
+
+
+@pytest.mark.asyncio
+async def test_runtime_snapshot_holds_shared_barrier_against_writer(test_engine):
+    async with test_engine.connect() as reader_connection:
+        await reader_connection.begin()
+        reader = AsyncSession(
+            bind=reader_connection, expire_on_commit=False,
+            join_transaction_mode="control_fully",
+        )
+        try:
+            await set_admin_context(reader)
+            await reader.execute(
+                text("SELECT public.nlc_lock_runtime_legal_propositions()")
+            )
+
+            async with test_engine.connect() as writer_connection:
+                await writer_connection.begin()
+                writer = AsyncSession(
+                    bind=writer_connection, expire_on_commit=False,
+                    join_transaction_mode="control_fully",
+                )
+                try:
+                    await set_admin_context(writer)
+                    can_write = await writer.scalar(
+                        text("SELECT pg_try_advisory_xact_lock(918273645)")
+                    )
+                    assert can_write is False
+
+                    await reader.commit()
+
+                    can_write_after_reader_finishes = await writer.scalar(
+                        text("SELECT pg_try_advisory_xact_lock(918273645)")
+                    )
+                    assert can_write_after_reader_finishes is True
+                finally:
+                    await writer.rollback()
+                    await writer.close()
+        finally:
+            await reader.close()
+            if reader.in_transaction():
+                await reader.rollback()
+
+
+@pytest.mark.asyncio
+async def test_source_and_reviewer_mutation_triggers_share_runtime_barrier(db):
+    expected = {
+        "legal_sources": "legal_sources_runtime_authority_barrier",
+        "legal_reviewer_qualification_registry":
+            "legal_reviewer_qualification_runtime_authority_barrier",
+    }
+    for table, trigger in expected.items():
+        result = await db.execute(
+            text(
+                "SELECT EXISTS ("
+                " SELECT 1 FROM pg_trigger t "
+                " JOIN pg_class c ON c.oid = t.tgrelid "
+                " JOIN pg_namespace n ON n.oid = c.relnamespace "
+                " WHERE n.nspname = 'public' AND c.relname = :table "
+                " AND t.tgname = :trigger AND NOT t.tgisinternal"
+                ")"
+            ),
+            {"table": table, "trigger": trigger},
+        )
+        assert result.scalar_one() is True
+
+
+@pytest.mark.asyncio
+async def test_legacy_evaluation_insert_is_rejected_and_locked_runtime_insert_is_allowed(
+    db, db_company,
+):
+    async def insert_evaluation_run():
+        await db.execute(
+            text(
+                "INSERT INTO public.compliance_evaluation_runs "
+                "(id, company_id, score, risk_band, calculated_at, engine_version, "
+                "score_hash, evaluation_status, trigger_source, active_flags_count, "
+                "black_flags_count, flags_snapshot) "
+                "VALUES (:id, :company_id, NULL, 'NOT_EVALUATED', now(), "
+                "'compatibility-test', :score_hash, 'NOT_RELEASED', 'TEST', 0, 0, "
+                "'[]'::jsonb)"
+            ),
+            {
+                "id": uuid.uuid4(),
+                "company_id": db_company.id,
+                "score_hash": "a" * 64,
+            },
+        )
+
+    # This is the old-binary path: no snapshot-lock function was called.
+    with pytest.raises(DBAPIError):
+        async with db.begin_nested():
+            await insert_evaluation_run()
+
+    # This is the upgraded path: the database lock function sets the marker
+    # consumed by the BEFORE INSERT compatibility trigger.
+    async with db.begin_nested():
+        await db.execute(
+            text("SELECT public.nlc_lock_runtime_legal_propositions()")
+        )
+        await insert_evaluation_run()

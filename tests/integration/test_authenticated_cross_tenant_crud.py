@@ -173,6 +173,9 @@ async def test_authenticated_api_uses_database_membership_not_jwt_company_claims
     )
 
     await set_admin_context(db_for_user)
+    # Synthetic historical runs must satisfy the same transaction-local
+    # snapshot compatibility fence as production evaluation writes.
+    await db_for_user.execute(text("SELECT public.nlc_lock_runtime_legal_propositions()"))
     db_for_user.add_all([company_a, company_b])
     await db_for_user.flush()
     db_for_user.add(

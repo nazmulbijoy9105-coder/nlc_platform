@@ -227,8 +227,44 @@ def test_product_owner_black_override_without_source_verification_is_withheld(mo
     assert engine_module.legal_score_is_released() is False
     assert result.override_applied is False
     assert result.black_flag_count == 0
-    assert result.final_score == 100
+    assert result.final_score is None
+    assert result.raw_total is None
+    assert result.exposure_band is None
+    assert result.override_reason == "LEGAL_SCORE_RELEASE_GATE_CLOSED"
     assert result.risk_band == Severity.NOT_EVALUATED
+
+
+
+def test_lifecycle_stage_ignores_unverified_or_unauthorized_severity_flags():
+    engine = NLCRuleEngine()
+    profile = _profile(agm_count=1)
+    engine._flags = [ComplianceFlag(
+        rule_id="AGM-001",
+        flag_code="UNVERIFIED_RED",
+        severity=Severity.RED,
+        score_impact=0,
+        revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+        description="Unverified test allegation.",
+        statutory_basis="Test only.",
+        state=RuleState.UNKNOWN,
+        eval_state="UNKNOWN",
+    ), ComplianceFlag(
+        rule_id="INC-003",
+        flag_code="UNAUTHORIZED_BLACK",
+        severity=Severity.BLACK,
+        score_impact=0,
+        revenue_tier=RevenueTier.CORPORATE_RESCUE,
+        description="Unauthorized test allegation.",
+        statutory_basis="Test only.",
+        state=RuleState.NON_COMPLIANT,
+        eval_state="VIOLATION",
+        is_black_override=True,
+        detail={"statutory_finding_authorized": False},
+    )]
+    assert (
+        engine._determine_lifecycle_stage(profile)
+        == engine_module.LifecycleStage.ANNUAL_COMPLIANCE_CYCLE
+    )
 
 
 def test_source_verified_product_authorized_black_override_is_honoured(monkeypatch):
@@ -298,8 +334,11 @@ def test_verified_moa_absence_can_be_evaluated_as_a_breach():
         today=date(2026, 11, 3),
     )
     flag = _flag(result, "INC-001")
-    assert flag.state == RuleState.NON_COMPLIANT
-    assert flag.score_impact == 15
+    assert flag.state == RuleState.UNKNOWN
+    assert flag.eval_state == "UNKNOWN"
+    assert flag.score_impact == 0
+    assert flag.detail["candidate_state"] == RuleState.NON_COMPLIANT.value
+    assert flag.detail["candidate_score_impact"] == 15
 
 
 def test_two_verified_directors_with_unknown_subsidiary_status_are_not_black():
@@ -362,8 +401,9 @@ def test_private_subsidiary_of_public_company_requires_three_verified_directors(
         today=date(2026, 11, 3),
     )
     flag = _flag(result, "INC-003")
-    assert flag.state == RuleState.NON_COMPLIANT
-    assert flag.is_black_override is True
+    assert flag.state == RuleState.UNKNOWN
+    assert flag.is_black_override is False
+    assert flag.detail["candidate_state"] == RuleState.NON_COMPLIANT.value
     assert flag.detail["required"] == 3
 
 
@@ -396,7 +436,8 @@ def test_agm_quorum_requires_verified_attendance_and_quorum_basis():
         today=date(2026, 11, 3),
     )
     flag = _flag(result, "AGM-005")
-    assert flag.state == RuleState.NON_COMPLIANT
+    assert flag.state == RuleState.UNKNOWN
+    assert flag.detail["candidate_state"] == RuleState.NON_COMPLIANT.value
     # AGM-005 is owner-approved; company-specific attendance and quorum facts remain evidence-gated.
     assert "AGM-005" in engine_module.VERIFIED_RULE_IDS
     # Company evidence may establish the factual finding, but no rule is
@@ -466,7 +507,8 @@ def test_public_company_requires_three_verified_directors():
         today=date(2026, 11, 3),
     )
     flag = _flag(result, "INC-003")
-    assert flag.state == RuleState.NON_COMPLIANT
+    assert flag.state == RuleState.UNKNOWN
+    assert flag.detail["candidate_state"] == RuleState.NON_COMPLIANT.value
     assert flag.detail["required"] == 3
 
 
@@ -650,7 +692,8 @@ def test_short_agm_notice_with_verified_absence_of_consent_is_defective():
         today=date(2026, 11, 3),
     )
     flag = _flag(result, "AGM-003")
-    assert flag.state == RuleState.NON_COMPLIANT
+    assert flag.state == RuleState.UNKNOWN
+    assert flag.detail["candidate_state"] == RuleState.NON_COMPLIANT.value
 
 
 
@@ -946,7 +989,11 @@ def test_product_scoring_is_withheld_while_source_verification_remains_empty(mon
         }),
     )
     score = NLCRuleEngine()._calculate_score([], profile)
-    assert score.final_score == 100
+    assert score.final_score is None
+    assert score.raw_total is None
+    assert score.agm_score is None
+    assert score.exposure_band is None
+    assert score.override_reason == "LEGAL_SCORE_RELEASE_GATE_CLOSED"
     assert score.risk_band == Severity.NOT_EVALUATED
     assert score.override_applied is False
 
@@ -1035,8 +1082,10 @@ def test_verified_charge_satisfaction_uses_twenty_one_day_form_xxviii_deadline()
         today=date(2026, 10, 23),
     )
     flag = _flag(result, "CHG-001")
-    assert flag.state == RuleState.NON_COMPLIANT
-    assert flag.eval_state == "VIOLATION"
+    assert flag.state == RuleState.UNKNOWN
+    assert flag.eval_state == "UNKNOWN"
+    assert flag.detail["candidate_state"] == RuleState.NON_COMPLIANT.value
+    assert flag.detail["candidate_eval_state"] == "VIOLATION"
     assert flag.detail["statutory_deadline"] == "2026-10-22"
     assert flag.detail["days_overdue"] == 1
     assert flag.detail["form"] == "Form XXVIII"
@@ -1199,8 +1248,10 @@ def test_verified_charge_registration_uses_section_159_twenty_one_day_deadline()
         today=date(2026, 10, 23),
     )
     flag = _flag(result, "CAP-002")
-    assert flag.state == RuleState.NON_COMPLIANT
-    assert flag.eval_state == "VIOLATION"
+    assert flag.state == RuleState.UNKNOWN
+    assert flag.eval_state == "UNKNOWN"
+    assert flag.detail["candidate_state"] == RuleState.NON_COMPLIANT.value
+    assert flag.detail["candidate_eval_state"] == "VIOLATION"
     assert flag.detail["statutory_deadline"] == "2026-10-22"
     assert flag.detail["days_overdue"] == 1
     assert flag.detail["form"] == "Form XVIII"
@@ -1214,8 +1265,10 @@ def test_subsequent_agm_violation_reports_statutory_deadline_and_basis_metadata(
     )
     result = NLCRuleEngine().evaluate(profile, today=date(2026, 9, 2))
     flag = _flag(result, "AGM-002")
-    assert flag.state == RuleState.NON_COMPLIANT
-    assert flag.eval_state == "VIOLATION"
+    assert flag.state == RuleState.UNKNOWN
+    assert flag.eval_state == "UNKNOWN"
+    assert flag.detail["candidate_state"] == RuleState.NON_COMPLIANT.value
+    assert flag.detail["candidate_eval_state"] == "VIOLATION"
     assert flag.detail["deadline"] == "2026-09-01"
     assert flag.detail["basis"] == "15_MONTH_INTERVAL"
     assert flag.detail["interval_deadline"] == "2026-09-01"

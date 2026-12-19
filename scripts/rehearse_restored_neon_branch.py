@@ -17,6 +17,8 @@ from pathlib import Path
 from typing import Any
 
 import asyncpg
+from alembic.config import Config
+from alembic.script import ScriptDirectory
 
 from app.db_url import prepare_asyncpg_connection
 
@@ -25,7 +27,19 @@ EXPECTED_BRANCH_ID = "br-little-cake-aovrrz0y"
 EXPECTED_DATABASE = "neondb"
 EXPECTED_START_REVISION = "0042_dedup_key"
 EXPECTED_PRE_IDENTITY_REVISION = "0114_annual_return_filing_status_provenance"
-EXPECTED_HEAD_REVISION = "0132_merge_legal_traceability_and_candidate_ledger"
+def _repository_head_revision() -> str:
+    """Return the sole head in this checkout's Alembic revision graph."""
+    root = Path(__file__).resolve().parents[1]
+    config = Config(str(root / "alembic.ini"))
+    heads = ScriptDirectory.from_config(config).get_heads()
+    if len(heads) != 1:
+        raise RuntimeError(
+            f"Repository migration graph must have exactly one head; found {heads!r}."
+        )
+    return heads[0]
+
+
+EXPECTED_HEAD_REVISION = _repository_head_revision()
 EXPECTED_LEGACY_RULE_FINGERPRINTS = {
     "INC-001": (
         (

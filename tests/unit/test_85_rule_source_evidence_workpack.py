@@ -52,9 +52,12 @@ def test_85_rule_source_evidence_workpack_is_complete_as_an_inventory_and_fail_c
         assert source["reviewed_at"] is None
         assert source["reviewer_decision_reference"] is None
         if rule["rule_id"] == "INC-006":
-            assert source.get("source_capture_sha256") is None
-            assert source["source_capture_status"] == "SOURCE_NOT_ARCHIVED"
-            missing_capture_ids.append(rule["rule_id"])
+            assert source.get("source_capture_sha256") == (
+                "42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c"
+            )
+            assert source["source_capture_status"] == "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
+            assert source["source_capture_source_id"] == "BD_BIDA_PROCEDURE_2023_29_MAY"
+            captured_rule_ids.append(rule["rule_id"])
         else:
             capture_hash = source.get("source_capture_sha256")
             assert isinstance(capture_hash, str) and len(capture_hash) == 64
@@ -90,8 +93,45 @@ def test_85_rule_source_evidence_workpack_is_complete_as_an_inventory_and_fail_c
             assert role["collection_procedure"]
             assert role["verification_standard"]
 
-    assert missing_capture_ids == ["INC-006"]
-    assert len(captured_rule_ids) == 84
+    assert missing_capture_ids == []
+    assert len(captured_rule_ids) == 85
+
+    # The archived Companies Act HTML is pinned to its checked-in SHA256SUMS.
+    checksum_text = (ROOT / "capture/companies_act_1994/SHA256SUMS.txt").read_text(
+        encoding="utf-8"
+    )
+    act_capture_hash = checksum_text.split()[0]
+    act_capture_rules = [
+        rule for rule in data["rules"]
+        if rule["source_validation"].get("source_capture_source_id")
+        == "SRC-618b6f0bce839c6c"
+    ]
+    assert len(act_capture_rules) == 66
+    for rule in act_capture_rules:
+        source = rule["source_validation"]
+        assert source["source_capture_sha256"] == act_capture_hash
+        assert rule["source_document_hash"] == act_capture_hash
+        assert source["source_capture_status"] == "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
+    source_hash_register = json.loads(
+        (ROOT / "docs/legal/85_rule_source_hash_register_v1.json").read_text(encoding="utf-8")
+    )
+    captured_source = next(
+        item for item in source_hash_register["sources"]
+        if item["source_id"] == "SRC-618b6f0bce839c6c"
+    )
+    assert captured_source["sha256"] == act_capture_hash
+    assert captured_source["retrieved_at_utc"] == "2026-12-14T01:51:45Z"
+    assert captured_source["artifact_path"] == "capture/companies_act_1994/act-print-788.html"
+
+    authority_register = json.loads(
+        (ROOT / "docs/legal/85_rule_consolidated_authority_register_v1.json").read_text(encoding="utf-8")
+    )
+    authority_by_id = {item["rule_id"]: item for item in authority_register["rules"]}
+    for rule in act_capture_rules:
+        authority_rule = authority_by_id[rule["rule_id"]]
+        assert authority_rule["source_hash"] == act_capture_hash
+        assert authority_rule["source_hash_source_id"] == "SRC-618b6f0bce839c6c"
+        assert authority_rule["source_hash_status"] == "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
 
     # The October 2026 Bangladesh Bank circular supersedes GFET-2018 Vol.1
     # except monthly reporting in Vol.2; the exact FX-001 mapping stays open.
@@ -167,6 +207,8 @@ def test_85_rule_source_evidence_workpack_is_complete_as_an_inventory_and_fail_c
     assert data["coverage"]["independently_verified_issuers"] == 0
     assert data["coverage"]["complete_fact_to_evidence_mappings"] == 0
     assert data["coverage"]["approved_rules"] == 0
+    assert data["coverage"]["rules_with_primary_source_hash"] == 85
+    assert data["coverage"]["rules_without_primary_source_hash"] == 0
     assert data["coverage"]["seed_rule_claims"] == 85
     assert data["coverage"]["seed_fact_candidate_rules"] == 85
     assert data["coverage"]["fact_inventory_rules"] == 85
