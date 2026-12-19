@@ -101,7 +101,6 @@ def _deadline_definition_has_current_approval(
         and metadata.get("decision_basis") == "AUTHENTICATED_SUPER_ADMIN_PRODUCT_OWNER"
         and metadata.get("product_release_state") == "ACTIVE"
         and metadata.get("accepted_rule_id") == definition.rule_id
-        and metadata.get("deadline_definition_id") == str(definition.id)
         and metadata.get("source_authentication_id") == str(authentication.id)
         and metadata.get("source_authentication_status") == authentication.authentication_status
         and metadata.get("source_authentication_artifact_sha256") == authentication.artifact_sha256
