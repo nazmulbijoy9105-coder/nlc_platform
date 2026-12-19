@@ -99,6 +99,7 @@ def _deadline_definition_has_current_approval(
         and authentication.artifact_sha256 == source.artifact_sha256
         and authentication.authenticated_by != event.actor_id
         and metadata.get("decision_basis") == "AUTHENTICATED_SUPER_ADMIN_PRODUCT_OWNER"
+        and metadata.get("reviewer_id") == str(event.actor_id)
         and metadata.get("product_release_state") == "ACTIVE"
         and metadata.get("accepted_rule_id") == definition.rule_id
         and metadata.get("source_authentication_id") == str(authentication.id)
