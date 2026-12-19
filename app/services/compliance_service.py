@@ -20,6 +20,7 @@ AI Constitution Article 1: Rule engine output is immutable — AI cannot alter i
 from __future__ import annotations
 
 import hashlib
+import json
 import logging
 import uuid
 from collections.abc import Mapping
@@ -1099,6 +1100,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
             applicability_results=applicability_results,
             catalogue_snapshot=catalogue_rows,
             catalogue_identity_conflicts=catalogue_identity_conflicts,
+            informational_flags=informational_flags,
         )
 
         logger.info(
@@ -1405,6 +1407,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
         applicability_results: dict[str, dict] | None = None,
         catalogue_snapshot: list[LegalRule] | None = None,
         catalogue_identity_conflicts: dict[str, dict] | None = None,
+        informational_flags: list[dict] | None = None,
     ) -> tuple[ComplianceEvaluationRun, RescueWorkflowOutcome]:
         """
         Persist all evaluation results to DB atomically.
@@ -1621,6 +1624,30 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 )
                 self.db.add(new_flag)
                 collected_new_flags.append(new_flag)
+
+        # Bind the snapshot to the exact catalogue rows used by this run.
+        if catalogue_snapshot is None:
+            catalogue_result = await self.db.execute(
+                select(LegalRule).order_by(LegalRule.rule_id)
+            )
+            catalogue_rows_for_ledger = list(catalogue_result.scalars().all())
+        else:
+            catalogue_rows_for_ledger = catalogue_snapshot
+        catalogue_binding_payload = _rjsc_catalogue_binding_snapshot(
+            catalogue_rows_for_ledger,
+            catalogue_identity_conflicts or {},
+        )
+        rule_registry_hash = hashlib.sha256(
+            json.dumps(
+                catalogue_binding_payload,
+                sort_keys=True,
+                separators=(",", ":"),
+                ensure_ascii=False,
+                default=str,
+            ).encode("utf-8")
+        ).hexdigest()
+        from app.rule_engine.deadlines import active_deadline_table_hash
+        deadline_table_hash = active_deadline_table_hash()
 
         # ── Score snapshot (monthly, append-only, tamper-evident) ──
         snapshot_month = today.replace(day=1)
@@ -1856,13 +1883,6 @@ class ComplianceService(BaseService[ComplianceFlag]):
 
         # Persist against the exact catalogue rows used to bind the engine.
         # Never reload here: a concurrent catalogue edit must not rewrite this run.
-        if catalogue_snapshot is None:
-            catalogue_result = await self.db.execute(
-                select(LegalRule).order_by(LegalRule.rule_id)
-            )
-            catalogue_rows_for_ledger = list(catalogue_result.scalars().all())
-        else:
-            catalogue_rows_for_ledger = catalogue_snapshot
         active_legal_rules = _active_catalogue_rows_for_rjsc_ledger(
             catalogue_rows_for_ledger
         )
@@ -1876,22 +1896,6 @@ class ComplianceService(BaseService[ComplianceFlag]):
             )
         )
         rule_outcomes_hash = hash_rule_outcomes_snapshot(rule_outcomes_snapshot)
-
-        catalogue_binding_payload = _rjsc_catalogue_binding_snapshot(
-            catalogue_rows_for_ledger,
-            catalogue_identity_conflicts or {},
-        )
-        rule_registry_hash = hashlib.sha256(
-            json.dumps(
-                catalogue_binding_payload,
-                sort_keys=True,
-                separators=(",", ":"),
-                ensure_ascii=False,
-                default=str,
-            ).encode("utf-8")
-        ).hexdigest()
-        from app.rule_engine.deadlines import active_deadline_table_hash
-        deadline_table_hash = active_deadline_table_hash()
 
         evaluation_hash = calculate_evaluation_score_hash(
             previous_hash=previous_hash,

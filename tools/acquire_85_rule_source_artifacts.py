@@ -15,6 +15,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 import urllib.error
 import urllib.request
+import ssl
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
@@ -97,11 +98,22 @@ def acquire(item: dict, out: Path) -> dict:
         return {**item, "status": "REJECTED_NON_ALLOWLISTED_ISSUER_HOST"}
     headers = {"User-Agent": "NLC-85-Rule-Source-Acquisition/1.0"}
     last_error = None
-    for attempt in range(1, 3):
+    for attempt in range(1, 4):
         try:
             request = urllib.request.Request(url, headers=headers)
             retrieved = datetime.now(timezone.utc).isoformat()
-            with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+            if attempt == 1:
+                context = ssl.create_default_context()
+            else:
+                # Some official issuer hosts reject the runner's default TLS
+                # negotiation. Retry with an explicit TLS 1.2 context; keep
+                # certificate verification enabled and never downgrade to HTTP.
+                context = ssl.create_default_context()
+                context.minimum_version = ssl.TLSVersion.TLSv1_2
+                context.maximum_version = ssl.TLSVersion.TLSv1_2
+            with urllib.request.urlopen(
+                request, timeout=TIMEOUT_SECONDS, context=context
+            ) as response:
                 final_url = response.geturl()
                 final_host = (urlparse(final_url).hostname or "").lower()
                 if final_host not in ALLOWED_HOSTS:
@@ -124,7 +136,7 @@ def acquire(item: dict, out: Path) -> dict:
                 }
         except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
             last_error = str(exc)
-            if attempt < 2:
+            if attempt < 3:
                 time.sleep(attempt * 2)
     return {**item, "status": "DOWNLOAD_FAILED", "error": last_error}
 

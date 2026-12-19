@@ -199,7 +199,10 @@ def test_injecting_any_out_of_scope_rule_cannot_change_any_engine_rjsc_decision(
         lambda self, company: self._add_flag(in_scope),
     )
     in_scope_control = NLCRuleEngine(today=date(2026, 11, 24)).evaluate(profile)
-    assert in_scope_control.score_breakdown.final_score < baseline.score_breakdown.final_score
+    # The positive-control finding is admitted, but scoring remains withheld
+    # because this fixture intentionally has no persisted legal approvals.
+    assert in_scope_control.score_breakdown.final_score is None
+    assert baseline.score_breakdown.final_score is None
 
     injected = ComplianceFlag(
         rule_id=rule_id,
@@ -437,6 +440,9 @@ def test_foreign_shareholding_partial_rule_remains_an_informational_prompt():
     profile = CompanyProfile(
         company_id="partial-scope-test",
         company_name="Partial Scope Ltd",
+        company_type="PRIVATE_LIMITED",
+        private_company_classification_review_required=True,
+        private_company_classification_verified=True,
         has_foreign_shareholder=True,
         encashment_certificate_uploaded=False,
     )

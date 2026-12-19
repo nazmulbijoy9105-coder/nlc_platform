@@ -2115,6 +2115,9 @@ class NLCRuleEngine:
         return c.agm_extension_granted_until
 
     def _run_agm_rules(self, c: CompanyProfile) -> None:
+        # Always initialise the verified-fact set: court-order evidence is optional,
+        # but first-AGM deadline anchoring below also depends on verified dates.
+        verified_keys = set(getattr(c, "verified_fact_keys", ()) or ())
         # Section 81 deadlines depend on a complete, verified AGM history.
         # Missing history is an explicit UNKNOWN review state, not an assumed
         # absence of meetings and not a deadline breach.
@@ -3194,19 +3197,20 @@ class NLCRuleEngine:
 # ───────────────────────────────────────────────────────────────────
     def _run_director_rules(self, c: CompanyProfile) -> None:
         for change in c.director_changes:
-            deadline_rule_id = (
-                "DIR-001" if change.event_type == "appointment"
-                else "DIR-002" if change.event_type in ("resignation", "removal", "death")
-                else None
-            )
+            if change.event_type == "appointment":
+                rule_id = "DIR-001"
+            elif change.event_type in ("resignation", "removal", "death"):
+                rule_id = "DIR-002"
+            else:
+                rule_id = None
             if (
                 change.event_date is None
                 or not change.event_date_verified
                 or not change.event_date_evidence_ref
             ):
-                if deadline_rule_id is not None:
+                if rule_id is not None:
                     self._add_flag(ComplianceFlag(
-                        rule_id=deadline_rule_id,
+                        rule_id=rule_id,
                         flag_code="DIRECTOR_EVENT_DATE_INSUFFICIENT_DATA",
                         severity=Severity.NOT_EVALUATED,
                         score_impact=0,
@@ -3224,7 +3228,7 @@ class NLCRuleEngine:
             delay = (self.today - change.event_date).days
             director_deadline_status = (
                 evaluate_deadline(
-                    deadline_rule_id,
+                    rule_id,
                     change.event_date,
                     (
                         change.form_filed_date
@@ -3239,7 +3243,7 @@ class NLCRuleEngine:
                     ),
                     event_type=CalendarEventType.FORM_XII,
                 )
-                if deadline_rule_id is not None
+                if rule_id is not None
                 else DeadlineStatus.INSUFFICIENT_DATA
             )
 
@@ -3249,7 +3253,7 @@ class NLCRuleEngine:
                 or not change.form_filed_evidence_ref
             ):
                 self._add_flag(ComplianceFlag(
-                    rule_id=deadline_rule_id or "DIR-001",
+                    rule_id="DIR-001",
                     flag_code="DIRECTOR_FORM_XII_STATUS_UNKNOWN",
                     severity=Severity.NOT_EVALUATED,
                     score_impact=0,
@@ -5542,9 +5546,19 @@ class NLCRuleEngine:
         flags = filter_rjsc_items(flags)
         active = [f for f in flags if not f.resolved and f.conditional_applies]
 
+        # Every in-scope product scoring rule needs a current persisted
+        # approval before even internal score deductions are calculated.
+        # This gate is independent of whether a rule emitted an adverse finding.
+        approval_snapshot_complete = persisted_scoring_approval_snapshot_complete(
+            company
+        )
         # One eligibility filter and one category-cap implementation are
         # shared with the pre-escalation score to prevent calculation drift.
-        scored = self._eligible_scoring_flags(flags)
+        scored = (
+            self._eligible_scoring_flags(flags)
+            if approval_snapshot_complete
+            else []
+        )
         deductions = self._category_deductions(scored)
         tax_ded = deductions["TAX"]
         agm_ded = deductions["AGM"]
@@ -5566,9 +5580,6 @@ class NLCRuleEngine:
         # product scoring rule, not only rules that happen to produce an adverse
         # finding in this evaluation. This prevents an unapproved/expired rule
         # from being silently omitted when its facts are currently uneventful.
-        approval_snapshot_complete = persisted_scoring_approval_snapshot_complete(
-            company
-        )
         release_authorized = bool(
             legal_score_is_released()
             and approval_snapshot_complete
