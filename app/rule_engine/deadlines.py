@@ -199,7 +199,8 @@ def evaluate(
     active_definitions = _ACTIVE_DEFINITIONS if definitions is None else tuple(definitions)
     rows = [
         row for row in active_definitions
-        if row.rule_id == rule_id and _matches_event_type(row, event_type)
+        if row.rule_id == rule_id
+        and _definition_applies(row, event_date, event_type, timezone)
     ]
     if len(rows) != 1:
         return DeadlineStatus.INSUFFICIENT_DATA
@@ -262,13 +263,17 @@ def validate_deadline_registry(
             "deadline definitions exist for rules classified with no deadline: "
             f"{invalid_no_deadline}"
         )
-    by_id: dict[str, list[DeadlineDefinition]] = {}
+    by_id: dict[tuple[str, str], list[DeadlineDefinition]] = {}
     for row in rows:
-        by_id.setdefault(row.rule_id, []).append(row)
-    duplicates = sorted(rule_id for rule_id, matches in by_id.items() if len(matches) != 1)
+        by_id.setdefault((row.rule_id, row.event_type), []).append(row)
+    duplicates = sorted(
+        f"{rule_id}:{event_type}"
+        for (rule_id, event_type), matches in by_id.items()
+        if len(matches) != 1
+    )
     if duplicates:
         raise RuntimeError(
-            "deadline registry contains ambiguous duplicate definitions: "
+            "deadline registry contains ambiguous duplicate rule/event definitions: "
             f"{duplicates}"
         )
     # Missing definitions intentionally remain absent. evaluate() returns
@@ -279,24 +284,35 @@ def _matches_event_type(definition: DeadlineDefinition, event_type: str | None) 
     return event_type is None or not definition.event_type or definition.event_type == event_type
 
 
+def _definition_applies(
+    definition: DeadlineDefinition,
+    event_date: date | datetime | None,
+    event_type: str | None,
+    timezone: str,
+) -> bool:
+    if not _matches_event_type(definition, event_type):
+        return False
+    if event_date is None:
+        return True
+    local_event = _local_date(event_date, timezone)
+    return bool(
+        (definition.effective_from is None or definition.effective_from <= local_event)
+        and (definition.effective_to is None or local_event <= definition.effective_to)
+    )
+
+
 def get_deadline_definition(
     rule_id: str,
     event_date: date | datetime | None = None,
     *,
     event_type: str | None = None,
+    timezone: str = DEFAULT_TIMEZONE,
 ) -> DeadlineDefinition | None:
     """Return the unique loaded definition matching rule, event and operative date."""
     rows = [
         row for row in _ACTIVE_DEFINITIONS
-        if row.rule_id == rule_id and _matches_event_type(row, event_type)
+        if row.rule_id == rule_id and _definition_applies(row, event_date, event_type, timezone)
     ]
-    if event_date is not None:
-        local_event = _local_date(event_date, DEFAULT_TIMEZONE)
-        rows = [
-            row for row in rows
-            if (row.effective_from is None or row.effective_from <= local_event)
-            and (row.effective_to is None or local_event <= row.effective_to)
-        ]
     return rows[0] if len(rows) == 1 else None
 
 
@@ -310,7 +326,9 @@ def deadline_due_date_for_rule(
     """Return the due date from the active table snapshot; unresolved rows fail closed."""
     if event_date is None:
         return None
-    definition = get_deadline_definition(rule_id, event_date, event_type=event_type)
+    definition = get_deadline_definition(
+        rule_id, event_date, event_type=event_type, timezone=timezone
+    )
     if definition is None:
         return None
     if (
