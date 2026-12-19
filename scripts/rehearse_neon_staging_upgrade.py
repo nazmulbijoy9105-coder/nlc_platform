@@ -82,11 +82,12 @@ def _connect_args(raw: str) -> tuple[str, dict]:
     return dsn, args
 
 
-async def _bootstrap_roles(owner_url: str) -> tuple[str, str]:
+async def _bootstrap_roles(owner_url: str) -> tuple[str, str, str]:
     # SQL-created roles do not inherit Neon’s neon_superuser membership. API-
     # created roles do, so do not use the Neon role-creation endpoint here.
     migration_password = secrets.token_hex(32)
     audit_password = secrets.token_hex(32)
+    app_password = secrets.token_hex(32)
     dsn, args = _connect_args(owner_url)
     connection = await asyncpg.connect(dsn, **args)
     try:
@@ -98,7 +99,7 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str]:
                     CREATE ROLE nlc_migration_owner NOLOGIN;
                 END IF;
                 IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'nlc_app_role') THEN
-                    CREATE ROLE nlc_app_role NOLOGIN;
+                    CREATE ROLE nlc_app_role LOGIN;
                 END IF;
                 IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'nlc_migration_user') THEN
                     CREATE ROLE nlc_migration_user LOGIN;
@@ -136,7 +137,7 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str]:
                 NOLOGIN NOCREATEDB NOCREATEROLE
                 NOINHERIT NOREPLICATION BYPASSRLS;
             ALTER ROLE nlc_app_role
-                NOLOGIN NOCREATEDB NOCREATEROLE
+                LOGIN NOCREATEDB NOCREATEROLE
                 NOINHERIT NOREPLICATION NOBYPASSRLS;
             ALTER ROLE nlc_migration_user
                 LOGIN NOCREATEDB NOCREATEROLE
@@ -163,6 +164,7 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str]:
         for role_name, password in (
             ("nlc_migration_user", migration_password),
             ("nlc_ci_audit_role", audit_password),
+            ("nlc_app_role", app_password),
         ):
             password_statement = await connection.fetchval(
                 "SELECT format('ALTER ROLE %I PASSWORD %L', $1, $2)",
@@ -192,6 +194,8 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str]:
                   WHERE rolname = 'nlc_ci_audit_role') AS audit_bypasses_rls,
                 pg_has_role('nlc_ci_audit_role', 'neon_superuser', 'MEMBER')
                     AS audit_has_neon_superuser,
+                (SELECT rolcanlogin FROM pg_roles
+                  WHERE rolname = 'nlc_app_role') AS app_can_login,
                 (SELECT rolsuper FROM pg_roles
                   WHERE rolname = 'nlc_app_role') AS app_is_superuser,
                 (SELECT rolbypassrls FROM pg_roles
@@ -211,6 +215,7 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str]:
             "audit_is_superuser": False,
             "audit_bypasses_rls": False,
             "audit_has_neon_superuser": False,
+            "app_can_login": True,
             "app_is_superuser": False,
             "app_bypasses_rls": False,
             "app_has_neon_superuser": False,
@@ -229,7 +234,7 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str]:
             raise RuntimeError("Neon migration role membership is not SET-only.")
     finally:
         await connection.close()
-    return migration_password, audit_password
+    return migration_password, audit_password, app_password
 
 
 async def _current_alembic_heads(owner_url: str) -> list[str]:
@@ -316,7 +321,7 @@ def main() -> None:
             raise RuntimeError("Disposable Neon child branch did not become ready.")
 
         owner_url = _connection_uri(branch_id, endpoint_id, "neondb_owner")
-        migration_password, audit_password = asyncio.run(_bootstrap_roles(owner_url))
+        migration_password, audit_password, app_password = asyncio.run(_bootstrap_roles(owner_url))
         owner_parts = make_url(owner_url)
         migration_url = owner_parts.set(
             username="nlc_migration_user",
@@ -326,24 +331,32 @@ def main() -> None:
             username="nlc_ci_audit_role",
             password=audit_password,
         ).render_as_string(hide_password=False)
+        app_url = owner_parts.set(
+            username="nlc_app_role",
+            password=app_password,
+        ).render_as_string(hide_password=False)
         report["migration_identity"] = asyncio.run(_check_database(migration_url))
         report["audit_identity"] = asyncio.run(_check_database(audit_url))
+        report["application_identity"] = asyncio.run(_check_database(app_url))
         if report["migration_identity"]["login_role"] != "nlc_migration_user":
             raise RuntimeError("Migration URI did not authenticate as nlc_migration_user.")
         if report["audit_identity"]["login_role"] != "nlc_ci_audit_role":
             raise RuntimeError("Audit URI did not authenticate as nlc_ci_audit_role.")
+        if report["application_identity"]["login_role"] != "nlc_app_role" or report["application_identity"]["current_role"] != "nlc_app_role":
+            raise RuntimeError("Application URI did not authenticate directly as nlc_app_role.")
 
         previous_env = {
             key: os.environ.get(key)
-            for key in ("DATABASE_URL", "APP_DATABASE_URL", "MIGRATION_DATABASE_URL", "ENVIRONMENT")
+            for key in ("DATABASE_URL", "APP_DATABASE_URL", "MIGRATION_DATABASE_URL", "ENVIRONMENT", "NLC_RLS_HMAC_SECRET")
         }
         previous_argv = sys.argv[:]
         previous_cwd = Path.cwd()
         try:
             os.environ.pop("DATABASE_URL", None)
-            os.environ.pop("APP_DATABASE_URL", None)
+            os.environ["APP_DATABASE_URL"] = app_url
             os.environ["MIGRATION_DATABASE_URL"] = migration_url
             os.environ["ENVIRONMENT"] = "production"
+            os.environ["NLC_RLS_HMAC_SECRET"] = secrets.token_hex(32)
             os.chdir(ROOT)
             alembic_config = Config(str(ROOT / "alembic.ini"))
             # Build the exact current-main schema first, then exercise the
@@ -364,6 +377,14 @@ def main() -> None:
                 raise RuntimeError(
                     f"Neon upgrade reached {current_heads!r}, expected only {EXPECTED_HEAD}."
                 )
+
+            from app.models.database import dispose_engine, verify_runtime_database_role
+            asyncio.run(verify_runtime_database_role())
+            asyncio.run(dispose_engine())
+            report["api_runtime_role_verified"] = True
+            from app.worker.celery_app import verify_worker_runtime_security
+            report["worker_runtime"] = verify_worker_runtime_security()
+            report["worker_runtime"]["database_login_role"] = report["application_identity"]["login_role"]
 
             os.environ["DATABASE_URL"] = audit_url
             sys.argv = [
