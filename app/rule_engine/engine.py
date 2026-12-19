@@ -3456,18 +3456,20 @@ class NLCRuleEngine:
                 and event.filing_form == "FORM_XV"
                 and event.filing_status_verified
                 and event.filing_status is False
+                and event.filing_evidence_ref
             ):
                 due_date = deadline_due_date_for_rule("SH-001", event.event_date)
                 if due_date is not None and self.today > due_date:
                     overdue_allotments.append((event, (self.today - due_date).days))
 
-            # SH-002 is PARTIAL in the current tracker. Preserve a neutral
-            # review prompt for verified missing certificates, without running
-            # a statutory deadline or issuing an adverse finding.
+            # SH-002 is PARTIAL. A missing certificate_issued field is not equivalent
+            # to failure to prepare certificates and keep them ready for delivery
+            # under s.158(1); preserve only a neutral counsel-review prompt.
             if (
                 event.event_type in {"ALLOTMENT", "TRANSFER_REGISTERED"}
                 and event.certificate_status_verified
                 and event.certificate_issued is False
+                and event.certificate_evidence_ref
                 and event.event_date <= self.today
             ):
                 overdue_certificates.append((event, delay))
@@ -3477,6 +3479,7 @@ class NLCRuleEngine:
                 and event.filing_form == "FORM_IV"
                 and event.filing_status_verified
                 and event.filing_status is False
+                and event.filing_evidence_ref
             ):
                 due_date = deadline_due_date_for_rule("SH-003", event.event_date)
                 if due_date is not None and self.today > due_date:
@@ -3519,16 +3522,19 @@ class NLCRuleEngine:
             event, delay = max(overdue_certificates, key=lambda item: item[1])
             self._add_flag(ComplianceFlag(
                 rule_id="SH-002",
-                flag_code="SHARE_CERTIFICATES_NOT_ISSUED",
-                severity=Severity.YELLOW if delay <= 120 else Severity.RED,
-                score_impact=5,
+                flag_code="SHARE_CERTIFICATE_READINESS_REQUIRES_REVIEW",
+                severity=Severity.NOT_EVALUATED,
+                score_impact=0,
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                 description=(
                     f"Verified {event.event_type.lower()} event {event.event_reference} "
-                    "has a verified missing share-certificate status requiring counsel review. "
-                    "This partial rule is informational only; no deadline breach is determined."
+                    "has a verified certificate-status issue requiring counsel review. "
+                    "The profile field does not establish whether the certificate was prepared and kept ready for delivery under s.158(1); "
+                    "this partial rule is informational only and determines no breach."
                 ),
-                statutory_basis="Section 158, Companies Act 1994 (Bangladesh)",
+                statutory_basis="Section 158(1), Companies Act 1994 (Bangladesh)",
+                state=RuleState.REQUIRES_LAWYER_JUDGMENT,
+                eval_state="UNKNOWN",
                 detail={
                     "event_reference": event.event_reference,
                     "event_type": event.event_type,
@@ -3908,7 +3914,7 @@ class NLCRuleEngine:
                 statutory_basis="Section 77, Companies Act 1994 (Bangladesh)",
                 state=RuleState.UNKNOWN,
                 eval_state="UNKNOWN",
-                detail={"delay_days_reported": delay, "deadline": deadline.isoformat(), "form": "Form VIII", "anchor_event": resolution_definition.anchor_event if resolution_definition else None},
+                detail={"delay_days_reported": delay, "deadline": deadline.isoformat(), "form": "Form VI", "anchor_event": resolution_definition.anchor_event if resolution_definition else None},
             ))
 
     # ───────────────────────────────────────────────────────────────────
@@ -4865,16 +4871,16 @@ class NLCRuleEngine:
                 rule_id="DIR-005", flag_code="DIRECTOR_INTEREST_REGISTER_REQUIRES_REVIEW",
                 severity=Severity.NOT_EVALUATED, score_impact=0,
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                description="The profile reports no director-interest register. Section 130 concerns disclosure of a director's interest in a company contract or arrangement; it does not by itself establish this generic register obligation. Verify the actual disclosure duty, Articles and records.",
-                statutory_basis="Companies Act 1994, Section 130 (director-interest disclosure); generic register duty/title requires legal reconciliation",
+                description="Section 130(1) requires disclosure of a director interest in a covered contract or arrangement; s.130(3) requires a separate register of covered contracts. Applicability depends on whether the contract/arrangement falls within s.130(1).",
+                statutory_basis="Sections 130(1), 130(3) and 130(4), Companies Act 1994 (Bangladesh)",
                 state=RuleState.REQUIRES_LAWYER_JUDGMENT, eval_state="UNKNOWN"))
         if c.register_of_contracts is False:
             self._add_flag(ComplianceFlag(
                 rule_id="DIR-006", flag_code="REGISTER_OF_CONTRACTS_REQUIRES_REVIEW",
                 severity=Severity.NOT_EVALUATED, score_impact=0,
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                description="The profile reports no register of contracts. No universal register duty has been established for this generic rule; verify the exact statutory provision, company Articles, contract category and evidence before any finding.",
-                statutory_basis="Companies Act 1994 and applicable Articles; exact register obligation requires counsel verification",
+                description="Section 130(3) requires a separate register only for contracts/arrangements covered by s.130(1), without a private-company exclusion. It is not a universal register of all contracts.",
+                statutory_basis="Sections 130(1) and 130(3), Companies Act 1994 (Bangladesh)",
                 state=RuleState.REQUIRES_LAWYER_JUDGMENT, eval_state="UNKNOWN"))
         if c.voluntary_winding_up:
             self._add_flag(ComplianceFlag(
@@ -5077,8 +5083,9 @@ class NLCRuleEngine:
     # MODULE: BOARD MEETINGS (Section 95, 96, 89)
     # ───────────────────────────────────────────────────────────────────
     def _run_board_meeting_rules(self, c: CompanyProfile) -> None:
-        # Companies Act 1994 section 96 applies to every company: at least one
-        # Board meeting every three months and at least four in each year.
+        # Section 96 ordinarily requires one Board meeting every three months
+        # and at least four in each year. One-person companies have a distinct
+        # half-yearly cadence under section 392চ (2020 Second Amendment).
         # This profile currently lacks a complete, verified meeting-history
         # ledger, so it cannot prove either compliance or breach. Keep the rule
         # visible as NOT_EVALUATED rather than infer a violation from a single
@@ -5095,10 +5102,11 @@ class NLCRuleEngine:
             score_impact=0,
             revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
             description=(
-                "Section 96 requires at least one Board meeting every three months "
-                "and at least four meetings per year. The complete, verified meeting "
-                "history and applicable period are not available in this profile; "
-                "no breach or compliance conclusion can be made."
+                "Section 96 ordinarily requires at least one Board meeting every "
+                "three months and at least four meetings per year. One-person companies "
+                "have a separate half-yearly cadence under section 392চ. Company type "
+                "and complete verified meeting history are unavailable; no breach or "
+                "compliance conclusion can be made."
             ),
             statutory_basis="Section 96, Companies Act 1994 (Bangladesh)",
             state=RuleState.REQUIRES_LAWYER_JUDGMENT,
@@ -5108,6 +5116,7 @@ class NLCRuleEngine:
                 if c.last_board_meeting_date else None,
                 "days_since_last_meeting": days_since,
                 "complete_verified_history_required": True,
+                "OPC_section_392_ch_applicability_must_be_checked": True,
             },
         ))
 
@@ -5197,11 +5206,13 @@ class NLCRuleEngine:
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                 description=(
                     "The company profile reports that financial statements were not "
-                    "filed. No authenticated RJSC filing search, filing receipt or "
-                    "registry-unavailability record is bound to this field. Verify "
-                    "the Section 190 filing obligation, the applicable AGM/last due "
-                    "date, the filing receipt and any correction or extension before "
-                    "determining a default."
+                    "filed. Section 190(1) runs 30 days from AGM presentation, or, "
+                    "where no AGM is held, from the latest date by which the AGM "
+                    "should have been held. Section 190(2) also requires the relevant "
+                    "statement where the balance sheet is not approved or the AGM "
+                    "is not held. No authenticated RJSC filing search, receipt or "
+                    "statutory due-date evidence is bound to this profile field; "
+                    "therefore this remains an evidence-review prompt, not a breach."
                 ),
                 statutory_basis="Section 190, Companies Act 1994 (Bangladesh)",
                 state=RuleState.UNKNOWN,
@@ -5213,7 +5224,8 @@ class NLCRuleEngine:
                     "required_evidence": [
                         "AUTHENTICATED_RJSC_FILING_SEARCH_OR_RESPONSE",
                         "FILING_RECEIPT_OR_ACKNOWLEDGEMENT",
-                        "AGM_OR_STATUTORY_DUE_DATE_EVIDENCE",
+                        "AGM_PRESENTATION_DATE_OR_LATEST_LAWFUL_AGM_DUE_DATE_IF_NO_AGM",
+                        "SECTION_190_2_NON_APPROVAL_OR_NO_AGM_STATEMENT_IF_APPLICABLE",
                         "EXTENSION_OR_COURT_ORDER_IF_ANY",
                     ],
                 },
@@ -6116,7 +6128,17 @@ class NLCRuleEngine:
         return 2              # Oct-Dec = Q2
 
     def _add_flag(self, flag: ComplianceFlag) -> None:
-        """Bind findings to the active catalogue and fail closed on identity drift."""
+        """Bind findings to the active catalogue and attach rule-specific evidence requirements."""
+        try:
+            from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
+            statutory_rule = STATUTORY_RULE_REGISTRY.get(flag.rule_id)
+            required_evidence = list(statutory_rule.evidence_required) if statutory_rule else []
+        except Exception:
+            required_evidence = []
+        if required_evidence:
+            detail = dict(flag.detail or {})
+            detail.setdefault("required_evidence", required_evidence)
+            flag.detail = detail
         if self._catalogue_binding_required:
             version = self._rule_versions.get(flag.rule_id)
             active = self._rule_active.get(flag.rule_id)
