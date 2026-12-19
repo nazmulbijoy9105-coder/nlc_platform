@@ -10,6 +10,9 @@ permissions:
 
 jobs:
   audit-role-memberships:
+    # Scheduled runs use main; manual runs are permitted only from main so
+    # untrusted branch code never receives the production audit credential.
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
