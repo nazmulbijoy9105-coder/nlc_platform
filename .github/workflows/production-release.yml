@@ -273,15 +273,21 @@ jobs:
           # logical schema and data dumps before accepting it as a recovery point.
           TEMP_DIR="$(mktemp -d)"
           trap 'rm -rf "$TEMP_DIR"' EXIT
-          command -v pg_dump >/dev/null
-          pg_dump --schema-only --no-owner --no-privileges --no-comments \
-            "$NEON_OWNER_DATABASE_URL" | sed -E '/^\\(restrict|unrestrict) /d' > "$TEMP_DIR/production-schema.sql"
-          pg_dump --schema-only --no-owner --no-privileges --no-comments \
-            "$BACKUP_DATABASE_URL" | sed -E '/^\\(restrict|unrestrict) /d' > "$TEMP_DIR/backup-schema.sql"
-          pg_dump --data-only --no-owner --no-privileges --no-comments \
-            "$NEON_OWNER_DATABASE_URL" | sed -E '/^\\(restrict|unrestrict) /d' > "$TEMP_DIR/production-data.sql"
-          pg_dump --data-only --no-owner --no-privileges --no-comments \
-            "$BACKUP_DATABASE_URL" | sed -E '/^\\(restrict|unrestrict) /d' > "$TEMP_DIR/backup-data.sql"
+          # Neon is PostgreSQL 18; use the matching client rather than an
+          # older runner-installed pg_dump that refuses newer server versions.
+          docker run --rm postgres:18 pg_dump --version
+          docker run --rm --env NEON_OWNER_DATABASE_URL postgres:18 sh -c \
+            'pg_dump --schema-only --no-owner --no-privileges --no-comments "$NEON_OWNER_DATABASE_URL"' \
+            | sed -E '/^\\(restrict|unrestrict) /d' > "$TEMP_DIR/production-schema.sql"
+          docker run --rm --env BACKUP_DATABASE_URL postgres:18 sh -c \
+            'pg_dump --schema-only --no-owner --no-privileges --no-comments "$BACKUP_DATABASE_URL"' \
+            | sed -E '/^\\(restrict|unrestrict) /d' > "$TEMP_DIR/backup-schema.sql"
+          docker run --rm --env NEON_OWNER_DATABASE_URL postgres:18 sh -c \
+            'pg_dump --data-only --no-owner --no-privileges --no-comments "$NEON_OWNER_DATABASE_URL"' \
+            | sed -E '/^\\(restrict|unrestrict) /d' > "$TEMP_DIR/production-data.sql"
+          docker run --rm --env BACKUP_DATABASE_URL postgres:18 sh -c \
+            'pg_dump --data-only --no-owner --no-privileges --no-comments "$BACKUP_DATABASE_URL"' \
+            | sed -E '/^\\(restrict|unrestrict) /d' > "$TEMP_DIR/backup-data.sql"
           cmp --silent "$TEMP_DIR/production-schema.sql" "$TEMP_DIR/backup-schema.sql" || {
             echo "::error::Production and backup schema dumps differ; refusing to accept backup."
             exit 1
