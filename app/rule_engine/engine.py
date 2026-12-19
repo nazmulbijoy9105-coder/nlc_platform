@@ -1369,7 +1369,7 @@ class NLCRuleEngine:
                 score_impact=0,
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                 description="Director count is verified, but the company type needed to select the Section 90 minimum is not verified as private limited or public limited; no threshold is inferred.",
-                statutory_basis="Section 90, Companies Act 1994 (Bangladesh)",
+                statutory_basis="Sections 90(1) and 90(2), Companies Act 1994 (Bangladesh)",
                 state=RuleState.UNKNOWN,
                 eval_state="UNKNOWN",
                 detail={"current_count": c.current_director_count, "company_type": c.company_type},
@@ -1960,6 +1960,9 @@ class NLCRuleEngine:
                     order_evidence["verified_at"] = None
                     if order_status_stale:
                         order_evidence["order_status"] = "UNKNOWN"
+            # No independently administered qualified-counsel registry is wired
+            # into this evaluation. Never derive an allowlist from the decision's
+            # self-asserted reviewer or qualification metadata.
             lawyer_decision = c.agm_court_order_lawyer_decision
             # No independent qualified-counsel registry is currently wired to
             # the engine. A decision's own reviewer_id or qualification claims
@@ -1971,6 +1974,14 @@ class NLCRuleEngine:
             review = agm_court_order_scoring_guard(
                 order_evidence, lawyer_decision, as_of=self.today,
                 qualified_counsel_ids=qualified_counsel_ids,
+            )
+            order_evidence_invalid = str(review.get("reason") or "").startswith(
+                "INVALID_OR_INCOMPLETE_ORDER_EVIDENCE"
+            )
+            order_publication_hold = bool(review.get("evidence_verified")) or (
+                order_status_stale
+                and bool(review.get("present"))
+                and not order_evidence_invalid
             )
             # Malformed evidence cannot create a publication hold merely
             # because a corrupted profile carries a stale/verified key.

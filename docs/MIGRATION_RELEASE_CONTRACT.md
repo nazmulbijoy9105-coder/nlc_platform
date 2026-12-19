@@ -42,7 +42,7 @@ For the currently supported historical rehearsal, the expected graph starts at `
 - Legal traceability: `0129_legal_rule_traceability`.
 - Candidate ledger and fail-closed finding binding: `0129_canonical_rule_revision_candidate_ledger → 0130_inc001_quarantine_parity_view → 0131_finding_binding_invalid_evaluator_status`.
 
-The branches join only at `0132_merge_legal_traceability_and_candidate_ledger`, which must be the sole final head. The duplicate numeric prefix `0129` is intentional: the revision IDs are distinct and their parentage, not their filenames or numeric prefixes, defines the graph. The rehearsal must run both branches and the merge; it must not select one branch or accept a one-head graph before the merge revision is applied.
+The branches join at `0132_merge_legal_traceability_and_candidate_ledger`; the follow-on AGM schema migration `0133_agm_multi_extraordinary` must then be the sole final head. The duplicate numeric prefix `0129` is intentional: the revision IDs are distinct and their parentage, not their filenames or numeric prefixes, defines the graph. The rehearsal must run both branches and the merge; it must not select one branch or accept a one-head graph before the merge revision is applied.
 
 The rehearsal must assert that the newly created child begins at exactly `0112_runtime_acl_and_alembic_rls`. Any other revision set fails closed; do not silently resume from an intermediate revision or accept an already-upgraded branch as proof of the complete path. If a different baseline is to be supported, add a separately named and reviewed baseline contract and rehearsal.
 
@@ -142,3 +142,39 @@ A missing secret, stale evidence artifact, unknown starting revision, multiple h
 ## 10. Production non-actions
 
 This contract does not authorize production SQL, migration execution, Alembic stamping/downgrade, role/grant changes, PITR cutover, seed execution, or deployment. Those actions require the separate approved change/release process.
+
+
+## Separate live-production snapshot rehearsal: 0127 to 0133
+
+The current Neon branch named `production` (branch ID
+`br-purple-fog-aodj8s04`) is the default read-write branch. Its observed
+Alembic revision is `0127_one_active_rescue_plan_per_company`. The live
+AGM-001 row has the Section 81(1) citation from migration 0125 but still
+contains the fixed 548-day trigger. Migration `0128_agm001_calendar_month_definition`
+is therefore pending on this production branch; the earlier 0112 backup
+rehearsal is not evidence that the live 0127 branch has received it.
+
+A separately named workflow,
+`.github/workflows/production-0127-to-0133-rehearsal.yml`, creates a uniquely
+named disposable child directly from the live `production` branch. This is
+a read-only snapshot operation against the parent: all SQL connections,
+Alembic upgrades, candidate loading, role checks and report generation use
+the returned child branch ID and its own read-write endpoint. The workflow
+must verify the parent name and default status, verify the child is
+non-default and has the expected parent, and verify the endpoint belongs to
+that child before obtaining connection URIs. Cleanup deletes only that
+disposable child with bounded retry handling.
+
+The current-baseline rehearsal requires exactly
+`0127_one_active_rescue_plan_per_company`, retrieves the immutable 0125
+AGM-001 before-image from `legal_rule_versions.previous_definition`, then
+upgrades the child through the sole Alembic head
+`0133_agm_multi_extraordinary`. It verifies preservation of historical
+finding/score data, the 0128 AGM-001 calendar-month definition and migration
+history, the 85-active-rule catalogue invariant, canonical identity/alias
+counts, role separation, RLS, audit-view parity, and the isolated 85-row
+candidate load. Any production-head drift fails closed and requires a new
+reviewed baseline rather than silently resuming from an intermediate state.
+
+The historical 0112 backup rehearsal remains a distinct recovery-path test.
+Neither workflow applies migrations to the live production branch.

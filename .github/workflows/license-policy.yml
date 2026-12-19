@@ -34,6 +34,38 @@ jobs:
           .venv-app/bin/python -m pip uninstall -y setuptools
           .venv-license-tools/bin/python -m pip install pip-licenses
 
+      - name: Verify production TLS transport without Certifi or Requests
+        env:
+          # Importing the app package loads security settings; this is a test-only
+          # value and is never exposed to a deployment environment.
+          JWT_SECRET_KEY: nlc-license-policy-ci-only-secret-not-for-production-2026
+        run: |
+          set -euo pipefail
+          .venv-app/bin/python - <<'PY'
+          import importlib.util
+          import ssl
+
+          for package in ("certifi", "requests", "httpx", "weasyprint", "pyphen", "sentry_sdk"):
+              assert importlib.util.find_spec(package) is None, (
+                  f"{package} must not be installed in the production runtime"
+              )
+
+          from importlib.metadata import version
+          assert version("playwright") == "1.65.3"
+
+          from app.core.http_transport import create_verified_ssl_context
+          context = create_verified_ssl_context()
+          assert context.verify_mode == ssl.CERT_REQUIRED
+          assert context.check_hostname is True
+
+          from botocore.httpsession import DEFAULT_CA_BUNDLE, where
+          assert where() == DEFAULT_CA_BUNDLE
+          assert __import__("pathlib").Path(DEFAULT_CA_BUNDLE).is_file()
+
+          from urllib3.util.ssl_ import create_urllib3_context
+          assert create_urllib3_context().verify_mode == ssl.CERT_REQUIRED
+          PY
+
       - name: Enforce explicit approved-license allowlist
         run: |
           set -euo pipefail
