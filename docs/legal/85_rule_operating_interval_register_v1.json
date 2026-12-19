@@ -69,9 +69,10 @@
       "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "artifact_bytes": 73337,
       "artifact_content_type": "application/pdf",
-      "artifact_retrieved_at_utc": "2026-12-18T23:40:23.912503+00:00",
+      "artifact_retrieved_at_utc": "2026-12-19T01:13:44.054662+00:00",
       "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
-      "artifact_source_id": "BD_DPP_SRO_321_LAW_1994"
+      "artifact_source_id": "BD_DPP_SRO_321_LAW_1994",
+      "historical_artifact_sha256": "d6635802c5a1c18623cd3641d2e9905e81b4acdd57685ad1b56eeba3c3bc21ba"
     },
     {
       "source_id": "BD_ACT_7_2020",
@@ -99,9 +100,10 @@
       "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "artifact_bytes": 107115,
       "artifact_content_type": "application/pdf",
-      "artifact_retrieved_at_utc": "2026-12-18T23:40:24.635098+00:00",
+      "artifact_retrieved_at_utc": "2026-12-19T01:13:45.231059+00:00",
       "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/35520_31945.pdf",
-      "artifact_source_id": "BD_ACT_7_2020"
+      "artifact_source_id": "BD_ACT_7_2020",
+      "historical_artifact_sha256": "e77a7a1d045cdb7d8d234aa0be7acf70055181b8e666c709d808462c8f60dfb5"
     },
     {
       "source_id": "BD_ACT_24_2020",
@@ -129,9 +131,10 @@
       "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "artifact_bytes": 205042,
       "artifact_content_type": "application/pdf",
-      "artifact_retrieved_at_utc": "2026-12-18T23:40:24.728188+00:00",
+      "artifact_retrieved_at_utc": "2026-12-19T01:13:45.636103+00:00",
       "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
-      "artifact_source_id": "BD_ACT_24_2020"
+      "artifact_source_id": "BD_ACT_24_2020",
+      "historical_artifact_sha256": "66634fe8f2d520585f39e89a87346898fc2e39daaa4f5cb38343582e37cb5d13"
     },
     {
       "source_id": "BD_ACT_16_2015_FINANCIAL_REPORTING",
@@ -167,9 +170,10 @@
       "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "artifact_bytes": 252664,
       "artifact_content_type": "application/pdf",
-      "artifact_retrieved_at_utc": "2026-12-18T23:40:22.071837+00:00",
+      "artifact_retrieved_at_utc": "2026-12-19T01:13:40.505843+00:00",
       "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/14042_23447.pdf",
-      "artifact_source_id": "BD_ACT_16_2015_FINANCIAL_REPORTING"
+      "artifact_source_id": "BD_ACT_16_2015_FINANCIAL_REPORTING",
+      "historical_artifact_sha256": "4521930145d4d1af972f12bce4e16d7b9c92393ef1993578f3270c3940e66242"
     },
     {
       "source_id": "BD_BSEC_CGC_2018",
@@ -199,9 +203,10 @@
       "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "artifact_bytes": 287607,
       "artifact_content_type": "application/pdf",
-      "artifact_retrieved_at_utc": "2026-12-18T23:40:23.894661+00:00",
+      "artifact_retrieved_at_utc": "2026-12-19T01:13:43.475901+00:00",
       "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
-      "artifact_source_id": "BD_BSEC_CGC_2018"
+      "artifact_source_id": "BD_BSEC_CGC_2018",
+      "historical_artifact_sha256": "d57cc282ab771c1caa34883a8ebe737ac98ff66c06608fd44a03c766a2ed5ed4"
     },
     {
       "source_id": "BD_BSEC_CGC_AMENDMENT_2023",
@@ -230,9 +235,10 @@
       "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "artifact_bytes": 132692,
       "artifact_content_type": "application/pdf",
-      "artifact_retrieved_at_utc": "2026-12-18T23:40:26.387701+00:00",
+      "artifact_retrieved_at_utc": "2026-12-19T01:13:47.796155+00:00",
       "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/51180_72018.pdf",
-      "artifact_source_id": "BD_BSEC_CGC_AMENDMENT_2023"
+      "artifact_source_id": "BD_BSEC_CGC_AMENDMENT_2023",
+      "historical_artifact_sha256": "32f3ba0729438406c0bf5670e8a9ce7ecbf26aa7ac421c7b8026f208b1f9e43f"
     },
     {
       "source_id": "BD_BSEC_CGC_AMENDMENT_2024",
@@ -262,9 +268,10 @@
       "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "artifact_bytes": 114241,
       "artifact_content_type": "application/pdf",
-      "artifact_retrieved_at_utc": "2026-12-18T23:40:26.638975+00:00",
+      "artifact_retrieved_at_utc": "2026-12-19T01:13:47.978914+00:00",
       "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/53776_78027.pdf",
-      "artifact_source_id": "BD_BSEC_CGC_AMENDMENT_2024"
+      "artifact_source_id": "BD_BSEC_CGC_AMENDMENT_2024",
+      "historical_artifact_sha256": "47b5f7bf0ed1484180ed6edddff2f0f59f55de885b782d0ac8f2b84765c615f0"
     },
     {
       "source_id": "BD_BSEC_FEMALE_ID_EXTENSION_2026",
@@ -444,9 +451,10 @@
       "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "artifact_bytes": 387155,
       "artifact_content_type": "application/pdf",
-      "artifact_retrieved_at_utc": "2026-12-18T23:40:22.390645+00:00",
+      "artifact_retrieved_at_utc": "2026-12-19T01:13:41.005157+00:00",
       "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/15280_48592.pdf",
-      "artifact_source_id": "BD_CITY_CORP_MODEL_TAX_SCHEDULE_2016"
+      "artifact_source_id": "BD_CITY_CORP_MODEL_TAX_SCHEDULE_2016",
+      "historical_artifact_sha256": "7123485c191a6c6cdbf815df48d63d2dbcb0d76f1715b177737ff108c56c3727"
     },
     {
       "source_id": "BD_PAURASHAVA_MODEL_TAX_SCHEDULE_2014",
@@ -479,9 +487,10 @@
       "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "artifact_bytes": 260137,
       "artifact_content_type": "application/pdf",
-      "artifact_retrieved_at_utc": "2026-12-18T23:40:21.614808+00:00",
+      "artifact_retrieved_at_utc": "2026-12-19T01:13:38.789497+00:00",
       "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/11889_19438.pdf",
-      "artifact_source_id": "BD_PAURASHAVA_MODEL_TAX_SCHEDULE_2014"
+      "artifact_source_id": "BD_PAURASHAVA_MODEL_TAX_SCHEDULE_2014",
+      "historical_artifact_sha256": "054279206e5b9b34ce5b456b3f20746761c99a0dd69be74f97d0f3292a91849c"
     },
     {
       "source_id": "BD_CITY_CORP_SRO_200_LAW_2017",
@@ -535,9 +544,10 @@
       "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "artifact_bytes": 130240,
       "artifact_content_type": "application/pdf",
-      "artifact_retrieved_at_utc": "2026-12-18T23:40:28.146262+00:00",
+      "artifact_retrieved_at_utc": "2026-12-19T01:13:49.602707+00:00",
       "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/61217_36154.pdf",
-      "artifact_source_id": "BD_PAURASHAVA_AMENDMENT_ACT_60_2026"
+      "artifact_source_id": "BD_PAURASHAVA_AMENDMENT_ACT_60_2026",
+      "historical_artifact_sha256": "203386c8adf177efc5a4cfba122e2c0dcb00df1149a11cb76778eb7a09de47ab"
     },
     {
       "source_id": "BD_CITY_CORP_AMENDMENT_ACT_61_2026",
@@ -565,9 +575,10 @@
       "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "artifact_bytes": 105253,
       "artifact_content_type": "application/pdf",
-      "artifact_retrieved_at_utc": "2026-12-18T23:40:28.167565+00:00",
+      "artifact_retrieved_at_utc": "2026-12-19T01:13:49.700244+00:00",
       "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/61218_72805.pdf",
-      "artifact_source_id": "BD_CITY_CORP_AMENDMENT_ACT_61_2026"
+      "artifact_source_id": "BD_CITY_CORP_AMENDMENT_ACT_61_2026",
+      "historical_artifact_sha256": "a8cb4aca25f117564d9cab99d8cdd3477513ae269232b369cc7f1f684dfa3b67"
     },
     {
       "source_id": "BD_VAT_AMENDMENT_ACT_77_2026",
@@ -595,9 +606,10 @@
       "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "artifact_bytes": 171995,
       "artifact_content_type": "application/pdf",
-      "artifact_retrieved_at_utc": "2026-12-18T23:40:28.373195+00:00",
+      "artifact_retrieved_at_utc": "2026-12-19T01:13:49.711157+00:00",
       "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/61232_61624.pdf",
-      "artifact_source_id": "BD_VAT_AMENDMENT_ACT_77_2026"
+      "artifact_source_id": "BD_VAT_AMENDMENT_ACT_77_2026",
+      "historical_artifact_sha256": "8660fe218d9517c4d65406ccd0efc672d01a78712ca462834806a56e170bfaaf"
     },
     {
       "source_id": "BD_FINANCE_ACT_96_2026",
@@ -625,9 +637,10 @@
       "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "artifact_bytes": 1097514,
       "artifact_content_type": "application/pdf",
-      "artifact_retrieved_at_utc": "2026-12-18T23:40:29.659601+00:00",
+      "artifact_retrieved_at_utc": "2026-12-19T01:13:51.025117+00:00",
       "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/62167_39884.pdf",
-      "artifact_source_id": "BD_FINANCE_ACT_96_2026"
+      "artifact_source_id": "BD_FINANCE_ACT_96_2026",
+      "historical_artifact_sha256": "3063c8b4958d611e8bcaef4557b606167f3b38048ada4ccfa341d1207ab19f11"
     },
     {
       "source_id": "BD_VAT_AMENDMENT_ORDINANCE_38_2026",
@@ -656,9 +669,10 @@
       "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "artifact_bytes": 121376,
       "artifact_content_type": "application/pdf",
-      "artifact_retrieved_at_utc": "2026-12-18T23:40:29.665617+00:00",
+      "artifact_retrieved_at_utc": "2026-12-19T01:13:51.257314+00:00",
       "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/63234_51897.pdf",
-      "artifact_source_id": "BD_VAT_AMENDMENT_ORDINANCE_38_2026"
+      "artifact_source_id": "BD_VAT_AMENDMENT_ORDINANCE_38_2026",
+      "historical_artifact_sha256": "adaa80367d7be754c3145e06a4366584c717b2f740537bf3d66667fcca83f960"
     },
     {
       "source_id": "BD_BSEC_FINANCIAL_REPORTING_NOTIFICATION_2018",
@@ -794,9 +808,10 @@
       "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "artifact_bytes": 915019,
       "artifact_content_type": "application/pdf",
-      "artifact_retrieved_at_utc": "2026-12-18T23:40:25.421981+00:00",
+      "artifact_retrieved_at_utc": "2026-12-19T01:13:45.698577+00:00",
       "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf",
-      "artifact_source_id": "BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE"
+      "artifact_source_id": "BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE",
+      "historical_artifact_sha256": "76fb0baa2122930c66d054da5a9d18c4e1b0a5cf47ff8f281c2618959b1a21eb"
     },
     {
       "source_id": "BD_VAT_AMENDMENT_ACT_113_2026",
@@ -877,9 +892,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -917,9 +933,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [
         {
@@ -943,9 +960,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 252664,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:22.071837+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:40.505843+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/14042_23447.pdf",
-          "artifact_source_id": "BD_ACT_16_2015_FINANCIAL_REPORTING"
+          "artifact_source_id": "BD_ACT_16_2015_FINANCIAL_REPORTING",
+          "historical_artifact_sha256": "4521930145d4d1af972f12bce4e16d7b9c92393ef1993578f3270c3940e66242"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -983,9 +1001,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -1024,9 +1043,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -1065,9 +1085,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -1106,9 +1127,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [
         {
@@ -1131,9 +1153,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 107115,
           "artifact_content_type": "application/pdf;charset=UTF-8",
-          "artifact_retrieved_at_utc": "2026-12-18T23:39:57.386814+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:02.461194+00:00",
           "artifact_final_url": "https://bdlaws.minlaw.gov.bd/upload/act/2020-10-28-11-09-18-Act-No-7-of-2020.pdf",
-          "artifact_source_id": "BD_ACT_7_2020"
+          "artifact_source_id": "BD_ACT_7_2020",
+          "historical_artifact_sha256": "e77a7a1d045cdb7d8d234aa0be7acf70055181b8e666c709d808462c8f60dfb5"
         },
         {
           "instrument_title": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020)",
@@ -1155,9 +1178,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 80638,
           "artifact_content_type": "text/html;charset=UTF-8",
-          "artifact_retrieved_at_utc": "2026-12-18T23:39:39.004562+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:12:12.878841+00:00",
           "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "artifact_source_id": "BD_ACT_24_2020"
+          "artifact_source_id": "BD_ACT_24_2020",
+          "historical_artifact_sha256": "25bd9e81b90a150a827f052b86d9554c433c334bbdfba05a1191ddb92bbd1966"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -1196,9 +1220,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [
         {
@@ -1221,9 +1246,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 107115,
           "artifact_content_type": "application/pdf;charset=UTF-8",
-          "artifact_retrieved_at_utc": "2026-12-18T23:39:57.386814+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:02.461194+00:00",
           "artifact_final_url": "https://bdlaws.minlaw.gov.bd/upload/act/2020-10-28-11-09-18-Act-No-7-of-2020.pdf",
-          "artifact_source_id": "BD_ACT_7_2020"
+          "artifact_source_id": "BD_ACT_7_2020",
+          "historical_artifact_sha256": "e77a7a1d045cdb7d8d234aa0be7acf70055181b8e666c709d808462c8f60dfb5"
         },
         {
           "instrument_title": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020)",
@@ -1245,9 +1271,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 80638,
           "artifact_content_type": "text/html;charset=UTF-8",
-          "artifact_retrieved_at_utc": "2026-12-18T23:39:39.004562+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:12:12.878841+00:00",
           "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "artifact_source_id": "BD_ACT_24_2020"
+          "artifact_source_id": "BD_ACT_24_2020",
+          "historical_artifact_sha256": "25bd9e81b90a150a827f052b86d9554c433c334bbdfba05a1191ddb92bbd1966"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -1286,9 +1313,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -1326,9 +1354,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -1367,9 +1396,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -1407,9 +1437,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -1449,9 +1480,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [
         {
@@ -1487,9 +1519,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 107115,
           "artifact_content_type": "application/pdf;charset=UTF-8",
-          "artifact_retrieved_at_utc": "2026-12-18T23:39:57.386814+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:02.461194+00:00",
           "artifact_final_url": "https://bdlaws.minlaw.gov.bd/upload/act/2020-10-28-11-09-18-Act-No-7-of-2020.pdf",
-          "artifact_source_id": "BD_ACT_7_2020"
+          "artifact_source_id": "BD_ACT_7_2020",
+          "historical_artifact_sha256": "e77a7a1d045cdb7d8d234aa0be7acf70055181b8e666c709d808462c8f60dfb5"
         },
         {
           "instrument_title": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020)",
@@ -1520,9 +1553,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 205042,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:24.728188+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:45.636103+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
-          "artifact_source_id": "BD_ACT_24_2020"
+          "artifact_source_id": "BD_ACT_24_2020",
+          "historical_artifact_sha256": "66634fe8f2d520585f39e89a87346898fc2e39daaa4f5cb38343582e37cb5d13"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -1562,9 +1596,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [
         {
@@ -1600,9 +1635,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 107115,
           "artifact_content_type": "application/pdf;charset=UTF-8",
-          "artifact_retrieved_at_utc": "2026-12-18T23:39:57.386814+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:02.461194+00:00",
           "artifact_final_url": "https://bdlaws.minlaw.gov.bd/upload/act/2020-10-28-11-09-18-Act-No-7-of-2020.pdf",
-          "artifact_source_id": "BD_ACT_7_2020"
+          "artifact_source_id": "BD_ACT_7_2020",
+          "historical_artifact_sha256": "e77a7a1d045cdb7d8d234aa0be7acf70055181b8e666c709d808462c8f60dfb5"
         },
         {
           "instrument_title": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020)",
@@ -1633,9 +1669,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 205042,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:24.728188+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:45.636103+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
-          "artifact_source_id": "BD_ACT_24_2020"
+          "artifact_source_id": "BD_ACT_24_2020",
+          "historical_artifact_sha256": "66634fe8f2d520585f39e89a87346898fc2e39daaa4f5cb38343582e37cb5d13"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -1673,9 +1710,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -1713,9 +1751,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -1753,9 +1792,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -1795,9 +1835,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -1836,9 +1877,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -1876,9 +1918,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -1917,9 +1960,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -1957,9 +2001,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [
         {
@@ -1982,9 +2027,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 80638,
           "artifact_content_type": "text/html;charset=UTF-8",
-          "artifact_retrieved_at_utc": "2026-12-18T23:39:39.004562+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:12:12.878841+00:00",
           "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "artifact_source_id": "BD_ACT_24_2020"
+          "artifact_source_id": "BD_ACT_24_2020",
+          "historical_artifact_sha256": "25bd9e81b90a150a827f052b86d9554c433c334bbdfba05a1191ddb92bbd1966"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -2023,9 +2069,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -2063,9 +2110,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -2103,9 +2151,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -2143,9 +2192,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -2184,9 +2234,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 193669,
         "artifact_content_type": "application/pdf",
-        "artifact_retrieved_at_utc": "2026-12-18T23:40:03.807286+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:13:09.550059+00:00",
         "artifact_final_url": "https://sec.gov.bd/storage/laws/Gazette_Notification_on_Financial_Reporting_and_Disclosure_08.08.2018.pdf",
-        "artifact_source_id": "SRC-794eff44a6487e87"
+        "artifact_source_id": "SRC-794eff44a6487e87",
+        "historical_artifact_sha256": "72ae5382fa965d5515a880727f56c9f06811bce8bebc30669cb8794abdf96ab9"
       },
       "amendment_candidates": [
         {
@@ -2208,9 +2259,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 193669,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:03.807286+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:09.550059+00:00",
           "artifact_final_url": "https://sec.gov.bd/storage/laws/Gazette_Notification_on_Financial_Reporting_and_Disclosure_08.08.2018.pdf",
-          "artifact_source_id": "SRC-794eff44a6487e87"
+          "artifact_source_id": "SRC-794eff44a6487e87",
+          "historical_artifact_sha256": "72ae5382fa965d5515a880727f56c9f06811bce8bebc30669cb8794abdf96ab9"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -2275,9 +2327,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 287607,
         "artifact_content_type": "application/pdf",
-        "artifact_retrieved_at_utc": "2026-12-18T23:40:23.894661+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:13:43.475901+00:00",
         "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
-        "artifact_source_id": "BD_BSEC_CGC_2018"
+        "artifact_source_id": "BD_BSEC_CGC_2018",
+        "historical_artifact_sha256": "d57cc282ab771c1caa34883a8ebe737ac98ff66c06608fd44a03c766a2ed5ed4"
       },
       "amendment_candidates": [
         {
@@ -2300,9 +2353,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 132692,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:26.387701+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:47.796155+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/51180_72018.pdf",
-          "artifact_source_id": "BD_BSEC_CGC_AMENDMENT_2023"
+          "artifact_source_id": "BD_BSEC_CGC_AMENDMENT_2023",
+          "historical_artifact_sha256": "32f3ba0729438406c0bf5670e8a9ce7ecbf26aa7ac421c7b8026f208b1f9e43f"
         },
         {
           "instrument_title": "BSEC Corporate Governance Code amendment notification 4 April 2024",
@@ -2324,9 +2378,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 114241,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:26.638975+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:47.978914+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/53776_78027.pdf",
-          "artifact_source_id": "BD_BSEC_CGC_AMENDMENT_2024"
+          "artifact_source_id": "BD_BSEC_CGC_AMENDMENT_2024",
+          "historical_artifact_sha256": "47b5f7bf0ed1484180ed6edddff2f0f59f55de885b782d0ac8f2b84765c615f0"
         },
         {
           "instrument_title": "BSEC female independent director appointment extension, 29 July 2025",
@@ -2348,9 +2403,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 301512,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:06.074209+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:11.737265+00:00",
           "artifact_final_url": "https://sec.gov.bd/storage/laws/Notification_29.07.2025.pdf",
-          "artifact_source_id": "BD_BSEC_FEMALE_ID_EXTENSION_2025"
+          "artifact_source_id": "BD_BSEC_FEMALE_ID_EXTENSION_2025",
+          "historical_artifact_sha256": "18174e1c97b64e6d15d664c41ae4795a34a714fc3cac639bf92f698fe1632b07"
         },
         {
           "instrument_title": "BSEC female independent director appointment extension, 26 July 2026",
@@ -2372,9 +2428,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 297160,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:08.072808+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:13.984059+00:00",
           "artifact_final_url": "https://sec.gov.bd/storage/laws/Notification__26.07.2026.pdf",
-          "artifact_source_id": "BD_BSEC_FEMALE_ID_EXTENSION_2026"
+          "artifact_source_id": "BD_BSEC_FEMALE_ID_EXTENSION_2026",
+          "historical_artifact_sha256": "a929e6c24e6c184cd606f663c4a38afa6c43a3891d6040e8bc2b80beca97387a"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -2418,9 +2475,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 287607,
         "artifact_content_type": "application/pdf",
-        "artifact_retrieved_at_utc": "2026-12-18T23:40:23.894661+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:13:43.475901+00:00",
         "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
-        "artifact_source_id": "BD_BSEC_CGC_2018"
+        "artifact_source_id": "BD_BSEC_CGC_2018",
+        "historical_artifact_sha256": "d57cc282ab771c1caa34883a8ebe737ac98ff66c06608fd44a03c766a2ed5ed4"
       },
       "amendment_candidates": [
         {
@@ -2443,9 +2501,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 287607,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:23.894661+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:43.475901+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
-          "artifact_source_id": "BD_BSEC_CGC_2018"
+          "artifact_source_id": "BD_BSEC_CGC_2018",
+          "historical_artifact_sha256": "d57cc282ab771c1caa34883a8ebe737ac98ff66c06608fd44a03c766a2ed5ed4"
         },
         {
           "instrument_title": "BSEC Corporate Governance Code amendment notification dated 16 October 2023",
@@ -2470,9 +2529,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 132692,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:26.387701+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:47.796155+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/51180_72018.pdf",
-          "artifact_source_id": "BD_BSEC_CGC_AMENDMENT_2023"
+          "artifact_source_id": "BD_BSEC_CGC_AMENDMENT_2023",
+          "historical_artifact_sha256": "32f3ba0729438406c0bf5670e8a9ce7ecbf26aa7ac421c7b8026f208b1f9e43f"
         },
         {
           "instrument_title": "BSEC Corporate Governance Code amendment notification dated 4 April 2024",
@@ -2498,9 +2558,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 114241,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:26.638975+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:47.978914+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/53776_78027.pdf",
-          "artifact_source_id": "BD_BSEC_CGC_AMENDMENT_2024"
+          "artifact_source_id": "BD_BSEC_CGC_AMENDMENT_2024",
+          "historical_artifact_sha256": "47b5f7bf0ed1484180ed6edddff2f0f59f55de885b782d0ac8f2b84765c615f0"
         },
         {
           "instrument_title": "BSEC extension letter dated 29 July 2025 (referenced by 2026 letter)",
@@ -2523,9 +2584,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 301512,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:06.074209+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:11.737265+00:00",
           "artifact_final_url": "https://sec.gov.bd/storage/laws/Notification_29.07.2025.pdf",
-          "artifact_source_id": "BD_BSEC_FEMALE_ID_EXTENSION_2025"
+          "artifact_source_id": "BD_BSEC_FEMALE_ID_EXTENSION_2025",
+          "historical_artifact_sha256": "18174e1c97b64e6d15d664c41ae4795a34a714fc3cac639bf92f698fe1632b07"
         },
         {
           "instrument_title": "BSEC extension letter dated 26 July 2026",
@@ -2548,9 +2610,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 297160,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:08.072808+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:13.984059+00:00",
           "artifact_final_url": "https://sec.gov.bd/storage/laws/Notification__26.07.2026.pdf",
-          "artifact_source_id": "BD_BSEC_FEMALE_ID_EXTENSION_2026"
+          "artifact_source_id": "BD_BSEC_FEMALE_ID_EXTENSION_2026",
+          "historical_artifact_sha256": "a929e6c24e6c184cd606f663c4a38afa6c43a3891d6040e8bc2b80beca97387a"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -2596,9 +2659,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 287607,
         "artifact_content_type": "application/pdf",
-        "artifact_retrieved_at_utc": "2026-12-18T23:40:23.894661+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:13:43.475901+00:00",
         "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
-        "artifact_source_id": "BD_BSEC_CGC_2018"
+        "artifact_source_id": "BD_BSEC_CGC_2018",
+        "historical_artifact_sha256": "d57cc282ab771c1caa34883a8ebe737ac98ff66c06608fd44a03c766a2ed5ed4"
       },
       "amendment_candidates": [
         {
@@ -2621,9 +2685,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 132692,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:26.387701+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:47.796155+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/51180_72018.pdf",
-          "artifact_source_id": "BD_BSEC_CGC_AMENDMENT_2023"
+          "artifact_source_id": "BD_BSEC_CGC_AMENDMENT_2023",
+          "historical_artifact_sha256": "32f3ba0729438406c0bf5670e8a9ce7ecbf26aa7ac421c7b8026f208b1f9e43f"
         },
         {
           "instrument_title": "BSEC Corporate Governance Code amendment notification 4 April 2024",
@@ -2645,9 +2710,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 114241,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:26.638975+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:47.978914+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/53776_78027.pdf",
-          "artifact_source_id": "BD_BSEC_CGC_AMENDMENT_2024"
+          "artifact_source_id": "BD_BSEC_CGC_AMENDMENT_2024",
+          "historical_artifact_sha256": "47b5f7bf0ed1484180ed6edddff2f0f59f55de885b782d0ac8f2b84765c615f0"
         },
         {
           "instrument_title": "BSEC female independent director appointment extension, 29 July 2025",
@@ -2669,9 +2735,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 301512,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:06.074209+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:11.737265+00:00",
           "artifact_final_url": "https://sec.gov.bd/storage/laws/Notification_29.07.2025.pdf",
-          "artifact_source_id": "BD_BSEC_FEMALE_ID_EXTENSION_2025"
+          "artifact_source_id": "BD_BSEC_FEMALE_ID_EXTENSION_2025",
+          "historical_artifact_sha256": "18174e1c97b64e6d15d664c41ae4795a34a714fc3cac639bf92f698fe1632b07"
         },
         {
           "instrument_title": "BSEC female independent director appointment extension, 26 July 2026",
@@ -2693,9 +2760,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 297160,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:08.072808+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:13.984059+00:00",
           "artifact_final_url": "https://sec.gov.bd/storage/laws/Notification__26.07.2026.pdf",
-          "artifact_source_id": "BD_BSEC_FEMALE_ID_EXTENSION_2026"
+          "artifact_source_id": "BD_BSEC_FEMALE_ID_EXTENSION_2026",
+          "historical_artifact_sha256": "a929e6c24e6c184cd606f663c4a38afa6c43a3891d6040e8bc2b80beca97387a"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -2737,9 +2805,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -2777,9 +2846,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -2818,9 +2888,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -2859,9 +2930,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -2900,9 +2972,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -2941,9 +3014,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -2981,9 +3055,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -3022,9 +3097,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -3063,9 +3139,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -3103,9 +3180,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -3144,9 +3222,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -3184,9 +3263,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -3224,9 +3304,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -3265,9 +3346,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -3308,9 +3390,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -3348,9 +3431,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -3388,9 +3472,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -3428,9 +3513,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -3471,9 +3557,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -3512,9 +3599,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -3554,9 +3642,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -3601,7 +3690,7 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 104856,
         "artifact_content_type": "text/html;charset=UTF-16",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:34.864430+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:06.798617+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-218.html",
         "artifact_source_id": "SRC-e047ceec82f33a01",
         "historical_artifact_sha256": "9f46f7b4e8786611b3a1fcfeaffd4dbc443e40b64e00b4b993790d139934de54"
@@ -3625,9 +3714,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 100472,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:18.117686+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:34.602324+00:00",
           "artifact_final_url": "https://www.bb.org.bd/mediaroom/circulars/fepd/mar042018fepd08e.pdf",
-          "artifact_source_id": "SRC-8bfb709675d8b51b"
+          "artifact_source_id": "SRC-8bfb709675d8b51b",
+          "historical_artifact_sha256": "23dd3f50cfe1ea67747fc933e890f55f0230d8b104dc3e8db63a000ae5eee59f"
         },
         {
           "instrument_title": "Bangladesh Bank Foreign Investment and Financing Portal — FDI / share issue and transfer guidance",
@@ -3647,9 +3737,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 25703,
           "artifact_content_type": "text/html; charset=UTF-8",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:10.087847+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:16.232139+00:00",
           "artifact_final_url": "https://www.bb.org.bd/feidportal/fdi.php",
-          "artifact_source_id": "SRC-dea516c3db9aaf14"
+          "artifact_source_id": "SRC-dea516c3db9aaf14",
+          "historical_artifact_sha256": "81b92771b18cff6eda5b30aa0b69421ab32905c94a171e7ccb3fcb471740e6d4"
         },
         {
           "instrument_title": "Bangladesh Bank FEID Circular No. 01, 27 January 2025",
@@ -3669,9 +3760,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 352019,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:10.494905+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:22.976151+00:00",
           "artifact_final_url": "https://www.bb.org.bd/mediaroom/circulars/feid/jan272025feid01e.pdf",
-          "artifact_source_id": "SRC-f249c48c492277d6"
+          "artifact_source_id": "SRC-f249c48c492277d6",
+          "historical_artifact_sha256": "4501f47300ae8087bc81e8e32201fda40e7e895947b9e4585f3f55e4be22228c"
         },
         {
           "instrument_title": "Bangladesh Bank FEID Circular No. 03, 30 September 2025",
@@ -3691,9 +3783,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 422145,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:11.659268+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:25.937907+00:00",
           "artifact_final_url": "https://www.bb.org.bd/mediaroom/circulars/feid/sep302025feid03e.pdf",
-          "artifact_source_id": "SRC-4bce2208b23fde72"
+          "artifact_source_id": "SRC-4bce2208b23fde72",
+          "historical_artifact_sha256": "b91d529a56f41cb8e013110233369862ea852bf560c69e24013bb1dff422e4c1"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -3748,9 +3841,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -3789,9 +3883,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -3830,9 +3925,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -3879,9 +3975,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 100472,
         "artifact_content_type": "application/pdf",
-        "artifact_retrieved_at_utc": "2026-12-18T23:40:18.117686+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:13:34.602324+00:00",
         "artifact_final_url": "https://www.bb.org.bd/mediaroom/circulars/fepd/mar042018fepd08e.pdf",
-        "artifact_source_id": "SRC-8bfb709675d8b51b"
+        "artifact_source_id": "SRC-8bfb709675d8b51b",
+        "historical_artifact_sha256": "23dd3f50cfe1ea67747fc933e890f55f0230d8b104dc3e8db63a000ae5eee59f"
       },
       "amendment_candidates": [
         {
@@ -3902,9 +3999,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 25703,
           "artifact_content_type": "text/html; charset=UTF-8",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:10.087847+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:16.232139+00:00",
           "artifact_final_url": "https://www.bb.org.bd/feidportal/fdi.php",
-          "artifact_source_id": "SRC-dea516c3db9aaf14"
+          "artifact_source_id": "SRC-dea516c3db9aaf14",
+          "historical_artifact_sha256": "81b92771b18cff6eda5b30aa0b69421ab32905c94a171e7ccb3fcb471740e6d4"
         },
         {
           "instrument_title": "Bangladesh Bank FEID Circular No. 01, 27 January 2025",
@@ -3924,9 +4022,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 352019,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:10.494905+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:22.976151+00:00",
           "artifact_final_url": "https://www.bb.org.bd/mediaroom/circulars/feid/jan272025feid01e.pdf",
-          "artifact_source_id": "SRC-f249c48c492277d6"
+          "artifact_source_id": "SRC-f249c48c492277d6",
+          "historical_artifact_sha256": "4501f47300ae8087bc81e8e32201fda40e7e895947b9e4585f3f55e4be22228c"
         },
         {
           "instrument_title": "Bangladesh Bank FEID Circular No. 03, 30 September 2025",
@@ -3946,9 +4045,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 422145,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:11.659268+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:25.937907+00:00",
           "artifact_final_url": "https://www.bb.org.bd/mediaroom/circulars/feid/sep302025feid03e.pdf",
-          "artifact_source_id": "SRC-4bce2208b23fde72"
+          "artifact_source_id": "SRC-4bce2208b23fde72",
+          "historical_artifact_sha256": "b91d529a56f41cb8e013110233369862ea852bf560c69e24013bb1dff422e4c1"
         },
         {
           "instrument_title": "Bangladesh Bank FE Circular No. 10, 21 June 2023",
@@ -3968,9 +4068,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 43953,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:16.579019+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:33.492621+00:00",
           "artifact_final_url": "https://www.bb.org.bd/mediaroom/circulars/fepd/jun212023fepd10e.pdf",
-          "artifact_source_id": "BD_BB_FE_CIRCULAR_10_2023"
+          "artifact_source_id": "BD_BB_FE_CIRCULAR_10_2023",
+          "historical_artifact_sha256": "f58080e81a2a932412559db7691915832393d375b2f35b532a09ba31c823d04c"
         },
         {
           "instrument_title": "Bangladesh Bank FEID Circular No. 01, 27 January 2025",
@@ -3990,9 +4091,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 352019,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:10.494905+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:22.976151+00:00",
           "artifact_final_url": "https://www.bb.org.bd/mediaroom/circulars/feid/jan272025feid01e.pdf",
-          "artifact_source_id": "SRC-f249c48c492277d6"
+          "artifact_source_id": "SRC-f249c48c492277d6",
+          "historical_artifact_sha256": "4501f47300ae8087bc81e8e32201fda40e7e895947b9e4585f3f55e4be22228c"
         },
         {
           "instrument_title": "Bangladesh Bank FEID Circular No. 03, 30 September 2025",
@@ -4012,9 +4114,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 422145,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:11.659268+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:25.937907+00:00",
           "artifact_final_url": "https://www.bb.org.bd/mediaroom/circulars/feid/sep302025feid03e.pdf",
-          "artifact_source_id": "SRC-4bce2208b23fde72"
+          "artifact_source_id": "SRC-4bce2208b23fde72",
+          "historical_artifact_sha256": "b91d529a56f41cb8e013110233369862ea852bf560c69e24013bb1dff422e4c1"
         },
         {
           "instrument_title": "Bangladesh Bank FEFD-2 Circular No. 12, 12 November 2026",
@@ -4034,9 +4137,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 1708855,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:12.856047+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:30.018724+00:00",
           "artifact_final_url": "https://www.bb.org.bd/mediaroom/circulars/fepd-2/nov122026fepd-212e.pdf",
-          "artifact_source_id": "BD_BB_FEFD2_CIRCULAR_12_2026"
+          "artifact_source_id": "BD_BB_FEFD2_CIRCULAR_12_2026",
+          "historical_artifact_sha256": "664be089cc51c5caf9da36130ed6809dde2cad88364b8541be601fb4e21c74b5"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -4084,9 +4188,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 457812,
         "artifact_content_type": "application/pdf",
-        "artifact_retrieved_at_utc": "2026-12-18T23:40:25.895099+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:13:47.125088+00:00",
         "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/50274_17214.pdf",
-        "artifact_source_id": "BD_BIDA_PROCEDURE_2023_29_MAY"
+        "artifact_source_id": "BD_BIDA_PROCEDURE_2023_29_MAY",
+        "historical_artifact_sha256": "42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c"
       },
       "amendment_candidates": [
         {
@@ -4107,9 +4212,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 8251165,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:00.583173+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:06.060179+00:00",
           "artifact_final_url": "https://scs.ssd.gov.bd/uploads/serviceForms/Security_Clearance_Guideline.pdf",
-          "artifact_source_id": "BD_BIDA_GUIDELINE_2023_21_MAY_COPY"
+          "artifact_source_id": "BD_BIDA_GUIDELINE_2023_21_MAY_COPY",
+          "historical_artifact_sha256": "af18a34bbf753e01f419c5fd1b2840997e9edbedc7a12820c439c541296f4b99"
         },
         {
           "instrument_title": "BIDA updated Procedure 2023 (29-May-2023, Memo No. 03.219.344.00.00.1142.2019-849)",
@@ -4185,9 +4291,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -4231,9 +4338,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2010020,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:56.102017+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:13:00.338068+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-952.html",
-        "artifact_source_id": "SRC-b93cacbb37271cae"
+        "artifact_source_id": "SRC-b93cacbb37271cae",
+        "historical_artifact_sha256": "b22fa1b57681ff79e11b6efb9edfd8b000c15db23aafd512a92d7179ed5cee07"
       },
       "amendment_candidates": [
         {
@@ -4254,9 +4362,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 442506,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:27.913443+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:48.403498+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/61202_58329.pdf",
-          "artifact_source_id": "SRC-1931b9bb5b1bc708"
+          "artifact_source_id": "SRC-1931b9bb5b1bc708",
+          "historical_artifact_sha256": "80229c7e8d9c43812ddfb1b0c76393f6f8dd9db836df6343d9675e6567846e56"
         },
         {
           "instrument_title": "Bangladesh Labour (Amendment) Ordinance, 2025 (Ordinance No. 65 of 2025)",
@@ -4276,9 +4385,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 291866,
           "artifact_content_type": "text/html;charset=UTF-8",
-          "artifact_retrieved_at_utc": "2026-12-18T23:39:42.569851+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:12:27.547278+00:00",
           "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-1578.html",
-          "artifact_source_id": "SRC-45cce1d526ca9caa"
+          "artifact_source_id": "SRC-45cce1d526ca9caa",
+          "historical_artifact_sha256": "d44d6d3f1e59e9a32508b283a4bd020c53f0a523b9dc256a8397b8da76df5b8d"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -4322,9 +4432,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2010020,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:56.102017+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:13:00.338068+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-952.html",
-        "artifact_source_id": "SRC-b93cacbb37271cae"
+        "artifact_source_id": "SRC-b93cacbb37271cae",
+        "historical_artifact_sha256": "b22fa1b57681ff79e11b6efb9edfd8b000c15db23aafd512a92d7179ed5cee07"
       },
       "amendment_candidates": [
         {
@@ -4345,9 +4456,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 442506,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:27.913443+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:48.403498+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/61202_58329.pdf",
-          "artifact_source_id": "SRC-1931b9bb5b1bc708"
+          "artifact_source_id": "SRC-1931b9bb5b1bc708",
+          "historical_artifact_sha256": "80229c7e8d9c43812ddfb1b0c76393f6f8dd9db836df6343d9675e6567846e56"
         },
         {
           "instrument_title": "Bangladesh Labour (Amendment) Ordinance, 2025 (Ordinance No. 65 of 2025)",
@@ -4367,9 +4479,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 291866,
           "artifact_content_type": "text/html;charset=UTF-8",
-          "artifact_retrieved_at_utc": "2026-12-18T23:39:42.569851+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:12:27.547278+00:00",
           "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-1578.html",
-          "artifact_source_id": "SRC-45cce1d526ca9caa"
+          "artifact_source_id": "SRC-45cce1d526ca9caa",
+          "historical_artifact_sha256": "d44d6d3f1e59e9a32508b283a4bd020c53f0a523b9dc256a8397b8da76df5b8d"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -4409,9 +4522,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2010020,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:56.102017+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:13:00.338068+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-952.html",
-        "artifact_source_id": "SRC-b93cacbb37271cae"
+        "artifact_source_id": "SRC-b93cacbb37271cae",
+        "historical_artifact_sha256": "b22fa1b57681ff79e11b6efb9edfd8b000c15db23aafd512a92d7179ed5cee07"
       },
       "amendment_candidates": [
         {
@@ -4432,9 +4546,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 442506,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:27.913443+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:48.403498+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/61202_58329.pdf",
-          "artifact_source_id": "SRC-1931b9bb5b1bc708"
+          "artifact_source_id": "SRC-1931b9bb5b1bc708",
+          "historical_artifact_sha256": "80229c7e8d9c43812ddfb1b0c76393f6f8dd9db836df6343d9675e6567846e56"
         },
         {
           "instrument_title": "Bangladesh Labour (Amendment) Ordinance, 2025 (Ordinance No. 65 of 2025)",
@@ -4454,9 +4569,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 291866,
           "artifact_content_type": "text/html;charset=UTF-8",
-          "artifact_retrieved_at_utc": "2026-12-18T23:39:42.569851+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:12:27.547278+00:00",
           "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-1578.html",
-          "artifact_source_id": "SRC-45cce1d526ca9caa"
+          "artifact_source_id": "SRC-45cce1d526ca9caa",
+          "historical_artifact_sha256": "d44d6d3f1e59e9a32508b283a4bd020c53f0a523b9dc256a8397b8da76df5b8d"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -4494,9 +4610,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -4534,9 +4651,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -4574,9 +4692,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -4617,9 +4736,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -4657,9 +4777,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -4697,9 +4818,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -4737,9 +4859,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -4777,9 +4900,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -4819,9 +4943,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -4863,9 +4988,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -4905,9 +5031,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -4950,9 +5077,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2365142,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:41.655559+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:18.470411+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-1429.html",
-        "artifact_source_id": "SRC-67c0507d721695c4"
+        "artifact_source_id": "SRC-67c0507d721695c4",
+        "historical_artifact_sha256": "c32439e8ba7def011bb5bb0f6e3aaf7e62d2e533862cd720eef40341390b2612"
       },
       "amendment_candidates": [
         {
@@ -4973,9 +5101,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 1097514,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:29.659601+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:51.025117+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/62167_39884.pdf",
-          "artifact_source_id": "BD_FINANCE_ACT_96_2026"
+          "artifact_source_id": "BD_FINANCE_ACT_96_2026",
+          "historical_artifact_sha256": "3063c8b4958d611e8bcaef4557b606167f3b38048ada4ccfa341d1207ab19f11"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -5018,9 +5147,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 1053982,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:35.435757+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:07.189926+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-1106.html",
-        "artifact_source_id": "SRC-1f6cd87d2e789c4a"
+        "artifact_source_id": "SRC-1f6cd87d2e789c4a",
+        "historical_artifact_sha256": "ed52b161e172f630ad48f168457cc8e208377cb40b034603f3c517604db345ee"
       },
       "amendment_candidates": [
         {
@@ -5041,9 +5171,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 171995,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:28.373195+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:49.711157+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/61232_61624.pdf",
-          "artifact_source_id": "BD_VAT_AMENDMENT_ACT_77_2026"
+          "artifact_source_id": "BD_VAT_AMENDMENT_ACT_77_2026",
+          "historical_artifact_sha256": "8660fe218d9517c4d65406ccd0efc672d01a78712ca462834806a56e170bfaaf"
         },
         {
           "instrument_title": "Finance Act, 2026 (Act No. 96 of 2026)",
@@ -5063,9 +5194,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 1097514,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:29.659601+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:51.025117+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/62167_39884.pdf",
-          "artifact_source_id": "BD_FINANCE_ACT_96_2026"
+          "artifact_source_id": "BD_FINANCE_ACT_96_2026",
+          "historical_artifact_sha256": "3063c8b4958d611e8bcaef4557b606167f3b38048ada4ccfa341d1207ab19f11"
         },
         {
           "instrument_title": "Finance Act, 2026 (Act No. 96 of 2026)",
@@ -5085,9 +5217,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 1097514,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:29.659601+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:51.025117+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/62167_39884.pdf",
-          "artifact_source_id": "BD_FINANCE_ACT_96_2026"
+          "artifact_source_id": "BD_FINANCE_ACT_96_2026",
+          "historical_artifact_sha256": "3063c8b4958d611e8bcaef4557b606167f3b38048ada4ccfa341d1207ab19f11"
         },
         {
           "instrument_title": "Value Added Tax and Supplementary Duty (Amendment) Act, 2026 (Act No. 77 of 2026)",
@@ -5107,9 +5240,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 43558,
           "artifact_content_type": "text/html;charset=UTF-8",
-          "artifact_retrieved_at_utc": "2026-12-18T23:39:49.828167+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:12:46.706921+00:00",
           "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-1706.html",
-          "artifact_source_id": "SRC-167b8138670073ed"
+          "artifact_source_id": "SRC-167b8138670073ed",
+          "historical_artifact_sha256": "1d87abf86f84bf098df311c4f4b8361ea7dcf3232b9fde26a033322bdf27f354"
         },
         {
           "instrument_title": "Value Added Tax and Supplementary Duty (Amendment) Ordinance, 2026 (Ordinance No. 38 of 2026)",
@@ -5129,9 +5263,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 72438,
           "artifact_content_type": "text/html;charset=UTF-16",
-          "artifact_retrieved_at_utc": "2026-12-18T23:39:33.168914+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:12:04.018376+00:00",
           "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-1742.html",
-          "artifact_source_id": "SRC-53778b2def171598"
+          "artifact_source_id": "SRC-53778b2def171598",
+          "historical_artifact_sha256": "aa0a76a4d543aba3f8bc55b10c407c7fb45b5596550508439caf85b0e1a1ce12"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -5174,9 +5309,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2365142,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:41.655559+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:18.470411+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-1429.html",
-        "artifact_source_id": "SRC-67c0507d721695c4"
+        "artifact_source_id": "SRC-67c0507d721695c4",
+        "historical_artifact_sha256": "c32439e8ba7def011bb5bb0f6e3aaf7e62d2e533862cd720eef40341390b2612"
       },
       "amendment_candidates": [
         {
@@ -5197,9 +5333,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 1097514,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:29.659601+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:51.025117+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/62167_39884.pdf",
-          "artifact_source_id": "BD_FINANCE_ACT_96_2026"
+          "artifact_source_id": "BD_FINANCE_ACT_96_2026",
+          "historical_artifact_sha256": "3063c8b4958d611e8bcaef4557b606167f3b38048ada4ccfa341d1207ab19f11"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -5244,9 +5381,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2365142,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:41.655559+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:18.470411+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-1429.html",
-        "artifact_source_id": "SRC-67c0507d721695c4"
+        "artifact_source_id": "SRC-67c0507d721695c4",
+        "historical_artifact_sha256": "c32439e8ba7def011bb5bb0f6e3aaf7e62d2e533862cd720eef40341390b2612"
       },
       "amendment_candidates": [
         {
@@ -5267,9 +5405,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 1097514,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:29.659601+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:51.025117+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/62167_39884.pdf",
-          "artifact_source_id": "BD_FINANCE_ACT_96_2026"
+          "artifact_source_id": "BD_FINANCE_ACT_96_2026",
+          "historical_artifact_sha256": "3063c8b4958d611e8bcaef4557b606167f3b38048ada4ccfa341d1207ab19f11"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -5311,9 +5450,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 490637,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:34.886218+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:06.877834+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-1026.html",
-        "artifact_source_id": "SRC-b82b72d0e1d0f1a4"
+        "artifact_source_id": "SRC-b82b72d0e1d0f1a4",
+        "historical_artifact_sha256": "e268a2d84222ee969c56899e4a6cef451641849dd36fdaeba344e1572a44633b"
       },
       "amendment_candidates": [
         {
@@ -5336,9 +5476,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 387155,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:22.390645+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:41.005157+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/15280_48592.pdf",
-          "artifact_source_id": "BD_CITY_CORP_MODEL_TAX_SCHEDULE_2016"
+          "artifact_source_id": "BD_CITY_CORP_MODEL_TAX_SCHEDULE_2016",
+          "historical_artifact_sha256": "7123485c191a6c6cdbf815df48d63d2dbcb0d76f1715b177737ff108c56c3727"
         },
         {
           "instrument_title": "Paurashava Model Tax Schedule 2014 (SRO No. 246-Law/2014)",
@@ -5361,9 +5502,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 260137,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:21.614808+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:38.789497+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/11889_19438.pdf",
-          "artifact_source_id": "BD_PAURASHAVA_MODEL_TAX_SCHEDULE_2014"
+          "artifact_source_id": "BD_PAURASHAVA_MODEL_TAX_SCHEDULE_2014",
+          "historical_artifact_sha256": "054279206e5b9b34ce5b456b3f20746761c99a0dd69be74f97d0f3292a91849c"
         },
         {
           "instrument_title": "SRO No. 200-Law/2017 amending City Corporation Model Tax Schedule 2016",
@@ -5383,9 +5525,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 79990,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:22.982234+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:42.419983+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/22024_47294.pdf",
-          "artifact_source_id": "BD_CITY_CORP_SRO_200_LAW_2017"
+          "artifact_source_id": "BD_CITY_CORP_SRO_200_LAW_2017",
+          "historical_artifact_sha256": "12be5337fa95b0a8544e3e6188d18bb860ce6f5a533f08bc14b198c401527913"
         },
         {
           "instrument_title": "Local Government (Paurashava) (Amendment) Act, 2026 (Act No. 60 of 2026)",
@@ -5407,9 +5550,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 130240,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:28.146262+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:49.602707+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/61217_36154.pdf",
-          "artifact_source_id": "BD_PAURASHAVA_AMENDMENT_ACT_60_2026"
+          "artifact_source_id": "BD_PAURASHAVA_AMENDMENT_ACT_60_2026",
+          "historical_artifact_sha256": "203386c8adf177efc5a4cfba122e2c0dcb00df1149a11cb76778eb7a09de47ab"
         },
         {
           "instrument_title": "Local Government (City Corporation) (Amendment) Act, 2026 (Act No. 61 of 2026)",
@@ -5431,9 +5575,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 105253,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:28.167565+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:49.700244+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/61218_72805.pdf",
-          "artifact_source_id": "BD_CITY_CORP_AMENDMENT_ACT_61_2026"
+          "artifact_source_id": "BD_CITY_CORP_AMENDMENT_ACT_61_2026",
+          "historical_artifact_sha256": "a8cb4aca25f117564d9cab99d8cdd3477513ae269232b369cc7f1f684dfa3b67"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -5488,9 +5633,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 490637,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:34.886218+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:06.877834+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-1026.html",
-        "artifact_source_id": "SRC-b82b72d0e1d0f1a4"
+        "artifact_source_id": "SRC-b82b72d0e1d0f1a4",
+        "historical_artifact_sha256": "e268a2d84222ee969c56899e4a6cef451641849dd36fdaeba344e1572a44633b"
       },
       "amendment_candidates": [
         {
@@ -5513,9 +5659,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 387155,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:22.390645+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:41.005157+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/15280_48592.pdf",
-          "artifact_source_id": "BD_CITY_CORP_MODEL_TAX_SCHEDULE_2016"
+          "artifact_source_id": "BD_CITY_CORP_MODEL_TAX_SCHEDULE_2016",
+          "historical_artifact_sha256": "7123485c191a6c6cdbf815df48d63d2dbcb0d76f1715b177737ff108c56c3727"
         },
         {
           "instrument_title": "Paurashava Model Tax Schedule 2014 (SRO No. 246-Law/2014)",
@@ -5538,9 +5685,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 260137,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:21.614808+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:38.789497+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/11889_19438.pdf",
-          "artifact_source_id": "BD_PAURASHAVA_MODEL_TAX_SCHEDULE_2014"
+          "artifact_source_id": "BD_PAURASHAVA_MODEL_TAX_SCHEDULE_2014",
+          "historical_artifact_sha256": "054279206e5b9b34ce5b456b3f20746761c99a0dd69be74f97d0f3292a91849c"
         },
         {
           "instrument_title": "SRO No. 200-Law/2017 amending City Corporation Model Tax Schedule 2016",
@@ -5560,9 +5708,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 79990,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:22.982234+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:42.419983+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/22024_47294.pdf",
-          "artifact_source_id": "BD_CITY_CORP_SRO_200_LAW_2017"
+          "artifact_source_id": "BD_CITY_CORP_SRO_200_LAW_2017",
+          "historical_artifact_sha256": "12be5337fa95b0a8544e3e6188d18bb860ce6f5a533f08bc14b198c401527913"
         },
         {
           "instrument_title": "Local Government (Paurashava) (Amendment) Act, 2026 (Act No. 60 of 2026)",
@@ -5584,9 +5733,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 130240,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:28.146262+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:49.602707+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/61217_36154.pdf",
-          "artifact_source_id": "BD_PAURASHAVA_AMENDMENT_ACT_60_2026"
+          "artifact_source_id": "BD_PAURASHAVA_AMENDMENT_ACT_60_2026",
+          "historical_artifact_sha256": "203386c8adf177efc5a4cfba122e2c0dcb00df1149a11cb76778eb7a09de47ab"
         },
         {
           "instrument_title": "Local Government (City Corporation) (Amendment) Act, 2026 (Act No. 61 of 2026)",
@@ -5608,9 +5758,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 105253,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:28.167565+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:49.700244+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/61218_72805.pdf",
-          "artifact_source_id": "BD_CITY_CORP_AMENDMENT_ACT_61_2026"
+          "artifact_source_id": "BD_CITY_CORP_AMENDMENT_ACT_61_2026",
+          "historical_artifact_sha256": "a8cb4aca25f117564d9cab99d8cdd3477513ae269232b369cc7f1f684dfa3b67"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -5661,9 +5812,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [
         {
@@ -5686,9 +5838,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 80638,
           "artifact_content_type": "text/html;charset=UTF-8",
-          "artifact_retrieved_at_utc": "2026-12-18T23:39:39.004562+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:12:12.878841+00:00",
           "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "artifact_source_id": "BD_ACT_24_2020"
+          "artifact_source_id": "BD_ACT_24_2020",
+          "historical_artifact_sha256": "25bd9e81b90a150a827f052b86d9554c433c334bbdfba05a1191ddb92bbd1966"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -5732,9 +5885,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 222423,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.054878+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:49.626109+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-77.html",
-        "artifact_source_id": "SRC-63a9ad112d1edb48"
+        "artifact_source_id": "SRC-63a9ad112d1edb48",
+        "historical_artifact_sha256": "7c92efa8376f1311128e658f1419fe06a8030e8a3bf5095cac726a2b5e9caf4d"
       },
       "amendment_candidates": [
         {
@@ -5755,9 +5909,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 4812114,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:00.439300+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:05.969142+00:00",
           "artifact_final_url": "https://nbr.gov.bd/uploads/acts/16.pdf",
-          "artifact_source_id": "BD_FINANCE_ACT_26_2012_STAMP_SCHEDULE"
+          "artifact_source_id": "BD_FINANCE_ACT_26_2012_STAMP_SCHEDULE",
+          "historical_artifact_sha256": "949c6c09cde7b18d96f9a645c180aa9107de12c57e96f9652b55e6d4d15c5665"
         },
         {
           "instrument_title": "Finance Act, 2022 (Act No.13 of 2022)",
@@ -5782,7 +5937,7 @@
           "historical_artifact_sha256": "76fb0baa2122930c66d054da5a9d18c4e1b0a5cf47ff8f281c2618959b1a21eb",
           "artifact_bytes": 915019,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:25.421981+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:45.698577+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf",
           "artifact_source_id": "BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE"
         }
@@ -5857,9 +6012,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [
         {
@@ -5882,9 +6038,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 80638,
           "artifact_content_type": "text/html;charset=UTF-8",
-          "artifact_retrieved_at_utc": "2026-12-18T23:39:39.004562+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:12:12.878841+00:00",
           "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "artifact_source_id": "BD_ACT_24_2020"
+          "artifact_source_id": "BD_ACT_24_2020",
+          "historical_artifact_sha256": "25bd9e81b90a150a827f052b86d9554c433c334bbdfba05a1191ddb92bbd1966"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -5922,9 +6079,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [
         {
@@ -5947,9 +6105,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 80638,
           "artifact_content_type": "text/html;charset=UTF-8",
-          "artifact_retrieved_at_utc": "2026-12-18T23:39:39.004562+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:12:12.878841+00:00",
           "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "artifact_source_id": "BD_ACT_24_2020"
+          "artifact_source_id": "BD_ACT_24_2020",
+          "historical_artifact_sha256": "25bd9e81b90a150a827f052b86d9554c433c334bbdfba05a1191ddb92bbd1966"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -5987,9 +6146,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [
         {
@@ -6012,9 +6172,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 80638,
           "artifact_content_type": "text/html;charset=UTF-8",
-          "artifact_retrieved_at_utc": "2026-12-18T23:39:39.004562+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:12:12.878841+00:00",
           "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "artifact_source_id": "BD_ACT_24_2020"
+          "artifact_source_id": "BD_ACT_24_2020",
+          "historical_artifact_sha256": "25bd9e81b90a150a827f052b86d9554c433c334bbdfba05a1191ddb92bbd1966"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -6053,9 +6214,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 2030544,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:50.047808+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
+        "artifact_source_id": "SRC-618b6f0bce839c6c",
+        "historical_artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
       "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -6095,9 +6257,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 1053982,
         "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:35.435757+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:12:07.189926+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-1106.html",
-        "artifact_source_id": "SRC-1f6cd87d2e789c4a"
+        "artifact_source_id": "SRC-1f6cd87d2e789c4a",
+        "historical_artifact_sha256": "ed52b161e172f630ad48f168457cc8e208377cb40b034603f3c517604db345ee"
       },
       "amendment_candidates": [
         {
@@ -6118,9 +6281,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 1097514,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:29.659601+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:51.025117+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/62167_39884.pdf",
-          "artifact_source_id": "BD_FINANCE_ACT_96_2026"
+          "artifact_source_id": "BD_FINANCE_ACT_96_2026",
+          "historical_artifact_sha256": "3063c8b4958d611e8bcaef4557b606167f3b38048ada4ccfa341d1207ab19f11"
         },
         {
           "instrument_title": "Value Added Tax and Supplementary Duty (Amendment) Ordinance, 2026 (Ordinance No. 38 of 2026)",
@@ -6143,9 +6307,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 121376,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:29.665617+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:51.257314+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/63234_51897.pdf",
-          "artifact_source_id": "BD_VAT_AMENDMENT_ORDINANCE_38_2026"
+          "artifact_source_id": "BD_VAT_AMENDMENT_ORDINANCE_38_2026",
+          "historical_artifact_sha256": "adaa80367d7be754c3145e06a4366584c717b2f740537bf3d66667fcca83f960"
         },
         {
           "instrument_title": "Value Added Tax and Supplementary Duty (Amendment) Act, 2026 (Act No. 77 of 2026)",
@@ -6165,9 +6330,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 43558,
           "artifact_content_type": "text/html;charset=UTF-8",
-          "artifact_retrieved_at_utc": "2026-12-18T23:39:49.828167+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:12:46.706921+00:00",
           "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-1706.html",
-          "artifact_source_id": "SRC-167b8138670073ed"
+          "artifact_source_id": "SRC-167b8138670073ed",
+          "historical_artifact_sha256": "1d87abf86f84bf098df311c4f4b8361ea7dcf3232b9fde26a033322bdf27f354"
         },
         {
           "instrument_title": "Finance Act, 2026 (Act No. 96 of 2026)",
@@ -6187,9 +6353,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 1097514,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:29.659601+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:51.025117+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/62167_39884.pdf",
-          "artifact_source_id": "BD_FINANCE_ACT_96_2026"
+          "artifact_source_id": "BD_FINANCE_ACT_96_2026",
+          "historical_artifact_sha256": "3063c8b4958d611e8bcaef4557b606167f3b38048ada4ccfa341d1207ab19f11"
         },
         {
           "instrument_title": "Value Added Tax and Supplementary Duty (Amendment) Act, 2026 (Act No. 113 of 2026)",
@@ -6212,9 +6379,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 117391,
           "artifact_content_type": "application/pdf;charset=UTF-8",
-          "artifact_retrieved_at_utc": "2026-12-18T23:39:58.905371+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:04.059091+00:00",
           "artifact_final_url": "https://bdlaws.minlaw.gov.bd/upload/act/2026-11-26-10-27-01-Act-No.-113-of-2026.pdf",
-          "artifact_source_id": "BD_VAT_AMENDMENT_ACT_113_2026"
+          "artifact_source_id": "BD_VAT_AMENDMENT_ACT_113_2026",
+          "historical_artifact_sha256": "07bdb72bd91867c2ec422a8e2ebb17aef9590a8ab79e7012ebbf001c7f96ea4c"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -6278,9 +6446,10 @@
         "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "artifact_bytes": 117391,
         "artifact_content_type": "application/pdf;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:58.905371+00:00",
+        "artifact_retrieved_at_utc": "2026-12-19T01:13:04.059091+00:00",
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/upload/act/2026-11-26-10-27-01-Act-No.-113-of-2026.pdf",
-        "artifact_source_id": "BD_VAT_AMENDMENT_ACT_113_2026"
+        "artifact_source_id": "BD_VAT_AMENDMENT_ACT_113_2026",
+        "historical_artifact_sha256": "07bdb72bd91867c2ec422a8e2ebb17aef9590a8ab79e7012ebbf001c7f96ea4c"
       },
       "amendment_candidates": [
         {
@@ -6303,9 +6472,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 171995,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:28.373195+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:49.711157+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/61232_61624.pdf",
-          "artifact_source_id": "BD_VAT_AMENDMENT_ACT_77_2026"
+          "artifact_source_id": "BD_VAT_AMENDMENT_ACT_77_2026",
+          "historical_artifact_sha256": "8660fe218d9517c4d65406ccd0efc672d01a78712ca462834806a56e170bfaaf"
         },
         {
           "instrument_title": "Finance Act, 2026 (Act No.96 of 2026)",
@@ -6328,9 +6498,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 1097514,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:29.659601+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:51.025117+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/62167_39884.pdf",
-          "artifact_source_id": "BD_FINANCE_ACT_96_2026"
+          "artifact_source_id": "BD_FINANCE_ACT_96_2026",
+          "historical_artifact_sha256": "3063c8b4958d611e8bcaef4557b606167f3b38048ada4ccfa341d1207ab19f11"
         },
         {
           "instrument_title": "Value Added Tax and Supplementary Duty (Amendment) Ordinance, 2026 (Ordinance No.38 of 2026)",
@@ -6356,9 +6527,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 121376,
           "artifact_content_type": "application/pdf",
-          "artifact_retrieved_at_utc": "2026-12-18T23:40:29.665617+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:51.257314+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/63234_51897.pdf",
-          "artifact_source_id": "BD_VAT_AMENDMENT_ORDINANCE_38_2026"
+          "artifact_source_id": "BD_VAT_AMENDMENT_ORDINANCE_38_2026",
+          "historical_artifact_sha256": "adaa80367d7be754c3145e06a4366584c717b2f740537bf3d66667fcca83f960"
         },
         {
           "instrument_title": "Value Added Tax and Supplementary Duty (Amendment) Act, 2026 (Act No. 113 of 2026)",
@@ -6381,9 +6553,10 @@
           "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "artifact_bytes": 117391,
           "artifact_content_type": "application/pdf;charset=UTF-8",
-          "artifact_retrieved_at_utc": "2026-12-18T23:39:58.905371+00:00",
+          "artifact_retrieved_at_utc": "2026-12-19T01:13:04.059091+00:00",
           "artifact_final_url": "https://bdlaws.minlaw.gov.bd/upload/act/2026-11-26-10-27-01-Act-No.-113-of-2026.pdf",
-          "artifact_source_id": "BD_VAT_AMENDMENT_ACT_113_2026"
+          "artifact_source_id": "BD_VAT_AMENDMENT_ACT_113_2026",
+          "historical_artifact_sha256": "07bdb72bd91867c2ec422a8e2ebb17aef9590a8ab79e7012ebbf001c7f96ea4c"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
