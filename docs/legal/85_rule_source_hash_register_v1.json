@@ -587,6 +587,88 @@
       "latest_capture_status": "NOT_CAPTURED_IN_RUN_48777592727",
       "historical_claimed_sha256": "27eb505ad892fee51a8240b72649b22f4ac20268833b3f07b933786b00fc8426",
       "source_description": "Parent Act consolidated text. The page's section 29 cross-reference is part of an unresolved discrepancy with the Finance Act 2022 substituted Schedule I; do not describe this hash as the Schedule I Article 61(a) source."
+    },
+    {
+      "source_id": "BD_ACT_7_2020_HTML",
+      "original_source_id": "BD_ACT_7_2020",
+      "title": "Companies (Amendment) Act, 2020 (Act No. 7 of 2020) — official BDLaws text",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+      "sha256": "c43a13573a00522e7f3f7b0df205377ef2db281e3771adbd914b8224c80972b8",
+      "bytes": 38175,
+      "content_type": "text/html;charset=UTF-8",
+      "retrieved_at_utc": "2026-12-18T23:39:36.841806Z",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_roles": [
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "AGM-003",
+        "AGM-004",
+        "AR-002",
+        "AR-003"
+      ]
+    },
+    {
+      "source_id": "BD_ACT_7_2020_DPP_GAZETTE",
+      "original_source_id": "BD_ACT_7_2020",
+      "title": "Companies (Amendment) Act, 2020 (Act No. 7 of 2020) — DPP Gazette copy",
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/35520_31945.pdf",
+      "sha256": "e77a7a1d045cdb7d8d234aa0be7acf70055181b8e666c709d808462c8f60dfb5",
+      "bytes": 107115,
+      "content_type": "application/pdf",
+      "retrieved_at_utc": "2026-12-18T23:40:24.635098Z",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_roles": [
+        "LOCATED_PRIMARY_RECORD_ANCHOR",
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "AGM-003",
+        "AGM-004",
+        "AR-002",
+        "AR-003"
+      ]
+    },
+    {
+      "source_id": "BD_ACT_24_2020_HTML",
+      "original_source_id": "BD_ACT_24_2020",
+      "title": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020) — official BDLaws text",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+      "sha256": "25bd9e81b90a150a827f052b86d9554c433c334bbdfba05a1191ddb92bbd1966",
+      "bytes": 80638,
+      "content_type": "text/html;charset=UTF-8",
+      "retrieved_at_utc": "2026-12-18T23:39:39.004562Z",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_roles": [
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "AGM-003",
+        "AGM-004",
+        "AR-002",
+        "AR-003"
+      ]
+    },
+    {
+      "source_id": "BD_ACT_24_2020_DPP_GAZETTE",
+      "original_source_id": "BD_ACT_24_2020",
+      "title": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020) — DPP Gazette copy",
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
+      "sha256": "66634fe8f2d520585f39e89a87346898fc2e39daaa4f5cb38343582e37cb5d13",
+      "bytes": 205042,
+      "content_type": "application/pdf",
+      "retrieved_at_utc": "2026-12-18T23:40:24.728188Z",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_roles": [
+        "LOCATED_PRIMARY_RECORD_ANCHOR",
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "AGM-003",
+        "AGM-004",
+        "AR-002",
+        "AR-003"
+      ]
     }
   ],
   "historical_rule_source_mappings": [],
@@ -599,5 +681,21 @@
   "source_capture_integrity_review_reconciliation": {
     "recorded_at_utc": "2026-12-19",
     "note": "The preserved 2026-12-14 review is historical and predates the 2026-12-18 capture. The later capture recorded 49/50 URLs; one BIDA-hosted URL failed. This is not a review or legal authentication of the later capture."
+  },
+  "unique_related_source_capture_count": 6,
+  "amendment_capture_reconciliation": {
+    "status": "CAPTURED_BYTES_INDEXED_NOT_LEGALLY_AUTHENTICATED",
+    "captured_amendment_instruments": [
+      "BD_ACT_7_2020",
+      "BD_ACT_24_2020"
+    ],
+    "capture_record_count": 4,
+    "rule_ids": [
+      "AGM-003",
+      "AGM-004",
+      "AR-002",
+      "AR-003"
+    ],
+    "note": "Both BDLaws text and DPP Gazette copies for the 2020 Companies Amendment Acts are indexed as distinct byte captures. They are not represented as authenticated legal instruments."
   }
 }
