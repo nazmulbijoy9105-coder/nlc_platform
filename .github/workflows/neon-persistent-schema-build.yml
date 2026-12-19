@@ -61,7 +61,7 @@ jobs:
           python -m pip install -r requirements.txt
       - name: Validate migration runner
         run: python -m py_compile scripts/rehearse_neon_staging_fresh_install.py alembic/env.py
-      - name: Apply 0146 to the dedicated non-production child and verify inventory, roles, RLS and app-role connectivity
+      - name: Apply 0147 to the dedicated non-production child and verify inventory, roles, RLS and app-role connectivity
         run: python scripts/rehearse_neon_staging_fresh_install.py
       - name: Upload persistent schema build report
         if: always() && hashFiles('artifacts/neon-staging-fresh-install-rehearsal.json') != ''
