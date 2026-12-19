@@ -24,9 +24,9 @@ concurrency:
 
 jobs:
   release:
-    # Fail closed: this legacy workflow targets the retired Neon project and
-    # migration head 0148. This workflow remains disabled until the 0144 production
-    # baseline, backup parity, fresh-install rehearsal and live security gates pass.
+    # Fail closed: this controlled workflow targets the selected winter-river
+    # Neon project and migration head 0148. It remains disabled until the empty-or-0144
+    # production baseline, matching backup, fresh-install rehearsal and live security gates pass.
     if: false
     runs-on: ubuntu-latest
     environment: production
