@@ -620,6 +620,14 @@ def _company_to_response(
         compliance_score=compliance_score,
         band=risk_band,
         evaluation_status=evaluation_status,
+        legal_evaluation_status=(
+            (getattr(evaluation_run, "score_breakdown_snapshot", None) or {}).get(
+                "legal_evaluation_status",
+                "RELEASED" if score_is_current else "NOT_EVALUATED",
+            )
+            if isinstance(getattr(evaluation_run, "score_breakdown_snapshot", None), dict)
+            else "RELEASED" if score_is_current else "NOT_EVALUATED"
+        ),
         last_evaluated_at=(
             getattr(company, "last_evaluated_at", None).isoformat()
             if getattr(company, "last_evaluated_at", None) else None
