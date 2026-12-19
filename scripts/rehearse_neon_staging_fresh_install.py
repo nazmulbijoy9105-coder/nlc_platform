@@ -203,7 +203,7 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str, str]:
             """
         )
         app_password_statement = await connection.fetchval(
-            "SELECT format('ALTER ROLE %I PASSWORD %L', $1, $2)",
+            "SELECT format('ALTER ROLE %I PASSWORD %L', $1::text, $2::text)",
             "nlc_app_role",
             app_password,
         )
