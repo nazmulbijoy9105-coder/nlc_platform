@@ -3845,7 +3845,6 @@ class NLCRuleEngine:
         deadline = deadline_due_date_for_rule(
             "OFF-001", c.registered_office_change_date
         )
-        resolution_definition = get_deadline_definition("OFF-001")
         if deadline is None:
             self._add_flag(ComplianceFlag(
                 rule_id="OFF-001",
