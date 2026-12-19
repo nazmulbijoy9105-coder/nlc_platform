@@ -22,9 +22,9 @@ jobs:
       - name: Obtain read-only production audit connection
         env:
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
-          NEON_PROJECT_ID: shiny-mode-66620616
-          NEON_PRODUCTION_BRANCH_ID: br-purple-fog-aodj8s04
-          NEON_PRODUCTION_ENDPOINT_ID: ep-broad-darkness-aoou0pie
+          NEON_PROJECT_ID: winter-river-11333171
+          NEON_PRODUCTION_BRANCH_ID: br-shy-dew-biwey3yz
+          NEON_PRODUCTION_ENDPOINT_ID: ep-bold-wildflower-biypajt7
         run: |
           set -euo pipefail
           if [[ -z "${NEON_API_KEY:-}" ]]; then
