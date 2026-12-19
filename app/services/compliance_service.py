@@ -898,7 +898,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
             logger.exception(
                 "Deadline registry refresh failed; deadline findings remain NOT_EVALUATED"
             )
-        output = engine.evaluate(profile)
+        output = engine.evaluate(profile, today=evaluation_date)
         from canonical_architecture.rjsc_scope import (
             RJSC_PARTIAL_RULE_IDS,
             filter_rjsc_items,
