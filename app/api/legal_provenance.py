@@ -1431,9 +1431,8 @@ async def record_product_owner_decision(
                     409,
                     "Deadline approval requires a complete normalized, source-linked definition with resolved counting and holiday policy.",
                 )
-            deadline_definition.enabled = True
-        else:
-            deadline_definition.enabled = False
+            # Keep the definition immutable. The latest persisted owner event
+            # is the only runtime release/revocation authority.
 
     event = await _append_event(
         db,
