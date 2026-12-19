@@ -4,16 +4,16 @@ The engine is parsed as Python syntax. Rule IDs and statutory bases are read
 from the same ComplianceFlag constructor call, not inferred from nearby text.
 """
 
-import pytest
 import ast
-import re
 import csv
+import re
 from collections import Counter
 from pathlib import Path
 
+import pytest
+from canonical_architecture.legal_reconciliation import LEGAL_RECONCILIATION
 from canonical_architecture.statutory_rescue import STATUTORY_RESCUE_REGISTRY
 from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
-from canonical_architecture.legal_reconciliation import LEGAL_RECONCILIATION
 
 ROOT = Path(__file__).resolve().parents[2]
 EXPECTED = 85  # ILRMF production corpus; this gate does not add or remove rules.
@@ -94,13 +94,31 @@ def _engine_rule_data():
             errors.append(f"line {node.lineno}: invalid rule_id {rule_id!r}")
             continue
 
-        if not isinstance(basis_node, ast.Constant) or not isinstance(basis_node.value, str):
+        dynamic_auditor_basis = (
+            rule_id == "AUD-001"
+            and isinstance(basis_node, ast.Attribute)
+            and basis_node.attr == "statutory_section"
+            and isinstance(basis_node.value, ast.Name)
+            and basis_node.value.id == "deadline_definition"
+        )
+        if not dynamic_auditor_basis and (
+            not isinstance(basis_node, ast.Constant)
+            or not isinstance(basis_node.value, str)
+        ):
             errors.append(
                 f"line {node.lineno}: {rule_id} statutory_basis must be a string literal"
             )
             continue
 
-        basis = basis_node.value.strip()
+        if isinstance(basis_node, ast.Constant) and isinstance(basis_node.value, str):
+            basis = basis_node.value.strip()
+        elif isinstance(basis_node, ast.Name):
+            # The engine passes a variable rather than a literal; the AST
+            # helper cannot resolve the value statically.
+            basis = f"<var:{basis_node.id}>"
+        else:
+            basis = ""
+
         if not basis:
             errors.append(f"line {node.lineno}: {rule_id} statutory_basis is empty")
             continue

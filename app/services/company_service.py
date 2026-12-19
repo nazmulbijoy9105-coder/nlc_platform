@@ -281,7 +281,7 @@ def _agm_history_summary(active_agms, history_marker_verified: bool) -> dict:
         "annual_agms": annual_agms,
         "annual_list_meetings_by_calendar_year": annual_list_meetings_by_calendar_year,
         "agm_history_verified": history_verified,
-        "agm_count": len(verified_held_agms) if history_verified else None,
+        "agm_count": (len(verified_held_agms) if history_verified else 0 if not active_agms else None),
         "last_agm_date": last_verified_agm_date,
         "first_agm_date": (
             first_verified_agm.agm_date

@@ -7,34 +7,33 @@ date and independently verified evidence that the filing was not made.
 from __future__ import annotations
 
 import calendar
-from contextlib import contextmanager
-from contextvars import ContextVar
 import hashlib
 import json
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from enum import StrEnum
 from typing import Iterable, Iterator
 from zoneinfo import ZoneInfo
 
-
 DEFAULT_TIMEZONE = "Asia/Dhaka"
-_ACTIVE_DEFINITIONS: tuple["DeadlineDefinition", ...] = ()
+_ACTIVE_DEFINITIONS: tuple[DeadlineDefinition, ...] = ()
 
 
-def configure_deadline_registry(definitions: Iterable["DeadlineDefinition"]) -> None:
+def configure_deadline_registry(definitions: Iterable[DeadlineDefinition]) -> None:
     """Install an immutable process-wide snapshot loaded from PostgreSQL at startup."""
     global _ACTIVE_DEFINITIONS
     _ACTIVE_DEFINITIONS = tuple(definitions)
 
-_DEADLINE_REGISTRY_OVERRIDE: ContextVar[tuple["DeadlineDefinition", ...] | None] = (
+_DEADLINE_REGISTRY_OVERRIDE: ContextVar[tuple[DeadlineDefinition, ...] | None] = (
     ContextVar("nlc_deadline_registry_override", default=None)
 )
 
 
 @contextmanager
 def use_deadline_registry(
-    definitions: Iterable["DeadlineDefinition"],
+    definitions: Iterable[DeadlineDefinition],
 ) -> Iterator[None]:
     """Temporarily override the deadline registry in the current context."""
     token = _DEADLINE_REGISTRY_OVERRIDE.set(tuple(definitions))
@@ -44,7 +43,7 @@ def use_deadline_registry(
         _DEADLINE_REGISTRY_OVERRIDE.reset(token)
 
 
-def _current_deadline_definitions() -> tuple["DeadlineDefinition", ...]:
+def _current_deadline_definitions() -> tuple[DeadlineDefinition, ...]:
     override = _DEADLINE_REGISTRY_OVERRIDE.get()
     return _ACTIVE_DEFINITIONS if override is None else override
 
@@ -337,7 +336,23 @@ def get_deadline_definition(
         row for row in _current_deadline_definitions()
         if row.rule_id == rule_id and _definition_applies(row, event_date, event_type, timezone)
     ]
-    return rows[0] if len(rows) == 1 else None
+    if len(rows) == 1:
+        return rows[0]
+    if event_date is None and rows:
+        # Anchor discovery only: historical definitions may be inspected when
+        # they agree on the anchor. Actual evaluation still requires an
+        # event date and exactly one operative definition in evaluate().
+        anchors = {row.anchor_event for row in rows}
+        if len(anchors) == 1:
+            return min(
+                rows,
+                key=lambda row: (
+                    row.effective_from or date.min,
+                    row.effective_to or date.max,
+                    row.definition_version,
+                ),
+            )
+    return None
 
 
 def deadline_due_date_for_rule(

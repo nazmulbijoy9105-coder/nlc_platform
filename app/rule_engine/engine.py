@@ -17,16 +17,6 @@ from datetime import date, timedelta
 from enum import Enum
 from typing import Any, Dict, List, Mapping, Optional
 
-from app.compliance.fact_provenance import business_date_today
-from app.models.enums import CalendarEventType
-from app.rule_engine.deadlines import (
-    add_calendar_months,
-    DeadlineStatus,
-    deadline_due_date_for_rule,
-    evaluate as evaluate_deadline,
-    get_deadline_definition,
-)
-
 from canonical_architecture.rjsc_scope import (
     RJSC_IN_SCOPE_RULE_IDS,
     assert_rjsc_scope_parity,
@@ -34,12 +24,21 @@ from canonical_architecture.rjsc_scope import (
     is_rjsc_rule_in_scope,
     rjsc_scope_identity,
 )
-
 from canonical_architecture.scoring_spec import (
     CATEGORY_CAPS,
     SCORING_SPEC_VERSION,
     category_deductions_from_flags,
     score_from_category_deductions,
+)
+
+from app.compliance.fact_provenance import business_date_today
+from app.models.enums import CalendarEventType
+from app.rule_engine.deadlines import (
+    DeadlineStatus,
+    add_calendar_months,
+    deadline_due_date_for_rule,
+    evaluate as evaluate_deadline,
+    get_deadline_definition,
 )
 
 # Legacy F3 constants retained for source/test compatibility only.
@@ -1847,7 +1846,7 @@ class NLCRuleEngine:
                         "and any applicable extension before taking action."
                     ),
                     statutory_basis=deadline_definition.statutory_section,
-                    state=RuleState.VIOLATION,
+                    state=RuleState.NON_COMPLIANT,
                     eval_state="VIOLATION",
                     detail={
                         "form": deadline_definition.form,
@@ -1996,6 +1995,22 @@ class NLCRuleEngine:
     # ───────────────────────────────────────────────────────────────────
     # MODULE 2: AGM
     # ───────────────────────────────────────────────────────────────────
+    def _fact_has_evidence_context(
+        self, c: CompanyProfile, fact_key: str
+    ) -> bool:
+        """Require a fact-specific persisted evidence reference."""
+        context = getattr(c, "verified_fact_context", None)
+        if not isinstance(context, dict):
+            return False
+        fact_context = context.get(fact_key)
+        if not isinstance(fact_context, dict):
+            return False
+        return any(
+            isinstance(fact_context.get(key), str)
+            and bool(fact_context[key].strip())
+            for key in ("source_reference", "evidence_ref", "document_id")
+        )
+
     def _agm_history_is_verified(self, c: CompanyProfile) -> bool:
         return (
             c.agm_history_verified is True
@@ -2044,17 +2059,22 @@ class NLCRuleEngine:
         )
         if interval_deadline is None:
             return None
+        first_agm_deadline = (
+            deadline_due_date_for_rule(
+                "AGM-001",
+                c.incorporation_date,
+                event_type=CalendarEventType.FIRST_AGM,
+            )
+            if c.incorporation_date is not None
+            and "incorporation_date" in verified_keys
+            else None
+        )
         first_agm_in_incorporation_year = (
             c.agm_count == 1
             and c.incorporation_date is not None
-            and "incorporation_date" in verified_keys
             and preceding_agm_date.year == c.incorporation_date.year
-            and deadline_due_date_for_rule(
-                "AGM-001", c.incorporation_date, event_type=CalendarEventType.FIRST_AGM
-            ) is not None
-            and preceding_agm_date <= deadline_due_date_for_rule(
-                "AGM-001", c.incorporation_date, event_type=CalendarEventType.FIRST_AGM
-            )
+            and first_agm_deadline is not None
+            and preceding_agm_date <= first_agm_deadline
         )
         if first_agm_in_incorporation_year and c.incorporation_date is not None:
             calendar_year_deadline = date(c.incorporation_date.year + 2, 12, 31)
@@ -2315,7 +2335,7 @@ class NLCRuleEngine:
                             statutory_basis="Section 81(1), Companies Act 1994 (Bangladesh)",
                             state=RuleState.UNKNOWN, eval_state="UNKNOWN",
                         ))
-                    elif self.today > deadline:
+                    elif deadline_definition is not None and self.today > deadline:
                         delay = (self.today - deadline).days
                         severity = Severity.BLACK if delay > 365 else Severity.RED
                         period_value = (
@@ -3197,7 +3217,7 @@ class NLCRuleEngine:
 # ───────────────────────────────────────────────────────────────────
     def _run_director_rules(self, c: CompanyProfile) -> None:
         for change in c.director_changes:
-            if change.event_type == "appointment":
+            if change.event_type in ("appointment", "other"):
                 rule_id = "DIR-001"
             elif change.event_type in ("resignation", "removal", "death"):
                 rule_id = "DIR-002"
@@ -3208,7 +3228,7 @@ class NLCRuleEngine:
                 or not change.event_date_verified
                 or not change.event_date_evidence_ref
             ):
-                if rule_id is not None:
+                if change.event_type in ("appointment", "resignation", "removal", "death"):
                     self._add_flag(ComplianceFlag(
                         rule_id=rule_id,
                         flag_code="DIRECTOR_EVENT_DATE_INSUFFICIENT_DATA",
@@ -3253,7 +3273,7 @@ class NLCRuleEngine:
                 or not change.form_filed_evidence_ref
             ):
                 self._add_flag(ComplianceFlag(
-                    rule_id="DIR-001",
+                    rule_id=rule_id,
                     flag_code="DIRECTOR_FORM_XII_STATUS_UNKNOWN",
                     severity=Severity.NOT_EVALUATED,
                     score_impact=0,
@@ -3265,6 +3285,38 @@ class NLCRuleEngine:
                     ),
                     statutory_basis="Section 115(2), Companies Act 1994 (Bangladesh)",
                     detail={"director_id": change.director_id},
+                    state=RuleState.UNKNOWN,
+                    eval_state="UNKNOWN",
+                ))
+
+            if (
+                change.form_filed is False
+                and change.form_filed_verified
+                and bool(change.form_filed_evidence_ref)
+                and director_deadline_status == DeadlineStatus.INSUFFICIENT_DATA
+            ):
+                self._add_flag(ComplianceFlag(
+                    rule_id=rule_id,
+                    flag_code="DIRECTOR_FORM_XII_DEADLINE_NOT_EVALUATED",
+                    severity=Severity.NOT_EVALUATED,
+                    score_impact=0,
+                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                    description=(
+                        "Form XII non-filing is verified, but the applicable "
+                        "source-linked deadline cannot be selected or evaluated "
+                        "for this event. No statutory default is determined."
+                    ),
+                    statutory_basis="Section 115(2), Companies Act 1994 (Bangladesh)",
+                    detail={
+                        "director_id": change.director_id,
+                        "event_type": change.event_type,
+                        "deadline_status": director_deadline_status.value,
+                        "event_date": change.event_date.isoformat(),
+                        "event_date_verified": True,
+                        "event_date_evidence_ref": change.event_date_evidence_ref,
+                        "filing_status_verified": True,
+                        "filing_evidence_ref": change.form_filed_evidence_ref,
+                    },
                     state=RuleState.UNKNOWN,
                     eval_state="UNKNOWN",
                 ))
@@ -3323,6 +3375,7 @@ class NLCRuleEngine:
                         "deadline": director_deadline.isoformat() if director_deadline else None,
                         "form": "Form XII",
                         "deadline_period_days": period_value,
+                        "deadline_period_value": period_value,
                         "anchor_event": director_definition.anchor_event if director_definition else None,
                         "event_date_verified": True,
                         "event_date_evidence_ref": change.event_date_evidence_ref,
@@ -3386,6 +3439,40 @@ class NLCRuleEngine:
                     and bool(change.consent_evidence_ref)
                 ),
             )
+            if (
+                change.event_type == "appointment"
+                and change.consent_filed is False
+                and change.consent_verified
+                and bool(change.consent_evidence_ref)
+                and consent_deadline_status == DeadlineStatus.INSUFFICIENT_DATA
+            ):
+                self._add_flag(ComplianceFlag(
+                    rule_id="DIR-007",
+                    flag_code="DIRECTOR_CONSENT_DEADLINE_NOT_EVALUATED",
+                    severity=Severity.NOT_EVALUATED,
+                    score_impact=0,
+                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                    description=(
+                        "Absence of the director's written consent is verified, "
+                        "but the applicable source-linked Form IX deadline cannot "
+                        "be selected or evaluated. No statutory default is determined."
+                    ),
+                    statutory_basis=(
+                        "Section 93(2), Companies Act 1994 (Bangladesh); "
+                        "section 92/Form IX mapping requires review"
+                    ),
+                    detail={
+                        "director_id": change.director_id,
+                        "form": "Form IX",
+                        "deadline_status": consent_deadline_status.value,
+                        "event_date": change.event_date.isoformat(),
+                        "consent_status_verified": True,
+                        "consent_evidence_ref": change.consent_evidence_ref,
+                    },
+                    state=RuleState.UNKNOWN,
+                    eval_state="UNKNOWN",
+                ))
+
             if (
                 change.event_type == "appointment"
                 and change.consent_verified
