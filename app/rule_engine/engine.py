@@ -1826,6 +1826,7 @@ class NLCRuleEngine:
                 c.first_auditor_appointment_date if appointment_date_verified else None,
                 evaluation_timestamp=self.today,
                 filing_absence_verified=absence_verified,
+                event_type=event_type,
             )
             if status == DeadlineStatus.VIOLATION:
                 due = deadline_due_date_for_rule("AUD-001", deadline_event_date, event_type=event_type)
@@ -3238,6 +3239,7 @@ class NLCRuleEngine:
                         and change.form_filed_verified
                         and bool(change.form_filed_evidence_ref)
                     ),
+                    event_type=CalendarEventType.FORM_XII,
                 )
                 if deadline_rule_id is not None
                 else DeadlineStatus.INSUFFICIENT_DATA
