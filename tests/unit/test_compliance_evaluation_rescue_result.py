@@ -69,6 +69,35 @@ def evaluation(monkeypatch):
         "app.services.legal_proposition_runtime.acquire_runtime_legal_proposition_snapshot",
         AsyncMock(),
     )
+    class _CatalogSavepoint:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, exc_type, exc, traceback):
+            return False
+
+    class _CatalogSession:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, exc_type, exc, traceback):
+            return False
+
+        def begin_nested(self):
+            return _CatalogSavepoint()
+
+    monkeypatch.setattr(
+        "app.models.database.AsyncSessionLocal",
+        lambda: _CatalogSession(),
+    )
+    monkeypatch.setattr(
+        "app.models.database.set_catalog_context",
+        AsyncMock(),
+    )
+    monkeypatch.setattr(
+        "app.rule_engine.deadline_repository.load_deadline_registry",
+        AsyncMock(),
+    )
     from canonical_architecture.legal_proposition import (
         QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
     )
