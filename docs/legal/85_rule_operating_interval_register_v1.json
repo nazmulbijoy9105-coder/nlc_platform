@@ -830,7 +830,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "ACC-002",
@@ -919,7 +920,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "ACC-003",
@@ -946,20 +948,7 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [
-        {
-          "instrument": "Financial Reporting Act, 2015 (Act XVI of 2015)",
-          "publication_date": "2015-09-09",
-          "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1169.html",
-          "status": "OFFICIAL_AMENDING_PROVISION_AND_CONSOLIDATED_FOOTNOTE_LOCATED; COMMENCEMENT_AND_FULL_HISTORY_REVIEW_PENDING",
-          "source_claim_status": "PRIMARY_BDLaws_TEXT_LOCATED; BYTES_NOT_INDEPENDENTLY_AUTHENTICATED",
-          "scope_note": "Section 62(c) and (d) inserted Companies Act 1994 s.181(5) (12-year retention of books/vouchers) and s.181(4) (branch-office accounting and periodic summaries), respectively. The Act's exact commencement treatment and transitional/savings effects remain to be authenticated. Do not set an operative interval.",
-          "amended_sections": [
-            "181(4)",
-            "181(5)"
-          ]
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -976,7 +965,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "AGM-001",
@@ -1041,7 +1031,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "AGM-002",
@@ -1113,7 +1104,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "AGM-003",
@@ -1241,7 +1233,8 @@
           "status": "AMENDMENT_TEXT_LOCATED_NOT_LEGALLY_AUTHENTICATED",
           "note": "Companies (Amendment) Act 2020 (Act 7 of 2020), section 8, alters section 85(2)(ch) seal wording and is not treated as changing the section 85(1)(a) notice period."
         }
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "AGM-004",
@@ -1369,7 +1362,8 @@
           "status": "AMENDMENT_TEXT_LOCATED_NOT_LEGALLY_AUTHENTICATED",
           "note": "Companies (Amendment) Act 2020 (Act 7 of 2020), section 8, alters section 85(2)(ch) seal wording and is not treated as changing the section 85(1)(a) notice period."
         }
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "AGM-005",
@@ -1410,7 +1404,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "AGM-006",
@@ -1450,7 +1445,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "AGM-007",
@@ -1491,7 +1487,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "AR-001",
@@ -1553,7 +1550,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "AR-002",
@@ -1688,7 +1686,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "AR-003",
@@ -1823,7 +1822,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "AR-004",
@@ -1885,7 +1885,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "AUD-001",
@@ -1949,7 +1950,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "AUD-002",
@@ -1972,20 +1974,7 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [
-        {
-          "instrument": "Financial Reporting Act, 2015 (Act XVI of 2015)",
-          "publication_date": "2015-09-09",
-          "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1169.html",
-          "status": "OFFICIAL_AMENDING_PROVISION_AND_CONSOLIDATED_FOOTNOTE_LOCATED; COMMENCEMENT_AND_FULL_HISTORY_REVIEW_PENDING",
-          "source_claim_status": "PRIMARY_BDLaws_TEXT_LOCATED; BYTES_NOT_INDEPENDENTLY_AUTHENTICATED",
-          "scope_note": "Financial Reporting Act 2015 s.62(a) inserted Companies Act s.185(2A)-(2B), creating a PIE-specific listed-auditor-report presentation/acceptance condition. Conditional applicability only; commencement and transition not yet pinned.",
-          "amended_sections": [
-            "185(2A)",
-            "185(2B)"
-          ]
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -2002,7 +1991,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "AUD-003",
@@ -2027,20 +2017,7 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [
-        {
-          "instrument": "Financial Reporting Act, 2015 (Act XVI of 2015)",
-          "publication_date": "2015-09-09",
-          "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1169.html",
-          "status": "OFFICIAL_AMENDING_PROVISION_AND_CONSOLIDATED_FOOTNOTE_LOCATED; COMMENCEMENT_AND_FULL_HISTORY_REVIEW_PENDING",
-          "source_claim_status": "PRIMARY_BDLaws_TEXT_LOCATED; BYTES_NOT_INDEPENDENTLY_AUTHENTICATED",
-          "scope_note": "Financial Reporting Act 2015 s.62(a) inserted Companies Act s.185(2A)-(2B), creating a PIE-specific listed-auditor-report presentation/acceptance condition. Conditional applicability only; commencement and transition not yet pinned.",
-          "amended_sections": [
-            "185(2A)",
-            "185(2B)"
-          ]
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -2057,7 +2034,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "AUD-004",
@@ -2098,7 +2076,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "AUD-005",
@@ -2138,7 +2117,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "BNK-001",
@@ -2179,7 +2159,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "BNK-002",
@@ -2244,7 +2225,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "BNK-003",
@@ -2285,7 +2267,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "BOD-001",
@@ -2309,22 +2292,7 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [
-        {
-          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
-          "assent_date": "2020-02-25",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
-        },
-        {
-          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "assent_date": "2020-11-26",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -2342,7 +2310,8 @@
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
         "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "BOD-002",
@@ -2365,22 +2334,7 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [
-        {
-          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
-          "assent_date": "2020-02-25",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
-        },
-        {
-          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "assent_date": "2020-11-26",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -2398,7 +2352,8 @@
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
         "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "BOD-003",
@@ -2422,22 +2377,7 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [
-        {
-          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
-          "assent_date": "2020-02-25",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
-        },
-        {
-          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "assent_date": "2020-11-26",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -2455,7 +2395,8 @@
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
         "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "BSEC-001",
@@ -2540,7 +2481,8 @@
           "status": "PUBLIC_ANNOUNCEMENT_ONLY_NOT_LEGAL_AMENDMENT",
           "note": "BSEC Chairman publicly announced an intention to replace quarterly reporting with half-yearly reporting; until a formal notification/rule changes Condition 4, do not treat the announcement as repealing the quarterly duty."
         }
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "BSEC-002",
@@ -2685,7 +2627,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "BSEC-003",
@@ -2861,7 +2804,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "BSEC-004",
@@ -3007,7 +2951,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "CAP-001",
@@ -3032,22 +2977,7 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [
-        {
-          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
-          "assent_date": "2020-02-25",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
-        },
-        {
-          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "assent_date": "2020-11-26",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -3065,7 +2995,8 @@
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
         "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "CAP-002",
@@ -3091,22 +3022,7 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [
-        {
-          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
-          "assent_date": "2020-02-25",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
-        },
-        {
-          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "assent_date": "2020-11-26",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -3148,7 +3064,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "CAP-003",
@@ -3172,22 +3089,7 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [
-        {
-          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
-          "assent_date": "2020-02-25",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
-        },
-        {
-          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "assent_date": "2020-11-26",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -3205,7 +3107,8 @@
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
         "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "CAP-004",
@@ -3228,22 +3131,7 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [
-        {
-          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
-          "assent_date": "2020-02-25",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
-        },
-        {
-          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "assent_date": "2020-11-26",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -3292,7 +3180,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "CHG-001",
@@ -3316,22 +3205,7 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [
-        {
-          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
-          "assent_date": "2020-02-25",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
-        },
-        {
-          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "assent_date": "2020-11-26",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -3380,7 +3254,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "DEF-001",
@@ -3421,7 +3296,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "DEF-002",
@@ -3461,7 +3337,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "DIR-001",
@@ -3484,22 +3361,7 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [
-        {
-          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
-          "assent_date": "2020-02-25",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
-        },
-        {
-          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "assent_date": "2020-11-26",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -3548,7 +3410,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "DIR-002",
@@ -3571,22 +3434,7 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [
-        {
-          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
-          "assent_date": "2020-02-25",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
-        },
-        {
-          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "assent_date": "2020-11-26",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -3635,7 +3483,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "DIR-003",
@@ -3658,22 +3507,7 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [
-        {
-          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
-          "assent_date": "2020-02-25",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
-        },
-        {
-          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "assent_date": "2020-11-26",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -3715,7 +3549,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "DIR-004",
@@ -3740,22 +3575,7 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [
-        {
-          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
-          "assent_date": "2020-02-25",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
-        },
-        {
-          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "assent_date": "2020-11-26",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -3802,7 +3622,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "DIR-005",
@@ -3827,22 +3648,7 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [
-        {
-          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
-          "assent_date": "2020-02-25",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
-        },
-        {
-          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "assent_date": "2020-11-26",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -3860,7 +3666,8 @@
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
         "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "DIR-006",
@@ -3885,22 +3692,7 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [
-        {
-          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
-          "assent_date": "2020-02-25",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
-        },
-        {
-          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "assent_date": "2020-11-26",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -3918,7 +3710,8 @@
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
         "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "DIR-007",
@@ -3942,22 +3735,7 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [
-        {
-          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
-          "assent_date": "2020-02-25",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
-        },
-        {
-          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "assent_date": "2020-11-26",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -4006,7 +3784,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "DIR-008",
@@ -4029,22 +3808,7 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [
-        {
-          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
-          "assent_date": "2020-02-25",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
-        },
-        {
-          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "assent_date": "2020-11-26",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -4062,7 +3826,8 @@
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
         "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "DIR-010",
@@ -4085,22 +3850,7 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [
-        {
-          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
-          "assent_date": "2020-02-25",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
-        },
-        {
-          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "assent_date": "2020-11-26",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -4118,7 +3868,8 @@
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
         "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "ESC-001",
@@ -4144,22 +3895,7 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [
-        {
-          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
-          "assent_date": "2020-02-25",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
-        },
-        {
-          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "assent_date": "2020-11-26",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -4177,7 +3913,8 @@
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
         "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "ESC-002",
@@ -4203,22 +3940,7 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [
-        {
-          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
-          "assent_date": "2020-02-25",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
-        },
-        {
-          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "assent_date": "2020-11-26",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -4236,7 +3958,8 @@
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
         "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "ESC-003",
@@ -4257,22 +3980,7 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [
-        {
-          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
-          "assent_date": "2020-02-25",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
-        },
-        {
-          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "assent_date": "2020-11-26",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -4290,7 +3998,8 @@
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
         "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "ESC-004",
@@ -4319,22 +4028,7 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [
-        {
-          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
-          "assent_date": "2020-02-25",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
-        },
-        {
-          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "assent_date": "2020-11-26",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -4352,7 +4046,8 @@
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
         "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "ESC-005",
@@ -4377,22 +4072,7 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [
-        {
-          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
-          "assent_date": "2020-02-25",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
-        },
-        {
-          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "assent_date": "2020-11-26",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -4410,7 +4090,8 @@
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
         "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "FX-001",
@@ -4564,7 +4245,8 @@
           "status": "PARENT_ACT_LEAD_NOT_RULE_SPECIFIC_MAPPING"
         }
       ],
-      "provision_mapping_status": "BROAD_PARENT_ACT_CANDIDATE_LEADS_ONLY_RULE_SCOPE_UNRESOLVED"
+      "provision_mapping_status": "BROAD_PARENT_ACT_CANDIDATE_LEADS_ONLY_RULE_SCOPE_UNRESOLVED",
+      "amendment_screening": []
     },
     {
       "rule_id": "INC-001",
@@ -4626,7 +4308,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "INC-003",
@@ -4700,7 +4383,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "INC-004",
@@ -4741,7 +4425,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "INC-005",
@@ -4947,7 +4632,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "INC-006",
@@ -5056,7 +4742,8 @@
           "status": "CAPTURED_BUT_NOT_RELEVANT_TO_INC_006; DO_NOT_USE_AS_BIDA_PROCEDURE_2023",
           "note": "The downloaded PDF title page identifies a 2018 Economic Zones visa/work-permit guideline. It is not the 29 May 2023 BIDA Procedure."
         }
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "INC-007",
@@ -5096,7 +4783,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "LBR-001",
@@ -5187,7 +4875,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "LBR-002",
@@ -5278,7 +4967,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "LBR-003",
@@ -5365,7 +5055,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "MEM-001",
@@ -5427,7 +5118,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "OFF-001",
@@ -5451,22 +5143,7 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [
-        {
-          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
-          "assent_date": "2020-02-25",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
-        },
-        {
-          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "assent_date": "2020-11-26",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -5506,7 +5183,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "REG-001",
@@ -5534,22 +5212,7 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [
-        {
-          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
-          "assent_date": "2020-02-25",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
-        },
-        {
-          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "assent_date": "2020-11-26",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -5567,7 +5230,8 @@
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
         "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "REG-002",
@@ -5592,22 +5256,7 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [
-        {
-          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
-          "assent_date": "2020-02-25",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
-        },
-        {
-          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "assent_date": "2020-11-26",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -5625,7 +5274,8 @@
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
         "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "REG-003",
@@ -5649,22 +5299,7 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [
-        {
-          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
-          "assent_date": "2020-02-25",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
-        },
-        {
-          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "assent_date": "2020-11-26",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -5682,7 +5317,8 @@
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
         "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "SH-001",
@@ -5705,22 +5341,7 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [
-        {
-          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
-          "assent_date": "2020-02-25",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
-        },
-        {
-          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "assent_date": "2020-11-26",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -5760,7 +5381,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "SH-002",
@@ -5783,22 +5405,7 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [
-        {
-          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
-          "assent_date": "2020-02-25",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
-        },
-        {
-          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "assent_date": "2020-11-26",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -5816,7 +5423,8 @@
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
         "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "SH-003",
@@ -5839,22 +5447,7 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [
-        {
-          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
-          "assent_date": "2020-02-25",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
-        },
-        {
-          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "assent_date": "2020-11-26",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -5894,7 +5487,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "STR-001",
@@ -5918,22 +5512,7 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [
-        {
-          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
-          "assent_date": "2020-02-25",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
-        },
-        {
-          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "assent_date": "2020-11-26",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -5989,7 +5568,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "STR-002",
@@ -6015,22 +5595,7 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [
-        {
-          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
-          "assent_date": "2020-02-25",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
-        },
-        {
-          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "assent_date": "2020-11-26",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -6100,7 +5665,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "STR-003",
@@ -6124,22 +5690,7 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [
-        {
-          "instrument": "Companies (Amendment) Act, 2020 (Act 7 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
-          "assent_date": "2020-02-25",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act amends ss.2,24,31,46,78,79,85,128,129,208,225,262,347,363. No direct amendment to this batch's target sections identified in this instrument. Limited screen only; not an exhaustive amendment-history conclusion."
-        },
-        {
-          "instrument": "Companies (Second Amendment) Act, 2020 (Act 24 of 2020)",
-          "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
-          "assent_date": "2020-11-26",
-          "commencement": "IMMEDIATE_EFFECT",
-          "review_result": "The Act inserts s.38(3A), amends s.85 and inserts OPC Part X-A including s.392চ. BOD-001 must distinguish the OPC half-yearly meeting cadence. No direct amendment to the other target provisions identified in this instrument. Limited screen only."
-        }
-      ],
+      "amendment_candidates": [],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -6195,7 +5746,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "TAX-001",
@@ -6263,7 +5815,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "TAX-002",
@@ -6419,7 +5972,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "TAX-003",
@@ -6487,7 +6041,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "TAX-004",
@@ -6557,7 +6112,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "TL-001",
@@ -6734,7 +6290,8 @@
           "Current local authority adoption/order, fee schedule and amendments",
           "Renewal demand/receipt and any surcharge notice"
         ]
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "TL-002",
@@ -6911,7 +6468,8 @@
           "Current local authority adoption/order, fee schedule and amendments",
           "Renewal demand/receipt and any surcharge notice"
         ]
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "TR-001",
@@ -6976,7 +6534,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "TR-002",
@@ -7107,7 +6666,8 @@
           "required_disposition": "Qualified Bangladesh counsel must determine the correct cross-reference and operative schedule item for the relevant execution date, including the effect of the 2022 substitution, any later amendments, and the listed-company exemption.",
           "disposition": null
         }
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "TR-003",
@@ -7172,7 +6732,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "TR-004",
@@ -7237,7 +6798,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "TR-005",
@@ -7302,7 +6864,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "TR-006",
@@ -7343,7 +6906,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "VAT-002",
@@ -7524,7 +7088,8 @@
           "NBR extension order/reference and revised due date where applicable"
         ],
         "review_status": "CANDIDATE_SOURCE_MAPPING_NOT_LEGAL_APPROVAL"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "VAT-003",
@@ -7685,7 +7250,8 @@
           "Any Board order extending filing deadline under s.64",
           "Taxpayer class for 15-day versus 20-day rule"
         ]
-      }
+      },
+      "amendment_screening": []
     }
   ],
   "unresolved_instrument_candidates": [
