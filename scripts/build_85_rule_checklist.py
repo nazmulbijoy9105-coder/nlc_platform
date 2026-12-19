@@ -33,8 +33,16 @@ def load(path):
 def inventory(rows,label,errors):
  if not isinstance(rows,list):
   errors.append(f"{label}: rules must be an array"); return set()
- vals=[r.get("rule_id") for r in rows if isinstance(r,dict)]
- if len(vals)!=len(rows): errors.append(f"{label}: malformed row")
+ if label == "hashes":
+  vals=[]
+  for row in rows:
+   if not isinstance(row,list) or len(row)!=2 or not isinstance(row[0],str):
+    errors.append("hashes: malformed rule-to-source mapping row")
+    continue
+   vals.append(row[0])
+ else:
+  vals=[r.get("rule_id") for r in rows if isinstance(r,dict)]
+  if len(vals)!=len(rows): errors.append(f"{label}: malformed row")
  duplicates=sorted({x for x in vals if vals.count(x)>1})
  if duplicates: errors.append(f"{label}: duplicate IDs {duplicates}")
  return {x for x in vals if isinstance(x,str) and x}
