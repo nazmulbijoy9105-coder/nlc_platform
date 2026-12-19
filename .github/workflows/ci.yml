@@ -2,7 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - integration/nlc-production-baseline-20261219
   pull_request:
 
 jobs:
@@ -852,6 +854,10 @@ jobs:
           exit 1
 
   neon-fresh-install-upgrade:
+    # This job receives NEON_API_KEY and executes repository code. Never run
+    # it for pull_request events, including same-repository PRs. Run only on
+    # a push to the designated trusted integration branch.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/integration/nlc-production-baseline-20261219'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
