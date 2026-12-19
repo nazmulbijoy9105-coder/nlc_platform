@@ -2092,3 +2092,16 @@ def test_legal_approval_loader_failure_marks_evaluation_unknown():
     assert finding.score_impact == 0
     assert finding.detail["legal_validation_status"] == "LEGAL_APPROVAL_REGISTER_UNAVAILABLE"
     assert output.rescue_sequence == []
+
+
+def test_ACC002_missing_filing_assertion_stays_unknown_and_records_both_statutory_triggers(rule_engine, build_profile):
+    """Section 190 has an AGM-presentation trigger and a no-AGM alternative."""
+    profile = build_profile(financial_statements_filed=False)
+    output = rule_engine.evaluate(profile)
+    flag = next(flag for flag in output.flags if flag.rule_id == "ACC-002")
+    assert flag.state == RuleState.UNKNOWN
+    assert flag.eval_state == "UNKNOWN"
+    assert flag.score_impact == 0
+    assert "where no AGM is held" in flag.description
+    assert "AGM_PRESENTATION_DATE_OR_LATEST_LAWFUL_AGM_DUE_DATE_IF_NO_AGM" in flag.detail["required_evidence"]
+    assert "SECTION_190_2_NON_APPROVAL_OR_NO_AGM_STATEMENT_IF_APPLICABLE" in flag.detail["required_evidence"]
