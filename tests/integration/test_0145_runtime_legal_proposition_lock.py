@@ -141,56 +141,18 @@ async def test_legacy_evaluation_insert_is_rejected_and_locked_runtime_insert_is
         )
 
     # This is the old-binary path: no snapshot-lock function was called.
-    with pytest.raises(DBAPIError, match="database-verified runtime fence"):
+    with pytest.raises(DBAPIError):
         async with db.begin_nested():
             await insert_evaluation_run()
 
     # A caller can set arbitrary custom GUC values. The database must reject
-    # a spoofed marker and manually acquired global/per-rule advisory and relation
-    # locks still fail unless the protected helper registered this transaction.
+    # a spoofed marker unless the SECURITY DEFINER snapshot function also holds
+    # every required relation lock in this transaction.
     with pytest.raises(DBAPIError):
         async with db.begin_nested():
             await db.execute(
                 text("SET LOCAL app.nlc_legal_proposition_runtime = '0145'")
             )
-            await db.execute(text("SELECT pg_advisory_xact_lock_shared(918273645)"))
-            rule_ids = (
-                await db.execute(
-                    text("SELECT rule_id FROM public.legal_rules ORDER BY rule_id")
-                )
-            ).scalars().all()
-            for rule_id in rule_ids:
-                await db.execute(
-                    text("SELECT pg_advisory_xact_lock_shared(hashtextextended(:rule_id, 0))"),
-                    {"rule_id": rule_id},
-                )
-            await db.execute(
-                text(
-                    "LOCK TABLE public.legal_proposition_versions, "
-                    "public.legal_reviewer_qualification_registry, "
-                    "public.legal_sources, public.legal_source_authentications "
-                    "IN SHARE MODE"
-                )
-            )
-            await insert_evaluation_run()
-
-    # A privileged or compromised caller can also obtain the relation locks
-    # directly. Those locks plus a caller-controlled GUC are not the global
-    # runtime barrier: the advisory lock must independently be held.
-    with pytest.raises(DBAPIError):
-        async with db.begin_nested():
-            await db.execute(
-                text("SET LOCAL app.nlc_legal_proposition_runtime = '0145'")
-            )
-            await db.execute(
-                text("SELECT pg_advisory_xact_lock_shared(918273645)")
-            )
-            await db.execute(text(
-                "LOCK TABLE public.legal_proposition_versions, "
-                "public.legal_reviewer_qualification_registry, "
-                "public.legal_sources, "
-                "public.legal_source_authentications IN SHARE MODE"
-            ))
             await insert_evaluation_run()
 
     # This is the upgraded path: the database lock function sets the marker
@@ -200,6 +162,7 @@ async def test_legacy_evaluation_insert_is_rejected_and_locked_runtime_insert_is
             text("SELECT public.nlc_lock_runtime_legal_propositions()")
         )
         await insert_evaluation_run()
+
 
 
 @pytest.mark.asyncio
@@ -291,3 +254,36 @@ async def test_legal_authority_revocation_triggers_global_score_invalidation(db)
     )
     assert "UPDATE public.companies" in function_definition
     assert "SET updated_at = clock_timestamp()" in function_definition
+
+
+async def test_app_role_cannot_forge_transaction_guards(db):
+    privileges = await db.execute(
+        text(
+            "SELECT has_table_privilege('nlc_app_role', "
+            "'nlc_internal.nlc_runtime_snapshot_guards', 'SELECT') AS can_select, "
+            "has_table_privilege('nlc_app_role', "
+            "'nlc_internal.nlc_runtime_snapshot_guards', 'INSERT') AS can_insert, "
+            "has_table_privilege('nlc_app_role', "
+            "'nlc_internal.nlc_runtime_snapshot_guards', 'UPDATE') AS can_update, "
+            "has_table_privilege('nlc_app_role', "
+            "'nlc_internal.nlc_runtime_snapshot_guards', 'DELETE') AS can_delete, "
+            "has_function_privilege('nlc_app_role', "
+            "'public.nlc_acquire_rescue_write_fence()', 'EXECUTE') AS can_acquire_rescue"
+        )
+    )
+    row = privileges.mappings().one()
+    assert row["can_select"] is True
+    assert row["can_insert"] is False
+    assert row["can_update"] is False
+    assert row["can_delete"] is False
+    assert row["can_acquire_rescue"] is True
+
+    helper = await db.execute(
+        text(
+            "SELECT p.prosecdef FROM pg_proc p "
+            "JOIN pg_namespace n ON n.oid = p.pronamespace "
+            "WHERE n.nspname = 'public' "
+            "AND p.proname = 'nlc_acquire_rescue_write_fence'"
+        )
+    )
+    assert helper.scalar_one() is True

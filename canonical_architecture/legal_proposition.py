@@ -484,9 +484,19 @@ def _persisted_approval_is_current(
     ):
         return False
     approved_bindings = [_version_binding(item) for item in approved_versions]
+    if any(item is None for item in approved_bindings):
+        return False
+    # The None checks above establish complete five-string version bindings.
+    current_complete: list[tuple[str, str, str, str, str]] = [
+        item for item in current_versions if item is not None
+    ]
+    approved_complete: list[tuple[str, str, str, str, str]] = [
+        item for item in approved_bindings if item is not None
+    ]
     if (
-        any(item is None for item in approved_bindings)
-        or sorted(current_versions) != sorted(approved_bindings)
+        len(current_complete) != len(current_versions)
+        or len(approved_complete) != len(approved_bindings)
+        or sorted(current_complete) != sorted(approved_complete)
     ):
         return False
 
@@ -594,7 +604,7 @@ def proposition_authorization_status(
             adjudication,
             qualified_legal_reviewer_ids,
             rule_id=proposition.rule_id,
-            source_sha256=proposition.authority.source_sha256 or "",
+            source_sha256=str(proposition.authority.source_sha256 or ""),
             effective_from=proposition.temporal.effective_from,
             effective_to_exclusive=proposition.temporal.effective_to_exclusive,
             temporal_versions=proposition.temporal_versions,
@@ -662,7 +672,7 @@ def assess_proposition_application(
         proposition.adjudication,
         qualified_legal_reviewer_ids,
         rule_id=proposition.rule_id,
-        source_sha256=proposition.authority.source_sha256,
+        source_sha256=str(proposition.authority.source_sha256 or ""),
         effective_from=proposition.temporal.effective_from,
         effective_to_exclusive=proposition.temporal.effective_to_exclusive,
         temporal_versions=proposition.temporal_versions,

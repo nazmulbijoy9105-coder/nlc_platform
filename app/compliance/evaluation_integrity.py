@@ -19,7 +19,6 @@ from app.compliance.rule_outcome_ledger import hash_rule_outcomes_snapshot
 from canonical_architecture.rjsc_scope import (
     RJSC_RULE_SCOPE,
     RJSC_SCOPE_VERSION,
-    is_rjsc_rule_in_scope,
 )
 from canonical_architecture.scoring_spec import SCORING_SPEC_VERSION
 

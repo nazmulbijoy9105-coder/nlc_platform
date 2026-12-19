@@ -5,6 +5,8 @@ legal evaluation outcome. An open finding is not a positive compliance result.
 """
 from __future__ import annotations
 
+from typing import Any
+
 
 def _value(value) -> str:
     return str(getattr(value, "value", value) or "").strip().upper()
@@ -24,24 +26,25 @@ def _has_supporting_evidence(flag) -> bool:
     detail = getattr(flag, "detail", None)
     if not isinstance(detail, dict):
         return False
-    stack = [detail]
+    stack: list[dict[str, Any]] = [detail]
     evidence_keys = {"evidence_ref", "source_reference", "document_id", "evidence_id"}
     while stack:
         current = stack.pop()
-        if isinstance(current, dict):
-            for key, value in current.items():
-                normalized = str(key).strip().lower()
-                if (
-                    normalized in evidence_keys
-                    or normalized.endswith("_evidence_ref")
-                    or normalized.endswith("_source_reference")
-                ):
-                    if isinstance(value, str) and value.strip():
-                        return True
-                if isinstance(value, (dict, list, tuple)):
-                    stack.append(value)
-        elif isinstance(current, (list, tuple)):
-            stack.extend(value for value in current if isinstance(value, (dict, list, tuple)))
+        for key, value in current.items():
+            normalized = str(key).strip().lower()
+            if (
+                normalized in evidence_keys
+                or normalized.endswith("_evidence_ref")
+                or normalized.endswith("_source_reference")
+            ):
+                if isinstance(value, str) and value.strip():
+                    return True
+            if isinstance(value, dict):
+                stack.append(value)
+            elif isinstance(value, (list, tuple)):
+                for item in value:
+                    if isinstance(item, dict):
+                        stack.append(item)
     return False
 
 

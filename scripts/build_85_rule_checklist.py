@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from scripts.validate_85_rule_authority_register import assess_rule, validate
+from scripts.validate_85_rule_authority_register import assess_rule, validate  # noqa: E402
 
 LEGAL = ROOT / "docs" / "legal"
 FILES = {
@@ -210,6 +210,9 @@ def build(data: dict) -> dict:
                 "scope_mapping_status": applicability.get("model_status")
                 or (manifest_rule.get("company_scope") or {}).get("status"),
                 "primary_instrument": primary_instrument,
+                "commencement_instrument": authority_block.get(
+                    "commencement_instrument"
+                ),
                 "candidate_provisions": authority_block.get("candidate_provisions", []),
                 "confirmed_exact_provisions": source_validation.get(
                     "confirmed_exact_provisions", []
@@ -232,7 +235,9 @@ def build(data: dict) -> dict:
                 "source_sha256": source.get("sha256"),
                 "source_capture_status": source.get("capture_status"),
                 "operative_interval_status": operative.get("status"),
-                "amendment_completeness": interval.get("amendment_completeness"),
+                "operative_interval_amendment_completeness": (
+                    interval.get("amendment_completeness")
+                ),
                 "legal_review_status": (rule.get("legal_review") or {}).get("status"),
                 "product_decision_status": (rule.get("product_decision") or {}).get(
                     "status"
@@ -375,7 +380,7 @@ def main() -> int:
             json.dumps(report, indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8",
         )
-        args.markdown_out.write_text(render_md(report) + "\n", encoding="utf-8")
+        args.markdown_out.write_text(render_md(report).rstrip() + "\n", encoding="utf-8")
 
     result = {
         "result": "PASS",
