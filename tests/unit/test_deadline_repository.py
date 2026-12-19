@@ -51,6 +51,7 @@ def approval_records():
     )
     metadata = {
         "decision_basis": "AUTHENTICATED_SUPER_ADMIN_PRODUCT_OWNER",
+        "reviewer_id": "product-owner-1",
         "product_release_state": "ACTIVE",
         "accepted_rule_id": "AGM-001",
         "source_authentication_id": "authentication-1",
