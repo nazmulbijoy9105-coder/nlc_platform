@@ -147,6 +147,17 @@ def _literal_rule_id_assignments(func_node: ast.AST) -> Iterable[str]:
             yield child.value.value
 
 
+def _literal_rule_id_values(node: ast.AST) -> set[str]:
+    """Collect only literal rule IDs from a statically assigned selector."""
+    return {
+        child.value
+        for child in ast.walk(node)
+        if isinstance(child, ast.Constant)
+        and isinstance(child.value, str)
+        and _is_rule_id(child.value)
+    }
+
+
 def parse_engine_rule_ids(engine_source: str, filename: str = "app/rule_engine/engine.py") -> frozenset[str]:
     """Extract engine-handled rule IDs from ComplianceFlag constructor calls.
 
@@ -174,17 +185,37 @@ def parse_engine_rule_ids(engine_source: str, filename: str = "app/rule_engine/e
         keywords = {kw.arg: kw.value for kw in node.keywords if kw.arg is not None}
         rule_node = keywords.get("rule_id")
 
-        if isinstance(rule_node, ast.Name) and rule_node.id == "rule_id":
-            # Shared-constructor call: the concrete IDs come from the literal
-            # declarations inside the owning function (resolved below).
-            if id(node) not in shared_call_nodes:
-                errors.append(
-                    f"line {node.lineno}: shared ComplianceFlag constructor outside a known "
-                    f"shared-constructor function {sorted(shared_constructor_functions)}"
+        if isinstance(rule_node, ast.Name):
+            if id(node) in shared_call_nodes and rule_node.id == "rule_id":
+                # Shared-constructor call: concrete IDs come from literal
+                # declarations inside the known shared-constructor function.
+                continue
+            owner = next(
+                (
+                    function
+                    for function in ast.walk(tree)
+                    if isinstance(function, (ast.FunctionDef, ast.AsyncFunctionDef))
+                    and any(child is node for child in ast.walk(function))
+                ),
+                None,
+            )
+            assignments = (
+                child.value
+                for child in ast.walk(owner)
+                if isinstance(child, ast.Assign)
+                and any(
+                    isinstance(target, ast.Name) and target.id == rule_node.id
+                    for target in child.targets
                 )
+            ) if owner is not None else ()
+            resolved = set().union(*(_literal_rule_id_values(value) for value in assignments))
+            if resolved:
+                rule_ids.update(resolved)
+                continue
+            errors.append(f"line {node.lineno}: ComplianceFlag rule_id selector {rule_node.id!r} is not statically resolvable")
             continue
         if not isinstance(rule_node, ast.Constant) or not isinstance(rule_node.value, str):
-            errors.append(f"line {node.lineno}: ComplianceFlag rule_id must be a string literal")
+            errors.append(f"line {node.lineno}: ComplianceFlag rule_id must be a string literal or statically resolvable selector")
             continue
         rule_id = rule_node.value
         if not _is_rule_id(rule_id):
