@@ -878,6 +878,14 @@
           "artifact_retrieved_at_utc": "2026-12-18T23:40:22.071837+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/14042_23447.pdf",
           "artifact_source_id": "BD_ACT_16_2015_FINANCIAL_REPORTING"
+        },
+        {
+          "instrument": "Financial Reporting Act, 2015 (Act XVI of 2015)",
+          "publication_date": "2015-09-09",
+          "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1169.html",
+          "status": "OFFICIAL_AMENDING_PROVISION_AND_CONSOLIDATED_FOOTNOTE_LOCATED; COMMENCEMENT_AND_FULL_HISTORY_REVIEW_PENDING",
+          "source_claim_status": "PRIMARY_BDLaws_TEXT_LOCATED; BYTES_NOT_INDEPENDENTLY_AUTHENTICATED",
+          "scope_note": "Section 62(b) inserted Companies Act 1994 section 190(1A). This adds a public-interest-entity financial-reporting-standard condition to filing; it does not replace the s.190(1) 30-day trigger. The Act's exact commencement treatment and any transitional/savings effects remain to be authenticated. Do not set an operative interval or infer applicability to every company."
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -941,7 +949,20 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [],
+      "amendment_candidates": [
+        {
+          "instrument": "Financial Reporting Act, 2015 (Act XVI of 2015)",
+          "publication_date": "2015-09-09",
+          "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1169.html",
+          "status": "OFFICIAL_AMENDING_PROVISION_AND_CONSOLIDATED_FOOTNOTE_LOCATED; COMMENCEMENT_AND_FULL_HISTORY_REVIEW_PENDING",
+          "source_claim_status": "PRIMARY_BDLaws_TEXT_LOCATED; BYTES_NOT_INDEPENDENTLY_AUTHENTICATED",
+          "scope_note": "Section 62(c) and (d) inserted Companies Act 1994 s.181(5) (12-year retention of books/vouchers) and s.181(4) (branch-office accounting and periodic summaries), respectively. The Act's exact commencement treatment and transitional/savings effects remain to be authenticated. Do not set an operative interval.",
+          "amended_sections": [
+            "181(4)",
+            "181(5)"
+          ]
+        }
+      ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -1954,7 +1975,20 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [],
+      "amendment_candidates": [
+        {
+          "instrument": "Financial Reporting Act, 2015 (Act XVI of 2015)",
+          "publication_date": "2015-09-09",
+          "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1169.html",
+          "status": "OFFICIAL_AMENDING_PROVISION_AND_CONSOLIDATED_FOOTNOTE_LOCATED; COMMENCEMENT_AND_FULL_HISTORY_REVIEW_PENDING",
+          "source_claim_status": "PRIMARY_BDLaws_TEXT_LOCATED; BYTES_NOT_INDEPENDENTLY_AUTHENTICATED",
+          "scope_note": "Financial Reporting Act 2015 s.62(a) inserted Companies Act s.185(2A)-(2B), creating a PIE-specific listed-auditor-report presentation/acceptance condition. Conditional applicability only; commencement and transition not yet pinned.",
+          "amended_sections": [
+            "185(2A)",
+            "185(2B)"
+          ]
+        }
+      ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
@@ -1996,7 +2030,20 @@
         "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
         "artifact_source_id": "SRC-618b6f0bce839c6c"
       },
-      "amendment_candidates": [],
+      "amendment_candidates": [
+        {
+          "instrument": "Financial Reporting Act, 2015 (Act XVI of 2015)",
+          "publication_date": "2015-09-09",
+          "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1169.html",
+          "status": "OFFICIAL_AMENDING_PROVISION_AND_CONSOLIDATED_FOOTNOTE_LOCATED; COMMENCEMENT_AND_FULL_HISTORY_REVIEW_PENDING",
+          "source_claim_status": "PRIMARY_BDLaws_TEXT_LOCATED; BYTES_NOT_INDEPENDENTLY_AUTHENTICATED",
+          "scope_note": "Financial Reporting Act 2015 s.62(a) inserted Companies Act s.185(2A)-(2B), creating a PIE-specific listed-auditor-report presentation/acceptance condition. Conditional applicability only; commencement and transition not yet pinned.",
+          "amended_sections": [
+            "185(2A)",
+            "185(2B)"
+          ]
+        }
+      ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
       "operative_interval": {
         "from": null,
