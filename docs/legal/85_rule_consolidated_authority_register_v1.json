@@ -778,20 +778,7 @@
           "181(4)",
           "181(5)"
         ],
-        "amendment_events": [
-          {
-            "instrument": "Financial Reporting Act, 2015 (Act XVI of 2015)",
-            "publication_date": "2015-09-09",
-            "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1169.html",
-            "status": "OFFICIAL_AMENDING_PROVISION_AND_CONSOLIDATED_FOOTNOTE_LOCATED; COMMENCEMENT_AND_FULL_HISTORY_REVIEW_PENDING",
-            "source_claim_status": "PRIMARY_BDLaws_TEXT_LOCATED; BYTES_NOT_INDEPENDENTLY_AUTHENTICATED",
-            "scope_note": "Section 62(c) and (d) inserted Companies Act 1994 s.181(5) (12-year retention of books/vouchers) and s.181(4) (branch-office accounting and periodic summaries), respectively. The Act's exact commencement treatment and transitional/savings effects remain to be authenticated. Do not set an operative interval.",
-            "amended_sections": [
-              "181(4)",
-              "181(5)"
-            ]
-          }
-        ],
+        "amendment_events": [],
         "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
         "current_source_claim": {
           "law": "Section 181, Companies Act 1994 (Bangladesh)",
@@ -866,7 +853,8 @@
           "artifact_retrieved_at_utc": "2026-12-18T23:40:23.912503+00:00",
           "artifact_final_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
           "artifact_source_id": "BD_DPP_SRO_321_LAW_1994"
-        }
+        },
+        "amendment_screening_note": "Financial Reporting Act 2015 s.62(a)-(d) does not amend Companies Act 1994 s.181. Section 181(4)-(5) are present in the Companies Act text; s.181(4) concerns branch-office accounting and periodic summaries, and s.181(5) concerns retention of books/vouchers. Do not attribute these subsections to the FRA Act. The wider s.181 amendment history remains OPEN_NOT_EXHAUSTIVE."
       },
       "applicability": {
         "manifest_scope": {
