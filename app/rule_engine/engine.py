@@ -3462,9 +3462,9 @@ class NLCRuleEngine:
                 if due_date is not None and self.today > due_date:
                     overdue_allotments.append((event, (self.today - due_date).days))
 
-            # SH-002 is PARTIAL in the current tracker. Preserve a neutral
-            # review prompt for verified missing certificates, without running
-            # a statutory deadline or issuing an adverse finding.
+            # SH-002 is PARTIAL. A missing certificate_issued field is not equivalent
+            # to failure to prepare certificates and keep them ready for delivery
+            # under s.158(1); preserve only a neutral counsel-review prompt.
             if (
                 event.event_type in {"ALLOTMENT", "TRANSFER_REGISTERED"}
                 and event.certificate_status_verified
@@ -3522,14 +3522,15 @@ class NLCRuleEngine:
             event, delay = max(overdue_certificates, key=lambda item: item[1])
             self._add_flag(ComplianceFlag(
                 rule_id="SH-002",
-                flag_code="SHARE_CERTIFICATES_NOT_ISSUED",
+                flag_code="SHARE_CERTIFICATE_READINESS_REQUIRES_REVIEW",
                 severity=Severity.NOT_EVALUATED,
                 score_impact=0,
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                 description=(
                     f"Verified {event.event_type.lower()} event {event.event_reference} "
-                    "has a verified missing share-certificate status requiring counsel review. "
-                    "This partial rule is informational only; no deadline breach is determined."
+                    "has a verified certificate-status issue requiring counsel review. "
+                    "The profile field does not establish whether the certificate was prepared and kept ready for delivery under s.158(1); "
+                    "this partial rule is informational only and determines no breach."
                 ),
                 statutory_basis="Section 158(1), Companies Act 1994 (Bangladesh)",
                 state=RuleState.REQUIRES_LAWYER_JUDGMENT,
