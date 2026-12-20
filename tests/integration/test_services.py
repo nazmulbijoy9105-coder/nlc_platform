@@ -1452,6 +1452,18 @@ def test_rule_evaluator_scores_only_with_synthetic_persisted_legal_authorization
     )
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AUD-001"}))
 
+    # The evaluator's score path requires the complete persisted approval
+    # snapshot independently of the per-rule proposition gate. This synthetic
+    # integration fixture represents that database-backed snapshot explicitly.
+    def _synthetic_complete_approval_snapshot(_company):
+        return True
+
+    monkeypatch.setattr(
+        engine_module,
+        "persisted_scoring_approval_snapshot_complete",
+        _synthetic_complete_approval_snapshot,
+    )
+
     from canonical_architecture import legal_proposition
     monkeypatch.setattr(
         legal_proposition,
