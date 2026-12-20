@@ -265,10 +265,6 @@ class RescueService(BaseService[RescuePlan]):
             raise PermissionError(
                 "Rescue plan creation is limited to private limited companies in the NLC RJSC product."
             )
-        await _assert_rescue_legal_holds_clear(
-            self.db, company_id=company_id, source_rule_ids=sorted(source_rule_ids)
-        )
-
         active_plan = await self.db.execute(
             select(RescuePlan.id).where(
                 RescuePlan.company_id == company_id,
