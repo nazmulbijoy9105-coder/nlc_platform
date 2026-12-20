@@ -2372,6 +2372,11 @@ class NLCRuleEngine:
                             if deadline_definition.deadline_unit in {"MONTH", "MONTHS"}
                             else "calendar days"
                         )
+                        deadline_basis = (
+                            f"{period_value}_CALENDAR_MONTHS_FROM_INCORPORATION"
+                            if deadline_definition.deadline_unit in {"MONTH", "MONTHS"}
+                            else f"{period_value}_CALENDAR_DAYS_FROM_INCORPORATION"
+                        )
                         self._add_flag(ComplianceFlag(
                             rule_id="AGM-001", flag_code="FIRST_AGM_DEFAULT",
                             severity=severity,
@@ -2389,7 +2394,7 @@ class NLCRuleEngine:
                                 "deadline_anchor_event": deadline_definition.anchor_event,
                                 "deadline_period_value": deadline_definition.deadline_value or deadline_definition.deadline_days,
                                 "deadline_period_unit": deadline_definition.deadline_unit,
-
+                                "deadline_basis": deadline_basis,
                                 "incorporation_date": c.incorporation_date.isoformat(),
                             },
                         ))
