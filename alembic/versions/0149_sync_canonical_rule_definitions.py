@@ -22,7 +22,9 @@ down_revision = "0148_director_event_date_provenance"
 branch_labels = None
 depends_on = None
 
-_EXPECTED_SEED_MANIFEST_SHA256 = "9d9cb0422c7b2544b287aa5a0cd80d52e8971b713204bf664aeb8484c3ab0207"
+_EXPECTED_SEED_MANIFEST_SHA256 = (
+    "9d9cb0422c7b2544b287aa5a0cd80d52e8971b713204bf664aeb8484c3ab0207"
+)
 _EXPECTED_INACTIVE_RULE_IDS = {"INC-002"}
 _PARITY_FIELDS = (
     "rule_name",
@@ -2275,7 +2277,8 @@ def _next_rule_version(value):
     parts = str(value).split(".")
     if len(parts) != 2 or not all(part.isdigit() for part in parts):
         raise RuntimeError(
-            f"Unsupported legal_rules.rule_version {value!r}; refusing an implicit version rewrite."
+            f"Unsupported legal_rules.rule_version {value!r}; "
+            "refusing an implicit version rewrite."
         )
     return f"{int(parts[0])}.{int(parts[1]) + 1}"
 
@@ -2283,24 +2286,31 @@ def _next_rule_version(value):
 def _load_definitions():
     rows = ast.literal_eval(_RULES_LITERAL)
     if not isinstance(rows, list) or len(rows) != 85:
-        raise RuntimeError("The migration snapshot must contain exactly 85 rule definitions.")
+        raise RuntimeError(
+            "The migration snapshot must contain exactly 85 rule definitions."
+        )
     definitions = {}
     for row in rows:
         if not isinstance(row, dict):
-            raise RuntimeError("Malformed canonical rule definition in migration snapshot.")
+            raise RuntimeError(
+                "Malformed canonical rule definition in migration snapshot."
+            )
         rule_id = row.get("rule_id")
         if not isinstance(rule_id, str) or rule_id in definitions:
             raise RuntimeError(f"Missing or duplicate canonical rule ID: {rule_id!r}")
         missing = sorted(set(_PARITY_FIELDS) - set(row))
         if missing:
-            raise RuntimeError(f"{rule_id} is missing canonical parity fields: {missing!r}")
+            raise RuntimeError(
+                f"{rule_id} is missing canonical parity fields: {missing!r}"
+            )
         if (
             row.get("default_severity") != "NOT_EVALUATED"
             or row.get("score_impact") != 0
             or row.get("is_black_override") is not False
         ):
             raise RuntimeError(
-                f"{rule_id} violates the fail-closed catalogue state; migration refused."
+                f"{rule_id} violates the fail-closed catalogue state; "
+                "migration refused."
             )
         definitions[rule_id] = row
 
@@ -2308,7 +2318,8 @@ def _load_definitions():
     digest = hashlib.sha256(_canonical(manifest).encode("utf-8")).hexdigest()
     if digest != _EXPECTED_SEED_MANIFEST_SHA256:
         raise RuntimeError(
-            "Embedded canonical seed digest mismatch; migration snapshot integrity failed."
+            "Embedded canonical seed digest mismatch; "
+            "migration snapshot integrity failed."
         )
     return definitions
 
@@ -2397,7 +2408,9 @@ def upgrade():
                        statutory_basis = :statutory_basis,
                        description = :description,
                        rule_condition = CAST(:rule_condition AS jsonb),
-                       default_severity = CAST(:default_severity AS public.severity_level),
+                       default_severity = CAST(
+                           :default_severity AS public.severity_level
+                       ),
                        score_impact = :score_impact,
                        revenue_tier = CAST(:revenue_tier AS public.revenue_tier),
                        is_black_override = :is_black_override,
