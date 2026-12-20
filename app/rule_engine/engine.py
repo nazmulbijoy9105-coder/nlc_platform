@@ -1150,6 +1150,13 @@ class NLCRuleEngine:
         second_source = second.get("source_reference")
         return bool(first_source and second_source and first_source == second_source)
 
+    @staticmethod
+    def _fact_has_evidence_context(company: CompanyProfile, fact_key: str) -> bool:
+        """Require a document or source reference for a verified fact."""
+        contexts = getattr(company, "verified_fact_context", {}) or {}
+        context = contexts.get(fact_key) or {}
+        return bool(context.get("document_id") or context.get("source_reference"))
+
     def evaluate(self, company: CompanyProfile, today: date | None = None) -> EngineOutput:
         """Evaluate a company profile. Thread-safety: create a fresh NLCRuleEngine() per call — self._flags is instance state."""
         self._flags = []
@@ -1847,7 +1854,7 @@ class NLCRuleEngine:
                         "and any applicable extension before taking action."
                     ),
                     statutory_basis=deadline_definition.statutory_section,
-                    state=RuleState.VIOLATION,
+                    state=RuleState.NON_COMPLIANT,
                     eval_state="VIOLATION",
                     detail={
                         "form": deadline_definition.form,
@@ -2044,17 +2051,19 @@ class NLCRuleEngine:
         )
         if interval_deadline is None:
             return None
+        first_agm_deadline = (
+            deadline_due_date_for_rule(
+                "AGM-001", c.incorporation_date, event_type=CalendarEventType.FIRST_AGM
+            )
+            if c.incorporation_date is not None else None
+        )
         first_agm_in_incorporation_year = (
             c.agm_count == 1
             and c.incorporation_date is not None
             and "incorporation_date" in verified_keys
             and preceding_agm_date.year == c.incorporation_date.year
-            and deadline_due_date_for_rule(
-                "AGM-001", c.incorporation_date, event_type=CalendarEventType.FIRST_AGM
-            ) is not None
-            and preceding_agm_date <= deadline_due_date_for_rule(
-                "AGM-001", c.incorporation_date, event_type=CalendarEventType.FIRST_AGM
-            )
+            and first_agm_deadline is not None
+            and preceding_agm_date <= first_agm_deadline
         )
         if first_agm_in_incorporation_year and c.incorporation_date is not None:
             calendar_year_deadline = date(c.incorporation_date.year + 2, 12, 31)
@@ -2312,6 +2321,15 @@ class NLCRuleEngine:
                             severity=Severity.NOT_EVALUATED, score_impact=0,
                             revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                             description="The source-linked 18-calendar-month deadline definition is unavailable or not enabled; no first-AGM default is determined.",
+                            statutory_basis="Section 81(1), Companies Act 1994 (Bangladesh)",
+                            state=RuleState.UNKNOWN, eval_state="UNKNOWN",
+                        ))
+                    elif deadline_definition is None:
+                        self._add_flag(ComplianceFlag(
+                            rule_id="AGM-001", flag_code="FIRST_AGM_DEFINITION_UNAVAILABLE",
+                            severity=Severity.NOT_EVALUATED, score_impact=0,
+                            revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                            description="The deadline date was returned without its governing definition; the rule remains unevaluated.",
                             statutory_basis="Section 81(1), Companies Act 1994 (Bangladesh)",
                             state=RuleState.UNKNOWN, eval_state="UNKNOWN",
                         ))
