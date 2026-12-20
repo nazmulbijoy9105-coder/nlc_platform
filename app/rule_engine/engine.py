@@ -6133,8 +6133,16 @@ class NLCRuleEngine:
             from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
             statutory_rule = STATUTORY_RULE_REGISTRY.get(flag.rule_id)
             required_evidence = list(statutory_rule.evidence_required) if statutory_rule else []
-        except Exception:
-            required_evidence = []
+        except Exception as exc:
+            # A finding without its canonical evidence contract must not be
+            # published. Surface the registry failure so the caller fails closed.
+            raise RuntimeError(
+                f"Unable to resolve statutory evidence contract for {flag.rule_id}"
+            ) from exc
+        if not required_evidence:
+            raise RuntimeError(
+                f"Missing statutory evidence contract for {flag.rule_id}"
+            )
         if required_evidence:
             detail = dict(flag.detail or {})
             detail.setdefault("required_evidence", required_evidence)
