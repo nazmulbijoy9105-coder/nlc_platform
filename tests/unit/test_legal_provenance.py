@@ -11,7 +11,6 @@ import pytest
 
 from pydantic import ValidationError
 
-ROOT = Path(__file__).resolve().parents[2]
 
 from app.api.legal_provenance import (
     MappingBulkCreate,
@@ -38,6 +37,8 @@ from canonical_architecture.statutory_rules import (
     ProvisionStatus,
     STATUTORY_RULE_REGISTRY,
 )
+
+ROOT = Path(__file__).resolve().parents[2]
 
 
 @pytest.fixture(autouse=True)
