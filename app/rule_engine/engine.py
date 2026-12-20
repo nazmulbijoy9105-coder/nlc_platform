@@ -3294,7 +3294,7 @@ class NLCRuleEngine:
                 ))
 
             if (
-                change.form_filed is False
+                change.form_filed is not None
                 and change.form_filed_verified
                 and bool(change.form_filed_evidence_ref)
                 and director_deadline_status == DeadlineStatus.INSUFFICIENT_DATA
@@ -3306,9 +3306,9 @@ class NLCRuleEngine:
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description=(
-                        "Verified non-filing evidence exists, but no unique "
-                        "source-linked Form XII deadline definition is available "
-                        "for this event. The filing outcome remains unknown."
+                        "Verified Form XII filing status exists, but no unique "
+                        "source-linked deadline definition is available for this "
+                        "event. Timeliness remains unknown."
                     ),
                     statutory_basis="Section 115(2), Companies Act 1994 (Bangladesh)",
                     detail={
@@ -3318,6 +3318,7 @@ class NLCRuleEngine:
                         "event_date": change.event_date.isoformat(),
                         "event_date_verified": True,
                         "event_date_evidence_ref": change.event_date_evidence_ref,
+                        "form_filed": change.form_filed,
                         "filing_status_verified": True,
                         "filing_evidence_ref": change.form_filed_evidence_ref,
                     },
@@ -3446,7 +3447,7 @@ class NLCRuleEngine:
             )
             if (
                 change.event_type == "appointment"
-                and change.consent_filed is False
+                and change.consent_filed is not None
                 and change.consent_verified
                 and bool(change.consent_evidence_ref)
                 and consent_deadline_status == DeadlineStatus.INSUFFICIENT_DATA
@@ -3458,9 +3459,9 @@ class NLCRuleEngine:
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description=(
-                        "Verified absence of the separate director consent filing "
-                        "is recorded, but the source-linked Form IX deadline is "
-                        "unresolved. No statutory breach or score is assigned."
+                        "Verified director consent filing status is recorded, but "
+                        "the source-linked Form IX deadline is unresolved. No "
+                        "statutory breach or score is assigned."
                     ),
                     statutory_basis=(
                         "Section 93(2), Companies Act 1994 (Bangladesh); "
@@ -3469,6 +3470,7 @@ class NLCRuleEngine:
                     detail={
                         "director_id": change.director_id,
                         "deadline_status": consent_deadline_status.value,
+                        "consent_filed": change.consent_filed,
                         "event_date": change.event_date.isoformat()
                         if change.event_date
                         else None,
