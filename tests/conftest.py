@@ -38,6 +38,7 @@ from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+from types import SimpleNamespace
 import pytest_asyncio
 from fastapi import Request
 from httpx import ASGITransport, AsyncClient
@@ -718,6 +719,8 @@ def build_profile():
         from app.rule_engine.engine import CompanyProfile
 
     def _build(**overrides) -> CompanyProfile:
+        import app.rule_engine.engine as engine_module
+
         today = date.today()
         defaults = {
             "company_id": str(uuid.uuid4()),
@@ -865,6 +868,31 @@ def build_profile():
                 )
             else:
                 defaults["first_auditor_appointment_date"] = None
+        if getattr(engine_module, "_TEST_SYNTHETIC_RELEASE_CONTEXT", False):
+            rule_ids = frozenset(engine_module.PRODUCT_SCORING_RULE_IDS)
+            if "legal_proposition_registry" not in overrides:
+                defaults["legal_proposition_registry"] = {
+                    rule_id: SimpleNamespace(
+                        rule_id=rule_id,
+                        required_fact_keys=frozenset(),
+                    )
+                    for rule_id in rule_ids
+                }
+            if "qualified_legal_reviewer_ids" not in overrides:
+                defaults["qualified_legal_reviewer_ids"] = frozenset(
+                    {"synthetic-test-reviewer"}
+                )
+            if "verified_fact_context" not in overrides:
+                contexts = dict(defaults.get("verified_fact_context", {}) or {})
+                for fact_key in defaults.get("verified_fact_keys", frozenset()) or ():
+                    contexts.setdefault(
+                        fact_key,
+                        {
+                            "document_id": f"TEST-EVIDENCE-{fact_key}",
+                            "source_reference": f"test://verified/{fact_key}",
+                        },
+                    )
+                defaults["verified_fact_context"] = contexts
         return CompanyProfile(**defaults)
 
     return _build
