@@ -325,6 +325,30 @@ async def _check_database(url: str) -> dict:
         await connection.close()
 
 
+async def _existing_rls_signing_secret(migration_url: str) -> str | None:
+    """Reuse the branch's persisted RLS key; never rotate it during a rehearsal."""
+    dsn, args = _connect_args(migration_url)
+    connection = await asyncpg.connect(dsn, **args)
+    try:
+        await connection.execute("SET ROLE nlc_migration_owner")
+        key_table_exists = await connection.fetchval(
+            "SELECT to_regclass('nlc_private.rls_signing_key') IS NOT NULL"
+        )
+        if not key_table_exists:
+            return None
+        secret = await connection.fetchval(
+            "SELECT secret FROM nlc_private.rls_signing_key WHERE singleton IS TRUE"
+        )
+        if not isinstance(secret, str) or len(secret) < 32:
+            raise RuntimeError(
+                "Existing Neon RLS signing-key row is missing or invalid; "
+                "refusing to generate a replacement key."
+            )
+        return secret
+    finally:
+        await connection.close()
+
+
 def _write_report(report: dict) -> None:
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     REPORT.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -470,7 +494,12 @@ def main() -> None:
             os.environ["APP_DATABASE_URL"] = app_url
             os.environ["MIGRATION_DATABASE_URL"] = migration_url
             os.environ["ENVIRONMENT"] = "production"
-            os.environ["NLC_RLS_HMAC_SECRET"] = secrets.token_hex(32)
+            persisted_rls_secret = asyncio.run(
+                _existing_rls_signing_secret(migration_url)
+            )
+            os.environ["NLC_RLS_HMAC_SECRET"] = (
+                persisted_rls_secret or secrets.token_hex(32)
+            )
             os.chdir(ROOT)
             alembic_config = Config(str(ROOT / "alembic.ini"))
             alembic_command.upgrade(alembic_config, "head")
