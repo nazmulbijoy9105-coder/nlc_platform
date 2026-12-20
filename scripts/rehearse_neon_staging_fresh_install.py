@@ -520,11 +520,14 @@ def main() -> None:
                          ORDER BY rolname
                         """
                     )
-                    await conn.execute("SET ROLE nlc_app_role")
-                    app_identity = await conn.fetchrow(
-                        "SELECT current_user AS effective_role, session_user AS login_role, 1 AS connectivity"
-                    )
-                    await conn.execute("RESET ROLE")
+                    app_dsn, app_args = _connect_args(app_url)
+                    app_conn = await asyncpg.connect(app_dsn, **app_args)
+                    try:
+                        app_identity = await app_conn.fetchrow(
+                            "SELECT current_user AS effective_role, session_user AS login_role, 1 AS connectivity"
+                        )
+                    finally:
+                        await app_conn.close()
                     role_map = {r["rolname"]: dict(r) for r in roles}
                     required_roles = {
                         "nlc_migration_owner", "nlc_migration_user",
