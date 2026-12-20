@@ -9,10 +9,11 @@ from __future__ import annotations
 import calendar
 import hashlib
 import json
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from enum import StrEnum
-from typing import Iterable
+from typing import Iterable, Iterator
 from zoneinfo import ZoneInfo
 
 
@@ -115,6 +116,25 @@ class DeadlineDefinition:
             or self.holiday_dates_present
         ):
             raise ValueError("enabled deadlines require counsel-resolved calendar counting and holiday policy")
+
+
+@contextmanager
+def use_deadline_registry(
+    definitions: Iterable[DeadlineDefinition],
+) -> Iterator[None]:
+    """Temporarily install a deadline snapshot and restore the prior snapshot.
+
+    This scoped helper supports deterministic engine tests and isolated
+    evaluation contexts; production startup continues to use the persisted
+    registry loader and configure_deadline_registry().
+    """
+    global _ACTIVE_DEFINITIONS
+    previous = _ACTIVE_DEFINITIONS
+    configure_deadline_registry(definitions)
+    try:
+        yield
+    finally:
+        _ACTIVE_DEFINITIONS = previous
 
 
 def _local_date(value: date | datetime, timezone: str) -> date:
