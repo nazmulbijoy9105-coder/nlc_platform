@@ -1274,9 +1274,15 @@ class NLCRuleEngine:
                         "release_eligible": False,
                     }
                 )
+                # PARTIAL means informational-only, not automatically a
+                # lawyer-judgment finding. Preserve the evaluator's candidate
+                # state: an evidence gap remains UNKNOWN, while a genuinely
+                # legal-interpretation issue may remain REQUIRES_LAWYER_JUDGMENT.
+                detail.setdefault(
+                    "candidate_eval_state",
+                    str(flag.eval_state or "UNKNOWN"),
+                )
                 flag.detail = detail
-                flag.state = RuleState.REQUIRES_LAWYER_JUDGMENT
-                flag.eval_state = "REQUIRES_LAWYER_JUDGMENT"
                 flag.severity = Severity.NOT_EVALUATED
                 flag.score_impact = 0
                 if hasattr(flag, "is_black_override"):
