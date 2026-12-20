@@ -9,8 +9,9 @@ from types import SimpleNamespace
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[2]
 from pydantic import ValidationError
+
+ROOT = Path(__file__).resolve().parents[2]
 
 from app.api.legal_provenance import (
     MappingBulkCreate,
