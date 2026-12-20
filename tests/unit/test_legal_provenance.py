@@ -1,12 +1,15 @@
 """Legal provenance governance: no runtime shortcut may self-approve a rule."""
 
 import inspect
+from pathlib import Path
 import uuid
 from copy import deepcopy
 from datetime import date
 from types import SimpleNamespace
 
 import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
 from pydantic import ValidationError
 
 from app.api.legal_provenance import (
@@ -529,13 +532,17 @@ def test_deadline_registration_persists_normalized_source_bound_fields():
     assert "Only an explicitly registered RJSC deadline rule" in source
 
 
-def test_deadline_approval_activates_only_complete_normalized_definitions():
+def test_deadline_approval_records_event_without_mutating_definition():
     from app.api.legal_provenance import record_product_owner_decision
 
     source = inspect.getsource(record_product_owner_decision)
-    assert "deadline_definition.enabled = True" in source
-    assert "deadline_definition.enabled = False" in source
     assert "complete normalized, source-linked definition" in source
+    assert "Keep the definition immutable" in source
+    assert "PRODUCT_OWNER_APPROVED" in source
+    assert "PRODUCT_OWNER_REVOKED" in source
+    assert "deadline_definition_id=body.deadline_definition_id" in source
+    assert "deadline_definition.enabled = True" not in source
+    assert "deadline_definition.enabled = False" not in source
 
 
 def test_authentication_append_sequence_is_assigned_after_writer_barrier():
