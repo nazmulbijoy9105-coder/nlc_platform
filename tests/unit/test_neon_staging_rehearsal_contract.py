@@ -17,12 +17,13 @@ def test_neon_rehearsal_is_pinned_to_non_default_nlc_platform2_staging():
     assert 'PROJECT_ID = "winter-river-11333171"' in script
     assert 'PARENT_BRANCH_ID = "br-sweet-grass-bi0r2b5e"' in script
     assert 'PARENT_BRANCH_NAME = "nlc-staging"' in script
-    assert 'EXPECTED_HEAD = "0148_director_event_date_provenance"' in script
+    assert 'EXPECTED_HEAD = "0149_sync_canonical_rule_definitions"' in script
     assert 'parent.get("default") is not False' in script
     assert 'os.environ.pop("DATABASE_URL", None)' in script
     assert 'os.environ["APP_DATABASE_URL"] = app_url' in script
     assert 'os.environ["MIGRATION_DATABASE_URL"] = migration_url' in script
-    assert 'os.environ["NLC_RLS_HMAC_SECRET"] = secrets.token_hex(32)' in script
+    assert "_existing_rls_signing_secret" in script
+    assert "persisted_rls_secret or secrets.token_hex(32)" in script
     assert 'verify_runtime_database_role()' in script
     assert 'verify_worker_runtime_security()' in script
     assert '"app_can_login": True' in script
@@ -31,7 +32,7 @@ def test_neon_rehearsal_is_pinned_to_non_default_nlc_platform2_staging():
     assert '"scoring_release_authorized": False' in script
 
 
-def test_0144_to_0148_upgrade_rehearsal_uses_one_atomic_migration_transaction():
+def test_0144_to_0149_upgrade_rehearsal_uses_one_atomic_migration_transaction():
     env = (ROOT / "alembic/env.py").read_text(encoding="utf-8")
     upgrade = (ROOT / "scripts/rehearse_neon_staging_upgrade.py").read_text(
         encoding="utf-8"
@@ -78,7 +79,7 @@ def test_neon_rehearsal_deletes_only_its_disposable_child():
     assert '"POST",' in script
     assert '"DELETE", f"{API_ROOT}/branches/{branch_id}"' in script
     assert 'PARENT_BRANCH_ID = "br-sweet-grass-bi0r2b5e"' in script
-    assert 'EXPECTED_HEAD = "0148_director_event_date_provenance"' in script
+    assert 'EXPECTED_HEAD = "0149_sync_canonical_rule_definitions"' in script
 
 
 def test_neon_roles_are_sql_created_without_neon_superuser_membership():
