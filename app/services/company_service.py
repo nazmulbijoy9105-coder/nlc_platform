@@ -20,7 +20,7 @@ from sqlalchemy.sql.elements import ColumnElement
 
 from app.models.company import Company, CompanyUserAccess
 from app.models.charges import CompanyCharge
-from app.models.enums import CompanyStatus, CompanyType, LifecycleStage, RevenueTier, RiskBand
+from app.models.enums import CompanyStatus, CompanyType, DirectorStatus, LifecycleStage, RevenueTier, RiskBand
 from app.models.people import Director, Shareholder
 from app.services.base import BaseService
 from app.services.score_invalidation import invalidate_company_score
@@ -824,9 +824,18 @@ class CompanyService(BaseService[Company]):
         Returns None if company not found.
         """
         # Load company with all relations
-        company = await self.get_with_relations(company_id, refresh=True)
+        company = await self.get_with_relations(company_id, refresh=refresh)
         if not company:
             return None
+
+        director_count_result = await self.db.execute(
+            select(func.count(Director.id)).where(
+                Director.company_id == company_id,
+                Director.is_active.is_(True),
+                Director.director_status == DirectorStatus.ACTIVE,
+            )
+        )
+        current_director_count = director_count_result.scalar_one()
 
         # ── AGM State ─────────────────────────────────────────────
         active_agms = [row for row in company.agms if row.is_active]
@@ -1160,7 +1169,7 @@ class CompanyService(BaseService[Company]):
             "disqualification_details": list(company.disqualification_details or []),
             "penalty_notices_received":     company.penalty_notices_received,
             "penalty_notices_resolved":     company.penalty_notices_resolved,
-            "current_director_count": len([d for d in company.directors if d.is_active is True and d.director_status.value == "ACTIVE"]) if company.directors is not None else None,
+            "current_director_count": current_director_count,
             "directors_verified": (
                 company.directors_verified is True
                 and bool(company.directors_verification_evidence_ref)
