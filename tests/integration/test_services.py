@@ -1426,7 +1426,23 @@ async def test_black_override_api_uses_product_authorization_not_counsel_gate(mo
 
 def test_rule_evaluator_scores_only_with_synthetic_persisted_legal_authorization(monkeypatch):
     import app.rule_engine.engine as engine_module
+    import canonical_architecture.private_limited_applicability as applicability
 
+    # This test isolates the proposition-authorization scoring gate. Its
+    # synthetic fixture must also supply the separately governed applicability
+    # approval; production registry state remains unchanged.
+    monkeypatch.setattr(
+        applicability, "is_private_limited_rule_assessment_eligible",
+        lambda _rule_id: True,
+    )
+    monkeypatch.setattr(
+        applicability, "private_limited_rule_applicability",
+        lambda rule_id: {
+            "rule_id": rule_id,
+            "private_limited_applicability_status": "VERIFIED_APPLICABLE",
+            "assessment_eligible": True,
+        },
+    )
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(
         engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AUD-001"})
