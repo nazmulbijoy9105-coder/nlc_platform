@@ -3217,10 +3217,16 @@ class NLCRuleEngine:
         for change in c.director_changes:
             if change.event_type == "appointment":
                 rule_id = "DIR-001"
+                event_type_resolved = True
             elif change.event_type in ("resignation", "removal", "death"):
                 rule_id = "DIR-002"
+                event_type_resolved = True
             else:
-                rule_id = None
+                # An unclassified but evidenced director event remains a
+                # non-scoring DIR-001 candidate; it must never be treated as
+                # an appointment or cessation breach.
+                rule_id = "DIR-001" if change.event_date is not None else None
+                event_type_resolved = False
             if (
                 change.event_date is None
                 or not change.event_date_verified
@@ -3261,7 +3267,7 @@ class NLCRuleEngine:
                     ),
                     event_type=CalendarEventType.FORM_XII,
                 )
-                if rule_id is not None
+                if rule_id is not None and event_type_resolved
                 else DeadlineStatus.INSUFFICIENT_DATA
             )
 
@@ -3291,6 +3297,39 @@ class NLCRuleEngine:
                 change.form_filed is False
                 and change.form_filed_verified
                 and bool(change.form_filed_evidence_ref)
+                and director_deadline_status == DeadlineStatus.INSUFFICIENT_DATA
+            ):
+                self._add_flag(ComplianceFlag(
+                    rule_id=rule_id or "DIR-001",
+                    flag_code="DIRECTOR_FORM_XII_DEADLINE_NOT_EVALUATED",
+                    severity=Severity.NOT_EVALUATED,
+                    score_impact=0,
+                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                    description=(
+                        "Verified non-filing evidence exists, but no unique "
+                        "source-linked Form XII deadline definition is available "
+                        "for this event. The filing outcome remains unknown."
+                    ),
+                    statutory_basis="Section 115(2), Companies Act 1994 (Bangladesh)",
+                    detail={
+                        "director_id": change.director_id,
+                        "event_type": change.event_type,
+                        "deadline_status": director_deadline_status.value,
+                        "event_date": change.event_date.isoformat(),
+                        "event_date_verified": True,
+                        "event_date_evidence_ref": change.event_date_evidence_ref,
+                        "filing_status_verified": True,
+                        "filing_evidence_ref": change.form_filed_evidence_ref,
+                    },
+                    state=RuleState.UNKNOWN,
+                    eval_state="UNKNOWN",
+                ))
+
+            if (
+                change.form_filed is False
+                and change.form_filed_verified
+                and bool(change.form_filed_evidence_ref)
+                and event_type_resolved
                 and director_deadline_status == DeadlineStatus.VIOLATION
             ):
                 if change.event_type == "appointment":
@@ -3341,6 +3380,7 @@ class NLCRuleEngine:
                         "deadline": director_deadline.isoformat() if director_deadline else None,
                         "form": "Form XII",
                         "deadline_period_days": period_value,
+                        "deadline_period_value": period_value,
                         "anchor_event": director_definition.anchor_event if director_definition else None,
                         "event_date_verified": True,
                         "event_date_evidence_ref": change.event_date_evidence_ref,
@@ -3404,6 +3444,41 @@ class NLCRuleEngine:
                     and bool(change.consent_evidence_ref)
                 ),
             )
+            if (
+                change.event_type == "appointment"
+                and change.consent_filed is False
+                and change.consent_verified
+                and bool(change.consent_evidence_ref)
+                and consent_deadline_status == DeadlineStatus.INSUFFICIENT_DATA
+            ):
+                self._add_flag(ComplianceFlag(
+                    rule_id="DIR-007",
+                    flag_code="DIRECTOR_CONSENT_DEADLINE_NOT_EVALUATED",
+                    severity=Severity.NOT_EVALUATED,
+                    score_impact=0,
+                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                    description=(
+                        "Verified absence of the separate director consent filing "
+                        "is recorded, but the source-linked Form IX deadline is "
+                        "unresolved. No statutory breach or score is assigned."
+                    ),
+                    statutory_basis=(
+                        "Section 93(2), Companies Act 1994 (Bangladesh); "
+                        "section 92/Form IX mapping requires review"
+                    ),
+                    detail={
+                        "director_id": change.director_id,
+                        "deadline_status": consent_deadline_status.value,
+                        "event_date": change.event_date.isoformat()
+                        if change.event_date
+                        else None,
+                        "consent_status_verified": True,
+                        "consent_evidence_ref": change.consent_evidence_ref,
+                    },
+                    state=RuleState.UNKNOWN,
+                    eval_state="UNKNOWN",
+                ))
+
             if (
                 change.event_type == "appointment"
                 and change.consent_verified
