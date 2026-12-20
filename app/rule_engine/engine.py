@@ -2704,12 +2704,15 @@ class NLCRuleEngine:
             c.agm_attendance_verified is True
             and bool(c.agm_attendance_evidence_ref)
             and {"agm_held_this_cycle", "members_present_at_agm"}.issubset(verified)
+            and self._fact_has_evidence_context(c, "agm_held_this_cycle")
+            and self._fact_has_evidence_context(c, "members_present_at_agm")
         )
         quorum_basis_verified = (
             c.agm_quorum_basis_verified is True
             and bool(c.agm_quorum_evidence_ref)
             and c.agm_quorum_required is not None
             and "agm_quorum_required" in verified
+            and self._fact_has_evidence_context(c, "agm_quorum_required")
         )
         if c.agm_held_this_cycle and attendance_verified and not quorum_basis_verified:
             self._add_flag(ComplianceFlag(
