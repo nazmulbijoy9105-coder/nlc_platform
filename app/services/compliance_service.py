@@ -1549,6 +1549,16 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 self.db.add(new_flag)
                 collected_new_flags.append(new_flag)
 
+        # Bind the score snapshot to the exact catalogue rows used by this run.
+        # Calculate these before constructing the score hash and snapshot record.
+        if catalogue_snapshot is None:
+            catalogue_result = await self.db.execute(
+                select(LegalRule).order_by(LegalRule.rule_id)
+            )
+            catalogue_rows_for_ledger = list(catalogue_result.scalars().all())
+        else:
+            catalogue_rows_for_ledger = catalogue_snapshot
+
         # ── Score snapshot (monthly, append-only, tamper-evident) ──
         snapshot_month = today.replace(day=1)
         score_hash = hashlib.sha256(
@@ -1774,13 +1784,6 @@ class ComplianceService(BaseService[ComplianceFlag]):
 
         # Persist against the exact catalogue rows used to bind the engine.
         # Never reload here: a concurrent catalogue edit must not rewrite this run.
-        if catalogue_snapshot is None:
-            catalogue_result = await self.db.execute(
-                select(LegalRule).order_by(LegalRule.rule_id)
-            )
-            catalogue_rows_for_ledger = list(catalogue_result.scalars().all())
-        else:
-            catalogue_rows_for_ledger = catalogue_snapshot
         active_legal_rules = _active_catalogue_rows_for_rjsc_ledger(
             catalogue_rows_for_ledger
         )
