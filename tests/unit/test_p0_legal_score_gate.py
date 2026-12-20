@@ -96,7 +96,7 @@ def test_pdf_score_reconciliation_ignores_rule_outside_product_allowlist(monkeyp
 
 def test_pdf_score_reconciliation_withholds_unverified_product_rules(monkeypatch):
     monkeypatch.setattr(
-        engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001", "AUD-003"})
+        engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001", "AGM-002"})
     )
     monkeypatch.setattr(
         report_module, "SCORE_DEDUCTION_RULE_IDS", frozenset({"AGM-001"})
