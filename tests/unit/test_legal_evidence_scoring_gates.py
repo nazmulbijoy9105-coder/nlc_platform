@@ -31,34 +31,38 @@ def _controlled_complete_catalogue_release_for_scoring_mechanics(monkeypatch, re
         # exercise withholding while source verification remains empty.
         # Do not replace the production verification allowlist with a synthetic one.
         return
-    catalogue = engine_module.PRODUCT_SCORING_RULE_IDS
+    catalogue = frozenset(engine_module.RJSC_IN_SCOPE_RULE_IDS)
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", catalogue)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", catalogue)
     from canonical_architecture import legal_proposition
 
-    monkeypatch.setattr(
-        legal_proposition,
-        "proposition_authorization_status",
-        lambda _rule_id, **_kwargs: {
-            "status": "AUTHORIZED", "authorized": True, "reason": "SYNTHETIC_TEST_FIXTURE"
-        },
-    )
-    monkeypatch.setattr(
-        legal_proposition,
-        "temporal_resolution_for_company_evaluation",
-        lambda _proposition, _company: {
-            "status": "SELECTED",
-            "event_date": "2026-01-01",
-            "event_date_verification_status": "VERIFIED",
-            "unresolved_temporal_issues": [],
-        },
-    )
-    monkeypatch.setattr(
-        legal_proposition,
-        "assess_proposition_application",
-        lambda *_args, **_kwargs: {"status": "READY_FOR_RULE_EVALUATION"},
-    )
+    synthetic_authorization = lambda _rule_id, **_kwargs: {
+        "status": "AUTHORIZED",
+        "authorized": True,
+        "reason": "SYNTHETIC_TEST_FIXTURE",
+    }
+    synthetic_temporal_resolution = lambda _proposition, _company: {
+        "status": "SELECTED",
+        "event_date": "2026-01-01",
+        "event_date_verification_status": "VERIFIED",
+        "unresolved_temporal_issues": [],
+    }
+    synthetic_application = lambda *_args, **_kwargs: {
+        "status": "READY_FOR_RULE_EVALUATION"
+    }
+    for target in (legal_proposition, engine_module):
+        monkeypatch.setattr(
+            target, "proposition_authorization_status", synthetic_authorization
+        )
+        monkeypatch.setattr(
+            target,
+            "temporal_resolution_for_company_evaluation",
+            synthetic_temporal_resolution,
+        )
+        monkeypatch.setattr(
+            target, "assess_proposition_application", synthetic_application
+        )
 
 
 def _profile(**overrides):
@@ -66,6 +70,14 @@ def _profile(**overrides):
         "company_id": "legal-gate-test",
         "company_name": "Legal Gate Test Ltd",
         "company_type": "PRIVATE_LIMITED",
+        "legal_proposition_registry": {
+            rule_id: SimpleNamespace(
+                rule_id=rule_id,
+                required_fact_keys=frozenset(),
+            )
+            for rule_id in engine_module.RJSC_IN_SCOPE_RULE_IDS
+        },
+        "qualified_legal_reviewer_ids": frozenset({"synthetic-reviewer"}),
         "incorporation_date": date(2020, 1, 31),
         "is_private_subsidiary_of_public_company": False,
         "verified_fact_context": {
