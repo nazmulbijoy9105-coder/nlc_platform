@@ -42,10 +42,15 @@ def test_consolidated_migration_chain_has_one_successor_per_revision():
     director = (MIGRATIONS / "0148_director_event_date_provenance.py").read_text(
         encoding="utf-8"
     )
+    canonical = (
+        MIGRATIONS / "0149_sync_canonical_rule_definitions.py"
+    ).read_text(encoding="utf-8")
     assert 'revision = "0147_private_limited_company_boundary"' in private
     assert 'down_revision = "0146_consolidated_deadline_provenance"' in private
     assert 'revision = "0148_director_event_date_provenance"' in director
     assert 'down_revision = "0147_private_limited_company_boundary"' in director
+    assert 'revision = "0149_sync_canonical_rule_definitions"' in canonical
+    assert 'down_revision = "0148_director_event_date_provenance"' in canonical
 
     names = {path.name for path in MIGRATIONS.glob("*.py")}
     assert "0148_auditor_appointment_info_received_date.py" not in names
@@ -65,16 +70,12 @@ def test_0146_preserves_deadline_first_annual_list_and_director_provenance():
         "auditor_appointment_info_received_date",
         "first_annual_list_status_verified",
         "ck_companies_first_annual_list_status_provenance",
-        "appointment_date_verified",
-        "appointment_date_evidence_ref",
-        "appointment_date_verified_at",
-        "appointment_date_verified_by",
-        "departure_date_verified",
-        "departure_date_evidence_ref",
-        "departure_date_verified_at",
-        "departure_date_verified_by",
-        "ck_directors_appointment_date_provenance",
-        "ck_directors_departure_date_provenance",
+        'for prefix in ("appointment", "departure")',
+        'f"{prefix}_date_verified"',
+        'f"{prefix}_date_evidence_ref"',
+        'f"{prefix}_date_verified_at"',
+        'f"{prefix}_date_verified_by"',
+        'f"ck_directors_{prefix}_date_provenance"',
     )
     assert all(token in source for token in required)
     assert "raise RuntimeError(" in source
