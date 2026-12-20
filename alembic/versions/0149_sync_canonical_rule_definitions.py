@@ -2480,7 +2480,21 @@ def upgrade():
             f"{list(unsafe)!r}."
         )
 
+    snapshot_count = bind.execute(
+        sa.text(
+            "SELECT count(*) FROM public.legal_rule_versions "
+            "WHERE migration_revision = :migration_revision"
+        ),
+        {"migration_revision": revision},
+    ).scalar_one()
+    if snapshot_count != updated:
+        raise RuntimeError(
+            "Canonical rule sync did not create one prior-definition snapshot "
+            f"per changed rule: updated={updated}, snapshots={snapshot_count}."
+        )
+
     print(f"CANONICAL_RULES_SYNCED: {updated}")
+    print(f"CANONICAL_RULE_VERSION_SNAPSHOTS: {snapshot_count}")
     print(f"CANONICAL_SEED_MANIFEST_SHA256: {_EXPECTED_SEED_MANIFEST_SHA256}")
     print("LEGAL_VERIFICATION_AND_RELEASE_STATE: PRESERVED")
 
