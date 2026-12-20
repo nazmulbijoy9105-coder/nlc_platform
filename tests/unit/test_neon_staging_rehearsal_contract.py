@@ -87,8 +87,12 @@ def test_neon_roles_are_sql_created_without_neon_superuser_membership():
         encoding="utf-8"
     )
     assert "SQL-created roles do not inherit Neon’s neon_superuser membership" in script
-    assert "REVOKE neon_superuser FROM nlc_migration_user" in script
-    assert "REVOKE neon_superuser FROM nlc_ci_audit_role" in script
+    # Do not attempt to revoke provider-managed Neon superuser membership.
+    # Detect it and fail closed instead.
+    assert "managed neon_superuser membership and cannot be safely revoked" in script
+    assert "REVOKE nlc_migration_owner FROM nlc_migration_user" in script
+    assert "REVOKE neon_superuser FROM nlc_migration_user" not in script
+    assert "REVOKE neon_superuser FROM nlc_ci_audit_role" not in script
     assert "owner_has_neon_superuser" in script
     assert "pg_has_role('nlc_migration_user', 'neon_superuser', 'MEMBER')" in script
     assert 'migration_url = owner_parts.set(' in script
