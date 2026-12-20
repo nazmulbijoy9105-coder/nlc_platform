@@ -53,6 +53,22 @@ def make_base(**overrides):
         last_vat_return_filed=today,
     )
     defaults.update(overrides)
+    # These profiles are synthetic evaluator fixtures, not production evidence.
+    # Give each explicitly verified fact a matching synthetic evidence context
+    # so evidence-gated evaluator branches are exercised deterministically.
+    verified_keys = set(defaults.get("verified_fact_keys", ()) or ())
+    evidence_context = dict(defaults.get("verified_fact_context", {}) or {})
+    for fact_key in verified_keys:
+        evidence_context.setdefault(
+            fact_key,
+            {
+                "document_id": f"ENGINE-INTROSPECTION:{defaults['company_id']}:{fact_key}",
+                "source_reference": (
+                    f"ENGINE-INTROSPECTION:{defaults['company_id']}:{fact_key}"
+                ),
+            },
+        )
+    defaults["verified_fact_context"] = evidence_context
     return CompanyProfile(**defaults)
 
 profiles = {
@@ -92,6 +108,10 @@ profiles = {
         agm_count=5, last_agm_date=today - timedelta(days=500),
         agm_held_this_cycle=False, annual_return_filed=False,
         unfiled_returns_count=3,
+        verified_fact_keys=frozenset({
+            "annual_return_filed",
+            "unfiled_returns_count",
+        }),
     ),
 
     # Profile C: Transfer + director + charge scenarios
@@ -155,6 +175,30 @@ profiles = {
         agm_scheduled_date=today + timedelta(days=10),
         notice_sent_date=today,  # < 21 clear days
         annual_return_filed=True, annual_return_content_complete=False,
+        verified_fact_keys=frozenset({
+            "agm_minutes_prepared",
+            "minutes_book_agm_maintained",
+            "annual_return_filed",
+            "annual_return_content_complete",
+        }),
+        verified_fact_context={
+            "agm_minutes_prepared": {
+                "document_id": "ENGINE-INTROSPECTION-AGM-MINUTES-INSPECTION",
+                "source_reference": "ENGINE-INTROSPECTION-AGM-MINUTES-INSPECTION",
+            },
+            "minutes_book_agm_maintained": {
+                "document_id": "ENGINE-INTROSPECTION-MINUTE-BOOK-INSPECTION",
+                "source_reference": "ENGINE-INTROSPECTION-MINUTE-BOOK-INSPECTION",
+            },
+            "annual_return_filed": {
+                "document_id": "ENGINE-INTROSPECTION-ANNUAL-RETURN",
+                "source_reference": "ENGINE-INTROSPECTION-ANNUAL-RETURN",
+            },
+            "annual_return_content_complete": {
+                "document_id": "ENGINE-INTROSPECTION-ANNUAL-RETURN",
+                "source_reference": "ENGINE-INTROSPECTION-ANNUAL-RETURN",
+            },
+        },
         schedule_x_attached=False, balance_sheet_attached=False,
         profit_loss_attached=False, directors_list_attached=False,
         shareholders_list_attached=False,
@@ -316,6 +360,8 @@ profiles.update({
                 director_id="D-RESIGNED",
                 event_type="resignation",
                 event_date=today - timedelta(days=500),
+                event_date_verified=True,
+                event_date_evidence_ref="rjsc-resignation-date-record",
                 form_filed=False,
                 form_filed_verified=True,
                 form_filed_evidence_ref="rjsc-form-xii-resignation",
@@ -324,6 +370,8 @@ profiles.update({
                 director_id="D-APPOINTED",
                 event_type="appointment",
                 event_date=today - timedelta(days=60),
+                event_date_verified=True,
+                event_date_evidence_ref="rjsc-appointment-date-record",
                 form_filed=False,
                 form_filed_verified=True,
                 form_filed_evidence_ref="rjsc-form-xii-appointment",
@@ -345,6 +393,12 @@ profiles.update({
         verified_fact_keys=frozenset({
             "company_type", "current_director_count",
         }),
+    ),
+    "aud002_pre_agm_readiness": make_base(
+        company_id="R-AUD002",
+        agm_scheduled_date=today - timedelta(days=1),
+        audit_complete=False,
+        audit_completion_verified=False,
     ),
     "inc007_public_commencement": make_base(
         company_id="R-INC007",
