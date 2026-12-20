@@ -145,10 +145,10 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str, str]:
             ALTER ROLE nlc_ci_audit_role
                 LOGIN NOCREATEDB NOCREATEROLE
                 NOINHERIT NOREPLICATION NOBYPASSRLS;
-            REVOKE neon_superuser FROM nlc_migration_owner;
-            REVOKE neon_superuser FROM nlc_migration_user;
-            REVOKE neon_superuser FROM nlc_ci_audit_role;
-            REVOKE neon_superuser FROM nlc_app_role;
+            -- SQL-created roles must not inherit neon_superuser. Do not attempt
+            -- REVOKE: the Neon managed role is not administrable by this login.
+            -- The explicit membership assertions below fail closed if a role
+            -- already has that membership.
             REVOKE nlc_migration_owner FROM nlc_migration_user;
             GRANT nlc_migration_owner TO nlc_migration_user
                 WITH ADMIN FALSE, INHERIT FALSE, SET TRUE;
