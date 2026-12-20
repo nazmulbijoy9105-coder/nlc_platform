@@ -113,23 +113,24 @@ production-artifact scope exclusion, not a license approval.
    runtime-base gate in the Dockerfile fails closed on any non-matching
    bundled Brotli; no other production deployment target is permitted.
 2. **Full dependency graph:** run `pip-audit -r requirements.txt` against the
-   resolved production environment and retain the machine-readable report.
+   resolved production requirements and retain machine-readable PyPI and OSV
+   reports with exact-pin reconciliation.
    Evidence: [dependency audit reports, hashes and environment](security-evidence/2026-11-26-security-closure.md).
-   Status: OPEN
-   Historical evidence (2026-11-25): `pip-audit -r requirements.txt` reported
-   222 packages and 0 known vulnerabilities; the dated report is retained at
-   `docs/security/pip-audit-2026-11-25.json`. That report predates the final
-   `celery-redbeat==2.4.2` pin (it lists `celery-redbeat 2.2.0`) and is not
-   closure evidence for the current dependency set. The latest completed live
-   audit evidence available (GitHub Actions run
-   [50399170838](https://github.com/nazmulbijoy9105-coder/nlc_platform/actions/runs/50399170838))
-   reported 199 packages and 34 vulnerabilities. The subsequent audit attempt
-   [50425582345](https://github.com/nazmulbijoy9105-coder/nlc_platform/actions/runs/50425582345)
-   failed before creating a job and produced no report artifact. A fresh audit
-   run [50426018359](https://github.com/nazmulbijoy9105-coder/nlc_platform/actions/runs/50426018359)
-   is queued after the audit-toolchain pin update; it has not produced evidence
-   yet. Keep this finding OPEN until fresh PyPI and OSV JSON reports are retained
-   and both resolve to zero vulnerabilities.
+   Status: CLOSED
+   Closed 2026-12-20: GitHub Actions run
+   [50582378028](https://github.com/nazmulbijoy9105-coder/nlc_platform/actions/runs/50582378028)
+   audited the PR's resolved requirements graph on CPython 3.11/Linux x86_64.
+   Both PyPI and OSV reported 198 dependencies, zero vulnerable dependencies,
+   and zero vulnerabilities. The validator reconciled all 198 resolved
+   packages to 198 active exact requirements pins, reported no errors, and
+   verified the required Tornado 6.6.1, Pillow 13.0.0, FastAPI 0.165.0,
+   Starlette 1.10.0, and Filelock 4.3.0 versions. Retained evidence:
+   [run artifact 17348048154](https://github.com/nazmulbijoy9105-coder/nlc_platform/actions/runs/50582378028/artifacts/17348048154).
+   Artifact summary SHA-256:
+   `a583fb35ff7a7f961d4dc2e0a9aa006eb9cbb48045ba2bb2345c80038063a961`.
+   Requirements SHA-256:
+   `017c8f1c52a8a246458d11c450915c93831e32b0d5d590259a6b1e89b0c3b446`.
+   The requirements file has not changed since that audited digest.
 3. **Compatibility:** run the complete backend suite against the upgraded
    FastAPI/Starlette, filelock, Pillow, and other dependency versions before
    deployment. Do not deploy this branch based only on successful resolution.
@@ -169,12 +170,12 @@ production-artifact scope exclusion, not a license approval.
    includes the triple-slash redirect fix; the pin is enforced by the resolved
    dependency graph in CI.
 
-No production deployment is claimed by this document alone. The Python
-dependency audit must still pass live at release time. Finding 4 is closed only
-for the production artifact scope because Defusedxml is excluded from the
-runtime image; its PSFL terms are not approved and no redistribution permission
-is claimed. Remaining release blockers include a fresh live dependency audit,
-successful isolated Neon migration rehearsals, full compatibility tests, and
-protected production environment verification. Dependency-audit evidence is
-time-bounded and must be regenerated at release. Any future production runtime
-inclusion of Defusedxml requires a new explicit written license decision.
+No production deployment is claimed by this document alone. The current
+pinned dependency graph has passed the live PyPI/OSV and exact-pin audit above;
+that evidence is time-bounded and must be regenerated at release. Finding 4 is
+closed only for the production artifact scope because Defusedxml is excluded
+from the runtime image; its PSFL terms are not approved and no redistribution
+permission is claimed. Remaining release blockers include successful isolated
+Neon migration rehearsals, full compatibility tests, and protected production
+environment verification. Any future production runtime inclusion of
+Defusedxml requires a new explicit written license decision.
