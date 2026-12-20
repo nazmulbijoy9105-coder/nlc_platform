@@ -628,7 +628,6 @@ def downgrade() -> None:
     op.execute("""
         DROP FUNCTION IF EXISTS public.nlc_lock_runtime_legal_propositions()
     """)
-)
                         OR NOT public.nlc_is_legal_source_artifact_authenticated(
                             version.value->>'source_record_id', version.value->>'source_sha256',
                             NEW.created_by::text, NEW.adjudication->>'reviewer_id',
