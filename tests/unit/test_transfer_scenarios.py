@@ -1,8 +1,7 @@
-"""TR-012: Transfer rule test coverage — 3 required scenarios.
+"""Partial-scope transfer restrictions remain informational only.
 
-(a) restriction violated → NON_COMPLIANT + BLACK
-(b) restriction present but complied with → COMPLIANT
-(c) approval evidence missing → UNKNOWN (0 pts)
+TR-005 is classified PARTIAL for NLC's RJSC private-limited assessment, so it
+cannot produce a BLACK risk classification or a statutory rescue action.
 """
 from types import SimpleNamespace
 
@@ -10,13 +9,6 @@ import pytest
 
 import app.rule_engine.engine as engine_module
 from app.rule_engine.engine import ComplianceFlag, NLCRuleEngine, RevenueTier, RuleState, Severity
-
-
-@pytest.fixture(autouse=True)
-def _enable_transfer_rule_for_rescue_unit_tests(monkeypatch):
-    # This module tests sequencing with a narrowly scoped product scoring allowlist.
-    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
-    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"TR-005"}))
 
 
 def _flag(rule_id="TR-005", *, severity=Severity.RED, state=RuleState.NON_COMPLIANT,
@@ -33,12 +25,11 @@ def _score(band=Severity.RED):
     return SimpleNamespace(risk_band=band)
 
 
-def test_transfer_restriction_violated_fires_black():
-    """TR-012 (a): AoA restriction violated → NON_COMPLIANT + BLACK."""
+def test_partial_transfer_restriction_never_generates_black_rescue():
     flags = [_flag("TR-005", severity=Severity.BLACK)]
     score = _score(Severity.BLACK)
     result = NLCRuleEngine._generate_rescue_sequence(None, None, flags, score)
-    assert len(result) >= 1, "Restriction violation should yield rescue steps"
+    assert result == [], "PARTIAL transfer rules are not eligible for RJSC rescue"
 
 
 def test_transfer_restriction_present_complied_compliant():
