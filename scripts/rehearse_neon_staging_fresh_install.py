@@ -30,7 +30,7 @@ from tools import audit_rule_parity
 PROJECT_ID = "winter-river-11333171"
 PARENT_BRANCH_ID = "br-sweet-grass-bi0r2b5e"
 PARENT_BRANCH_NAME = "nlc-staging"
-EXPECTED_HEAD = "0148_director_event_date_provenance"
+EXPECTED_HEAD = "0149_sync_canonical_rule_definitions"
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "artifacts" / "neon-staging-fresh-install-rehearsal.json"
 API_ROOT = f"https://console.neon.tech/api/v2/projects/{PROJECT_ID}"
@@ -594,8 +594,14 @@ def main() -> None:
             report["database_inventory"] = asyncio.run(_inventory_and_app_connectivity())
 
             from app.models.database import dispose_engine, verify_runtime_database_role
-            asyncio.run(verify_runtime_database_role())
-            asyncio.run(dispose_engine())
+
+            async def _verify_and_dispose_runtime_engine() -> None:
+                try:
+                    await verify_runtime_database_role()
+                finally:
+                    await dispose_engine()
+
+            asyncio.run(_verify_and_dispose_runtime_engine())
             report["api_runtime_role_verified"] = True
             from app.worker.celery_app import verify_worker_runtime_security
             report["worker_runtime"] = verify_worker_runtime_security()
