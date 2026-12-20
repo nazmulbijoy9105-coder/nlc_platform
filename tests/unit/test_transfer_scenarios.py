@@ -4,10 +4,6 @@ TR-005 is classified PARTIAL for NLC's RJSC private-limited assessment, so it
 cannot produce a BLACK risk classification or a statutory rescue action.
 """
 from types import SimpleNamespace
-
-import pytest
-
-import app.rule_engine.engine as engine_module
 from app.rule_engine.engine import ComplianceFlag, NLCRuleEngine, RevenueTier, RuleState, Severity
 
 
