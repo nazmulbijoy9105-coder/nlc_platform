@@ -37,20 +37,23 @@ def _controlled_complete_catalogue_release_for_scoring_mechanics(monkeypatch, re
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", catalogue)
     from canonical_architecture import legal_proposition
 
-    synthetic_authorization = lambda _rule_id, **_kwargs: {
-        "status": "AUTHORIZED",
-        "authorized": True,
-        "reason": "SYNTHETIC_TEST_FIXTURE",
-    }
-    synthetic_temporal_resolution = lambda _proposition, _company: {
-        "status": "SELECTED",
-        "event_date": "2026-01-01",
-        "event_date_verification_status": "VERIFIED",
-        "unresolved_temporal_issues": [],
-    }
-    synthetic_application = lambda *_args, **_kwargs: {
-        "status": "READY_FOR_RULE_EVALUATION"
-    }
+    def synthetic_authorization(_rule_id, **_kwargs):
+        return {
+            "status": "AUTHORIZED",
+            "authorized": True,
+            "reason": "SYNTHETIC_TEST_FIXTURE",
+        }
+
+    def synthetic_temporal_resolution(_proposition, _company):
+        return {
+            "status": "SELECTED",
+            "event_date": "2026-01-01",
+            "event_date_verification_status": "VERIFIED",
+            "unresolved_temporal_issues": [],
+        }
+
+    def synthetic_application(*_args, **_kwargs):
+        return {"status": "READY_FOR_RULE_EVALUATION"}
     for target in (legal_proposition, engine_module):
         monkeypatch.setattr(
             target, "proposition_authorization_status", synthetic_authorization
