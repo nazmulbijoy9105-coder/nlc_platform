@@ -1067,28 +1067,53 @@ class CompanyService(BaseService[Company]):
                 and d.consent_verified_at
                 and d.consent_verified_by
             )
+            director_event_fields = {
+                "ACTIVE": (
+                    "appointment", d.appointment_date, d.appointment_date_verified,
+                    d.appointment_date_evidence_ref, d.appointment_date_verified_at,
+                    d.appointment_date_verified_by,
+                ),
+                "RESIGNED": (
+                    "resignation", d.departure_date, d.departure_date_verified,
+                    d.departure_date_evidence_ref, d.departure_date_verified_at,
+                    d.departure_date_verified_by,
+                ),
+                "REMOVED": (
+                    "removal", d.departure_date, d.departure_date_verified,
+                    d.departure_date_evidence_ref, d.departure_date_verified_at,
+                    d.departure_date_verified_by,
+                ),
+                "DECEASED": (
+                    "death", d.departure_date, d.departure_date_verified,
+                    d.departure_date_evidence_ref, d.departure_date_verified_at,
+                    d.departure_date_verified_by,
+                ),
+            }
+            (
+                event_type,
+                event_date,
+                event_date_claim_verified,
+                event_date_evidence_ref,
+                event_date_verified_at,
+                event_date_verified_by,
+            ) = director_event_fields.get(
+                d.director_status.value,
+                ("other", None, False, None, None, None),
+            )
+            event_date_verified = bool(
+                event_date_claim_verified
+                and event_date is not None
+                and event_date_evidence_ref
+                and event_date_verified_at
+                and event_date_verified_by
+            )
             director_changes.append(DirectorChange(
                 director_id=str(d.id),
-                event_type="appointment" if d.director_status.value == "ACTIVE" else "resignation",
-                event_date=d.appointment_date or d.departure_date or date.today(),
-                event_date_verified=bool(
-                    d.appointment_date_verified
-                    and d.appointment_date
-                    and d.appointment_date_evidence_ref
-                    and d.appointment_date_verified_at
-                    and d.appointment_date_verified_by
-                ) if d.director_status.value == "ACTIVE" else bool(
-                    d.departure_date_verified
-                    and d.departure_date
-                    and d.departure_date_evidence_ref
-                    and d.departure_date_verified_at
-                    and d.departure_date_verified_by
-                ),
+                event_type=event_type,
+                event_date=event_date,
+                event_date_verified=event_date_verified,
                 event_date_evidence_ref=(
-                    d.appointment_date_evidence_ref
-                    if d.director_status.value == "ACTIVE" and d.appointment_date_verified
-                    else d.departure_date_evidence_ref
-                    if d.departure_date_verified else None
+                    event_date_evidence_ref if event_date_verified else None
                 ),
                 form_filed=d.form_xii_filed if form_xii_verified else None,
                 form_filed_date=d.form_xii_filed_date if form_xii_verified else None,
