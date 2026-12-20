@@ -824,7 +824,7 @@ class CompanyService(BaseService[Company]):
         Returns None if company not found.
         """
         # Load company with all relations
-        company = await self.get_with_relations(company_id, refresh=refresh)
+        company = await self.get_with_relations(company_id, refresh=True)
         if not company:
             return None
 
