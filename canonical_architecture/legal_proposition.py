@@ -483,11 +483,12 @@ def _persisted_approval_is_current(
         or not isinstance(approved_versions, (list, tuple))
     ):
         return False
+    current_bindings = [item for item in current_versions if item is not None]
     approved_bindings = [_version_binding(item) for item in approved_versions]
-    if (
-        any(item is None for item in approved_bindings)
-        or sorted(current_versions) != sorted(approved_bindings)
-    ):
+    if any(item is None for item in approved_bindings):
+        return False
+    approved_bindings_present = [item for item in approved_bindings if item is not None]
+    if sorted(current_bindings) != sorted(approved_bindings_present):
         return False
 
     approved_at_raw = adjudication.get("approved_at")
@@ -662,7 +663,7 @@ def assess_proposition_application(
         proposition.adjudication,
         qualified_legal_reviewer_ids,
         rule_id=proposition.rule_id,
-        source_sha256=proposition.authority.source_sha256,
+        source_sha256=str(proposition.authority.source_sha256 or ""),
         effective_from=proposition.temporal.effective_from,
         effective_to_exclusive=proposition.temporal.effective_to_exclusive,
         temporal_versions=proposition.temporal_versions,
