@@ -136,7 +136,7 @@ class ComplianceFlag:
     description: str
     statutory_basis: str
     rule_version: str = RULE_ENGINE_VERSION
-    triggered_date: date = field(default_factory=date.today)
+    triggered_date: date | None = None
     detail: Dict[str, Any] = field(default_factory=dict)
     resolved: bool = False
     is_black_override: bool = False
@@ -6248,6 +6248,8 @@ class NLCRuleEngine:
 
     def _add_flag(self, flag: ComplianceFlag) -> None:
         """Bind findings to the active catalogue and fail closed on identity drift."""
+        if flag.triggered_date is None:
+            flag.triggered_date = self.today
         if self._catalogue_binding_required:
             version = self._rule_versions.get(flag.rule_id)
             active = self._rule_active.get(flag.rule_id)
