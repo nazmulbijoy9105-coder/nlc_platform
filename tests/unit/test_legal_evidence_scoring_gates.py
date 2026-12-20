@@ -81,6 +81,10 @@ def _profile(**overrides):
         "incorporation_date": date(2020, 1, 31),
         "is_private_subsidiary_of_public_company": False,
         "verified_fact_context": {
+            "incorporation_date": {
+                "document_id": "incorporation-certificate-001",
+                "source_reference": "rjsc:certificate-of-incorporation-001",
+            },
             "trade_license_obtained": {"document_id": "doc-tl", "source_reference": "licence:2026"},
             "trade_license_expiry": {"document_id": "doc-tl", "source_reference": "licence:2026"},
             "registered_office_change_date": {"document_id": "doc-office", "source_reference": "office-change:2026"},
