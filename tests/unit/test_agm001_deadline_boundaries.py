@@ -190,3 +190,29 @@ def test_registrar_extension_never_extends_first_agm_deadline(rule_engine, build
     flags = _first_agm_default(output)
     assert len(flags) == 1
     assert flags[0].detail["deadline"] == deadline.isoformat()
+
+def test_unverified_zero_director_records_do_not_trigger_inc003_and_agm_unknown(
+    rule_engine, build_profile
+):
+    profile = build_profile(
+        company_type="PRIVATE_LIMITED",
+        current_director_count=0,
+        directors_verified=False,
+        directors_verification_evidence_ref=None,
+        directors_verified_at=None,
+        directors_verified_by=None,
+        verified_fact_keys=frozenset(),
+        incorporation_date=date(2020, 1, 15),
+        agm_count=0,
+        last_agm_date=None,
+        agm_held_this_cycle=False,
+        agm_history_verified=False,
+        agm_history_evidence_ref=None,
+        agm_history_verified_at=None,
+        agm_history_verified_by=None,
+    )
+    output = rule_engine.evaluate(profile, today=date(2026, 1, 15))
+
+    assert not any(flag.rule_id == "INC-003" for flag in output.flags)
+    assert _first_agm_default(output) == []
+    _assert_unknown_review_flag(output, "AGM_HISTORY_REQUIRES_VERIFICATION")
