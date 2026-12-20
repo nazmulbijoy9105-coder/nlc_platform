@@ -64,10 +64,17 @@ def test_missing_definition_and_disabled_definition_fail_closed():
     assert evaluate("CAP-002", date(2026, 1, 1), date(2026, 1, 2), definitions=[row(enabled=False)]) == DeadlineStatus.INSUFFICIENT_DATA
 
 
-def test_registry_completeness_requires_a_row_but_allows_disabled_until_counsel_release():
-    with pytest.raises(RuntimeError, match="missing"):
-        validate_deadline_registry([], in_scope_deadline_rule_ids=["CAP-002"])
+def test_missing_deadline_definition_fails_closed_without_blocking_startup():
+    # Missing definitions remain an evaluation-time UNKNOWN, not a service-startup
+    # failure; disabled rows are also valid until counsel release.
+    validate_deadline_registry([], in_scope_deadline_rule_ids=["CAP-002"])
     validate_deadline_registry([row(enabled=False)], in_scope_deadline_rule_ids=["CAP-002"])
+    assert evaluate(
+        "CAP-002",
+        date(2026, 1, 1),
+        date(2026, 1, 2),
+        definitions=[],
+    ) == DeadlineStatus.INSUFFICIENT_DATA
 
 
 def test_deadline_hash_is_order_independent_and_content_sensitive():
@@ -188,7 +195,7 @@ def test_deadline_table_hash_binds_direction_and_holiday_payload():
 
 
 def test_enabled_deadline_requires_explicit_trigger_day_and_holiday_policy():
-    with pytest.raises(ValueError, match="calendar/holiday"):
+    with pytest.raises(ValueError, match="calendar counting and holiday policy"):
         replace(row(), adjustment="NEXT_BUSINESS_DAY")
     with pytest.raises(ValueError, match="calendar/holiday"):
         replace(row(), exclude_trigger_day=False)
@@ -213,8 +220,8 @@ def rule_definition(rule_id: str, days: int, form: str, anchor: str, direction: 
 @pytest.mark.parametrize(
     "rule_id,days,form,anchor,filed_on_time,filed_late",
     [
-        ("DIR-001", 14, "Form XII", "appointment_date", date(2026, 1, 14), date(2026, 1, 15)),
-        ("STR-001", 15, "Form VIII", "meeting_date", date(2026, 1, 15), date(2026, 1, 16)),
+        ("DIR-001", 14, "Form XII", "appointment_date", date(2026, 1, 15), date(2026, 1, 16)),
+        ("STR-001", 15, "Form VIII", "meeting_date", date(2026, 1, 16), date(2026, 1, 17)),
         ("AR-001", 21, "Schedule X", "agm_date", date(2026, 1, 22), date(2026, 1, 23)),
         ("OFF-001", 28, "Form VI", "change_date", date(2026, 1, 29), date(2026, 1, 30)),
         ("DIR-007", 30, "Form IX", "appointment_date", date(2026, 1, 31), date(2026, 2, 1)),
