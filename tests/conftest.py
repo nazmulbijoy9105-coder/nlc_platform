@@ -721,7 +721,7 @@ def rule_engine(monkeypatch):
         "assess_proposition_application",
         lambda *_args, **_kwargs: {"status": "READY_FOR_RULE_EVALUATION"},
     )
-    return engine_module.NLCRuleEngine(today=date(2026, 1, 1))
+    return engine_module.NLCRuleEngine()
 
 
 # ---------------------------------------------------------------------------
