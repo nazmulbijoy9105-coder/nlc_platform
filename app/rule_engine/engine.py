@@ -3334,13 +3334,14 @@ class NLCRuleEngine:
                 ))
 
             if (
-                change.form_filed is not None
+                rule_id is not None
+                and change.form_filed is not None
                 and change.form_filed_verified
                 and bool(change.form_filed_evidence_ref)
                 and director_deadline_status == DeadlineStatus.INSUFFICIENT_DATA
             ):
                 self._add_flag(ComplianceFlag(
-                    rule_id=rule_id or "DIR-001",
+                    rule_id=rule_id,
                     flag_code="DIRECTOR_FORM_XII_DEADLINE_NOT_EVALUATED",
                     severity=Severity.NOT_EVALUATED,
                     score_impact=0,
