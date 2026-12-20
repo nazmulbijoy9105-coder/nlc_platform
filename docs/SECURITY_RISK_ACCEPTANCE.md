@@ -23,7 +23,7 @@ security findings tracked in the security/remediate-12-findings pull request.
 | dnspython | Upgrade to 2.9.2. |
 | pyasn1 | Upgrade to 0.6.5. |
 | soupsieve | Upgrade to 4.1.3. |
-| filelock | Upgrade to 4.2.12. |
+| filelock | Upgrade to 4.3.0 to address the 2026 advisory set. |
 
 ## Application-level remediation
 
