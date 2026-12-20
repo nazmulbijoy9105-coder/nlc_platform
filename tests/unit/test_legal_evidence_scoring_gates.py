@@ -219,14 +219,14 @@ def test_unapproved_black_rule_cannot_force_black_score_band():
 
 def test_product_owner_black_override_without_source_verification_is_withheld(monkeypatch):
     # Product-owner override configuration cannot replace source verification and legal disposition.
-    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AUD-003"}))
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(
-        engine_module, "AUTHORIZED_BLACK_OVERRIDE_RULE_IDS", frozenset({"AUD-003"})
+        engine_module, "AUTHORIZED_BLACK_OVERRIDE_RULE_IDS", frozenset({"AGM-001"})
     )
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     approved_black = ComplianceFlag(
-        rule_id="AUD-003",
-        flag_code="AUD-003",
+        rule_id="AGM-001",
+        flag_code="AGM-001",
         severity=Severity.BLACK,
         score_impact=25,
         revenue_tier=RevenueTier.CORPORATE_RESCUE,
@@ -284,15 +284,15 @@ def test_lifecycle_stage_ignores_unverified_or_unauthorized_severity_flags():
 
 
 def test_source_verified_product_authorized_black_override_is_honoured(monkeypatch):
-    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AUD-003"}))
-    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AUD-003"}))
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(
-        engine_module, "AUTHORIZED_BLACK_OVERRIDE_RULE_IDS", frozenset({"AUD-003"})
+        engine_module, "AUTHORIZED_BLACK_OVERRIDE_RULE_IDS", frozenset({"AGM-001"})
     )
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     approved_black = ComplianceFlag(
-        rule_id="AUD-003",
-        flag_code="AUD-003",
+        rule_id="AGM-001",
+        flag_code="AGM-001",
         severity=Severity.BLACK,
         score_impact=25,
         revenue_tier=RevenueTier.CORPORATE_RESCUE,
