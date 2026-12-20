@@ -690,13 +690,38 @@ def rule_engine(monkeypatch):
     """
     import app.rule_engine.engine as engine_module
 
+    catalogue = frozenset(engine_module.RJSC_IN_SCOPE_RULE_IDS)
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", catalogue)
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", catalogue)
+    monkeypatch.setattr(
+        engine_module, "_TEST_SYNTHETIC_RELEASE_CONTEXT", True, raising=False
+    )
     monkeypatch.setattr(
         engine_module,
-        "VERIFIED_RULE_IDS",
-        frozenset(engine_module.PRODUCT_SCORING_RULE_IDS),
+        "proposition_authorization_status",
+        lambda _rule_id, **_kwargs: {
+            "status": "AUTHORIZED",
+            "authorized": True,
+            "reason": "SYNTHETIC_TEST_FIXTURE",
+        },
     )
-    return engine_module.NLCRuleEngine()
+    monkeypatch.setattr(
+        engine_module,
+        "temporal_resolution_for_company_evaluation",
+        lambda _proposition, _company: {
+            "status": "SELECTED",
+            "event_date": "2026-01-01",
+            "event_date_verification_status": "VERIFIED",
+            "unresolved_temporal_issues": [],
+        },
+    )
+    monkeypatch.setattr(
+        engine_module,
+        "assess_proposition_application",
+        lambda *_args, **_kwargs: {"status": "READY_FOR_RULE_EVALUATION"},
+    )
+    return engine_module.NLCRuleEngine(today=date(2026, 1, 1))
 
 
 # ---------------------------------------------------------------------------
