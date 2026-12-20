@@ -333,7 +333,16 @@ def get_deadline_definition(
         row for row in _ACTIVE_DEFINITIONS
         if row.rule_id == rule_id and _definition_applies(row, event_date, event_type, timezone)
     ]
-    return rows[0] if len(rows) == 1 else None
+    if len(rows) == 1:
+        return rows[0]
+    if event_date is None and rows:
+        # Anchor discovery may safely use one shared anchor across historical
+        # versions. Once the event date is known, the effective interval must
+        # select exactly one definition or evaluation remains unresolved.
+        anchors = {row.anchor_event for row in rows}
+        if len(anchors) == 1:
+            return max(rows, key=lambda row: row.effective_from or date.min)
+    return None
 
 
 def deadline_due_date_for_rule(
