@@ -3305,7 +3305,7 @@ class NLCRuleEngine:
                 else DeadlineStatus.INSUFFICIENT_DATA
             )
 
-            if rule_id == "DIR-001" and (
+            if rule_id in {"DIR-001", "DIR-002"} and (
                 change.form_filed is None
                 or not change.form_filed_verified
                 or not change.form_filed_evidence_ref
