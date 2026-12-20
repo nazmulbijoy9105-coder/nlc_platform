@@ -444,16 +444,35 @@ def test_agm_quorum_requires_verified_attendance_and_quorum_basis():
             agm_quorum_required=3,
             agm_quorum_basis_verified=True,
             agm_quorum_evidence_ref="AOA-QUORUM-001",
+            verified_fact_keys=frozenset({
+                "company_type",
+                "agm_held_this_cycle",
+                "members_present_at_agm",
+                "agm_quorum_required",
+            }),
+            verified_fact_context={
+                "agm_held_this_cycle": {
+                    "document_id": "synthetic-agm-attendance",
+                    "source_reference": "synthetic://agm-attendance",
+                },
+                "members_present_at_agm": {
+                    "document_id": "synthetic-agm-attendance",
+                    "source_reference": "synthetic://agm-attendance",
+                },
+            },
         ),
         today=date(2026, 11, 3),
     )
     flag = _flag(result, "AGM-005")
-    assert flag.state == RuleState.UNKNOWN
-    assert flag.detail["candidate_state"] == RuleState.NON_COMPLIANT.value
-    # AGM-005 is owner-approved; company-specific attendance and quorum facts remain evidence-gated.
-    assert "AGM-005" in engine_module.VERIFIED_RULE_IDS
-    # Company evidence may establish the factual finding, but no rule is
-    # source-verified with an authorised product-owner disposition in the canonical release registry.
+    assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
+    assert flag.eval_state == "REQUIRES_LAWYER_JUDGMENT"
+    assert flag.severity == Severity.NOT_EVALUATED
+    assert flag.score_impact == 0
+    assert flag.detail["candidate_state"] == RuleState.UNKNOWN.value
+    assert flag.detail["scope_class"] == "PARTIAL"
+    # AGM-005 is partial-scope and cannot enter the product scoring release.
+    assert "AGM-005" not in engine_module.PRODUCT_SCORING_RULE_IDS
+    assert "AGM-005" not in engine_module.VERIFIED_RULE_IDS
     assert "AGM-005" not in VERIFIED_RULE_IDS
 
 
@@ -506,7 +525,7 @@ def test_verified_audit_missing_at_agm_requires_lawyer_judgment_not_black():
     assert flag.score_impact == 0
 
 
-def test_public_company_requires_three_verified_directors():
+def test_public_company_profile_is_blocked_from_private_limited_product_scope():
     result = NLCRuleEngine().evaluate(
         _profile(
             company_type="PUBLIC_LIMITED",
@@ -518,10 +537,8 @@ def test_public_company_requires_three_verified_directors():
         ),
         today=date(2026, 11, 3),
     )
-    flag = _flag(result, "INC-003")
-    assert flag.state == RuleState.UNKNOWN
-    assert flag.detail["candidate_state"] == RuleState.NON_COMPLIANT.value
-    assert flag.detail["required"] == 3
+    assert result.flags == []
+    assert result.score_breakdown.final_score is None
 
 
 
