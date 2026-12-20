@@ -1107,24 +1107,28 @@ class CompanyService(BaseService[Company]):
                 and event_date_verified_at
                 and event_date_verified_by
             )
-            director_changes.append(DirectorChange(
-                director_id=str(d.id),
-                event_type=event_type,
-                event_date=event_date,
-                event_date_verified=event_date_verified,
-                event_date_evidence_ref=(
-                    event_date_evidence_ref if event_date_verified else None
-                ),
-                form_filed=d.form_xii_filed if form_xii_verified else None,
-                form_filed_date=d.form_xii_filed_date if form_xii_verified else None,
-                form_type="XII",
-                form_filed_verified=form_xii_verified,
-                form_filed_evidence_ref=d.form_xii_evidence_ref if form_xii_verified else None,
-                consent_filed=d.consent_filed if consent_verified else None,
-                consent_filed_date=d.consent_filed_date if consent_verified else None,
-                consent_verified=consent_verified,
-                consent_evidence_ref=d.consent_evidence_ref if consent_verified else None,
-            ))
+            # DirectorChange represents a dated event. Do not fabricate a date
+            # for an unknown/other status; undated records remain unavailable
+            # to the event-based evaluator rather than becoming false evidence.
+            if event_date is not None:
+                director_changes.append(DirectorChange(
+                    director_id=str(d.id),
+                    event_type=event_type,
+                    event_date=event_date,
+                    event_date_verified=event_date_verified,
+                    event_date_evidence_ref=(
+                        event_date_evidence_ref if event_date_verified else None
+                    ),
+                    form_filed=d.form_xii_filed if form_xii_verified else None,
+                    form_filed_date=d.form_xii_filed_date if form_xii_verified else None,
+                    form_type="XII",
+                    form_filed_verified=form_xii_verified,
+                    form_filed_evidence_ref=d.form_xii_evidence_ref if form_xii_verified else None,
+                    consent_filed=d.consent_filed if consent_verified else None,
+                    consent_filed_date=d.consent_filed_date if consent_verified else None,
+                    consent_verified=consent_verified,
+                    consent_evidence_ref=d.consent_evidence_ref if consent_verified else None,
+                ))
 
         # ── Share Compliance Events ───────────────────────────────
         from app.rule_engine.engine import ShareComplianceEventEvidence
