@@ -47,7 +47,7 @@ async def test_unverified_zero_director_records_do_not_trigger_inc003_and_agm_un
     assert profile.private_company_classification_review_required is True
     assert profile.private_company_classification_verified is True
     assert profile.agm_history_verified is False
-    assert profile.agm_count == 0
+    assert profile.agm_count is None  # Unverified AGM history must remain UNKNOWN.
 
     output = NLCRuleEngine().evaluate(profile, today=date(2026, 10, 1))
     flag_ids = [flag.rule_id for flag in output.flags]
