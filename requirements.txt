@@ -193,7 +193,6 @@ APScheduler==3.11.3
 # in the non-distributed security/developer environment unless runtime-pinned.
 hf-xet==1.8.2
 py-serializable==2.2.0
-defusedxml==0.7.1
 boolean-py==5.0
 fsspec==2026.9.0
 nab==0.0.30
