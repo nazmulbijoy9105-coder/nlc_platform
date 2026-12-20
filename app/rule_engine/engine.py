@@ -29,6 +29,7 @@ from app.rule_engine.deadlines import (
 
 from canonical_architecture.rjsc_scope import (
     RJSC_IN_SCOPE_RULE_IDS,
+    RJSC_RULE_SCOPE,
     assert_rjsc_scope_parity,
     filter_rjsc_items,
     is_rjsc_rule_in_scope,
@@ -1256,6 +1257,31 @@ class NLCRuleEngine:
         )
 
         for flag in self._flags:
+            scope_row = RJSC_RULE_SCOPE.get(flag.rule_id, {})
+            if scope_row.get("scope_class") == "PARTIAL":
+                detail = dict(flag.detail) if isinstance(flag.detail, dict) else {}
+                detail.setdefault(
+                    "candidate_state",
+                    getattr(flag.state, "value", str(flag.state)),
+                )
+                detail.update(
+                    {
+                        "scope_class": "PARTIAL",
+                        "scope_gate": "INFORMATIONAL_ONLY",
+                        "score_eligible": False,
+                        "risk_eligible": False,
+                        "rescue_eligible": False,
+                        "release_eligible": False,
+                    }
+                )
+                flag.detail = detail
+                flag.state = RuleState.REQUIRES_LAWYER_JUDGMENT
+                flag.eval_state = "REQUIRES_LAWYER_JUDGMENT"
+                flag.severity = Severity.NOT_EVALUATED
+                flag.score_impact = 0
+                if hasattr(flag, "is_black_override"):
+                    flag.is_black_override = False
+                continue
             if not is_rjsc_rule_in_scope(flag.rule_id):
                 continue
             applicability_record = private_limited_rule_applicability(flag.rule_id)
