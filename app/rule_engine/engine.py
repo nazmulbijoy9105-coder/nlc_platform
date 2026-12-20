@@ -1282,11 +1282,18 @@ class NLCRuleEngine:
                     "candidate_eval_state",
                     str(flag.eval_state or "UNKNOWN"),
                 )
+                detail["breach_determined"] = False
                 flag.detail = detail
+                # A partial-scope prompt is not a statutory finding. Preserve
+                # the evaluator's pre-gate candidate only as audit metadata;
+                # the public state remains UNKNOWN and cannot drive risk,
+                # scoring, or rescue workflows.
+                flag.state = RuleState.UNKNOWN
+                flag.eval_state = "UNKNOWN"
                 flag.severity = Severity.NOT_EVALUATED
                 flag.score_impact = 0
-                if hasattr(flag, "is_black_override"):
-                    flag.is_black_override = False
+                flag.conditional_applies = False
+                flag.is_black_override = False
                 continue
             if not is_rjsc_rule_in_scope(flag.rule_id):
                 continue
