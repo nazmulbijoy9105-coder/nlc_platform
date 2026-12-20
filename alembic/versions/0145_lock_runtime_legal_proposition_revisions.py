@@ -376,7 +376,7 @@ def upgrade() -> None:
                        )
                ) <> 4 THEN
                 RAISE EXCEPTION
-                    'Evaluation persistence requires the database-verified runtime fence and locked legal-proposition snapshot'
+                    'Evaluation persistence requires the database-verified locked legal-proposition snapshot'
                     USING
                         ERRCODE = '55000',
                         HINT = 'Upgrade the application instance before running compliance evaluations.';
