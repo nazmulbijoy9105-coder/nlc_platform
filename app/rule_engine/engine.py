@@ -3247,13 +3247,13 @@ class NLCRuleEngine:
                 else DeadlineStatus.INSUFFICIENT_DATA
             )
 
-            if (
+            if rule_id == "DIR-001" and (
                 change.form_filed is None
                 or not change.form_filed_verified
                 or not change.form_filed_evidence_ref
             ):
                 self._add_flag(ComplianceFlag(
-                    rule_id="DIR-001",
+                    rule_id=rule_id,
                     flag_code="DIRECTOR_FORM_XII_STATUS_UNKNOWN",
                     severity=Severity.NOT_EVALUATED,
                     score_impact=0,
