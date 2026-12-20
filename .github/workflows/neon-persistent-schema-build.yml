@@ -6,6 +6,10 @@ on:
       - integration/nlc-production-baseline-20261219
     paths:
       - "scripts/rehearse_neon_staging_fresh_install.py"
+      - "requirements.txt"
+      - "requirements-runtime.txt"
+      - "requirements.txt"
+      - "requirements-runtime.txt"
       - ".github/workflows/neon-persistent-schema-build.yml"
       - "alembic/versions/**"
       - "app/models/**"
