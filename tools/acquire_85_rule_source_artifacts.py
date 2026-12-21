@@ -281,13 +281,6 @@ def main() -> int:
                 "url": record["url"], "sha256": record["sha256"],
                 "artifact_path": record["artifact_path"],
             })
-    captured_by_instrument: dict[str, list[dict]] = {}
-    for record in records:
-        if record.get("sha256"):
-            captured_by_instrument.setdefault(record["source_id"], []).append({
-                "url": record["url"], "sha256": record["sha256"],
-                "artifact_path": record["artifact_path"],
-            })
     for record in records:
         alternatives = [
             captured for captured in captured_by_source_id.get(record["source_id"], [])
