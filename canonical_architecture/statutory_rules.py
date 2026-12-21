@@ -551,9 +551,9 @@ _LEGACY_RULE_DICTS: Dict[str, Dict[str, Any]] = {
     "SH-002": {
         "rule_id": "SH-002",
         "legal_domain": "Corporate",
-        "law": "Section 158, Companies Act 1994 (Bangladesh)",
+        "law": "Section 158(1), Companies Act 1994 (Bangladesh)",
         "requirement": "Section 158(1) requires certificates to be prepared and kept ready for delivery within 90 days after allotment or registration of transfer, unless the share issue terms provide otherwise. This evaluator is a non-scoring review prompt; a missing certificate_issued field does not itself establish breach of the readiness duty.",
-        "provision": "UNVERIFIED CANDIDATE — Section 158, Companies Act 1994 (Bangladesh)",
+        "provision": "UNVERIFIED CANDIDATE — Section 158(1), Companies Act 1994 (Bangladesh)",
         "provision_status": ProvisionStatus.RECONCILE,
         "applicability": "ALL_ACTIVE_COMPANIES",
         "exceptions": [],
