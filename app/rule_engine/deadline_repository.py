@@ -17,7 +17,6 @@ from app.models import (
     LegalSource,
     LegalSourceAuthentication,
 )
-from app.models.enums import RuleType
 from canonical_architecture.rjsc_scope import (
     RJSC_DEADLINE_RULE_IDS,
     RJSC_IN_SCOPE_RULE_IDS,
