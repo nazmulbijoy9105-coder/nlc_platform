@@ -325,3 +325,33 @@ def test_subsequent_agm_extension_crossing_year_requires_counsel(
     assert flags[0].state.value == "REQUIRES_LAWYER_JUDGMENT"
     assert flags[0].score_impact == 0
     assert flags[0].detail["missing_calendar_years"] == [2026]
+
+def test_historical_15_month_gap_is_not_lost_after_later_agm(
+    rule_engine, build_profile
+):
+    output = _evaluate(
+        rule_engine, build_profile, date(2021, 7, 1), date(2025, 1, 1),
+        agm_count=2,
+        agm_dates=[date(2023, 1, 1), date(2024, 4, 2)],
+        first_agm_date=date(2023, 1, 1),
+        first_agm_date_verified=True,
+        first_agm_date_evidence_ref="agm://first",
+        first_agm_date_verified_at=date(2023, 1, 5),
+        first_agm_date_verified_by="reviewer-1",
+        last_agm_date=date(2024, 4, 2),
+        agm_history_verified=True,
+        agm_history_evidence_ref="agm://history",
+        agm_history_verified_at=date(2025, 1, 1),
+        agm_history_verified_by="reviewer-1",
+        agm_held_this_cycle=False,
+        verified_fact_keys=frozenset({"incorporation_date", "first_agm_date"}),
+    )
+    flags = [
+        flag for flag in output.flags
+        if flag.rule_id == "AGM-002"
+        and flag.flag_code == "AGM_15_MONTH_INTERVAL_HISTORY_REQUIRES_COUNSEL"
+    ]
+    assert len(flags) == 1
+    assert flags[0].state.value == "REQUIRES_LAWYER_JUDGMENT"
+    assert flags[0].score_impact == 0
+    assert flags[0].detail["historical_interval_gaps"][0]["15_month_due_date"] == "2024-04-01"
