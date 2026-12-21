@@ -135,13 +135,20 @@ async def load_deadline_registry(
     """
     # Missing/inactive catalogue entries remain unavailable to evaluation;
     # they must not prevent API or worker startup.
-    rule_result = await session.execute(
-        select(LegalRule.rule_id).where(
-            LegalRule.rule_type == RuleType.DEADLINE,
-            LegalRule.is_active.is_(True),
+    # Derive deadline candidates from the persisted deadline-definition
+    # table rather than comparing the PostgreSQL RuleType enum. This also
+    # supports legacy installations where the enum type is not yet present;
+    # active status and RJSC scope are still checked against LegalRule.
+    active_result = await session.execute(
+        select(LegalRule.rule_id).where(LegalRule.is_active.is_(True))
+    )
+    active_scope_ids = set(active_result.scalars().all()) & set(RJSC_IN_SCOPE_RULE_IDS)
+    definition_result = await session.execute(
+        select(LegalDeadlineDefinition.rule_id).where(
+            LegalDeadlineDefinition.rule_id.in_(sorted(active_scope_ids))
         )
     )
-    active_deadline_type_ids = set(rule_result.scalars().all()) & set(RJSC_IN_SCOPE_RULE_IDS)
+    active_deadline_type_ids = set(definition_result.scalars().all())
     unexpected_deadline_types = active_deadline_type_ids - set(RJSC_DEADLINE_RULE_IDS)
     invalid_deadline_ids = active_deadline_type_ids & set(RJSC_NO_DEADLINE_RULE_IDS)
     if unexpected_deadline_types or invalid_deadline_ids:
