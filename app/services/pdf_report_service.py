@@ -1,8 +1,8 @@
 """
-Service to generate branded PDF compliance reports using WeasyPrint.
+Service to generate branded PDF compliance reports using sandboxed Chromium.
 
 Every value interpolated into the HTML goes through esc(), and rendering goes
-through pdf_render.render_html_to_pdf_async, which only lets WeasyPrint load
+through pdf_render.render_html_to_pdf_async, which only lets Chromium load
 files from app/static/brand.
 """
 from __future__ import annotations

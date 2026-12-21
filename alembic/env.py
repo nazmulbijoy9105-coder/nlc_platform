@@ -198,6 +198,7 @@ MIGRATION_ONLY_TABLES = frozenset({
     "legal_rule_identity_archive",
     "legal_rule_reconciliation_audit",
     "legal_rule_revision_candidates",
+    "legal_qualified_reviewer_credentials",
     "legal_proposition_versions",
     "legal_temporal_selection_audits",
     "legal_reviewer_qualification_registry",
@@ -653,10 +654,13 @@ def validate_production_migration_role(connection: Connection) -> None:
             "nlc_migration_owner does not own public.rescue_audit_log. "
             "Reconcile object ownership before running migrations."
         )
+    # A fresh installation has no alembic_version relation yet; the
+    # migration owner creates it during Alembic's first migration transaction.
+    # On upgrades, an existing revision table must already belong to that owner.
     if owns_alembic_version is False:
         raise RuntimeError(
-            "nlc_migration_owner must own public.alembic_version before "
-            "Alembic can safely maintain its revision table."
+            "nlc_migration_owner must own existing public.alembic_version "
+            "before Alembic can safely maintain its revision table."
         )
     if not can_create_in_database or not can_create_in_public:
         raise RuntimeError(

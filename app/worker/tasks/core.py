@@ -729,7 +729,7 @@ def render_pdf(
     upload_to_s3: bool = True,
 ) -> dict[str, Any]:
     """
-    Render a stored document as PDF using WeasyPrint.
+    Render a stored document as PDF using sandboxed Chromium.
     Uploads to S3 and updates document record with s3_key.
 
     Only runs for human-approved documents (checks human_approved=True).

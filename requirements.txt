@@ -36,7 +36,6 @@ colorama==0.4.6
 colorlog==6.10.1
 commonmark==0.9.2
 cryptography==50.0.2
-cssselect2==0.9.0
 cyclonedx-python-lib==6.4.4
 defusedxml==0.7.1
 Deprecated==1.3.1
@@ -51,7 +50,6 @@ fastapi-cli==0.0.32
 filelock==4.2.12
 Flask==3.1.3
 flower==2.2.0
-fonttools==4.62.1
 future==1.0.0
 git-filter-repo==2.47.0
 gitdb==4.0.12
@@ -106,6 +104,8 @@ pip-requirements-parser==32.0.1
 pip_audit==2.7.1
 pipdeptree==4.2.5
 platformdirs==4.10.0
+# Apache-2.0; Chromium is installed and smoke-tested in the production image.
+playwright==1.65.0
 pluggy==1.6.0
 prettytable==3.17.0
 prometheus_client==0.24.1
@@ -123,13 +123,10 @@ pycryptodome==3.23.0
 pydantic==2.13.5
 pydantic-settings==2.15.0
 pydantic_core==2.46.5
-pydyf==0.12.1
 pyflakes==4.0.0
 Pygments==2.21.0
 pyotp==2.9.0
 pyparsing==3.3.2
-# Imported by WeasyPrint's text layout path; retain until a replacement renderer passes parity tests. GPL/LGPL/MPL choices remain a release licence blocker.
-pyphen==0.19.0
 pyproject_hooks==1.3.3
 pytest==9.1.1
 pytest-asyncio==1.4.0
@@ -164,8 +161,6 @@ starkbank-ecdsa==2.3.1
 starlette==1.10.0
 structlog==26.1.0
 tenacity==9.1.4
-tinycss2==1.5.1
-tinyhtml5==2.1.0
 toml==0.10.2
 tomli==2.4.1
 tomli_w==1.2.0
@@ -184,11 +179,9 @@ vine==5.1.0
 virtualenv==21.15.11
 watchfiles==1.1.1
 wcwidth==0.6.0
-weasyprint==70.0
 webencodings==0.5.1
 websockets==16.0
 Werkzeug==3.1.9
 wrapt==2.1.2
-zopfli==0.4.1
 
 APScheduler==3.11.3
