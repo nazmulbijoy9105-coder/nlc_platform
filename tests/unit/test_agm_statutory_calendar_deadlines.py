@@ -170,7 +170,7 @@ def test_first_agm_proviso_applies_when_first_agm_is_held_in_following_year(
 def test_first_agm_held_in_year_after_proviso_requires_next_year_after_actual_meeting(
     rule_engine, build_profile
 ):
-    incorporation = date(2024, 1, 1)
+    incorporation = date(2024, 6, 1)
     first_agm = date(2025, 12, 1)
     profile = build_profile(
         incorporation_date=incorporation,
