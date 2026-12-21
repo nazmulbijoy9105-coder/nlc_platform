@@ -2080,31 +2080,29 @@ class NLCRuleEngine:
             )
             if c.incorporation_date is not None else None
         )
-        first_agm_in_incorporation_year = (
+        first_agm_within_statutory_window = (
             c.agm_count == 1
             and c.incorporation_date is not None
             and "incorporation_date" in verified_keys
-            and preceding_agm_date.year == c.incorporation_date.year
             and first_agm_deadline is not None
             and preceding_agm_date <= first_agm_deadline
         )
-        if first_agm_in_incorporation_year and c.incorporation_date is not None:
-            calendar_year_deadline = date(c.incorporation_date.year + 2, 12, 31)
-            # The first-AGM proviso removes the need for another meeting in
-            # the incorporation year or the following year. If the 15-month
-            # date falls in that exempt following year, defer the calendar
-            # obligation to the end of the next year; otherwise the 15-month
-            # interval remains the earlier controlling deadline.
-            if interval_deadline.year <= c.incorporation_date.year + 1:
-                base_deadline = calendar_year_deadline
-                basis = "FIRST_AGM_PROVISO"
-            else:
-                base_deadline = min(interval_deadline, calendar_year_deadline)
-                basis = (
-                    "15_MONTH_INTERVAL"
-                    if interval_deadline <= calendar_year_deadline
-                    else "CALENDAR_YEAR"
-                )
+        if first_agm_within_statutory_window and c.incorporation_date is not None:
+            # The proviso removes the need for another AGM in the year of
+            # incorporation and the following calendar year. The first AGM's
+            # actual calendar year is already satisfied by that meeting.
+            next_required_calendar_year = max(
+                c.incorporation_date.year + 2,
+                preceding_agm_date.year + 1,
+            )
+            calendar_year_deadline = date(next_required_calendar_year, 12, 31)
+            base_deadline = min(interval_deadline, calendar_year_deadline)
+            basis = (
+                "15_MONTH_INTERVAL"
+                if interval_deadline <= calendar_year_deadline
+                else "FIRST_AGM_PROVISO" if next_required_calendar_year == c.incorporation_date.year + 2
+                else "CALENDAR_YEAR"
+            )
         else:
             calendar_year_deadline = date(preceding_agm_date.year + 1, 12, 31)
             base_deadline = min(interval_deadline, calendar_year_deadline)
