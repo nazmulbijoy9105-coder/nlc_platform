@@ -68,8 +68,8 @@ def _run_agm(profile):
     profile.catalogue_rule_bases = {
         "AGM-001": "Section 81(1), Companies Act 1994 (Bangladesh)",
         "AGM-002": "Section 81(1), Companies Act 1994 (Bangladesh)",
-        "AGM-003": "Section 85(1)(a), Companies Act 1994 (Bangladesh)",
-        "AGM-004": "Section 85(1)(a), Companies Act 1994 (Bangladesh)",
+        "AGM-003": "Section 84, Companies Act 1994 (Bangladesh)",
+        "AGM-004": "Section 84, Companies Act 1994 (Bangladesh)",
         "AGM-005": "Section 85(2)(b), Companies Act 1994 (Bangladesh), read with the Articles",
         "AGM-006": "Section 89(1), Companies Act 1994 (Bangladesh)",
         "AGM-007": "Companies Act 1994, Section 85 and the company Articles; exact adjournment provision requires legal mapping",
