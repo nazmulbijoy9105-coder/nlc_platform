@@ -197,6 +197,78 @@ class TestAGMRules:
         output = rule_engine.evaluate(profile)
         assert_flag_not_triggered(output, "AGM-002")
 
+    def test_AGM002_calendar_year_limb_catches_gap_within_15_months(self, rule_engine, build_profile):
+        profile = build_profile(
+            agm_count=2,
+            agm_dates=[date(2024, 11, 30), date(2026, 1, 15)],
+            agm_history_verified=True,
+            agm_history_evidence_ref="rjsc://agm-history",
+            agm_history_verified_at=date(2026, 1, 16),
+            agm_history_verified_by="reviewer-1",
+            last_agm_date=date(2026, 1, 15),
+            agm_held_this_cycle=True,
+        )
+        output = rule_engine.__class__(today=date(2026, 1, 16)).evaluate(profile)
+        calendar_gap = next(
+            flag for flag in output.flags
+            if flag.rule_id == "AGM-002" and flag.flag_code == "AGM_CALENDAR_YEAR_DEFAULT"
+        )
+        assert calendar_gap.detail["missing_calendar_years"] == [2025]
+        assert calendar_gap.score_impact == 0
+
+    def test_AGM002_first_agm_proviso_displaces_incorporation_and_following_year(
+        self, build_profile
+    ):
+        profile = build_profile(
+            incorporation_date=date(2025, 11, 30),
+            agm_count=1,
+            agm_dates=[date(2027, 1, 15)],
+            agm_history_verified=True,
+            agm_history_evidence_ref="rjsc://agm-history",
+            agm_history_verified_at=date(2027, 1, 16),
+            agm_history_verified_by="reviewer-1",
+            last_agm_date=date(2027, 1, 15),
+            agm_held_this_cycle=True,
+            verified_fact_keys=frozenset({"incorporation_date"}),
+        )
+        output = engine_module.NLCRuleEngine(today=date(2027, 1, 16)).evaluate(profile)
+        assert not any(
+            flag.rule_id == "AGM-002" and flag.flag_code == "AGM_CALENDAR_YEAR_DEFAULT"
+            for flag in output.flags
+        )
+
+    def test_AR002_and_AR003_backlog_flags_identify_procedure_basis(
+        self, rule_engine, build_profile
+    ):
+        output = rule_engine.evaluate(build_profile(unfiled_returns_count=3))
+        for rule_id in ("AR-002", "AR-003"):
+            flag = next(flag for flag in output.flags if flag.rule_id == rule_id)
+            assert flag.detail["deadline_basis"] == "RJSC_PROCEDURE"
+            assert flag.detail["basis_applies_per_unfiled_year"] is True
+            assert flag.score_impact == 0
+
+    def test_AR004_verified_content_defect_has_no_deadline_or_score(
+        self, rule_engine, build_profile
+    ):
+        profile = build_profile(
+            annual_return_filed=True,
+            annual_return_content_complete=False,
+            verified_fact_keys=frozenset({"annual_return_filed", "annual_return_content_complete"}),
+            verified_fact_context={
+                "annual_return_filed": {
+                    "document_id": "receipt-1", "source_reference": "rjsc://annual-return/receipt"
+                },
+                "annual_return_content_complete": {
+                    "document_id": "receipt-1", "source_reference": "rjsc://annual-return/receipt"
+                },
+            },
+        )
+        flag = next(flag for flag in rule_engine.evaluate(profile).flags if flag.rule_id == "AR-004")
+        assert flag.detail["deadline_basis"] == "NO_FIXED_DEADLINE"
+        assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
+        assert flag.eval_state == "UNKNOWN"
+        assert flag.score_impact == 0
+
     # ── AGM-003: Notice Defective ─────────────────────────────────────────────
 
     def test_AGM003_triggers_when_notice_too_short(self, rule_engine, build_profile):
