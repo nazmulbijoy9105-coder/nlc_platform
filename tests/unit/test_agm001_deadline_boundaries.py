@@ -172,24 +172,38 @@ def test_first_agm_held_means_no_first_agm_default(rule_engine, build_profile):
     assert _first_agm_default(output) == []
 
 
-def test_registrar_extension_never_extends_first_agm_deadline(rule_engine, build_profile):
+def test_verified_registrar_extension_can_extend_first_agm_within_statutory_limit(
+    rule_engine, build_profile
+):
     incorporation = date(2024, 1, 31)
     deadline = date(2025, 7, 31)
+    extended_until = deadline + timedelta(days=60)
     output = _evaluate(
-        rule_engine,
-        build_profile,
-        incorporation,
-        deadline + timedelta(days=1),
+        rule_engine, build_profile, incorporation, deadline + timedelta(days=1),
         agm_extension_application_date=deadline + timedelta(days=5),
-        agm_extension_granted_until=deadline + timedelta(days=60),
+        agm_extension_granted_until=extended_until,
         agm_extension_verified=True,
         agm_extension_evidence_ref="rjsc://registrar-extension",
         agm_extension_verified_at=date(2025, 8, 5),
         agm_extension_verified_by="reviewer-1",
     )
-    flags = _first_agm_default(output)
-    assert len(flags) == 1
-    assert flags[0].detail["deadline"] == deadline.isoformat()
+    assert _first_agm_default(output) == []
+
+
+def test_first_agm_extension_beyond_december_31_fails_closed(rule_engine, build_profile):
+    incorporation = date(2024, 1, 31)
+    deadline = date(2025, 7, 31)
+    output = _evaluate(
+        rule_engine, build_profile, incorporation, date(2025, 10, 5),
+        agm_extension_application_date=deadline + timedelta(days=5),
+        agm_extension_granted_until=date(2026, 1, 1),
+        agm_extension_verified=True,
+        agm_extension_evidence_ref="rjsc://registrar-extension",
+        agm_extension_verified_at=date(2025, 8, 5),
+        agm_extension_verified_by="reviewer-1",
+    )
+    assert _first_agm_default(output) == []
+    _assert_unknown_review_flag(output, "FIRST_AGM_DEADLINE_UNRESOLVED")
 
 def test_unverified_zero_director_records_do_not_trigger_inc003_and_agm_unknown(
     rule_engine, build_profile
