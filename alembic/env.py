@@ -206,6 +206,8 @@ MIGRATION_ONLY_TABLES = frozenset({
     "legal_proposition_versions",
     "legal_temporal_selection_audits",
     "legal_reviewer_qualification_registry",
+    "legal_rule_assessment_scope",
+    "nlc_runtime_snapshot_guards",
     "rls_signing_key",
     "section150_legacy_status_snapshot",
     "share_transfer_legacy_status_snapshot",
