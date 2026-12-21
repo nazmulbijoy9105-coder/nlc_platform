@@ -12,6 +12,8 @@ import json
 import re
 import sys
 import time
+import random
+import threading
 from concurrent.futures import ThreadPoolExecutor
 import urllib.error
 import urllib.request
@@ -29,7 +31,11 @@ ALLOWED_HOSTS = {
     "bida.gov.bd", "www.bida.gov.bd", "scs.ssd.gov.bd",
 }
 MAX_BYTES = 50 * 1024 * 1024
-TIMEOUT_SECONDS = 30
+CONNECT_TIMEOUT_SECONDS = 25
+READ_TIMEOUT_SECONDS = 90
+DEFAULT_MAX_ATTEMPTS = 5
+HOST_CONCURRENCY = 2
+_HOST_SEMAPHORES: dict[str, threading.BoundedSemaphore] = {}
 URL_FIELDS = (
     "gazette_pdf_url", "gazette_artifact_url", "official_document_url",
     "official_text_url", "primary_source_url", "source_url", "url",
@@ -87,65 +93,116 @@ def safe_filename(source_id: str, url: str) -> str:
     suffix = Path(urlparse(url).path).suffix.lower()
     if suffix not in {".pdf", ".html", ".htm", ".doc", ".docx", ".zip"}:
         suffix = ".bin"
-    clean = re.sub(r"[^A-Za-z0-9_.-]+", "_", source_id)[:90]
-    return clean + suffix
+    clean = re.sub(r"[^A-Za-z0-9_.-]+", "_", source_id)[:72]
+    url_key = hashlib.sha256(url.encode("utf-8")).hexdigest()[:12]
+    return f"{clean}-{url_key}{suffix}"
 
 
-def acquire(item: dict, out: Path) -> dict:
+def _retry_after_seconds(headers: object) -> float | None:
+    raw = headers.get("Retry-After") if hasattr(headers, "get") else None
+    if not raw:
+        return None
+    try:
+        return max(0.0, min(float(raw), 120.0))
+    except (TypeError, ValueError):
+        return None
+
+
+def acquire(
+    item: dict,
+    out: Path,
+    *,
+    max_attempts: int = DEFAULT_MAX_ATTEMPTS,
+) -> dict:
     url = item["url"]
     host = (urlparse(url).hostname or "").lower()
     if urlparse(url).scheme != "https" or host not in ALLOWED_HOSTS:
-        return {**item, "status": "REJECTED_NON_ALLOWLISTED_ISSUER_HOST"}
-    headers = {"User-Agent": "NLC-85-Rule-Source-Acquisition/1.0"}
+        return {**item, "status": "REJECTED_NON_ALLOWLISTED_ISSUER_HOST", "attempts": 0}
+    semaphore = _HOST_SEMAPHORES.setdefault(
+        host, threading.BoundedSemaphore(HOST_CONCURRENCY)
+    )
+    headers = {
+        "User-Agent": "NLC-85-Rule-Source-Acquisition/2.0",
+        "Accept": "application/pdf,text/html,application/xhtml+xml,*/*;q=0.5",
+    }
     last_error = None
-    for attempt in range(1, 4):
+    last_http_status = None
+    for attempt in range(1, max_attempts + 1):
+        retry_after = None
         try:
             request = urllib.request.Request(url, headers=headers)
             retrieved = datetime.now(timezone.utc).isoformat()
-            if attempt == 1:
-                context = ssl.create_default_context()
-            else:
-                # Some official issuer hosts reject the runner's default TLS
-                # negotiation. Retry with an explicit TLS 1.2 context; keep
-                # certificate verification enabled and never downgrade to HTTP.
-                context = ssl.create_default_context()
+            context = ssl.create_default_context()
+            if attempt > 1:
+                # Retry TLS 1.2 without disabling certificate verification.
                 context.minimum_version = ssl.TLSVersion.TLSv1_2
                 context.maximum_version = ssl.TLSVersion.TLSv1_2
-            with urllib.request.urlopen(
-                request, timeout=TIMEOUT_SECONDS, context=context
-            ) as response:
-                final_url = response.geturl()
-                final_host = (urlparse(final_url).hostname or "").lower()
-                if final_host not in ALLOWED_HOSTS:
-                    return {**item, "status": "REJECTED_REDIRECT_HOST", "final_url": final_url}
-                length = response.headers.get("Content-Length")
-                if length and int(length) > MAX_BYTES:
-                    return {**item, "status": "REJECTED_SIZE", "content_length": int(length)}
-                data = response.read(MAX_BYTES + 1)
-                if len(data) > MAX_BYTES:
-                    return {**item, "status": "REJECTED_SIZE", "bytes_read": len(data)}
-                path = out / "artifacts" / safe_filename(item["source_id"], url)
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes(data)
+            with semaphore:
+                with urllib.request.urlopen(
+                    request, timeout=CONNECT_TIMEOUT_SECONDS, context=context
+                ) as response:
+                    final_url = response.geturl()
+                    final_host = (urlparse(final_url).hostname or "").lower()
+                    if final_host not in ALLOWED_HOSTS:
+                        return {
+                            **item, "status": "REJECTED_REDIRECT_HOST",
+                            "final_url": final_url, "attempts": attempt,
+                        }
+                    length = response.headers.get("Content-Length")
+                    if length and int(length) > MAX_BYTES:
+                        return {
+                            **item, "status": "REJECTED_SIZE",
+                            "content_length": int(length), "attempts": attempt,
+                        }
+                    # Bound the body read separately from connect/TLS setup.
+                    sock = getattr(getattr(getattr(response, "fp", None), "raw", None), "_sock", None)
+                    if sock is not None:
+                        sock.settimeout(READ_TIMEOUT_SECONDS)
+                    data = response.read(MAX_BYTES + 1)
+                    if len(data) > MAX_BYTES:
+                        return {
+                            **item, "status": "REJECTED_SIZE",
+                            "bytes_read": len(data), "attempts": attempt,
+                        }
+                    path = out / "artifacts" / safe_filename(item["source_id"], url)
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(data)
+                    return {
+                        **item, "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+                        "attempts": attempt, "retrieved_at_utc": retrieved,
+                        "http_status": response.status, "final_url": final_url,
+                        "content_type": response.headers.get("Content-Type"),
+                        "bytes": len(data), "sha256": sha256_bytes(data),
+                        "artifact_path": str(path.relative_to(out)),
+                    }
+        except urllib.error.HTTPError as exc:
+            last_http_status = exc.code
+            retry_after = _retry_after_seconds(exc.headers)
+            last_error = f"HTTP {exc.code}: {exc.reason}"
+            if exc.code not in {408, 425, 429} and exc.code < 500:
                 return {
-                    **item, "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
-                    "retrieved_at_utc": retrieved, "http_status": response.status,
-                    "final_url": final_url, "content_type": response.headers.get("Content-Type"),
-                    "bytes": len(data), "sha256": sha256_bytes(data),
-                    "artifact_path": str(path.relative_to(out)),
+                    **item, "status": "DOWNLOAD_FAILED", "attempts": attempt,
+                    "http_status": exc.code, "failure_class": "NON_RETRYABLE_HTTP",
+                    "error": last_error,
                 }
         except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
             last_error = str(exc)
-            if attempt < 3:
-                time.sleep(attempt * 2)
-    return {**item, "status": "DOWNLOAD_FAILED", "error": last_error}
-
+        if attempt < max_attempts:
+            # Exponential backoff with bounded jitter; honor Retry-After.
+            delay = retry_after if retry_after is not None else min(45.0, 2 ** (attempt - 1))
+            time.sleep(min(120.0, delay + random.uniform(0.0, min(2.0, delay * 0.25))))
+    return {
+        **item, "status": "DOWNLOAD_FAILED", "attempts": max_attempts,
+        "http_status": last_http_status, "failure_class": "RETRY_EXHAUSTED",
+        "error": last_error,
+    }
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--register", required=True, type=Path)
     parser.add_argument("--scope-registry", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--max-attempts", type=int, default=DEFAULT_MAX_ATTEMPTS)
     args = parser.parse_args()
     register = json.loads(args.register.read_text(encoding="utf-8"))
     scope_registry = json.loads(args.scope_registry.read_text(encoding="utf-8"))
@@ -156,13 +213,36 @@ def main() -> int:
     if not product_rule_ids:
         raise SystemExit("RJSC scope registry has no IN_SCOPE_RJSC rules; refusing source gate")
     args.out.mkdir(parents=True, exist_ok=True)
+    if args.max_attempts < 1 or args.max_attempts > 10:
+        raise SystemExit("--max-attempts must be between 1 and 10")
     candidates = source_candidates(register)
     for item in candidates:
-        item["product_scope_required"] = (
-            not item["rule_ids"] or bool(set(item["rule_ids"]) & product_rule_ids)
+        # Unmapped anchors and sources mapped only to out-of-scope rules do
+        # not become RJSC product requirements merely because they are anchors.
+        item["product_scope_required"] = bool(
+            set(item["rule_ids"]) & product_rule_ids
         )
     with ThreadPoolExecutor(max_workers=4) as pool:
-        records = list(pool.map(lambda item: acquire(item, args.out), candidates))
+        records = list(pool.map(
+            lambda item: acquire(item, args.out, max_attempts=args.max_attempts),
+            candidates,
+        ))
+    captured_by_source_id: dict[str, list[dict]] = {}
+    for record in records:
+        if record.get("sha256"):
+            captured_by_source_id.setdefault(record["source_id"], []).append({
+                "url": record["url"], "sha256": record["sha256"],
+                "artifact_path": record["artifact_path"],
+            })
+    for record in records:
+        alternatives = [
+            captured for captured in captured_by_source_id.get(record["source_id"], [])
+            if captured["url"] != record["url"]
+        ]
+        record["alternate_captured_source_records"] = alternatives
+        record["instrument_bytes_available_via_alternate_url"] = bool(
+            not record.get("sha256") and alternatives
+        )
     rule_ids = sorted(row["rule_id"] for row in register.get("rules", []))
     missing_url_by_rule: dict[str, list[dict]] = {rid: [] for rid in rule_ids}
     for row in register.get("rules", []):
@@ -204,6 +284,8 @@ def main() -> int:
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "register_as_of": register.get("as_of_date"),
         "canonical_rule_count": len(rule_ids),
+        "product_scope_rule_ids": sorted(product_rule_ids),
+        "acquisition_max_attempts": args.max_attempts,
         "unique_recorded_source_urls": len(candidates),
         "captured_source_urls": len(captured_urls),
         "failed_or_rejected_source_urls": len(candidates) - len(captured_urls),
@@ -220,6 +302,7 @@ def main() -> int:
             "A consolidated issuer webpage is not represented as an original Gazette unless the artifact itself is the Gazette.",
             "The register's candidate source inventory may be incomplete; missing amendment or commencement sources are not discovered by this acquisition pass.",
             "No operative interval, provision mapping, legal interpretation or product-owner disposition is approved by this tool.",
+            "A failed URL remains failed even when bytes for the same instrument were captured from a different official URL; alternate captures are linked but do not rewrite URL-level status.",
         ],
     }
     path = args.out / "acquisition_manifest.json"
