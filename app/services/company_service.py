@@ -328,6 +328,15 @@ def _charge_event_from_record(charge: CompanyCharge):
         charge.satisfaction_filing_status_verified and charge.satisfaction_filing_evidence_ref
         and charge.satisfaction_filing_verified_at and charge.satisfaction_filing_verified_by
     )
+    foreign_creation_verified = bool(
+        charge.foreign_creation_status_verified and charge.foreign_creation_evidence_ref
+        and charge.foreign_creation_verified_at and charge.foreign_creation_verified_by
+    )
+    constructive_receipt_verified = bool(
+        charge.constructive_receipt_date_verified and charge.constructive_receipt_evidence_ref
+        and charge.constructive_receipt_verified_at and charge.constructive_receipt_verified_by
+        and charge.constructive_receipt_date
+    )
     return ChargeEvent(
         charge_id=str(charge.id),
         creation_date=charge.creation_date,
@@ -347,6 +356,12 @@ def _charge_event_from_record(charge: CompanyCharge):
         registrable_under_s159=charge.registrable_under_s159 if registrability_verified else None,
         registrability_verified=registrability_verified,
         registrability_evidence_ref=charge.registrability_evidence_ref if registrability_verified else None,
+        created_outside_bangladesh=charge.created_outside_bangladesh if foreign_creation_verified else None,
+        foreign_creation_status_verified=foreign_creation_verified,
+        foreign_creation_evidence_ref=charge.foreign_creation_evidence_ref if foreign_creation_verified else None,
+        constructive_receipt_date=charge.constructive_receipt_date if constructive_receipt_verified else None,
+        constructive_receipt_date_verified=constructive_receipt_verified,
+        constructive_receipt_evidence_ref=charge.constructive_receipt_evidence_ref if constructive_receipt_verified else None,
         satisfaction_verified=satisfaction_verified,
         satisfaction_evidence_ref=charge.satisfaction_evidence_ref if satisfaction_verified else None,
         satisfaction_filing_status_verified=satisfaction_filing_verified,
