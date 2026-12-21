@@ -16,8 +16,12 @@ def test_director_event_dates_have_independent_provenance_columns():
         assert f"{prefix}_date_evidence_ref" in model
         assert f"{prefix}_date_verified_at" in model
         assert f"{prefix}_date_verified_by" in model
-        assert f"{prefix}_date_verified" in migration
-        assert f"ck_directors_{prefix}_date_provenance" in migration
+    assert 'for prefix in ("appointment", "departure"):' in migration
+    assert 'sa.Column(f"{prefix}_date_verified"' in migration
+    assert 'sa.Column(f"{prefix}_date_evidence_ref"' in migration
+    assert 'sa.Column(f"{prefix}_date_verified_at"' in migration
+    assert 'sa.Column(f"{prefix}_date_verified_by"' in migration
+    assert 'f"ck_directors_{prefix}_date_provenance"' in migration
 
 
 def test_company_profile_builder_does_not_invent_missing_director_dates():
