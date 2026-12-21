@@ -1,5 +1,6 @@
 """Legal provenance governance: no runtime shortcut may self-approve a rule."""
 
+import uuid
 from copy import deepcopy
 from datetime import date
 from types import SimpleNamespace
@@ -12,6 +13,9 @@ from app.api.legal_provenance import (
     MappingCreate,
     ProductVersionAcceptanceRequest,
     SourceCreate,
+    SourceAuthenticationCreate,
+    LegalPropositionApprovalCreate,
+    LegalPropositionApprovalRevocationCreate,
     _source_state,
     _product_owner_acceptance_is_active,
 )
@@ -82,16 +86,32 @@ def test_unknown_rule_id_is_not_silently_reported_as_reconciled():
 def test_product_owner_acceptance_requires_complete_immutable_source_snapshot():
     from datetime import datetime, timezone
 
+    authenticated_at = datetime(2026, 11, 21, tzinfo=timezone.utc)
+    authentication = SimpleNamespace(
+        id="auth-1",
+        source_id="source-1",
+        artifact_sha256="a" * 64,
+        authentication_status="VERIFIED_PRIMARY_SOURCE",
+        authenticated_by="source-authenticator",
+        authenticated_at=authenticated_at,
+    )
     event = SimpleNamespace(
         event_type="PRODUCT_OWNER_APPROVED",
         decision="APPROVED",
+        actor_id="product-owner",
+        source_id="source-1",
         created_at=datetime(2026, 11, 22, tzinfo=timezone.utc),
         event_metadata={
-            "reviewer_id": "signed-user-id",
+            "reviewer_id": "product-owner",
             "reviewer_name": "Product Owner Reviewer",
             "accepted_rule_id": "AGM-001",
             "source_version": "companies-act-1994-v1",
             "source_artifact_sha256": "a" * 64,
+            "source_authentication_id": "auth-1",
+            "source_authentication_status": "VERIFIED_PRIMARY_SOURCE",
+            "source_authentication_artifact_sha256": "a" * 64,
+            "source_authenticated_by": "source-authenticator",
+            "source_authenticated_at": authenticated_at.isoformat(),
             "provision_citation": "Companies Act 1994, section 81",
             "effective_from": "1994-09-12",
             "effective_to": None,
@@ -99,25 +119,20 @@ def test_product_owner_acceptance_requires_complete_immutable_source_snapshot():
             "acceptance_rationale": "Accepted for screened private-beta product operation.",
         },
     )
-    assert _product_owner_acceptance_is_active(event, "AGM-001") is True
-    assert _product_owner_acceptance_is_active(event, "AGM-002") is False
+    assert _product_owner_acceptance_is_active(event, "AGM-001", authentication) is True
+    assert _product_owner_acceptance_is_active(event, "AGM-002", authentication) is False
 
-    incomplete = SimpleNamespace(
-        **{
-            **event.__dict__,
-            "event_metadata": {
-                **event.event_metadata,
-                "source_artifact_sha256": None,
-            },
-        }
-    )
-    assert _product_owner_acceptance_is_active(incomplete, "AGM-001") is False
-
-    wrong_event = SimpleNamespace(
-        **{**event.__dict__, "event_type": "SOURCE_REGISTERED"}
-    )
-    assert _product_owner_acceptance_is_active(wrong_event, "AGM-001") is False
-
+    revoked = SimpleNamespace(**{**authentication.__dict__, "authentication_status": "REVOKED"})
+    assert _product_owner_acceptance_is_active(event, "AGM-001", revoked) is False
+    changed_hash = SimpleNamespace(**{**authentication.__dict__, "artifact_sha256": "b" * 64})
+    assert _product_owner_acceptance_is_active(event, "AGM-001", changed_hash) is False
+    incomplete = SimpleNamespace(**{
+        **event.__dict__,
+        "event_metadata": {**event.event_metadata, "source_artifact_sha256": None},
+    })
+    assert _product_owner_acceptance_is_active(incomplete, "AGM-001", authentication) is False
+    wrong_event = SimpleNamespace(**{**event.__dict__, "event_type": "SOURCE_REGISTERED"})
+    assert _product_owner_acceptance_is_active(wrong_event, "AGM-001", authentication) is False
 
 def test_product_version_acceptance_requires_version_and_reason():
     request = ProductVersionAcceptanceRequest(
@@ -346,4 +361,98 @@ def test_bulk_mapping_endpoint_is_super_admin_only_and_actor_bound():
         getattr(dependency.call, "__name__", "") == "role_checker"
         or "require_roles" in getattr(dependency.call, "__qualname__", "")
         for dependency in dependencies
+    )
+
+
+def test_source_authentication_requires_primary_source_evidence_and_https():
+    valid = SourceAuthenticationCreate(
+        artifact_sha256="a" * 64,
+        authentication_status="VERIFIED_PRIMARY_SOURCE",
+        authentication_method="ORIGINAL_GAZETTE_VISUAL_REVIEW",
+        evidence_reference="https://www.dpp.gov.bd/upload_file/gazettes/example.pdf",
+    )
+    assert valid.authentication_status == "VERIFIED_PRIMARY_SOURCE"
+    with pytest.raises(ValidationError):
+        SourceAuthenticationCreate(
+            artifact_sha256="a" * 64,
+            authentication_status="VERIFIED_PRIMARY_SOURCE",
+            authentication_method="GAZETTE_REVIEW",
+            evidence_reference="http://example.test/source.pdf",
+        )
+    with pytest.raises(ValidationError):
+        SourceAuthenticationCreate(
+            artifact_sha256="not-a-sha256",
+            authentication_status="VERIFIED_PRIMARY_SOURCE",
+            authentication_method="GAZETTE_REVIEW",
+            evidence_reference="https://example.test/source.pdf",
+        )
+
+
+def test_source_authentication_endpoint_is_super_admin_only():
+    from app.api.legal_provenance import router
+    from app.core.dependencies import get_current_user
+
+    route = next(
+        route for route in router.routes
+        if getattr(route, "path", None) == "/legal-provenance/sources/{source_id}/authentication"
+    )
+    dependencies = route.dependant.dependencies
+    assert get_current_user in {dependency.call for dependency in dependencies}
+    assert any(
+        getattr(dependency.call, "__name__", "") == "role_checker"
+        or "require_roles" in getattr(dependency.call, "__qualname__", "")
+        for dependency in dependencies
+    )
+
+def test_legal_proposition_approval_requires_qualified_reviewer_reference_and_aware_expiry():
+    from datetime import datetime, timedelta, timezone
+
+    approval = LegalPropositionApprovalCreate(
+        reviewer_id=uuid.uuid4(),
+        approval_reference="signed-legal-review-2026-12-19",
+        rationale="Reviewed the authenticated source and exact operative interval.",
+        expires_at=datetime.now(timezone.utc) + timedelta(days=90),
+    )
+    assert approval.reviewer_id
+    with pytest.raises(ValidationError):
+        LegalPropositionApprovalCreate(
+            reviewer_id=uuid.uuid4(),
+            approval_reference="review-1",
+            rationale="Reviewed the source and interval.",
+            expires_at=datetime.now() + timedelta(days=90),
+        )
+
+
+def test_legal_proposition_approval_endpoint_is_super_admin_only():
+    from app.api.legal_provenance import router
+
+    route = next(
+        route for route in router.routes
+        if getattr(route, "path", None) == "/legal-provenance/propositions/{rule_id}/approval"
+    )
+    assert any(
+        getattr(dependency.call, "__name__", "") == "role_checker"
+        or "require_roles" in getattr(dependency.call, "__qualname__", "")
+        for dependency in route.dependant.dependencies
+    )
+
+def test_legal_proposition_approval_revocation_requires_reason():
+    assert LegalPropositionApprovalRevocationCreate(
+        reason="Revoked after a source authenticity or legal interpretation issue was identified."
+    ).reason
+    with pytest.raises(ValidationError):
+        LegalPropositionApprovalRevocationCreate(reason="revoked")
+
+
+def test_legal_proposition_approval_revocation_endpoint_is_super_admin_only():
+    from app.api.legal_provenance import router
+
+    route = next(
+        route for route in router.routes
+        if getattr(route, "path", None) == "/legal-provenance/propositions/{rule_id}/approval/revoke"
+    )
+    assert any(
+        getattr(dependency.call, "__name__", "") == "role_checker"
+        or "require_roles" in getattr(dependency.call, "__qualname__", "")
+        for dependency in route.dependant.dependencies
     )

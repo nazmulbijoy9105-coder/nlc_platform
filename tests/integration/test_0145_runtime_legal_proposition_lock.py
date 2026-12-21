@@ -1,0 +1,184 @@
+"""Behavioral PostgreSQL checks for runtime legal-authority serialization."""
+
+import uuid
+
+import pytest
+from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models.database import set_admin_context
+
+pytestmark = pytest.mark.integration
+
+
+@pytest.mark.asyncio
+async def test_runtime_snapshot_holds_shared_barrier_against_writer(test_engine):
+    async with test_engine.connect() as reader_connection:
+        await reader_connection.begin()
+        reader = AsyncSession(
+            bind=reader_connection, expire_on_commit=False,
+            join_transaction_mode="control_fully",
+        )
+        try:
+            await set_admin_context(reader)
+            await reader.execute(
+                text("SELECT public.nlc_lock_runtime_legal_propositions()")
+            )
+
+            async with test_engine.connect() as writer_connection:
+                await writer_connection.begin()
+                writer = AsyncSession(
+                    bind=writer_connection, expire_on_commit=False,
+                    join_transaction_mode="control_fully",
+                )
+                try:
+                    await set_admin_context(writer)
+                    can_write = await writer.scalar(
+                        text("SELECT pg_try_advisory_xact_lock(918273645)")
+                    )
+                    assert can_write is False
+
+                    await reader.commit()
+
+                    can_write_after_reader_finishes = await writer.scalar(
+                        text("SELECT pg_try_advisory_xact_lock(918273645)")
+                    )
+                    assert can_write_after_reader_finishes is True
+                finally:
+                    await writer.rollback()
+                    await writer.close()
+        finally:
+            await reader.close()
+            if reader.in_transaction():
+                await reader.rollback()
+
+
+@pytest.mark.asyncio
+async def test_source_and_reviewer_mutation_triggers_share_runtime_barrier(db):
+    expected = {
+        "legal_sources": "legal_sources_runtime_authority_barrier",
+        "legal_reviewer_qualification_registry":
+            "legal_reviewer_qualification_runtime_authority_barrier",
+        "legal_source_authentications":
+            "legal_source_authentications_runtime_authority_barrier",
+    }
+    for table, trigger in expected.items():
+        result = await db.execute(
+            text(
+                "SELECT EXISTS ("
+                " SELECT 1 FROM pg_trigger t "
+                " JOIN pg_class c ON c.oid = t.tgrelid "
+                " JOIN pg_namespace n ON n.oid = c.relnamespace "
+                " WHERE n.nspname = 'public' AND c.relname = :table "
+                " AND t.tgname = :trigger AND NOT t.tgisinternal"
+                ")"
+            ),
+            {"table": table, "trigger": trigger},
+        )
+        assert result.scalar_one() is True
+
+    auth_guard = await db.execute(
+        text(
+            "SELECT EXISTS (SELECT 1 FROM pg_trigger t "
+            " JOIN pg_class c ON c.oid = t.tgrelid "
+            " JOIN pg_namespace n ON n.oid = c.relnamespace "
+            " WHERE n.nspname = 'public' "
+            " AND c.relname = 'legal_source_authentications' "
+            " AND t.tgname = 'legal_source_authentications_validate' "
+            " AND NOT t.tgisinternal)"
+        )
+    )
+    assert auth_guard.scalar_one() is True
+    auth_function = await db.execute(
+        text(
+            "SELECT p.prosecdef, "
+            "has_function_privilege('nlc_app_role', p.oid, 'EXECUTE') AS app_can_execute, "
+            "p.proconfig "
+            "FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace "
+            "WHERE n.nspname = 'public' "
+            "AND p.proname = 'nlc_is_legal_source_artifact_authenticated'"
+        )
+    )
+    auth_function_row = auth_function.mappings().one()
+    assert auth_function_row["prosecdef"] is True
+    assert auth_function_row["app_can_execute"] is True
+    assert "row_security=off" in auth_function_row["proconfig"]
+    approval_constraint = await db.execute(
+        text(
+            "SELECT convalidated, pg_get_constraintdef(oid) AS definition "
+            "FROM pg_constraint "
+            "WHERE conrelid = 'public.legal_proposition_versions'::regclass "
+            "AND conname = 'ck_legal_proposition_approval_binding'"
+        )
+    )
+    approval_constraint_row = approval_constraint.mappings().one()
+    assert approval_constraint_row["convalidated"] is False
+    assert "approved_rule_id" in approval_constraint_row["definition"]
+    assert "approved_source_sha256" in approval_constraint_row["definition"]
+    assert "approved_effective_from" in approval_constraint_row["definition"]
+
+@pytest.mark.asyncio
+async def test_legacy_evaluation_insert_is_rejected_and_locked_runtime_insert_is_allowed(
+    db, db_company,
+):
+    async def insert_evaluation_run():
+        await db.execute(
+            text(
+                "INSERT INTO public.compliance_evaluation_runs "
+                "(id, company_id, score, risk_band, calculated_at, engine_version, "
+                "score_hash, evaluation_status, trigger_source, active_flags_count, "
+                "black_flags_count, flags_snapshot) "
+                "VALUES (:id, :company_id, NULL, 'NOT_EVALUATED', now(), "
+                "'compatibility-test', :score_hash, 'NOT_RELEASED', 'TEST', 0, 0, "
+                "'[]'::jsonb)"
+            ),
+            {
+                "id": uuid.uuid4(),
+                "company_id": db_company.id,
+                "score_hash": "a" * 64,
+            },
+        )
+
+    # This is the old-binary path: no snapshot-lock function was called.
+    with pytest.raises(DBAPIError):
+        async with db.begin_nested():
+            await insert_evaluation_run()
+
+    # A caller can set arbitrary custom GUC values. The database must reject
+    # a spoofed marker unless the SECURITY DEFINER snapshot function also holds
+    # every required relation lock in this transaction.
+    with pytest.raises(DBAPIError):
+        async with db.begin_nested():
+            await db.execute(
+                text("SET LOCAL app.nlc_legal_proposition_runtime = '0145'")
+            )
+            await insert_evaluation_run()
+
+    # This is the upgraded path: the database lock function sets the marker
+    # and holds the verified relation locks consumed by the trigger.
+    async with db.begin_nested():
+        await db.execute(
+            text("SELECT public.nlc_lock_runtime_legal_propositions()")
+        )
+        await insert_evaluation_run()
+
+
+@pytest.mark.asyncio
+async def test_source_authentication_registry_is_forced_rls_and_append_only(db):
+    result = await db.execute(
+        text(
+            "SELECT c.relrowsecurity, c.relforcerowsecurity, "
+            "EXISTS (SELECT 1 FROM pg_trigger t "
+            " WHERE t.tgrelid = c.oid "
+            " AND t.tgname = 'legal_source_authentications_append_only' "
+            " AND NOT t.tgisinternal) AS append_only "
+            "FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace "
+            "WHERE n.nspname = 'public' "
+            "AND c.relname = 'legal_source_authentications'"
+        )
+    )
+    row = result.mappings().one()
+    assert row["relrowsecurity"] is True
+    assert row["relforcerowsecurity"] is True
+    assert row["append_only"] is True
