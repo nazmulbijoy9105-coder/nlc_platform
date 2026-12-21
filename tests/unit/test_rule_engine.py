@@ -2149,6 +2149,19 @@ def test_generic_register_absence_without_section_130_trigger_emits_no_director_
     assert not any(flag.rule_id in {"DIR-005", "DIR-006"} for flag in output.flags)
 
 
+def test_verified_opc_status_uses_separate_section_392_board_cadence(rule_engine, build_profile):
+    output = rule_engine.evaluate(build_profile(
+        company_type="PRIVATE_LIMITED",
+        one_person_company=True,
+        verified_fact_keys=frozenset({"company_type", "one_person_company"}),
+        verified_fact_context={
+            "company_type": {"document_id": "certified-company-classification"},
+            "one_person_company": {"document_id": "certified-opc-status"},
+        },
+    ))
+    assert not any(flag.rule_id == "BOD-001" for flag in output.flags)
+
+
 def test_share_certificate_partial_rule_never_scores_and_requires_certificate_evidence(rule_engine, build_profile):
     from app.rule_engine.engine import ShareComplianceEventEvidence
     event = ShareComplianceEventEvidence(
