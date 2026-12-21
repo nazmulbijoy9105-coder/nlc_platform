@@ -171,7 +171,9 @@ def test_non_private_company_types_are_excluded_from_rjsc_assessment(company_typ
     assert output.score_breakdown.final_score is None
     assert output.score_breakdown.raw_total is None
     assert output.score_breakdown.risk_band == Severity.NOT_EVALUATED
-    assert output.score_breakdown.override_reason == "COMPANY_TYPE_OUT_OF_SCOPE"\n\n
+    assert output.score_breakdown.override_reason == "COMPANY_TYPE_OUT_OF_SCOPE"
+
+
 def test_release_requires_explicit_persisted_register_flags_and_force_on(monkeypatch):
     import app.rule_engine.engine as engine_module
 
