@@ -3,7 +3,6 @@ from __future__ import annotations
 import hashlib
 import urllib.error
 from pathlib import Path
-from types import SimpleNamespace
 
 from tools.acquire_85_rule_source_artifacts import (
     acquire,
