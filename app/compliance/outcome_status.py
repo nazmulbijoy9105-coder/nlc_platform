@@ -24,7 +24,7 @@ def _has_supporting_evidence(flag) -> bool:
     detail = getattr(flag, "detail", None)
     if not isinstance(detail, dict):
         return False
-    stack = [detail]
+    stack: list[object] = [detail]
     evidence_keys = {"evidence_ref", "source_reference", "document_id", "evidence_id"}
     while stack:
         current = stack.pop()
