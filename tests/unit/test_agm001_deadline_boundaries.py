@@ -288,3 +288,40 @@ def test_unverified_zero_director_records_do_not_trigger_inc003_and_agm_unknown(
     assert not any(flag.rule_id == "INC-003" for flag in output.flags)
     assert _first_agm_default(output) == []
     _assert_unknown_review_flag(output, "AGM_HISTORY_REQUIRES_VERIFICATION")
+
+def test_subsequent_agm_extension_crossing_year_requires_counsel(
+    rule_engine, build_profile
+):
+    profile = build_profile(
+        incorporation_date=date(2024, 2, 15),
+        agm_count=1,
+        agm_dates=[date(2025, 8, 15)],
+        first_agm_date=date(2025, 8, 15),
+        first_agm_date_verified=True,
+        first_agm_date_evidence_ref="agm://first",
+        first_agm_date_verified_at=date(2025, 8, 20),
+        first_agm_date_verified_by="reviewer-1",
+        last_agm_date=date(2025, 8, 15),
+        agm_history_verified=True,
+        agm_history_evidence_ref="agm://history",
+        agm_history_verified_at=date(2026, 1, 1),
+        agm_history_verified_by="reviewer-1",
+        agm_held_this_cycle=False,
+        agm_extension_application_date=date(2026, 11, 20),
+        agm_extension_granted_until=date(2027, 2, 13),
+        agm_extension_verified=True,
+        agm_extension_evidence_ref="rjsc://extension",
+        agm_extension_verified_at=date(2026, 11, 25),
+        agm_extension_verified_by="reviewer-1",
+        verified_fact_keys=frozenset({"incorporation_date", "first_agm_date"}),
+    )
+    output = rule_engine.evaluate(profile, today=date(2027, 1, 1))
+    flags = [
+        flag for flag in output.flags
+        if flag.rule_id == "AGM-002"
+        and flag.flag_code == "AGM_EXTENSION_CALENDAR_YEAR_EFFECT_REQUIRES_COUNSEL"
+    ]
+    assert len(flags) == 1
+    assert flags[0].state.value == "REQUIRES_LAWYER_JUDGMENT"
+    assert flags[0].score_impact == 0
+    assert flags[0].detail["missing_calendar_years"] == [2026]
