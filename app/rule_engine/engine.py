@@ -5393,10 +5393,29 @@ class NLCRuleEngine:
                 },
             ))
 
-        # Section 190's 30-day period is only calculated from a legally
-        # established trigger. The current profile's filing boolean has no
-        # independent RJSC search/receipt provenance, so it cannot establish
-        # non-filing even when AGM history itself is verified.
+        # Section 190(1) has two alternative anchors: the actual AGM date,
+        # or (if no AGM was held) the latest date on which the AGM ought to
+        # have been held. A missing RJSC filing receipt still prevents a breach
+        # finding, but expose the verified deadline candidate for review.
+        section190_agm_anchor = None
+        section190_anchor_basis = "UNKNOWN"
+        if self._agm_history_is_verified(c):
+            if c.agm_count and c.last_agm_date is not None:
+                section190_agm_anchor = c.last_agm_date
+                section190_anchor_basis = "ACTUAL_AGM_DATE"
+            elif c.agm_count == 0 and c.incorporation_date is not None:
+                section190_agm_anchor = deadline_due_date_for_rule(
+                    "AGM-001", c.incorporation_date,
+                    event_type=CalendarEventType.FIRST_AGM,
+                )
+                section190_anchor_basis = "LATEST_DATE_FIRST_AGM_OUGHT_TO_HAVE_BEEN_HELD"
+            elif c.agm_count and c.agm_held_this_cycle is False:
+                section190_agm_anchor = self._subsequent_agm_deadline(c)
+                section190_anchor_basis = "LATEST_DATE_SUBSEQUENT_AGM_OUGHT_TO_HAVE_BEEN_HELD"
+        section190_filing_deadline = (
+            section190_agm_anchor + timedelta(days=30)
+            if section190_agm_anchor is not None else None
+        )
         if c.financial_statements_filed is False:
             self._add_flag(ComplianceFlag(
                 rule_id="ACC-002",
@@ -5408,16 +5427,31 @@ class NLCRuleEngine:
                     "The company profile reports that financial statements were not "
                     "filed. No authenticated RJSC filing search, filing receipt or "
                     "registry-unavailability record is bound to this field. Verify "
-                    "the Section 190 filing obligation, the applicable AGM/last due "
-                    "date, the filing receipt and any correction or extension before "
-                    "determining a default."
+                    "the Section 190(1) filing obligation, the applicable AGM date "
+                    "or (if no AGM was held) the latest date on which the AGM ought "
+                    "to have been held, the filing receipt and any correction or "
+                    "extension before determining a default. Three copies are required; "
+                    "a private company's balance sheet and profit-and-loss account "
+                    "are filed separately. Section 190(1A) is PIE-only."
                 ),
-                statutory_basis="Section 190, Companies Act 1994 (Bangladesh)",
+                statutory_basis="Section 190(1), Companies Act 1994 (Bangladesh)",
                 state=RuleState.UNKNOWN,
                 eval_state="UNKNOWN",
                 detail={
                     "reported_financial_statements_filed": False,
                     "agm_history_verified": self._agm_history_is_verified(c),
+                    "section190_anchor_date": (
+                        section190_agm_anchor.isoformat()
+                        if section190_agm_anchor else None
+                    ),
+                    "section190_anchor_basis": section190_anchor_basis,
+                    "section190_filing_deadline_candidate": (
+                        section190_filing_deadline.isoformat()
+                        if section190_filing_deadline else None
+                    ),
+                    "copies_required": 3,
+                    "private_company_balance_sheet_and_profit_loss_filed_separately": True,
+                    "section190_1A_applied_to_ordinary_private_company": False,
                     "verification_status": "UNVERIFIED_PROFILE_ASSERTION",
                     "required_evidence": [
                         "AUTHENTICATED_RJSC_FILING_SEARCH_OR_RESPONSE",
