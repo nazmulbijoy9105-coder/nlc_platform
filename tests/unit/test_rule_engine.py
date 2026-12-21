@@ -2097,3 +2097,39 @@ def test_legal_approval_loader_failure_marks_evaluation_unknown():
     assert finding.score_impact == 0
     assert finding.detail["legal_validation_status"] == "LEGAL_APPROVAL_REGISTER_UNAVAILABLE"
     assert output.rescue_sequence == []
+
+
+def test_annual_return_review_rules_are_not_suppressed_by_unverified_share_capital(
+    rule_engine, build_profile
+):
+    """AR-002/003 backlog and AR-004 content review are independent of AR-001 applicability."""
+    profile = build_profile(
+        has_share_capital=None,
+        unfiled_returns_count=3,
+        annual_return_filed=True,
+        annual_return_content_complete=False,
+        verified_fact_keys=frozenset({
+            "company_type",
+            "incorporation_date",
+            "annual_return_filed",
+            "annual_return_content_complete",
+        }),
+        verified_fact_context={
+            "annual_return_filed": {
+                "document_id": "annual-return-receipt",
+                "source_reference": "rjsc://annual-return/receipt",
+            },
+            "annual_return_content_complete": {
+                "document_id": "annual-return-receipt",
+                "source_reference": "rjsc://annual-return/receipt",
+            },
+        },
+    )
+
+    output = rule_engine.evaluate(profile)
+    emitted = {flag.rule_id for flag in output.flags}
+
+    assert {"AR-001", "AR-002", "AR-003", "AR-004"}.issubset(emitted)
+    ar001 = next(flag for flag in output.flags if flag.rule_id == "AR-001")
+    assert ar001.eval_state == "UNKNOWN"
+    assert ar001.score_impact == 0
