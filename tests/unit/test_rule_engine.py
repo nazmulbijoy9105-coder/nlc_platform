@@ -1885,17 +1885,26 @@ class TestUntestedRules:
     def test_ESC005_triggers(self, rule_engine, build_profile):
         assert_flag_triggered(rule_engine.evaluate(build_profile(investigation_order=True)), "ESC-005")
 
-    def test_BSEC001_triggers(self, rule_engine, build_profile):
-        assert_flag_triggered(rule_engine.evaluate(build_profile(company_type="PUBLIC_LIMITED", bsec_listed=True, bsec_quarterly_report_filed=False)), "BSEC-001")
-
-    def test_BSEC002_triggers(self, rule_engine, build_profile):
-        assert_flag_triggered(rule_engine.evaluate(build_profile(company_type="PUBLIC_LIMITED", bsec_listed=True, cg_certificate_obtained=False)), "BSEC-002")
-
-    def test_BSEC003_triggers(self, rule_engine, build_profile):
-        assert_flag_triggered(rule_engine.evaluate(build_profile(company_type="PUBLIC_LIMITED", bsec_listed=True, board_independent_director=False)), "BSEC-003")
-
-    def test_BSEC004_triggers(self, rule_engine, build_profile):
-        assert_flag_triggered(rule_engine.evaluate(build_profile(company_type="PUBLIC_LIMITED", bsec_listed=True, audit_committee_established=False)), "BSEC-004")
+    @pytest.mark.parametrize(
+        "rule_id, extra_facts",
+        [
+            ("BSEC-001", {"bsec_quarterly_report_filed": False}),
+            ("BSEC-002", {"cg_certificate_obtained": False}),
+            ("BSEC-003", {"board_independent_director": False}),
+            ("BSEC-004", {"audit_committee_established": False}),
+        ],
+    )
+    def test_public_company_bsec_rules_are_outside_private_limited_product(
+        self, rule_engine, build_profile, rule_id, extra_facts
+    ):
+        profile = build_profile(
+            company_type="PUBLIC_LIMITED",
+            bsec_listed=True,
+            **extra_facts,
+        )
+        output = rule_engine.evaluate(profile)
+        assert not any(flag.rule_id == rule_id for flag in output.flags)
+        assert output.score_breakdown.final_score is None
 
     def test_FX001_triggers(self, rule_engine, build_profile):
         assert_flag_triggered(rule_engine.evaluate(build_profile(foreign_exchange_violation=True)), "FX-001")
