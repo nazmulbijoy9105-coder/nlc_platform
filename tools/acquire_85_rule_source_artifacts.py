@@ -89,6 +89,11 @@ def source_candidates(register: dict) -> list[dict]:
     return sorted(by_url.values(), key=lambda x: x["url"])
 
 
+def is_product_scope_required(item: dict, product_rule_ids: set[str]) -> bool:
+    """Only rules explicitly classified IN_SCOPE_RJSC create product source gates."""
+    return bool(set(item.get("rule_ids", [])) & product_rule_ids)
+
+
 def safe_filename(source_id: str, url: str) -> str:
     suffix = Path(urlparse(url).path).suffix.lower()
     if suffix not in {".pdf", ".html", ".htm", ".doc", ".docx", ".zip"}:
@@ -219,9 +224,7 @@ def main() -> int:
     for item in candidates:
         # Unmapped anchors and sources mapped only to out-of-scope rules do
         # not become RJSC product requirements merely because they are anchors.
-        item["product_scope_required"] = bool(
-            set(item["rule_ids"]) & product_rule_ids
-        )
+        item["product_scope_required"] = is_product_scope_required(item, product_rule_ids)
     with ThreadPoolExecutor(max_workers=4) as pool:
         records = list(pool.map(
             lambda item: acquire(item, args.out, max_attempts=args.max_attempts),
