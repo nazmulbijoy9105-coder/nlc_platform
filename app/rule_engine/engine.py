@@ -2826,13 +2826,29 @@ class NLCRuleEngine:
             and self._fact_has_evidence_context(c, "agm_held_this_cycle")
             and self._fact_has_evidence_context(c, "members_present_at_agm")
         )
-        quorum_basis_verified = (
+        articles_quorum_verified = (
             c.agm_quorum_basis_verified is True
             and bool(c.agm_quorum_evidence_ref)
             and c.agm_quorum_required is not None
             and "agm_quorum_required" in verified
             and self._fact_has_evidence_context(c, "agm_quorum_required")
         )
+        member_count_verified = (
+            c.member_count is not None
+            and c.member_count >= 1
+            and "member_count" in verified
+            and self._fact_has_evidence_context(c, "member_count")
+        )
+        # Section 85(1)(গ) private-company default: one member where total
+        # membership is seven or fewer; otherwise two. Verified Articles
+        # quorum overrides this statutory default.
+        statutory_default_quorum = (
+            1 if c.member_count is not None and c.member_count <= 7 else 2
+        ) if member_count_verified else None
+        quorum_required = (
+            c.agm_quorum_required if articles_quorum_verified else statutory_default_quorum
+        )
+        quorum_basis_verified = articles_quorum_verified or member_count_verified
         if c.agm_held_this_cycle and attendance_verified and not quorum_basis_verified:
             self._add_flag(ComplianceFlag(
                 rule_id="AGM-005",
@@ -2840,8 +2856,8 @@ class NLCRuleEngine:
                 severity=Severity.NOT_EVALUATED,
                 score_impact=0,
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                description="Attendance is verified, but the applicable quorum has not been verified against the Articles and Section 85(1)(গ).",
-                statutory_basis="Section 85(1)(গ), Companies Act 1994 (Bangladesh), read with the Articles",
+                description="Attendance is verified, but neither the total member count needed for the Section 85(1)(გ) statutory default nor an Articles-based quorum is verified.",
+                statutory_basis="Section 85(1)(გ), Companies Act 1994 (Bangladesh), read with the Articles",
                 state=RuleState.UNKNOWN,
                 eval_state="UNKNOWN",
             ))
@@ -2850,8 +2866,8 @@ class NLCRuleEngine:
             and c.members_present_at_agm is not None
             and attendance_verified
             and quorum_basis_verified
-            and c.agm_quorum_required is not None
-            and c.members_present_at_agm < c.agm_quorum_required
+            and quorum_required is not None
+            and c.members_present_at_agm < quorum_required
         ):
             self._add_flag(ComplianceFlag(
                 rule_id="AGM-005",
@@ -2859,9 +2875,14 @@ class NLCRuleEngine:
                 severity=Severity.RED,
                 score_impact=15,
                 revenue_tier=RevenueTier.STRUCTURED_REGULARIZATION,
-                description=f"Recorded attendance ({c.members_present_at_agm}) is below verified quorum ({c.agm_quorum_required}).",
-                statutory_basis="Section 85(1)(গ), Companies Act 1994 (Bangladesh), read with the Articles",
-                detail={"present": c.members_present_at_agm, "required": c.agm_quorum_required, "member_count": c.member_count},
+                description=f"Recorded attendance ({c.members_present_at_agm}) is below the verified quorum ({quorum_required}).",
+                statutory_basis="Section 85(1)(გ), Companies Act 1994 (Bangladesh), read with the Articles",
+                detail={
+                    "present": c.members_present_at_agm,
+                    "required": quorum_required,
+                    "member_count": c.member_count,
+                    "quorum_basis": "VERIFIED_ARTICLES" if articles_quorum_verified else "SECTION_85_1_C_STATUTORY_DEFAULT",
+                },
             ))
         # Section 89 requires minutes to be entered in the statutory minute
         # book. A missing product upload or an unverified False profile value
