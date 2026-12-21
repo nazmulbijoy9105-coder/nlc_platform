@@ -59,7 +59,7 @@ def source_candidates(register: dict) -> list[dict]:
                 continue
             item = by_url.setdefault(url, {
                 "url": url, "title": title, "source_id": (
-                    obj.get("source_id") or obj.get("primary_record_id")
+                    obj.get("source_id") or obj.get("primary_record_id") or obj.get("artifact_source_id")
                     or "SRC-" + hashlib.sha256(url.encode("utf-8")).hexdigest()[:16]
                 ),
                 "source_roles": [], "rule_ids": [], "metadata": [],
@@ -113,92 +113,136 @@ def _retry_after_seconds(headers: object) -> float | None:
         return None
 
 
+def fallback_urls(url: str) -> list[str]:
+    """Return official-host aliases only; never downgrade TLS or leave issuer hosts."""
+    parsed = urlparse(url)
+    host = (parsed.hostname or "").lower()
+    aliases = {
+        "bdlaws.minlaw.gov.bd": ("www.bdlaws.minlaw.gov.bd", "old.bdlaws.minlaw.gov.bd"),
+        "www.bdlaws.minlaw.gov.bd": ("bdlaws.minlaw.gov.bd", "old.bdlaws.minlaw.gov.bd"),
+        "old.bdlaws.minlaw.gov.bd": ("bdlaws.minlaw.gov.bd", "www.bdlaws.minlaw.gov.bd"),
+        "dpp.gov.bd": ("www.dpp.gov.bd",),
+        "www.dpp.gov.bd": ("dpp.gov.bd",),
+        "bb.org.bd": ("www.bb.org.bd",),
+        "www.bb.org.bd": ("bb.org.bd",),
+        "bsec.gov.bd": ("www.bsec.gov.bd",),
+        "www.bsec.gov.bd": ("bsec.gov.bd",),
+        "sec.gov.bd": ("www.sec.gov.bd",),
+        "www.sec.gov.bd": ("sec.gov.bd",),
+        "nbr.gov.bd": ("www.nbr.gov.bd",),
+        "www.nbr.gov.bd": ("nbr.gov.bd",),
+        "bida.gov.bd": ("www.bida.gov.bd",),
+        "www.bida.gov.bd": ("bida.gov.bd",),
+    }
+    return [
+        parsed._replace(netloc=alias).geturl()
+        for alias in aliases.get(host, ())
+        if alias in ALLOWED_HOSTS
+    ]
+
+
 def acquire(
     item: dict,
     out: Path,
     *,
     max_attempts: int = DEFAULT_MAX_ATTEMPTS,
 ) -> dict:
-    url = item["url"]
-    host = (urlparse(url).hostname or "").lower()
-    if urlparse(url).scheme != "https" or host not in ALLOWED_HOSTS:
-        return {**item, "status": "REJECTED_NON_ALLOWLISTED_ISSUER_HOST", "attempts": 0}
-    semaphore = _HOST_SEMAPHORES.setdefault(
-        host, threading.BoundedSemaphore(HOST_CONCURRENCY)
-    )
-    headers = {
-        "User-Agent": "NLC-85-Rule-Source-Acquisition/2.0",
-        "Accept": "application/pdf,text/html,application/xhtml+xml,*/*;q=0.5",
-    }
+    requested_url = item["url"]
+    attempts_by_url = [requested_url, *fallback_urls(requested_url)]
     last_error = None
     last_http_status = None
-    for attempt in range(1, max_attempts + 1):
-        retry_after = None
-        try:
-            request = urllib.request.Request(url, headers=headers)
-            retrieved = datetime.now(timezone.utc).isoformat()
-            context = ssl.create_default_context()
-            if attempt > 1:
-                # Retry TLS 1.2 without disabling certificate verification.
-                context.minimum_version = ssl.TLSVersion.TLSv1_2
-                context.maximum_version = ssl.TLSVersion.TLSv1_2
-            with semaphore:
-                with urllib.request.urlopen(
-                    request, timeout=CONNECT_TIMEOUT_SECONDS, context=context
-                ) as response:
-                    final_url = response.geturl()
-                    final_host = (urlparse(final_url).hostname or "").lower()
-                    if final_host not in ALLOWED_HOSTS:
+    attempt_count = 0
+    attempted_urls: list[str] = []
+    for attempt_url in attempts_by_url:
+        host = (urlparse(attempt_url).hostname or "").lower()
+        if urlparse(attempt_url).scheme != "https" or host not in ALLOWED_HOSTS:
+            continue
+        attempted_urls.append(attempt_url)
+        semaphore = _HOST_SEMAPHORES.setdefault(
+            host, threading.BoundedSemaphore(HOST_CONCURRENCY)
+        )
+        headers = {
+            "User-Agent": "NLC-85-Rule-Source-Acquisition/2.1",
+            "Accept": "application/pdf,text/html,application/xhtml+xml,*/*;q=0.5",
+        }
+        for attempt in range(1, max_attempts + 1):
+            attempt_count += 1
+            retry_after = None
+            try:
+                request = urllib.request.Request(attempt_url, headers=headers)
+                retrieved = datetime.now(timezone.utc).isoformat()
+                context = ssl.create_default_context()
+                if attempt > 1:
+                    # TLS 1.2 compatibility retry; certificate verification remains enabled.
+                    context.minimum_version = ssl.TLSVersion.TLSv1_2
+                    context.maximum_version = ssl.TLSVersion.TLSv1_2
+                with semaphore:
+                    with urllib.request.urlopen(
+                        request, timeout=CONNECT_TIMEOUT_SECONDS, context=context
+                    ) as response:
+                        final_url = response.geturl()
+                        final_host = (urlparse(final_url).hostname or "").lower()
+                        if final_host not in ALLOWED_HOSTS:
+                            last_error = f"Rejected redirect to non-allowlisted host: {final_host}"
+                            break
+                        length = response.headers.get("Content-Length")
+                        if length and int(length) > MAX_BYTES:
+                            return {
+                                **item, "status": "REJECTED_SIZE",
+                                "content_length": int(length),
+                                "attempts": attempt_count,
+                                "attempted_urls": attempted_urls,
+                            }
+                        sock = getattr(
+                            getattr(getattr(response, "fp", None), "raw", None),
+                            "_sock", None,
+                        )
+                        if sock is not None:
+                            sock.settimeout(READ_TIMEOUT_SECONDS)
+                        data = response.read(MAX_BYTES + 1)
+                        if len(data) > MAX_BYTES:
+                            return {
+                                **item, "status": "REJECTED_SIZE",
+                                "bytes_read": len(data),
+                                "attempts": attempt_count,
+                                "attempted_urls": attempted_urls,
+                            }
+                        path = out / "artifacts" / safe_filename(item["source_id"], requested_url)
+                        path.parent.mkdir(parents=True, exist_ok=True)
+                        path.write_bytes(data)
                         return {
-                            **item, "status": "REJECTED_REDIRECT_HOST",
-                            "final_url": final_url, "attempts": attempt,
+                            **item,
+                            "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+                            "attempts": attempt_count,
+                            "attempted_urls": attempted_urls,
+                            "requested_url": requested_url,
+                            "retrieved_at_utc": retrieved,
+                            "http_status": response.status,
+                            "final_url": final_url,
+                            "fallback_used": attempt_url != requested_url,
+                            "content_type": response.headers.get("Content-Type"),
+                            "bytes": len(data),
+                            "sha256": sha256_bytes(data),
+                            "artifact_path": str(path.relative_to(out)),
                         }
-                    length = response.headers.get("Content-Length")
-                    if length and int(length) > MAX_BYTES:
-                        return {
-                            **item, "status": "REJECTED_SIZE",
-                            "content_length": int(length), "attempts": attempt,
-                        }
-                    # Bound the body read separately from connect/TLS setup.
-                    sock = getattr(getattr(getattr(response, "fp", None), "raw", None), "_sock", None)
-                    if sock is not None:
-                        sock.settimeout(READ_TIMEOUT_SECONDS)
-                    data = response.read(MAX_BYTES + 1)
-                    if len(data) > MAX_BYTES:
-                        return {
-                            **item, "status": "REJECTED_SIZE",
-                            "bytes_read": len(data), "attempts": attempt,
-                        }
-                    path = out / "artifacts" / safe_filename(item["source_id"], url)
-                    path.parent.mkdir(parents=True, exist_ok=True)
-                    path.write_bytes(data)
-                    return {
-                        **item, "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
-                        "attempts": attempt, "retrieved_at_utc": retrieved,
-                        "http_status": response.status, "final_url": final_url,
-                        "content_type": response.headers.get("Content-Type"),
-                        "bytes": len(data), "sha256": sha256_bytes(data),
-                        "artifact_path": str(path.relative_to(out)),
-                    }
-        except urllib.error.HTTPError as exc:
-            last_http_status = exc.code
-            retry_after = _retry_after_seconds(exc.headers)
-            last_error = f"HTTP {exc.code}: {exc.reason}"
-            if exc.code not in {408, 425, 429} and exc.code < 500:
-                return {
-                    **item, "status": "DOWNLOAD_FAILED", "attempts": attempt,
-                    "http_status": exc.code, "failure_class": "NON_RETRYABLE_HTTP",
-                    "error": last_error,
-                }
-        except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
-            last_error = str(exc)
-        if attempt < max_attempts:
-            # Exponential backoff with bounded jitter; honor Retry-After.
-            delay = retry_after if retry_after is not None else min(45.0, 2 ** (attempt - 1))
-            time.sleep(min(120.0, delay + random.uniform(0.0, min(2.0, delay * 0.25))))
+            except urllib.error.HTTPError as exc:
+                last_http_status = exc.code
+                retry_after = _retry_after_seconds(exc.headers)
+                last_error = f"HTTP {exc.code}: {exc.reason}"
+                if exc.code not in {408, 425, 429} and exc.code < 500:
+                    break
+            except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+                last_error = str(exc)
+            if attempt < max_attempts:
+                delay = retry_after if retry_after is not None else min(45.0, 2 ** (attempt - 1))
+                time.sleep(min(120.0, delay + random.uniform(0.0, min(2.0, delay * 0.25))))
     return {
-        **item, "status": "DOWNLOAD_FAILED", "attempts": max_attempts,
-        "http_status": last_http_status, "failure_class": "RETRY_EXHAUSTED",
+        **item,
+        "status": "DOWNLOAD_FAILED",
+        "attempts": attempt_count,
+        "attempted_urls": attempted_urls,
+        "http_status": last_http_status,
+        "failure_class": "RETRY_AND_OFFICIAL_ALIAS_FALLBACK_EXHAUSTED",
         "error": last_error,
     }
 
@@ -237,6 +281,13 @@ def main() -> int:
                 "url": record["url"], "sha256": record["sha256"],
                 "artifact_path": record["artifact_path"],
             })
+    captured_by_instrument: dict[str, list[dict]] = {}
+    for record in records:
+        if record.get("sha256"):
+            captured_by_instrument.setdefault(record["source_id"], []).append({
+                "url": record["url"], "sha256": record["sha256"],
+                "artifact_path": record["artifact_path"],
+            })
     for record in records:
         alternatives = [
             captured for captured in captured_by_source_id.get(record["source_id"], [])
@@ -245,6 +296,11 @@ def main() -> int:
         record["alternate_captured_source_records"] = alternatives
         record["instrument_bytes_available_via_alternate_url"] = bool(
             not record.get("sha256") and alternatives
+        )
+        record["instrument_capture_status"] = (
+            "BYTES_CAPTURED_AT_RECORDED_URL" if record.get("sha256")
+            else "BYTES_CAPTURED_VIA_ALTERNATE_OFFICIAL_URL" if alternatives
+            else "UNRESOLVED_SOURCE_BYTES"
         )
     rule_ids = sorted(row["rule_id"] for row in register.get("rules", []))
     missing_url_by_rule: dict[str, list[dict]] = {rid: [] for rid in rule_ids}
@@ -279,6 +335,10 @@ def main() -> int:
     }
     product_required_records = [r for r in records if r.get("product_scope_required")]
     product_failed_records = [r for r in product_required_records if not r.get("sha256")]
+    product_unresolved_records = [
+        r for r in product_failed_records
+        if not r.get("instrument_bytes_available_via_alternate_url")
+    ]
     product_missing_url_rules = [
         rid for rid in product_rule_ids if missing_url_by_rule.get(rid)
     ]
@@ -294,6 +354,9 @@ def main() -> int:
         "failed_or_rejected_source_urls": len(candidates) - len(captured_urls),
         "product_scope_required_source_urls": len(product_required_records),
         "failed_or_rejected_product_scope_source_urls": len(product_failed_records),
+        "product_scope_source_urls_resolved_via_alternate_official_url": len(product_failed_records) - len(product_unresolved_records),
+        "unresolved_product_scope_source_urls": len(product_unresolved_records),
+        "unresolved_product_scope_source_ids": sorted({r["source_id"] for r in product_unresolved_records}),
         "rules_with_missing_source_urls": sum(bool(v) for v in missing_url_by_rule.values()),
         "product_scope_rules_with_missing_source_urls": len(product_missing_url_rules),
         "product_scope_rules_missing_source_urls": product_missing_url_rules,
