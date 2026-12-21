@@ -197,6 +197,9 @@ class TestAGMRules:
         output = rule_engine.evaluate(profile)
         assert_flag_not_triggered(output, "AGM-002")
 
+    def test_AGM_first_deadline_month_end_overflow_uses_calendar_months(self):
+        assert engine_module.add_calendar_months(date(2025, 8, 31), 18) == date(2027, 2, 28)
+
     def test_AGM002_calendar_year_limb_catches_gap_within_15_months(self, rule_engine, build_profile):
         profile = build_profile(
             agm_count=2,
