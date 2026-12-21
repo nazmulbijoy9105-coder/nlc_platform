@@ -1607,30 +1607,7 @@ class NLCRuleEngine:
                     eval_state="UNKNOWN",
                     conditional_applies=True,
                 ))
-            if (c.remittance_amount_usd is not None
-                    and c.remittance_amount_usd < FOREIGN_WORK_PERMIT_THRESHOLD_USD
-                    and c.bida_registered):
-                self._add_flag(ComplianceFlag(
-                    rule_id="INC-006",
-                    flag_code="REMITTANCE_BELOW_WORK_PERMIT_THRESHOLD",
-                    severity=Severity.NOT_EVALUATED,
-                    score_impact=0,
-                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description=("Reported initial-establishment remittance is below the USD 50,000 reference amount. "
-                                 "This is a screening prompt only, not a statutory breach or automatic work-permit refusal. "
-                                 "Verify the operative BIDA 2023 work-permit guideline, applicant category, date, exceptions and evidence."),
-                    statutory_basis=("BIDA Guidelines for permission to establish foreign commercial offices and issue work permits in Bangladesh (2023); "
-                                     "exact operative clause/version and current amendments require verification"),
-                    detail={
-                        "remittance_usd": c.remittance_amount_usd,
-                        "threshold": FOREIGN_WORK_PERMIT_THRESHOLD_USD,
-                        "guideline_applicability_verified": False,
-                        "breach_determined": False,
-                    },
-                    state=RuleState.UNKNOWN,
-                    eval_state="UNKNOWN",
-                    conditional_applies=True,
-                ))
+
 
         # MEM-001: Section 222 requires a continuous six-month shortfall and
         # member-specific knowledge before personal liability arises. A count
@@ -4605,24 +4582,9 @@ class NLCRuleEngine:
                 detail={"last_vat_return_filed": c.last_vat_return_filed.isoformat() if c.last_vat_return_filed else None, "tax_period_verified": False, "applicable_due_date_verified": False, "extension_status_verified": False},
             ))
 
-        # VAT-003 remains a non-scoring evidence/review state. The current
-        # corpus has not established one universal annual VAT return due date
-        # for every registered company. Do not infer a breach from a False or
-        # missing profile field without the taxpayer's return type, tax period,
-        # applicable NBR instrument and effective date.
-        if c.vat_registered is True and c.vat_annual_return_filed_for_fy is not True:
-            self._add_flag(ComplianceFlag(
-                rule_id="VAT-003",
-                flag_code="ANNUAL_VAT_RETURN_STATUS_REQUIRES_REVIEW",
-                severity=Severity.NOT_EVALUATED,
-                score_impact=0,
-                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                description="Annual VAT return status is incomplete or recorded as not filed. Confirm the taxpayer's applicable return type, tax period, filing obligation and effective NBR instrument before determining any default.",
-                statutory_basis="Value Added Tax Act 2012 (Bangladesh); specific annual-return obligation and due date require current-law verification",
-                state=RuleState.UNKNOWN,
-                eval_state="UNKNOWN",
-                detail={"annual_return_filed_for_fy": c.vat_annual_return_filed_for_fy},
-            ))
+        # VAT-003 is explicitly OUT_OF_SCOPE for this RJSC-only product.
+        # Do not emit an annual VAT-return finding from the Companies Act engine.
+
 
         unresolved = (c.penalty_notices_received or 0) - (c.penalty_notices_resolved or 0)  # type: ignore
         if unresolved > 0:
