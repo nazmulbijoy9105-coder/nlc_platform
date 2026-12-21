@@ -1829,18 +1829,16 @@ class NLCRuleEngine:
                 "No unique source-linked AUD-001 deadline definition is loaded; no default period or anchor is inferred.",
             )
         else:
-            if deadline_definition.anchor_event == "incorporation_date":
-                deadline_event_date = (
-                    reg_date if "incorporation_date" in verified else None
-                )
-            elif deadline_definition.anchor_event == "appointment_info_received_date":
-                deadline_event_date = (
-                    c.auditor_appointment_info_received_date
-                    if "auditor_appointment_info_received_date" in verified
-                    else None
-                )
-            else:
-                deadline_event_date = None
+            # Section 210(6) is the company's Board-appointment duty.
+            # Its only permitted anchor is the verified registration date.
+            # Section 210(2)'s separate auditor notification clock must never
+            # be substituted for the company's first-auditor deadline.
+            deadline_event_date = (
+                reg_date
+                if deadline_definition.anchor_event == "incorporation_date"
+                and "incorporation_date" in verified
+                else None
+            )
 
             appointment_evidence_verified = (
                 c.first_auditor_appointment_verified is True
@@ -3488,98 +3486,62 @@ class NLCRuleEngine:
                         eval_state="UNKNOWN",
                     ))
 
-            # Section 93(2) consent is a distinct filing from Form XII. Do not
-            # infer it from form_filed; require its own verified status.
-            consent_deadline_status = evaluate_deadline(
-                "DIR-007",
-                change.event_date,
-                change.consent_filed_date,
-                evaluation_timestamp=self.today,
-                filing_absence_verified=(
-                    change.consent_filed is False
-                    and change.consent_verified
-                    and bool(change.consent_evidence_ref)
-                ),
-            )
+            # DIR-007 is limited to the founding-director consent required
+            # before registration by s.92(1)(ক). It is not a 30-day post-
+            # appointment filing rule. Later director appointments do not
+            # trigger this statutory consent test.
             if (
                 change.event_type == "appointment"
-                and change.consent_filed is not None
+                and c.incorporation_date is not None
+                and "incorporation_date" in set(getattr(c, "verified_fact_keys", ()) or ())
+                and change.event_date is not None
+                and change.event_date <= c.incorporation_date
                 and change.consent_verified
                 and bool(change.consent_evidence_ref)
-                and consent_deadline_status == DeadlineStatus.INSUFFICIENT_DATA
             ):
-                self._add_flag(ComplianceFlag(
-                    rule_id="DIR-007",
-                    flag_code="DIRECTOR_CONSENT_DEADLINE_NOT_EVALUATED",
-                    severity=Severity.NOT_EVALUATED,
-                    score_impact=0,
-                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description=(
-                        "Verified director consent filing status is recorded, but "
-                        "the source-linked Form IX deadline is unresolved. No "
-                        "statutory breach or score is assigned."
-                    ),
-                    statutory_basis=(
-                        "Section 93(2), Companies Act 1994 (Bangladesh); "
-                        "section 92/Form IX mapping requires review"
-                    ),
-                    detail={
-                        "director_id": change.director_id,
-                        "deadline_status": consent_deadline_status.value,
-                        "consent_filed": change.consent_filed,
-                        "event_date": change.event_date.isoformat()
-                        if change.event_date
-                        else None,
-                        "consent_status_verified": True,
-                        "consent_evidence_ref": change.consent_evidence_ref,
-                    },
-                    state=RuleState.UNKNOWN,
-                    eval_state="UNKNOWN",
-                ))
+                consent_date_verified = (
+                    change.consent_filed_date is not None
+                    and "director_consent_filed_date" in set(
+                        getattr(c, "verified_fact_keys", ()) or ()
+                    )
+                )
+                consent_missing_verified = (
+                    change.consent_filed is False and consent_date_verified
+                )
+                consent_late_verified = (
+                    consent_date_verified
+                    and change.consent_filed_date is not None
+                    and change.consent_filed_date >= c.incorporation_date
+                )
+                if consent_missing_verified or consent_late_verified:
+                    self._add_flag(ComplianceFlag(
+                        rule_id="DIR-007",
+                        flag_code="FOUNDING_DIRECTOR_CONSENT_BEFORE_REGISTRATION_REQUIRES_REVIEW",
+                        severity=Severity.NOT_EVALUATED,
+                        score_impact=0,
+                        revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                        description=(
+                            "Verified founding-director consent evidence requires "
+                            "review against the s.92(1)(ক) requirement that written "
+                            "consent be filed before registration. No 30-day post-"
+                            "appointment statutory deadline is applied."
+                        ),
+                        statutory_basis="Section 92(1)(ক), Companies Act 1994 (Bangladesh)",
+                        detail={
+                            "director_id": change.director_id,
+                            "company_registration_date": c.incorporation_date.isoformat(),
+                            "consent_filed_date": (
+                                change.consent_filed_date.isoformat()
+                                if change.consent_filed_date else None
+                            ),
+                            "consent_evidence_ref": change.consent_evidence_ref,
+                            "deadline_basis": "BEFORE_REGISTRATION",
+                            "score_impact": 0,
+                        },
+                        state=RuleState.REQUIRES_LAWYER_JUDGMENT,
+                        eval_state="UNKNOWN",
+                    ))
 
-            if (
-                change.event_type == "appointment"
-                and change.consent_verified
-                and bool(change.consent_evidence_ref)
-                and consent_deadline_status == DeadlineStatus.VIOLATION
-            ):
-                consent_due_date = deadline_due_date_for_rule("DIR-007", change.event_date)
-                consent_definition = get_deadline_definition("DIR-007")
-                consent_period_value = (
-                    consent_definition.deadline_value
-                    if consent_definition and consent_definition.deadline_value is not None
-                    else consent_definition.deadline_days if consent_definition else None
-                )
-                consent_delay = (
-                    max(0, ((change.consent_filed_date or self.today) - consent_due_date).days)
-                    if consent_due_date is not None else 0
-                )
-                self._add_flag(ComplianceFlag(
-                    rule_id="DIR-007",
-                    flag_code="DIRECTOR_CONSENT_FILING_REQUIRES_REVIEW",
-                    severity=Severity.NOT_EVALUATED,
-                    score_impact=0,
-                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description=(
-                        f"Written director consent is reported outside the source-linked Form IX "
-                        f"deadline ({consent_delay} days overdue). The source-linked "
-                        "period and trigger must be reconciled with section 92/93 "
-                        "and current RJSC Form IX instructions. "
-                        "under section 92 and current RJSC Form IX instructions. "
-                        "No default is determined without authenticated filing evidence."
-                    ),
-                    statutory_basis="Section 93(2), Companies Act 1994 (Bangladesh); section 92/Form IX mapping requires review",
-                    detail={
-                        "director_id": change.director_id,
-                        "delay": consent_delay,
-                        "statutory_deadline": consent_due_date.isoformat() if consent_due_date else None,
-                        "form": "Form IX",
-                        "deadline_period_value": consent_period_value,
-                        "anchor_event": consent_definition.anchor_event if consent_definition else None,
-                    },
-                    state=RuleState.REQUIRES_LAWYER_JUDGMENT,
-                    eval_state="UNKNOWN",
-                ))
 
     # ───────────────────────────────────────────────────────────────────
     # MODULE 5: SHAREHOLDING
