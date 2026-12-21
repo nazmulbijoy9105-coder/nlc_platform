@@ -222,6 +222,12 @@ class ChargeEvent:
     form_xviii_filed_date: Optional[date] = None
     creation_date_verified: bool = False
     creation_date_evidence_ref: str | None = None
+    created_outside_bangladesh: bool | None = None
+    foreign_creation_status_verified: bool = False
+    foreign_creation_evidence_ref: str | None = None
+    constructive_receipt_date: date | None = None
+    constructive_receipt_date_verified: bool = False
+    constructive_receipt_evidence_ref: str | None = None
     form_xviii_filing_status_verified: bool = False
     form_xviii_filing_evidence_ref: str | None = None
     form_xix_filed: bool = False
@@ -4096,6 +4102,14 @@ class NLCRuleEngine:
                 registration_unknown.append("SECTION_159_REGISTRABILITY_UNKNOWN")
             elif charge.registrable_under_s159 is False:
                 registration_unknown = []
+            if charge.created_outside_bangladesh is None or not charge.foreign_creation_status_verified:
+                registration_unknown.append("CHARGE_CREATION_LOCATION_UNVERIFIED")
+            elif charge.created_outside_bangladesh is True and (
+                charge.constructive_receipt_date is None
+                or not charge.constructive_receipt_date_verified
+                or not charge.constructive_receipt_evidence_ref
+            ):
+                registration_unknown.append("FOREIGN_CHARGE_CONSTRUCTIVE_RECEIPT_DATE_UNVERIFIED")
             if (
                 charge.form_xviii_filed is None
                 or not charge.form_xviii_filing_status_verified
@@ -4126,12 +4140,22 @@ class NLCRuleEngine:
                     eval_state="UNKNOWN",
                 ))
             elif charge.registrable_under_s159 is True:
+                deadline_anchor_date = (
+                    charge.constructive_receipt_date
+                    if charge.created_outside_bangladesh is True
+                    else charge.creation_date
+                )
+                deadline_anchor_event = (
+                    "CONSTRUCTIVE_POSTAL_RECEIPT_DATE"
+                    if charge.created_outside_bangladesh is True
+                    else "CHARGE_CREATION_DATE"
+                )
                 registration_deadline = deadline_due_date_for_rule(
-                    "CAP-002", charge.creation_date
+                    "CAP-002", deadline_anchor_date
                 )
                 registration_status = evaluate_deadline(
                     "CAP-002",
-                    charge.creation_date,
+                    deadline_anchor_date,
                     (
                         charge.form_xviii_filed_date
                         if charge.form_xviii_filing_status_verified
@@ -4163,8 +4187,14 @@ class NLCRuleEngine:
                             detail={
                                 "charge_id": charge.charge_id,
                                 "creation_date": charge.creation_date.isoformat(),
+                                "deadline_anchor_event": deadline_anchor_event,
+                                "deadline_anchor_date": deadline_anchor_date.isoformat(),
+                                "constructive_receipt_date": (
+                                    charge.constructive_receipt_date.isoformat()
+                                    if charge.constructive_receipt_date else None
+                                ),
                                 "statutory_deadline": registration_deadline.isoformat(),
-                                "statutory_period_days": (registration_deadline - charge.creation_date).days,
+                                "statutory_period_days": (registration_deadline - deadline_anchor_date).days,
                                 "days_overdue": days_overdue,
                                 "form": "Form XVIII",
                                 "amount": charge.amount_bdt,
