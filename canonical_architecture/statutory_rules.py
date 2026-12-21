@@ -1050,9 +1050,9 @@ _LEGACY_RULE_DICTS: Dict[str, Dict[str, Any]] = {
         "requirement": "Review prompt only: Section 130 concerns disclosure of a director's interest in a company contract or arrangement; it does not by itself establish this generic register obligation. Verify the actual duty, Articles and documentary evidence.",
         "provision": "UNVERIFIED CANDIDATE — Companies Act 1994, Section 130 (director-interest disclosure); generic register duty/title requires legal reconciliation",
         "provision_status": ProvisionStatus.RECONCILE,
-        "applicability": "ALL_ACTIVE_COMPANIES",
+        "applicability": "s130_1_covered_transaction",
         "exceptions": [],
-        "evidence_required": ["DOCUMENTARY_EVIDENCE"],
+        "evidence_required": ["executed_contract_or_arrangement", "director_interest_and_nature", "interest_acquisition_date", "relevant_board_minutes_or_general_notice", "separate_register_entry", "registered_office_inspection_record"],
         "evaluation_states": [RuleState.UNKNOWN, RuleState.REQUIRES_LAWYER_JUDGMENT],
         "severity": "NOT_EVALUATED",
         "score_impact": 0,
@@ -1065,9 +1065,9 @@ _LEGACY_RULE_DICTS: Dict[str, Dict[str, Any]] = {
         "requirement": "Review prompt only: no universal register-of-contracts duty has been established for this generic rule. Verify the exact statutory provision, company Articles, contract category and evidence.",
         "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 and applicable Articles; exact register obligation requires counsel verification",
         "provision_status": ProvisionStatus.RECONCILE,
-        "applicability": "ALL_ACTIVE_COMPANIES",
+        "applicability": "s130_1_covered_transaction",
         "exceptions": [],
-        "evidence_required": ["DOCUMENTARY_EVIDENCE"],
+        "evidence_required": ["covered_contract_or_arrangement", "director_interest_disclosure", "board_minutes_or_general_notice", "separate_register_entry", "registered_office_and_inspection_evidence"],
         "evaluation_states": [RuleState.UNKNOWN, RuleState.REQUIRES_LAWYER_JUDGMENT],
         "severity": "NOT_EVALUATED",
         "score_impact": 0,
@@ -1387,7 +1387,11 @@ def _legacy_rule(key: str, d: Dict[str, Any]) -> StatutoryRule:
 
 
 for _k, _d in _LEGACY_RULE_DICTS.items():
-    if _k not in STATUTORY_RULE_REGISTRY:   # explicit typed rule wins on overlap
+    if _k in {"DIR-005", "DIR-006"}:
+        # These legacy entries carry the current conditional Section 130 evidence
+        # contract. Do not let the older typed definitions shadow that contract.
+        STATUTORY_RULE_REGISTRY[_k] = _legacy_rule(_k, _d)
+    elif _k not in STATUTORY_RULE_REGISTRY:
         STATUTORY_RULE_REGISTRY[_k] = _legacy_rule(_k, _d)
 
 # Exact runtime parity is an import-time invariant; permissive >=80 tests are unsafe.
