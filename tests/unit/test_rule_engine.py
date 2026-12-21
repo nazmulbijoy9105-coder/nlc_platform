@@ -202,14 +202,20 @@ class TestAGMRules:
 
     def test_AGM002_calendar_year_limb_catches_gap_within_15_months(self, rule_engine, build_profile):
         profile = build_profile(
-            agm_count=2,
-            agm_dates=[date(2024, 11, 30), date(2026, 1, 15)],
+            incorporation_date=date(2023, 1, 1),
+            agm_count=3,
+            agm_dates=[
+                date(2023, 11, 30),
+                date(2024, 11, 30),
+                date(2026, 1, 15),
+            ],
             agm_history_verified=True,
             agm_history_evidence_ref="rjsc://agm-history",
             agm_history_verified_at=date(2026, 1, 16),
             agm_history_verified_by="reviewer-1",
             last_agm_date=date(2026, 1, 15),
             agm_held_this_cycle=True,
+            verified_fact_keys=frozenset({"incorporation_date"}),
         )
         output = rule_engine.__class__(today=date(2026, 1, 16)).evaluate(profile)
         calendar_gap = next(
@@ -297,7 +303,7 @@ class TestAGMRules:
             agm_held_this_cycle=True,
             verified_fact_keys=frozenset({"incorporation_date"}),
         )
-        output = engine_module.NLCRuleEngine(today=date(2027, 1, 16)).evaluate(profile)
+        output = engine_module.NLCRuleEngine(today=date(2028, 1, 2)).evaluate(profile)
         assert not any(
             flag.rule_id == "AGM-002" and flag.flag_code == "AGM_CALENDAR_YEAR_DEFAULT"
             for flag in output.flags
