@@ -924,7 +924,7 @@ SCORE_DEDUCTION_RULE_IDS: frozenset[str] = frozenset({
 # but not sufficient: legal_score_is_released(company) also requires scope parity and
 # source verification plus authorised product-owner disposition for every
 # RJSC-scoped product rule.
-LEGAL_SCORE_RELEASED: bool = os.getenv("LEGAL_SCORE_RELEASED", "false").strip().lower() in {"true", "1", "yes", "on"}
+LEGAL_SCORE_RELEASE_FORCE_OFF: bool = os.getenv("LEGAL_SCORE_RELEASE_FORCE_OFF", "true").strip().lower() in {"true", "1", "yes", "on"}
 
 
 def persisted_scoring_approval_snapshot_complete(company) -> bool:
@@ -969,7 +969,7 @@ def legal_score_is_released(company=None) -> bool:
     authorization sources; the runtime-loaded persisted proposition snapshot
     and its explicit register-level authorization fields are mandatory.
     """
-    if LEGAL_SCORE_RELEASED is not True or company is None:
+    if LEGAL_SCORE_RELEASE_FORCE_OFF is True or company is None:
         return False
     try:
         from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
