@@ -81,6 +81,10 @@ def _deadline_definition_has_current_approval(
 
     event = latest_event
     authentication = latest_authentication
+    event_date = _dhaka_date(event.created_at)
+    authentication_date = _dhaka_date(authentication.authenticated_at)
+    if event_date is None or authentication_date is None:
+        return False
     metadata = event.event_metadata or {}
     event_date = _dhaka_date(event.created_at)
     authentication_date = _dhaka_date(authentication.authenticated_at)
@@ -95,6 +99,7 @@ def _deadline_definition_has_current_approval(
         and event_date is not None
         and event_date <= as_of
         and authentication_date is not None
+        and event_date <= as_of
         and authentication_date <= as_of
         and authentication.authentication_status == "VERIFIED_PRIMARY_SOURCE"
         and authentication.source_id == source.id
@@ -189,6 +194,7 @@ async def load_deadline_registry(
 
     latest_events: dict[object, LegalRuleReleaseEvent] = {}
     latest_authentications: dict[object, LegalSourceAuthentication] = {}
+    latest_authentications: dict[tuple[object, str | None], LegalSourceAuthentication] = {}
     if definition_ids:
         event_rows = (
             await session.execute(

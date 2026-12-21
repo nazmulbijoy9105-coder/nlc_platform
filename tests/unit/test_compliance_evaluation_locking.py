@@ -25,6 +25,9 @@ async def test_evaluation_locks_before_building_fresh_profile(monkeypatch):
 
     async def execute(statement):
         sql = str(statement.compile(dialect=postgresql.dialect()))
+        if "nlc_lock_runtime_legal_propositions" in sql:
+            events.append("legal proposition lock")
+            return MagicMock()
         events.append("company lock")
         assert "companies" in sql and "FOR UPDATE" in sql
         return MagicMock()
@@ -38,7 +41,7 @@ async def test_evaluation_locks_before_building_fresh_profile(monkeypatch):
     with pytest.raises(ValueError, match="not found or inactive"):
         await ComplianceService(db).evaluate_company(company_id)
 
-    assert events == ["company lock", ("build_company_profile", True)]
+    assert events == ["legal proposition lock", "company lock", ("build_company_profile", True)]
 
 
 @pytest.mark.asyncio

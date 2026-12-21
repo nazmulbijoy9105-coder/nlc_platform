@@ -147,7 +147,25 @@ def test_auditor_anchor_lookup_uses_event_type_before_the_date_is_known():
         incorporation_date=date(2026, 1, 1),
         first_auditor_appointed=True,
         first_auditor_appointment_date=date(2026, 1, 20),
-        verified_fact_keys=frozenset({"incorporation_date", "first_auditor_appointment_date"}),
+        verified_fact_keys=frozenset({
+            "incorporation_date",
+            "first_auditor_appointed",
+            "first_auditor_appointment_date",
+        }),
+        verified_fact_context={
+            "incorporation_date": {
+                "document_id": "synthetic-incorporation-certificate",
+                "source_reference": "synthetic://incorporation-certificate",
+            },
+            "first_auditor_appointed": {
+                "document_id": "synthetic-auditor-appointment",
+                "source_reference": "synthetic://auditor-appointment",
+            },
+            "first_auditor_appointment_date": {
+                "document_id": "synthetic-auditor-appointment",
+                "source_reference": "synthetic://auditor-appointment",
+            },
+        },
     )
 
     with use_deadline_registry((unrelated, appointment)):
