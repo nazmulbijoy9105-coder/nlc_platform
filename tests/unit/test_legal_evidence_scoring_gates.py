@@ -54,18 +54,22 @@ def _controlled_complete_catalogue_release_for_scoring_mechanics(monkeypatch, re
 
     def synthetic_application(*_args, **_kwargs):
         return {"status": "READY_FOR_RULE_EVALUATION"}
-    for target in (legal_proposition, engine_module):
-        monkeypatch.setattr(
-            target, "proposition_authorization_status", synthetic_authorization
-        )
-        monkeypatch.setattr(
-            target,
-            "temporal_resolution_for_company_evaluation",
-            synthetic_temporal_resolution,
-        )
-        monkeypatch.setattr(
-            target, "assess_proposition_application", synthetic_application
-        )
+    # NLCRuleEngine imports these helpers locally from legal_proposition
+    # during evaluation. Keep the synthetic test release isolated to their
+    # defining module; do not create production aliases on the engine module.
+    monkeypatch.setattr(
+        legal_proposition,
+        "proposition_authorization_status",
+        synthetic_authorization,
+    )
+    monkeypatch.setattr(
+        legal_proposition,
+        "temporal_resolution_for_company_evaluation",
+        synthetic_temporal_resolution,
+    )
+    monkeypatch.setattr(
+        legal_proposition, "assess_proposition_application", synthetic_application
+    )
 
 
 def _profile(**overrides):
