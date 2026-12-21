@@ -2352,6 +2352,35 @@ class NLCRuleEngine:
                     deadline = deadline_due_date_for_rule(
                         "AGM-001", deadline_event_date, event_type=CalendarEventType.FIRST_AGM
                     )
+                    if deadline is not None and c.agm_extension_granted_until is not None:
+                        extension_verified = (
+                            c.agm_extension_verified is True
+                            and bool(c.agm_extension_evidence_ref)
+                            and c.agm_extension_verified_at is not None
+                            and bool(c.agm_extension_verified_by)
+                            and c.agm_extension_application_date is not None
+                        )
+                        application_days_after_deadline = (
+                            (c.agm_extension_application_date - deadline).days
+                            if c.agm_extension_application_date is not None else None
+                        )
+                        statutory_extension_limit = min(
+                            deadline + timedelta(days=90),
+                            date(deadline.year, 12, 31),
+                        )
+                        if (
+                            not extension_verified
+                            or application_days_after_deadline is None
+                            or application_days_after_deadline < 0
+                            or application_days_after_deadline > 30
+                            or c.agm_extension_granted_until < deadline
+                            or c.agm_extension_granted_until > statutory_extension_limit
+                        ):
+                            # An unsupported extension cannot be silently ignored
+                            # and converted into an adverse first-AGM finding.
+                            deadline = None
+                        else:
+                            deadline = c.agm_extension_granted_until
                     if deadline is None:
                         self._add_flag(ComplianceFlag(
                             rule_id="AGM-001", flag_code="FIRST_AGM_DEADLINE_UNRESOLVED",
