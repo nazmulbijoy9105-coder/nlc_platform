@@ -620,6 +620,10 @@ class CompanyProfile:
     catalogue_identity_conflicts: Dict[str, Dict[str, Any]] = field(default_factory=dict, repr=False)
     legal_proposition_registry: Mapping[str, Any] | None = field(default=None, repr=False)
     qualified_legal_reviewer_ids: frozenset[str] = field(default_factory=frozenset)
+    # These values must be populated from the persisted release register, never
+    # from request payloads or environment configuration. Defaults are closed.
+    legal_release_authorized: bool = False
+    scoring_release_authorized: bool = False
     legal_proposition_load_failed: bool = False
 
 @dataclass
