@@ -2323,6 +2323,38 @@ class NLCRuleEngine:
                     ]
                     if first_required_year is not None else []
                 )
+                historical_interval_gaps = []
+                for preceding_date, following_date in zip(
+                    verified_agm_dates, verified_agm_dates[1:]
+                ):
+                    interval_due = deadline_due_date_for_rule(
+                        "AGM-002", preceding_date,
+                        event_type=CalendarEventType.SUBSEQUENT_AGM,
+                    )
+                    if interval_due is not None and following_date > interval_due:
+                        historical_interval_gaps.append({
+                            "preceding_agm_date": preceding_date.isoformat(),
+                            "following_agm_date": following_date.isoformat(),
+                            "15_month_due_date": interval_due.isoformat(),
+                            "delay_days": (following_date - interval_due).days,
+                        })
+                if historical_interval_gaps:
+                    self._add_flag(ComplianceFlag(
+                        rule_id="AGM-002",
+                        flag_code="AGM_15_MONTH_INTERVAL_HISTORY_REQUIRES_COUNSEL",
+                        severity=Severity.NOT_EVALUATED,
+                        score_impact=0,
+                        revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                        description="The verified AGM date series contains one or more intervals exceeding 15 calendar months. Historical Registrar-extension records are not represented as a complete event-linked series, so the legal effect and any extension must be reviewed before an adverse finding.",
+                        statutory_basis="Section 81(1), Companies Act 1994 (Bangladesh)",
+                        detail={
+                            "historical_interval_gaps": historical_interval_gaps,
+                            "extension_history_complete": False,
+                            "legal_effect": "REQUIRES_LAWYER_JUDGMENT",
+                        },
+                        state=RuleState.REQUIRES_LAWYER_JUDGMENT,
+                        eval_state="UNKNOWN",
+                    ))
                 extension_crosses_calendar_year = (
                     c.agm_extension_granted_until is not None
                     and c.agm_extension_verified is True
