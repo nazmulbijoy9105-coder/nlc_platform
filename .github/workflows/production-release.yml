@@ -1,6 +1,4 @@
 name: DISABLED — legacy 0112–0132 production release (0146 rehearsal required)
- # Legacy disabled workflow name retained in history; this file exposes only the controlled release workflow.
-name: Controlled Production Release 0112 to 0132
 
 on:
   workflow_dispatch:
