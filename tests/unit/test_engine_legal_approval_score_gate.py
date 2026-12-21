@@ -17,7 +17,7 @@ def test_incomplete_persisted_approval_snapshot_withholds_score_even_if_switch_o
 ):
     import app.rule_engine.engine as engine_module
 
-    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASE_FORCE_OFF", False)
     monkeypatch.setattr(engine_module, "legal_score_is_released", lambda _company: True)
     company = CompanyProfile(
         company_id="approval-gate-test",
@@ -179,7 +179,7 @@ def test_release_requires_explicit_persisted_register_flags_and_force_on(monkeyp
         company_id="register-flags-test",
         company_name="Synthetic release-register test company",
     )
-    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASE_FORCE_OFF", False)
     # Missing register flags default to closed.
     assert engine_module.legal_score_is_released(company) is False
     company.legal_release_authorized = True
@@ -187,7 +187,7 @@ def test_release_requires_explicit_persisted_register_flags_and_force_on(monkeyp
     company.scoring_release_authorized = True
     # Empty/unreadable proposition snapshot still blocks release.
     assert engine_module.legal_score_is_released(company) is False
-    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASE_FORCE_OFF", True)
     assert engine_module.legal_score_is_released(company) is False
 
 
@@ -200,6 +200,6 @@ def test_environment_switch_cannot_authorize_release(monkeypatch):
         legal_release_authorized=True,
         scoring_release_authorized=True,
     )
-    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASE_FORCE_OFF", False)
     assert engine_module.legal_score_is_released(company) is False
 
