@@ -2209,3 +2209,20 @@ def test_annual_return_review_rules_are_not_suppressed_by_unverified_share_capit
     ar001 = next(flag for flag in output.flags if flag.rule_id == "AR-001")
     assert ar001.eval_state == "UNKNOWN"
     assert ar001.score_impact == 0
+
+
+def test_out_of_scope_inc006_is_never_emitted(rule_engine, build_profile):
+    output = rule_engine.evaluate(build_profile(
+        has_foreign_shareholder=True,
+        remittance_amount_usd=1000,
+        bida_registered=True,
+    ))
+    assert not any(flag.rule_id == "INC-006" for flag in output.flags)
+
+
+def test_out_of_scope_vat003_is_never_emitted(rule_engine, build_profile):
+    output = rule_engine.evaluate(build_profile(
+        vat_registered=True,
+        vat_annual_return_filed_for_fy=False,
+    ))
+    assert not any(flag.rule_id == "VAT-003" for flag in output.flags)
