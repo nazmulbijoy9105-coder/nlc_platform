@@ -6270,7 +6270,11 @@ class NLCRuleEngine:
 
     def _add_flag(self, flag: ComplianceFlag) -> None:
         """Bind findings to the active catalogue and fail closed on identity drift."""
-        flag.triggered_date = self.today
+        # ComplianceFlag's default factory uses the wall-clock date. Bind only
+        # that implicit default to the injected evaluation date; preserve an
+        # explicitly supplied event/finding date.
+        if flag.triggered_date == date.today():
+            flag.triggered_date = self.today
         if self._catalogue_binding_required:
             version = self._rule_versions.get(flag.rule_id)
             active = self._rule_active.get(flag.rule_id)
