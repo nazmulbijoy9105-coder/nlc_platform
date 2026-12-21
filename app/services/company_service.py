@@ -282,6 +282,10 @@ def _agm_history_summary(active_agms, history_marker_verified: bool) -> dict:
         "annual_list_meetings_by_calendar_year": annual_list_meetings_by_calendar_year,
         "agm_history_verified": history_verified,
         "agm_count": len(verified_held_agms) if history_verified else None,
+        "agm_dates": (
+            sorted(row.agm_date for row in verified_held_agms)
+            if history_verified else []
+        ),
         "last_agm_date": last_verified_agm_date,
         "first_agm_date": (
             first_verified_agm.agm_date
@@ -1286,6 +1290,7 @@ class CompanyService(BaseService[Company]):
 
             # AGM State
             "agm_count": agm_count,
+            "agm_dates": agm_history["agm_dates"],
             "last_agm_date": last_verified_agm_date,
             "annual_list_anchor_date": (
                 annual_list_anchor_row.agm_date if annual_list_anchor_row else None
