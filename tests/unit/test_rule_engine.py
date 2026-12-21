@@ -1659,7 +1659,7 @@ class TestUntestedRules:
     def test_INC004_triggers(self, rule_engine, build_profile):
         assert_flag_triggered(rule_engine.evaluate(build_profile(paid_up_capital_bdt=200000, authorized_capital_bdt=100000)), "INC-004")
 
-    def test_SH002_triggers(self, rule_engine, build_profile):
+    def test_SH002_is_evidence_backed_and_non_scoring(self, rule_engine, build_profile):
         profile = build_profile(share_compliance_events=[ShareComplianceEventEvidence(
             event_reference="ALLOTMENT-TEST-005",
             event_type="ALLOTMENT",
@@ -1670,7 +1670,29 @@ class TestUntestedRules:
             certificate_status_verified=True,
             certificate_evidence_ref="evidence://company/certificate-register",
         )])
-        assert_flag_triggered(rule_engine.evaluate(profile), "SH-002")
+        output = rule_engine.evaluate(profile)
+        flag = next(flag for flag in output.flags if flag.rule_id == "SH-002")
+        assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
+        assert flag.eval_state == "UNKNOWN"
+        assert flag.severity == Severity.NOT_EVALUATED
+        assert flag.score_impact == 0
+        assert flag.detail["event_reference"] == "ALLOTMENT-TEST-005"
+        assert flag.detail["certificate_evidence_ref"] == (
+            "evidence://company/certificate-register"
+        )
+
+    def test_missing_statutory_evidence_contract_fails_closed(self, rule_engine):
+        flag = ComplianceFlag(
+            rule_id="ZZZ-999",
+            flag_code="UNKNOWN_RULE_EVIDENCE_CONTRACT_TEST",
+            severity=Severity.NOT_EVALUATED,
+            score_impact=0,
+            revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+            description="Test-only unresolved statutory evidence contract.",
+            statutory_basis="Unverified test basis",
+        )
+        with pytest.raises(RuntimeError, match="Missing statutory evidence contract"):
+            rule_engine._add_flag(flag)
 
     def test_SH003_triggers(self, rule_engine, build_profile):
         profile = build_profile(share_compliance_events=[ShareComplianceEventEvidence(
