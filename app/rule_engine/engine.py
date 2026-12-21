@@ -209,6 +209,9 @@ class ShareComplianceEventEvidence:
     certificate_status_verified: bool = False
     certificate_issue_date: date | None = None
     certificate_evidence_ref: str | None = None
+    conditions_of_issue_exception: bool | None = None
+    conditions_of_issue_verified: bool = False
+    conditions_of_issue_evidence_ref: str | None = None
 
 
 @dataclass
@@ -3618,7 +3621,12 @@ class NLCRuleEngine:
                 event.event_type in {"ALLOTMENT", "TRANSFER_REGISTERED"}
                 and event.certificate_status_verified
                 and event.certificate_issued is False
-                and event.event_date <= self.today
+                and event.event_date + timedelta(days=90) < self.today
+                and not (
+                    event.conditions_of_issue_verified
+                    and event.conditions_of_issue_exception is True
+                    and bool(event.conditions_of_issue_evidence_ref)
+                )
             ):
                 overdue_certificates.append((event, delay))
 
@@ -3678,15 +3686,22 @@ class NLCRuleEngine:
                     f"Verified {event.event_type.lower()} event {event.event_reference} "
                     "has a certificate-status issue requiring counsel review. The profile field "
                     "does not establish whether the certificate was prepared and kept ready for "
-                    "delivery; this partial rule is informational only and determines no breach."
+                    "delivery. Section 158(1) allows conditions of issue to provide otherwise; "
+                    "the exception must be checked before any conclusion. This is a company-to-"
+                    "member duty, not an RJSC filing, and this prompt is non-scoring."
                 ),
-                statutory_basis="Section 158, Companies Act 1994 (Bangladesh)",
+                statutory_basis="Section 158(1), Companies Act 1994 (Bangladesh)",
                 state=RuleState.REQUIRES_LAWYER_JUDGMENT,
                 eval_state="UNKNOWN",
                 detail={
                     "event_reference": event.event_reference,
                     "event_type": event.event_type,
                     "event_date": event.event_date.isoformat(),
+                    "deadline_candidate": (event.event_date + timedelta(days=90)).isoformat(),
+                    "deadline_basis": "90_CALENDAR_DAYS_SUBJECT_TO_CONDITIONS_OF_ISSUE",
+                    "conditions_of_issue_exception": event.conditions_of_issue_exception,
+                    "conditions_of_issue_verified": event.conditions_of_issue_verified,
+                    "conditions_of_issue_evidence_ref": event.conditions_of_issue_evidence_ref,
                     "delay_days": delay,
                     "certificate_evidence_ref": event.certificate_evidence_ref,
                     "overdue_event_count": len(overdue_certificates),
