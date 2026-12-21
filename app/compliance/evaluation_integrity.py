@@ -11,17 +11,15 @@ import json
 import re
 from typing import Any
 
-from sqlalchemy import select
-
-from app.models.compliance import ComplianceEvaluationRun
-from app.compliance.rule_outcome_ledger import hash_rule_outcomes_snapshot
-
 from canonical_architecture.rjsc_scope import (
     RJSC_RULE_SCOPE,
     RJSC_SCOPE_VERSION,
-    is_rjsc_rule_in_scope,
 )
 from canonical_architecture.scoring_spec import SCORING_SPEC_VERSION
+from sqlalchemy import select
+
+from app.compliance.rule_outcome_ledger import hash_rule_outcomes_snapshot
+from app.models.compliance import ComplianceEvaluationRun
 
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 _UNMAPPED_SOURCE = "ENGINE_FINDING_WITHOUT_ACTIVE_CATALOGUE_RULE"
@@ -117,11 +115,9 @@ def evaluation_run_integrity_problems(run: Any) -> list[str]:
             if scoped_rows:
                 if len(scoped_rows) != len(outcomes) or any(
                     item.get("scope_version") != RJSC_SCOPE_VERSION
-                    or item.get("scope_class") != (
-                        "IN_SCOPE_RJSC"
-                        if is_rjsc_rule_in_scope(item["rule_id"])
-                        else "OUT_OF_SCOPE"
-                    )
+                    or item.get("scope_class") != RJSC_RULE_SCOPE.get(
+                        item["rule_id"], {}
+                    ).get("scope_class")
                     for item in outcomes
                 ):
                     problems.append("RJSC_SCOPE_IDENTITY_MISMATCH")
@@ -145,6 +141,7 @@ def evaluation_run_integrity_problems(run: Any) -> list[str]:
                 _UNMAPPED_SOURCE,
                 "CATALOGUE_IDENTITY_CONFLICT_NOT_ATTRIBUTED",
                 "OUT_OF_SCOPE",
+                "PARTIAL_INFORMATION_ONLY",
             }
             if any(item.get("assessment_source") not in allowed_sources for item in outcomes):
                 problems.append("RULE_OUTCOME_SOURCE_UNRECOGNIZED")
@@ -167,6 +164,22 @@ def evaluation_run_integrity_problems(run: Any) -> list[str]:
                             or item.get("identity_conflicts")
                         ):
                             problems.append("RJSC_OUT_OF_SCOPE_OUTCOME_MALFORMED")
+                            break
+                        continue
+                    if source == "PARTIAL_INFORMATION_ONLY":
+                        if (
+                            item.get("scope_class") != "PARTIAL"
+                            or item.get("outcome_state") not in {"NOT_EVALUATED", "REQUIRES_LEGAL_REVIEW"}
+                            or item.get("applicability_status") != "UNKNOWN"
+                            or item.get("identity_conflicts")
+                            or any(
+                                finding.get("scope") != "PARTIAL"
+                                or finding.get("evaluation_state") != "REQUIRES_LEGAL_REVIEW"
+                                or finding.get("reason") != "PARTIAL_SCOPE_NON_SCORING"
+                                for finding in findings
+                            )
+                        ):
+                            problems.append("RJSC_PARTIAL_INFORMATION_OUTCOME_MALFORMED")
                             break
                         continue
                     if source == "NO_FINDING_EMITTED_NOT_PROOF_OF_COMPLIANCE" and findings:
@@ -239,6 +252,25 @@ def evaluation_run_integrity_problems(run: Any) -> list[str]:
     elif not _SHA256_RE.fullmatch(score_hash):
         problems.append("SCORE_HASH_MALFORMED")
 
+    snapshot = getattr(run, "score_breakdown_snapshot", None)
+    if (
+        isinstance(snapshot, dict)
+        and type(snapshot.get("snapshot_schema_version")) is int
+        and snapshot["snapshot_schema_version"] >= 3
+    ):
+        for field_name, problem_code in (
+            ("rule_registry_hash", "RULE_REGISTRY_HASH_MISSING_OR_MISMATCH"),
+            ("deadline_table_hash", "DEADLINE_TABLE_HASH_MISSING_OR_MISMATCH"),
+        ):
+            persisted_hash = getattr(run, field_name, None)
+            snapshot_hash = snapshot.get(field_name)
+            if (
+                not isinstance(persisted_hash, str)
+                or not _SHA256_RE.fullmatch(persisted_hash)
+                or persisted_hash != snapshot_hash
+            ):
+                problems.append(problem_code)
+
     previous_hash = getattr(run, "previous_hash", None)
     if previous_hash is not None and (
         not isinstance(previous_hash, str) or not _SHA256_RE.fullmatch(previous_hash)
@@ -301,17 +333,22 @@ def evaluation_run_integrity_problems(run: Any) -> list[str]:
             schema_version = score_breakdown_snapshot.get("snapshot_schema_version")
             snapshot_keys = set(score_breakdown_snapshot)
 
-            # Strict shape: only exact allowed key sets, and schema must be int 1.
-            # Any extra key (raw_total, category_deductions, ...), wrong type for
-            # schema_version, or schema_version != 1 is invalid for NOT_RELEASED.
+            # Schema 1 preserves historical withheld snapshots. Schema 3 adds
+            # the exact rule-registry and deadline-table hashes; no score data
+            # or unapproved legal finding is permitted in either shape.
+            schema3_fields = versioned_fields | {
+                "rule_registry_hash", "deadline_table_hash",
+            }
             valid_shape = (
                 type(schema_version) is int
-                and schema_version == 1
-                and snapshot_keys in (legacy_v1_fields, versioned_fields)
+                and (
+                    (schema_version == 1 and snapshot_keys in (legacy_v1_fields, versioned_fields))
+                    or (schema_version == 3 and snapshot_keys == schema3_fields)
+                )
             )
 
             version_fields_ok = True
-            if snapshot_keys == versioned_fields:
+            if snapshot_keys in (versioned_fields, schema3_fields):
                 version_fields_ok = (
                     score_breakdown_snapshot.get("engine_version") == engine_version
                     and score_breakdown_snapshot.get("rjsc_scope_version") == RJSC_SCOPE_VERSION
@@ -319,6 +356,13 @@ def evaluation_run_integrity_problems(run: Any) -> list[str]:
                     and isinstance(score_breakdown_snapshot.get("ilrmf_version"), str)
                     and bool(score_breakdown_snapshot.get("ilrmf_version"))
                     and score_breakdown_snapshot.get("ilrmf_version") == _current_ilrmf_version()
+                )
+            if schema_version == 3:
+                version_fields_ok = version_fields_ok and all(
+                    isinstance(score_breakdown_snapshot.get(field_name), str)
+                    and _SHA256_RE.fullmatch(score_breakdown_snapshot[field_name])
+                    and score_breakdown_snapshot[field_name] == getattr(run, field_name, None)
+                    for field_name in ("rule_registry_hash", "deadline_table_hash")
                 )
 
             if (

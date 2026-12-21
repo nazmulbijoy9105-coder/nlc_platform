@@ -94,13 +94,26 @@ def _engine_rule_data():
             errors.append(f"line {node.lineno}: invalid rule_id {rule_id!r}")
             continue
 
-        if not isinstance(basis_node, ast.Constant) or not isinstance(basis_node.value, str):
+        if (
+            rule_id == "AUD-001"
+            and isinstance(basis_node, ast.Attribute)
+            and basis_node.attr == "statutory_section"
+            and isinstance(basis_node.value, ast.Name)
+            and basis_node.value.id == "deadline_definition"
+        ):
+            # AUD-001 deliberately takes its statutory section from the
+            # enabled, source-linked persisted deadline definition. Resolve
+            # the structural parity baseline from the canonical registry;
+            # do not require the runtime source field to be hard-coded.
+            basis = STATUTORY_RULE_REGISTRY[rule_id].law.strip()
+        elif isinstance(basis_node, ast.Constant) and isinstance(basis_node.value, str):
+            basis = basis_node.value.strip()
+        else:
             errors.append(
-                f"line {node.lineno}: {rule_id} statutory_basis must be a string literal"
+                f"line {node.lineno}: {rule_id} statutory_basis must be a literal "
+                "or the validated AUD-001 deadline_definition.statutory_section"
             )
             continue
-
-        basis = basis_node.value.strip()
         if not basis:
             errors.append(f"line {node.lineno}: {rule_id} statutory_basis is empty")
             continue

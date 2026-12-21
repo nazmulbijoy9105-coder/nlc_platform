@@ -1,58 +1,34 @@
 """Integration contract for the 0125 AGM-001 reconciliation.
 
-The CI PostgreSQL job applies Alembic from an empty database before running
-integration tests. These assertions inspect the persisted migration result,
-not source-code snippets.
+Migration before-images are inspected with the isolated test administrator,
+not the restricted application role whose RLS policy intentionally hides
+migration-only history rows.
 """
 from __future__ import annotations
 
 import json
-
+import pytest
 from sqlalchemy import text
+
+pytestmark = pytest.mark.integration
 
 
 LEGACY_BASIS = "Section 81, Companies Act 1994 (Bangladesh)"
 CANONICAL_BASIS = "Section 81(1), Companies Act 1994 (Bangladesh)"
 MIGRATION_REVISION = "0125_reconcile_agm001_statutory_basis"
 
-# Every legal_rules column at 0125; the before-image is to_jsonb(rule).
-BEFORE_IMAGE_FIELDS = frozenset(
-    {
-        "id",
-        "rule_id",
-        "rule_name",
-        "rule_type",
-        "statutory_basis",
-        "statutory_effective_date",
-        "description",
-        "verification_status",
-        "verified_by",
-        "verified_at",
-        "verification_notes",
-        "rule_condition",
-        "default_severity",
-        "score_impact",
-        "revenue_tier",
-        "is_black_override",
-        "rule_version",
-        "is_active",
-        "created_by",
-        "last_modified_by",
-        "last_modified_at",
-        "created_at",
-        "updated_at",
-    }
-)
-MIGRATION_MUTATED_FIELDS = frozenset(
-    {
-        "statutory_basis",
-        "description",
-        "rule_condition",
-        "rule_version",
-        "last_modified_at",
-        "updated_at",
-    }
-)
+BEFORE_IMAGE_FIELDS = frozenset({
+    "id", "rule_id", "rule_name", "rule_type", "statutory_basis",
+    "statutory_effective_date", "description", "verification_status",
+    "verified_by", "verified_at", "verification_notes", "rule_condition",
+    "default_severity", "score_impact", "revenue_tier", "is_black_override",
+    "rule_version", "is_active", "created_by", "last_modified_by",
+    "last_modified_at", "created_at", "updated_at",
+})
+MIGRATION_MUTATED_FIELDS = frozenset({
+    "statutory_basis", "description", "rule_condition", "rule_version",
+    "last_modified_at", "updated_at",
+})
 
 
 def _json_object(value):
@@ -144,9 +120,7 @@ async def test_0125_persists_complete_agm001_before_image_and_version(migration_
     before_0128 = _json_object(history_0128["previous_definition"])
     assert history_0128["actor_type"] == "MIGRATION"
     assert history_0128["changed_by"] is None
-    assert history_0128["migration_revision"] == (
-        "0128_agm001_calendar_month_definition"
-    )
+    assert history_0128["migration_revision"] == "0128_agm001_calendar_month_definition"
     assert history_0128["change_reason"]
     assert history_0128["version"] == version_after_0125
     assert set(before_0128) == BEFORE_IMAGE_FIELDS
@@ -172,10 +146,6 @@ async def test_0125_persists_complete_agm001_before_image_and_version(migration_
             "agm_history_verified == True AND agm_count == 0 AND "
             "today > add_calendar_months(incorporation_date, 18)"
         ),
-        "data_points": [
-            "agm_history_verified",
-            "incorporation_date",
-            "agm_count",
-        ],
+        "data_points": ["agm_history_verified", "incorporation_date", "agm_count"],
     }
     assert current["is_active"] is True

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import UTC, date, datetime
+from typing import Any
 
 from sqlalchemy import func, or_, select, text, update
 from sqlalchemy.orm import selectinload
@@ -265,8 +266,19 @@ def _agm_history_summary(active_agms, history_marker_verified: bool) -> dict:
         max((row.agm_date for row in verified_held_agms), default=None)
         if history_verified else None
     )
+    # Section 36 uses the first or only ordinary general meeting in each
+    # calendar year. Preserve the event's own evidence rather than substituting
+    # last_verified_agm_date or an accounting financial-year label.
+    annual_list_meetings_by_calendar_year: dict[int, Any] = {}
+    if history_verified:
+        for row in verified_held_agms:
+            year = row.agm_date.year
+            existing = annual_list_meetings_by_calendar_year.get(year)
+            if existing is None or row.agm_date < existing.agm_date:
+                annual_list_meetings_by_calendar_year[year] = row
     return {
         "annual_agms": annual_agms,
+        "annual_list_meetings_by_calendar_year": annual_list_meetings_by_calendar_year,
         "agm_history_verified": history_verified,
         "agm_count": len(verified_held_agms) if history_verified else None,
         "last_agm_date": last_verified_agm_date,
@@ -381,6 +393,12 @@ class CompanyService(BaseService[Company]):
         Create a new company with optional initial directors and shareholders.
         Triggers full-text search vector via DB trigger.
         """
+        # Defence in depth: callers other than the HTTP API must obey NLC scope.
+        if str(getattr(company_type, "value", company_type)).upper() != CompanyType.PRIVATE_LIMITED.value:
+            raise ValueError(
+                "NLC accepts only PRIVATE_LIMITED companies; ONE_PERSON is a separate statutory category."
+            )
+
         # Commercial default: If not provided, default FY end to Dec 31 of incorporation year
         if financial_year_end is None:
             financial_year_end = date(incorporation_date.year, 12, 31)
@@ -438,6 +456,118 @@ class CompanyService(BaseService[Company]):
         await self.db.refresh(company)
         return company
 
+    async def revoke_private_company_classification(
+        self,
+        company_id: uuid.UUID,
+    ) -> Company:
+        """Fail closed when the Articles or membership basis needs re-review."""
+        result = await self.db.execute(
+            select(Company)
+            .where(
+                Company.id == company_id,
+                Company.company_type == CompanyType.PRIVATE_LIMITED,
+            )
+            .with_for_update()
+        )
+        company = result.scalar_one_or_none()
+        if company is None:
+            raise ValueError("Only an existing PRIVATE_LIMITED company can be reviewed in NLC.")
+
+        company.private_company_share_transfer_restriction_verified = False
+        company.private_company_share_transfer_restriction_evidence_ref = None
+        company.private_company_public_invitation_prohibition_verified = False
+        company.private_company_public_invitation_prohibition_evidence_ref = None
+        company.private_company_member_limit_verified = False
+        company.private_company_member_count = None
+        company.private_company_member_limit_evidence_ref = None
+        company.private_company_employee_exclusion_verified = False
+        company.private_company_joint_holders_counted_once_verified = False
+        company.private_company_opc_exclusion_verified = False
+        company.private_company_opc_exclusion_evidence_ref = None
+        company.private_company_formation_minimum_verified = False
+        company.private_company_classification_verified_at = None
+        company.private_company_classification_verified_by = None
+        await invalidate_company_score(self.db, company_id)
+        await self.db.flush()
+        await self.db.refresh(company)
+        return company
+
+    async def record_private_company_classification(
+        self,
+        company_id: uuid.UUID,
+        *,
+        articles_share_transfer_restriction_verified: bool,
+        articles_public_invitation_prohibition_verified: bool,
+        member_limit_verified: bool,
+        employee_members_excluded: bool,
+        joint_holders_counted_once: bool,
+        one_person_company_excluded_verified: bool,
+        formation_by_two_or_more_persons_verified: bool,
+        member_count: int,
+        articles_evidence_ref: str,
+        member_register_evidence_ref: str,
+        company_registration_evidence_ref: str,
+        reviewed_by: uuid.UUID,
+    ) -> Company:
+        """Persist a reviewer-backed Companies Act section 2(1)(t) classification."""
+        confirmations = (
+            articles_share_transfer_restriction_verified,
+            articles_public_invitation_prohibition_verified,
+            member_limit_verified,
+            employee_members_excluded,
+            joint_holders_counted_once,
+            one_person_company_excluded_verified,
+            formation_by_two_or_more_persons_verified,
+        )
+        if any(value is not True for value in confirmations):
+            raise ValueError(
+                "Private-company classification requires all section 2(1)(t) criteria to be verified."
+            )
+        if not 1 <= member_count <= 50:
+            raise ValueError(
+                "The verified member count must be between 1 and 50, excluding employees and counting joint holders once."
+            )
+        if (
+            not articles_evidence_ref.strip()
+            or not member_register_evidence_ref.strip()
+            or not company_registration_evidence_ref.strip()
+        ):
+            raise ValueError(
+                "Articles, register-of-members and RJSC incorporation evidence references are required."
+            )
+
+        result = await self.db.execute(
+            select(Company)
+            .where(
+                Company.id == company_id,
+                Company.company_type == CompanyType.PRIVATE_LIMITED,
+            )
+            .with_for_update()
+        )
+        company = result.scalar_one_or_none()
+        if company is None:
+            raise ValueError("Only an existing PRIVATE_LIMITED company can be classified in NLC.")
+
+        reviewed_at = datetime.now(UTC)
+        company.private_company_share_transfer_restriction_verified = True
+        company.private_company_share_transfer_restriction_evidence_ref = articles_evidence_ref.strip()
+        company.private_company_public_invitation_prohibition_verified = True
+        company.private_company_public_invitation_prohibition_evidence_ref = articles_evidence_ref.strip()
+        company.private_company_member_limit_verified = True
+        company.private_company_member_count = member_count
+        company.private_company_member_limit_evidence_ref = member_register_evidence_ref.strip()
+        company.private_company_employee_exclusion_verified = True
+        company.private_company_joint_holders_counted_once_verified = True
+        company.private_company_opc_exclusion_verified = True
+        company.private_company_formation_minimum_verified = True
+        company.private_company_opc_exclusion_evidence_ref = company_registration_evidence_ref.strip()
+        company.private_company_classification_verified_at = reviewed_at
+        company.private_company_classification_verified_by = reviewed_by
+        await invalidate_company_score(self.db, company_id)
+        await self.db.flush()
+        await self.db.refresh(company)
+        return company
+
     # ── READ ──────────────────────────────────────────────────────
 
     async def get_with_relations(
@@ -468,7 +598,10 @@ class CompanyService(BaseService[Company]):
                 selectinload(Company.engagements),
                 selectinload(Company.statutory_registers),
             )
-            .where(Company.id == company_id)
+            .where(
+                Company.id == company_id,
+                Company.company_type == CompanyType.PRIVATE_LIMITED,
+            )
         )
         if refresh:
             statement = statement.execution_options(populate_existing=True)
@@ -482,7 +615,8 @@ class CompanyService(BaseService[Company]):
         """Fetch company by RJSC registration number (unique)."""
         result = await self.db.execute(
             select(Company).where(
-                Company.registration_number == registration_number.strip().upper()
+                Company.registration_number == registration_number.strip().upper(),
+                Company.company_type == CompanyType.PRIVATE_LIMITED,
             )
         )
         return result.scalar_one_or_none()
@@ -508,7 +642,11 @@ class CompanyService(BaseService[Company]):
         company_ids_filter: used for client roles (from JWT).
         search: full-text search on company name or registration number.
         """
-        filters: list[ColumnElement[bool]] = [Company.is_active.is_(True)]
+        # Portfolio and dashboard queries expose only the supported product entity.
+        filters: list[ColumnElement[bool]] = [
+            Company.is_active.is_(True),
+            Company.company_type == CompanyType.PRIVATE_LIMITED,
+        ]
 
         if risk_band:
             filters.append(Company.current_risk_band == risk_band)  # type: ignore
@@ -667,6 +805,7 @@ class CompanyService(BaseService[Company]):
                     FROM companies c
                     LEFT JOIN latest_run lr ON lr.company_id = c.id
                     WHERE c.is_active IS TRUE
+                      AND c.company_type::text = 'PRIVATE_LIMITED'
                     """
                     + scope
                     + """
@@ -708,6 +847,11 @@ class CompanyService(BaseService[Company]):
                 SELECT d.*
                 FROM vw_upcoming_deadlines d
                 WHERE d.days_remaining <= :days
+                  AND EXISTS (
+                      SELECT 1 FROM companies c
+                      WHERE c.id = d.company_id
+                        AND c.company_type::text = 'PRIVATE_LIMITED'
+                  )
                 ORDER BY d.days_remaining
                 """
             )
@@ -722,6 +866,11 @@ class CompanyService(BaseService[Company]):
                 SELECT d.*
                 FROM vw_upcoming_deadlines d
                 WHERE d.days_remaining <= :days
+                  AND EXISTS (
+                      SELECT 1 FROM companies c
+                      WHERE c.id = d.company_id
+                        AND c.company_type::text = 'PRIVATE_LIMITED'
+                  )
                   AND (
                       (:include_assigned_staff IS TRUE AND EXISTS (
                           SELECT 1 FROM companies c
@@ -760,6 +909,11 @@ class CompanyService(BaseService[Company]):
                 FROM vw_upcoming_deadlines d
                 WHERE public.nlc_current_user_principal() = 'ADMIN'
                   AND d.days_remaining BETWEEN 0 AND :days
+                  AND EXISTS (
+                      SELECT 1 FROM companies c
+                      WHERE c.id = d.company_id
+                        AND c.company_type::text = 'PRIVATE_LIMITED'
+                  )
                 ORDER BY d.days_remaining
                 """
             ),
@@ -813,7 +967,11 @@ class CompanyService(BaseService[Company]):
     # ── RULE ENGINE PROFILE BUILDER ───────────────────────────────
 
     async def build_company_profile(
-        self, company_id: uuid.UUID, *, refresh: bool = False
+        self,
+        company_id: uuid.UUID,
+        *,
+        refresh: bool = False,
+        as_of_date: date | None = None,
     ) -> dict | None:
         """
         Assemble a CompanyProfile dict for the rule engine from verified DB data.
@@ -827,6 +985,7 @@ class CompanyService(BaseService[Company]):
         company = await self.get_with_relations(company_id, refresh=refresh)
         if not company:
             return None
+        assessment_date = as_of_date or date.today()
 
         director_count_result = await self.db.execute(
             select(func.count(Director.id)).where(
@@ -857,6 +1016,9 @@ class CompanyService(BaseService[Company]):
         first_agm_date_verified_at = agm_history["first_agm_date_verified_at"]
         first_agm_date_verified_by = agm_history["first_agm_date_verified_by"]
         annual_agms = agm_history["annual_agms"]
+        annual_list_anchor_row = agm_history[
+            "annual_list_meetings_by_calendar_year"
+        ].get(assessment_date.year)
         latest_financial_year = max((row.financial_year for row in annual_agms), default=None)
         latest_year_rows = [
             row for row in annual_agms if row.financial_year == latest_financial_year
@@ -864,7 +1026,7 @@ class CompanyService(BaseService[Company]):
         latest_agm = latest_year_rows[0] if len(latest_year_rows) == 1 else None
         current_year_rows = [
             row for row in annual_agms
-            if row.financial_year == date.today().year and row.agm_type == "ANNUAL"
+            if row.financial_year == assessment_date.year and row.agm_type == "ANNUAL"
         ]
         current_cycle_agm = current_year_rows[0] if len(current_year_rows) == 1 else None
         current_cycle_verified = bool(
@@ -878,6 +1040,20 @@ class CompanyService(BaseService[Company]):
         # ── Audit State ───────────────────────────────────────────
         audits_sorted = sorted(company.audits, key=lambda a: a.financial_year, reverse=True)
         latest_audit = audits_sorted[0] if audits_sorted else None
+        accounts_agm_rows = [
+            row for row in annual_agms
+            if latest_audit is not None
+            and row.financial_year == latest_audit.financial_year
+        ]
+        accounts_agm_row = accounts_agm_rows[0] if len(accounts_agm_rows) == 1 else None
+        accounts_agm_verified = bool(
+            agm_history_verified
+            and accounts_agm_row is not None
+            and accounts_agm_row.agm_held_verified is True
+            and accounts_agm_row.agm_held_evidence_ref
+            and accounts_agm_row.agm_held_verified_at is not None
+            and accounts_agm_row.agm_held_verified_by is not None
+        )
 
         agm_profile_evidence = _agm_profile_evidence(latest_agm, company.company_type)
 
@@ -886,6 +1062,14 @@ class CompanyService(BaseService[Company]):
             company.annual_returns, key=lambda r: r.financial_year, reverse=True
         )
         latest_return = returns_sorted[0] if returns_sorted else None
+        annual_list_return = next(
+            (
+                row for row in company.annual_returns
+                if annual_list_anchor_row is not None
+                and row.financial_year == annual_list_anchor_row.financial_year
+            ),
+            None,
+        )
         unfiled_returns = len([r for r in company.annual_returns if r.is_default])
 
         # ── Director Changes ──────────────────────────────────────
@@ -906,12 +1090,45 @@ class CompanyService(BaseService[Company]):
                 and d.consent_verified_at
                 and d.consent_verified_by
             )
+            director_status = getattr(d.director_status, "value", d.director_status)
+            director_event = {
+                "ACTIVE": ("appointment", d.appointment_date),
+                "RESIGNED": ("resignation", d.departure_date),
+                "REMOVED": ("removal", d.departure_date),
+                "DECEASED": ("death", d.departure_date),
+            }.get(str(director_status).upper())
+            if director_event is None:
+                continue
+            event_type, event_date = director_event
+            event_date_verified = (
+                d.appointment_date_verified is True
+                and bool(d.appointment_date_evidence_ref)
+                and d.appointment_date_verified_at is not None
+                and d.appointment_date_verified_by is not None
+                if event_type == "appointment"
+                else d.departure_date_verified is True
+                and bool(d.departure_date_evidence_ref)
+                and d.departure_date_verified_at is not None
+                and d.departure_date_verified_by is not None
+            )
+            event_date_evidence_ref = (
+                d.appointment_date_evidence_ref
+                if event_type == "appointment" and event_date_verified
+                else d.departure_date_evidence_ref
+                if event_type != "appointment" and event_date_verified
+                else None
+            )
             director_changes.append(DirectorChange(
                 director_id=str(d.id),
-                event_type="appointment" if d.director_status.value == "ACTIVE" else "resignation",
-                event_date=d.appointment_date or d.departure_date or date.today(),
+                event_type=event_type,
+                event_date=event_date,
+                event_date_verified=event_date_verified,
+                event_date_evidence_ref=event_date_evidence_ref,
                 form_filed=d.form_xii_filed if form_xii_verified else None,
-                form_filed_date=d.form_xii_filed_date if form_xii_verified else None,
+                form_filed_date=(
+                    d.appointment_filed_date if event_type == "appointment"
+                    else d.departure_filed_date
+                ) if form_xii_verified else None,
                 form_type="XII",
                 form_filed_verified=form_xii_verified,
                 form_filed_evidence_ref=d.form_xii_evidence_ref if form_xii_verified else None,
@@ -1030,6 +1247,30 @@ class CompanyService(BaseService[Company]):
             "company_id":   str(company.id),
             "company_name": company.company_name,
             "company_type": company.company_type,
+            "private_company_classification_review_required": True,
+            "private_company_classification_verified": bool(
+                company.private_company_share_transfer_restriction_verified is True
+                and company.private_company_share_transfer_restriction_evidence_ref
+                and company.private_company_public_invitation_prohibition_verified is True
+                and company.private_company_public_invitation_prohibition_evidence_ref
+                and company.private_company_member_limit_verified is True
+                and company.private_company_employee_exclusion_verified is True
+                and company.private_company_joint_holders_counted_once_verified is True
+                and company.private_company_opc_exclusion_verified is True
+                and company.private_company_formation_minimum_verified is True
+                and company.private_company_opc_exclusion_evidence_ref
+                and company.private_company_member_count is not None
+                and 1 <= company.private_company_member_count <= 50
+                and company.private_company_member_limit_evidence_ref
+                and company.private_company_classification_verified_at is not None
+                and company.private_company_classification_verified_by is not None
+            ),
+            "private_company_classification_evidence_refs": {
+                "articles_share_transfer_restriction": company.private_company_share_transfer_restriction_evidence_ref or "",
+                "articles_public_invitation_prohibition": company.private_company_public_invitation_prohibition_evidence_ref or "",
+                "register_of_members": company.private_company_member_limit_evidence_ref or "",
+                "rjsc_incorporation_and_opc_exclusion": company.private_company_opc_exclusion_evidence_ref or "",
+            },
             "charges": charge_events,
 
             # Dates
@@ -1039,6 +1280,72 @@ class CompanyService(BaseService[Company]):
             # AGM State
             "agm_count": agm_count,
             "last_agm_date": last_verified_agm_date,
+            "annual_list_anchor_date": (
+                annual_list_anchor_row.agm_date if annual_list_anchor_row else None
+            ),
+            "annual_list_anchor_verified": bool(
+                agm_history_verified and annual_list_anchor_row is not None
+            ),
+            "annual_list_anchor_evidence_ref": (
+                annual_list_anchor_row.agm_held_evidence_ref
+                if annual_list_anchor_row else None
+            ),
+            "first_annual_list_filed": (
+                company.first_annual_list_filed
+                if company.first_annual_list_status_verified else None
+            ),
+            "first_annual_list_filed_date": (
+                company.first_annual_list_filed_date
+                if company.first_annual_list_status_verified else None
+            ),
+            "first_annual_list_status_verified": bool(
+                company.first_annual_list_status_verified
+                and company.first_annual_list_filed is not None
+                and company.first_annual_list_status_evidence_ref
+                and company.first_annual_list_status_verified_at
+                and company.first_annual_list_status_verified_by
+            ),
+            "first_annual_list_status_evidence_ref": (
+                company.first_annual_list_status_evidence_ref
+                if company.first_annual_list_status_verified else None
+            ),
+            "first_annual_list_status_verified_at": (
+                company.first_annual_list_status_verified_at.date()
+                if company.first_annual_list_status_verified_at else None
+            ),
+            "first_annual_list_status_verified_by": (
+                str(company.first_annual_list_status_verified_by)
+                if company.first_annual_list_status_verified_by else None
+            ),
+            "annual_list_filed": (
+                annual_list_return.filed_date is not None
+                if annual_list_return is not None else None
+            ),
+            "annual_list_filed_date": (
+                annual_list_return.filed_date if annual_list_return is not None else None
+            ),
+            "annual_list_filing_status_verified": bool(
+                annual_list_return is not None
+                and annual_list_return.filing_status_verified
+                and annual_list_return.filing_status_evidence_ref
+                and annual_list_return.filing_status_verified_at
+                and annual_list_return.filing_status_verified_by
+            ),
+            "annual_list_filing_status_evidence_ref": (
+                annual_list_return.filing_status_evidence_ref
+                if annual_list_return is not None
+                and annual_list_return.filing_status_verified else None
+            ),
+            "annual_list_filing_status_verified_at": (
+                annual_list_return.filing_status_verified_at.date()
+                if annual_list_return is not None
+                and annual_list_return.filing_status_verified_at else None
+            ),
+            "annual_list_filing_status_verified_by": (
+                str(annual_list_return.filing_status_verified_by)
+                if annual_list_return is not None
+                and annual_list_return.filing_status_verified_by else None
+            ),
             "agm_history_verified": agm_history_verified,
             "agm_history_evidence_ref": company.agm_history_evidence_ref if agm_history_verified else None,
             "agm_history_verified_at": (
@@ -1066,6 +1373,24 @@ class CompanyService(BaseService[Company]):
             "agm_held_this_cycle": (
                 current_cycle_agm.agm_held
                 if current_cycle_verified and current_cycle_agm is not None
+                else None
+            ),
+            "accounts_financial_year": (
+                latest_audit.financial_year if latest_audit is not None else None
+            ),
+            "accounts_agm_held": (
+                accounts_agm_row.agm_held
+                if accounts_agm_verified and accounts_agm_row is not None
+                else None
+            ),
+            "accounts_agm_held_verified": accounts_agm_verified,
+            "accounts_agm_date": (
+                accounts_agm_row.agm_date
+                if (
+                    accounts_agm_verified
+                    and accounts_agm_row is not None
+                    and accounts_agm_row.agm_held is True
+                )
                 else None
             ),
             "agm_minutes_prepared":       agm_profile_evidence["agm_minutes_prepared"],
@@ -1300,6 +1625,7 @@ class CompanyService(BaseService[Company]):
             # Audit Details
             "audit_in_progress":             getattr(company, "audit_in_progress", False),
             "first_auditor_appointment_date": getattr(company, "first_auditor_appointment_date", None),
+            "auditor_appointment_info_received_date": getattr(company, "auditor_appointment_info_received_date", None),
             "auditor_name":                  getattr(company, "auditor_name", None),
             "auditor_firm_reg_no":           getattr(company, "auditor_firm_reg_no", None),
 

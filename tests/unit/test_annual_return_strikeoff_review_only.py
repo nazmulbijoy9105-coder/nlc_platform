@@ -1,48 +1,42 @@
-"""Regression tests: annual-return backlog is not automatic strike-off proof."""
+"""Annual-return backlog alone is not proof of an RJSC filing default or strike-off."""
 from datetime import date
 
 import pytest
 
-from app.rule_engine.engine import RuleState, Severity
-
-
 pytestmark = [pytest.mark.unit, pytest.mark.rule]
 
 
-def _rule_flags(output, rule_ids):
-    return [flag for flag in output.flags if flag.rule_id in rule_ids]
+def _information_row(output, rule_id):
+    matches = [
+        row for row in output.informational_flags if row["rule_id"] == rule_id
+    ]
+    assert len(matches) == 1
+    row = matches[0]
+    assert row["scope"] == "PARTIAL"
+    assert row["evaluation_state"] == "REQUIRES_LEGAL_REVIEW"
+    assert row["reason"] == "PARTIAL_SCOPE_NON_SCORING"
+    assert not {"severity", "state", "score_impact", "eval_state"} & set(row)
+    return row
 
 
-def test_two_year_return_backlog_is_review_only(rule_engine, build_profile):
+def test_two_year_return_backlog_alone_does_not_create_default_finding(
+    rule_engine, build_profile
+):
     output = rule_engine.evaluate(build_profile(unfiled_returns_count=2))
-    flags = _rule_flags(output, {"AR-002"})
-
-    assert len(flags) == 1
-    flag = flags[0]
-    assert flag.severity == Severity.NOT_EVALUATED
-    assert flag.score_impact == 0
-    assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
-    assert flag.eval_state == "UNKNOWN"
-    assert flag.is_black_override is False
-    assert "Section 346" in flag.statutory_basis
+    assert not any(flag.rule_id in {"AR-002", "AR-003"} for flag in output.flags)
+    assert not any(row["rule_id"] == "ESC-002" for row in output.informational_flags)
 
 
-def test_three_year_return_backlog_cannot_create_black_or_strikeoff_finding(
+def test_three_year_return_backlog_creates_only_partial_escalation_prompt(
     rule_engine, build_profile
 ):
     output = rule_engine.evaluate(build_profile(unfiled_returns_count=3))
-    flags = _rule_flags(output, {"AR-002", "AR-003"})
-
-    assert {flag.rule_id for flag in flags} == {"AR-002", "AR-003"}
-    for flag in flags:
-        assert flag.severity == Severity.NOT_EVALUATED
-        assert flag.score_impact == 0
-        assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
-        assert flag.eval_state == "UNKNOWN"
-        assert flag.is_black_override is False
+    assert not any(flag.rule_id in {"AR-002", "AR-003", "ESC-002"} for flag in output.flags)
+    row = _information_row(output, "ESC-002")
+    assert "Three or more years" in row["description"]
 
 
-def test_reported_rjsc_notice_creates_review_prompt_not_strikeoff_conclusion(
+def test_reported_rjsc_notice_is_an_information_only_prompt_not_strikeoff_conclusion(
     rule_engine, build_profile
 ):
     output = rule_engine.evaluate(
@@ -52,13 +46,5 @@ def test_reported_rjsc_notice_creates_review_prompt_not_strikeoff_conclusion(
             on_rjsc_strike_off_list=False,
         )
     )
-    flags = _rule_flags(output, {"ESC-002"})
-
-    assert len(flags) == 1
-    flag = flags[0]
-    assert flag.severity == Severity.NOT_EVALUATED
-    assert flag.score_impact == 0
-    assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
-    assert flag.eval_state == "UNKNOWN"
-    assert flag.is_black_override is False
-    assert "Section 346" in flag.statutory_basis
+    row = _information_row(output, "ESC-002")
+    assert "Registrar notice" in row["description"]

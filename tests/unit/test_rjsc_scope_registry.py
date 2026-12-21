@@ -1,9 +1,12 @@
 from datetime import date
+from types import SimpleNamespace
 
 import pytest
 from canonical_architecture.rjsc_scope import (
+    RJSC_DISABLED_RULE_IDS,
     RJSC_IN_SCOPE_RULE_IDS,
     RJSC_OUT_OF_SCOPE_RULE_IDS,
+    RJSC_PARTIAL_RULE_IDS,
     RJSC_RULE_SCOPE,
     RJSC_SCOPE_VERSION,
     assert_rjsc_scope_parity,
@@ -11,38 +14,85 @@ from canonical_architecture.rjsc_scope import (
 )
 from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
 
+# Pin rule identities, not just counts: a cross-class swap can change decisions
+# without changing the size of any group in this versioned contract.
+EXPECTED_SCOPE_IDS = {
+    "IN_SCOPE_RJSC": frozenset("""
+        ACC-001 ACC-002 AGM-001 AGM-002 AGM-003 AGM-004 AR-001 AR-002 AR-003 AR-004
+        AUD-001 CAP-002 CAP-004 CHG-001 DIR-001 DIR-002 DIR-003 DIR-004 DIR-007
+        INC-001 INC-003 MEM-001 OFF-001 SH-001 SH-003 STR-001 STR-002 STR-003
+    """.split()),
+    "PARTIAL": frozenset("""
+        ACC-003 AGM-005 AGM-006 AGM-007 AUD-002 AUD-003 AUD-004 AUD-005
+        BNK-001 BNK-002 BNK-003 BOD-001 BOD-002 BOD-003 CAP-001 CAP-003 DEF-001 DEF-002
+        DIR-005 DIR-006 DIR-008 DIR-010 ESC-001 ESC-002 ESC-003 ESC-004 ESC-005
+        INC-004 INC-005 INC-006 INC-007 REG-001 REG-002 REG-003 SH-002
+        TR-001 TR-002 TR-003 TR-004 TR-005 TR-006
+    """.split()),
+    "OUT_OF_SCOPE": frozenset("""
+        BSEC-001 BSEC-002 BSEC-003 BSEC-004 FX-001 LBR-001 LBR-002 LBR-003
+        TAX-001 TAX-002 TAX-003 TAX-004 TL-001 TL-002 VAT-002 VAT-003
+    """.split()),
+}
+NON_CORE_RULE_IDS = EXPECTED_SCOPE_IDS["PARTIAL"] | EXPECTED_SCOPE_IDS["OUT_OF_SCOPE"]
+
 
 def test_every_canonical_rule_has_exactly_one_versioned_rjsc_scope_classification():
-    assert RJSC_SCOPE_VERSION == "RJSC_SCOPE_2026-11-24.1"
+    assert RJSC_SCOPE_VERSION == "RJSC_SCOPE_2026-12-11.3"
     assert len(RJSC_RULE_SCOPE) == 85
     assert_rjsc_scope_parity(STATUTORY_RULE_REGISTRY)
-    assert RJSC_IN_SCOPE_RULE_IDS.isdisjoint(RJSC_OUT_OF_SCOPE_RULE_IDS)
-    assert RJSC_IN_SCOPE_RULE_IDS | RJSC_OUT_OF_SCOPE_RULE_IDS == set(STATUTORY_RULE_REGISTRY)
+    assert RJSC_IN_SCOPE_RULE_IDS.isdisjoint(RJSC_PARTIAL_RULE_IDS)
+    assert RJSC_IN_SCOPE_RULE_IDS.isdisjoint(RJSC_DISABLED_RULE_IDS)
+    assert RJSC_PARTIAL_RULE_IDS.isdisjoint(RJSC_DISABLED_RULE_IDS)
+    assert (
+        RJSC_IN_SCOPE_RULE_IDS | RJSC_PARTIAL_RULE_IDS | RJSC_DISABLED_RULE_IDS
+        == set(STATUTORY_RULE_REGISTRY)
+    )
+    assert RJSC_OUT_OF_SCOPE_RULE_IDS == RJSC_DISABLED_RULE_IDS
+    assert (len(RJSC_IN_SCOPE_RULE_IDS), len(RJSC_PARTIAL_RULE_IDS), len(RJSC_DISABLED_RULE_IDS)) == (
+        28, 41, 16
+    )
+    assert {
+        "IN_SCOPE_RJSC": RJSC_IN_SCOPE_RULE_IDS,
+        "PARTIAL": RJSC_PARTIAL_RULE_IDS,
+        "OUT_OF_SCOPE": RJSC_DISABLED_RULE_IDS,
+    } == EXPECTED_SCOPE_IDS
 
 
-def test_out_of_scope_rules_are_not_eligible_for_any_rjsc_decision_gate():
-    for rule_id in RJSC_OUT_OF_SCOPE_RULE_IDS:
+@pytest.mark.parametrize(
+    ("scope_class", "scope", "eligible", "review_status"),
+    [
+        ("IN_SCOPE_RJSC", "RJSC_PRIVATE_LTD", True, "REQUIRES_INDEPENDENT_LEGAL_REVIEW"),
+        ("PARTIAL", "PARTIAL", False, "REQUIRES_COUNSEL_DISPOSITION"),
+        ("OUT_OF_SCOPE", "DISABLED", False, "REQUIRES_INDEPENDENT_LEGAL_REVIEW"),
+    ],
+)
+def test_scope_controls_all_rjsc_decision_gates_but_is_not_legal_approval(
+    scope_class, scope, eligible, review_status
+):
+    for rule_id in EXPECTED_SCOPE_IDS[scope_class]:
         row = RJSC_RULE_SCOPE[rule_id]
-        assert row["score_eligible"] is False
-        assert row["risk_eligible"] is False
-        assert row["rescue_eligible"] is False
-        assert row["release_eligible"] is False
-        assert is_rjsc_rule_in_scope(rule_id) is False
+        assert row["scope_class"] == scope_class
+        assert row["scope"] == scope
+        assert row["legal_review_status"] == review_status
+        for gate in ("score_eligible", "risk_eligible", "rescue_eligible", "release_eligible"):
+            assert row[gate] is eligible
+        assert is_rjsc_rule_in_scope(rule_id) is eligible
 
 
 def test_unknown_rule_identity_fails_closed():
     assert is_rjsc_rule_in_scope("UNKNOWN-999") is False
 
 
-def test_known_rjsc_rule_is_explicitly_classified():
-    assert is_rjsc_rule_in_scope("AGM-001") is True
+def _enable_test_release_switches(monkeypatch, engine_module):
+    for switch in ("LEGAL_RELEASE_AUTHORIZED", "SCORING_RELEASE_AUTHORIZED", "LEGAL_SCORE_RELEASED"):
+        monkeypatch.setattr(engine_module, switch, True)
 
 
+@pytest.mark.parametrize("rule_id", sorted(NON_CORE_RULE_IDS))
+def test_adverse_non_core_candidate_cannot_change_any_engine_rjsc_decision(monkeypatch, rule_id):
+    from canonical_architecture import legal_proposition
 
-@pytest.mark.parametrize("rule_id", sorted(RJSC_OUT_OF_SCOPE_RULE_IDS))
-def test_injecting_any_out_of_scope_rule_cannot_change_any_engine_rjsc_decision(
-    monkeypatch, rule_id
-):
     import app.rule_engine.engine as engine_module
     from app.rule_engine.engine import (
         CompanyProfile,
@@ -78,160 +128,109 @@ def test_injecting_any_out_of_scope_rule_cannot_change_any_engine_rjsc_decision(
     for method_name in module_methods:
         monkeypatch.setattr(NLCRuleEngine, method_name, lambda self, company: None)
 
-    profile = CompanyProfile(company_id="scope-test-company", company_name="Scope Test Ltd")
+    core_id = "AGM-001"
+    admitted = frozenset({core_id, rule_id})
+    profile = CompanyProfile(
+        company_id="scope-test-company",
+        company_name="Scope Test Ltd",
+        legal_proposition_registry={
+            rid: SimpleNamespace(rule_id=rid, required_fact_keys=()) for rid in admitted
+        },
+    )
 
-    # SCOPE_ISOLATION_FAKE_PROPOSITIONS
-    # The engine's evaluate() loop only invokes the temporal/application gates
-    # if a proposition object exists for the rule. Provide a minimal stand-in
-    # so the loop reaches the stub functions and sets statutory_finding_authorized=True.
-    from types import SimpleNamespace as _NS
-    profile.legal_proposition_registry = {
-        "AGM-001": _NS(rule_id="AGM-001", required_fact_keys=(), temporal_versions=(), event_date_mapping=None),
-        rule_id: _NS(rule_id=rule_id, required_fact_keys=(), temporal_versions=(), event_date_mapping=None),
-    }
-    profile.qualified_legal_reviewer_ids = frozenset({"scope-test-reviewer"})
-
-    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
-    # Isolate scope filtering from the independent 85-rule publication gate.
-    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda: True)
-
-    # SCOPE_ISOLATION_PROPOSITION_STUB_IN_FAILING_TEST
-    # The proposition gate has its own dedicated test suite. This test asserts
-    # scope isolation: out-of-scope rules cannot change any RJSC decision. The
-    # engine's evaluate() loop overwrites detail["statutory_finding_authorized"]
-    # from three authorization checks, so stub all three for the rules under
-    # test. Otherwise the engine resets the test's pre-set detail to False and
-    # _eligible_scoring_flags drops the flag, making the positive control pass
-    # vacuously at 100 == 100.
-    import canonical_architecture.legal_proposition as _lp_module
-
-    _admitted_for_scope_test = frozenset({"AGM-001", rule_id})
-    _real_proposition_gate = _lp_module.proposition_authorization_status
-    _real_temporal = _lp_module.temporal_resolution_for_company_evaluation
-    _real_application = _lp_module.assess_proposition_application
-
-    def _admit_scope_test_rules(rule_id_, **kwargs):
-        if rule_id_ in _admitted_for_scope_test:
-            return {
-                "status": "AUTHORIZED",
-                "revision": 1,
-                "authorized": True,
-                "reason": "SCOPE_ISOLATION_TEST_ADMISSION",
-            }
-        return _real_proposition_gate(rule_id_, **kwargs)
-
-    def _scope_test_temporal(proposition, company):
-        if getattr(proposition, "rule_id", None) in _admitted_for_scope_test:
-            return {
-                "status": "SELECTED",
-                "event_date": "2026-11-24",
-                "event_date_verification_status": "VERIFIED",
-                "unresolved_temporal_issues": (),
-            }
-        return _real_temporal(proposition, company)
-
-    def _scope_test_application(proposition, **kwargs):
-        if getattr(proposition, "rule_id", None) in _admitted_for_scope_test:
-            return {"status": "READY_FOR_RULE_EVALUATION"}
-        return _real_application(proposition, **kwargs)
-
-    monkeypatch.setattr(_lp_module, "proposition_authorization_status", _admit_scope_test_rules)
-    monkeypatch.setattr(_lp_module, "temporal_resolution_for_company_evaluation", _scope_test_temporal)
-    monkeypatch.setattr(_lp_module, "assess_proposition_application", _scope_test_application)
-
+    # Keep scope as the barrier even if downstream admission gates accept the
+    # candidate. Stub proposition evidence only; exercise the real release gate.
+    _enable_test_release_switches(monkeypatch, engine_module)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", admitted)
+    monkeypatch.setattr(engine_module, "SCORE_DEDUCTION_RULE_IDS", admitted)
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", admitted)
+    monkeypatch.setattr(engine_module, "AUTHORIZED_BLACK_OVERRIDE_RULE_IDS", admitted)
     monkeypatch.setattr(
-        engine_module, "PRODUCT_SCORING_RULE_IDS",
-        frozenset(engine_module.PRODUCT_SCORING_RULE_IDS | {"AGM-001", rule_id}),
+        legal_proposition,
+        "proposition_authorization_status",
+        lambda rid, **kw: {"status": "AUTHORIZED", "authorized": rid in admitted},
     )
     monkeypatch.setattr(
-        engine_module, "SCORE_DEDUCTION_RULE_IDS",
-        frozenset(engine_module.SCORE_DEDUCTION_RULE_IDS | {"AGM-001", rule_id}),
+        legal_proposition,
+        "temporal_resolution_for_company_evaluation",
+        lambda proposition, company: {
+            "status": "SELECTED",
+            "event_date": "2026-12-11",
+            "event_date_verification_status": "VERIFIED",
+            "unresolved_temporal_issues": (),
+        },
     )
     monkeypatch.setattr(
-        engine_module, "VERIFIED_RULE_IDS",
-        frozenset(engine_module.VERIFIED_RULE_IDS | {"AGM-001", rule_id}),
+        legal_proposition,
+        "assess_proposition_application",
+        lambda proposition, **kw: {"status": "READY_FOR_RULE_EVALUATION"},
     )
-    monkeypatch.setattr(
-        engine_module, "AUTHORIZED_BLACK_OVERRIDE_RULE_IDS",
-        frozenset(engine_module.AUTHORIZED_BLACK_OVERRIDE_RULE_IDS | {rule_id}),
-    )
+    assert engine_module.legal_score_is_released() is True
 
-    baseline = NLCRuleEngine(today=date(2026, 11, 24)).evaluate(profile)
+    def candidate(rid, *, black):
+        return ComplianceFlag(
+            rule_id=rid,
+            flag_code="INJECTED_ADVERSE_FINDING",
+            severity=Severity.BLACK if black else Severity.RED,
+            score_impact=100 if black else 15,
+            revenue_tier=RevenueTier.CORPORATE_RESCUE,
+            description="Adverse test finding",
+            statutory_basis="Injected test-only basis",
+            state=RuleState.NON_COMPLIANT,
+            eval_state="VIOLATION",
+            is_black_override=black,
+            detail={"statutory_finding_authorized": True},
+        )
 
-    # Positive control: the same engine must still apply an explicitly
-    # in-scope scoring rule. Otherwise a no-op scorer would make every
-    # out-of-scope invariance assertion pass vacuously.
-    in_scope = ComplianceFlag(
-        rule_id="AGM-001",
-        flag_code="IN_SCOPE_SCORING_CONTROL",
-        severity=Severity.RED,
-        score_impact=15,
-        revenue_tier=RevenueTier.CORPORATE_RESCUE,
-        description="In-scope scoring control",
-        statutory_basis="Companies Act 1994, Section 81(1)",
-        state=RuleState.NON_COMPLIANT,
-        eval_state="VIOLATION",
-        is_black_override=False,
-        # _eligible_scoring_flags requires this detail key. The engine sets it
-        # on real flags after the proposition gate passes; the test bypasses
-        # that gate (see the SCOPE_ISOLATION_TEST_ADMISSION stub above), so
-        # set it here explicitly. positive_control_authorized_detail
-        detail={"statutory_finding_authorized": True},
-    )
-    monkeypatch.setattr(
-        NLCRuleEngine,
-        "_run_incorporation_rules",
-        lambda self, company: self._add_flag(in_scope),
-    )
-    in_scope_control = NLCRuleEngine(today=date(2026, 11, 24)).evaluate(profile)
-    assert in_scope_control.score_breakdown.final_score < baseline.score_breakdown.final_score
+    def evaluate(*flags):
+        def emit(self, company):
+            for flag in flags:
+                self._add_flag(flag)
 
-    injected = ComplianceFlag(
-        rule_id=rule_id,
-        flag_code="MALICIOUS_OUT_OF_SCOPE_INJECTION",
-        severity=Severity.BLACK,
-        score_impact=100,
-        revenue_tier=RevenueTier.CORPORATE_RESCUE,
-        description="Adversarial out-of-scope finding",
-        statutory_basis="Injected test-only basis",
-        state=RuleState.NON_COMPLIANT,
-        eval_state="VIOLATION",
-        is_black_override=True,
-        # Same detail as the positive control: the flag is "authorized" from
-        # the engine's perspective, so it reaches _eligible_scoring_flags and
-        # must then be filtered out by is_rjsc_rule_in_scope. That is the
-        # scope-isolation guarantee under test.
-        detail={"statutory_finding_authorized": True},
-    )
-    monkeypatch.setattr(
-        NLCRuleEngine,
-        "_run_incorporation_rules",
-        lambda self, company: self._add_flag(injected),
-    )
-    actual = NLCRuleEngine(today=date(2026, 11, 24)).evaluate(profile)
+        monkeypatch.setattr(NLCRuleEngine, "_run_incorporation_rules", emit)
+        return NLCRuleEngine(today=date(2026, 12, 11)).evaluate(profile)
 
-    assert [flag.rule_id for flag in actual.flags] == [rule_id]
-    assert actual.flags[0].score_impact == 100
-    assert actual.score_breakdown.final_score == baseline.score_breakdown.final_score
-    assert actual.score_breakdown.raw_total == baseline.score_breakdown.raw_total
-    assert actual.score_breakdown.risk_band == baseline.score_breakdown.risk_band
-    assert actual.score_breakdown.score_hash == baseline.score_breakdown.score_hash
-    assert actual.score_breakdown.active_flag_count == baseline.score_breakdown.active_flag_count
-    assert actual.score_breakdown.black_flag_count == baseline.score_breakdown.black_flag_count
+    empty = evaluate()
+    baseline = evaluate(candidate(core_id, black=False))
+    assert [flag.rule_id for flag in baseline.flags] == [core_id]
+    assert baseline.score_breakdown.final_score < empty.score_breakdown.final_score
+    assert baseline.score_breakdown.risk_band is Severity.RED
+    assert baseline.score_breakdown.override_applied is False
+    assert baseline.rescue_sequence
+    assert any(item["disposition"] == "ACTION_REQUIRED" for item in baseline.rescue_dispositions)
+    assert baseline.informational_flags == []
+
+    black_control = evaluate(candidate(core_id, black=True))
+    assert black_control.score_breakdown.final_score == 0
+    assert black_control.score_breakdown.risk_band is Severity.BLACK
+    assert black_control.score_breakdown.override_applied is True
+
+    actual = evaluate(candidate(core_id, black=False), candidate(rule_id, black=True))
+    assert actual.flags == baseline.flags
+    assert actual.score_breakdown == baseline.score_breakdown  # Includes counts and score hash.
     assert actual.rescue_sequence == baseline.rescue_sequence
     assert actual.rescue_dispositions == baseline.rescue_dispositions
+    if rule_id in EXPECTED_SCOPE_IDS["PARTIAL"]:
+        [prompt] = actual.informational_flags
+        assert set(prompt) == {"rule_id", "scope", "evaluation_state", "reason", "description"}
+        assert prompt["rule_id"] == rule_id
+        assert prompt["scope"] == "PARTIAL"
+        assert prompt["evaluation_state"] == "REQUIRES_LEGAL_REVIEW"
+        assert prompt["reason"] == "PARTIAL_SCOPE_NON_SCORING"
+        assert "information-only" in prompt["description"]
+        assert "Adverse test finding" not in prompt["description"]
+    else:
+        assert actual.informational_flags == []
 
 
-@pytest.mark.parametrize("rule_id", sorted(RJSC_OUT_OF_SCOPE_RULE_IDS))
-def test_out_of_scope_flag_injection_cannot_change_persisted_rjsc_outcome_snapshot(rule_id):
-    from types import SimpleNamespace
-
+@pytest.mark.parametrize("rule_id", sorted(NON_CORE_RULE_IDS))
+def test_adverse_non_core_inputs_cannot_enter_persisted_rjsc_findings(rule_id):
     from app.compliance.rule_outcome_ledger import (
         build_rule_outcomes_snapshot,
         hash_rule_outcomes_snapshot,
     )
 
-    in_scope_rule = SimpleNamespace(
+    core_rule = SimpleNamespace(
         rule_id="AGM-001",
         rule_version="1",
         statutory_basis="Companies Act 1994, Section 81(1)",
@@ -239,70 +238,76 @@ def test_out_of_scope_flag_injection_cannot_change_persisted_rjsc_outcome_snapsh
         verified_by=None,
         verified_at=None,
     )
-    out_of_scope_rule = SimpleNamespace(rule_id=rule_id)
-    catalogue = [in_scope_rule, out_of_scope_rule]
-    injected = SimpleNamespace(
-        rule_id=rule_id,
-        flag_code="INJECTED_OUT_OF_SCOPE_BREACH",
-        state="NON_COMPLIANT",
-        severity="BLACK",
-        eval_state="VIOLATION",
-        description="must not enter the RJSC outcome ledger",
-        statutory_basis="Income Tax Act",
+    adverse = {
+        "rule_id": rule_id,
+        "flag_code": "INJECTED_NON_CORE_BREACH",
+        "state": "NON_COMPLIANT",
+        "eval_state": "VIOLATION",
+        "evaluation_state": "VIOLATION",
+        "severity": "BLACK",
+        "score_impact": 100,
+        "description": "Injected adverse finding",
+        "statutory_basis": "Injected external basis",
+    }
+    contaminated_catalogue = [core_rule, SimpleNamespace(**adverse, rule_version="injected")]
+    applicability = {
+        rule_id: {
+            "status": "APPLICABLE",
+            "reason": "injected applicability",
+            "fact_evidence": [{"fact": "external"}],
+        }
+    }
+    conflicts = {rule_id: {"binding_reason": "STATUTORY_BASIS_MISMATCH"}}
+    flags = [SimpleNamespace(**adverse)]
+
+    baseline = build_rule_outcomes_snapshot([core_rule], [])
+    raw_injection = build_rule_outcomes_snapshot(
+        contaminated_catalogue, flags, applicability, conflicts
     )
+    assert raw_injection == baseline
+    assert hash_rule_outcomes_snapshot(raw_injection) == hash_rule_outcomes_snapshot(baseline)
 
-    baseline = build_rule_outcomes_snapshot(catalogue, [])
-    contaminated = build_rule_outcomes_snapshot(
-        catalogue,
-        [injected],
-        applicability_results={
-            "TAX-001": {
-                "status": "APPLICABLE",
-                "reason": "injected applicability",
-                "fact_evidence": [{"fact": "external"}],
-            }
-        },
+    persisted = build_rule_outcomes_snapshot(
+        contaminated_catalogue, flags, applicability, conflicts, informational_flags=[adverse]
     )
-    assert contaminated == baseline
-    assert hash_rule_outcomes_snapshot(contaminated) == hash_rule_outcomes_snapshot(baseline)
-    excluded = next(row for row in contaminated if row["rule_id"] == rule_id)
-    assert excluded["scope_class"] == "OUT_OF_SCOPE"
-    assert excluded["outcome_state"] == "OUT_OF_SCOPE"
-    assert excluded["findings"] == []
-    assert excluded["identity_conflicts"] == []
+    row = next(item for item in persisted if item["rule_id"] == rule_id)
+    assert row["rule_version"] is None
+    assert row["statutory_basis"] is None
+    assert row["applicability_fact_evidence"] == []
+    assert row["identity_conflicts"] == []
+    if rule_id in EXPECTED_SCOPE_IDS["PARTIAL"]:
+        assert [item for item in persisted if item["rule_id"] != rule_id] == [
+            item for item in baseline if item["rule_id"] != rule_id
+        ]
+        assert row["scope_class"] == "PARTIAL"
+        assert row["outcome_state"] == "REQUIRES_LEGAL_REVIEW"
+        assert row["applicability_status"] == "UNKNOWN"
+        assert row["assessment_source"] == "PARTIAL_INFORMATION_ONLY"
+        [finding] = row["findings"]
+        assert set(finding) == {"scope", "evaluation_state", "reason", "description"}
+        assert finding["scope"] == "PARTIAL"
+        assert finding["evaluation_state"] == "REQUIRES_LEGAL_REVIEW"
+        assert finding["reason"] == "PARTIAL_SCOPE_NON_SCORING"
+        assert "information only" in finding["description"]
+        assert "Injected adverse finding" not in finding["description"]
+        assert hash_rule_outcomes_snapshot(persisted) != hash_rule_outcomes_snapshot(baseline)
+    else:
+        assert persisted == baseline
+        assert hash_rule_outcomes_snapshot(persisted) == hash_rule_outcomes_snapshot(baseline)
+        assert row["scope_class"] == "OUT_OF_SCOPE"
+        assert row["outcome_state"] == "OUT_OF_SCOPE"
+        assert row["applicability_status"] == "OUT_OF_SCOPE"
+        assert row["findings"] == []
 
 
-def test_rjsc_release_gate_requires_scope_registry_parity_and_scope_is_not_legal_approval():
-    from app.rule_engine.engine import legal_score_is_released
-
-    assert_rjsc_scope_parity(STATUTORY_RULE_REGISTRY)
-    assert len(RJSC_OUT_OF_SCOPE_RULE_IDS) == 26
-    assert all(
-        RJSC_RULE_SCOPE[rule_id]["release_eligible"] is False
-        for rule_id in RJSC_OUT_OF_SCOPE_RULE_IDS
-    )
-    assert all(
-        RJSC_RULE_SCOPE[rule_id]["legal_review_status"]
-        == "REQUIRES_INDEPENDENT_LEGAL_REVIEW"
-        for rule_id in RJSC_RULE_SCOPE
-    )
-    # Release availability remains subject to the independent product/legal
-    # release controls; scope classification itself never approves a rule.
-    assert isinstance(legal_score_is_released(), bool)
-
-
-
-@pytest.mark.parametrize("rule_id", sorted(RJSC_OUT_OF_SCOPE_RULE_IDS))
-def test_out_of_scope_profile_and_catalogue_injection_cannot_change_rjsc_score_hash(
+@pytest.mark.parametrize("rule_id", sorted(NON_CORE_RULE_IDS))
+def test_non_core_profile_catalogue_and_allowlist_injection_cannot_change_score_hash(
     monkeypatch, rule_id
 ):
     import app.rule_engine.engine as engine_module
     from app.rule_engine.engine import CompanyProfile, NLCRuleEngine
 
-    baseline_profile = CompanyProfile(
-        company_id="scope-hash-company",
-        company_name="Scope Hash Ltd",
-    )
+    baseline_profile = CompanyProfile(company_id="scope-hash-company", company_name="Scope Hash Ltd")
     injected_profile = CompanyProfile(
         company_id="scope-hash-company",
         company_name="Scope Hash Ltd",
@@ -313,10 +318,7 @@ def test_out_of_scope_profile_and_catalogue_injection_cannot_change_rjsc_score_h
         bsec_listed=True,
         foreign_exchange_violation=True,
         verified_fact_keys=frozenset({
-            "trade_license_obtained",
-            "tin_obtained",
-            "vat_registered",
-            "is_manufacturing",
+            "trade_license_obtained", "tin_obtained", "vat_registered", "is_manufacturing",
         }),
         catalogue_rule_versions={rule_id: "attacker-version"},
         catalogue_rule_active={rule_id: True},
@@ -329,91 +331,27 @@ def test_out_of_scope_profile_and_catalogue_injection_cannot_change_rjsc_score_h
             }
         },
     )
-
-    monkeypatch.setattr(
-        engine_module,
+    baseline = NLCRuleEngine(today=date(2026, 12, 11))._calculate_score([], baseline_profile)
+    for allowlist in (
         "PRODUCT_SCORING_RULE_IDS",
-        frozenset(engine_module.PRODUCT_SCORING_RULE_IDS | {rule_id}),
-    )
-    monkeypatch.setattr(
-        engine_module,
         "VERIFIED_RULE_IDS",
-        frozenset(engine_module.VERIFIED_RULE_IDS | {rule_id}),
-    )
-    monkeypatch.setattr(
-        engine_module,
         "SCORE_DEDUCTION_RULE_IDS",
-        frozenset(engine_module.SCORE_DEDUCTION_RULE_IDS | {rule_id}),
-    )
-    monkeypatch.setattr(
-        engine_module,
         "AUTHORIZED_BLACK_OVERRIDE_RULE_IDS",
-        frozenset(engine_module.AUTHORIZED_BLACK_OVERRIDE_RULE_IDS | {rule_id}),
-    )
+    ):
+        monkeypatch.setattr(engine_module, allowlist, getattr(engine_module, allowlist) | {rule_id})
 
-    # SCOPE_ISOLATION_PROPOSITION_STUB
-    # The proposition gate has its own dedicated test suite. This test
-    # asserts scope isolation: out-of-scope rules cannot change any RJSC
-    # decision. The engine's evaluate() loop has three consecutive
-    # authorization checks (proposition_authorization_status,
-    # temporal_resolution_for_company_evaluation, assess_proposition_application).
-    # Stub all three so both the positive control and the injected rule
-    # reach _eligible_scoring_flags, where the scope filter is the actual
-    # subject under test. The proposition gate is covered elsewhere.
-    import canonical_architecture.legal_proposition as _lp_module
-
-    _admitted_for_scope_test = frozenset({"AGM-001", rule_id})
-    _real_proposition_gate = _lp_module.proposition_authorization_status
-    _real_temporal = _lp_module.temporal_resolution_for_company_evaluation
-    _real_application = _lp_module.assess_proposition_application
-
-    def _admit_scope_test_rules(rule_id_, **kwargs):
-        if rule_id_ in _admitted_for_scope_test:
-            return {
-                "status": "AUTHORIZED",
-                "revision": 1,
-                "authorized": True,
-                "reason": "SCOPE_ISOLATION_TEST_ADMISSION",
-            }
-        return _real_proposition_gate(rule_id_, **kwargs)
-
-    def _scope_test_temporal(proposition, company):
-        if getattr(proposition, "rule_id", None) in _admitted_for_scope_test:
-            return {
-                "status": "SELECTED",
-                "event_date": "2026-11-24",
-                "event_date_verification_status": "VERIFIED",
-                "unresolved_temporal_issues": (),
-            }
-        return _real_temporal(proposition, company)
-
-    def _scope_test_application(proposition, **kwargs):
-        if getattr(proposition, "rule_id", None) in _admitted_for_scope_test:
-            return {"status": "READY_FOR_RULE_EVALUATION"}
-        return _real_application(proposition, **kwargs)
-
-    monkeypatch.setattr(_lp_module, "proposition_authorization_status", _admit_scope_test_rules)
-    monkeypatch.setattr(_lp_module, "temporal_resolution_for_company_evaluation", _scope_test_temporal)
-    monkeypatch.setattr(_lp_module, "assess_proposition_application", _scope_test_application)
-
-    baseline = NLCRuleEngine(today=date(2026, 11, 24))._calculate_score(
-        [], baseline_profile
-    )
-    injected = NLCRuleEngine(today=date(2026, 11, 24))._calculate_score(
-        [], injected_profile
-    )
-
-    assert injected.final_score == baseline.final_score
-    assert injected.raw_total == baseline.raw_total
-    assert injected.risk_band == baseline.risk_band
-    assert injected.score_hash == baseline.score_hash
+    injected = NLCRuleEngine(today=date(2026, 12, 11))._calculate_score([], injected_profile)
+    assert injected == baseline  # Includes score hash, risk and score breakdown.
 
 
-
-@pytest.mark.parametrize("rule_id", sorted(RJSC_OUT_OF_SCOPE_RULE_IDS))
-def test_out_of_scope_allowlist_entry_cannot_open_rjsc_release_gate(monkeypatch, rule_id):
+@pytest.mark.parametrize("rule_id", sorted(NON_CORE_RULE_IDS))
+def test_non_core_allowlist_entry_cannot_open_rjsc_release_gate(monkeypatch, rule_id):
     import app.rule_engine.engine as engine_module
 
-    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    _enable_test_release_switches(monkeypatch, engine_module)
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001", rule_id}))
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({rule_id}))
     assert engine_module.legal_score_is_released() is False
+
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
+    assert engine_module.legal_score_is_released() is True

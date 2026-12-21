@@ -10,6 +10,8 @@ permissions:
 
 jobs:
   audit-role-memberships:
+    # Retired old-project audit; do not query the obsolete shiny-mode project.
+    if: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5

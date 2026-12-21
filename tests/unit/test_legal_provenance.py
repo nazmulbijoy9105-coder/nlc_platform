@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 from datetime import date
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -29,6 +30,9 @@ from canonical_architecture.statutory_rules import (
     ProvisionStatus,
     STATUTORY_RULE_REGISTRY,
 )
+
+
+ROOT = Path(__file__).resolve().parents[2]
 
 
 @pytest.fixture(autouse=True)
@@ -347,3 +351,14 @@ def test_bulk_mapping_endpoint_is_super_admin_only_and_actor_bound():
         or "require_roles" in getattr(dependency.call, "__qualname__", "")
         for dependency in dependencies
     )
+
+
+def test_agm_notice_deadline_registration_and_approval_enforce_clear_day_semantics():
+    source = (
+        (ROOT / "app/api/legal_provenance.py").read_text(encoding="utf-8")
+    )
+    assert 'mapping.rule_id in {"AGM-003", "AGM-004"}' in source
+    assert 'body.deadline_direction != "BEFORE_EVENT"' in source
+    assert 'body.unit != "CLEAR_DAYS"' in source
+    assert 'body.exclude_trigger_day is not True' in source
+    assert 'deadline_definition.counting_convention != "CLEAR_DAYS"' in source

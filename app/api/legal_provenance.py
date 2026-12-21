@@ -119,12 +119,65 @@ class DeadlineDefinitionCreate(BaseModel):
     offset: int = Field(ge=0, le=36500)
     unit: Literal["DAYS", "CLEAR_DAYS", "MONTHS", "YEARS"]
     adjustment: Literal["NONE", "FOLLOWING", "PRECEDING"] = "NONE"
-    exclude_trigger_day: bool = False
+    exclude_trigger_day: bool | None = None
+    holiday_calendar_complete: bool = False
+    holiday_calendar_start: date | None = None
+    holiday_calendar_end: date | None = None
     effective_from: date
     effective_to: date | None = None
     holiday_calendar_version: str | None = Field(default=None, max_length=100)
     holiday_source_citation: str | None = Field(default=None, max_length=2000)
     holidays: list[date] = Field(default_factory=list, max_length=500)
+    weekend_days: list[int] = Field(default_factory=list, max_length=7)
+    form: str = Field(default="UNRESOLVED", min_length=1, max_length=40)
+    anchor_event: str = Field(default="UNRESOLVED", min_length=1, max_length=100)
+    deadline_days: int | None = Field(default=None, ge=0, le=36500)
+    deadline_direction: Literal["AFTER_EVENT", "BEFORE_EVENT"] = "AFTER_EVENT"
+    counting_convention: Literal["CALENDAR_DAYS", "CLEAR_DAYS"] = "CALENDAR_DAYS"
+    statutory_section: str | None = Field(default=None, max_length=160)
+    source_url: str | None = Field(default=None, max_length=2000)
+    scope: Literal["RJSC_PRIVATE_LTD", "RJSC_ONLY", "PARTIAL", "OUT_OF_SCOPE", "DISABLED"] = "DISABLED"
+
+    @field_validator("weekend_days")
+    @classmethod
+    def validate_weekend_days(cls, value: list[int]) -> list[int]:
+        if len(value) != len(set(value)) or any(day < 0 or day > 6 for day in value):
+            raise ValueError("weekend_days must contain unique weekday numbers from 0 to 6")
+        return value
+
+    @model_validator(mode="after")
+    def validate_normalized_deadline(self):
+        if self.adjustment != "NONE" and (
+            not self.holiday_calendar_complete
+            or not self.holidays
+            or not self.holiday_calendar_version
+            or not self.holiday_source_citation
+            or not self.weekend_days
+            or self.holiday_calendar_start is None
+            or self.holiday_calendar_end is None
+            or self.holiday_calendar_start > self.holiday_calendar_end
+        ):
+            raise ValueError(
+                "business-day adjustment requires a complete, date-bounded, cited holiday calendar"
+            )
+        if self.holidays and not (self.holiday_calendar_version and self.holiday_source_citation):
+            raise ValueError("holiday dates require a versioned calendar and source citation")
+        if self.scope in {"RJSC_PRIVATE_LTD", "RJSC_ONLY"}:
+            if self.unit == "YEARS":
+                raise ValueError("YEARS is not supported by the deterministic deadline evaluator")
+            if self.form == "UNRESOLVED" or self.anchor_event == "UNRESOLVED":
+                raise ValueError("RJSC deadline scope requires a resolved form and anchor_event")
+            if self.deadline_days is None and self.unit not in {"MONTHS", "YEARS"}:
+                raise ValueError("RJSC deadline scope requires a resolved deadline period")
+            if self.exclude_trigger_day is None:
+                raise ValueError("RJSC deadline scope requires an explicit trigger-day convention")
+            if self.deadline_direction == "BEFORE_EVENT" and self.counting_convention != "CLEAR_DAYS":
+                raise ValueError("pre-event deadlines must use an explicit CLEAR_DAYS convention")
+            if self.counting_convention == "CLEAR_DAYS" and (
+                self.deadline_direction != "BEFORE_EVENT" or self.exclude_trigger_day is not True
+            ):
+                raise ValueError("CLEAR_DAYS requires a pre-event deadline that excludes the trigger day")
+        return self
 
     @field_validator("event_type")
     @classmethod
@@ -709,11 +762,101 @@ async def register_deadline_definition(
     ).scalar_one_or_none()
     if mapping is None:
         raise HTTPException(422, "A DEADLINE_BASIS source mapping is required")
+    from canonical_architecture.rjsc_scope import RJSC_DEADLINE_RULE_IDS
+    if mapping.rule_id not in RJSC_DEADLINE_RULE_IDS:
+        raise HTTPException(
+            422,
+            "Deadline definitions are permitted only for the 27 RJSC deadline-tracker rules.",
+        )
+    if mapping.rule_id in {"AGM-003", "AGM-004"} and (
+        body.deadline_direction != "BEFORE_EVENT"
+        or body.unit != "CLEAR_DAYS"
+        or body.exclude_trigger_day is not True
+    ):
+        raise HTTPException(
+            422,
+            "AGM notice deadline candidates must explicitly exclude the trigger day and use pre-event CLEAR_DAYS.",
+        )
+    source = (
+        await db.execute(select(LegalSource).where(LegalSource.id == mapping.source_id))
+    ).scalar_one_or_none()
+    if source is None:
+        raise HTTPException(409, "The deadline mapping references a missing source")
+    identity_key = "|".join((
+        mapping.rule_id, body.event_type, body.anchor_event,
+        body.effective_from.isoformat(),
+        body.effective_to.isoformat() if body.effective_to else "open",
+    ))
+    await db.execute(
+        text("SELECT pg_advisory_xact_lock(hashtext(:identity_key))"),
+        {"identity_key": identity_key},
+    )
+    existing = (
+        await db.execute(
+            select(LegalDeadlineDefinition)
+            .where(
+                LegalDeadlineDefinition.rule_id == mapping.rule_id,
+                LegalDeadlineDefinition.event_type == body.event_type,
+                LegalDeadlineDefinition.anchor_event == body.anchor_event,
+                LegalDeadlineDefinition.effective_from == body.effective_from,
+                LegalDeadlineDefinition.effective_to == body.effective_to,
+            )
+            .limit(1)
+        )
+    ).scalar_one_or_none()
+    if existing is not None:
+        same_payload = (
+            existing.source_id == mapping.source_id
+            and existing.mapping_id == mapping.id
+            and existing.title == body.title
+            and existing.trigger_fact_key == body.trigger_fact_key
+            and existing.period_label == body.period_label
+            and existing.form == body.form
+            and existing.deadline_days == body.deadline_days
+            and existing.deadline_direction == body.deadline_direction
+            and existing.counting_convention == (
+                "CLEAR_DAYS" if body.unit == "CLEAR_DAYS" else body.counting_convention
+            )
+            and existing.statutory_section == (body.statutory_section or mapping.provision_citation)
+            and existing.source_url == (body.source_url or source.official_url)
+            and existing.scope == body.scope
+            and existing.offset == body.offset
+            and existing.unit == body.unit
+            and existing.adjustment == body.adjustment
+            and existing.exclude_trigger_day == body.exclude_trigger_day
+            and existing.holiday_calendar_complete == body.holiday_calendar_complete
+            and existing.holiday_calendar_start == body.holiday_calendar_start
+            and existing.holiday_calendar_end == body.holiday_calendar_end
+            and existing.holidays == [item.isoformat() for item in body.holidays]
+            and existing.weekend_days == body.weekend_days
+            and existing.holiday_calendar_version == body.holiday_calendar_version
+            and existing.holiday_source_citation == body.holiday_source_citation
+        )
+        if not same_payload:
+            raise HTTPException(409, "A deadline definition already exists for this legal identity and effective interval with different contents; create a new effective version.")
+        return {
+            "definition_id": str(existing.id),
+            "rule_id": existing.rule_id,
+            "release_state": "EXISTING_CANDIDATE_UNCHANGED",
+            "event_id": None,
+            "event_hash": None,
+        }
     definition = LegalDeadlineDefinition(
         rule_id=mapping.rule_id,
         source_id=mapping.source_id,
         mapping_id=mapping.id,
         event_type=body.event_type,
+        form=body.form,
+        anchor_event=body.anchor_event,
+        deadline_days=body.deadline_days,
+        deadline_direction=body.deadline_direction,
+        counting_convention=(
+            "CLEAR_DAYS" if body.unit == "CLEAR_DAYS" else body.counting_convention
+        ),
+        statutory_section=body.statutory_section or mapping.provision_citation,
+        source_url=body.source_url or source.official_url,
+        scope=body.scope,
+        enabled=False,
         title=body.title,
         trigger_fact_key=body.trigger_fact_key,
         period_label=body.period_label,
@@ -725,7 +868,11 @@ async def register_deadline_definition(
         effective_to=body.effective_to,
         holiday_calendar_version=body.holiday_calendar_version,
         holiday_source_citation=body.holiday_source_citation,
+        holiday_calendar_complete=body.holiday_calendar_complete,
+        holiday_calendar_start=body.holiday_calendar_start,
+        holiday_calendar_end=body.holiday_calendar_end,
         holidays=[item.isoformat() for item in body.holidays],
+        weekend_days=body.weekend_days,
         created_by=current_user.id,
     )
     db.add(definition)
@@ -775,6 +922,12 @@ async def record_product_owner_decision(
     ).scalar_one_or_none()
     if mapping is None:
         raise HTTPException(404, "Rule/source mapping does not match the supplied rule")
+    from canonical_architecture.rjsc_scope import RJSC_DEADLINE_RULE_IDS
+    if body.release_scope == "DEADLINE" and body.rule_id not in RJSC_DEADLINE_RULE_IDS:
+        raise HTTPException(
+            422,
+            "Deadline approval is prohibited for rules outside the 27 RJSC deadline-tracker rules.",
+        )
     deadline_definition = None
     if body.release_scope == "SCORING":
         from app.rule_engine.engine import PRODUCT_SCORING_RULE_IDS
@@ -800,11 +953,125 @@ async def record_product_owner_decision(
         ).scalar_one_or_none()
         if deadline_definition is None:
             raise HTTPException(404, "Deadline definition does not match the rule/source mapping")
+        if body.rule_id in {"AGM-003", "AGM-004"} and (
+            deadline_definition.deadline_direction != "BEFORE_EVENT"
+            or deadline_definition.counting_convention != "CLEAR_DAYS"
+            or deadline_definition.exclude_trigger_day is not True
+        ):
+            raise HTTPException(
+                409,
+                "AGM notice deadline approval requires pre-event CLEAR_DAYS and an explicit excluded trigger day.",
+            )
     source = (
         await db.execute(select(LegalSource).where(LegalSource.id == mapping.source_id))
     ).scalar_one_or_none()
     if source is None:
         raise HTTPException(404, "Source reference not found")
+
+    if body.release_scope == "DEADLINE" and body.decision == "APPROVED":
+        if deadline_definition is None:
+            raise HTTPException(404, "Deadline definition is required for deadline approval")
+        legal_rule = (
+            await db.execute(select(LegalRule).where(LegalRule.rule_id == body.rule_id))
+        ).scalar_one_or_none()
+        if legal_rule is None or legal_rule.verification_status != "VERIFIED":
+            raise HTTPException(
+                409,
+                "Deadline activation requires an independently VERIFIED legal rule; "
+                "product-owner approval alone cannot activate an unverified rule.",
+            )
+        legal_metadata = LEGAL_RULE_METADATA_REGISTRY.get(body.rule_id)
+        legal_source_metadata = (
+            legal_metadata.legal_source if legal_metadata is not None else None
+        )
+        if (
+            legal_source_metadata is None
+            or legal_source_metadata.source_status != "VERIFIED_PRIMARY_SOURCE"
+            or legal_source_metadata.official_source_uri != source.official_url
+            or legal_source_metadata.source_text_sha256 != source.artifact_sha256
+            or not legal_source_metadata.source_verified_by
+            or legal_source_metadata.source_verified_at is None
+            or not legal_source_metadata.source_verification_rationale
+            or legal_source_metadata.operative_interval_status != "RESOLVED"
+            or legal_source_metadata.operative_interval_from is None
+            or legal_source_metadata.legal_validation_status
+                != "SOURCE_AND_TEMPORAL_VALIDATION_COMPLETE"
+            or mapping.provision_citation not in legal_source_metadata.candidate_provisions
+            or deadline_definition.effective_from
+                < legal_source_metadata.operative_interval_from
+            or (
+                legal_source_metadata.operative_interval_to_exclusive is not None
+                and (
+                    deadline_definition.effective_to is None
+                    or deadline_definition.effective_to
+                        >= legal_source_metadata.operative_interval_to_exclusive
+                )
+            )
+        ):
+            raise HTTPException(
+                409,
+                "Deadline activation requires an exact authenticated primary-source "
+                "approval, exact provision mapping and resolved operative interval. "
+                "A recorded artifact hash alone is not legal authentication.",
+            )
+        if (
+            deadline_definition is None
+            or deadline_definition.scope not in {"RJSC_PRIVATE_LTD", "RJSC_ONLY"}
+            or deadline_definition.form in {None, "", "UNRESOLVED"}
+            or deadline_definition.anchor_event in {None, "", "UNRESOLVED"}
+            or (deadline_definition.deadline_days is None and deadline_definition.offset is None)
+            or not deadline_definition.statutory_section
+            or not deadline_definition.source_url
+            or not deadline_definition.source_url.startswith("https://")
+            or deadline_definition.source_url != source.official_url
+            or not source.artifact_sha256
+            or len(source.artifact_sha256) != 64
+            or source.effective_from is None
+            or deadline_definition.effective_from < source.effective_from
+            or not mapping.provision_citation.strip()
+            or deadline_definition.exclude_trigger_day is None
+            or (
+                deadline_definition.counting_convention == "CLEAR_DAYS"
+                and (
+                    deadline_definition.deadline_direction != "BEFORE_EVENT"
+                    or deadline_definition.exclude_trigger_day is not True
+                )
+            )
+            or deadline_definition.adjustment not in {"NONE", "FOLLOWING", "PRECEDING"}
+            or (deadline_definition.adjustment != "NONE" and (
+                not deadline_definition.holiday_calendar_complete
+                or not deadline_definition.holidays
+                or not deadline_definition.holiday_calendar_start
+                or not deadline_definition.holiday_calendar_end
+                or deadline_definition.holiday_calendar_start > deadline_definition.holiday_calendar_end
+                or not deadline_definition.holiday_calendar_version
+                or not deadline_definition.holiday_source_citation
+                or not deadline_definition.weekend_days
+            ))
+            or (deadline_definition.holidays and not (
+                deadline_definition.holiday_calendar_version
+                and deadline_definition.holiday_source_citation
+            ))
+        ):
+            raise HTTPException(
+                409,
+                "Deadline activation is blocked: normalized definition, source hash, "
+                "operative source interval and provision mapping must all be complete.",
+            )
+        if (
+            source.effective_to is not None
+            and (
+                deadline_definition.effective_to is None
+                or deadline_definition.effective_to > source.effective_to
+            )
+        ):
+            raise HTTPException(
+                409,
+                "Deadline activation is blocked because its effective interval exceeds the source interval.",
+            )
+        deadline_definition.enabled = True
+    elif deadline_definition is not None and body.decision == "REVOKED":
+        deadline_definition.enabled = False
 
     # A product-owner acceptance is the private-beta operational release
     # decision. It must snapshot the exact source identity and legal period.
@@ -855,7 +1122,13 @@ async def record_product_owner_decision(
             ),
             "reviewer_id": str(current_user.id),
             "reviewer_name": str(getattr(current_user, "full_name", "") or "SUPER_ADMIN"),
-            "reviewer_role": str(getattr(current_user, "role", "SUPER_ADMIN")),
+            "reviewer_role": str(
+                getattr(
+                    getattr(current_user, "role", "SUPER_ADMIN"),
+                    "value",
+                    getattr(current_user, "role", "SUPER_ADMIN"),
+                )
+            ),
             "accepted_rule_id": body.rule_id,
             "source_version": source.version_label,
             "source_artifact_sha256": source.artifact_sha256,
@@ -870,6 +1143,76 @@ async def record_product_owner_decision(
                 source.effective_to.isoformat() if source.effective_to else None
             ),
             "acceptance_rationale": body.reason,
+            "deadline_effective_from": (
+                deadline_definition.effective_from.isoformat()
+                if deadline_definition is not None else None
+            ),
+            "deadline_effective_to": (
+                deadline_definition.effective_to.isoformat()
+                if deadline_definition is not None and deadline_definition.effective_to
+                else None
+            ),
+            "deadline_definition_version": (
+                f"{deadline_definition.effective_from.isoformat()}:"
+                f"{deadline_definition.effective_to.isoformat() if deadline_definition.effective_to else 'open'}"
+                if deadline_definition is not None else None
+            ),
+            "deadline_event_type": (
+                deadline_definition.event_type if deadline_definition is not None else None
+            ),
+            "deadline_anchor_event": (
+                deadline_definition.anchor_event if deadline_definition is not None else None
+            ),
+            "deadline_form": (
+                deadline_definition.form if deadline_definition is not None else None
+            ),
+            "deadline_scope": (
+                deadline_definition.scope if deadline_definition is not None else None
+            ),
+            "deadline_offset": (
+                deadline_definition.offset if deadline_definition is not None else None
+            ),
+            "deadline_unit": (
+                deadline_definition.unit if deadline_definition is not None else None
+            ),
+            "deadline_direction": (
+                deadline_definition.deadline_direction if deadline_definition is not None else None
+            ),
+            "deadline_counting_convention": (
+                deadline_definition.counting_convention if deadline_definition is not None else None
+            ),
+            "deadline_days": (
+                deadline_definition.deadline_days if deadline_definition is not None else None
+            ),
+            "deadline_exclude_trigger_day": (
+                deadline_definition.exclude_trigger_day if deadline_definition is not None else None
+            ),
+            "deadline_adjustment": (
+                deadline_definition.adjustment if deadline_definition is not None else None
+            ),
+            "deadline_weekend_days": (
+                deadline_definition.weekend_days if deadline_definition is not None else None
+            ),
+            "deadline_holidays": (
+                deadline_definition.holidays if deadline_definition is not None else None
+            ),
+            "deadline_holiday_calendar_complete": (
+                deadline_definition.holiday_calendar_complete if deadline_definition is not None else None
+            ),
+            "deadline_holiday_calendar_start": (
+                deadline_definition.holiday_calendar_start.isoformat()
+                if deadline_definition is not None and deadline_definition.holiday_calendar_start else None
+            ),
+            "deadline_holiday_calendar_end": (
+                deadline_definition.holiday_calendar_end.isoformat()
+                if deadline_definition is not None and deadline_definition.holiday_calendar_end else None
+            ),
+            "deadline_holiday_calendar_version": (
+                deadline_definition.holiday_calendar_version if deadline_definition is not None else None
+            ),
+            "deadline_holiday_source_citation": (
+                deadline_definition.holiday_source_citation if deadline_definition is not None else None
+            ),
         },
     )
     return {
@@ -1269,6 +1612,13 @@ async def preview_or_release_deadline(
             "customer_calendar_write": False,
             "message": "The source and deadline-definition effective periods do not overlap.",
         }
+    if definition.exclude_trigger_day is None:
+        return {
+            "status": "NO_CANDIDATE",
+            "candidate_due_date": None,
+            "customer_calendar_write": False,
+            "message": "The deadline has no approved trigger-day counting convention.",
+        }
     holidays = frozenset(date.fromisoformat(str(item)) for item in definition.holidays)
     rule = DeadlineRule(
         rule_id=definition.rule_id,
@@ -1496,6 +1846,19 @@ async def list_deadline_definitions(
             "period_label": definition.period_label,
             "offset": definition.offset,
             "unit": definition.unit,
+            "form": definition.form,
+            "anchor_event": definition.anchor_event,
+            "deadline_days": definition.deadline_days,
+            "deadline_direction": definition.deadline_direction,
+            "counting_convention": definition.counting_convention,
+            "statutory_section": definition.statutory_section,
+            "source_url": definition.source_url,
+            "scope": definition.scope,
+            "enabled": definition.enabled,
+            "weekend_days": definition.weekend_days,
+            "holidays": definition.holidays,
+            "holiday_calendar_version": definition.holiday_calendar_version,
+            "holiday_source_citation": definition.holiday_source_citation,
             "adjustment": definition.adjustment,
             "effective_from": definition.effective_from.isoformat(),
             "effective_to": definition.effective_to.isoformat() if definition.effective_to else None,

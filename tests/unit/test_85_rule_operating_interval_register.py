@@ -17,6 +17,12 @@ def test_coverage_counts_reconcile_to_register_contents() -> None:
     payload = load_register()
     coverage = payload["coverage"]
     rules = payload["rules"]
+    assert coverage["located_primary_record_anchors"] == len(payload["located_primary_record_anchors"]) == 27
+    assert coverage["amendment_candidate_entries"] == sum(len(r["amendment_candidates"]) for r in rules) == 76
+    assert coverage["rules_with_amendment_candidates"] == sum(bool(r["amendment_candidates"]) for r in rules) == 29
+    assert coverage["rules_without_amendment_candidates"] == sum(not r["amendment_candidates"] for r in rules) == 56
+    assert coverage["rules_with_provision_candidates"] == 84
+    assert coverage["rules_missing_provision_candidates"] == 1
     # Coverage counters are derived from the current evidence register. New
     # issuer anchors or amendment candidates must not make the tests stale.
     assert coverage["located_primary_record_anchors"] == len(payload["located_primary_record_anchors"])
@@ -62,6 +68,7 @@ def test_missing_provision_candidates_are_explicit() -> None:
 def test_primary_record_anchors_have_issuer_and_gazette_provenance() -> None:
     payload = load_register()
     anchors = {item["source_id"]: item for item in payload["located_primary_record_anchors"]}
+    assert set(anchors) == {"BD_DPP_SRO_321_LAW_1994", "BD_ACT_7_2020", "BD_ACT_24_2020", "BD_ACT_16_2015_FINANCIAL_REPORTING", "BD_BSEC_CGC_2018", "BD_BSEC_CGC_AMENDMENT_2023", "BD_BSEC_CGC_AMENDMENT_2024", "BD_BSEC_FEMALE_ID_EXTENSION_2026", "BD_BB_GFET_2018", "BD_BB_FE_CIRCULAR_10_2023", "BD_BB_FEID_CIRCULAR_01_2025", "BD_BB_FEID_CIRCULAR_03_2025", "BD_BB_FEFD2_CIRCULAR_12_2026", "BD_CITY_CORP_MODEL_TAX_SCHEDULE_2016", "BD_PAURASHAVA_MODEL_TAX_SCHEDULE_2014", "BD_CITY_CORP_SRO_200_LAW_2017", "BD_PAURASHAVA_AMENDMENT_ACT_60_2026", "BD_CITY_CORP_AMENDMENT_ACT_61_2026", "BD_VAT_AMENDMENT_ACT_77_2026", "BD_FINANCE_ACT_96_2026", "BD_VAT_AMENDMENT_ORDINANCE_38_2026", "BD_BSEC_FINANCIAL_REPORTING_NOTIFICATION_2018", "BD_BIDA_GUIDELINE_2023_21_MAY_COPY", "BD_BB_FEID_CIRCULAR_LETTER_06_2023", "BD_FINANCE_ACT_26_2012_STAMP_SCHEDULE", "BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE", "BD_VAT_AMENDMENT_ACT_113_2026"}
     required_anchor_ids = {
         "BD_DPP_SRO_321_LAW_1994",
         "BD_ACT_7_2020",
@@ -112,6 +119,7 @@ def test_bida_usd_50000_requirement_is_conditional_and_version_sensitive() -> No
     assert len(update) == 1
     assert update[0]["claimed_effective_from"] is None
     assert update[0]["source_claim_status"] == "UPDATED_VERSION_REFERENCE_CONFIRMED_BY_BB; ORIGINAL_BIDA_PDF_NOT_RETRIEVED"
+    assert update[0]["nlc_product_scope_status"] == "OUT_OF_SCOPE_RJSC_PRIVATE_LIMITED"
 
 
 def test_bsec_quarterly_reporting_uses_financial_reporting_condition_4_not_cgc_condition_8() -> None:
@@ -192,7 +200,7 @@ def test_2005_companies_amendment_is_only_an_unresolved_lead() -> None:
     assert candidate["publication_date"] is None
     assert candidate["commencement_date"] is None
     assert candidate["primary_gazette_status"] == "NOT_LOCATED"
-    assert candidate["status"].startswith("SECONDARY_CONSOLIDATED_FOOTNOTE_ONLY")
+    assert candidate["status"] == "SECONDARY_CONSOLIDATED_FOOTNOTE_ONLY; ORIGINAL_GAZETTE_AND_EFFECTIVE_DATE_UNVERIFIED"
 
 
 def test_companies_act_2020_amendments_are_not_conflated() -> None:
@@ -205,7 +213,7 @@ def test_companies_act_2020_amendments_are_not_conflated() -> None:
     assert "seal wording" in (act7[0]["commencement_or_effect_note"] or "")
     assert act7[0]["claimed_effective_from"] == "2020-02-25"
     assert act24[0]["claimed_effective_from"] == "2020-11-26"
-    assert 85 in act24[0]["amended_provisions"]
+    assert "85(1)(a)" in act24[0]["amended_provisions"]
 
 
 def test_financial_reporting_act_2015_is_scoped_to_public_interest_entities() -> None:
@@ -228,6 +236,8 @@ def test_all_non_null_candidate_dates_are_iso_calendar_dates() -> None:
     payload = load_register()
     for rule in payload["rules"]:
         for candidate in rule["amendment_candidates"]:
+            for key in ("publication_date", "claimed_effective_from", "claimed_effective_to"):
+                value = candidate.get(key)
             date_fields = {"publication_date", "claimed_effective_from", "claimed_effective_to"}
             assert date_fields <= candidate.keys()
             for key in date_fields:
@@ -254,6 +264,12 @@ def test_provision_gap_records_explain_missing_legal_mapping() -> None:
 def test_vat_amendment_act_113_is_the_located_current_s64_source() -> None:
     payload = load_register()
     vat = next(rule for rule in payload["rules"] if rule["rule_id"] == "VAT-003")
+    assert any(
+        item.startswith("Current-source update:")
+        and "Act 113 of 2026" in item
+        and "repeals Ordinance 38/2026" in item
+        for item in vat["unresolved_items"]
+    )
     act113 = next(
         item for item in vat["amendment_candidates"]
         if item["primary_record_id"] == "BD_VAT_AMENDMENT_ACT_113_2026"
@@ -285,7 +301,7 @@ def test_bsec_and_bida_source_identity_and_version_gaps_remain_explicit() -> Non
     assert by_id["BSEC-001"]["missing_provision_candidate"] is False
     assert any("SOURCE IDENTITY CONFLICT:" in item for item in by_id["BSEC-001"]["unresolved_items"])
     assert by_id["INC-006"]["missing_provision_candidate"] is False
-    assert any("VERSION GAP:" in item for item in by_id["INC-006"]["unresolved_items"])
+    assert any(item.startswith("VERSION GAP:") and "29-May-2023" in item for item in by_id["INC-006"]["unresolved_items"])
     assert by_id["BSEC-001"]["operative_interval"]["from"] is None
     assert by_id["INC-006"]["operative_interval"]["from"] is None
 
@@ -300,4 +316,88 @@ def test_tr002_share_transfer_stamp_duty_is_instrument_specific() -> None:
     assert events["BD_FINANCE_ACT_26_2012_STAMP_SCHEDULE"]["claimed_effective_from"] == "2012-07-01"
     assert events["BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE"]["claimed_effective_from"] == "2022-07-01"
     assert rule["operative_interval"]["from"] is None
-    assert any("RULE SCOPE/INTERVAL REVIEW:" in item for item in rule["unresolved_items"])
+    assert any(item.startswith("RULE SCOPE/INTERVAL REVIEW:") and "Article 61(a)" in item for item in rule["unresolved_items"])
+
+
+def test_agm003_records_historical_section85_notice_version_candidate():
+    rule = next(r for r in load_register()["rules"] if r["rule_id"] == "AGM-003")
+    assert rule["candidate_provisions"] == ["85(1)(a)"]
+    amendment = next(
+        item for item in rule["amendment_candidates"]
+        if item["primary_record_id"] == "BD_ACT_24_2020"
+    )
+    assert amendment["amendment_clause_reference"].endswith("section 5")
+    assert amendment["publication_date"] == "2020-11-26"
+    assert amendment["gazette_artifact_url"].endswith("37932_40268.pdf")
+    assert rule["operative_interval"]["from"] is None
+    assert rule["legal_effect_status"] == "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW"
+
+
+def test_ar001_records_share_capital_and_both_section36_time_requirements():
+    rule = next(r for r in load_register()["rules"] if r["rule_id"] == "AR-001")
+    assert {"36(1)", "36(3)"}.issubset(rule["candidate_provisions"])
+    implementation = rule["engine_implementation_status"]
+    assert implementation["applicability"] == "verified_company_having_share_capital"
+    assert implementation["trigger"] == "first_or_only_ordinary_general_meeting_in_calendar_year"
+    assert "18 months" in implementation["periods"][0]["candidate"]
+    assert "21 days" in implementation["periods"][1]["candidate"]
+
+
+def test_acc001_and_acc002_keep_presentation_and_filing_events_separate():
+    rules = {r["rule_id"]: r for r in load_register()["rules"]}
+    acc1 = rules["ACC-001"]
+    acc2 = rules["ACC-002"]
+    assert {"183(1)", "183(3)", "183(6)"}.issubset(acc1["candidate_provisions"])
+    assert "s.184" in acc1["engine_implementation_status"]["related_but_distinct"]
+    assert {"190(1)", "190(2)"}.issubset(acc2["candidate_provisions"])
+    assert "laid before" in acc2["engine_implementation_status"]["first_trigger"]
+    assert "last day" in acc2["engine_implementation_status"]["alternative_trigger"]
+    assert acc2["operative_interval"]["from"] is None
+
+
+def test_nlc_source_acquisition_excludes_explicitly_out_of_scope_bida_candidate():
+    import runpy
+
+    acquire = runpy.run_path(str(ROOT / "tools/acquire_85_rule_source_artifacts.py"))
+    candidates, exclusions = acquire["source_candidates"]({
+        "located_primary_record_anchors": [],
+        "rules": [{
+            "rule_id": "INC-006",
+            "primary_instrument": {
+                "url": "https://issuer.example/rjsc-gazette.pdf",
+                "source_id": "RJSC-SOURCE",
+            },
+            "amendment_candidates": [{
+                "instrument_title": "BIDA work-permit procedure",
+                "official_text_url": "https://www.bida.gov.bd/storage/app/media/pdf/Guideline2023.pdf",
+                "primary_record_id": "BIDA-WORK-PERMIT",
+                "nlc_product_scope_status": "OUT_OF_SCOPE_RJSC_PRIVATE_LIMITED",
+                "nlc_product_scope_reason": "BIDA work-permit procedure is outside RJSC private-limited compliance scope.",
+            }],
+        }],
+        "unresolved_instrument_candidates": [],
+    })
+
+    assert [item["url"] for item in candidates] == [
+        "https://issuer.example/rjsc-gazette.pdf"
+    ]
+    assert len(exclusions) == 1
+    assert exclusions[0]["rule_id"] == "INC-006"
+    assert exclusions[0]["scope_status"] == "OUT_OF_SCOPE_RJSC_PRIVATE_LIMITED"
+    assert exclusions[0]["url"].startswith("https://www.bida.gov.bd/")
+
+
+def test_live_inc006_updated_bida_pdf_is_excluded_from_nlc_source_acquisition():
+    import runpy
+
+    acquire = runpy.run_path(str(ROOT / "tools/acquire_85_rule_source_artifacts.py"))
+    candidates, exclusions = acquire["source_candidates"](load_register())
+    excluded_url = "https://www.bida.gov.bd/storage/app/media/pdf/Guideline2023.pdf"
+
+    assert excluded_url not in {item["url"] for item in candidates}
+    assert any(
+        item["rule_id"] == "INC-006"
+        and item["url"] == excluded_url
+        and item["scope_status"] == "OUT_OF_SCOPE_RJSC_PRIVATE_LIMITED"
+        for item in exclusions
+    )

@@ -123,14 +123,22 @@ async def load_runtime_legal_propositions(
     """
     registry = dict(QUALIFIED_LEGAL_PROPOSITION_REGISTRY)
     reviewer_ids: set[str] = set()
-    result = await session.execute(
-        text(
-            "SELECT proposition, reviewer_qualification_verified, "
-            "source_artifacts_verified "
-            "FROM public.nlc_get_runtime_legal_propositions()"
+    # Roll back only the savepoint if either function is unavailable, so
+    # callers can safely use candidate-only results. On success, releasing
+    # the savepoint retains the shared locks until the caller commits or rolls
+    # back the evaluation transaction. Read in a separate statement so a
+    # revision committed while waiting on the lock is visible at READ COMMITTED.
+    async with session.begin_nested():
+        await session.execute(text("SELECT public.nlc_lock_runtime_legal_propositions()"))
+        result = await session.execute(
+            text(
+                "SELECT proposition, reviewer_qualification_verified, "
+                "source_artifacts_verified "
+                "FROM public.nlc_get_runtime_legal_propositions()"
+            )
         )
-    )
-    for row in result.mappings().all():
+        rows = result.mappings().all()
+    for row in rows:
         payload = row["proposition"]
         if not isinstance(payload, dict):
             continue

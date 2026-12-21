@@ -775,7 +775,10 @@
       "rule_name": "Financial Statements Not Presented at AGM",
       "recorded_basis": "Section 183, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "183"
+        "183(1)",
+        "183(2)",
+        "183(3)",
+        "183(6)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -801,14 +804,22 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "engine_implementation_status": {
+        "core": "financial statements laid before the company at each AGM under s.81",
+        "audit": "s.183(3): auditor's report attached or referenced at foot of statements, read before general meeting and open to member inspection",
+        "inspection": "s.183(6): copy of accounts and director's report kept at registered office for member inspection at least 14 days before AGM",
+        "related_but_distinct": "s.184 Board report contents and attachment; do not merge s.184 breach into s.183 presentation finding",
+        "status": "EVIDENCE_CONTRACT_EXPANDED; LEGAL_PROPOSITION_RELEASE_OPEN"
+      }
     },
     {
       "rule_id": "ACC-002",
       "rule_name": "Financial Statements Not Filed with Registrar",
       "recorded_basis": "Section 190, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "190"
+        "190(1)",
+        "190(2)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -852,8 +863,16 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Authenticate s.190(1)-(2) against the official Bangla Gazette/current consolidated Act and reconstruct any later amendment. Keep Financial Reporting Act 2015 s.190(1A) separate and conditional on public-interest-entity status; do not apply it to every private limited company."
+      ],
+      "engine_implementation_status": {
+        "first_trigger": "30 days from the date the balance sheet and profit and loss/income and expenditure account were laid before the company at AGM",
+        "alternative_trigger": "where AGM for a year was not held, 30 days from the last day on which that AGM should have been held under the Act",
+        "separate_follow_on": "s.190(2) statement/reasons where the AGM does not adopt the balance sheet or no AGM was held",
+        "private_company_limitation": "s.190(1) proviso limits who may inspect/obtain copies of a private company's profit and loss account; it does not remove the filing duty",
+        "status": "TWO_TRIGGER_ENGINE_CANDIDATES_ADDED; YEAR_MATCHED_TRIGGER_AND_FILING_EVIDENCE_REQUIRED"
+      }
     },
     {
       "rule_id": "ACC-003",
@@ -961,8 +980,7 @@
       "rule_name": "AGM Notice Defective — Insufficient Days",
       "recorded_basis": "Section 85, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "85",
-        "85(1)"
+        "85(1)(a)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -995,16 +1013,17 @@
           "publication_date": "2020-11-26",
           "claimed_effective_from": "2020-11-26",
           "claimed_effective_to": null,
-          "commencement_or_effect_note": "Section 1(2) says immediately effective. Section 4 inserts s.38(3A); section 5 amends s.85(1) notice requirements and adds clauses; Gazette PDF locator still open.",
+          "commencement_or_effect_note": "DPP official Extraordinary Gazette index records Act No. 24 of 2020 dated 26-Nov-2020; the official PDF is located. The instrument's section 1(2) states immediate commencement. Section 5 is recorded in the candidate workpack as amending Companies Act s.85(1), but the exact Bangla clause and mapping to s.85(1)(a) must be independently translated and checked before legal release. Historical engine candidates: 14 days before 26-Nov-2020 and 21 days from 26-Nov-2020; no production deadline version is enabled by this register.",
           "amended_provisions": [
-            85
+            "85(1)(a)"
           ],
           "official_text_url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
           "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/get_extraordinary/37932",
-          "gazette_artifact_url": null,
+          "gazette_artifact_url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
           "primary_record_id": "BD_ACT_24_2020",
-          "source_claim_status": "OFFICIAL_TEXT_LOCATED_GAZETTE_ARTIFACT_OPEN",
-          "rule_effect_status": "REQUIRES_PROVISION_LEVEL_COMPARISON_AND_COUNSEL_REVIEW"
+          "source_claim_status": "OFFICIAL_DPP_EXTRAORDINARY_GAZETTE_INDEX_AND_PDF_LOCATED; BANGLA_SECTION_5_PROVISIONAL_TEXT_MATCH_REQUIRES_INDEPENDENT_TRANSLATION_AND_COMPARISON",
+          "rule_effect_status": "CLAIMED_IMMEDIATE_COMMENCEMENT_2020-11-26; HISTORICAL_14_TO_21_DAY_VERSION_CANDIDATE; QUALIFIED_REVIEW_REQUIRED",
+          "amendment_clause_reference": "Companies (Second Amendment) Act 2020 (Act No. 24 of 2020), section 5"
         }
       ],
       "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -1022,7 +1041,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Confirm by independent Bangla translation of official Gazette Act 24/2020 s.5 that the exact amended text is Companies Act s.85(1)(a) and changes AGM notice from 14 to 21 days; authenticate the full instrument bytes/hash and any subsequent amendment."
       ]
     },
     {
@@ -1200,7 +1220,10 @@
       "rule_name": "Annual Return Default — Single Year",
       "recorded_basis": "Section 36 (Schedule X), Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "36"
+        "36(1)",
+        "36(2)",
+        "36(3)",
+        "36(4)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -1225,8 +1248,24 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Authenticate and review the complete first-list 18-month requirement, annual recurrence and 21-day first/only ordinary general meeting trigger together; determine how a year with no ordinary general meeting is treated before adverse evaluation."
+      ],
+      "engine_implementation_status": {
+        "trigger": "first_or_only_ordinary_general_meeting_in_calendar_year",
+        "applicability": "verified_company_having_share_capital",
+        "periods": [
+          {
+            "provision": "36(1)",
+            "candidate": "first list within 18 months from incorporation; thereafter at least once in every year"
+          },
+          {
+            "provision": "36(3)",
+            "candidate": "list and summary completed and copy filed with Registrar within 21 days after first or only ordinary general meeting in the year"
+          }
+        ],
+        "status": "ENGINE_ANCHOR_CORRECTED; FIRST_LIST_AND_HISTORICAL_YEAR_FILING_EVIDENCE_REMAIN_OPEN"
+      }
     },
     {
       "rule_id": "AR-002",
@@ -3395,6 +3434,8 @@
           ],
           "official_text_url": "https://www.bida.gov.bd/storage/app/media/pdf/Guideline2023.pdf",
           "primary_record_id": "BD_BB_FEID_CIRCULAR_LETTER_06_2023",
+          "nlc_product_scope_status": "OUT_OF_SCOPE_RJSC_PRIVATE_LIMITED",
+          "nlc_product_scope_reason": "BIDA work-permit and foreign-commercial-office procedures are outside NLC's RJSC-only private limited Companies Act 1994 compliance scope; retain as historical context, but do not score or block NLC release.",
           "source_claim_status": "UPDATED_VERSION_REFERENCE_CONFIRMED_BY_BB; ORIGINAL_BIDA_PDF_NOT_RETRIEVED",
           "rule_effect_status": "SUPERSEDING_VERSION_CANDIDATE; EXACT_CONTENT_AND_EFFECTIVE_DATE_UNRESOLVED"
         }

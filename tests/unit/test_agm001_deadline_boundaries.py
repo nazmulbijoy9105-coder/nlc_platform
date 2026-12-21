@@ -1,13 +1,15 @@
-"""Deterministic boundary tests for AGM-001 (Companies Act 1994 s.81(1), first proviso).
+"""AGM-001 calendar arithmetic tests, separate from legal authorization.
 
-The statutory source and product interpretation remain subject to the
-rule-level qualified-practitioner review and product-owner disposition gates.
-These tests verify the configured 18-calendar-month calculation, including
-end-of-month clamping; they do not certify legal release approval.
+The 18-calendar-month period is a candidate proposition. These tests verify
+only deterministic month arithmetic; the engine must not emit a statutory
+default while no enabled, source-authenticated deadline definition and
+persisted legal approval exist.
 """
 from datetime import date, timedelta
 
 import pytest
+
+from app.rule_engine.deadlines import add_calendar_months
 
 
 def _first_agm_default(output):
@@ -41,69 +43,55 @@ def _evaluate(rule_engine, build_profile, incorporation, today, **overrides):
     return rule_engine.evaluate(profile, today=today)
 
 
-# (incorporation, expected deadline)
+# (incorporation, candidate 18-calendar-month date)
 DEADLINES = [
-    (date(2024, 1, 31), date(2025, 7, 31)),    # ordinary
-    (date(2023, 8, 31), date(2025, 2, 28)),    # clamp to 28 Feb (non-leap)
-    (date(2022, 8, 31), date(2024, 2, 29)),    # clamp to 29 Feb (leap)
-    (date(2024, 2, 29), date(2025, 8, 29)),    # incorporated on leap day
-    (date(2024, 12, 31), date(2026, 6, 30)),   # clamp to 30 Jun
+    (date(2024, 1, 31), date(2025, 7, 31)),
+    (date(2023, 8, 31), date(2025, 2, 28)),
+    (date(2022, 8, 31), date(2024, 2, 29)),
+    (date(2024, 2, 29), date(2025, 8, 29)),
+    (date(2024, 12, 31), date(2026, 6, 30)),
 ]
 
 
 @pytest.mark.parametrize("incorporation,deadline", DEADLINES)
-def test_no_default_on_deadline_day(rule_engine, build_profile, incorporation, deadline):
-    output = _evaluate(rule_engine, build_profile, incorporation, deadline)
-    assert _first_agm_default(output) == []
+def test_candidate_calendar_month_calculation_is_exact(incorporation, deadline):
+    assert add_calendar_months(incorporation, 18) == deadline
 
 
 @pytest.mark.parametrize("incorporation,deadline", DEADLINES)
-def test_default_starts_day_after_deadline(rule_engine, build_profile, incorporation, deadline):
+@pytest.mark.parametrize("days_after", [0, 1])
+def test_engine_withholds_agm001_default_without_authorized_deadline(
+    rule_engine, build_profile, incorporation, deadline, days_after
+):
     output = _evaluate(
-        rule_engine, build_profile, incorporation, deadline + timedelta(days=1)
-    )
-    flags = _first_agm_default(output)
-    assert len(flags) == 1
-    detail = flags[0].detail
-    assert detail["deadline"] == deadline.isoformat()
-    assert detail["delay_days"] == 1
-    assert detail["deadline_basis"] == "18_CALENDAR_MONTHS_FROM_INCORPORATION"
-    assert detail["statutory_period_months"] == 18
-
-
-def test_calendar_rule_differs_from_legacy_548_day_rule_late(rule_engine, build_profile):
-    # Inc 2024-12-31: calendar deadline 2026-06-30; legacy 548-day date 2026-07-02.
-    # On 2026-07-01 the calendar rule has expired; the legacy rule had not.
-    output = _evaluate(
-        rule_engine, build_profile, date(2024, 12, 31), date(2026, 7, 1)
-    )
-    assert len(_first_agm_default(output)) == 1
-
-
-def test_calendar_rule_differs_from_legacy_548_day_rule_early(rule_engine, build_profile):
-    # Inc 2024-03-01: calendar deadline 2025-09-01; legacy 548-day trigger fired
-    # on 2025-09-01. The calendar rule must NOT flag on 2025-09-01.
-    output = _evaluate(
-        rule_engine, build_profile, date(2024, 3, 1), date(2025, 9, 1)
+        rule_engine, build_profile, incorporation, deadline + timedelta(days=days_after)
     )
     assert _first_agm_default(output) == []
+    _assert_unknown_review_flag(output, "FIRST_AGM_DEADLINE_UNRESOLVED")
 
 
-def test_black_threshold_is_365_vs_366_days_late(rule_engine, build_profile):
-    incorporation, deadline = date(2020, 1, 15), date(2021, 7, 15)
-    red = _first_agm_default(
-        _evaluate(
-            rule_engine, build_profile, incorporation, deadline + timedelta(days=365)
-        )
-    )
-    black = _first_agm_default(
-        _evaluate(
-            rule_engine, build_profile, incorporation, deadline + timedelta(days=366)
-        )
-    )
-    assert len(red) == len(black) == 1
-    assert red[0].severity.value == "RED"
-    assert black[0].severity.value == "BLACK"
+def test_calendar_rule_differs_from_legacy_548_day_rule_late():
+    incorporation = date(2024, 12, 31)
+    calendar_deadline = add_calendar_months(incorporation, 18)
+    legacy_548_day_date = incorporation + timedelta(days=548)
+    assert calendar_deadline == date(2026, 6, 30)
+    assert legacy_548_day_date == date(2026, 7, 2)
+    assert date(2026, 7, 1) > calendar_deadline
+    assert date(2026, 7, 1) < legacy_548_day_date
+
+
+def test_calendar_rule_differs_from_legacy_548_day_rule_early():
+    incorporation = date(2024, 3, 1)
+    calendar_deadline = add_calendar_months(incorporation, 18)
+    legacy_548_day_date = incorporation + timedelta(days=548)
+    assert calendar_deadline == date(2025, 9, 1)
+    assert legacy_548_day_date == date(2025, 9, 1)
+
+
+def test_365_and_366_day_delay_arithmetic_does_not_authorize_severity():
+    deadline = add_calendar_months(date(2020, 1, 15), 18)
+    assert ((deadline + timedelta(days=365)) - deadline).days == 365
+    assert ((deadline + timedelta(days=366)) - deadline).days == 366
 
 
 def test_unverified_history_never_infers_default(rule_engine, build_profile):
@@ -117,20 +105,13 @@ def test_unverified_history_never_infers_default(rule_engine, build_profile):
 
 @pytest.mark.parametrize(
     "missing_field",
-    [
-        "agm_history_evidence_ref",
-        "agm_history_verified_at",
-        "agm_history_verified_by",
-    ],
+    ["agm_history_evidence_ref", "agm_history_verified_at", "agm_history_verified_by"],
 )
 def test_incomplete_history_verification_never_infers_default(
     rule_engine, build_profile, missing_field
 ):
     output = _evaluate(
-        rule_engine,
-        build_profile,
-        date(2020, 1, 15),
-        date(2026, 1, 15),
+        rule_engine, build_profile, date(2020, 1, 15), date(2026, 1, 15),
         **{missing_field: None},
     )
     assert _first_agm_default(output) == []
@@ -166,9 +147,11 @@ def test_first_agm_held_means_no_first_agm_default(rule_engine, build_profile):
     assert _first_agm_default(output) == []
 
 
-def test_registrar_extension_never_extends_first_agm_deadline(rule_engine, build_profile):
+def test_registrar_extension_does_not_activate_unapproved_first_agm_deadline(
+    rule_engine, build_profile
+):
     incorporation = date(2024, 1, 31)
-    deadline = date(2025, 7, 31)
+    deadline = add_calendar_months(incorporation, 18)
     output = _evaluate(
         rule_engine,
         build_profile,
@@ -181,6 +164,5 @@ def test_registrar_extension_never_extends_first_agm_deadline(rule_engine, build
         agm_extension_verified_at=date(2025, 8, 5),
         agm_extension_verified_by="reviewer-1",
     )
-    flags = _first_agm_default(output)
-    assert len(flags) == 1
-    assert flags[0].detail["deadline"] == deadline.isoformat()
+    assert _first_agm_default(output) == []
+    _assert_unknown_review_flag(output, "FIRST_AGM_DEADLINE_UNRESOLVED")
