@@ -2407,6 +2407,11 @@ class NLCRuleEngine:
                                 "deadline_anchor_event": deadline_definition.anchor_event,
                                 "deadline_period_value": deadline_definition.deadline_value or deadline_definition.deadline_days,
                                 "deadline_period_unit": deadline_definition.deadline_unit,
+                                "statutory_period_months": (
+                                    period_value
+                                    if deadline_definition.deadline_unit in {"MONTH", "MONTHS"}
+                                    else None
+                                ),
                                 "deadline_basis": deadline_basis,
                                 "incorporation_date": c.incorporation_date.isoformat(),
                             },
