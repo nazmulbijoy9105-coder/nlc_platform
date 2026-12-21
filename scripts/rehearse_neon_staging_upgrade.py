@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rehearse the 0144-to-0148 upgrade on a disposable child of pinned NLC staging.
+"""Rehearse the 0144-to-0149 upgrade on a disposable child of pinned NLC staging.
 
 The parent branch is read-only. All role bootstrap, extensions, migrations and
 parity checks run on a temporary child that is deleted in the finally block.
@@ -30,7 +30,7 @@ from tools import audit_rule_parity
 PROJECT_ID = "winter-river-11333171"
 PARENT_BRANCH_ID = "br-sweet-grass-bi0r2b5e"
 PARENT_BRANCH_NAME = "nlc-staging"
-EXPECTED_HEAD = "0148_director_event_date_provenance"
+EXPECTED_HEAD = "0149_sync_canonical_rule_definitions"
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "artifacts" / "neon-staging-upgrade-rehearsal.json"
 API_ROOT = f"https://console.neon.tech/api/v2/projects/{PROJECT_ID}"
@@ -145,10 +145,10 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str, str]:
             ALTER ROLE nlc_ci_audit_role
                 LOGIN NOCREATEDB NOCREATEROLE
                 NOINHERIT NOREPLICATION NOBYPASSRLS;
-            REVOKE neon_superuser FROM nlc_migration_owner;
-            REVOKE neon_superuser FROM nlc_migration_user;
-            REVOKE neon_superuser FROM nlc_ci_audit_role;
-            REVOKE neon_superuser FROM nlc_app_role;
+            -- SQL-created roles must not inherit neon_superuser. Do not attempt
+            -- REVOKE: the Neon managed role is not administrable by this login.
+            -- The explicit membership assertions below fail closed if a role
+            -- already has that membership.
             REVOKE nlc_migration_owner FROM nlc_migration_user;
             GRANT nlc_migration_owner TO nlc_migration_user
                 WITH ADMIN FALSE, INHERIT FALSE, SET TRUE;
@@ -290,6 +290,30 @@ async def _check_database(url: str) -> dict:
         await connection.close()
 
 
+async def _existing_rls_signing_secret(migration_url: str) -> str | None:
+    """Reuse the branch's persisted RLS key; never rotate it during a rehearsal."""
+    dsn, args = _connect_args(migration_url)
+    connection = await asyncpg.connect(dsn, **args)
+    try:
+        await connection.execute("SET ROLE nlc_migration_owner")
+        key_table_exists = await connection.fetchval(
+            "SELECT to_regclass('nlc_private.rls_signing_key') IS NOT NULL"
+        )
+        if not key_table_exists:
+            return None
+        secret = await connection.fetchval(
+            "SELECT secret FROM nlc_private.rls_signing_key WHERE singleton IS TRUE"
+        )
+        if not isinstance(secret, str) or len(secret) < 32:
+            raise RuntimeError(
+                "Existing Neon RLS signing-key row is missing or invalid; "
+                "refusing to generate a replacement key."
+            )
+        return secret
+    finally:
+        await connection.close()
+
+
 def _write_report(report: dict) -> None:
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     REPORT.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -315,7 +339,7 @@ def main() -> None:
     endpoint_id = ""
     report = {
         "status": "RUNNING",
-        "rehearsal_type": "0144_to_0148_upgrade",
+        "rehearsal_type": "0144_to_0149_upgrade",
         "project_id": PROJECT_ID,
         "parent_branch_id": PARENT_BRANCH_ID,
         "parent_branch_name": PARENT_BRANCH_NAME,
@@ -410,7 +434,12 @@ def main() -> None:
             os.environ["APP_DATABASE_URL"] = app_url
             os.environ["MIGRATION_DATABASE_URL"] = migration_url
             os.environ["ENVIRONMENT"] = "production"
-            os.environ["NLC_RLS_HMAC_SECRET"] = secrets.token_hex(32)
+            persisted_rls_secret = asyncio.run(
+                _existing_rls_signing_secret(migration_url)
+            )
+            os.environ["NLC_RLS_HMAC_SECRET"] = (
+                persisted_rls_secret or secrets.token_hex(32)
+            )
             os.environ["NLC_ATOMIC_MIGRATION_CHAIN"] = "1"
             os.chdir(ROOT)
             alembic_config = Config(str(ROOT / "alembic.ini"))
@@ -434,8 +463,14 @@ def main() -> None:
                 )
 
             from app.models.database import dispose_engine, verify_runtime_database_role
-            asyncio.run(verify_runtime_database_role())
-            asyncio.run(dispose_engine())
+
+            async def _verify_and_dispose_runtime_engine() -> None:
+                try:
+                    await verify_runtime_database_role()
+                finally:
+                    await dispose_engine()
+
+            asyncio.run(_verify_and_dispose_runtime_engine())
             report["api_runtime_role_verified"] = True
             from app.worker.celery_app import verify_worker_runtime_security
             report["worker_runtime"] = verify_worker_runtime_security()

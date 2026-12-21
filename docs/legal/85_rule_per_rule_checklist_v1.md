@@ -7,7 +7,9 @@
 - Legal verification: NOT_ESTABLISHED
 - Legal release authorized: false
 - Scoring release authorized: false
-- Source reconciliation: UNRESOLVED (78/85 workpack candidate provisions versus 84/85 blocker-register claim remains unresolved)
+- Provision coverage: 78/85 candidate exact-provision locators; 7/85 have no candidate locator; 0/85 confirmed exact-provision mappings (all per-rule `Confirmed provisions: NONE`).
+- Commencement: UNRESOLVED competing SRO 321/SRO 311 claims; neither commencement date is a verified operative-interval anchor.
+- Source reconciliation: candidate coverage is not confirmed legal mapping; the historical 84/85 blocker-register figure is not comparable without its field definition and source snapshot.
 
 **Use:** Complete every item for each rule with dated evidence and reviewer identity. This checklist does not itself verify legal correctness. Captured bytes, SHA-256 values, and text locators are not proof of legal authenticity, legal effect, or rule-to-proposition fit. Do not enable scoring from checklist completion alone.
 
