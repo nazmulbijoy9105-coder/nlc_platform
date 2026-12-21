@@ -37,11 +37,11 @@ class CompanyCharge(FullMixin, Base):
             name="ck_company_charges_registrability_provenance",
         ),
         CheckConstraint(
-            "NOT foreign_creation_status_verified OR (created_outside_bangladesh IS NOT NULL AND foreign_creation_evidence_ref IS NOT NULL AND foreign_creation_verified_at IS NOT NULL AND foreign_creation_verified_by IS NOT NULL)",
+            "NOT foreign_creation_status_verified OR (created_outside_bangladesh IS NOT NULL AND foreign_creation_evidence_ref IS NOT NULL AND btrim(foreign_creation_evidence_ref) <> '' AND foreign_creation_verified_at IS NOT NULL AND foreign_creation_verified_by IS NOT NULL)",
             name="ck_company_charges_foreign_creation_provenance",
         ),
         CheckConstraint(
-            "NOT constructive_receipt_date_verified OR (constructive_receipt_date IS NOT NULL AND constructive_receipt_evidence_ref IS NOT NULL AND constructive_receipt_verified_at IS NOT NULL AND constructive_receipt_verified_by IS NOT NULL)",
+            "NOT constructive_receipt_date_verified OR (constructive_receipt_date IS NOT NULL AND constructive_receipt_evidence_ref IS NOT NULL AND btrim(constructive_receipt_evidence_ref) <> '' AND constructive_receipt_verified_at IS NOT NULL AND constructive_receipt_verified_by IS NOT NULL)",
             name="ck_company_charges_constructive_receipt_provenance",
         ),
         CheckConstraint(
