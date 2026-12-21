@@ -727,7 +727,7 @@ BLACK_OVERRIDE_RULES: set[str] = set()
 # PRODUCT SCORING RELEASE AND LEGAL VERIFICATION STATUS
 # ═══════════════════════════════════════════════════════════════════════
 # Product scoring eligibility is controlled separately by PRODUCT_SCORING_RULE_IDS
-# and LEGAL_SCORE_RELEASED. That product configuration is not legal approval.
+# and the force-off kill switch. Product configuration is not legal approval.
 #
 # VERIFIED_RULE_IDS is the rule-specific primary-source verification, qualified
 # Bangladesh legal-practitioner review, and authorised product-owner disposition
@@ -6080,7 +6080,7 @@ class NLCRuleEngine:
                 for key, value in deductions.items()
                 if key in _rjsc_scoring_categories()
             },
-            "legal_score_release_switch": LEGAL_SCORE_RELEASED,
+            "legal_score_release_force_off": LEGAL_SCORE_RELEASE_FORCE_OFF,
             "legal_score_released": legal_score_is_released(company),
             "flags": flag_signatures,
             "final_score": final,
