@@ -1873,11 +1873,47 @@ class TestUntestedRules:
     def test_AGM007_triggers(self, rule_engine, build_profile):
         assert_flag_triggered(rule_engine.evaluate(build_profile(agm_adjourned_without_notice=True)), "AGM-007")
 
-    def test_DIR005_triggers(self, rule_engine, build_profile):
-        assert_flag_triggered(rule_engine.evaluate(build_profile(register_of_directors_interests=False)), "DIR-005")
+    def test_DIR005_DIR006_require_verified_section_130_transaction(self, rule_engine, build_profile):
+        evidence_context = {
+            "s130_1_covered_transaction": {
+                "document_id": "verified-section-130-transaction",
+                "source_reference": "rjsc://contracts/verified-section-130",
+            }
+        }
+        verified_transaction = {
+            "verified_fact_keys": frozenset({"s130_1_covered_transaction"}),
+            "verified_fact_context": evidence_context,
+        }
+        output = rule_engine.evaluate(build_profile(
+            register_of_directors_interests=False,
+            register_of_contracts=False,
+            **verified_transaction,
+        ))
+        emitted = {flag.rule_id for flag in output.flags}
+        assert {"DIR-005", "DIR-006"}.issubset(emitted)
+        for rule_id in ("DIR-005", "DIR-006"):
+            flag = next(flag for flag in output.flags if flag.rule_id == rule_id)
+            assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
+            assert flag.eval_state == "UNKNOWN"
+            assert flag.score_impact == 0
+            assert flag.detail["covered_transaction_evidence_ref"] == (
+                "verified-section-130-transaction"
+            )
 
-    def test_DIR006_triggers(self, rule_engine, build_profile):
-        assert_flag_triggered(rule_engine.evaluate(build_profile(register_of_contracts=False)), "DIR-006")
+    def test_DIR005_DIR006_do_not_trigger_without_verified_transaction(self, rule_engine, build_profile):
+        output = rule_engine.evaluate(build_profile(
+            register_of_directors_interests=False,
+            register_of_contracts=False,
+            verified_fact_keys=frozenset(),
+            verified_fact_context={},
+        ))
+        assert_flag_not_triggered(output, "DIR-005")
+        assert_flag_not_triggered(output, "DIR-006")
+
+    def test_one_person_company_type_is_rejected_before_board_rules(self, rule_engine, build_profile):
+        output = rule_engine.evaluate(build_profile(company_type="ONE_PERSON_COMPANY"))
+        assert output.flags == []
+        assert output.score_breakdown.override_reason == "COMPANY_TYPE_OUT_OF_SCOPE"
 
     def test_ESC004_triggers(self, rule_engine, build_profile):
         assert_flag_triggered(rule_engine.evaluate(build_profile(voluntary_winding_up=True)), "ESC-004")
