@@ -551,7 +551,7 @@ _LEGACY_RULE_DICTS: Dict[str, Dict[str, Any]] = {
     "SH-002": {
         "rule_id": "SH-002",
         "legal_domain": "Corporate",
-        "law": "Section 158, Companies Act 1994 (Bangladesh)",
+        "law": "Section 158(1), Companies Act 1994 (Bangladesh)",
         "requirement": "Section 158(1) requires delivery of share certificates within 90 days after allotment or registration of transfer, unless the conditions of issue provide otherwise. Model that proviso as an exception. This is a company-to-member duty, not an RJSC filing duty; keep non-filing and non-scoring.",
         "provision": "UNVERIFIED CANDIDATE — Section 158, Companies Act 1994 (Bangladesh)",
         "provision_status": ProvisionStatus.RECONCILE,
