@@ -917,7 +917,7 @@ SCORE_DEDUCTION_RULE_IDS: frozenset[str] = frozenset({
 })
 
 # Product owner-controlled release switch. Default OFF. The switch is necessary
-# but not sufficient: legal_score_is_released() also requires scope parity and
+# but not sufficient: legal_score_is_released(company) also requires scope parity and
 # source verification plus authorised product-owner disposition for every
 # RJSC-scoped product rule.
 LEGAL_SCORE_RELEASED: bool = os.getenv("LEGAL_SCORE_RELEASED", "false").strip().lower() in {"true", "1", "yes", "on"}
@@ -957,28 +957,35 @@ def persisted_scoring_approval_snapshot_complete(company) -> bool:
     return True
 
 
-def legal_score_is_released() -> bool:
-    """Return whether customer-facing scoring has passed both release gates.
+def legal_score_is_released(company=None) -> bool:
+    """Fail closed unless the persisted company adjudication authorizes scoring.
 
-    The explicit environment switch is necessary but not sufficient: every
-    in-scope product rule must also be in VERIFIED_RULE_IDS after authenticated
-    primary-source verification, review by a qualified Bangladesh legal practitioner
-    (internal or external), and an authorised product-owner disposition. Independent
-    external-counsel review is optional, not a separate release prerequisite.
+    The environment variable is a force-off kill switch only. It cannot grant
+    release. The in-memory candidate catalogue and VERIFIED_RULE_IDS are not
+    authorization sources; the runtime-loaded persisted proposition snapshot
+    and its explicit register-level authorization fields are mandatory.
     """
+    if LEGAL_SCORE_RELEASED is not True or company is None:
+        return False
     try:
         from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
         assert_rjsc_scope_parity(STATUTORY_RULE_REGISTRY)
+        if getattr(company, "legal_release_authorized", None) is not True:
+            return False
+        if getattr(company, "scoring_release_authorized", None) is not True:
+            return False
+        if getattr(company, "legal_proposition_load_failed", False) is True:
+            return False
+        registry = getattr(company, "legal_proposition_registry", None)
+        reviewers = getattr(company, "qualified_legal_reviewer_ids", None)
+        if not isinstance(registry, Mapping) or not registry:
+            return False
+        if not reviewers:
+            return False
+        return persisted_scoring_approval_snapshot_complete(company)
     except Exception:
+        # Missing, unreadable, malformed or inconsistent register: no release.
         return False
-    required_rule_ids = frozenset(
-        PRODUCT_SCORING_RULE_IDS.intersection(RJSC_IN_SCOPE_RULE_IDS)
-    )
-    return (
-        LEGAL_SCORE_RELEASED is True
-        and bool(required_rule_ids)
-        and required_rule_ids.issubset(VERIFIED_RULE_IDS)
-    )
 
 
 def rescue_registry_integrity_failure(referenced_rule_ids) -> bool:
@@ -5780,7 +5787,7 @@ class NLCRuleEngine:
             for f in self._flags if not f.resolved and f.conditional_applies
         )
 
-        if legal_score_is_released() and (pre_score <= 29 or has_black_override):
+        if legal_score_is_released(company) and (pre_score <= 29 or has_black_override):
             black_count = len([
                 f for f in self._flags
                 if f.rule_id in PRODUCT_SCORING_RULE_IDS
@@ -5843,7 +5850,7 @@ class NLCRuleEngine:
             and flag.eval_state == "VIOLATION"
             and isinstance(flag.detail, dict)
             and flag.detail.get("statutory_finding_authorized") is True
-            and legal_score_is_released()
+            and legal_score_is_released(company)
             and flag.rule_id in SCORE_DEDUCTION_RULE_IDS
             and not (
                 flag.rule_id in AUTHORIZED_BLACK_OVERRIDE_RULE_IDS
@@ -5917,7 +5924,7 @@ class NLCRuleEngine:
         # finding in this evaluation. This prevents an unapproved/expired rule
         # from being silently omitted when its facts are currently uneventful.
         release_authorized = bool(
-            legal_score_is_released()
+            legal_score_is_released(company)
             and approval_snapshot_complete
             and not getattr(company, "legal_proposition_load_failed", False)
         )
@@ -5926,7 +5933,7 @@ class NLCRuleEngine:
             None
             if release_authorized
             else "LEGAL_APPROVAL_SNAPSHOT_INCOMPLETE"
-            if legal_score_is_released()
+            if legal_score_is_released(company)
             else "LEGAL_SCORE_RELEASE_GATE_CLOSED"
         )
         final: int | None = raw if release_authorized else None
@@ -6070,7 +6077,7 @@ class NLCRuleEngine:
                 if key in _rjsc_scoring_categories()
             },
             "legal_score_release_switch": LEGAL_SCORE_RELEASED,
-            "legal_score_released": legal_score_is_released(),
+            "legal_score_released": legal_score_is_released(company),
             "flags": flag_signatures,
             "final_score": final,
         }
@@ -6190,7 +6197,7 @@ class NLCRuleEngine:
             elif severity not in (Severity.RED.value, Severity.BLACK.value):
                 disposition, reason = "NO_ACTION", "FINDING_SEVERITY_BELOW_RESCUE_THRESHOLD"
             elif (
-                legal_score_is_released()
+                legal_score_is_released(company)
                 and score_band not in (Severity.RED.value, Severity.BLACK.value)
             ):
                 disposition, reason = "NO_ACTION", "RISK_BAND_BELOW_RESCUE_THRESHOLD"
@@ -6211,7 +6218,7 @@ class NLCRuleEngine:
                 disposition, reason = "BLOCKED", "RESCUE_STEP_NOT_GENERATED"
             elif score_band not in (Severity.RED.value, Severity.BLACK.value):
                 disposition, reason = "NO_ACTION", "RISK_BAND_BELOW_RESCUE_THRESHOLD"
-            elif not legal_score_is_released():
+            elif not legal_score_is_released(company):
                 disposition, reason = "BLOCKED", "LEGAL_SCORE_NOT_RELEASED"
             elif flag.rule_id == "TAX-004":
                 disposition, reason = "WAITING_EVIDENCE", "MISSED_TAX_QUARTERS_NOT_ESTABLISHED"
@@ -6251,7 +6258,7 @@ class NLCRuleEngine:
         # generated from confirmed violations; the disposition gate
         # authorizes them independently of the withheld score.
         score_band = getattr(score.risk_band, "value", score.risk_band)
-        if legal_score_is_released() and score_band not in (
+        if legal_score_is_released(company) and score_band not in (
             Severity.RED.value, Severity.BLACK.value
         ):
             return []
@@ -6273,7 +6280,7 @@ class NLCRuleEngine:
         released_risk_band = getattr(
             getattr(score, "risk_band", None), "value", getattr(score, "risk_band", None)
         )
-        if legal_score_is_released() and released_risk_band not in (
+        if legal_score_is_released(company) and released_risk_band not in (
             Severity.RED.value, Severity.BLACK.value
         ):
             return []
