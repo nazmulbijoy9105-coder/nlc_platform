@@ -216,6 +216,69 @@ class TestAGMRules:
         assert calendar_gap.detail["missing_calendar_years"] == [2025]
         assert calendar_gap.score_impact == 0
 
+    def test_AGM002_extension_to_31_december_is_within_same_year_but_jan_1_is_counsel_review(
+        self, build_profile
+    ):
+        engine = engine_module.NLCRuleEngine(today=date(2026, 12, 15))
+        base = dict(
+            incorporation_date=date(2024, 1, 15),
+            agm_count=1,
+            agm_dates=[date(2025, 8, 31)],
+            agm_history_verified=True,
+            agm_history_evidence_ref="rjsc://agm-history",
+            agm_history_verified_at=date(2026, 12, 1),
+            agm_history_verified_by="reviewer-1",
+            first_agm_date=date(2025, 8, 31),
+            first_agm_date_verified=True,
+            first_agm_date_evidence_ref="rjsc://agm-minutes",
+            first_agm_date_verified_at=date(2026, 12, 1),
+            first_agm_date_verified_by="reviewer-1",
+            last_agm_date=date(2025, 8, 31),
+            verified_fact_keys=frozenset({"first_agm_date", "incorporation_date"}),
+            agm_extension_application_date=date(2026, 12, 1),
+            agm_extension_verified=True,
+            agm_extension_evidence_ref="rjsc://registrar-extension",
+            agm_extension_verified_at=date(2026, 12, 2),
+            agm_extension_verified_by="reviewer-1",
+        )
+        within_year = build_profile(**base, agm_extension_granted_until=date(2026, 12, 31))
+        crossing_year = build_profile(**base, agm_extension_granted_until=date(2027, 1, 1))
+        assert engine._subsequent_agm_deadline(within_year) == date(2026, 12, 31)
+        assert engine._subsequent_agm_deadline(crossing_year) is None
+
+    def test_AGM002_extension_crossing_year_emits_counsel_state(self, build_profile):
+        profile = build_profile(
+            incorporation_date=date(2024, 1, 15),
+            agm_count=1,
+            agm_dates=[date(2025, 8, 31)],
+            agm_history_verified=True,
+            agm_history_evidence_ref="rjsc://agm-history",
+            agm_history_verified_at=date(2026, 12, 1),
+            agm_history_verified_by="reviewer-1",
+            first_agm_date=date(2025, 8, 31),
+            first_agm_date_verified=True,
+            first_agm_date_evidence_ref="rjsc://agm-minutes",
+            first_agm_date_verified_at=date(2026, 12, 1),
+            first_agm_date_verified_by="reviewer-1",
+            last_agm_date=date(2025, 8, 31),
+            verified_fact_keys=frozenset({"first_agm_date", "incorporation_date"}),
+            agm_extension_application_date=date(2026, 12, 1),
+            agm_extension_granted_until=date(2027, 1, 1),
+            agm_extension_verified=True,
+            agm_extension_evidence_ref="rjsc://registrar-extension",
+            agm_extension_verified_at=date(2026, 12, 2),
+            agm_extension_verified_by="reviewer-1",
+            agm_held_this_cycle=False,
+        )
+        output = engine_module.NLCRuleEngine(today=date(2026, 12, 15)).evaluate(profile)
+        flag = next(
+            flag for flag in output.flags
+            if flag.flag_code == "AGM_EXTENSION_CALENDAR_YEAR_EFFECT_REQUIRES_COUNSEL"
+        )
+        assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
+        assert flag.eval_state == "UNKNOWN"
+        assert flag.score_impact == 0
+
     def test_AGM002_first_agm_proviso_displaces_incorporation_and_following_year(
         self, build_profile
     ):
