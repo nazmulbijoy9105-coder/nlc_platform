@@ -261,6 +261,8 @@ class CompanyProfile:
     incorporation_date: date | None = None
     financial_year_end: Optional[date] = field(default=None)
     agm_count: int | None = None
+    # Complete ordered dates from independently verified AGM records.
+    agm_dates: list[date] = field(default_factory=list)
     agm_history_verified: bool = False
     agm_history_evidence_ref: str | None = None
     agm_history_verified_at: date | None = None
@@ -2096,22 +2098,11 @@ class NLCRuleEngine:
                 preceding_agm_date.year + 1,
             )
             calendar_year_deadline = date(next_required_calendar_year, 12, 31)
-            base_deadline = min(interval_deadline, calendar_year_deadline)
-            basis = (
-                "15_MONTH_INTERVAL"
-                if interval_deadline <= calendar_year_deadline
-                else "FIRST_AGM_PROVISO" if next_required_calendar_year == c.incorporation_date.year + 2
-                else "CALENDAR_YEAR"
-            )
         else:
             calendar_year_deadline = date(preceding_agm_date.year + 1, 12, 31)
-            base_deadline = min(interval_deadline, calendar_year_deadline)
-            basis = (
-                "15_MONTH_INTERVAL"
-                if interval_deadline <= calendar_year_deadline
-                else "CALENDAR_YEAR"
-            )
-        return interval_deadline, calendar_year_deadline, base_deadline, basis
+        # Keep the 15-month interval as its own deadline. The calendar-year
+        # duty is evaluated independently from the complete AGM date history.
+        return interval_deadline, calendar_year_deadline, interval_deadline, "15_MONTH_INTERVAL"
 
     def _subsequent_agm_deadline(self, c: CompanyProfile) -> date | None:
         components = self._subsequent_agm_deadline_components(c)
@@ -2289,6 +2280,93 @@ class NLCRuleEngine:
         else:
             court_order_held_rules = set()
 
+        if self._agm_history_is_verified(c) and c.agm_count is not None and c.agm_count > 0:
+            verified_agm_dates = sorted(set(c.agm_dates))
+            if len(verified_agm_dates) != c.agm_count:
+                self._add_flag(ComplianceFlag(
+                    rule_id="AGM-002",
+                    flag_code="AGM_CALENDAR_YEAR_HISTORY_INCOMPLETE",
+                    severity=Severity.NOT_EVALUATED,
+                    score_impact=0,
+                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                    description="The verified AGM count does not match the complete verified AGM-date series; the calendar-year limb cannot be determined.",
+                    statutory_basis="Section 81(1), Companies Act 1994 (Bangladesh)",
+                    detail={"verified_agm_count": c.agm_count, "verified_agm_dates_count": len(verified_agm_dates)},
+                    state=RuleState.UNKNOWN,
+                    eval_state="UNKNOWN",
+                ))
+            elif "AGM-002" not in court_order_held_rules:
+                first_date = verified_agm_dates[0]
+                first_deadline = (
+                    deadline_due_date_for_rule(
+                        "AGM-001", c.incorporation_date, event_type=CalendarEventType.FIRST_AGM
+                    )
+                    if c.incorporation_date is not None and "incorporation_date" in verified_keys
+                    else None
+                )
+                first_agm_proviso_applies = (
+                    c.incorporation_date is not None
+                    and first_deadline is not None
+                    and first_date <= first_deadline
+                )
+                first_required_year = (
+                    c.incorporation_date.year + 2
+                    if first_agm_proviso_applies and c.incorporation_date is not None
+                    else c.incorporation_date.year
+                    if c.incorporation_date is not None
+                    else None
+                )
+                missing_calendar_years = (
+                    [
+                        year for year in range(first_required_year, self.today.year)
+                        if not any(meeting.year == year for meeting in verified_agm_dates)
+                    ]
+                    if first_required_year is not None else []
+                )
+                extension_crosses_calendar_year = (
+                    c.agm_extension_granted_until is not None
+                    and c.agm_extension_verified is True
+                    and c.agm_extension_verified_at is not None
+                    and bool(c.agm_extension_verified_by)
+                    and bool(c.agm_extension_evidence_ref)
+                    and c.agm_extension_application_date is not None
+                    and c.agm_extension_granted_until.year
+                        > c.agm_extension_application_date.year
+                )
+                if extension_crosses_calendar_year:
+                    self._add_flag(ComplianceFlag(
+                        rule_id="AGM-002",
+                        flag_code="AGM_EXTENSION_CALENDAR_YEAR_EFFECT_REQUIRES_COUNSEL",
+                        severity=Severity.NOT_EVALUATED,
+                        score_impact=0,
+                        revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                        description="The verified Registrar extension crosses a calendar-year boundary. Whether it satisfies the independent calendar-year AGM duty requires qualified counsel; no automatic cure or breach is inferred.",
+                        statutory_basis="Section 81(1), Companies Act 1994 (Bangladesh)",
+                        detail={
+                            "extension_application_date": c.agm_extension_application_date.isoformat(),
+                            "extension_granted_until": c.agm_extension_granted_until.isoformat(),
+                            "missing_calendar_years": missing_calendar_years,
+                            "legal_effect": "REQUIRES_LAWYER_JUDGMENT",
+                        },
+                        state=RuleState.REQUIRES_LAWYER_JUDGMENT,
+                        eval_state="UNKNOWN",
+                    ))
+                elif missing_calendar_years:
+                    self._add_flag(ComplianceFlag(
+                        rule_id="AGM-002",
+                        flag_code="AGM_CALENDAR_YEAR_DEFAULT",
+                        severity=Severity.RED,
+                        score_impact=0,
+                        revenue_tier=RevenueTier.STRUCTURED_REGULARIZATION,
+                        description="No verified AGM is recorded in one or more completed English calendar years required by Section 81(1), independently of the 15-month interval.",
+                        statutory_basis="Section 81(1), Companies Act 1994 (Bangladesh)",
+                        detail={
+                            "missing_calendar_years": missing_calendar_years,
+                            "calendar_year_limb": "ONE_AGM_EACH_ENGLISH_CALENDAR_YEAR",
+                            "first_agm_proviso_applied": first_agm_proviso_applies,
+                            "first_agm_date": first_date.isoformat(),
+                        },
+                    ))
         if not self._agm_history_is_verified(c) and "AGM-001" not in court_order_held_rules:
             self._add_flag(ComplianceFlag(
                 rule_id="AGM-001",
@@ -2336,35 +2414,8 @@ class NLCRuleEngine:
                     deadline = deadline_due_date_for_rule(
                         "AGM-001", deadline_event_date, event_type=CalendarEventType.FIRST_AGM
                     )
-                    if deadline is not None and c.agm_extension_granted_until is not None:
-                        extension_verified = (
-                            c.agm_extension_verified is True
-                            and bool(c.agm_extension_evidence_ref)
-                            and c.agm_extension_verified_at is not None
-                            and bool(c.agm_extension_verified_by)
-                            and c.agm_extension_application_date is not None
-                        )
-                        application_days_after_deadline = (
-                            (c.agm_extension_application_date - deadline).days
-                            if c.agm_extension_application_date is not None else None
-                        )
-                        statutory_extension_limit = min(
-                            deadline + timedelta(days=90),
-                            date(deadline.year, 12, 31),
-                        )
-                        if (
-                            not extension_verified
-                            or application_days_after_deadline is None
-                            or application_days_after_deadline < 0
-                            or application_days_after_deadline > 30
-                            or c.agm_extension_granted_until < deadline
-                            or c.agm_extension_granted_until > statutory_extension_limit
-                        ):
-                            # An unsupported extension cannot be silently ignored
-                            # and converted into an adverse first-AGM finding.
-                            deadline = None
-                        else:
-                            deadline = c.agm_extension_granted_until
+                    # Section 81(1)'s Registrar-extension mechanism is not
+                    # applied to the first-AGM 18-month deadline.
                     if deadline is None:
                         self._add_flag(ComplianceFlag(
                             rule_id="AGM-001", flag_code="FIRST_AGM_DEADLINE_UNRESOLVED",
