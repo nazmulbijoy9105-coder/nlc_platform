@@ -386,9 +386,9 @@ _LEGACY_RULE_DICTS: Dict[str, Dict[str, Any]] = {
     "AGM-005": {
         "rule_id": "AGM-005",
         "legal_domain": "Corporate",
-        "law": "Section 85(2)(b), Companies Act 1994 (Bangladesh), read with the Articles",
-        "requirement": "AGM held but the applicable quorum was not met. Under the default in Section 85(2)(b), a private company with not more than six members requires two members present; a private company with more than six members requires three; other companies require five members personally present. The Articles may provide otherwise and must be checked before a final determination.",
-        "provision": "UNVERIFIED CANDIDATE — Section 85(2)(b), Companies Act 1994 (Bangladesh), read with the Articles",
+        "law": "Section 85(1)(গ), Companies Act 1994 (Bangladesh), read with the Articles",
+        "requirement": "AGM held but the applicable quorum was not met. Under the default in Section 85(2)(b), a private company with not more than seven members requires one member present; a private company with more than seven members requires two; other companies require five members personally present. The Articles may provide otherwise and must be checked before a final determination.",
+        "provision": "UNVERIFIED CANDIDATE — Section 85(1)(গ), Companies Act 1994 (Bangladesh), read with the Articles",
         "provision_status": ProvisionStatus.RECONCILE,
         "applicability": "ALL_ACTIVE_COMPANIES",
         "exceptions": [],
