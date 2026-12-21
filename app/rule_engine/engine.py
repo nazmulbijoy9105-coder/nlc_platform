@@ -1802,7 +1802,7 @@ class NLCRuleEngine:
                 score_impact=0,
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                 description=description,
-                statutory_basis="Section 210, Companies Act 1994 (Bangladesh)",
+                statutory_basis="Section 210(6), Companies Act 1994 (Bangladesh)",
                 state=RuleState.UNKNOWN,
                 eval_state="UNKNOWN",
             ))
@@ -4002,7 +4002,7 @@ class NLCRuleEngine:
                 score_impact=0,
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                 description="The source-linked Form VI deadline definition is unavailable or not enabled; no late-filing conclusion is determined.",
-                statutory_basis="Section 77, Companies Act 1994 (Bangladesh)",
+                statutory_basis="Section 77(2), Companies Act 1994 (Bangladesh)",
                 state=RuleState.UNKNOWN,
                 eval_state="UNKNOWN",
             ))
@@ -4028,7 +4028,7 @@ class NLCRuleEngine:
                     f"Verified registered-office change has no verified Form VI filing "
                     f"receipt by the source-linked Section 77 deadline; {delay} days overdue."
                 ),
-                statutory_basis="Section 77, Companies Act 1994 (Bangladesh)",
+                statutory_basis="Section 77(2), Companies Act 1994 (Bangladesh)",
                 state=RuleState.VERIFIED_ABSENT,
                 eval_state="VIOLATION",
                 detail={
@@ -4050,7 +4050,7 @@ class NLCRuleEngine:
                     "the change date and RJSC filing status are not both verified and "
                     "linked to the same event. This is not a confirmed breach."
                 ),
-                statutory_basis="Section 77, Companies Act 1994 (Bangladesh)",
+                statutory_basis="Section 77(2), Companies Act 1994 (Bangladesh)",
                 state=RuleState.UNKNOWN,
                 eval_state="UNKNOWN",
                 detail={"delay_days_reported": delay, "deadline": deadline.isoformat(), "form": "Form VIII", "anchor_event": resolution_definition.anchor_event if resolution_definition else None},
@@ -4208,11 +4208,17 @@ class NLCRuleEngine:
                         severity=Severity.NOT_EVALUATED,
                         score_impact=0,
                         revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                        description="Form XVIII filing is evidenced after the source-linked Section 159(1) period. Review any Registrar extension and the legal effect of late registration; do not infer cure or voidness automatically.",
+                        description="Form XVIII filing is evidenced after the source-linked Section 159(1) period. Review any Registrar extension and the statutory consequence, which is voidness against a liquidator and creditor; do not describe this as a fine or infer automatic cure.",
                         statutory_basis="Section 159(1), Companies Act 1994 (Bangladesh)",
                         detail={
                             "charge_id": charge.charge_id,
                             "creation_date": charge.creation_date.isoformat(),
+                            "deadline_anchor_event": deadline_anchor_event,
+                            "deadline_anchor_date": deadline_anchor_date.isoformat(),
+                            "constructive_receipt_date": (
+                                charge.constructive_receipt_date.isoformat()
+                                if charge.constructive_receipt_date else None
+                            ),
                             "statutory_deadline": registration_deadline.isoformat(),
                             "filed_date": charge.form_xviii_filed_date.isoformat(),
                             "days_late": days_late,
