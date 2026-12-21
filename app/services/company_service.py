@@ -71,7 +71,7 @@ def _agm_profile_evidence(latest_agm, company_type=None) -> dict:
     # The reviewer must explicitly verify the current Articles. A verified
     # numeric quorum is used as written. A verified source review with a NULL
     # quorum means the Articles were inspected and are silent; only then may
-    # Section 85(2)(b)'s statutory default be calculated. Missing Articles
+    # Section 85(1)(গ)'s private-company statutory default be calculated. Missing Articles
     # evidence or an unverified member register never means "silent".
     quorum_source_reviewed = (
         getattr(latest_agm, "quorum_required_verified", False) is True
@@ -99,7 +99,7 @@ def _agm_profile_evidence(latest_agm, company_type=None) -> dict:
     quorum_required = getattr(latest_agm, "quorum_required", None)
     if quorum_source_reviewed and quorum_required is None:
         if company_type_value == "PRIVATE_LIMITED" and roster_verified:
-            quorum_required = 2 if latest_agm.entitled_members_count <= 6 else 3
+            quorum_required = 1 if latest_agm.entitled_members_count <= 7 else 2
         elif company_type_value == "PUBLIC_LIMITED":
             quorum_required = 5
     quorum_basis_verified = quorum_source_reviewed and quorum_required is not None
