@@ -18,11 +18,26 @@ def _profile_with_order(*, verified=True, decision=None, affected_event="FIRST_A
         "verified_at": "2026-10-02T10:00:00+06:00",
         "order_status": "IN_FORCE",
     }
-    keys = {"agm_history_verified"}
+    keys = {"agm_history_verified", "incorporation_date"}
+    context = {
+        "incorporation_date": {
+            "document_id": "incorporation-certificate-001",
+            "source_reference": "rjsc:certificate-of-incorporation-001",
+        }
+    }
     if verified:
         keys.add("agm_court_order_evidence")
+        context["agm_court_order_evidence"] = {
+            "document_id": "order-document-001",
+            "source_reference": "court-order:case-12-2026",
+        }
     if decision is not None:
         keys.add("agm_court_order_lawyer_decision")
+        context["agm_court_order_lawyer_decision"] = {
+            "document_id": "decision-document-001",
+            "source_reference": "legal-review:agm-001-2026-01",
+            "verified_by": "counsel-uuid",
+        }
     return CompanyProfile(
         company_id="agm-court-order-integration",
         company_name="AGM Court Order Integration Ltd",
@@ -35,19 +50,7 @@ def _profile_with_order(*, verified=True, decision=None, affected_event="FIRST_A
         agm_court_order_evidence=evidence,
         agm_court_order_lawyer_decision=decision,
         verified_fact_keys=frozenset(keys),
-        verified_fact_context={
-            "agm_court_order_evidence": {
-                "document_id": "order-document-001",
-                "source_reference": "court-order:case-12-2026",
-            },
-            **({
-                "agm_court_order_lawyer_decision": {
-                    "document_id": "decision-document-001",
-                    "source_reference": "legal-review:agm-001-2026-01",
-                    "verified_by": "counsel-uuid",
-                }
-            } if decision is not None else {}),
-        } if verified else {},
+        verified_fact_context=context,
     )
 
 
@@ -122,7 +125,10 @@ def test_unverified_company_fact_cannot_authenticate_court_order():
     default_flag = next(
         item for item in engine._flags if item.flag_code == "FIRST_AGM_DEFAULT"
     )
-    assert default_flag.score_impact > 0
+    assert default_flag.state == RuleState.UNKNOWN
+    assert default_flag.severity == Severity.NOT_EVALUATED
+    assert default_flag.score_impact == 0
+    assert default_flag.detail["candidate_score_impact"] > 0
 
 
 def test_scoped_lawyer_decision_still_withholds_scoring_until_rule_logic_is_implemented():

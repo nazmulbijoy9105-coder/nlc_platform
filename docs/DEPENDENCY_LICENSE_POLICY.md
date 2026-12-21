@@ -2,7 +2,7 @@
 
 **Project:** NLC Platform  
 **Project license:** Proprietary — All rights reserved  
-**Owner decision recorded:** 2026-11-27
+**Owner decision updated:** 2026-12-19 (supersedes the prior PSFL disposition for production release)
 
 ## 1. Separate project and dependency licensing
 
@@ -25,13 +25,18 @@ NOTICE materials when required:
 - Apache-2.0.
 - ISC.
 - Unlicense.
-- Python Software Foundation License (PSFL), including Defusedxml and the Python License, Version 2 (SPDX Python-2.0).
+- Python License, Version 2 (SPDX Python-2.0), subject to exact package metadata and evidence review; this is not a blanket approval of unversioned PSFL metadata.
 - CMU License (SPDX MIT-CMU).
 - Tcl/Tk License (TCL).
 
-The project owner expressly accepts PSFL-licensed dependencies, the permissive CMU License, and the Tcl/Tk License. This approval
-is intentional and is not an unresolved or unknown-license exception. The
-specific PSFL version and its notice obligations must still be observed.
+The project owner expressly accepts the permissive CMU License and the
+Tcl/Tk License. The prior blanket PSFL acceptance recorded on 2026-11-27 is
+superseded for the 2026-12-19 production release: unversioned PSFL metadata is
+not approved for production runtime use. Defusedxml must remain outside the
+production runtime image unless a new explicit written approval is recorded.
+The CI-only security inventory may use its transitive PSFL dependency only in
+the non-distributed CI environment; it must not be copied into the application
+runtime requirements or customer-facing image.
 
 The CI allowlist is intentionally narrower than this explanatory list where
 metadata is ambiguous or compound. A package whose metadata cannot be
@@ -78,9 +83,10 @@ does not waive notice or attribution obligations.
 
 | Package / version | Detected license | Decision | Release treatment |
 |---|---|---|---|
+| Defusedxml 0.7.1 | PSFL | Not approved for production runtime; removed from runtime manifest and image. Its transitive presence in non-distributed CI inventory tooling is isolated and not shipped. | Reintroduction into the production runtime requires a new explicit written approval. |
 | PyMuPDF 1.27.1 | AGPL-3.0 or Artifex commercial | Removed from runtime and development requirement sets after repository search found no application import or use. No AGPL/commercial acceptance is granted. | Not installed by the application; reintroduction requires a new review. |
 | pypdfium2 5.5.0 | BSD-3-Clause / Apache-2.0 plus PDFium bundled dependency licenses | Removed from the production runtime dependency set after repository search found no application import or use. | Reintroduction requires review of the exact wheel's bundled PDFium notices and every included license. |
-| greenlet 3.3.1 | MIT AND Python-2.0 | Approved under the existing MIT and PSFL approvals; retain both sets of applicable notices. | Allowlisted as an explicitly reviewed compound expression. |
+| greenlet 3.3.1 | MIT AND Python-2.0 | Approved under the exact Python-2.0 disposition and MIT approval; retain both sets of applicable notices. | Allowlisted as an explicitly reviewed compound expression. |
 | certifi 2026.11.20 | MPL-2.0 | Approved 2026-12-13 in commit 825c1e85. | Approved. |
 | Pillow 13.0.0 | MIT-CMU | Approved as the distinct CMU License under the owner decision above; preserve notices and the no-endorsement condition. | Allowed when the license text and notices are retained. |
 | chardet 7.7.0 | LGPL-2.1-or-later | Direct runtime pin removed after repository search found no application import. No LGPL approval is granted. | If installed transitively, remains a release blocker pending replacement or written review. |

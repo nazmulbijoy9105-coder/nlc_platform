@@ -389,7 +389,7 @@ class TestComplianceService:
         # release pause withholds the score; counsel review is tracked separately.
         assert result["score"] is None
         assert result["risk_band"] == "NOT_EVALUATED"
-        assert result["legal_evaluation_status"] == "NOT_EVALUATED_PRODUCT_SCORING_DISABLED"
+        assert result["legal_evaluation_status"] == "NOT_EVALUATED_APPLICABILITY_UNRESOLVED"
         assert len(result["review_findings"]) == 1
         assert result["review_findings"][0]["rule_id"] == "AGM-001"
 
@@ -431,6 +431,7 @@ class TestComplianceService:
         assert persisted_run.score_breakdown_snapshot == {
             "snapshot_schema_version": 2,
             "status": "NOT_RELEASED",
+            "legal_evaluation_status": "NOT_EVALUATED_PRODUCT_SCORING_DISABLED",
             "reason": "LEGAL_SCORE_RELEASE_GATE_CLOSED",
             "score": None,
             "risk_band": "NOT_EVALUATED",
@@ -1457,12 +1458,42 @@ async def test_black_override_api_uses_product_authorization_not_counsel_gate(mo
 
 def test_rule_evaluator_scores_only_with_synthetic_persisted_legal_authorization(monkeypatch):
     import app.rule_engine.engine as engine_module
+    import canonical_architecture.private_limited_applicability as applicability
+    from app.models.enums import CalendarEventType
+    from app.rule_engine.deadlines import DeadlineDefinition, use_deadline_registry
 
+    # This test isolates the proposition-authorization scoring gate. Its
+    # synthetic fixture must also supply the separately governed applicability
+    # approval; production registry state remains unchanged.
+    monkeypatch.setattr(
+        applicability, "is_private_limited_rule_assessment_eligible",
+        lambda _rule_id: True,
+    )
+    monkeypatch.setattr(
+        applicability, "private_limited_rule_applicability",
+        lambda rule_id: {
+            "rule_id": rule_id,
+            "private_limited_applicability_status": "VERIFIED_APPLICABLE",
+            "assessment_eligible": True,
+        },
+    )
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(
         engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AUD-001"})
     )
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AUD-001"}))
+
+    # The evaluator's score path requires the complete persisted approval
+    # snapshot independently of the per-rule proposition gate. This synthetic
+    # integration fixture represents that database-backed snapshot explicitly.
+    def _synthetic_complete_approval_snapshot(_company):
+        return True
+
+    monkeypatch.setattr(
+        engine_module,
+        "persisted_scoring_approval_snapshot_complete",
+        _synthetic_complete_approval_snapshot,
+    )
 
     from canonical_architecture import legal_proposition
     monkeypatch.setattr(
@@ -1496,8 +1527,29 @@ def test_rule_evaluator_scores_only_with_synthetic_persisted_legal_authorization
         first_auditor_appointment_verified_at=date(2026, 11, 1),
         first_auditor_appointment_verified_by="integration-reviewer",
         verified_fact_keys=frozenset({"incorporation_date", "first_auditor_appointed"}),
+        # This test's patched gate represents a synthetic persisted revision;
+        # supply its proposition object explicitly rather than relying on the
+        # in-process candidate fallback.
+        legal_proposition_registry={
+            "AUD-001": legal_proposition.QUALIFIED_LEGAL_PROPOSITION_REGISTRY["AUD-001"]
+        },
     )
-    output = engine_module.NLCRuleEngine(today=date(2026, 11, 15)).evaluate(profile)
+    synthetic_deadline = DeadlineDefinition(
+        rule_id="AUD-001",
+        event_type=CalendarEventType.AUDITOR_APPOINTMENT.value,
+        form="AUDITOR_APPOINTMENT",
+        anchor_event="incorporation_date",
+        deadline_days=30,
+        statutory_section="Synthetic test-only deadline definition",
+        source_url="https://example.invalid/test-only-auditor-deadline",
+        scope="RJSC_PRIVATE_LTD",
+        definition_version="synthetic-aud-001-v1",
+        enabled=True,
+        source_sha256="a" * 64,
+        effective_from=date(1994, 12, 1),
+    )
+    with use_deadline_registry((synthetic_deadline,)):
+        output = engine_module.NLCRuleEngine(today=date(2026, 11, 15)).evaluate(profile)
     finding = next(flag for flag in output.flags if flag.rule_id == "AUD-001")
 
     assert finding.severity is engine_module.Severity.YELLOW
