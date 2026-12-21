@@ -498,6 +498,11 @@ class CompanyProfile:
     agm_adjourned_without_notice: bool = False
     register_of_directors_interests: bool | None = None
     register_of_contracts: bool | None = None
+    # Section 130(1)/(3) review prompts are applicable only after a covered
+    # contract/arrangement has been independently verified. Generic register
+    # booleans alone do not establish that statutory trigger.
+    s130_1_covered_transaction_verified: bool = False
+    s130_1_covered_transaction_evidence_ref: str | None = None
     voluntary_winding_up: bool = False
     investigation_order: bool = False
     # -- BSEC Corporate Governance Code 2023 --
@@ -4866,22 +4871,28 @@ class NLCRuleEngine:
                 statutory_basis="Companies Act 1994, Section 85 and the company Articles; exact adjournment provision requires counsel verification",
                 state=RuleState.REQUIRES_LAWYER_JUDGMENT, eval_state="UNKNOWN",
                 detail={"legal_review_required": True, "source_evidence_required": True}))
-        if c.register_of_directors_interests is False:
+        covered_s130_transaction = (
+            c.s130_1_covered_transaction_verified is True
+            and bool(c.s130_1_covered_transaction_evidence_ref)
+        )
+        if covered_s130_transaction and c.register_of_directors_interests is False:
             self._add_flag(ComplianceFlag(
                 rule_id="DIR-005", flag_code="DIRECTOR_INTEREST_REGISTER_REQUIRES_REVIEW",
                 severity=Severity.NOT_EVALUATED, score_impact=0,
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                description="Section 130(1) requires disclosure of a director interest in a covered contract or arrangement; s.130(3) requires a separate register of covered contracts. Applicability depends on whether the contract/arrangement falls within s.130(1).",
+                description="A verified Section 130(1) covered contract/arrangement is reported. Review the director-interest disclosure and applicable separate register evidence; no breach is inferred from the profile alone.",
                 statutory_basis="Sections 130(1), 130(3) and 130(4), Companies Act 1994 (Bangladesh)",
-                state=RuleState.REQUIRES_LAWYER_JUDGMENT, eval_state="UNKNOWN"))
-        if c.register_of_contracts is False:
+                state=RuleState.REQUIRES_LAWYER_JUDGMENT, eval_state="UNKNOWN",
+                detail={"covered_transaction_evidence_ref": c.s130_1_covered_transaction_evidence_ref}))
+        if covered_s130_transaction and c.register_of_contracts is False:
             self._add_flag(ComplianceFlag(
                 rule_id="DIR-006", flag_code="REGISTER_OF_CONTRACTS_REQUIRES_REVIEW",
                 severity=Severity.NOT_EVALUATED, score_impact=0,
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                description="Section 130(3) requires a separate register only for contracts/arrangements covered by s.130(1), without a private-company exclusion. It is not a universal register of all contracts.",
+                description="A verified Section 130(1) covered contract/arrangement is reported. Review the separate Section 130(3) register and inspection evidence; no breach is inferred from the profile alone.",
                 statutory_basis="Sections 130(1) and 130(3), Companies Act 1994 (Bangladesh)",
-                state=RuleState.REQUIRES_LAWYER_JUDGMENT, eval_state="UNKNOWN"))
+                state=RuleState.REQUIRES_LAWYER_JUDGMENT, eval_state="UNKNOWN",
+                detail={"covered_transaction_evidence_ref": c.s130_1_covered_transaction_evidence_ref}))
         if c.voluntary_winding_up:
             self._add_flag(ComplianceFlag(
                 rule_id="ESC-004", flag_code="VOLUNTARY_WINDING_UP_REQUIRES_STATUS_VERIFICATION",
@@ -5090,6 +5101,19 @@ class NLCRuleEngine:
         # ledger, so it cannot prove either compliance or breach. Keep the rule
         # visible as NOT_EVALUATED rather than infer a violation from a single
         # date or from an unverified profile boolean.
+        verified_keys = set(getattr(c, "verified_fact_keys", ()) or ())
+        type_context = (getattr(c, "verified_fact_context", {}) or {}).get("company_type") or {}
+        company_type_verified = (
+            "company_type" in verified_keys
+            and bool(type_context.get("document_id") or type_context.get("source_reference"))
+        )
+        normalized_company_type = str(c.company_type or "").strip().upper()
+        if company_type_verified and normalized_company_type in {
+            "ONE_PERSON_COMPANY", "ONE-PERSON COMPANY", "OPC"
+        }:
+            # Section 392চ supplies a distinct OPC cadence; do not emit the
+            # ordinary section 96 prompt for a verified one-person company.
+            return
         days_since = (
             (self.today - c.last_board_meeting_date).days
             if c.last_board_meeting_date is not None
