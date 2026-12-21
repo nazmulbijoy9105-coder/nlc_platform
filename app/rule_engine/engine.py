@@ -1896,10 +1896,10 @@ class NLCRuleEngine:
                         "appointment_evidence_ref": c.first_auditor_appointment_evidence_ref,
                         "anchor_fact_evidence_ref": (
                             (getattr(c, "verified_fact_context", {}) or {})
-                            .get("auditor_appointment_info_received_date", {})
+                            .get("incorporation_date", {})
                             .get("source_reference")
                             or (getattr(c, "verified_fact_context", {}) or {})
-                            .get("auditor_appointment_info_received_date", {})
+                            .get("incorporation_date", {})
                             .get("document_id")
                         ),
                     },
