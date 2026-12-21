@@ -2128,12 +2128,25 @@ def test_rjsc_rule_specific_evidence_contracts_are_not_generic():
 
 
 def test_rule_specific_evidence_contract_is_attached_to_runtime_flags(rule_engine, build_profile):
-    output = rule_engine.evaluate(build_profile(register_of_contracts=False))
+    output = rule_engine.evaluate(build_profile(
+        register_of_contracts=False,
+        s130_1_covered_transaction_verified=True,
+        s130_1_covered_transaction_evidence_ref="verified-covered-contract-extract",
+    ))
     flag = next(flag for flag in output.flags if flag.rule_id == "DIR-006")
     assert "s130_1_covered_contract_or_arrangement" in flag.detail["required_evidence"]
     assert "separate_s130_3_register" in flag.detail["required_evidence"]
+    assert flag.detail["covered_transaction_evidence_ref"] == "verified-covered-contract-extract"
     assert flag.eval_state == "UNKNOWN"
     assert flag.score_impact == 0
+
+
+def test_generic_register_absence_without_section_130_trigger_emits_no_director_prompt(rule_engine, build_profile):
+    output = rule_engine.evaluate(build_profile(
+        register_of_directors_interests=False,
+        register_of_contracts=False,
+    ))
+    assert not any(flag.rule_id in {"DIR-005", "DIR-006"} for flag in output.flags)
 
 
 def test_share_certificate_partial_rule_never_scores_and_requires_certificate_evidence(rule_engine, build_profile):
