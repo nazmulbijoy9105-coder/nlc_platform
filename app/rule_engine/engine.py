@@ -3128,6 +3128,7 @@ class NLCRuleEngine:
                             "form": "Schedule X",
                             "deadline_period_value": period_value,
                             "deadline_period_unit": period_unit,
+                            "deadline_basis": "RJSC_PROCEDURE",
                             "anchor_event": "first_or_only_ordinary_general_meeting_in_calendar_year",
                             "section36_first_list_18_month_deadline_candidate": (
                                 add_calendar_months(c.incorporation_date, 18).isoformat()
@@ -3161,6 +3162,7 @@ class NLCRuleEngine:
                             "delay_days": delay,
                             "filed_date": str(c.annual_list_filed_date),
                             "deadline": str(deadline),
+                            "deadline_basis": "RJSC_PROCEDURE",
                             "evidence_ref": c.annual_list_filing_status_evidence_ref,
                             "verified_at": str(c.annual_list_filing_status_verified_at),
                             "verified_by": c.annual_list_filing_status_verified_by,
