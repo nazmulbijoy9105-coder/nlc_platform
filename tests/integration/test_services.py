@@ -358,7 +358,7 @@ class TestComplianceService:
         # release pause withholds the score; counsel review is tracked separately.
         assert result["score"] is None
         assert result["risk_band"] == "NOT_EVALUATED"
-        assert result["legal_evaluation_status"] == "NOT_EVALUATED_PRODUCT_SCORING_DISABLED"
+        assert result["legal_evaluation_status"] == "NOT_EVALUATED_APPLICABILITY_UNRESOLVED"
         assert len(result["review_findings"]) == 1
         assert result["review_findings"][0]["rule_id"] == "AGM-001"
 
