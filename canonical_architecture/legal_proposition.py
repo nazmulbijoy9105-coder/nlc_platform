@@ -492,6 +492,7 @@ def _persisted_approval_is_current(
         or len(approved_complete) != len(approved_bindings)
         or sorted(current_complete) != sorted(approved_complete)
     ):
+        return False
     if any(item is None for item in approved_bindings):
         return False
     approved_bindings_present = [item for item in approved_bindings if item is not None]
