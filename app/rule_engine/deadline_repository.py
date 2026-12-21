@@ -192,7 +192,6 @@ async def load_deadline_registry(
     source_ids = {source.id for _definition, source, _mapping in rows}
 
     latest_events: dict[object, LegalRuleReleaseEvent] = {}
-    latest_authentications: dict[object, LegalSourceAuthentication] = {}
     latest_authentications: dict[tuple[object, str | None], LegalSourceAuthentication] = {}
     if definition_ids:
         event_rows = (
