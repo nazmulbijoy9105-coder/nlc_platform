@@ -139,3 +139,55 @@ def test_agm001_only_applies_when_verified_agm_count_is_zero(
     assert len(unknown_count_flags) == 1
     assert unknown_count_flags[0].state == RuleState.UNKNOWN
     assert unknown_count_flags[0].score_impact == 0
+
+
+def test_first_agm_proviso_applies_when_first_agm_is_held_in_following_year(
+    rule_engine, build_profile
+):
+    incorporation = date(2024, 10, 1)
+    first_agm = date(2025, 5, 1)
+    profile = build_profile(
+        incorporation_date=incorporation,
+        agm_count=1,
+        last_agm_date=first_agm,
+        first_agm_date=first_agm,
+        first_agm_date_verified=True,
+        first_agm_date_evidence_ref="rjsc://first-agm",
+        first_agm_date_verified_at=date(2025, 5, 2),
+        first_agm_date_verified_by="reviewer-1",
+        agm_history_verified=True,
+        agm_history_evidence_ref="rjsc://agm-history",
+        agm_history_verified_at=date(2025, 5, 2),
+        agm_history_verified_by="reviewer-1",
+        verified_fact_keys=frozenset({"incorporation_date", "first_agm_date"}),
+    )
+    components = rule_engine._subsequent_agm_deadline_components(profile)
+    assert components is not None
+    _interval_deadline, calendar_year_deadline, _base_deadline, _basis = components
+    assert calendar_year_deadline == date(2026, 12, 31)
+
+
+def test_first_agm_held_in_year_after_proviso_requires_next_year_after_actual_meeting(
+    rule_engine, build_profile
+):
+    incorporation = date(2024, 1, 1)
+    first_agm = date(2025, 12, 1)
+    profile = build_profile(
+        incorporation_date=incorporation,
+        agm_count=1,
+        last_agm_date=first_agm,
+        first_agm_date=first_agm,
+        first_agm_date_verified=True,
+        first_agm_date_evidence_ref="rjsc://first-agm",
+        first_agm_date_verified_at=date(2025, 12, 2),
+        first_agm_date_verified_by="reviewer-1",
+        agm_history_verified=True,
+        agm_history_evidence_ref="rjsc://agm-history",
+        agm_history_verified_at=date(2025, 12, 2),
+        agm_history_verified_by="reviewer-1",
+        verified_fact_keys=frozenset({"incorporation_date", "first_agm_date"}),
+    )
+    components = rule_engine._subsequent_agm_deadline_components(profile)
+    assert components is not None
+    _interval_deadline, calendar_year_deadline, _base_deadline, _basis = components
+    assert calendar_year_deadline == date(2026, 12, 31)
