@@ -42,7 +42,7 @@ jobs:
             --hash-register docs/legal/85_rule_source_hash_register_v1.json \
             --workflow-run-id "$GITHUB_RUN_ID" \
             --out artifacts/85-rule-source-hash-register-updates
-      - name: Require 85 of 85 primary source hashes and complete recorded-source capture
+      - name: Require 85-rule parity and complete RJSC in-scope source capture
         if: always()
         env:
           ACQUISITION_OUTCOME: ${{ steps.acquire.outcome }}
