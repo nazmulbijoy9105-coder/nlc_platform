@@ -381,6 +381,12 @@ class CompanyService(BaseService[Company]):
         Create a new company with optional initial directors and shareholders.
         Triggers full-text search vector via DB trigger.
         """
+        # Service-layer invariant: API validation is not a trust boundary.
+        if str(getattr(company_type, "value", company_type)).upper() != CompanyType.PRIVATE_LIMITED.value:
+            raise ValueError(
+                "NLC accepts only PRIVATE_LIMITED companies; ONE_PERSON is a separate statutory category."
+            )
+
         # Commercial default: If not provided, default FY end to Dec 31 of incorporation year
         if financial_year_end is None:
             financial_year_end = date(incorporation_date.year, 12, 31)
@@ -1300,6 +1306,7 @@ class CompanyService(BaseService[Company]):
             # Audit Details
             "audit_in_progress":             getattr(company, "audit_in_progress", False),
             "first_auditor_appointment_date": getattr(company, "first_auditor_appointment_date", None),
+            "auditor_appointment_info_received_date": getattr(company, "auditor_appointment_info_received_date", None),
             "auditor_name":                  getattr(company, "auditor_name", None),
             "auditor_firm_reg_no":           getattr(company, "auditor_firm_reg_no", None),
 

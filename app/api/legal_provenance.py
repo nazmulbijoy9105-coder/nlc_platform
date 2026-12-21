@@ -41,6 +41,7 @@ from app.models.legal_provenance import (
     LegalRuleReleaseEvent,
     LegalRuleSourceMapping,
     LegalSource,
+    LegalSourceAuthentication,
 )
 from app.models.rules import LegalRule
 from app.services.legal_deadline_engine import DeadlineRule, calculate_deadline_candidate
@@ -51,6 +52,48 @@ router = APIRouter(prefix="/legal-provenance", tags=["Legal Source Provenance"])
 MappingKind = Literal["RULE_BASIS", "DEADLINE_BASIS", "PENALTY_BASIS"]
 ReleaseScope = Literal["SCORING", "DEADLINE"]
 Decision = Literal["APPROVED", "REVOKED"]
+
+
+class LegalPropositionApprovalRevocationCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    reason: str = Field(min_length=20, max_length=4000)
+
+
+class LegalPropositionApprovalCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    reviewer_id: UUID
+    approval_reference: str = Field(min_length=5, max_length=500)
+    rationale: str = Field(min_length=20, max_length=4000)
+    expires_at: datetime
+
+    @field_validator("expires_at")
+    @classmethod
+    def require_future_timezone_aware_expiry(cls, value: datetime) -> datetime:
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError("expires_at must include a timezone")
+        if value <= datetime.now(timezone.utc):
+            raise ValueError("expires_at must be in the future")
+        return value
+
+class SourceAuthenticationCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    artifact_sha256: str = Field(pattern=r"^[0-9a-fA-F]{64}$")
+    authentication_status: Literal[
+        "VERIFIED_PRIMARY_SOURCE", "AUTHENTICATED", "REJECTED", "REVOKED"
+    ]
+    authentication_method: str = Field(min_length=3, max_length=80)
+    evidence_reference: str = Field(min_length=10, max_length=2000)
+
+    @field_validator("evidence_reference")
+    @classmethod
+    def require_https_evidence(cls, value: str) -> str:
+        parsed = urlparse(value)
+        if parsed.scheme != "https" or not parsed.netloc:
+            raise ValueError("evidence_reference must be an absolute HTTPS URL")
+        return value
 
 
 class SourceCreate(BaseModel):
@@ -223,17 +266,20 @@ def _source_state(source: LegalSource) -> str:
 def _product_owner_acceptance_is_active(
     event: LegalRuleReleaseEvent | None,
     rule_id: str,
+    current_source_authentication: LegalSourceAuthentication | None = None,
 ) -> bool:
-    """Validate an immutable product-owner acceptance snapshot, not legal verification."""
+    """Validate an immutable owner decision against the latest source-auth record."""
     if (
         event is None
         or event.event_type != "PRODUCT_OWNER_APPROVED"
         or event.decision != "APPROVED"
         or event.created_at is None
+        or current_source_authentication is None
     ):
         return False
     metadata = event.event_metadata if isinstance(event.event_metadata, dict) else {}
     digest = metadata.get("source_artifact_sha256")
+    auth_digest = metadata.get("source_authentication_artifact_sha256")
     return bool(
         metadata.get("reviewer_id")
         and metadata.get("reviewer_name")
@@ -246,8 +292,14 @@ def _product_owner_acceptance_is_active(
         and metadata.get("effective_from")
         and metadata.get("mapping_rationale")
         and metadata.get("acceptance_rationale")
+        and current_source_authentication.id == metadata.get("source_authentication_id")
+        and current_source_authentication.source_id == event.source_id
+        and current_source_authentication.authentication_status == "VERIFIED_PRIMARY_SOURCE"
+        and current_source_authentication.artifact_sha256 == digest == auth_digest
+        and str(current_source_authentication.authenticated_by) == metadata.get("source_authenticated_by")
+        and str(current_source_authentication.authenticated_by) != str(event.actor_id)
+        and current_source_authentication.authenticated_at.isoformat() == metadata.get("source_authenticated_at")
     )
-
 
 # Curated official-register references. These are references only: no file bytes,
 # amendments, provision interpretation or legal verification are inferred here.
@@ -518,6 +570,469 @@ async def register_source(
         "event_id": str(event.id),
         "event_hash": event.event_hash,
         "note": "Source reference registered; this does not set legal verification to VERIFIED.",
+    }
+
+
+@router.post(
+    "/propositions/{rule_id}/approval/revoke",
+    status_code=201,
+    dependencies=[Depends(require_roles("SUPER_ADMIN"))],
+)
+async def revoke_legal_proposition_approval(
+    rule_id: str,
+    body: LegalPropositionApprovalRevocationCreate,
+    db: AsyncSession = Depends(get_db_for_user),
+    current_user=Depends(get_current_user),
+):
+    """Append a review-required successor so a revoked approval can never fall back."""
+    from canonical_architecture.rjsc_scope import RJSC_IN_SCOPE_RULE_IDS
+    from app.rule_engine.engine import PRODUCT_SCORING_RULE_IDS
+
+    if rule_id not in PRODUCT_SCORING_RULE_IDS.intersection(RJSC_IN_SCOPE_RULE_IDS):
+        raise HTTPException(409, "Approval revocation is restricted to in-scope RJSC scoring rules.")
+    await db.execute(text("SELECT public.nlc_lock_runtime_legal_propositions()"))
+    latest_result = await db.execute(
+        text(
+            "SELECT to_jsonb(v) AS payload "
+            "FROM public.legal_proposition_versions AS v "
+            "WHERE v.rule_id = :rule_id "
+            "ORDER BY v.revision DESC, v.created_at DESC, v.id DESC "
+            "LIMIT 1 FOR UPDATE"
+        ),
+        {"rule_id": rule_id},
+    )
+    latest_row = latest_result.mappings().one_or_none()
+    if latest_row is None:
+        raise HTTPException(404, "No persisted legal-proposition revision exists for this rule.")
+    payload = dict(latest_row["payload"])
+    adjudication = dict(payload.get("adjudication") or {})
+    if payload.get("validation_state") != "VALIDATED" or adjudication.get("status") != "APPROVED":
+        raise HTTPException(409, "The latest proposition revision has no active legal approval to revoke.")
+    adjudication.update({
+        "status": "REVOKED",
+        "revoked_by": str(current_user.id),
+        "revoked_at": datetime.now(timezone.utc).isoformat(),
+        "revocation_reason": body.reason,
+    })
+    insert_result = await db.execute(
+        text(
+            "INSERT INTO public.legal_proposition_versions ("
+            "rule_id, revision, schema_version, proposition_text, validation_state, "
+            "authority, applicability, conditions, dependencies, dependency_mapping_status, "
+            "temporal, exceptions, interpretive_uncertainty, uncertainty_assessment_status, "
+            "evidence_links, contradictory_evidence, contradiction_assessment_status, "
+            "adjudication, supersedes_id, created_by, required_fact_keys, required_evidence_roles, "
+            "temporal_versions, event_date_mapping) VALUES ("
+            ":rule_id, :revision, :schema_version, :proposition_text, 'REVIEW_REQUIRED', "
+            "CAST(:authority AS jsonb), CAST(:applicability AS jsonb), CAST(:conditions AS jsonb), "
+            "CAST(:dependencies AS jsonb), :dependency_mapping_status, CAST(:temporal AS jsonb), "
+            "CAST(:exceptions AS jsonb), CAST(:interpretive_uncertainty AS jsonb), :uncertainty_assessment_status, "
+            "CAST(:evidence_links AS jsonb), CAST(:contradictory_evidence AS jsonb), :contradiction_assessment_status, "
+            "CAST(:adjudication AS jsonb), :supersedes_id, :created_by, CAST(:required_fact_keys AS jsonb), "
+            "CAST(:required_evidence_roles AS jsonb), CAST(:temporal_versions AS jsonb), "
+            "CAST(:event_date_mapping AS jsonb)) RETURNING id, revision"
+        ),
+        {
+            "rule_id": rule_id,
+            "revision": int(payload["revision"]) + 1,
+            "schema_version": payload["schema_version"],
+            "proposition_text": payload.get("proposition_text"),
+            "authority": json.dumps(payload.get("authority") or {}),
+            "applicability": json.dumps(payload.get("applicability") or {}),
+            "conditions": json.dumps(payload.get("conditions") or []),
+            "dependencies": json.dumps(payload.get("dependencies") or []),
+            "dependency_mapping_status": payload.get("dependency_mapping_status", "UNRESOLVED"),
+            "temporal": json.dumps(payload.get("temporal") or {}),
+            "exceptions": json.dumps(payload.get("exceptions") or []),
+            "interpretive_uncertainty": json.dumps(payload.get("interpretive_uncertainty") or []),
+            "uncertainty_assessment_status": payload.get("uncertainty_assessment_status", "UNRESOLVED"),
+            "evidence_links": json.dumps(payload.get("evidence_links") or []),
+            "contradictory_evidence": json.dumps(payload.get("contradictory_evidence") or []),
+            "contradiction_assessment_status": payload.get("contradiction_assessment_status", "NOT_ASSESSED"),
+            "adjudication": json.dumps(adjudication),
+            "supersedes_id": payload["id"],
+            "created_by": current_user.id,
+            "required_fact_keys": json.dumps(payload.get("required_fact_keys") or []),
+            "required_evidence_roles": json.dumps(payload.get("required_evidence_roles") or []),
+            "temporal_versions": json.dumps(payload.get("temporal_versions") or []),
+            "event_date_mapping": json.dumps(payload.get("event_date_mapping") or {}),
+        },
+    )
+    inserted = insert_result.mappings().one()
+    event = await _append_event(
+        db,
+        event_type="LEGAL_PROPOSITION_APPROVAL_REVOKED",
+        actor_id=current_user.id,
+        reason=body.reason,
+        source_id=None,
+        metadata={
+            "rule_id": rule_id,
+            "revoked_proposition_version_id": str(payload["id"]),
+            "successor_proposition_version_id": str(inserted["id"]),
+            "revision": inserted["revision"],
+            "approval_reference": adjudication.get("approval_reference"),
+            "reviewer_id": adjudication.get("reviewer_id"),
+            "revocation_reason": body.reason,
+            "scoring_release_authorized": False,
+        },
+    )
+    return {
+        "rule_id": rule_id,
+        "revision": inserted["revision"],
+        "validation_state": "REVIEW_REQUIRED",
+        "approval_status": "REVOKED",
+        "event_id": str(event.id),
+        "event_hash": event.event_hash,
+        "scoring_release_authorized": False,
+    }
+
+
+@router.post(
+    "/propositions/{rule_id}/approval",
+    status_code=201,
+    dependencies=[Depends(require_roles("SUPER_ADMIN"))],
+)
+async def record_legal_proposition_approval(
+    rule_id: str,
+    body: LegalPropositionApprovalCreate,
+    db: AsyncSession = Depends(get_db_for_user),
+    current_user=Depends(get_current_user),
+):
+    """Append a qualified review approval bound to one immutable proposition revision."""
+    from app.services.legal_proposition_runtime import _source_authentication_is_current
+    from canonical_architecture.legal_proposition import _temporal_versions_are_resolved
+    from canonical_architecture.rjsc_scope import RJSC_IN_SCOPE_RULE_IDS
+    from app.rule_engine.engine import PRODUCT_SCORING_RULE_IDS
+
+    required_scoring_rules = PRODUCT_SCORING_RULE_IDS.intersection(RJSC_IN_SCOPE_RULE_IDS)
+    if rule_id not in required_scoring_rules:
+        raise HTTPException(409, "Legal scoring approval is restricted to in-scope RJSC private-limited rules.")
+    if body.reviewer_id == current_user.id:
+        raise HTTPException(403, "The approval recorder and qualified legal reviewer must be different users.")
+    now = datetime.now(timezone.utc)
+    if body.expires_at <= now:
+        raise HTTPException(422, "Approval expiry must be in the future.")
+
+    # Serialize against proposition, source-authentication and reviewer-registry writers.
+    await db.execute(text("SELECT public.nlc_lock_runtime_legal_propositions()"))
+    latest_result = await db.execute(
+        text(
+            "SELECT to_jsonb(v) AS payload "
+            "FROM public.legal_proposition_versions AS v "
+            "WHERE v.rule_id = :rule_id "
+            "ORDER BY v.revision DESC, v.created_at DESC, v.id DESC "
+            "LIMIT 1 FOR UPDATE"
+        ),
+        {"rule_id": rule_id},
+    )
+    latest_row = latest_result.mappings().one_or_none()
+    if latest_row is None:
+        raise HTTPException(404, "No persisted legal-proposition candidate exists for this rule.")
+    payload = dict(latest_row["payload"])
+    if payload.get("validation_state") == "VALIDATED":
+        raise HTTPException(409, "The latest proposition revision is already validated; create a new candidate revision first.")
+    if payload.get("created_by") is None or str(payload.get("created_by")) == str(current_user.id):
+        raise HTTPException(409, "The approval recorder must be independent of the proposition candidate author.")
+
+    qualification_result = await db.execute(
+        text(
+            "SELECT to_jsonb(q) AS qualification "
+            "FROM public.legal_reviewer_qualification_registry AS q "
+            "WHERE q.reviewer_id = :reviewer_id AND q.verification_status = 'VERIFIED' "
+            "ORDER BY q.verified_at DESC, q.qualification_reference ASC LIMIT 1"
+        ),
+        {"reviewer_id": body.reviewer_id},
+    )
+    qualification_row = qualification_result.mappings().one_or_none()
+    if qualification_row is None:
+        raise HTTPException(409, "The named legal reviewer has no current verified qualification record.")
+    qualification = dict(qualification_row["qualification"])
+    verifier_id = qualification.get("verified_by")
+    if (
+        not verifier_id
+        or str(verifier_id) in {str(body.reviewer_id), str(current_user.id)}
+        or not qualification.get("qualification_reference")
+        or not re.fullmatch(r"[0-9a-fA-F]{64}", str(qualification.get("qualification_source_sha256") or ""))
+    ):
+        raise HTTPException(409, "Reviewer qualification is incomplete or not independently verified.")
+
+    authority = dict(payload.get("authority") or {})
+    temporal = dict(payload.get("temporal") or {})
+    temporal_versions = payload.get("temporal_versions") or []
+    event_date_mapping = dict(payload.get("event_date_mapping") or {})
+    applicability = dict(payload.get("applicability") or {})
+    source_uri = urlparse(str(authority.get("official_uri") or ""))
+    source_digest = str(authority.get("source_sha256") or "")
+    if (
+        source_uri.scheme not in {"http", "https"}
+        or not source_uri.netloc
+        or not re.fullmatch(r"[0-9a-fA-F]{64}", source_digest)
+    ):
+        raise HTTPException(409, "The candidate lacks a usable primary-source URI or SHA-256.")
+    if (
+        temporal.get("interval_status") != "RESOLVED"
+        or not temporal.get("effective_from")
+        or event_date_mapping.get("status") != "RESOLVED"
+        or not event_date_mapping.get("selected_fact_key")
+        or applicability.get("mapping_status") != "RESOLVED"
+        or payload.get("dependency_mapping_status") != "RESOLVED"
+        or payload.get("uncertainty_assessment_status") != "RESOLVED"
+        or payload.get("contradiction_assessment_status") != "ASSESSED"
+    ):
+        raise HTTPException(409, "The candidate has unresolved applicability, dependencies, uncertainty, contradiction or event-date mapping.")
+
+    source_refs = authority.get("source_record_ids") or []
+    primary_source_ref = authority.get("primary_source_record_id") or (source_refs[0] if len(source_refs) == 1 else None)
+    if not primary_source_ref:
+        raise HTTPException(409, "A unique primary source record must be identified before legal approval.")
+    mapping_result = await db.execute(
+        text(
+            "SELECT m.id, m.source_id, m.mapping_kind, m.provision_citation "
+            "FROM public.legal_rule_source_mappings AS m "
+            "JOIN public.legal_sources AS ls ON ls.id = m.source_id "
+            "WHERE m.rule_id = :rule_id "
+            "AND (ls.id::text = :source_ref OR ls.source_key = :source_ref) "
+            "AND lower(coalesce(ls.artifact_sha256, '')) = lower(:source_hash)"
+        ),
+        {
+            "rule_id": rule_id,
+            "source_ref": str(primary_source_ref),
+            "source_hash": str(authority.get("source_sha256") or ""),
+        },
+    )
+    mappings = mapping_result.mappings().all()
+    if len(mappings) != 1 or not str(mappings[0]["provision_citation"] or "").strip():
+        raise HTTPException(409, "A unique exact statutory-provision mapping to the authenticated primary source is required.")
+    mapping = dict(mappings[0])
+    existing_citation = authority.get("provision_citation")
+    if existing_citation and str(existing_citation).strip() != str(mapping["provision_citation"]).strip():
+        raise HTTPException(409, "The proposition provision citation conflicts with the persisted rule-to-source mapping.")
+    authority["provision_citation"] = mapping["provision_citation"]
+    authority["mapping_id"] = str(mapping["id"])
+    authority["mapping_kind"] = mapping["mapping_kind"]
+    authority["authentication_status"] = "VERIFIED_PRIMARY_SOURCE"
+
+    temporal_versions = [
+        {**dict(version), "source_authentication_status": "VERIFIED_PRIMARY_SOURCE"}
+        for version in temporal_versions
+    ]
+    adjudication = dict(payload.get("adjudication") or {})
+    adjudication.update({
+        "status": "APPROVED",
+        "reviewer_id": str(body.reviewer_id),
+        "reviewer_qualification_verified": True,
+        "reviewer_qualification_evidence_ref": qualification["qualification_reference"],
+        "reviewer_qualification_source_sha256": qualification["qualification_source_sha256"],
+        "reviewer_qualification_verified_by": str(verifier_id),
+        "reviewer_qualification_verified_at": qualification["verified_at"].isoformat() if hasattr(qualification["verified_at"], "isoformat") else str(qualification["verified_at"]),
+        "rationale": body.rationale,
+        "approved_rule_id": rule_id,
+        "approved_mapping_id": str(mapping["id"]),
+        "approved_provision_citation": str(mapping["provision_citation"]),
+        "approved_by": str(body.reviewer_id),
+        "approved_source_sha256": str(authority["source_sha256"]).lower(),
+        "approved_effective_from": str(temporal["effective_from"]),
+        "approved_effective_to_exclusive": temporal.get("effective_to_exclusive"),
+        "approved_temporal_versions": [
+            {
+                "version_id": version.get("version_id"),
+                "source_record_id": version.get("source_record_id"),
+                "source_sha256": str(version.get("source_sha256") or "").lower(),
+                "effective_from": version.get("effective_from"),
+                "effective_to_exclusive": version.get("effective_to_exclusive"),
+            }
+            for version in temporal_versions
+        ],
+        "approval_reference": body.approval_reference,
+        "approved_at": now.isoformat(),
+        "expires_at": body.expires_at.astimezone(timezone.utc).isoformat(),
+    })
+    auth_payload = {
+        **payload,
+        "created_by": str(current_user.id),
+        "authority": authority,
+        "temporal_versions": temporal_versions,
+        "adjudication": adjudication,
+    }
+    if not await _source_authentication_is_current(db, auth_payload):
+        raise HTTPException(409, "Every primary and historical source artifact must have current independent primary-source authentication.")
+    if not _temporal_versions_are_resolved(tuple(temporal_versions)):
+        raise HTTPException(409, "Every historical source version must have a resolved, independently authenticated legal-effect interval.")
+
+    next_revision = int(payload["revision"]) + 1
+    insert_result = await db.execute(
+        text(
+            "INSERT INTO public.legal_proposition_versions ("
+            "rule_id, revision, schema_version, proposition_text, validation_state, "
+            "authority, applicability, conditions, dependencies, dependency_mapping_status, "
+            "temporal, exceptions, interpretive_uncertainty, uncertainty_assessment_status, "
+            "evidence_links, contradictory_evidence, contradiction_assessment_status, "
+            "adjudication, supersedes_id, created_by, required_fact_keys, required_evidence_roles, "
+            "temporal_versions, event_date_mapping) VALUES ("
+            ":rule_id, :revision, :schema_version, :proposition_text, 'VALIDATED', "
+            "CAST(:authority AS jsonb), CAST(:applicability AS jsonb), CAST(:conditions AS jsonb), "
+            "CAST(:dependencies AS jsonb), :dependency_mapping_status, CAST(:temporal AS jsonb), "
+            "CAST(:exceptions AS jsonb), CAST(:interpretive_uncertainty AS jsonb), :uncertainty_assessment_status, "
+            "CAST(:evidence_links AS jsonb), CAST(:contradictory_evidence AS jsonb), :contradiction_assessment_status, "
+            "CAST(:adjudication AS jsonb), :supersedes_id, :created_by, CAST(:required_fact_keys AS jsonb), "
+            "CAST(:required_evidence_roles AS jsonb), CAST(:temporal_versions AS jsonb), "
+            "CAST(:event_date_mapping AS jsonb)) RETURNING id, revision"
+        ),
+        {
+            "rule_id": rule_id,
+            "revision": next_revision,
+            "schema_version": payload["schema_version"],
+            "proposition_text": payload["proposition_text"],
+            "authority": json.dumps(authority),
+            "applicability": json.dumps(applicability),
+            "conditions": json.dumps(payload.get("conditions") or []),
+            "dependencies": json.dumps(payload.get("dependencies") or []),
+            "dependency_mapping_status": payload["dependency_mapping_status"],
+            "temporal": json.dumps(temporal),
+            "exceptions": json.dumps(payload.get("exceptions") or []),
+            "interpretive_uncertainty": json.dumps(payload.get("interpretive_uncertainty") or []),
+            "uncertainty_assessment_status": payload["uncertainty_assessment_status"],
+            "evidence_links": json.dumps(payload.get("evidence_links") or []),
+            "contradictory_evidence": json.dumps(payload.get("contradictory_evidence") or []),
+            "contradiction_assessment_status": payload["contradiction_assessment_status"],
+            "adjudication": json.dumps(adjudication),
+            "supersedes_id": payload["id"],
+            "created_by": current_user.id,
+            "required_fact_keys": json.dumps(payload.get("required_fact_keys") or []),
+            "required_evidence_roles": json.dumps(payload.get("required_evidence_roles") or []),
+            "temporal_versions": json.dumps(temporal_versions),
+            "event_date_mapping": json.dumps(event_date_mapping),
+        },
+    )
+    inserted = insert_result.mappings().one()
+    event = await _append_event(
+        db,
+        event_type="LEGAL_PROPOSITION_APPROVED",
+        actor_id=current_user.id,
+        reason=body.rationale,
+        source_id=mapping["source_id"],
+        metadata={
+            "rule_id": rule_id,
+            "proposition_version_id": str(inserted["id"]),
+            "revision": inserted["revision"],
+            "reviewer_id": str(body.reviewer_id),
+            "reviewer_qualification_reference": qualification["qualification_reference"],
+            "approval_reference": body.approval_reference,
+            "source_sha256": adjudication["approved_source_sha256"],
+            "effective_from": adjudication["approved_effective_from"],
+            "effective_to_exclusive": adjudication["approved_effective_to_exclusive"],
+            "temporal_version_count": len(temporal_versions),
+            "source_authentication_required": True,
+            "source_authentication_checked": True,
+            "legal_approval_created": True,
+            "scoring_release_authorized": False,
+        },
+    )
+    return {
+        "proposition_version_id": str(inserted["id"]),
+        "rule_id": rule_id,
+        "revision": inserted["revision"],
+        "validation_state": "VALIDATED",
+        "reviewer_id": str(body.reviewer_id),
+        "approved_source_sha256": adjudication["approved_source_sha256"],
+        "approved_effective_from": adjudication["approved_effective_from"],
+        "approved_effective_to_exclusive": adjudication["approved_effective_to_exclusive"],
+        "expires_at": adjudication["expires_at"],
+        "event_id": str(event.id),
+        "event_hash": event.event_hash,
+        "scoring_release_authorized": False,
+    }
+
+@router.post(
+    "/sources/{source_id}/authentication",
+    status_code=201,
+    dependencies=[Depends(require_roles("SUPER_ADMIN"))],
+)
+async def authenticate_legal_source(
+    source_id: UUID,
+    body: SourceAuthenticationCreate,
+    db: AsyncSession = Depends(get_db_for_user),
+    current_user=Depends(get_current_user),
+):
+    """Record independent source authenticity; never create legal approval."""
+    source = (
+        await db.execute(
+            select(LegalSource)
+            .where(LegalSource.id == source_id)
+            .with_for_update()
+        )
+    ).scalar_one_or_none()
+    if source is None:
+        raise HTTPException(404, "Legal source not found")
+    if not source.artifact_sha256 or not source.artifact_uri:
+        raise HTTPException(
+            409,
+            "Source bytes must be captured and linked before authenticity can be recorded.",
+        )
+    if body.artifact_sha256.lower() != source.artifact_sha256.lower():
+        raise HTTPException(409, "Authentication digest does not match the registered artifact.")
+    if source.created_by == current_user.id:
+        raise HTTPException(
+            403,
+            "Source registration and source authentication must be performed by different users.",
+        )
+    existing = (
+        await db.execute(
+            select(LegalSourceAuthentication)
+            .where(
+                LegalSourceAuthentication.source_id == source.id,
+                LegalSourceAuthentication.artifact_sha256 == body.artifact_sha256.lower(),
+            )
+            .order_by(
+                LegalSourceAuthentication.created_at.desc(),
+                LegalSourceAuthentication.id.desc(),
+            )
+            .limit(1)
+        )
+    ).scalar_one_or_none()
+    if body.authentication_status == "REVOKED" and (
+        existing is None
+        or existing.authentication_status not in {"VERIFIED_PRIMARY_SOURCE", "AUTHENTICATED"}
+    ):
+        raise HTTPException(409, "There is no current verified source authentication to revoke.")
+    authentication = LegalSourceAuthentication(
+        source_id=source.id,
+        artifact_sha256=body.artifact_sha256.lower(),
+        authentication_status=body.authentication_status,
+        authentication_method=body.authentication_method,
+        evidence_reference=body.evidence_reference,
+        authenticated_by=current_user.id,
+        authenticated_at=datetime.now(timezone.utc),
+    )
+    db.add(authentication)
+    await db.flush()
+    event = await _append_event(
+        db,
+        event_type="SOURCE_AUTHENTICATION_RECORDED",
+        actor_id=current_user.id,
+        reason=f"Source authenticity status: {body.authentication_status}",
+        source_id=source.id,
+        metadata={
+            "authentication_id": str(authentication.id),
+            "artifact_sha256": authentication.artifact_sha256,
+            "authentication_status": authentication.authentication_status,
+            "authentication_method": authentication.authentication_method,
+            "evidence_reference": authentication.evidence_reference,
+            "authenticated_at": authentication.authenticated_at.isoformat(),
+            "legal_approval_created": False,
+            "scoring_release_changed": False,
+        },
+    )
+    return {
+        "authentication_id": str(authentication.id),
+        "source_id": str(source.id),
+        "artifact_sha256": authentication.artifact_sha256,
+        "authentication_status": authentication.authentication_status,
+        "authenticated_by": str(authentication.authenticated_by),
+        "authenticated_at": authentication.authenticated_at.isoformat(),
+        "event_id": str(event.id),
+        "event_hash": event.event_hash,
+        "legal_approval_created": False,
     }
 
 
@@ -806,6 +1321,36 @@ async def record_product_owner_decision(
     if source is None:
         raise HTTPException(404, "Source reference not found")
 
+    source_authentication = None
+    if body.decision == "APPROVED":
+        source_authentication = (
+            await db.execute(
+                select(LegalSourceAuthentication)
+                .where(
+                    LegalSourceAuthentication.source_id == source.id,
+                    LegalSourceAuthentication.artifact_sha256 == (source.artifact_sha256 or ""),
+                )
+                .order_by(
+                    LegalSourceAuthentication.created_at.desc(),
+                    LegalSourceAuthentication.id.desc(),
+                )
+                .limit(1)
+            )
+        ).scalar_one_or_none()
+        if (
+            source_authentication is None
+            or source_authentication.authentication_status != "VERIFIED_PRIMARY_SOURCE"
+        ):
+            raise HTTPException(
+                409,
+                "Product-owner approval is blocked until the exact source artifact has independent primary-source authentication.",
+            )
+        if source_authentication.authenticated_by == current_user.id:
+            raise HTTPException(
+                403,
+                "Source authenticator and product-owner approver must be different users.",
+            )
+
     # A product-owner acceptance is the private-beta operational release
     # decision. It must snapshot the exact source identity and legal period.
     # It is deliberately NOT written to legal_rules.verification_status and
@@ -861,6 +1406,24 @@ async def record_product_owner_decision(
             "source_artifact_sha256": source.artifact_sha256,
             "source_artifact_uri": source.artifact_uri,
             "source_artifact_bytes_independently_checked": False,
+            "source_authentication_id": (
+                str(source_authentication.id) if source_authentication else None
+            ),
+            "source_authentication_status": (
+                source_authentication.authentication_status if source_authentication else "NOT_REQUIRED_FOR_REVOCATION"
+            ),
+            "source_authenticated_by": (
+                str(source_authentication.authenticated_by) if source_authentication else None
+            ),
+            "source_authenticated_at": (
+                source_authentication.authenticated_at.isoformat() if source_authentication else None
+            ),
+            "source_authentication_artifact_sha256": (
+                source_authentication.artifact_sha256 if source_authentication else None
+            ),
+            "source_authentication_evidence_reference": (
+                source_authentication.evidence_reference if source_authentication else None
+            ),
             "provision_citation": mapping.provision_citation,
             "mapping_rationale": mapping.rationale,
             "effective_from": (
@@ -887,6 +1450,15 @@ async def record_product_owner_decision(
         "source_version": source.version_label,
         "source_artifact_sha256": source.artifact_sha256,
         "source_artifact_bytes_independently_checked": False,
+        "source_authentication_status": (
+            source_authentication.authentication_status if source_authentication else "NOT_REQUIRED_FOR_REVOCATION"
+        ),
+        "source_authenticated_by": (
+            str(source_authentication.authenticated_by) if source_authentication else None
+        ),
+        "source_authenticated_at": (
+            source_authentication.authenticated_at.isoformat() if source_authentication else None
+        ),
         "provision_citation": mapping.provision_citation,
         "effective_from": source.effective_from.isoformat() if source.effective_from else None,
         "effective_to": source.effective_to.isoformat() if source.effective_to else None,
@@ -931,6 +1503,23 @@ async def get_product_release_status(
         )
     ).scalars().all()
 
+    latest_authentication_by_source: dict[UUID, LegalSourceAuthentication] = {}
+    source_ids = sorted({event.source_id for event in events if event.source_id})
+    if source_ids:
+        authentication_rows = (
+            await db.execute(
+                select(LegalSourceAuthentication)
+                .where(LegalSourceAuthentication.source_id.in_(source_ids))
+                .order_by(
+                    LegalSourceAuthentication.source_id,
+                    LegalSourceAuthentication.created_at.desc(),
+                    LegalSourceAuthentication.id.desc(),
+                )
+            )
+        ).scalars().all()
+        for authentication in authentication_rows:
+            latest_authentication_by_source.setdefault(authentication.source_id, authentication)
+
     latest_by_rule: dict[str, LegalRuleReleaseEvent] = {}
     for release_event in events:
         if release_event.rule_id and release_event.rule_id not in latest_by_rule:
@@ -944,7 +1533,11 @@ async def get_product_release_status(
             if rule_event and isinstance(rule_event.event_metadata, dict)
             else {}
         )
-        accepted = _product_owner_acceptance_is_active(rule_event, rule_id)
+        accepted = _product_owner_acceptance_is_active(
+            rule_event,
+            rule_id,
+            latest_authentication_by_source.get(rule_event.source_id) if rule_event and rule_event.source_id else None,
+        )
         rule_statuses.append({
             "rule_id": rule_id,
             "product_release_status": "ACTIVE" if accepted else (
@@ -964,6 +1557,10 @@ async def get_product_release_status(
             "reviewer_name": metadata.get("reviewer_name") if accepted else None,
             "source_version": metadata.get("source_version") if accepted else None,
             "source_artifact_sha256": metadata.get("source_artifact_sha256") if accepted else None,
+            "source_authentication_status": metadata.get("source_authentication_status") if accepted else None,
+            "source_authentication_id": metadata.get("source_authentication_id") if accepted else None,
+            "source_authenticated_by": metadata.get("source_authenticated_by") if accepted else None,
+            "source_authenticated_at": metadata.get("source_authenticated_at") if accepted else None,
             "source_artifact_bytes_independently_checked": (
                 metadata.get("source_artifact_bytes_independently_checked", False)
                 if accepted else None
@@ -1436,6 +2033,21 @@ async def list_legal_sources(
             .limit(limit)
         )
     ).scalars().all()
+    latest_authentication: dict[UUID, LegalSourceAuthentication] = {}
+    if rows:
+        authentication_rows = (
+            await db.execute(
+                select(LegalSourceAuthentication)
+                .where(LegalSourceAuthentication.source_id.in_([row.id for row in rows]))
+                .order_by(
+                    LegalSourceAuthentication.source_id,
+                    LegalSourceAuthentication.created_at.desc(),
+                    LegalSourceAuthentication.id.desc(),
+                )
+            )
+        ).scalars().all()
+        for authentication in authentication_rows:
+            latest_authentication.setdefault(authentication.source_id, authentication)
     return [
         {
             "source_id": str(row.id),
@@ -1452,6 +2064,22 @@ async def list_legal_sources(
             "effective_to": row.effective_to.isoformat() if row.effective_to else None,
             "artifact_state": _source_state(row),
             "artifact_bytes_checked": False,
+            "source_authentication_status": (
+                latest_authentication[row.id].authentication_status
+                if row.id in latest_authentication else "NOT_AUTHENTICATED"
+            ),
+            "source_authenticated_by": (
+                str(latest_authentication[row.id].authenticated_by)
+                if row.id in latest_authentication else None
+            ),
+            "source_authenticated_at": (
+                latest_authentication[row.id].authenticated_at.isoformat()
+                if row.id in latest_authentication else None
+            ),
+            "source_authentication_evidence_reference": (
+                latest_authentication[row.id].evidence_reference
+                if row.id in latest_authentication else None
+            ),
             "created_at": row.created_at.isoformat() if row.created_at else None,
         }
         for row in rows

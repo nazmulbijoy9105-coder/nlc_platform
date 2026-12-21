@@ -186,7 +186,7 @@ def test_sample_e_unverified_non_filing_is_unknown_not_a_default():
     assert finding[0].score_impact == 0
 
 
-def test_sample_e_verified_rjsc_filing_after_21_days_retains_late_default():
+def test_sample_e_verified_rjsc_filing_after_21_days_remains_candidate_without_legal_approval():
     profile = CompanyProfile(
         company_id="sample-e-late-filed-return",
         company_name="Sample E Late Filed Ltd",
@@ -202,16 +202,17 @@ def test_sample_e_verified_rjsc_filing_after_21_days_retains_late_default():
     finding = _by_rule(_flags(profile), "AR-001")
     assert len(finding) == 1
     assert finding[0].flag_code == "ANNUAL_RETURN_FILED_LATE"
-    assert finding[0].state == RuleState.NON_COMPLIANT
-    assert finding[0].eval_state == "VIOLATION"
+    assert finding[0].state == RuleState.UNKNOWN
+    assert finding[0].eval_state == "UNKNOWN"
+    assert finding[0].severity == Severity.NOT_EVALUATED
     assert finding[0].detail["candidate_state"] == RuleState.NON_COMPLIANT.value
     assert finding[0].detail["candidate_eval_state"] == "VIOLATION"
-    assert finding[0].detail["legal_validation_status"] == "PENDING_SOURCE_VERIFICATION_AND_OWNER_DISPOSITION"
-    assert finding[0].score_impact > 0
+    assert finding[0].detail["legal_finding_disposition"] == "UNVERIFIED_CANDIDATE_NOT_A_BREACH"
+    assert finding[0].score_impact == 0
     assert finding[0].detail["delay_days"] == 9
 
 
-def test_sample_e_verified_rjsc_non_filing_after_21_days_is_a_candidate_default():
+def test_sample_e_verified_rjsc_non_filing_after_21_days_remains_candidate_without_legal_approval():
     profile = CompanyProfile(
         company_id="sample-e-verified-return",
         company_name="Sample E Verified Ltd",
@@ -226,15 +227,16 @@ def test_sample_e_verified_rjsc_non_filing_after_21_days_is_a_candidate_default(
     finding = _by_rule(_flags(profile), "AR-001")
     assert len(finding) == 1
     assert finding[0].flag_code == "ANNUAL_RETURN_DEFAULT"
-    assert finding[0].state == RuleState.NON_COMPLIANT
-    assert finding[0].eval_state == "VIOLATION"
+    assert finding[0].state == RuleState.UNKNOWN
+    assert finding[0].eval_state == "UNKNOWN"
+    assert finding[0].severity == Severity.NOT_EVALUATED
     assert finding[0].detail["candidate_state"] == RuleState.NON_COMPLIANT.value
     assert finding[0].detail["candidate_eval_state"] == "VIOLATION"
-    assert finding[0].detail["legal_validation_status"] == "PENDING_SOURCE_VERIFICATION_AND_OWNER_DISPOSITION"
-    assert finding[0].score_impact > 0
+    assert finding[0].detail["legal_finding_disposition"] == "UNVERIFIED_CANDIDATE_NOT_A_BREACH"
+    assert finding[0].score_impact == 0
 
 
-def test_sample_f_verified_first_auditor_appointment_after_one_calendar_month():
+def test_sample_f_verified_first_auditor_appointment_remains_candidate_without_legal_approval():
     profile = CompanyProfile(
         company_id="sample-f-first-auditor",
         company_name="Sample F Ltd",
@@ -250,11 +252,12 @@ def test_sample_f_verified_first_auditor_appointment_after_one_calendar_month():
     finding = _by_rule(_flags(profile, date(2026, 3, 10)), "AUD-001")
     assert len(finding) == 1
     assert finding[0].flag_code == "FIRST_AUDITOR_APPOINTED_LATE"
-    assert finding[0].state == RuleState.NON_COMPLIANT
-    assert finding[0].eval_state == "VIOLATION"
+    assert finding[0].state == RuleState.UNKNOWN
+    assert finding[0].eval_state == "UNKNOWN"
+    assert finding[0].severity == Severity.NOT_EVALUATED
     assert finding[0].detail["candidate_state"] == RuleState.NON_COMPLIANT.value
     assert finding[0].detail["candidate_eval_state"] == "VIOLATION"
-    assert finding[0].detail["legal_validation_status"] == "PENDING_SOURCE_VERIFICATION_AND_OWNER_DISPOSITION"
-    assert finding[0].score_impact > 0
+    assert finding[0].detail["legal_finding_disposition"] == "UNVERIFIED_CANDIDATE_NOT_A_BREACH"
+    assert finding[0].score_impact == 0
     assert finding[0].detail["deadline"] == "2026-02-28"
     assert finding[0].detail["calculation_method"] == "calendar_month"
