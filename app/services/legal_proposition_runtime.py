@@ -68,9 +68,11 @@ def _build_proposition(
         official_uri=authority_data.get("official_uri"),
         source_record_ids=tuple(str(x) for x in authority_data.get("source_record_ids", [])),
         source_sha256=authority_data.get("source_sha256"),
-        authentication_status=(
-            "VERIFIED_PRIMARY_SOURCE" if source_verified
-            else str(authority_data.get("authentication_status") or "UNVERIFIED")
+        # A matching SHA-256 and source-record join prove byte integrity and
+        # provenance only. They do not authenticate the instrument or its legal
+        # authority; that status must come from the separately adjudicated record.
+        authentication_status=str(
+            authority_data.get("authentication_status") or "UNVERIFIED"
         ),
     )
     temporal = TemporalQualification(
@@ -112,8 +114,24 @@ def _build_proposition(
     )
 
 
+async def acquire_runtime_legal_proposition_snapshot(session: AsyncSession) -> None:
+    """Acquire the transaction-wide barrier and mark this process as compatible.
+
+    This must run outside the proposition-query SAVEPOINT. If the subsequent
+    read fails, rolling back that SAVEPOINT must not release the barrier or
+    erase the compatibility marker before the fail-closed evaluation is stored.
+    """
+    await session.execute(text("SET LOCAL lock_timeout = '5s'"))
+    await session.execute(
+        text("SELECT public.nlc_lock_runtime_legal_propositions()")
+    )
+    await session.execute(text("SET LOCAL lock_timeout = '0'"))
+
+
 async def load_runtime_legal_propositions(
     session: AsyncSession,
+    *,
+    lock_acquired: bool = False,
 ) -> tuple[dict[str, QualifiedLegalProposition], frozenset[str]]:
     """Return latest DB revisions over candidate defaults and verified reviewers.
 
@@ -123,6 +141,11 @@ async def load_runtime_legal_propositions(
     """
     registry = dict(QUALIFIED_LEGAL_PROPOSITION_REGISTRY)
     reviewer_ids: set[str] = set()
+    # Compliance evaluation acquires this barrier before entering its
+    # SAVEPOINT so a failed proposition SELECT cannot release the compatibility
+    # marker or permit a stale pre-upgrade writer to commit.
+    if not lock_acquired:
+        await acquire_runtime_legal_proposition_snapshot(session)
     result = await session.execute(
         text(
             "SELECT proposition, reviewer_qualification_verified, "

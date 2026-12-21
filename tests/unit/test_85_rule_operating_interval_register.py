@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 from datetime import date
 from pathlib import Path
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[2]
 REGISTER = ROOT / "docs/legal/85_rule_operating_interval_register_v1.json"
@@ -79,8 +80,10 @@ def test_primary_record_anchors_have_issuer_and_gazette_provenance() -> None:
             assert anchor["gazette_index_url"].startswith("https://www.dpp.gov.bd/")
             assert anchor["gazette_pdf_url"].startswith("https://www.dpp.gov.bd/")
         else:
-            assert anchor["official_issuer_host"] in {"sec.gov.bd", "bb.org.bd", "www.bb.org.bd", "dpp.gov.bd", "www.dpp.gov.bd", "scs.ssd.gov.bd", "nbr.gov.bd", "bdlaws.minlaw.gov.bd"}
-            assert anchor["issuer_official_url"].startswith("https://" + anchor["official_issuer_host"] + "/")
+            expected_host = anchor["official_issuer_host"].lower()
+            actual_host = (urlparse(anchor["issuer_official_url"]).hostname or "").lower()
+            assert expected_host in {"sec.gov.bd", "bb.org.bd", "www.bb.org.bd", "dpp.gov.bd", "www.dpp.gov.bd", "scs.ssd.gov.bd", "nbr.gov.bd", "bdlaws.minlaw.gov.bd"}
+            assert actual_host == expected_host or actual_host.endswith("." + expected_host)
         assert anchor["publication_date"]
         assert anchor["document_authentication_status"] != "FULLY_AUTHENTICATED"
         assert anchor["artifact_sha256"] is None
@@ -102,17 +105,17 @@ def test_stamp_duty_share_transfer_schedule_history_and_instrument_types() -> No
     assert "not automatic invalidity of title" in rule["rule_claim_assessment"]["assessment"]
 
 
-def test_bida_usd_50000_requirement_is_conditional_and_version_sensitive() -> None:
-    payload = load_register()
-    rule = next(r for r in payload["rules"] if r["rule_id"] == "INC-006")
-    assert len(rule["candidate_provisions"]) == 3
-    assert rule["rule_claim_assessment"]["status"] == "CONDITIONAL_ADMINISTRATIVE_APPLICATION_REQUIREMENT; NOT_GENERAL_COMPANY_STATUTORY_MINIMUM"
-    assert "not a universal minimum capital rule" in rule["rule_claim_assessment"]["assessment"]
-    update = [e for e in rule["amendment_candidates"] if "29-May-2023" in e["instrument_title"]]
-    assert len(update) == 1
-    assert update[0]["claimed_effective_from"] is None
-    assert update[0]["source_claim_status"] == "UPDATED_VERSION_REFERENCE_CONFIRMED_BY_BB; ORIGINAL_BIDA_PDF_NOT_RETRIEVED"
+def test_inc006_is_excluded_from_the_rjsc_product_scope() -> None:
+    from canonical_architecture.rjsc_scope import RJSC_RULE_SCOPE, is_rjsc_rule_in_scope
 
+    classification = RJSC_RULE_SCOPE["INC-006"]
+    assert classification["scope_class"] == "OUT_OF_SCOPE"
+    assert classification["boundary"] == "NON_RJSC_EXTERNAL_REGULATORY"
+    assert classification["score_eligible"] is False
+    assert classification["risk_eligible"] is False
+    assert classification["rescue_eligible"] is False
+    assert classification["release_eligible"] is False
+    assert is_rjsc_rule_in_scope("INC-006") is False
 
 def test_bsec_quarterly_reporting_uses_financial_reporting_condition_4_not_cgc_condition_8() -> None:
     payload = load_register()

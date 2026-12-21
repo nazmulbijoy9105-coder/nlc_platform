@@ -17,6 +17,8 @@ from pathlib import Path
 from typing import Any
 
 import asyncpg
+from alembic.config import Config
+from alembic.script import ScriptDirectory
 from sqlalchemy.engine import make_url
 
 from app.db_url import prepare_asyncpg_connection
@@ -62,6 +64,24 @@ LEGACY_FINGERPRINTS = {
     },
 }
 REPORT = Path("artifacts/neon-production-0112-to-0132.json")
+
+
+def _repository_alembic_heads() -> list[str]:
+    """Require one current graph head while preserving this historical 0132 checkpoint."""
+    root = Path(__file__).resolve().parents[1]
+    config = Config(str(root / "alembic.ini"))
+    script = ScriptDirectory.from_config(config)
+    heads = script.get_heads()
+    if len(heads) != 1:
+        raise RuntimeError(
+            f"Repository migration graph must have exactly one head; found {heads!r}."
+        )
+    reachable_revisions = {revision.revision for revision in script.walk_revisions()}
+    if HEAD_REVISION not in reachable_revisions:
+        raise RuntimeError(
+            f"Historical rehearsal checkpoint {HEAD_REVISION!r} is not in the repository migration graph."
+        )
+    return heads
 
 
 
@@ -848,6 +868,7 @@ async def _audit_view_parity() -> dict[str, Any]:
 
 
 async def main() -> None:
+    repository_heads = _repository_alembic_heads()
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     conn = await _connect()
     started = datetime.now(timezone.utc).isoformat()
@@ -971,6 +992,8 @@ async def main() -> None:
             "started_at": started,
             "finished_at": datetime.now(timezone.utc).isoformat(),
             "source": source_provenance,
+            "repository_alembic_heads": repository_heads,
+            "historical_checkpoint_revision": HEAD_REVISION,
             "target": identity,
             "starting_revision": (
                 AGM_POST_0126_REVISION if resume_from_0126

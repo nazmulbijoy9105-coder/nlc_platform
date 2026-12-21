@@ -33,7 +33,7 @@ def _assignment_literal(tree: ast.AST, name: str):
     raise AssertionError(f"Missing literal assignment: {name}")
 
 
-def test_restored_rehearsal_stays_pinned_to_historical_production_head():
+def test_restored_rehearsal_targets_the_single_repository_alembic_head():
     revisions: set[str] = set()
     referenced: set[str] = set()
     for path in (ROOT / "alembic/versions").glob("*.py"):
@@ -49,10 +49,9 @@ def test_restored_rehearsal_stays_pinned_to_historical_production_head():
             )
 
     repository_heads = revisions - referenced
-    assert len(repository_heads) == 1
-    assert EXPECTED_HEAD_REVISION == "0132_merge_legal_traceability_and_candidate_ledger"
+    assert repository_heads == {EXPECTED_HEAD_REVISION}
     assert EXPECTED_HEAD_REVISION in revisions
-    assert EXPECTED_HEAD_REVISION in referenced
+    assert EXPECTED_HEAD_REVISION not in referenced
     assert EXPECTED_START_REVISION == "0042_dedup_key"
 
 
@@ -235,9 +234,11 @@ def test_production_rehearsal_active_catalogue_guard_names_0125():
     assert '"0124 requires exactly 85 active catalogue rows "' not in source
 
 
-def test_production_parity_audit_is_pinned_to_the_repository_head():
-    assert PRODUCTION_AUDIT_EXPECTED_REVISION == EXPECTED_HEAD_REVISION
+def test_production_parity_audit_remains_pinned_to_its_0132_release_checkpoint():
+    # This audit is deliberately a historical production checkpoint; the
+    # restored-branch rehearsal separately upgrades to the current graph head.
     assert PRODUCTION_AUDIT_EXPECTED_REVISION == "0132_merge_legal_traceability_and_candidate_ledger"
+    assert PRODUCTION_AUDIT_EXPECTED_REVISION != EXPECTED_HEAD_REVISION
 
 
 def test_production_rehearsal_requires_exact_0112_baseline_and_rejects_resume():
@@ -246,6 +247,10 @@ def test_production_rehearsal_requires_exact_0112_baseline_and_rejects_resume():
     )
     assert 'START_REVISION = "0112_runtime_acl_and_alembic_rls"' in source
     assert 'HEAD_REVISION = "0132_merge_legal_traceability_and_candidate_ledger"' in source
+    assert "script = ScriptDirectory.from_config(config)" in source
+    assert "heads = script.get_heads()" in source
+    assert "if len(heads) != 1:" in source
+    assert "HEAD_REVISION not in reachable_revisions" in source
     assert 'HEAD_REVISION = "0132_merge_legal_traceability_and_candidate_ledger"' in source
     assert "Fresh disposable rehearsal must start at exactly" in source
     assert "if revisions != [START_REVISION]:" in source

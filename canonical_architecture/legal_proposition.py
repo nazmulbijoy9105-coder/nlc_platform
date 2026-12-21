@@ -8,7 +8,7 @@ authority/facts.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import UTC, date, datetime
 from types import MappingProxyType
 from typing import Any, Literal, Mapping
 from urllib.parse import urlparse
@@ -383,6 +383,22 @@ def build_qualified_proposition_registry() -> Mapping[str, QualifiedLegalProposi
 QUALIFIED_LEGAL_PROPOSITION_REGISTRY = build_qualified_proposition_registry()
 
 
+def _persisted_approval_is_current(adjudication: Mapping[str, Any]) -> bool:
+    """Require a non-revoked persisted approval with an explicit future expiry."""
+    if adjudication.get("revoked_at") or adjudication.get("revocation_status") == "REVOKED":
+        return False
+    raw_expiry = adjudication.get("expires_at")
+    if not raw_expiry:
+        return False
+    try:
+        expiry = datetime.fromisoformat(str(raw_expiry).replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return False
+    if expiry.tzinfo is None:
+        return False
+    return expiry > datetime.now(UTC)
+
+
 def proposition_authorization_status(
     rule_id: str,
     *,
@@ -399,7 +415,11 @@ def proposition_authorization_status(
     """
     if qualified_legal_reviewer_ids is None:
         qualified_legal_reviewer_ids = qualified_counsel_ids
-    registry = proposition_registry or QUALIFIED_LEGAL_PROPOSITION_REGISTRY
+    registry = (
+        proposition_registry
+        if proposition_registry is not None
+        else QUALIFIED_LEGAL_PROPOSITION_REGISTRY
+    )
     proposition = registry.get(rule_id)
     if proposition is None:
         return {
@@ -460,6 +480,7 @@ def proposition_authorization_status(
                 and adjudication.get("_runtime_reviewer_qualification_verified") is True
                 and adjudication.get("_runtime_source_artifacts_verified") is True
                 and adjudication.get("_runtime_latest_revision") is True
+                and _persisted_approval_is_current(adjudication)
             )
         )
         and bool(adjudication.get("reviewer_id"))

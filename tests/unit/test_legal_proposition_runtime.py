@@ -52,6 +52,7 @@ def _persisted_row(*, validation_state="VALIDATED"):
             "reviewer_qualification_source_sha256": "b" * 64,
             "amendment_chain_status": "COMPLETE",
             "rationale": "Synthetic test fixture.",
+            "expires_at": "2099-12-31T23:59:59+00:00",
         },
         "temporal_versions": [{
             "version_id": "v1",
@@ -90,10 +91,10 @@ class _Result:
 class _Session:
     def __init__(self, rows):
         self.rows = rows
-        self.sql = None
+        self.sql = []
 
     async def execute(self, statement):
-        self.sql = str(statement)
+        self.sql.append(str(statement))
         return _Result(self.rows)
 
 
@@ -105,7 +106,10 @@ async def test_latest_database_candidate_overrides_candidate_registry_and_blocks
         "source_artifacts_verified": False,
     }])
     registry, reviewer_ids = await load_runtime_legal_propositions(session)
-    assert "nlc_get_runtime_legal_propositions" in session.sql
+    assert "SET LOCAL lock_timeout = '5s'" in session.sql[0]
+    assert "nlc_lock_runtime_legal_propositions" in session.sql[1]
+    assert "SET LOCAL lock_timeout = '0'" in session.sql[2]
+    assert "nlc_get_runtime_legal_propositions" in session.sql[3]
     assert registry["AGM-001"].revision == 2
     assert registry["AGM-001"].validation_state == "CANDIDATE"
     assert reviewer_ids == frozenset()
@@ -126,6 +130,13 @@ async def test_verified_persisted_revision_carries_database_proof_markers():
     assert proposition.adjudication["_runtime_reviewer_qualification_verified"] is True
     assert proposition.adjudication["_runtime_source_artifacts_verified"] is True
     assert reviewer_ids == frozenset({"reviewer-1"})
+    gate = proposition_authorization_status(
+        "AGM-001",
+        qualified_legal_reviewer_ids=reviewer_ids,
+        proposition_registry=registry,
+        require_persisted=True,
+    )
+    assert gate["authorized"] is True
 
 
 @pytest.mark.asyncio
@@ -170,3 +181,60 @@ async def test_persisted_contradictory_evidence_survives_loader_and_blocks_autho
         require_persisted=True,
     )
     assert gate["authorized"] is False
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("expiry", "revoked_at"),
+    [
+        ("2000-01-01T00:00:00+00:00", None),
+        ("2099-12-31T23:59:59+00:00", "2026-12-02T00:00:00+00:00"),
+    ],
+    ids=["expired-approval", "revoked-approval"],
+)
+async def test_expired_or_revoked_persisted_approval_is_not_authorized(expiry, revoked_at):
+    row = _persisted_row()
+    row["adjudication"]["expires_at"] = expiry
+    row["adjudication"]["revoked_at"] = revoked_at
+    session = _Session([{
+        "proposition": row,
+        "reviewer_qualification_verified": True,
+        "source_artifacts_verified": True,
+    }])
+    registry, reviewer_ids = await load_runtime_legal_propositions(session)
+    gate = proposition_authorization_status(
+        "AGM-001",
+        qualified_legal_reviewer_ids=reviewer_ids,
+        proposition_registry=registry,
+        require_persisted=True,
+    )
+    assert gate["authorized"] is False
+
+@pytest.mark.asyncio
+async def test_source_hash_match_does_not_promote_legal_authentication():
+    row = _persisted_row()
+    row["authority"]["authentication_status"] = "UNVERIFIED"
+    session = _Session([{
+        "proposition": row,
+        "reviewer_qualification_verified": True,
+        "source_artifacts_verified": True,
+    }])
+    registry, reviewer_ids = await load_runtime_legal_propositions(session)
+    proposition = registry["AGM-001"]
+    assert proposition.authority.authentication_status == "UNVERIFIED"
+    gate = proposition_authorization_status(
+        "AGM-001",
+        qualified_legal_reviewer_ids=reviewer_ids,
+        proposition_registry=registry,
+        require_persisted=True,
+    )
+    assert gate["authorized"] is False
+
+def test_empty_persisted_registry_does_not_fall_back_to_candidate_registry():
+    gate = proposition_authorization_status(
+        "AGM-001",
+        proposition_registry={},
+        require_persisted=True,
+    )
+    assert gate["authorized"] is False
+    assert gate["status"] == "MISSING_PROPOSITION"
+    assert gate["reason"] == "RULE_HAS_NO_CANONICAL_LEGAL_PROPOSITION"

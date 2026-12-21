@@ -1,4 +1,4 @@
-"""Evaluation results expose rescue workflows independently of score release."""
+"""Evaluation results expose rescue actions only after release and authorization."""
 
 import ast
 from datetime import UTC, datetime
@@ -52,7 +52,7 @@ def evaluation(monkeypatch):
     catalogue_result = MagicMock()
     catalogue_result.scalars.return_value.all.return_value = _catalogue_rows()
     db.execute = AsyncMock(
-        side_effect=[MagicMock(), facts_result, proposition_result, catalogue_result]
+        side_effect=[MagicMock(), facts_result, MagicMock(), proposition_result, catalogue_result]
     )
     build_profile = AsyncMock(return_value={
         "company_id": str(company_id), "company_name": "Rescue Company",
@@ -64,6 +64,17 @@ def evaluation(monkeypatch):
             self.build_company_profile = build_profile
 
     monkeypatch.setattr("app.services.company_service.CompanyService", FakeCompanyService)
+    monkeypatch.setattr(
+        "app.services.legal_proposition_runtime.acquire_runtime_legal_proposition_snapshot",
+        AsyncMock(),
+    )
+    from canonical_architecture.legal_proposition import (
+        QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
+    )
+    monkeypatch.setattr(
+        "app.services.legal_proposition_runtime.load_runtime_legal_propositions",
+        AsyncMock(return_value=(dict(QUALIFIED_LEGAL_PROPOSITION_REGISTRY), frozenset())),
+    )
     breakdown = SimpleNamespace(
         risk_band="GREEN", final_score=100, raw_total=100, category_deductions={},
         exposure_band="LOW", coverage={}, active_flag_count=0, black_flag_count=0,
@@ -113,7 +124,7 @@ async def test_closed_score_release_exposes_rescue_workflow(evaluation, monkeypa
 
     assert result["score"] is None
     assert result["rescue_required"] is False
-    assert result["rescue_sequence"] == evaluation.sequence
+    assert result["rescue_sequence"] == []
     assert result["rescue_workflow_status"] == outcome.status
     assert result["rescue_workflow_note"] == outcome.note
     evaluation.build_profile.assert_awaited_once_with(evaluation.company_id, refresh=True)
@@ -138,7 +149,7 @@ async def test_release_switch_does_not_bypass_unresolved_applicability_and_expos
     assert result["legal_evaluation_status"] == "NOT_EVALUATED_PRODUCT_SCORING_DISABLED"
     assert result["score"] is None
     assert result["risk_band"] == "NOT_EVALUATED"
-    assert result["rescue_sequence"] == evaluation.sequence
+    assert result["rescue_sequence"] == []
     assert result["rescue_workflow_status"] == "PLAN_CREATED"
     assert result["rescue_workflow_note"] is None
 
@@ -182,7 +193,61 @@ def test_persisted_rescue_outcome_and_public_sequence_contract():
                       if isinstance(node, ast.Return) and isinstance(node.value, ast.Dict)]
     assert any(
         isinstance(key, ast.Constant) and key.value == "rescue_sequence"
-        and ast.unparse(value) == "list(output.rescue_sequence or [])"
+        and ast.unparse(value).startswith("list(output.rescue_sequence or []) if score_is_released")
+        and "ACTIVE_PLAN_RETAINED" in ast.unparse(value)
         for returned in returned_dicts
         for key, value in zip(returned.keys, returned.values, strict=True)
     )
+
+
+class _Savepoint:
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, exc_type, exc, tb):
+        return False
+
+
+@pytest.mark.asyncio
+async def test_approval_loader_failure_keeps_outer_tenant_transaction_and_fails_closed(
+    evaluation, monkeypatch,
+):
+    from unittest.mock import AsyncMock
+
+    facts_result = MagicMock()
+    facts_result.scalars.return_value.all.return_value = []
+    catalogue_result = MagicMock()
+    catalogue_result.scalars.return_value.all.return_value = _catalogue_rows()
+    evaluation.service.db.execute.side_effect = [
+        MagicMock(), facts_result, catalogue_result,
+    ]
+    evaluation.service.db.begin_nested = MagicMock(return_value=_Savepoint())
+    monkeypatch.setattr(
+        "app.services.legal_proposition_runtime.load_runtime_legal_propositions",
+        AsyncMock(side_effect=RuntimeError("approval register unavailable")),
+    )
+    monkeypatch.setattr("app.rule_engine.engine.LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr("app.rule_engine.engine.legal_score_is_released", lambda: True)
+    # The fake engine output represents the fail-closed result expected from
+    # the real engine when legal_proposition_load_failed is set.
+    evaluation.engine.evaluate.return_value.score_breakdown.risk_band = "NOT_EVALUATED"
+    evaluation.engine.evaluate.return_value.score_breakdown.final_score = None
+    evaluation.engine.evaluate.return_value.score_breakdown.raw_total = None
+
+    result = await evaluation.service.evaluate_company(
+        evaluation.company_id, rule_engine=evaluation.engine,
+    )
+
+    profile = evaluation.engine.evaluate.call_args.args[0]
+    assert profile.legal_proposition_load_failed is True
+    assert profile.qualified_legal_reviewer_ids == frozenset()
+    assert result["score"] is None
+    evaluation.service.db.begin_nested.assert_called_once()
+    evaluation.service.db.rollback.assert_not_called()
+    from app.services.legal_proposition_runtime import (
+        acquire_runtime_legal_proposition_snapshot,
+    )
+    acquire_runtime_legal_proposition_snapshot.assert_awaited_once_with(
+        evaluation.service.db
+    )
+    evaluation.persist.assert_awaited_once()

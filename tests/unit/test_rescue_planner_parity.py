@@ -25,7 +25,7 @@ def _flag(rule_id, *, severity=Severity.RED, state=RuleState.NON_COMPLIANT,
         rule_id=rule_id, flag_code=f"{rule_id}_TEST", severity=severity,
         score_impact=1, revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
         description="test", statutory_basis="test", state=state,
-        resolved=resolved, conditional_applies=applies, detail=detail or {},
+        resolved=resolved, conditional_applies=applies, detail=detail if detail is not None else {"statutory_finding_authorized": True},
     )
 
 

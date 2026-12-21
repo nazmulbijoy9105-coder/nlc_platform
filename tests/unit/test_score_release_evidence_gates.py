@@ -56,15 +56,31 @@ def _finding(
     )
 
 
-def test_source_verified_rule_with_applicable_evidence_produces_expected_agm_finding(monkeypatch):
+def _stub_persisted_approvals(monkeypatch, rule_ids: set[str]) -> None:
+    import canonical_architecture.legal_proposition as legal_proposition
+
+    monkeypatch.setattr(
+        legal_proposition,
+        "proposition_authorization_status",
+        lambda rule_id, **kwargs: {
+            "authorized": kwargs.get("require_persisted") is True
+            and rule_id in rule_ids
+        },
+    )
+
+
+def test_source_hash_and_verified_facts_without_persisted_approval_remain_unknown(monkeypatch):
+    # Source integrity and fact evidence do not substitute for a current,
+    # persisted legal approval. The in-process candidate registry is not authority.
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
     result = NLCRuleEngine(today=TODAY).evaluate(_verified_agm_profile())
     finding = next(flag for flag in result.flags if flag.rule_id == "AGM-001")
 
-    assert finding.flag_code == "FIRST_AGM_DEFAULT"
-    assert finding.state == RuleState.NON_COMPLIANT
-    assert finding.eval_state == "VIOLATION"
-    assert finding.detail["deadline"] == "2025-07-01"
+    assert finding.state == RuleState.UNKNOWN
+    assert finding.eval_state == "UNKNOWN"
+    assert finding.severity == Severity.NOT_EVALUATED
+    assert finding.score_impact == 0
+    assert finding.detail["legal_finding_disposition"] == "UNVERIFIED_CANDIDATE_NOT_A_BREACH"
 
 
 def test_missing_agm_history_is_unknown_not_a_violation():
@@ -96,6 +112,7 @@ def test_product_allowlist_scores_confirmed_finding_after_source_verification(mo
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001", "AUD-001"}))
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001", "AUD-001"}))
+    _stub_persisted_approvals(monkeypatch, {"AGM-001", "AUD-001"})
     flag = _finding(rule_id="AUD-001")
     engine = NLCRuleEngine(today=TODAY)
 
@@ -126,6 +143,7 @@ def test_product_allowlisted_black_fact_can_activate_authorized_override(monkeyp
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001", "INC-003"}))
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001", "INC-003"}))
+    _stub_persisted_approvals(monkeypatch, {"AGM-001", "INC-003"})
     monkeypatch.setattr(engine_module, "legal_score_is_released", lambda: True)
     black = _finding(
         rule_id="INC-003",
@@ -172,7 +190,7 @@ def test_explicit_product_release_pause_still_withholds_score(monkeypatch):
         CompanyProfile(company_id="paused-score", company_name="Paused Score Ltd."),
     )
     assert result.category_deductions["AGM"] == 0
-    assert result.final_score == 100  # internal arithmetic placeholder only
+    assert result.final_score is None  # closed release gate publishes no arithmetic placeholder
     assert result.risk_band == Severity.NOT_EVALUATED
     assert engine_module.legal_score_is_released() is False
 
