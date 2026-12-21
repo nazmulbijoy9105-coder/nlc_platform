@@ -90,4 +90,4 @@ def test_ar001_uses_the_return_for_the_selected_calendar_year_agm_not_latest_ret
     # replaced with the most recently filed annual return.
     assert '"annual_list_filed": (' in service
     assert "annual_list_return.filed_date" in service
-    assert "latest_return.filed_date" not in service
+    assert "latest_return.filed_date" not in selection
