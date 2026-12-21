@@ -1387,15 +1387,14 @@ def _legacy_rule(key: str, d: Dict[str, Any]) -> StatutoryRule:
 
 
 for _k, _d in _LEGACY_RULE_DICTS.items():
-    legacy_rule = _legacy_rule(_k, _d)
-    if _k not in STATUTORY_RULE_REGISTRY:
-        STATUTORY_RULE_REGISTRY[_k] = legacy_rule
-    elif _k in {"DIR-005", "DIR-006"}:
+    if _k in {"DIR-005", "DIR-006"}:
         # These two typed entries predate the corrected conditional s.130
         # contract. Keep the complete legacy-derived record so the runtime
         # applicability and evidence requirements cannot be shadowed by stale
         # typed defaults. Both remain RECONCILE / review-only.
-        STATUTORY_RULE_REGISTRY[_k] = legacy_rule
+        STATUTORY_RULE_REGISTRY[_k] = _legacy_rule(_k, _d)
+    elif _k not in STATUTORY_RULE_REGISTRY:
+        STATUTORY_RULE_REGISTRY[_k] = _legacy_rule(_k, _d)
 
 # Exact runtime parity is an import-time invariant; permissive >=80 tests are unsafe.
 _EXPECTED_RULE_IDS = frozenset(_LEGACY_RULE_DICTS) | frozenset(rule.rule_id for rule in _RULES)
