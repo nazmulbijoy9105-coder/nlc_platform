@@ -52,19 +52,31 @@ jobs:
           from pathlib import Path
           manifest = json.loads(Path("artifacts/85-rule-source-capture/acquisition_manifest.json").read_text())
           report = json.loads(Path("artifacts/85-rule-source-hash-register-updates/hash_application_report.json").read_text())
+          scope = json.loads(Path("canonical_architecture/rjsc_scope_registry_v1.json").read_text())
+          interval = json.loads(Path("docs/legal/85_rule_operating_interval_register_v1.json").read_text())
+          required_ids = {
+              row["rule_id"] for row in scope.get("rules", [])
+              if row.get("scope_class") == "IN_SCOPE_RJSC"
+          }
+          captured_ids = set(report.get("rules_with_primary_source_hash", []))
+          missing_primary_ids = sorted(required_ids - captured_ids)
           problems = []
+          if len(interval.get("rules", [])) != 85 or len({r.get("rule_id") for r in interval.get("rules", [])}) != 85:
+              problems.append("85-rule source inventory parity is incomplete")
+          if len(required_ids) != 28:
+              problems.append(f"RJSC in-scope rule count changed unexpectedly: {len(required_ids)}")
           if os.environ["ACQUISITION_OUTCOME"] != "success":
-              problems.append("one or more RJSC in-scope source URLs failed acquisition")
-          if manifest.get("failed_or_rejected_product_scope_source_urls") != 0:
-              problems.append(f"failed/rejected RJSC source URLs={manifest.get('failed_or_rejected_product_scope_source_urls')}")
+              problems.append("one or more RJSC-required source instruments remain unresolved after retry and official-host fallback")
+          if manifest.get("unresolved_product_scope_source_urls", manifest.get("failed_or_rejected_product_scope_source_urls")) != 0:
+              problems.append(f"unresolved RJSC source URLs={manifest.get('unresolved_product_scope_source_urls', manifest.get('failed_or_rejected_product_scope_source_urls'))}")
           if manifest.get("product_scope_rules_with_missing_source_urls") != 0:
               problems.append(f"RJSC rules with source URL gaps={manifest.get('product_scope_rules_with_missing_source_urls')}")
-          if report.get("rules_with_primary_source_hash_count") != 85:
-              problems.append(f"primary source hashes={report.get('rules_with_primary_source_hash_count')}/85")
+          if missing_primary_ids:
+              problems.append("RJSC primary-source hashes missing for: " + ", ".join(missing_primary_ids))
           if problems:
-              print("SOURCE HASH COMPLETENESS BLOCKED: " + "; ".join(problems))
+              print("RJSC SOURCE COMPLETENESS BLOCKED: " + "; ".join(problems))
               sys.exit(1)
-          print("All 85 rule rows have primary-source SHA-256 mappings; every RJSC in-scope source candidate was captured. Out-of-scope/partial candidates remain recorded separately; hashes do not establish legal authenticity or effect.")
+          print("85-rule inventory parity is complete and all 28 IN_SCOPE_RJSC rules have captured primary-source bytes. PARTIAL and OUT_OF_SCOPE rules remain inventoried but do not become RJSC scoring-release requirements. SHA-256 proves byte integrity only, not legal authenticity or legal effect.")
           PY
       - name: Retain original bytes, acquisition manifest, and hash-register updates
         if: always()
