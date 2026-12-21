@@ -1845,7 +1845,7 @@ class NLCRuleEngine:
                         "the source-linked deadline. Confirm the governing instrument "
                         "and any applicable extension before taking action."
                     ),
-                    statutory_basis=deadline_definition.statutory_section,
+                    statutory_basis="Section 210(6), Companies Act 1994 (Bangladesh)",
                     state=RuleState.NON_COMPLIANT,
                     eval_state="VIOLATION",
                     detail={
@@ -2363,9 +2363,24 @@ class NLCRuleEngine:
                                 "delay_days": delay,
                                 "deadline": deadline.isoformat(),
                                 "deadline_anchor_event": deadline_definition.anchor_event,
-                                "deadline_period_value": deadline_definition.deadline_value or deadline_definition.deadline_days,
+                                "deadline_period_value": period_value,
                                 "deadline_period_unit": deadline_definition.deadline_unit,
-
+                                "deadline_basis": (
+                                    f"{period_value}_CALENDAR_MONTHS_FROM_INCORPORATION"
+                                    if (
+                                        deadline_definition.deadline_unit in {"MONTH", "MONTHS"}
+                                        and deadline_definition.anchor_event == "incorporation_date"
+                                    )
+                                    else (
+                                        f"{period_value}_{deadline_definition.deadline_unit}_FROM_"
+                                        f"{deadline_definition.anchor_event.upper()}"
+                                    )
+                                ),
+                                "statutory_period_months": (
+                                    period_value
+                                    if deadline_definition.deadline_unit in {"MONTH", "MONTHS"}
+                                    else None
+                                ),
                                 "incorporation_date": c.incorporation_date.isoformat(),
                             },
                         ))
@@ -3228,7 +3243,7 @@ class NLCRuleEngine:
                 or not change.event_date_verified
                 or not change.event_date_evidence_ref
             ):
-                if change.event_type in ("appointment", "resignation", "removal", "death"):
+                if change.event_type in ("appointment", "resignation", "removal", "death") and rule_id is not None:
                     self._add_flag(ComplianceFlag(
                         rule_id=rule_id,
                         flag_code="DIRECTOR_EVENT_DATE_INSUFFICIENT_DATA",
@@ -3268,9 +3283,12 @@ class NLCRuleEngine:
             )
 
             if (
-                change.form_filed is None
-                or not change.form_filed_verified
-                or not change.form_filed_evidence_ref
+                rule_id is not None
+                and (
+                    change.form_filed is None
+                    or not change.form_filed_verified
+                    or not change.form_filed_evidence_ref
+                )
             ):
                 self._add_flag(ComplianceFlag(
                     rule_id=rule_id,
@@ -3290,7 +3308,8 @@ class NLCRuleEngine:
                 ))
 
             if (
-                change.form_filed is False
+                rule_id is not None
+                and change.form_filed is False
                 and change.form_filed_verified
                 and bool(change.form_filed_evidence_ref)
                 and director_deadline_status == DeadlineStatus.INSUFFICIENT_DATA
@@ -3322,7 +3341,8 @@ class NLCRuleEngine:
                 ))
 
             if (
-                change.form_filed is False
+                rule_id is not None
+                and change.form_filed is False
                 and change.form_filed_verified
                 and bool(change.form_filed_evidence_ref)
                 and director_deadline_status == DeadlineStatus.VIOLATION

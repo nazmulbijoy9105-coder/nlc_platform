@@ -1472,7 +1472,27 @@ def test_rule_evaluator_scores_only_with_synthetic_persisted_legal_authorization
             "AUD-001": legal_proposition.QUALIFIED_LEGAL_PROPOSITION_REGISTRY["AUD-001"]
         },
     )
-    output = engine_module.NLCRuleEngine(today=date(2026, 11, 15)).evaluate(profile)
+    from app.rule_engine.deadlines import DeadlineDefinition, use_deadline_registry
+
+    # Isolated test definition exercises the evaluator path without asserting
+    # that a candidate deadline is legally approved for production.
+    definition = DeadlineDefinition(
+        rule_id="AUD-001",
+        form="AUDITOR_APPOINTMENT",
+        anchor_event="incorporation_date",
+        deadline_days=None,
+        statutory_section="Section 210(6), Companies Act 1994 (Bangladesh)",
+        source_url="https://example.invalid/test-only/aud-001",
+        scope="RJSC_PRIVATE_LTD",
+        definition_version="TEST_ONLY_AUD001_ONE_CALENDAR_MONTH",
+        enabled=True,
+        source_sha256="b" * 64,
+        deadline_unit="MONTHS",
+        deadline_value=1,
+        event_type=engine_module.CalendarEventType.AUDITOR_APPOINTMENT.value,
+    )
+    with use_deadline_registry((definition,)):
+        output = engine_module.NLCRuleEngine(today=date(2026, 11, 15)).evaluate(profile)
     finding = next(flag for flag in output.flags if flag.rule_id == "AUD-001")
 
     assert finding.severity is engine_module.Severity.YELLOW

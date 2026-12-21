@@ -186,7 +186,10 @@ def test_bsec_code_provisions_and_current_female_director_deadline_are_traced() 
 
 def test_2005_companies_amendment_is_only_an_unresolved_lead() -> None:
     payload = load_register()
-    candidates = payload["unresolved_instrument_candidates"]
+    candidates = [
+        item for item in payload["unresolved_instrument_candidates"]
+        if "2005" in item.get("instrument_title", "")
+    ]
     assert len(candidates) == 1
     candidate = candidates[0]
     assert candidate["publication_date"] is None

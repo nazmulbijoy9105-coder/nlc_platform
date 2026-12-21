@@ -65,16 +65,12 @@ def test_0146_preserves_deadline_first_annual_list_and_director_provenance():
         "auditor_appointment_info_received_date",
         "first_annual_list_status_verified",
         "ck_companies_first_annual_list_status_provenance",
-        "appointment_date_verified",
-        "appointment_date_evidence_ref",
-        "appointment_date_verified_at",
-        "appointment_date_verified_by",
-        "departure_date_verified",
-        "departure_date_evidence_ref",
-        "departure_date_verified_at",
-        "departure_date_verified_by",
-        "ck_directors_appointment_date_provenance",
-        "ck_directors_departure_date_provenance",
+        'for prefix in ("appointment", "departure")',
+        'f"{prefix}_date_verified"',
+        'f"{prefix}_date_evidence_ref"',
+        'f"{prefix}_date_verified_at"',
+        'f"{prefix}_date_verified_by"',
+        'f"ck_directors_{prefix}_date_provenance"',
     )
     assert all(token in source for token in required)
     assert "raise RuntimeError(" in source
