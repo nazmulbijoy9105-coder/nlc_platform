@@ -244,6 +244,9 @@ class CompanyProfile:
     company_id: str
     company_name: str
     company_type: str = "PRIVATE_LIMITED"
+    # OPC status is a separate fact; it must not replace or collapse the
+    # PRIVATE_LIMITED company classification.
+    one_person_company: bool | None = None
     private_company_classification_review_required: bool = False
     private_company_classification_verified: bool = False
     private_company_classification_evidence_refs: dict[str, str] = field(default_factory=dict)
@@ -5253,12 +5256,16 @@ class NLCRuleEngine:
             "company_type" in verified_keys
             and bool(type_context.get("document_id") or type_context.get("source_reference"))
         )
-        normalized_company_type = str(c.company_type or "").strip().upper()
-        if company_type_verified and normalized_company_type in {
-            "ONE_PERSON_COMPANY", "ONE-PERSON COMPANY", "OPC"
-        }:
+        opc_context = (getattr(c, "verified_fact_context", {}) or {}).get("one_person_company") or {}
+        opc_status_verified = (
+            c.one_person_company is True
+            and "one_person_company" in verified_keys
+            and bool(opc_context.get("document_id") or opc_context.get("source_reference"))
+        )
+        if company_type_verified and opc_status_verified:
             # Section 392চ supplies a distinct OPC cadence; do not emit the
-            # ordinary section 96 prompt for a verified one-person company.
+            # ordinary section 96 prompt for a verified OPC. The base company
+            # classification remains PRIVATE_LIMITED and is not rewritten.
             return
         days_since = (
             (self.today - c.last_board_meeting_date).days
