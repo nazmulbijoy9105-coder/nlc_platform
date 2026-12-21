@@ -27,7 +27,8 @@ def test_candidates_are_not_misreported_as_verified_or_score_eligible():
     register = load("85_rule_consolidated_authority_register_v1.json")
     assert register["legal_release_authorized"] is False
     assert register["scoring_release_authorized"] is False
-    assert all(row["record_status"] == "UNRESOLVED" for row in register["rules"])
+    assert all(row["record_status"] in {"UNRESOLVED", "DISPUTED"} for row in register["rules"])
+    assert [row["rule_id"] for row in register["rules"] if row["record_status"] == "DISPUTED"] == ["REG-003"]
     assert all(row["release"]["score_eligible"] is False for row in register["rules"])
     assert sum(assess_rule(row)["ready"] for row in register["rules"]) == 0
 
