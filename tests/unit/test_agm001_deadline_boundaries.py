@@ -172,38 +172,96 @@ def test_first_agm_held_means_no_first_agm_default(rule_engine, build_profile):
     assert _first_agm_default(output) == []
 
 
-def test_verified_registrar_extension_can_extend_first_agm_within_statutory_limit(
-    rule_engine, build_profile
-):
+def test_registrar_extension_does_not_extend_first_agm_deadline(rule_engine, build_profile):
     incorporation = date(2024, 1, 31)
     deadline = date(2025, 7, 31)
-    extended_until = deadline + timedelta(days=60)
     output = _evaluate(
         rule_engine, build_profile, incorporation, deadline + timedelta(days=1),
         agm_extension_application_date=deadline + timedelta(days=5),
-        agm_extension_granted_until=extended_until,
+        agm_extension_granted_until=deadline + timedelta(days=60),
         agm_extension_verified=True,
         agm_extension_evidence_ref="rjsc://registrar-extension",
         agm_extension_verified_at=date(2025, 8, 5),
         agm_extension_verified_by="reviewer-1",
     )
-    assert _first_agm_default(output) == []
+    flags = _first_agm_default(output)
+    assert len(flags) == 1
+    assert flags[0].detail["deadline"] == deadline.isoformat()
 
 
-def test_first_agm_extension_beyond_december_31_fails_closed(rule_engine, build_profile):
-    incorporation = date(2024, 1, 31)
-    deadline = date(2025, 7, 31)
+def test_first_agm_proviso_exempts_incorporation_and_following_calendar_year(
+    rule_engine, build_profile
+):
     output = _evaluate(
-        rule_engine, build_profile, incorporation, date(2025, 10, 5),
-        agm_extension_application_date=deadline + timedelta(days=5),
-        agm_extension_granted_until=date(2026, 1, 1),
-        agm_extension_verified=True,
-        agm_extension_evidence_ref="rjsc://registrar-extension",
-        agm_extension_verified_at=date(2025, 8, 5),
-        agm_extension_verified_by="reviewer-1",
+        rule_engine, build_profile, date(2025, 11, 15), date(2028, 1, 1),
+        agm_count=1,
+        agm_dates=[date(2027, 1, 15)],
+        first_agm_date=date(2027, 1, 15),
+        first_agm_date_verified=True,
+        first_agm_date_evidence_ref="agm://first",
+        first_agm_date_verified_at=date(2027, 1, 20),
+        first_agm_date_verified_by="reviewer-1",
+        last_agm_date=date(2027, 1, 15),
+        agm_history_verified=True,
+        agm_history_evidence_ref="agm://history",
+        agm_history_verified_at=date(2028, 1, 1),
+        agm_history_verified_by="reviewer-1",
+        verified_fact_keys=frozenset({"incorporation_date", "first_agm_date"}),
+        agm_held_this_cycle=False,
     )
-    assert _first_agm_default(output) == []
-    _assert_unknown_review_flag(output, "FIRST_AGM_DEADLINE_UNRESOLVED")
+    assert not any(
+        flag.rule_id == "AGM-002" and flag.flag_code == "AGM_CALENDAR_YEAR_DEFAULT"
+        for flag in output.flags
+    )
+
+
+def test_calendar_year_limb_detects_gap_even_when_15_month_interval_is_met(
+    rule_engine, build_profile
+):
+    # 30 Nov 2024 -> 15 Jan 2026 is less than 15 months, but no AGM occurred
+    # in calendar year 2025. The first-AGM proviso does not exempt 2025.
+    output = _evaluate(
+        rule_engine, build_profile, date(2023, 5, 30), date(2026, 1, 16),
+        agm_count=2,
+        agm_dates=[date(2024, 11, 30), date(2026, 1, 15)],
+        first_agm_date=date(2024, 11, 30),
+        first_agm_date_verified=True,
+        first_agm_date_evidence_ref="agm://first",
+        first_agm_date_verified_at=date(2024, 12, 1),
+        first_agm_date_verified_by="reviewer-1",
+        last_agm_date=date(2026, 1, 15),
+        agm_history_verified=True,
+        agm_history_evidence_ref="agm://history",
+        agm_history_verified_at=date(2026, 1, 16),
+        agm_history_verified_by="reviewer-1",
+        verified_fact_keys=frozenset({"incorporation_date", "first_agm_date"}),
+        agm_held_this_cycle=True,
+    )
+    gaps = [
+        flag for flag in output.flags
+        if flag.rule_id == "AGM-002" and flag.flag_code == "AGM_CALENDAR_YEAR_DEFAULT"
+    ]
+    assert len(gaps) == 1
+    assert gaps[0].detail["missing_calendar_years"] == [2025]
+
+
+def test_calendar_year_limb_requires_complete_verified_date_series(
+    rule_engine, build_profile
+):
+    output = _evaluate(
+        rule_engine, build_profile, date(2023, 5, 30), date(2026, 1, 16),
+        agm_count=2,
+        agm_dates=[date(2024, 11, 30)],
+        agm_history_verified=True,
+        agm_history_evidence_ref="agm://history",
+        agm_history_verified_at=date(2026, 1, 16),
+        agm_history_verified_by="reviewer-1",
+    )
+    _assert_unknown_review_flag(output, "AGM_HISTORY_REQUIRES_VERIFICATION")
+    assert any(
+        flag.rule_id == "AGM-002" and flag.flag_code == "AGM_CALENDAR_YEAR_HISTORY_INCOMPLETE"
+        and flag.score_impact == 0 for flag in output.flags
+    )
 
 def test_unverified_zero_director_records_do_not_trigger_inc003_and_agm_unknown(
     rule_engine, build_profile
