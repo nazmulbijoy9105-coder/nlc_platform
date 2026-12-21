@@ -138,6 +138,41 @@ def upgrade() -> None:
             schema="public",
         )
 
+    # Section 159(1): preserve whether a charge was created abroad and,
+    # where applicable, the evidenced constructive postal-receipt date.
+    op.add_column("company_charges", sa.Column("created_outside_bangladesh", sa.Boolean(), nullable=True), schema="public")
+    op.add_column("company_charges", sa.Column("foreign_creation_status_verified", sa.Boolean(), nullable=False, server_default=sa.false()), schema="public")
+    op.add_column("company_charges", sa.Column("foreign_creation_evidence_ref", sa.Text(), nullable=True), schema="public")
+    op.add_column("company_charges", sa.Column("foreign_creation_verified_at", sa.DateTime(timezone=True), nullable=True), schema="public")
+    op.add_column(
+        "company_charges",
+        sa.Column("foreign_creation_verified_by", postgresql.UUID(as_uuid=True), sa.ForeignKey("public.users.id", ondelete="RESTRICT"), nullable=True),
+        schema="public",
+    )
+    op.add_column("company_charges", sa.Column("constructive_receipt_date", sa.Date(), nullable=True), schema="public")
+    op.add_column("company_charges", sa.Column("constructive_receipt_date_verified", sa.Boolean(), nullable=False, server_default=sa.false()), schema="public")
+    op.add_column("company_charges", sa.Column("constructive_receipt_evidence_ref", sa.Text(), nullable=True), schema="public")
+    op.add_column("company_charges", sa.Column("constructive_receipt_verified_at", sa.DateTime(timezone=True), nullable=True), schema="public")
+    op.add_column(
+        "company_charges",
+        sa.Column("constructive_receipt_verified_by", postgresql.UUID(as_uuid=True), sa.ForeignKey("public.users.id", ondelete="RESTRICT"), nullable=True),
+        schema="public",
+    )
+    op.create_check_constraint(
+        "ck_company_charges_foreign_creation_provenance", "company_charges",
+        "NOT foreign_creation_status_verified OR (created_outside_bangladesh IS NOT NULL "
+        "AND foreign_creation_evidence_ref IS NOT NULL AND btrim(foreign_creation_evidence_ref) <> '' "
+        "AND foreign_creation_verified_at IS NOT NULL AND foreign_creation_verified_by IS NOT NULL)",
+        schema="public",
+    )
+    op.create_check_constraint(
+        "ck_company_charges_constructive_receipt_provenance", "company_charges",
+        "NOT constructive_receipt_date_verified OR (constructive_receipt_date IS NOT NULL "
+        "AND constructive_receipt_evidence_ref IS NOT NULL AND btrim(constructive_receipt_evidence_ref) <> '' "
+        "AND constructive_receipt_verified_at IS NOT NULL AND constructive_receipt_verified_by IS NOT NULL)",
+        schema="public",
+    )
+
     # Section 36 first annual list is a separate statutory event, not derived
     # from the last AGM or from a 21-day post-AGM recurrence.
     op.add_column("companies", sa.Column("first_annual_list_filed", sa.Boolean(), nullable=True), schema="public")
