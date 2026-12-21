@@ -2125,13 +2125,15 @@ class NLCRuleEngine:
         ).days
         if application_days_after_deadline < 0 or application_days_after_deadline > 30:
             return None
-        statutory_limit = min(
-            base_deadline + timedelta(days=90),
-            calendar_year_deadline,
-        )
+        statutory_limit = base_deadline + timedelta(days=90)
         if c.agm_extension_granted_until < base_deadline:
             return base_deadline
-        if c.agm_extension_granted_until > statutory_limit:
+        # A grant crossing the original deadline's English calendar year
+        # creates a separate Section 81(1) calendar-year question. Do not
+        # silently cap it to 31 December or treat it as a cure: route to counsel.
+        if c.agm_extension_granted_until.year > base_deadline.year:
+            return None
+        if c.agm_extension_granted_until > min(statutory_limit, calendar_year_deadline):
             return None
         return c.agm_extension_granted_until
 
@@ -2355,15 +2357,20 @@ class NLCRuleEngine:
                         state=RuleState.REQUIRES_LAWYER_JUDGMENT,
                         eval_state="UNKNOWN",
                     ))
+                extension_components = self._subsequent_agm_deadline_components(c)
+                extension_base_deadline = (
+                    extension_components[2] if extension_components is not None else None
+                )
                 extension_crosses_calendar_year = (
                     c.agm_extension_granted_until is not None
+                    and extension_base_deadline is not None
                     and c.agm_extension_verified is True
                     and c.agm_extension_verified_at is not None
                     and bool(c.agm_extension_verified_by)
                     and bool(c.agm_extension_evidence_ref)
                     and c.agm_extension_application_date is not None
-                    and c.agm_extension_granted_until.year
-                        > c.agm_extension_application_date.year
+                    and c.agm_extension_granted_until > extension_base_deadline
+                    and c.agm_extension_granted_until.year > extension_base_deadline.year
                 )
                 if extension_crosses_calendar_year:
                     self._add_flag(ComplianceFlag(
@@ -3268,7 +3275,13 @@ class NLCRuleEngine:
                 eval_state="UNKNOWN",
                 is_black_override=False,
                 escalation_pending=True,
-                detail={"unfiled_count": c.unfiled_returns_count},
+                detail={
+                    "unfiled_count": c.unfiled_returns_count,
+                    "deadline_basis": "RJSC_PROCEDURE",
+                    "basis_applies_per_unfiled_year": True,
+                    "year_level_anchors_available": False,
+                    "finding_state": "REQUIRES_LAWYER_JUDGMENT",
+                },
             ))
 
         if c.unfiled_returns_count is not None and c.unfiled_returns_count >= 3:
@@ -3292,7 +3305,13 @@ class NLCRuleEngine:
                 eval_state="UNKNOWN",
                 is_black_override=False,
                 escalation_pending=True,
-                detail={"unfiled_count": c.unfiled_returns_count},
+                detail={
+                    "unfiled_count": c.unfiled_returns_count,
+                    "deadline_basis": "RJSC_PROCEDURE",
+                    "basis_applies_per_unfiled_year": True,
+                    "year_level_anchors_available": False,
+                    "finding_state": "REQUIRES_LAWYER_JUDGMENT",
+                },
             ))
 
         if c.annual_return_filed and c.annual_return_content_complete is False:
@@ -3317,8 +3336,8 @@ class NLCRuleEngine:
                 self._add_flag(ComplianceFlag(
                     rule_id="AR-004",
                     flag_code="ANNUAL_RETURN_VERIFIED_INCOMPLETE",
-                    severity=Severity.YELLOW,
-                    score_impact=8,
+                    severity=Severity.NOT_EVALUATED,
+                    score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description=(
                         "Authenticated RJSC filing evidence and a verified content "
@@ -3326,9 +3345,11 @@ class NLCRuleEngine:
                         "under Section 36 and Schedule X."
                     ),
                     statutory_basis="Section 36, Schedule X, Companies Act 1994 (Bangladesh)",
-                    state=RuleState.NON_COMPLIANT,
-                    eval_state="VIOLATION",
+                    state=RuleState.REQUIRES_LAWYER_JUDGMENT,
+                    eval_state="UNKNOWN",
                     detail={
+                        "deadline_basis": "NO_FIXED_DEADLINE",
+                        "finding_class": "CONTENT_DEFECT_NOT_DEADLINE_DEFAULT",
                         "missing": missing,
                         "verified_fact_keys": sorted(
                             verified.intersection({
