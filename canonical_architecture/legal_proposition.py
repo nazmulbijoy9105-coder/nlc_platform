@@ -680,7 +680,6 @@ def assess_proposition_application(
         qualified_legal_reviewer_ids,
         rule_id=proposition.rule_id,
         source_sha256=authority_source_sha256,
-        source_sha256=str(proposition.authority.source_sha256 or ""),
         effective_from=proposition.temporal.effective_from,
         effective_to_exclusive=proposition.temporal.effective_to_exclusive,
         temporal_versions=proposition.temporal_versions,
