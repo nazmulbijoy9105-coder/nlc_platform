@@ -257,10 +257,10 @@ def test_calendar_year_limb_requires_complete_verified_date_series(
         agm_history_verified_at=date(2026, 1, 16),
         agm_history_verified_by="reviewer-1",
     )
-    _assert_unknown_review_flag(output, "AGM_HISTORY_REQUIRES_VERIFICATION")
     assert any(
         flag.rule_id == "AGM-002" and flag.flag_code == "AGM_CALENDAR_YEAR_HISTORY_INCOMPLETE"
-        and flag.score_impact == 0 for flag in output.flags
+        and flag.state.value == "UNKNOWN" and flag.score_impact == 0
+        for flag in output.flags
     )
 
 def test_unverified_zero_director_records_do_not_trigger_inc003_and_agm_unknown(
