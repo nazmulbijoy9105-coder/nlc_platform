@@ -3671,16 +3671,19 @@ class NLCRuleEngine:
             event, delay = max(overdue_certificates, key=lambda item: item[1])
             self._add_flag(ComplianceFlag(
                 rule_id="SH-002",
-                flag_code="SHARE_CERTIFICATES_NOT_ISSUED",
-                severity=Severity.YELLOW if delay <= 120 else Severity.RED,
-                score_impact=5,
+                flag_code="SHARE_CERTIFICATE_READINESS_REQUIRES_REVIEW",
+                severity=Severity.NOT_EVALUATED,
+                score_impact=0,
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                 description=(
                     f"Verified {event.event_type.lower()} event {event.event_reference} "
-                    "has a verified missing share-certificate status requiring counsel review. "
-                    "This partial rule is informational only; no deadline breach is determined."
+                    "has a certificate-status issue requiring counsel review. The profile field "
+                    "does not establish whether the certificate was prepared and kept ready for "
+                    "delivery; this partial rule is informational only and determines no breach."
                 ),
                 statutory_basis="Section 158, Companies Act 1994 (Bangladesh)",
+                state=RuleState.REQUIRES_LAWYER_JUDGMENT,
+                eval_state="UNKNOWN",
                 detail={
                     "event_reference": event.event_reference,
                     "event_type": event.event_type,
@@ -5013,22 +5016,37 @@ class NLCRuleEngine:
                 statutory_basis="Companies Act 1994, Section 85 and the company Articles; exact adjournment provision requires counsel verification",
                 state=RuleState.REQUIRES_LAWYER_JUDGMENT, eval_state="UNKNOWN",
                 detail={"legal_review_required": True, "source_evidence_required": True}))
-        if c.register_of_directors_interests is False:
+        verified_keys = set(getattr(c, "verified_fact_keys", ()) or ())
+        covered_transaction_key = "s130_1_covered_transaction"
+        covered_transaction_context = (
+            (getattr(c, "verified_fact_context", {}) or {}).get(covered_transaction_key) or {}
+        )
+        covered_s130_transaction = (
+            covered_transaction_key in verified_keys
+            and self._fact_has_evidence_context(c, covered_transaction_key)
+        )
+        covered_transaction_evidence_ref = (
+            covered_transaction_context.get("document_id")
+            or covered_transaction_context.get("source_reference")
+        )
+        if covered_s130_transaction and c.register_of_directors_interests is False:
             self._add_flag(ComplianceFlag(
                 rule_id="DIR-005", flag_code="DIRECTOR_INTEREST_REGISTER_REQUIRES_REVIEW",
                 severity=Severity.NOT_EVALUATED, score_impact=0,
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                description="The profile reports no director-interest register. Section 130 concerns disclosure of a director's interest in a company contract or arrangement; it does not by itself establish this generic register obligation. Verify the actual disclosure duty, Articles and records.",
+                description="A covered Section 130(1) contract/arrangement is verified. Review the director-interest disclosure and any applicable separate register evidence; no breach is inferred from the profile alone.",
                 statutory_basis="Companies Act 1994, Section 130 (director-interest disclosure); generic register duty/title requires legal reconciliation",
-                state=RuleState.REQUIRES_LAWYER_JUDGMENT, eval_state="UNKNOWN"))
-        if c.register_of_contracts is False:
+                state=RuleState.REQUIRES_LAWYER_JUDGMENT, eval_state="UNKNOWN",
+                detail={"covered_transaction_evidence_ref": covered_transaction_evidence_ref}))
+        if covered_s130_transaction and c.register_of_contracts is False:
             self._add_flag(ComplianceFlag(
                 rule_id="DIR-006", flag_code="REGISTER_OF_CONTRACTS_REQUIRES_REVIEW",
                 severity=Severity.NOT_EVALUATED, score_impact=0,
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                description="The profile reports no register of contracts. No universal register duty has been established for this generic rule; verify the exact statutory provision, company Articles, contract category and evidence before any finding.",
+                description="A covered Section 130(1) contract/arrangement is verified. Review the separate register and inspection evidence; no breach is inferred from the profile alone.",
                 statutory_basis="Companies Act 1994 and applicable Articles; exact register obligation requires counsel verification",
-                state=RuleState.REQUIRES_LAWYER_JUDGMENT, eval_state="UNKNOWN"))
+                state=RuleState.REQUIRES_LAWYER_JUDGMENT, eval_state="UNKNOWN",
+                detail={"covered_transaction_evidence_ref": covered_transaction_evidence_ref}))
         if c.voluntary_winding_up:
             self._add_flag(ComplianceFlag(
                 rule_id="ESC-004", flag_code="VOLUNTARY_WINDING_UP_REQUIRES_STATUS_VERIFICATION",
@@ -6270,6 +6288,23 @@ class NLCRuleEngine:
 
     def _add_flag(self, flag: ComplianceFlag) -> None:
         """Bind findings to the active catalogue and fail closed on identity drift."""
+        try:
+            from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
+            statutory_rule = STATUTORY_RULE_REGISTRY.get(flag.rule_id)
+            required_evidence = (
+                list(statutory_rule.evidence_required) if statutory_rule is not None else []
+            )
+        except Exception as exc:
+            raise RuntimeError(
+                f"Unable to resolve statutory evidence contract for {flag.rule_id}"
+            ) from exc
+        if not required_evidence:
+            raise RuntimeError(
+                f"Missing statutory evidence contract for {flag.rule_id}"
+            )
+        detail = dict(flag.detail or {})
+        detail.setdefault("required_evidence", required_evidence)
+        flag.detail = detail
         # ComplianceFlag's default factory uses the wall-clock date. Bind only
         # that implicit default to the injected evaluation date; preserve an
         # explicitly supplied event/finding date.
