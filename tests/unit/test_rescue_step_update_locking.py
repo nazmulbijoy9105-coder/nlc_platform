@@ -70,11 +70,19 @@ def workflow():
         statements[label] = (stmt, stmt.get_execution_options())
         return result
 
+    async def scalar(stmt):
+        sql = str(stmt.compile(dialect=postgresql.dialect()))
+        assert "nlc_acquire_rescue_write_fence" in sql
+        events.append("rescue fence lock")
+        statements["rescue fence lock"] = (stmt, stmt.get_execution_options())
+        return True
+
     async def flush():
         events.append("flush")
 
     state.db = MagicMock()
     state.db.execute = AsyncMock(side_effect=execute)
+    state.db.scalar = AsyncMock(side_effect=scalar)
     state.db.flush = AsyncMock(side_effect=flush)
     state.service = RescueService(state.db)
     return state

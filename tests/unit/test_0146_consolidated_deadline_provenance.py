@@ -42,10 +42,15 @@ def test_consolidated_migration_chain_has_one_successor_per_revision():
     director = (MIGRATIONS / "0148_director_event_date_provenance.py").read_text(
         encoding="utf-8"
     )
+    canonical = (
+        MIGRATIONS / "0149_sync_canonical_rule_definitions.py"
+    ).read_text(encoding="utf-8")
     assert 'revision = "0147_private_limited_company_boundary"' in private
     assert 'down_revision = "0146_consolidated_deadline_provenance"' in private
     assert 'revision = "0148_director_event_date_provenance"' in director
     assert 'down_revision = "0147_private_limited_company_boundary"' in director
+    assert 'revision = "0149_sync_canonical_rule_definitions"' in canonical
+    assert 'down_revision = "0148_director_event_date_provenance"' in canonical
 
     names = {path.name for path in MIGRATIONS.glob("*.py")}
     assert "0148_auditor_appointment_info_received_date.py" not in names

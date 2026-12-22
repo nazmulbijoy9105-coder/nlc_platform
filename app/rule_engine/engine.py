@@ -19,6 +19,7 @@ from typing import Any, Dict, List, Mapping, Optional
 
 from canonical_architecture.rjsc_scope import (
     RJSC_IN_SCOPE_RULE_IDS,
+    RJSC_RULE_SCOPE,
     assert_rjsc_scope_parity,
     filter_rjsc_items,
     is_rjsc_rule_in_scope,
@@ -1149,6 +1150,13 @@ class NLCRuleEngine:
         second_source = second.get("source_reference")
         return bool(first_source and second_source and first_source == second_source)
 
+    @staticmethod
+    def _fact_has_evidence_context(company: CompanyProfile, fact_key: str) -> bool:
+        """Require a document or source reference for a verified fact."""
+        contexts = getattr(company, "verified_fact_context", {}) or {}
+        context = contexts.get(fact_key) or {}
+        return bool(context.get("document_id") or context.get("source_reference"))
+
     def evaluate(self, company: CompanyProfile, today: date | None = None) -> EngineOutput:
         """Evaluate a company profile. Thread-safety: create a fresh NLCRuleEngine() per call — self._flags is instance state."""
         self._flags = []
@@ -1248,6 +1256,44 @@ class NLCRuleEngine:
         )
 
         for flag in self._flags:
+            scope_row = RJSC_RULE_SCOPE.get(flag.rule_id, {})
+            if scope_row.get("scope_class") == "PARTIAL":
+                detail = dict(flag.detail) if isinstance(flag.detail, dict) else {}
+                detail.setdefault(
+                    "candidate_state",
+                    getattr(flag.state, "value", str(flag.state)),
+                )
+                detail.update(
+                    {
+                        "scope_class": "PARTIAL",
+                        "scope_gate": "INFORMATIONAL_ONLY",
+                        "score_eligible": False,
+                        "risk_eligible": False,
+                        "rescue_eligible": False,
+                        "release_eligible": False,
+                    }
+                )
+                # PARTIAL means informational-only, not automatically a
+                # lawyer-judgment finding. Preserve the evaluator's candidate
+                # state: an evidence gap remains UNKNOWN, while a genuinely
+                # legal-interpretation issue may remain REQUIRES_LAWYER_JUDGMENT.
+                detail.setdefault(
+                    "candidate_eval_state",
+                    str(flag.eval_state or "UNKNOWN"),
+                )
+                detail["breach_determined"] = False
+                flag.detail = detail
+                # A partial-scope prompt is not a statutory finding. Preserve
+                # the evaluator's pre-gate candidate only as audit metadata;
+                # the public state remains UNKNOWN and cannot drive risk,
+                # scoring, or rescue workflows.
+                flag.state = RuleState.UNKNOWN
+                flag.eval_state = "UNKNOWN"
+                flag.severity = Severity.NOT_EVALUATED
+                flag.score_impact = 0
+                flag.conditional_applies = False
+                flag.is_black_override = False
+                continue
             if not is_rjsc_rule_in_scope(flag.rule_id):
                 continue
             applicability_record = private_limited_rule_applicability(flag.rule_id)
@@ -1845,7 +1891,7 @@ class NLCRuleEngine:
                         "the source-linked deadline. Confirm the governing instrument "
                         "and any applicable extension before taking action."
                     ),
-                    statutory_basis="Section 210(6), Companies Act 1994 (Bangladesh)",
+                    statutory_basis=deadline_definition.statutory_section,
                     state=RuleState.NON_COMPLIANT,
                     eval_state="VIOLATION",
                     detail={
@@ -2381,6 +2427,7 @@ class NLCRuleEngine:
                                     if deadline_definition.deadline_unit in {"MONTH", "MONTHS"}
                                     else None
                                 ),
+
                                 "incorporation_date": c.incorporation_date.isoformat(),
                             },
                         ))
@@ -2690,12 +2737,15 @@ class NLCRuleEngine:
             c.agm_attendance_verified is True
             and bool(c.agm_attendance_evidence_ref)
             and {"agm_held_this_cycle", "members_present_at_agm"}.issubset(verified)
+            and self._fact_has_evidence_context(c, "agm_held_this_cycle")
+            and self._fact_has_evidence_context(c, "members_present_at_agm")
         )
         quorum_basis_verified = (
             c.agm_quorum_basis_verified is True
             and bool(c.agm_quorum_evidence_ref)
             and c.agm_quorum_required is not None
             and "agm_quorum_required" in verified
+            and self._fact_has_evidence_context(c, "agm_quorum_required")
         )
         if c.agm_held_this_cycle and attendance_verified and not quorum_basis_verified:
             self._add_flag(ComplianceFlag(
@@ -3232,12 +3282,17 @@ class NLCRuleEngine:
 # ───────────────────────────────────────────────────────────────────
     def _run_director_rules(self, c: CompanyProfile) -> None:
         for change in c.director_changes:
-            if change.event_type in ("appointment", "other"):
+            if change.event_type == "appointment":
                 rule_id = "DIR-001"
+                event_type_resolved = True
             elif change.event_type in ("resignation", "removal", "death"):
                 rule_id = "DIR-002"
+                event_type_resolved = True
             else:
-                rule_id = None
+                # An unclassified but evidenced director event remains a
+                # non-scoring candidate; it is not treated as an appointment.
+                rule_id = "DIR-001" if change.event_date is not None else None
+                event_type_resolved = False
             if (
                 change.event_date is None
                 or not change.event_date_verified
@@ -3278,17 +3333,14 @@ class NLCRuleEngine:
                     ),
                     event_type=CalendarEventType.FORM_XII,
                 )
-                if rule_id is not None
+                if rule_id is not None and event_type_resolved
                 else DeadlineStatus.INSUFFICIENT_DATA
             )
 
-            if (
-                rule_id is not None
-                and (
-                    change.form_filed is None
-                    or not change.form_filed_verified
-                    or not change.form_filed_evidence_ref
-                )
+            if rule_id in {"DIR-001", "DIR-002"} and (
+                change.form_filed is None
+                or not change.form_filed_verified
+                or not change.form_filed_evidence_ref
             ):
                 self._add_flag(ComplianceFlag(
                     rule_id=rule_id,
@@ -3309,7 +3361,7 @@ class NLCRuleEngine:
 
             if (
                 rule_id is not None
-                and change.form_filed is False
+                and change.form_filed is not None
                 and change.form_filed_verified
                 and bool(change.form_filed_evidence_ref)
                 and director_deadline_status == DeadlineStatus.INSUFFICIENT_DATA
@@ -3321,9 +3373,9 @@ class NLCRuleEngine:
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description=(
-                        "Form XII non-filing is verified, but the applicable "
-                        "source-linked deadline cannot be selected or evaluated "
-                        "for this event. No statutory default is determined."
+                        "Verified Form XII filing status exists, but no unique "
+                        "source-linked deadline definition is available for this "
+                        "event. Timeliness remains unknown."
                     ),
                     statutory_basis="Section 115(2), Companies Act 1994 (Bangladesh)",
                     detail={
@@ -3333,6 +3385,7 @@ class NLCRuleEngine:
                         "event_date": change.event_date.isoformat(),
                         "event_date_verified": True,
                         "event_date_evidence_ref": change.event_date_evidence_ref,
+                        "form_filed": change.form_filed,
                         "filing_status_verified": True,
                         "filing_evidence_ref": change.form_filed_evidence_ref,
                     },
@@ -3345,6 +3398,7 @@ class NLCRuleEngine:
                 and change.form_filed is False
                 and change.form_filed_verified
                 and bool(change.form_filed_evidence_ref)
+                and event_type_resolved
                 and director_deadline_status == DeadlineStatus.VIOLATION
             ):
                 if change.event_type == "appointment":
@@ -3461,7 +3515,7 @@ class NLCRuleEngine:
             )
             if (
                 change.event_type == "appointment"
-                and change.consent_filed is False
+                and change.consent_filed is not None
                 and change.consent_verified
                 and bool(change.consent_evidence_ref)
                 and consent_deadline_status == DeadlineStatus.INSUFFICIENT_DATA
@@ -3473,9 +3527,9 @@ class NLCRuleEngine:
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description=(
-                        "Absence of the director's written consent is verified, "
-                        "but the applicable source-linked Form IX deadline cannot "
-                        "be selected or evaluated. No statutory default is determined."
+                        "Verified director consent filing status is recorded, but "
+                        "the source-linked Form IX deadline is unresolved. No "
+                        "statutory breach or score is assigned."
                     ),
                     statutory_basis=(
                         "Section 93(2), Companies Act 1994 (Bangladesh); "
@@ -3485,7 +3539,10 @@ class NLCRuleEngine:
                         "director_id": change.director_id,
                         "form": "Form IX",
                         "deadline_status": consent_deadline_status.value,
-                        "event_date": change.event_date.isoformat(),
+                        "consent_filed": change.consent_filed,
+                        "event_date": change.event_date.isoformat()
+                        if change.event_date
+                        else None,
                         "consent_status_verified": True,
                         "consent_evidence_ref": change.consent_evidence_ref,
                     },
@@ -3519,9 +3576,8 @@ class NLCRuleEngine:
                     description=(
                         f"Written director consent is reported outside the source-linked Form IX "
                         f"deadline ({consent_delay} days overdue). The source-linked "
-                        "period and trigger must be reconciled with section 92/93 "
+                        "period and trigger must be reconciled with sections 92/93 "
                         "and current RJSC Form IX instructions. "
-                        "under section 92 and current RJSC Form IX instructions. "
                         "No default is determined without authenticated filing evidence."
                     ),
                     statutory_basis="Section 93(2), Companies Act 1994 (Bangladesh); section 92/Form IX mapping requires review",
@@ -3613,6 +3669,7 @@ class NLCRuleEngine:
                     "event_reference": event.event_reference,
                     "event_date": event.event_date.isoformat(),
                     "delay_days": delay,
+                    "elapsed_days": (self.today - event.event_date).days,
                     "statutory_deadline": allotment_deadline.isoformat() if allotment_deadline else None,
                     "form": "Form XV",
                     "deadline_period_days": allotment_period,
@@ -3670,6 +3727,7 @@ class NLCRuleEngine:
                     "event_reference": event.event_reference,
                     "event_date": event.event_date.isoformat(),
                     "delay_days": delay,
+                    "elapsed_days": (self.today - event.event_date).days,
                     "statutory_deadline": capital_increase_deadline.isoformat() if capital_increase_deadline else None,
                     "form": "Form IV",
                     "deadline_period_days": capital_increase_period,
@@ -6224,6 +6282,7 @@ class NLCRuleEngine:
 
     def _add_flag(self, flag: ComplianceFlag) -> None:
         """Bind findings to the active catalogue and fail closed on identity drift."""
+        flag.triggered_date = self.today
         if self._catalogue_binding_required:
             version = self._rule_versions.get(flag.rule_id)
             active = self._rule_active.get(flag.rule_id)

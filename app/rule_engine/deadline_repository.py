@@ -4,7 +4,6 @@ from __future__ import annotations
 import hashlib
 import json
 from datetime import date, datetime, timezone
-from typing import Any
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import or_, select
@@ -82,8 +81,10 @@ def _deadline_definition_has_current_approval(
 
     event = latest_event
     authentication = latest_authentication
-    event_created_date = _dhaka_date(event.created_at)
+    event_date = _dhaka_date(event.created_at)
     authentication_date = _dhaka_date(authentication.authenticated_at)
+    if event_date is None or authentication_date is None:
+        return False
     metadata = event.event_metadata or {}
     return bool(
         event.event_type == "PRODUCT_OWNER_APPROVED"
@@ -93,9 +94,7 @@ def _deadline_definition_has_current_approval(
         and event.rule_id == definition.rule_id
         and event.source_id == definition.source_id
         and event.mapping_id == definition.mapping_id
-        and event_created_date is not None
-        and event_created_date <= as_of
-        and authentication_date is not None
+        and event_date <= as_of
         and authentication_date <= as_of
         and authentication.authentication_status == "VERIFIED_PRIMARY_SOURCE"
         and authentication.source_id == source.id
@@ -181,8 +180,8 @@ async def load_deadline_registry(
     definition_ids = [definition.id for definition, _source, _mapping in rows]
     source_ids = {source.id for _definition, source, _mapping in rows}
 
-    latest_events: dict[Any, Any] = {}
-    latest_authentications: dict[Any, Any] = {}
+    latest_events: dict[object, LegalRuleReleaseEvent] = {}
+    latest_authentications: dict[tuple[object, str | None], LegalSourceAuthentication] = {}
     if definition_ids:
         event_rows = (
             await session.execute(

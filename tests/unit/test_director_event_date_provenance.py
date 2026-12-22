@@ -27,7 +27,7 @@ def test_company_profile_builder_does_not_invent_missing_director_dates():
     assert '"REMOVED": ("removal", d.departure_date)' in source
     assert '"DECEASED": ("death", d.departure_date)' in source
     assert "event_date_verified=event_date_verified" in source
-    assert "event_date_evidence_ref=event_date_evidence_ref" in source
+    assert "event_date_evidence_ref if event_date_verified else None" in source
 
 
 def test_profile_builder_accepts_the_same_injected_evaluation_date():

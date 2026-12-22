@@ -30,7 +30,7 @@ from tools import audit_rule_parity
 PROJECT_ID = "winter-river-11333171"
 PARENT_BRANCH_ID = "br-sweet-grass-bi0r2b5e"
 PARENT_BRANCH_NAME = "nlc-staging"
-EXPECTED_HEAD = "0148_director_event_date_provenance"
+EXPECTED_HEAD = "0149_sync_canonical_rule_definitions"
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "artifacts" / "neon-staging-fresh-install-rehearsal.json"
 API_ROOT = f"https://console.neon.tech/api/v2/projects/{PROJECT_ID}"
@@ -325,6 +325,30 @@ async def _check_database(url: str) -> dict:
         await connection.close()
 
 
+async def _existing_rls_signing_secret(migration_url: str) -> str | None:
+    """Reuse the branch's persisted RLS key; never rotate it during a rehearsal."""
+    dsn, args = _connect_args(migration_url)
+    connection = await asyncpg.connect(dsn, **args)
+    try:
+        await connection.execute("SET ROLE nlc_migration_owner")
+        key_table_exists = await connection.fetchval(
+            "SELECT to_regclass('nlc_private.rls_signing_key') IS NOT NULL"
+        )
+        if not key_table_exists:
+            return None
+        secret = await connection.fetchval(
+            "SELECT secret FROM nlc_private.rls_signing_key WHERE singleton IS TRUE"
+        )
+        if not isinstance(secret, str) or len(secret) < 32:
+            raise RuntimeError(
+                "Existing Neon RLS signing-key row is missing or invalid; "
+                "refusing to generate a replacement key."
+            )
+        return secret
+    finally:
+        await connection.close()
+
+
 def _write_report(report: dict) -> None:
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     REPORT.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -470,7 +494,12 @@ def main() -> None:
             os.environ["APP_DATABASE_URL"] = app_url
             os.environ["MIGRATION_DATABASE_URL"] = migration_url
             os.environ["ENVIRONMENT"] = "production"
-            os.environ["NLC_RLS_HMAC_SECRET"] = secrets.token_hex(32)
+            persisted_rls_secret = asyncio.run(
+                _existing_rls_signing_secret(migration_url)
+            )
+            os.environ["NLC_RLS_HMAC_SECRET"] = (
+                persisted_rls_secret or secrets.token_hex(32)
+            )
             os.chdir(ROOT)
             alembic_config = Config(str(ROOT / "alembic.ini"))
             alembic_command.upgrade(alembic_config, "head")
@@ -520,11 +549,14 @@ def main() -> None:
                          ORDER BY rolname
                         """
                     )
-                    await conn.execute("SET ROLE nlc_app_role")
-                    app_identity = await conn.fetchrow(
-                        "SELECT current_user AS effective_role, session_user AS login_role, 1 AS connectivity"
-                    )
-                    await conn.execute("RESET ROLE")
+                    app_dsn, app_args = _connect_args(app_url)
+                    app_conn = await asyncpg.connect(app_dsn, **app_args)
+                    try:
+                        app_identity = await app_conn.fetchrow(
+                            "SELECT current_user AS effective_role, session_user AS login_role, 1 AS connectivity"
+                        )
+                    finally:
+                        await app_conn.close()
                     role_map = {r["rolname"]: dict(r) for r in roles}
                     required_roles = {
                         "nlc_migration_owner", "nlc_migration_user",
@@ -562,8 +594,14 @@ def main() -> None:
             report["database_inventory"] = asyncio.run(_inventory_and_app_connectivity())
 
             from app.models.database import dispose_engine, verify_runtime_database_role
-            asyncio.run(verify_runtime_database_role())
-            asyncio.run(dispose_engine())
+
+            async def _verify_and_dispose_runtime_engine() -> None:
+                try:
+                    await verify_runtime_database_role()
+                finally:
+                    await dispose_engine()
+
+            asyncio.run(_verify_and_dispose_runtime_engine())
             report["api_runtime_role_verified"] = True
             from app.worker.celery_app import verify_worker_runtime_security
             report["worker_runtime"] = verify_worker_runtime_security()

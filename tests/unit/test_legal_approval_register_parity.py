@@ -51,14 +51,21 @@ def test_85_rule_catalogue_matches_source_review_register_and_engine_allowlist()
 
     assert len(catalogue_ids) == 85
     assert catalogue_ids == register_ids
-    assert set(engine_module.PRODUCT_SCORING_RULE_IDS) == catalogue_ids
+    score_eligible_ids = {
+        rule_id
+        for rule_id, _status, score_eligible in register_rows
+        if score_eligible == "true"
+    }
+    assert set(engine_module.PRODUCT_SCORING_RULE_IDS) == score_eligible_ids
     assert set(engine_module.VERIFIED_RULE_IDS) == approved_ids
 
-    for rule_id, status, _legacy_score_eligible in register_rows:
+    for rule_id, status, score_eligible in register_rows:
         if rule_id in approved_ids:
             assert status == "VERIFIED"
+            assert score_eligible == "true"
         else:
             assert status == "REVIEW_REQUIRED"
+            assert score_eligible == "false"
 
 
 def test_verified_rule_id_allowlist_does_not_replace_runtime_proposition_authorization(monkeypatch):
@@ -93,7 +100,7 @@ def test_verified_rule_id_allowlist_does_not_replace_runtime_proposition_authori
     assert finding.eval_state == "UNKNOWN"
     assert finding.score_impact == 0
     assert engine_module.VERIFIED_RULE_IDS == frozenset({"AUD-001"})
-    assert output.score_breakdown.category_deductions["AUD"] == 0
+    assert output.score_breakdown.category_deductions.get("AUD", 0) == 0
     assert output.rescue_sequence == []
 
 

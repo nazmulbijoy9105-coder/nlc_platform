@@ -127,7 +127,17 @@ def build(data: dict) -> dict:
         applicability = rule.get("applicability") or {}
         fact_schema = rule.get("fact_schema") or {}
         authority_block = rule.get("authority") or {}
-        primary_instrument = authority_block.get("primary_instrument") or {}
+        primary_instrument = dict(authority_block.get("primary_instrument") or {})
+        # Keep commencement unknown explicit; do not infer an effective date
+        # from publication, a consolidated footnote, or captured bytes.
+        primary_instrument.setdefault("commencement_date", None)
+        primary_instrument.setdefault(
+            "commencement_evidence",
+            {
+                "status": "NOT_ESTABLISHED",
+                "source_reference": None,
+            },
+        )
         source_validation = authority_block.get("source_validation") or {}
         legal_review = rule.get("legal_review") or {}
         product_decision = rule.get("product_decision") or {}

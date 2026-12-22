@@ -738,6 +738,9 @@ jobs:
           python -m pytest tests/integration \
             tests/unit/test_accountability_contract.py \
             tests/unit/test_finding_binding.py \
+            tests/unit/test_governed_finding_catalog.py \
+            tests/unit/test_deadline_repository.py \
+            tests/unit/test_rule_catalogue_binding.py \
             -q -rs --tb=short \
             --cov=app --cov-report=term-missing \
             --cov-report=xml:coverage-integration.xml --cov-fail-under=58.0
