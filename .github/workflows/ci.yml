@@ -2,7 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - integration/nlc-production-baseline-20261219
   pull_request:
 
 jobs:
@@ -118,7 +120,7 @@ jobs:
       - name: Validate backup tooling syntax
         run: |
           bash -n scripts/backup_to_s3.sh
-          python -m py_compile scripts/verify_backup.py scripts/rehearse_restored_neon_branch.py
+          python -m py_compile scripts/verify_backup.py scripts/rehearse_restored_neon_branch.py scripts/rehearse_neon_staging_upgrade.py scripts/bootstrap_neon_production_roles.py
 
       - name: Lint scoring and migration release changes
         run: |
@@ -736,6 +738,9 @@ jobs:
           python -m pytest tests/integration \
             tests/unit/test_accountability_contract.py \
             tests/unit/test_finding_binding.py \
+            tests/unit/test_governed_finding_catalog.py \
+            tests/unit/test_deadline_repository.py \
+            tests/unit/test_rule_catalogue_binding.py \
             -q -rs --tb=short \
             --cov=app --cov-report=term-missing \
             --cov-report=xml:coverage-integration.xml --cov-fail-under=58.0

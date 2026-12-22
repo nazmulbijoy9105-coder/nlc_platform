@@ -52,7 +52,7 @@ class LegalRule(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     )
     rule_name: Mapped[str] = mapped_column(String(500), nullable=False)
     rule_type: Mapped[RuleType] = mapped_column(
-        Enum(RuleType, name="rule_type"), nullable=False, index=True
+        Enum(RuleType, name="rule_type", native_enum=False, length=50), nullable=False, index=True
     )
 
     # ── Legal Basis ───────────────────────────────────────────────

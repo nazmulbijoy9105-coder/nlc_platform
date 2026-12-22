@@ -41,6 +41,7 @@ from app.core.dependencies import (
     require_roles,
 )
 from app.core.entitlement import require_entitlement
+from app.models.company import Company
 from app.models.filings import AGM, AGMNoticeEvidence, AnnualReturn
 from app.models.people import ShareComplianceEvent, Shareholder, ShareTransfer
 from app.models.user import User
@@ -263,6 +264,12 @@ class AnnualReturnVerifyFilingStatusRequest(BaseModel):
     filed_date: date | None = None
     evidence_ref: str = Field(min_length=4, max_length=500)
     rjsc_acknowledgment_number: str | None = Field(default=None, max_length=255)
+
+
+class FirstAnnualListVerifyStatusRequest(BaseModel):
+    filed: bool
+    filed_date: date | None = None
+    evidence_ref: str = Field(min_length=4, max_length=2000)
 
 
 class AnnualReturnResponse(BaseModel):
@@ -757,13 +764,20 @@ async def verify_annual_return_filing_status(
         filed_date=body.filed_date,
     )
 
+    evidence_ref = body.evidence_ref.strip()
+    if len(evidence_ref) < 4:
+        raise HTTPException(
+            status_code=422,
+            detail="A non-empty RJSC evidence reference of at least four characters is required.",
+        )
+
     annual_return.filed_date = body.filed_date
     annual_return.rjsc_receipt_number = (
         body.rjsc_acknowledgment_number.strip()
         if body.filed and body.rjsc_acknowledgment_number else None
     )
     annual_return.filing_status_verified = True
-    annual_return.filing_status_evidence_ref = body.evidence_ref.strip()
+    annual_return.filing_status_evidence_ref = evidence_ref
     annual_return.filing_status_verified_at = datetime.now(UTC)
     annual_return.filing_status_verified_by = current_user.id
     if annual_return.filing_deadline is not None:
@@ -787,7 +801,7 @@ async def verify_annual_return_filing_status(
         description="Annual-return filing status independently verified against RJSC evidence.",
         ip_address=request.client.host if request.client else None,
         actor_user_id=current_user.id,
-        detail={"filed": body.filed, "evidence_ref": body.evidence_ref.strip()},
+        detail={"filed": body.filed, "evidence_ref": evidence_ref},
     )
     _dispatch_reevaluation(annual_return.company_id, "ANNUAL_RETURN_FILING_STATUS_VERIFIED")
     await db.refresh(annual_return)
@@ -795,6 +809,103 @@ async def verify_annual_return_filing_status(
 
 
 # ==========================================================================
+@router.patch(
+    "/annual-list/{company_id}/verify-first-filing-status",
+    dependencies=[
+        Depends(require_roles("ADMIN_STAFF", "SUPER_ADMIN", "LEGAL_STAFF")),
+        Depends(require_entitlement("compliance_package")),
+    ],
+    summary="Independently verify first Section 36 annual-list filing status",
+)
+async def verify_first_annual_list_filing_status(
+    company_id: uuid.UUID,
+    body: FirstAnnualListVerifyStatusRequest,
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db_for_user),
+):
+    from app.core.company_authorization import ensure_staff_company_scope
+    from app.rule_engine.engine import business_date_today
+
+    if body.filed and body.filed_date is None:
+        raise HTTPException(
+            status_code=422,
+            detail="A verified filed status requires the RJSC filing date.",
+        )
+    if not body.filed and body.filed_date is not None:
+        raise HTTPException(
+            status_code=422,
+            detail="A verified non-filing status cannot carry a filing date.",
+        )
+    if body.filed_date is not None and body.filed_date > business_date_today():
+        raise HTTPException(
+            status_code=422,
+            detail="A future first annual-list filing date cannot be verified.",
+        )
+    evidence_ref = body.evidence_ref.strip()
+    if len(evidence_ref) < 4:
+        raise HTTPException(
+            status_code=422,
+            detail="A non-empty evidence reference of at least four characters is required.",
+        )
+
+    result = await db.execute(
+        select(Company)
+        .where(Company.id == company_id, Company.is_active.is_(True))
+        .with_for_update()
+    )
+    company = result.scalar_one_or_none()
+    if company is None:
+        raise HTTPException(status_code=404, detail="Company not found.")
+    await ensure_staff_company_scope(company_id, current_user, db)
+
+    company_type = getattr(company.company_type, "value", company.company_type)
+    if company_type != "PRIVATE_LIMITED":
+        raise HTTPException(
+            status_code=409,
+            detail="NLC first annual-list verification is restricted to private limited companies.",
+        )
+
+    company.first_annual_list_filed = body.filed
+    company.first_annual_list_filed_date = body.filed_date
+    company.first_annual_list_status_verified = True
+    company.first_annual_list_status_evidence_ref = evidence_ref
+    company.first_annual_list_status_verified_at = datetime.now(UTC)
+    company.first_annual_list_status_verified_by = current_user.id
+    await db.flush()
+    await invalidate_company_score(db, company_id)
+    await ActivityService(db).log(
+        action="FIRST_ANNUAL_LIST_STATUS_VERIFIED",
+        company_id=company_id,
+        resource_type="company",
+        resource_id=str(company_id),
+        description="First Section 36 annual-list filing status independently verified against RJSC evidence.",
+        ip_address=request.client.host if request.client else None,
+        actor_user_id=current_user.id,
+        detail={"filed": body.filed, "evidence_ref": body.evidence_ref.strip()},
+    )
+    _dispatch_reevaluation(company_id, "FIRST_ANNUAL_LIST_STATUS_VERIFIED")
+    await db.refresh(company)
+    return {
+        "company_id": str(company_id),
+        "filed": company.first_annual_list_filed,
+        "filed_date": (
+            company.first_annual_list_filed_date.isoformat()
+            if company.first_annual_list_filed_date else None
+        ),
+        "verified": company.first_annual_list_status_verified,
+        "evidence_ref": company.first_annual_list_status_evidence_ref,
+        "verified_at": (
+            company.first_annual_list_status_verified_at.isoformat()
+            if company.first_annual_list_status_verified_at else None
+        ),
+        "verified_by": (
+            str(company.first_annual_list_status_verified_by)
+            if company.first_annual_list_status_verified_by else None
+        ),
+    }
+
+
 # STATUTORY REGISTER ENDPOINTS
 # ===========================================================================
 

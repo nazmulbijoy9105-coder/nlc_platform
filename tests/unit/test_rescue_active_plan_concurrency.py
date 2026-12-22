@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def _result(value):
     result = MagicMock()
     result.scalar_one_or_none.return_value = value
+    result.one_or_none.return_value = value
     return result
 
 
@@ -32,8 +33,18 @@ class _Savepoint:
         return False
 
 
+def _allow_test_lineage(monkeypatch):
+    import app.services.rescue_service as rescue_module
+    monkeypatch.setattr(
+        rescue_module,
+        "validate_rescue_engine_output",
+        lambda *args, **kwargs: frozenset({"AGM-001"}),
+    )
+
+
 @pytest.mark.asyncio
-async def test_service_locks_company_before_check_and_create():
+async def test_service_locks_company_before_check_and_create(monkeypatch):
+    _allow_test_lineage(monkeypatch)
     company_id = uuid.uuid4()
     plan = SimpleNamespace(id=uuid.uuid4())
     db = MagicMock()
@@ -41,7 +52,7 @@ async def test_service_locks_company_before_check_and_create():
 
     async def execute(statement):
         statements.append(statement)
-        return _result(company_id if len(statements) == 1 else None)
+        return _result((company_id, "PRIVATE_LIMITED") if len(statements) == 1 else None)
 
     db.execute = AsyncMock(side_effect=execute)
     db.begin_nested.return_value = _Savepoint()
@@ -53,7 +64,7 @@ async def test_service_locks_company_before_check_and_create():
     )
 
     assert result is plan
-    assert len(statements) == 2
+    assert len(statements) == 5
     lock_sql = str(statements[0].compile(dialect=postgresql.dialect()))
     assert "FROM companies" in lock_sql
     assert "FOR UPDATE" in lock_sql
@@ -62,14 +73,19 @@ async def test_service_locks_company_before_check_and_create():
 
 
 @pytest.mark.asyncio
-async def test_service_rejects_second_active_plan_after_company_lock():
+async def test_service_rejects_second_active_plan_after_company_lock(monkeypatch):
+    _allow_test_lineage(monkeypatch)
     company_id = uuid.uuid4()
     active_plan_id = uuid.uuid4()
     db = MagicMock()
     statements = []
     async def execute(statement):
         statements.append(statement)
-        return _result(company_id if len(statements) == 1 else active_plan_id)
+        if len(statements) == 1:
+            return _result((company_id, "PRIVATE_LIMITED"))
+        if len(statements) == 5:
+            return _result(active_plan_id)
+        return _result(None)
 
     db.execute = AsyncMock(side_effect=execute)
     service = RescueService(db)
@@ -80,13 +96,16 @@ async def test_service_rejects_second_active_plan_after_company_lock():
             company_id, engine_output=SimpleNamespace(), score_withheld=True
         )
 
-    assert len(statements) == 2
+    assert len(statements) == 5
     assert "FOR UPDATE" in str(statements[0].compile(dialect=postgresql.dialect()))
+    assert "pg_advisory_xact_lock(918273646)" in str(statements[1])
+    assert "set_config('app.nlc_rescue_runtime'" in str(statements[2])
     service._generate_rescue_plan.assert_not_awaited()
 
 
 @pytest.mark.asyncio
-async def test_evaluation_can_replace_only_after_its_locked_stale_plan_decision():
+async def test_evaluation_can_replace_only_after_its_locked_stale_plan_decision(monkeypatch):
+    _allow_test_lineage(monkeypatch)
     company_id = uuid.uuid4()
     active_plan_id = uuid.uuid4()
     plan = SimpleNamespace(id=uuid.uuid4())
@@ -94,7 +113,11 @@ async def test_evaluation_can_replace_only_after_its_locked_stale_plan_decision(
     statements = []
     async def execute(statement):
         statements.append(statement)
-        return _result(company_id if len(statements) == 1 else active_plan_id)
+        if len(statements) == 1:
+            return _result((company_id, "PRIVATE_LIMITED"))
+        if len(statements) == 5:
+            return _result(active_plan_id)
+        return _result(None)
 
     db.execute = AsyncMock(side_effect=execute)
     db.begin_nested.return_value = _Savepoint()
@@ -196,3 +219,49 @@ def test_migration_creates_index_after_clean_preflight(monkeypatch):
     )
     assert kwargs["unique"] is True
     assert "is_active IS TRUE" in str(kwargs["postgresql_where"])
+
+
+@pytest.mark.asyncio
+async def test_service_rejects_rescue_creation_for_non_private_company():
+    company_id = uuid.uuid4()
+    db = MagicMock()
+    statements = []
+
+    async def execute(statement):
+        statements.append(statement)
+        return _result((company_id, "PUBLIC_LIMITED"))
+
+    db.execute = AsyncMock(side_effect=execute)
+    service = RescueService(db)
+    service._generate_rescue_plan = AsyncMock()
+
+    with pytest.raises(PermissionError, match="limited to private limited companies"):
+        await service.generate_rescue_plan(
+            company_id, engine_output=SimpleNamespace(), score_withheld=True
+        )
+
+    assert len(statements) == 1
+    assert "FOR UPDATE" in str(statements[0].compile(dialect=postgresql.dialect()))
+    service._generate_rescue_plan.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_agm_court_order_or_counsel_hold_blocks_rescue_plan_creation(monkeypatch):
+    import app.services.rescue_service as rescue_module
+
+    company_id = uuid.uuid4()
+    service = RescueService(MagicMock())
+    engine_output = SimpleNamespace(rescue_sequence=[])
+    monkeypatch.setattr(
+        rescue_module, "validate_rescue_engine_output",
+        lambda *args, **kwargs: frozenset({"AGM-001"}),
+    )
+
+    async def blocked(*args, **kwargs):
+        raise PermissionError("Rescue action blocked by a court-order or counsel-review hold.")
+
+    monkeypatch.setattr(rescue_module, "_assert_rescue_legal_holds_clear", blocked)
+    with pytest.raises(PermissionError, match="court-order or counsel-review hold"):
+        await service._generate_rescue_plan(
+            company_id, engine_output=engine_output, score_withheld=True,
+        )

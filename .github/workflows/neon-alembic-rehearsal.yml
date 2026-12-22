@@ -1,17 +1,35 @@
 name: Neon nlc_platform2 staging fresh-install rehearsal
 
 on:
+  push:
+    branches:
+      - integration/nlc-production-baseline-20261219
+  pull_request:
+    paths:
+      - "alembic/versions/**"
+      - "app/models/**"
+      - "app/rule_engine/**"
+      - "app/services/compliance_service.py"
+      - "scripts/rehearse_neon_staging_*.py"
+      - ".github/workflows/neon-alembic-rehearsal.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: nlc-platform2-staging-fresh-install-rehearsal
+  group: nlc-platform2-staging-fresh-install-rehearsal-${{ github.event_name }}
   cancel-in-progress: false
 
 jobs:
   rehearse:
+    # This job receives NEON_API_KEY. Run only on a trusted branch push
+    # or a manual dispatch explicitly targeting that same branch; never on PRs.
+    if: >-
+      (github.event_name == 'workflow_dispatch' &&
+       github.ref == 'refs/heads/integration/nlc-production-baseline-20261219') ||
+      (github.event_name == 'push' &&
+       github.ref == 'refs/heads/integration/nlc-production-baseline-20261219')
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -29,14 +47,25 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
       - name: Validate the isolated fresh-install rehearsal
-        run: python -m py_compile scripts/rehearse_neon_staging_fresh_install.py alembic/env.py
+        run: python -m py_compile scripts/rehearse_neon_staging_fresh_install.py scripts/rehearse_neon_staging_upgrade.py alembic/env.py
       - name: Create disposable child, migrate to current head, and audit with read-only role
         run: python scripts/rehearse_neon_staging_fresh_install.py
-      - name: Upload Neon staging rehearsal report
+      - name: Run isolated 0144-to-0150 upgrade rehearsal
+        run: python scripts/rehearse_neon_staging_upgrade.py
+      - name: Upload Neon staging fresh-install report
         if: always() && hashFiles('artifacts/neon-staging-fresh-install-rehearsal.json') != ''
         uses: actions/upload-artifact@v4
         with:
           name: nlc-platform2-staging-fresh-install-rehearsal
           path: artifacts/neon-staging-fresh-install-rehearsal.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload Neon staging upgrade rehearsal report
+        if: always() && hashFiles('artifacts/neon-staging-upgrade-rehearsal.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: nlc-platform2-staging-upgrade-rehearsal
+          path: artifacts/neon-staging-upgrade-rehearsal.json
           if-no-files-found: error
           retention-days: 30

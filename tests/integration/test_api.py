@@ -402,7 +402,8 @@ class TestCompanies:
             "risk_band": "NOT_EVALUATED",
             "scoring_data": "WITHHELD",
             "engine_version": run.engine_version,
-            "rjsc_scope_version": "RJSC_SCOPE_2026-11-24.1",
+            "rjsc_scope_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.1",
+            "legal_evaluation_status": "NOT_EVALUATED_PRODUCT_SCORING_DISABLED",
             "scoring_spec_version": "2.0.0",
             "ilrmf_version": "2.3",
         }
@@ -1361,7 +1362,7 @@ class TestRules:
                 # SH-002 is an in-scope catalogue candidate, but the global
                 # publication gate remains closed until source verification.
                 assert item["statutory_basis"] == (
-                    "Section 158, Companies Act 1994 (Bangladesh)"
+                    "Section 158(1), Companies Act 1994 (Bangladesh)"
                 )
                 assert "Section 158" in item["description"]
                 assert item["default_severity"] is None
