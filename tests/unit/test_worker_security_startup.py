@@ -17,12 +17,36 @@ def test_worker_process_verifies_runtime_database_role(monkeypatch):
     async def dispose():
         calls.append("disposed")
 
+    class FakeSession:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, exc_type, exc, traceback):
+            return False
+
+    async def set_context(session):
+        calls.append("catalog-context")
+
+    async def load_registry(session, *, as_of):
+        calls.append("registry-loaded")
+        return []
+
+    import app.rule_engine.deadline_repository as deadline_repository
+
     monkeypatch.setattr(database, "verify_runtime_database_role", verify)
     monkeypatch.setattr(database, "dispose_engine", dispose)
+    monkeypatch.setattr(database, "AsyncSessionLocal", FakeSession)
+    monkeypatch.setattr(database, "set_catalog_context", set_context)
+    monkeypatch.setattr(deadline_repository, "load_deadline_registry", load_registry)
 
     verify_worker_runtime_security()
 
-    assert calls == ["verified", "disposed"]
+    assert calls == [
+        "verified",
+        "catalog-context",
+        "registry-loaded",
+        "disposed",
+    ]
 
 
 def test_worker_process_fails_closed_when_runtime_role_is_unsafe(monkeypatch):

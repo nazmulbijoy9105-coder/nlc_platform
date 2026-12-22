@@ -5,12 +5,14 @@ on:
   pull_request:
     paths:
       - "requirements.txt"
+      - "requirements-runtime.txt"
       - "Dockerfile"
       - ".github/workflows/security-dependency-audit.yml"
   push:
     branches: [main]
     paths:
       - "requirements.txt"
+      - "requirements-runtime.txt"
       - "Dockerfile"
       - ".github/workflows/security-dependency-audit.yml"
 
@@ -20,7 +22,6 @@ permissions:
 concurrency:
   group: dependency-audit-${{ github.ref }}
   cancel-in-progress: false
-  queue: max
 
 jobs:
   pip-audit:
@@ -224,7 +225,7 @@ jobs:
                       "pillow": "13.0.0",
                       "fastapi": "0.165.0",
                       "starlette": "1.10.0",
-                      "filelock": "4.2.12",
+                      "filelock": "4.3.0",
                   }.items():
                       actual = versions.get(package)
                       if actual != expected:
@@ -239,21 +240,27 @@ jobs:
               raise SystemExit("Audit report validation failed")
           PY
 
-      - name: Capture Defusedxml 0.7.1 distribution license metadata
+      - name: Capture Defusedxml 0.7.1 license metadata without retaining the wheel
         if: always()
         run: |
+          set -euo pipefail
+          TEMP_WHEEL_DIR="$(mktemp -d)"
+          trap 'rm -rf "$TEMP_WHEEL_DIR"' EXIT
           python -m pip download --no-deps --only-binary=:all: \
-            --dest artifacts/security-audit defusedxml==0.7.1
-          python - <<'PY'
+            --dest "$TEMP_WHEEL_DIR" defusedxml==0.7.1
+          python - "$TEMP_WHEEL_DIR" <<'PY'
+          import hashlib
           import json
+          import sys
           import zipfile
           from pathlib import Path
 
-          root = Path("artifacts/security-audit")
-          wheels = list(root.glob("defusedxml-0.7.1-*.whl"))
+          wheel_dir = Path(sys.argv[1])
+          wheels = list(wheel_dir.glob("defusedxml-0.7.1-*.whl"))
           if len(wheels) != 1:
               raise SystemExit(f"Expected one Defusedxml wheel, found {len(wheels)}")
-          with zipfile.ZipFile(wheels[0]) as archive:
+          wheel = wheels[0]
+          with zipfile.ZipFile(wheel) as archive:
               metadata_path = next(
                   name for name in archive.namelist()
                   if name.endswith(".dist-info/METADATA")
@@ -265,10 +272,13 @@ jobs:
               "license": next((x.split(": ", 1)[1] for x in lines if x.startswith("License: ")), None),
               "license_expression": next((x.split(": ", 1)[1] for x in lines if x.startswith("License-Expression: ")), None),
               "license_classifiers": [x.split(": ", 1)[1] for x in lines if x.startswith("Classifier: License ::")],
-              "wheel": wheels[0].name,
+              "wheel_filename": wheel.name,
+              "wheel_sha256": hashlib.sha256(wheel.read_bytes()).hexdigest(),
+              "retained_wheel": False,
+              "distribution_approval": "NOT_GRANTED",
           }
-          (root / "defusedxml-license-metadata.json").write_text(
-              json.dumps(metadata, indent=2) + "\n", encoding="utf-8"
+          Path("artifacts/security-audit/defusedxml-license-metadata.json").write_text(
+              json.dumps(metadata, indent=2) + "\\n", encoding="utf-8"
           )
           print(json.dumps(metadata, indent=2))
           PY
