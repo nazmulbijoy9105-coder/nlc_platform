@@ -70,9 +70,14 @@ class NLCPostgresqlImpl(PostgresqlImpl):
 
 # Alembic 1.20.0 resolves implementations through this module-level registry.
 # This affects only this Alembic process; it does not alter the database.
-if alembic_ddl_impl._impls.get("postgresql") is PostgresqlImpl:
+_registered_postgresql_impl = alembic_ddl_impl._impls.get("postgresql")
+if _registered_postgresql_impl is PostgresqlImpl:
     alembic_ddl_impl._impls["postgresql"] = NLCPostgresqlImpl
-elif alembic_ddl_impl._impls.get("postgresql") is not NLCPostgresqlImpl:
+elif not (
+    isinstance(_registered_postgresql_impl, type)
+    and issubclass(_registered_postgresql_impl, PostgresqlImpl)
+    and _registered_postgresql_impl.__name__ == "NLCPostgresqlImpl"
+):
     raise RuntimeError(
         "Unexpected Alembic PostgreSQL implementation; "
         "refusing to replace another custom implementation."
@@ -203,6 +208,8 @@ MIGRATION_ONLY_TABLES = frozenset({
     "legal_proposition_versions",
     "legal_temporal_selection_audits",
     "legal_reviewer_qualification_registry",
+    "legal_rule_assessment_scope",
+    "nlc_runtime_snapshot_guards",
     "rls_signing_key",
     "section150_legacy_status_snapshot",
     "share_transfer_legacy_status_snapshot",

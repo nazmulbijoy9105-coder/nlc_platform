@@ -199,10 +199,10 @@ def test_verified_absent_consent_with_unresolved_deadline_is_not_evaluated():
     with use_deadline_registry(()):
         engine._run_director_rules(company)
 
-    [flag] = [flag for flag in engine._flags if flag.rule_id == "DIR-007"]
-    assert flag.flag_code == "DIRECTOR_CONSENT_DEADLINE_NOT_EVALUATED"
-    assert flag.eval_state == "UNKNOWN"
-    assert flag.score_impact == 0
+    # A later appointment is not the s.92(1)(ক) founding-director
+    # pre-registration consent event. No 30-day post-appointment deadline
+    # may be manufactured from the appointment date.
+    assert not [flag for flag in engine._flags if flag.rule_id == "DIR-007"]
 
 
 def test_historical_definitions_with_same_anchor_allow_anchor_discovery():

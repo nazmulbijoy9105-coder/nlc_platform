@@ -37,6 +37,14 @@ class CompanyCharge(FullMixin, Base):
             name="ck_company_charges_registrability_provenance",
         ),
         CheckConstraint(
+            "NOT foreign_creation_status_verified OR (created_outside_bangladesh IS NOT NULL AND foreign_creation_evidence_ref IS NOT NULL AND btrim(foreign_creation_evidence_ref) <> '' AND foreign_creation_verified_at IS NOT NULL AND foreign_creation_verified_by IS NOT NULL)",
+            name="ck_company_charges_foreign_creation_provenance",
+        ),
+        CheckConstraint(
+            "NOT constructive_receipt_date_verified OR (constructive_receipt_date IS NOT NULL AND constructive_receipt_evidence_ref IS NOT NULL AND btrim(constructive_receipt_evidence_ref) <> '' AND constructive_receipt_verified_at IS NOT NULL AND constructive_receipt_verified_by IS NOT NULL)",
+            name="ck_company_charges_constructive_receipt_provenance",
+        ),
+        CheckConstraint(
             "NOT satisfaction_verified OR (satisfied IS NOT NULL AND satisfaction_evidence_ref IS NOT NULL AND satisfaction_verified_at IS NOT NULL AND satisfaction_verified_by IS NOT NULL)",
             name="ck_company_charges_satisfaction_provenance",
         ),
@@ -60,6 +68,9 @@ class CompanyCharge(FullMixin, Base):
     form_xviii_filed: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
     form_xviii_filed_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     registrable_under_s159: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    created_outside_bangladesh: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    constructive_receipt_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+
     satisfied: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
     satisfaction_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     satisfaction_filed: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
@@ -79,6 +90,16 @@ class CompanyCharge(FullMixin, Base):
     registrability_evidence_ref: Mapped[str | None] = mapped_column(Text, nullable=True)
     registrability_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     registrability_verified_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+
+    foreign_creation_status_verified: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="false")
+    foreign_creation_evidence_ref: Mapped[str | None] = mapped_column(Text, nullable=True)
+    foreign_creation_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    foreign_creation_verified_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="RESTRICT"), nullable=True)
+
+    constructive_receipt_date_verified: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="false")
+    constructive_receipt_evidence_ref: Mapped[str | None] = mapped_column(Text, nullable=True)
+    constructive_receipt_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    constructive_receipt_verified_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="RESTRICT"), nullable=True)
 
     satisfaction_verified: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="false")
     satisfaction_evidence_ref: Mapped[str | None] = mapped_column(Text, nullable=True)

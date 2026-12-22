@@ -689,6 +689,7 @@ def rule_engine(monkeypatch):
     is tested separately and remains empty/fail-closed in the real module.
     """
     import app.rule_engine.engine as engine_module
+    import canonical_architecture.legal_proposition as legal_proposition_module
 
     catalogue = frozenset(engine_module.RJSC_IN_SCOPE_RULE_IDS)
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
@@ -697,8 +698,12 @@ def rule_engine(monkeypatch):
     monkeypatch.setattr(
         engine_module, "_TEST_SYNTHETIC_RELEASE_CONTEXT", True, raising=False
     )
+    # The evaluator imports these helpers locally at evaluation time. Patch
+    # their defining module, not the engine module (which no longer exports
+    # incidental aliases). This fixture is test-only; production still uses
+    # persisted legal-proposition snapshots and the real approval gate.
     monkeypatch.setattr(
-        engine_module,
+        legal_proposition_module,
         "proposition_authorization_status",
         lambda _rule_id, **_kwargs: {
             "status": "AUTHORIZED",
@@ -707,7 +712,7 @@ def rule_engine(monkeypatch):
         },
     )
     monkeypatch.setattr(
-        engine_module,
+        legal_proposition_module,
         "temporal_resolution_for_company_evaluation",
         lambda _proposition, _company: {
             "status": "SELECTED",
@@ -717,11 +722,23 @@ def rule_engine(monkeypatch):
         },
     )
     monkeypatch.setattr(
-        engine_module,
+        legal_proposition_module,
         "assess_proposition_application",
         lambda *_args, **_kwargs: {"status": "READY_FOR_RULE_EVALUATION"},
     )
     return engine_module.NLCRuleEngine()
+
+
+@pytest.fixture
+def without_persisted_legal_snapshot():
+    """Remove the synthetic approval snapshot from a profile for fail-closed tests."""
+    def _clear(profile):
+        profile.legal_proposition_registry = None
+        profile.qualified_legal_reviewer_ids = frozenset()
+        profile.legal_proposition_load_failed = False
+        return profile
+
+    return _clear
 
 
 # ---------------------------------------------------------------------------

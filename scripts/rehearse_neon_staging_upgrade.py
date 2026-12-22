@@ -167,7 +167,7 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str, str]:
             ("nlc_app_role", app_password),
         ):
             password_statement = await connection.fetchval(
-                "SELECT format('ALTER ROLE %I PASSWORD %L', $1, $2)",
+                "SELECT format('ALTER ROLE %I PASSWORD %L', $1::text, $2::text)",
                 role_name,
                 password,
             )
@@ -440,11 +440,15 @@ def main() -> None:
             os.environ["NLC_RLS_HMAC_SECRET"] = (
                 persisted_rls_secret or secrets.token_hex(32)
             )
-            os.environ["NLC_ATOMIC_MIGRATION_CHAIN"] = "1"
+            # Apply the historical schema through 0144 with normal per-revision
+            # transactions. Earlier revisions add PostgreSQL enum labels (for
+            # example NOT_EVALUATED in 0021) that later revisions use; PostgreSQL
+            # requires each new enum label to be committed before it is used.
+            # The atomic transaction is reserved for the reviewed 0144-to-head
+            # release chain, not the entire historical bootstrap.
+            os.environ["NLC_ATOMIC_MIGRATION_CHAIN"] = "0"
             os.chdir(ROOT)
             alembic_config = Config(str(ROOT / "alembic.ini"))
-            # Build the exact current-main schema first, then exercise the
-            # new consolidated migration as an upgrade from the 0144 baseline.
             alembic_command.upgrade(
                 alembic_config, "0144_revoke_audit_role_rls_helpers"
             )
@@ -454,6 +458,9 @@ def main() -> None:
                 raise RuntimeError(
                     f"Upgrade rehearsal baseline is {baseline_heads!r}, expected 0144 only."
                 )
+            # Keep the intended release-chain atomicity for the actual 0144
+            # onward upgrade. Do not weaken the runtime lock/compatibility fence.
+            os.environ["NLC_ATOMIC_MIGRATION_CHAIN"] = "1"
             alembic_command.upgrade(alembic_config, "head")
             current_heads = asyncio.run(_current_alembic_heads(owner_url))
             report["alembic_heads"] = current_heads

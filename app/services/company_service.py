@@ -71,7 +71,7 @@ def _agm_profile_evidence(latest_agm, company_type=None) -> dict:
     # The reviewer must explicitly verify the current Articles. A verified
     # numeric quorum is used as written. A verified source review with a NULL
     # quorum means the Articles were inspected and are silent; only then may
-    # Section 85(2)(b)'s statutory default be calculated. Missing Articles
+    # Section 85(1)(গ)'s private-company statutory default be calculated. Missing Articles
     # evidence or an unverified member register never means "silent".
     quorum_source_reviewed = (
         getattr(latest_agm, "quorum_required_verified", False) is True
@@ -99,7 +99,7 @@ def _agm_profile_evidence(latest_agm, company_type=None) -> dict:
     quorum_required = getattr(latest_agm, "quorum_required", None)
     if quorum_source_reviewed and quorum_required is None:
         if company_type_value == "PRIVATE_LIMITED" and roster_verified:
-            quorum_required = 2 if latest_agm.entitled_members_count <= 6 else 3
+            quorum_required = 1 if latest_agm.entitled_members_count <= 7 else 2
         elif company_type_value == "PUBLIC_LIMITED":
             quorum_required = 5
     quorum_basis_verified = quorum_source_reviewed and quorum_required is not None
@@ -282,6 +282,10 @@ def _agm_history_summary(active_agms, history_marker_verified: bool) -> dict:
         "annual_list_meetings_by_calendar_year": annual_list_meetings_by_calendar_year,
         "agm_history_verified": history_verified,
         "agm_count": len(verified_held_agms) if history_verified else None,
+        "agm_dates": (
+            sorted(row.agm_date for row in verified_held_agms)
+            if history_verified else []
+        ),
         "last_agm_date": last_verified_agm_date,
         "first_agm_date": (
             first_verified_agm.agm_date
@@ -328,6 +332,15 @@ def _charge_event_from_record(charge: CompanyCharge):
         charge.satisfaction_filing_status_verified and charge.satisfaction_filing_evidence_ref
         and charge.satisfaction_filing_verified_at and charge.satisfaction_filing_verified_by
     )
+    foreign_creation_verified = bool(
+        charge.foreign_creation_status_verified and charge.foreign_creation_evidence_ref
+        and charge.foreign_creation_verified_at and charge.foreign_creation_verified_by
+    )
+    constructive_receipt_verified = bool(
+        charge.constructive_receipt_date_verified and charge.constructive_receipt_evidence_ref
+        and charge.constructive_receipt_verified_at and charge.constructive_receipt_verified_by
+        and charge.constructive_receipt_date
+    )
     return ChargeEvent(
         charge_id=str(charge.id),
         creation_date=charge.creation_date,
@@ -347,6 +360,12 @@ def _charge_event_from_record(charge: CompanyCharge):
         registrable_under_s159=charge.registrable_under_s159 if registrability_verified else None,
         registrability_verified=registrability_verified,
         registrability_evidence_ref=charge.registrability_evidence_ref if registrability_verified else None,
+        created_outside_bangladesh=charge.created_outside_bangladesh if foreign_creation_verified else None,
+        foreign_creation_status_verified=foreign_creation_verified,
+        foreign_creation_evidence_ref=charge.foreign_creation_evidence_ref if foreign_creation_verified else None,
+        constructive_receipt_date=charge.constructive_receipt_date if constructive_receipt_verified else None,
+        constructive_receipt_date_verified=constructive_receipt_verified,
+        constructive_receipt_evidence_ref=charge.constructive_receipt_evidence_ref if constructive_receipt_verified else None,
         satisfaction_verified=satisfaction_verified,
         satisfaction_evidence_ref=charge.satisfaction_evidence_ref if satisfaction_verified else None,
         satisfaction_filing_status_verified=satisfaction_filing_verified,
@@ -1271,6 +1290,7 @@ class CompanyService(BaseService[Company]):
 
             # AGM State
             "agm_count": agm_count,
+            "agm_dates": agm_history["agm_dates"],
             "last_agm_date": last_verified_agm_date,
             "annual_list_anchor_date": (
                 annual_list_anchor_row.agm_date if annual_list_anchor_row else None
