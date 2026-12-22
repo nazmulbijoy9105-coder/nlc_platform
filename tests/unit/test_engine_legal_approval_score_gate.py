@@ -17,8 +17,8 @@ def test_incomplete_persisted_approval_snapshot_withholds_score_even_if_switch_o
 ):
     import app.rule_engine.engine as engine_module
 
-    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
-    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda: True)
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASE_FORCE_OFF", False)
+    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda _company: True)
     company = CompanyProfile(
         company_id="approval-gate-test",
         company_name="Synthetic approval-gate test company",
@@ -172,3 +172,36 @@ def test_non_private_company_types_are_excluded_from_rjsc_assessment(company_typ
     assert output.score_breakdown.raw_total is None
     assert output.score_breakdown.risk_band == Severity.NOT_EVALUATED
     assert output.score_breakdown.override_reason == "COMPANY_TYPE_OUT_OF_SCOPE"
+
+
+def test_release_requires_explicit_persisted_register_flags_and_force_on(monkeypatch):
+    import app.rule_engine.engine as engine_module
+
+    company = CompanyProfile(
+        company_id="register-flags-test",
+        company_name="Synthetic release-register test company",
+    )
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASE_FORCE_OFF", False)
+    # Missing register flags default to closed.
+    assert engine_module.legal_score_is_released(company) is False
+    company.legal_release_authorized = True
+    assert engine_module.legal_score_is_released(company) is False
+    company.scoring_release_authorized = True
+    # Empty/unreadable proposition snapshot still blocks release.
+    assert engine_module.legal_score_is_released(company) is False
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASE_FORCE_OFF", True)
+    assert engine_module.legal_score_is_released(company) is False
+
+
+def test_environment_switch_cannot_authorize_release(monkeypatch):
+    import app.rule_engine.engine as engine_module
+
+    company = CompanyProfile(
+        company_id="env-cannot-authorize-test",
+        company_name="Synthetic environment-switch test company",
+        legal_release_authorized=True,
+        scoring_release_authorized=True,
+    )
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASE_FORCE_OFF", False)
+    assert engine_module.legal_score_is_released(company) is False
+
