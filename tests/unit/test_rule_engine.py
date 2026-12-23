@@ -2104,7 +2104,7 @@ def test_legal_authorization_gate_covers_all_in_scope_rjsc_findings_not_only_sco
     snapshot_start = source.index("persisted_registry_snapshot")
     gate_start = source.index("for flag in self._flags:", snapshot_start)
     gate_end = source.index(
-        "applicability_record = private_limited_rule_applicability(flag.rule_id)",
+        'detail["legal_proposition"] = proposition_gate',
         gate_start,
     )
     gate = source[gate_start:gate_end]
