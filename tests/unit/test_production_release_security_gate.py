@@ -34,14 +34,14 @@ def test_controlled_production_release_checks_security_closure_before_operations
     for production_step in (
         "Verify production branch, preserved backup and Render target",
         "Obtain direct migration, runtime, audit and backup connection URIs",
-        "Rehearse fresh install and 0144-to-0150 upgrade; then migrate production",
+        "Rehearse fresh install and 0144-to-0151 upgrade; then migrate production",
         "Deploy exact main SHA and verify Render deployment",
     ):
         assert gate_index < names.index(production_step), production_step
 
     migration_step = next(
         step for step in steps
-        if step.get("name") == "Rehearse fresh install and 0144-to-0150 upgrade; then migrate production"
+        if step.get("name") == "Rehearse fresh install and 0144-to-0151 upgrade; then migrate production"
     )
     assert "NLC_ATOMIC_MIGRATION_CHAIN=1 alembic upgrade head" in migration_step.get("run", "")
 

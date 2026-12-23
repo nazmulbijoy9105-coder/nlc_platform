@@ -877,7 +877,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install --no-cache-dir -r requirements.txt
-      - name: Verify isolated fresh install through 0144 and upgrade through 0150
+      - name: Verify isolated fresh install through 0144 and upgrade through 0151
         run: python scripts/rehearse_neon_staging_upgrade.py
       - name: Retain fresh-install and upgrade evidence
         if: always()

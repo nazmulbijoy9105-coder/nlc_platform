@@ -25,11 +25,11 @@ def test_backup_restore_drill_uses_current_winter_river_upgrade_rehearsal():
     assert "NLC_RESTORED_REHEARSAL_DATABASE_URL" not in workflow
 
 
-def test_current_upgrade_rehearsal_targets_single_0150_head():
+def test_current_upgrade_rehearsal_targets_single_0151_head():
     script = (
         ROOT / "scripts" / "rehearse_neon_staging_upgrade.py"
     ).read_text(encoding="utf-8")
 
     assert 'PROJECT_ID = "winter-river-11333171"' in script
     assert 'PARENT_BRANCH_ID = "br-sweet-grass-bi0r2b5e"' in script
-    assert 'EXPECTED_HEAD = "0150_calendar_event_type_first_annual_list"' in script
+    assert 'EXPECTED_HEAD = "0151_deadline_provenance_catalog_read"' in script
