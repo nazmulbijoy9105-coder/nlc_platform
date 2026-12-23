@@ -393,6 +393,15 @@ class TestAuditRules:
         profile = build_profile(
             first_auditor_appointed=False,
             first_auditor_appointment_date=date.today() - timedelta(days=100),
+            first_auditor_appointment_verified=True,
+            first_auditor_appointment_evidence_ref="AUDITOR-SEARCH-CONFLICT-001",
+            first_auditor_appointment_verified_at=date.today(),
+            first_auditor_appointment_verified_by="test-reviewer",
+            verified_fact_keys=frozenset({
+                "incorporation_date",
+                "first_auditor_appointed",
+                "first_auditor_appointment_date",
+            }),
         )
         output = rule_engine.evaluate(profile)
         aud001_flags = [f for f in output.flags if f.rule_id == "AUD-001"]
