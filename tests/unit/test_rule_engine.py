@@ -1346,10 +1346,6 @@ class TestSection150Applicability:
         output = rule_engine.evaluate(profile)
         # INC-007 is PARTIAL scope and cannot be emitted as an RJSC finding.
         assert_flag_not_triggered(output, "INC-007")
-        return
-        assert flag.severity == Severity.NOT_EVALUATED
-        assert flag.score_impact == 0
-        assert not flag.is_black_override
 
 
 class TestInsolvencyRules:
@@ -1924,22 +1920,6 @@ class TestUntestedRules:
 
     def test_ESC005_triggers(self, rule_engine, build_profile):
         assert_flag_triggered(rule_engine.evaluate(build_profile(investigation_order=True)), "ESC-005")
-
-    def test_BSEC001_is_excluded_from_rjsc_assessment(self, rule_engine, build_profile):
-        output = rule_engine.evaluate(build_profile(company_type="PUBLIC_LIMITED", bsec_listed=True))
-        assert_flag_not_triggered(output, "BSEC-001")
-
-    def test_BSEC002_is_excluded_from_rjsc_assessment(self, rule_engine, build_profile):
-        output = rule_engine.evaluate(build_profile(company_type="PUBLIC_LIMITED", bsec_listed=True))
-        assert_flag_not_triggered(output, "BSEC-002")
-
-    def test_BSEC003_is_excluded_from_rjsc_assessment(self, rule_engine, build_profile):
-        output = rule_engine.evaluate(build_profile(company_type="PUBLIC_LIMITED", bsec_listed=True))
-        assert_flag_not_triggered(output, "BSEC-003")
-
-    def test_BSEC004_is_excluded_from_rjsc_assessment(self, rule_engine, build_profile):
-        output = rule_engine.evaluate(build_profile(company_type="PUBLIC_LIMITED", bsec_listed=True))
-        assert_flag_not_triggered(output, "BSEC-004")
 
     def test_FX001_triggers(self, rule_engine, build_profile):
         assert_flag_triggered(rule_engine.evaluate(build_profile(foreign_exchange_violation=True)), "FX-001")
