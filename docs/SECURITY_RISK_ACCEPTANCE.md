@@ -130,7 +130,7 @@ production-artifact scope exclusion, not a license approval.
    `a583fb35ff7a7f961d4dc2e0a9aa006eb9cbb48045ba2bb2345c80038063a961`.
    Requirements SHA-256:
    `017c8f1c52a8a246458d11c450915c93831e32b0d5d590259a6b1e89b0c3b446`.
-   The requirements file has not changed since that audited digest.
+   **NOTE (2026-12-23):** The requirements file has changed since that audited digest. Current `requirements.txt` SHA-256: `2f208b80fc60c96e0c16c180f533b7566f51cf6f6832c59664d3edc85b9635c6` (recorded 2026-12-23). A fresh full dependency audit against this manifest must be completed and its artifact retained before this closure item remains valid. The prior 2026-12-20 audit does not cover the current requirements set.
 3. **Compatibility:** run the complete backend suite against the upgraded
    FastAPI/Starlette, filelock, Pillow, and other dependency versions before
    deployment. Do not deploy this branch based only on successful resolution.

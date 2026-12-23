@@ -88,6 +88,27 @@ jobs:
           echo "PyPI pip-audit exit code: $status"
           exit "$status"
 
+      - name: Audit runtime requirements against PyPI advisory database
+        id: pypi_audit_runtime
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          set +e
+          pip-audit --strict --progress-spinner off --format=json \
+            --requirement requirements-runtime.txt \
+            > artifacts/security-audit/pip-audit-pypi-runtime.json \
+            2> artifacts/security-audit/pip-audit-pypi-runtime.stderr.log
+          status=$?
+          echo "exit_code=$status" >> "$GITHUB_OUTPUT"
+          echo "PyPI runtime pip-audit exit code: $status"
+          exit "$status"
+
+      - name: Fail when runtime dependency advisories remain
+        if: steps.pypi_audit_runtime.outputs.exit_code != '0'
+        run: |
+          echo "::error::Runtime dependency audit reported vulnerabilities against requirements-runtime.txt. Production remains blocked."
+          exit 1
+
       - name: Audit requirements against OSV
         id: osv_audit
         if: always()
