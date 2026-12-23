@@ -56,7 +56,7 @@ def test_candidate_loader_pins_to_current_isolated_neon_project_and_head():
     assert 'PROJECT_ID = "winter-river-11333171"' in source
     assert 'PRODUCTION_BRANCH_ID = "br-shy-dew-biwey3yz"' in source
     assert 'REHEARSAL_PARENT_BRANCH_ID = "br-sweet-grass-bi0r2b5e"' in source
-    assert 'EXPECTED_REVISION = "0148_director_event_date_provenance"' in source
+    assert 'EXPECTED_REVISION = "0151_deadline_provenance_catalog_read"' in source
     assert 'NLC_CANDIDATE_TARGET' in source
     assert 'MIGRATION_DATABASE_URL' in source
 
