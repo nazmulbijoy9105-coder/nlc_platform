@@ -1945,7 +1945,11 @@ class NLCRuleEngine:
                 and bool(c.audit_completion_verified_by)
             )
             warning = c.agm_scheduled_date
-            if self.today >= warning:
+            # This is a pre-AGM readiness signal. It applies while the
+            # scheduled meeting is still in the future; after the meeting date,
+            # assess the actual meeting/audit record through the separate
+            # post-event rules rather than emitting a stale readiness warning.
+            if self.today < warning:
                 days_to = (c.agm_scheduled_date - self.today).days
                 if not audit_status_verified:
                     self._add_flag(ComplianceFlag(
