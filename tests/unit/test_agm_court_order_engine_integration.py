@@ -299,9 +299,9 @@ def test_verified_order_does_not_skip_independent_agm_notice_check():
         item for item in engine._flags
         if item.rule_id == "AGM-003"
     )
-    assert notice.flag_code == "AGM_SHORT_NOTICE_CONSENT_UNVERIFIED"
-    # The independent notice check runs, but its Section 84 candidate basis
-    # does not match this test fixture's Section 85 catalogue identity.
+    assert notice.flag_code == "AGM_NOTICE_DEADLINE_UNRESOLVED"
+    # The independent notice check runs, but this isolated registry supplies
+    # no AGM-003 deadline definition; no short-notice defect is inferred.
     assert notice.state == RuleState.UNKNOWN
     assert notice.severity == Severity.NOT_EVALUATED
     assert notice.score_impact == 0
