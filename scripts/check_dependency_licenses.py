@@ -37,10 +37,6 @@ APPROVED_ALIASES = {
     "TCL LICENSE",
     "TCL TK LICENSE",
     "PYTHON SOFTWARE FOUNDATION LICENSE VERSION 2",
-    "PYTHON LICENSE VERSION 2",
-    "PYTHON 2 0",
-    "PYTHON SOFTWARE FOUNDATION LICENSE 2 0",
-    "PSF 2 0",
     "UNLICENSE",
     "THE UNLICENSE UNLICENSE",
     "3 CLAUSE BSD LICENSE",
@@ -79,6 +75,8 @@ VERIFIED_PACKAGE_LICENSES = {
     ("certifi", "2026.11.20", "MPL-2.0; Mozilla Public License 2.0 (MPL 2.0)"): "MPL-2.0",
     ("pyphen", "0.19.0", "GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1"): "MPL-1.1",
     ("python-dateutil", "2.9.0", "Apache Software License; BSD License; Dual License"): "BSD-3-Clause",
+    # Reviewed per docs/DEPENDENCY_LICENSE_POLICY.md line 89 (greenlet 3.3.1).
+    ("greenlet", "3.3.1", "MIT AND Python-2.0"): "MIT AND Python-2.0",
 }
 
 
@@ -201,6 +199,7 @@ def is_row_approved(row: dict[str, object]) -> bool:
         _OVERRIDE_PERMITTED = frozenset({
             "MPL-2.0", "MPL-1.1", "BSD-2-Clause", "BSD-3-Clause",
             "Apache-2.0", "MIT", "ISC",
+            "MIT AND Python-2.0",
         })
         return elected in _OVERRIDE_PERMITTED
     return is_approved(license_name)
