@@ -1259,10 +1259,20 @@ class NLCRuleEngine:
             scope_row = RJSC_RULE_SCOPE.get(flag.rule_id, {})
             if scope_row.get("scope_class") == "PARTIAL":
                 detail = dict(flag.detail) if isinstance(flag.detail, dict) else {}
+                # Preserve the complete pre-scope candidate separately from
+                # the public RJSC result. PARTIAL scope is informational-only:
+                # candidate severity/state/score are audit metadata, never a
+                # customer-facing breach, score deduction or rescue trigger.
                 detail.setdefault(
                     "candidate_state",
                     getattr(flag.state, "value", str(flag.state)),
                 )
+                detail.setdefault(
+                    "candidate_severity",
+                    getattr(flag.severity, "value", str(flag.severity)),
+                )
+                detail.setdefault("candidate_eval_state", str(flag.eval_state or "UNKNOWN"))
+                detail.setdefault("candidate_score_impact", flag.score_impact)
                 detail.update(
                     {
                         "scope_class": "PARTIAL",
@@ -1935,7 +1945,11 @@ class NLCRuleEngine:
                 and bool(c.audit_completion_verified_by)
             )
             warning = c.agm_scheduled_date
-            if self.today >= warning:
+            # This is a pre-AGM readiness signal. It applies while the
+            # scheduled meeting is still in the future; after the meeting date,
+            # assess the actual meeting/audit record through the separate
+            # post-event rules rather than emitting a stale readiness warning.
+            if self.today < warning:
                 days_to = (c.agm_scheduled_date - self.today).days
                 if not audit_status_verified:
                     self._add_flag(ComplianceFlag(
