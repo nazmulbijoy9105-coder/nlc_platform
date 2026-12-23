@@ -19,6 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from canonical_architecture.legal_mapping_completion import legal_mapping_completion_report
 from canonical_architecture.legal_rule_metadata import (
     LEGAL_RULE_METADATA_REGISTRY,
     METADATA_SCHEMA_VERSION,
@@ -29,7 +30,9 @@ from canonical_architecture.legal_rule_metadata import (
 
 from app.core.company_authorization import ensure_staff_company_scope
 from app.core.dependencies import get_current_user, get_db_for_user, require_company_access, require_roles
+from app.compliance.fact_provenance import business_date_today, fact_freshness_status
 from app.core.entitlement import require_entitlement
+from app.models.company import Company
 from app.models.company_fact import CompanyFact
 from app.models.compliance_calendar import ComplianceCalendarEvent
 from app.models.enums import CalendarEventStatus, CalendarEventType
@@ -1175,6 +1178,16 @@ async def preview_or_release_deadline(
 ):
     if current_user.role == "LEGAL_STAFF":
         await ensure_staff_company_scope(company_id, current_user, db)
+
+    # Verification and deadline release use the same company -> fact lock order.
+    # A concurrent rejection therefore commits either before this read or after
+    # this transaction's calendar write, never between verification and release.
+    company_lock = await db.execute(
+        select(Company.id).where(Company.id == company_id).with_for_update()
+    )
+    if company_lock.scalar_one_or_none() is None:
+        raise HTTPException(404, "Company not found")
+
     definition = (
         await db.execute(
             select(LegalDeadlineDefinition).where(
@@ -1189,7 +1202,7 @@ async def preview_or_release_deadline(
             select(CompanyFact).where(
                 CompanyFact.id == body.fact_id,
                 CompanyFact.company_id == company_id,
-            )
+            ).with_for_update()
         )
     ).scalar_one_or_none()
     if fact is None:
@@ -1299,12 +1312,21 @@ async def preview_or_release_deadline(
             and bool(fact.source_issuer)
         )
     )
-    release_ready = is_owner_approved and fact_is_verified
+    trigger_fact_freshness = fact_freshness_status(
+        fact.fact_key, fact.observed_on, business_date_today()
+    )
+    fact_is_fresh = trigger_fact_freshness in {"FRESH", "NOT_TIME_LIMITED"}
+    release_ready = is_owner_approved and fact_is_verified and fact_is_fresh
     if not release_ready:
         return {
             "status": "PREVIEW_ONLY",
             "candidate_due_date": candidate.isoformat(),
-            "release_state": "PRODUCT_OWNER_NOT_APPROVED" if not is_owner_approved else "TRIGGER_FACT_NOT_VERIFIED",
+            "release_state": (
+                "PRODUCT_OWNER_NOT_APPROVED" if not is_owner_approved
+                else "TRIGGER_FACT_STALE" if fact_is_verified and not fact_is_fresh
+                else "TRIGGER_FACT_NOT_VERIFIED"
+            ),
+            "trigger_fact_freshness": trigger_fact_freshness,
             "trigger_fact_id": str(fact.id),
             "trigger_fact_verification": fact.verification_status,
             "source_state": _source_state(source),
@@ -1553,6 +1575,28 @@ async def list_legal_release_events(
     ]
 
 
+@router.get("/rules/information-schema")
+async def list_rule_information_schema(
+    _user=Depends(get_current_user),
+) -> dict[str, Any]:
+    """Return the 85-rule information forms and structured source metadata contract."""
+    return cast(dict[str, Any], jsonable_encoder({
+        "schema_version": METADATA_SCHEMA_VERSION,
+        "coverage": metadata_coverage_summary(),
+        "file_upload_required": False,
+        "rules": [
+            serialize_rule_metadata(rule_id)
+            for rule_id in sorted(LEGAL_RULE_METADATA_REGISTRY)
+        ],
+    }))
+
+@router.get("/rules/mapping-completion")
+async def list_rule_mapping_completion(
+    _user=Depends(get_current_user),
+) -> dict[str, Any]:
+    """Return the 85-rule legal mapping closure ledger without changing release state."""
+    return legal_mapping_completion_report()
+
 @router.get("/rules/{rule_id}")
 async def get_rule_provenance(
     rule_id: str,
@@ -1627,22 +1671,6 @@ class RuleInformationValidationRequest(BaseModel):
     source_information: dict[str, dict[str, Any]] = Field(default_factory=dict)
 
 
-@router.get("/rules/information-schema")
-async def list_rule_information_schema(
-    _user=Depends(get_current_user),
-) -> dict[str, Any]:
-    """Return the 85-rule information forms and structured source metadata contract."""
-    return cast(dict[str, Any], jsonable_encoder({
-        "schema_version": METADATA_SCHEMA_VERSION,
-        "coverage": metadata_coverage_summary(),
-        "file_upload_required": False,
-        "rules": [
-            serialize_rule_metadata(rule_id)
-            for rule_id in sorted(LEGAL_RULE_METADATA_REGISTRY)
-        ],
-    }))
-
-
 @router.get("/rules/{rule_id}/information-schema")
 async def get_rule_information_schema(
     rule_id: str,
@@ -1667,3 +1695,5 @@ async def validate_rule_information(
     supplied["_provenance"] = body.source_information
     result = validate_information_submission(rule_id, supplied)
     return cast(dict[str, Any], jsonable_encoder(result))
+
+

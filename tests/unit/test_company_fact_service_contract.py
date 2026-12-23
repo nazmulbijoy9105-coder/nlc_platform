@@ -291,3 +291,76 @@ def test_fact_service_and_compliance_share_verified_hold_chain_resolver():
     compliance_source = inspect.getsource(compliance_service.ComplianceService.evaluate_company)
     assert "resolve_current_fact_versions" in list_current_source
     assert "resolve_current_fact_versions" in compliance_source
+
+def test_metadata_declared_verification_and_evidence_reference_facts_are_assertable() -> None:
+    assert CompanyFactService._normalize_fact_key("form_xii_status_verified") == "form_xii_status_verified"
+    assert CompanyFactService._normalize_fact_key("form_xii_evidence_ref") == "form_xii_evidence_ref"
+
+
+def test_reviewer_identity_and_timestamp_fields_remain_system_managed() -> None:
+    for key in ("form_xii_verified_by", "form_xii_verified_at"):
+        with pytest.raises(HTTPException) as exc:
+            CompanyFactService._normalize_fact_key(key)
+        assert exc.value.status_code == 422
+
+
+def test_identical_pending_assertion_retry_is_idempotent() -> None:
+    from datetime import date
+    from types import SimpleNamespace
+    from uuid import UUID
+
+    actor = UUID("00000000-0000-0000-0000-000000000001")
+    existing = SimpleNamespace(
+        trust_level="USER_ASSERTED",
+        verification_status="UNVERIFIED",
+        asserted_by=actor,
+        fact_value={"value": "A"},
+        observed_on=date(2026, 12, 18),
+        source_reference="register:page-1",
+        source_type="COMPANY_REGISTER",
+        source_date=date(2026, 12, 18),
+        source_issuer="Company",
+    )
+    kwargs = {
+        "fact_value": {"value": "A"},
+        "actor_id": actor,
+        "observed_on": date(2026, 12, 18),
+        "source_reference": "register:page-1",
+        "source_type": "COMPANY_REGISTER",
+        "source_date": date(2026, 12, 18),
+        "source_issuer": "Company",
+    }
+    assert CompanyFactService._is_identical_unverified_assertion(existing, **kwargs)
+    assert not CompanyFactService._is_identical_unverified_assertion(
+        existing, **{**kwargs, "source_reference": "register:page-2"}
+    )
+    assert not CompanyFactService._is_identical_unverified_assertion(
+        SimpleNamespace(**{**existing.__dict__, "verification_status": "VERIFIED"}), **kwargs
+    )
+
+def test_reference_fact_database_trigger_uses_dhaka_business_date() -> None:
+    from pathlib import Path
+
+    migration = (
+        Path(__file__).resolve().parents[2]
+        / "alembic"
+        / "versions"
+        / "0133_information_only_fact_provenance.py"
+    ).read_text(encoding="utf-8")
+    assert "NEW.source_date > (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Dhaka')::date" in migration
+    assert "NEW.source_date > CURRENT_DATE" not in migration
+
+
+def test_deadline_release_locks_company_and_fact_and_checks_freshness() -> None:
+    import inspect
+    from app.api.legal_provenance import preview_or_release_deadline
+
+    source = inspect.getsource(preview_or_release_deadline)
+    company_lock = source.index("select(Company.id)")
+    company_lock_for_update = source.index(".with_for_update()", company_lock)
+    fact_read = source.index("select(CompanyFact)")
+    fact_lock = source.index(".with_for_update()", fact_read)
+    freshness_check = source.index("fact_freshness_status(")
+    calendar_write = source.index("db.add(existing)")
+    assert company_lock < company_lock_for_update < fact_read < fact_lock < freshness_check < calendar_write
+    assert '"TRIGGER_FACT_STALE"' in source

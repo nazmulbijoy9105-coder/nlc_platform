@@ -469,6 +469,21 @@ async def audit_engine(test_engine):
 
 
 # ---------------------------------------------------------------------------
+# Privileged migration fixtures — only for migration/audit-contract tests.
+# Ordinary application tests continue to use nlc_app_role via test_engine.
+# ---------------------------------------------------------------------------
+
+@pytest_asyncio.fixture(scope="session")
+async def migration_test_engine():
+    engine = create_async_engine(
+        TEST_DATABASE_MIGRATION_URL,
+        echo=False,
+        poolclass=NullPool,
+    )
+    yield engine
+    await engine.dispose()
+
+
 # Privileged migration-owner fixtures for schema/trigger contract tests only.
 # Ordinary application tests must continue to use db (nlc_app_role).
 # ---------------------------------------------------------------------------
@@ -486,6 +501,7 @@ async def migration_owner_db() -> AsyncGenerator[AsyncSession, None]:
             yield session
         finally:
             await session.close()
+            await transaction.rollback()
             if transaction.is_active:
                 await transaction.rollback()
     await engine.dispose()

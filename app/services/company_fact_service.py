@@ -92,6 +92,26 @@ class CompanyFactService:
             )
         return tips[0].id
 
+    @staticmethod
+    def _is_identical_unverified_assertion(
+        existing: CompanyFact | None, *, fact_value: Any, actor_id: uuid.UUID,
+        observed_on: date, source_reference: str | None, source_type: str | None,
+        source_date: date | None, source_issuer: str | None,
+    ) -> bool:
+        """Recognize a retry of the same still-pending assertion, not a new version."""
+        return bool(
+            existing is not None
+            and existing.trust_level == "USER_ASSERTED"
+            and existing.verification_status == "UNVERIFIED"
+            and existing.asserted_by == actor_id
+            and existing.fact_value == fact_value
+            and existing.observed_on == observed_on
+            and existing.source_reference == source_reference
+            and existing.source_type == source_type
+            and existing.source_date == source_date
+            and existing.source_issuer == source_issuer
+        )
+
     async def assert_fact(
         self, *, company_id: uuid.UUID, fact_key: str, fact_value: Any,
         actor_id: uuid.UUID, observed_on: date, source_reference: str | None = None,
@@ -142,6 +162,25 @@ class CompanyFactService:
             select(Company.id).where(Company.id == company_id).with_for_update()
         )
         previous_id = await self._latest_fact_id(company_id, normalized_key)
+        if previous_id is not None:
+            previous_result = await self.db.execute(
+                select(CompanyFact).where(CompanyFact.id == previous_id)
+            )
+            previous = previous_result.scalar_one_or_none()
+            if self._is_identical_unverified_assertion(
+                previous,
+                fact_value=fact_value,
+                actor_id=actor_id,
+                observed_on=observed_on,
+                source_reference=source_reference,
+                source_type=source_type,
+                source_date=source_date,
+                source_issuer=source_issuer,
+            ):
+                # Company row lock above serializes retries. Return the original
+                # pending fact so a lost response cannot create a new version
+                # that makes the original impossible to verify.
+                return previous
         fact = CompanyFact(
             company_id=company_id, fact_key=normalized_key, fact_value=fact_value,
             trust_level="USER_ASSERTED", asserted_by=actor_id, observed_on=observed_on,
