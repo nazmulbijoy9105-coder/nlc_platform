@@ -1027,6 +1027,8 @@ def make_director_change():
             director_id=str(uuid.uuid4()),
             event_type=event_type,
             event_date=today - timedelta(days=days_ago),
+            event_date_verified=True,
+            event_date_evidence_ref="evidence://test/director-event",
             form_filed=form_filed,
             form_filed_date=filed_date,
             form_filed_verified=form_filed_verified,
