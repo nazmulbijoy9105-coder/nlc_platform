@@ -877,7 +877,7 @@ jobs:
                       # Skip environment-marker-only pins (e.g. sys_platform!=...)
                       if ";" in line:
                           line = line.split(";", 1)[0].strip()
-                      m = re.match(r"^([A-Za-z0-9_.-]+)==([^\s;]+)", line)
+                      m = re.match(r"^([A-Za-z0-9_.-]+)(?:\[[^\]]+\])?==([^\s;]+)", line)
                       if m:
                           pins[m.group(1).lower().replace("_", "-")] = m.group(2)
               return pins
