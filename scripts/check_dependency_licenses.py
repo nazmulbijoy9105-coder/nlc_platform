@@ -95,7 +95,10 @@ RESTRICTED_ROW_LEVEL_TERMS = (
     "PYTHON LICENSE VERSION 2",
     "PYTHON SOFTWARE FOUNDATION LICENSE 2 0",
     "PYTHON SOFTWARE FOUNDATION LICENSE VERSION 2",
-    "PSF 2 0",
+    # NOTE: PSF-2.0 (SPDX) is intentionally NOT restricted. It is a distinct
+    # SPDX identifier from Python-2.0 and is used by core Python-ecosystem
+    # packages (typing_extensions). The bot's P1 flagged Python-2.0 only;
+    # pre-C3 behaviour for PSF-2.0 is preserved.
 )
 
 

@@ -909,6 +909,10 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 "Deadline registry refresh failed; deadline findings remain NOT_EVALUATED"
             )
             _deadline_definitions = ()
+        # Persist the per-request snapshot on self for the later score-snapshot
+        # method that hashes exactly what this request evaluated. Mirrors the
+        # existing `self._current_user_id` pattern used elsewhere in this file.
+        self._evaluation_deadline_definitions = _deadline_definitions
         with use_deadline_registry(_deadline_definitions):
             output = engine.evaluate(profile, today=evaluation_date)
         from canonical_architecture.rjsc_scope import (
@@ -1660,9 +1664,13 @@ class ComplianceService(BaseService[ComplianceFlag]):
             ).encode("utf-8")
         ).hexdigest()
         from app.rule_engine.deadlines import active_deadline_table_hash
-        # Hash the exact snapshot this request evaluated (explicitly passed),
-        # not process-wide state that a concurrent request could have swapped.
-        deadline_table_hash = active_deadline_table_hash(_deadline_definitions)
+        # Hash the exact snapshot this request evaluated (stored on self at
+        # load time), not process-wide state that a concurrent request could
+        # have swapped. `getattr(..., None)` falls back to the global registry
+        # only if the load path was skipped entirely.
+        deadline_table_hash = active_deadline_table_hash(
+            getattr(self, "_evaluation_deadline_definitions", None)
+        )
 
         # ── Score snapshot (monthly, append-only, tamper-evident) ──
         snapshot_month = today.replace(day=1)
