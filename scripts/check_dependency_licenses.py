@@ -37,6 +37,10 @@ APPROVED_ALIASES = {
     "TCL LICENSE",
     "TCL TK LICENSE",
     "PYTHON SOFTWARE FOUNDATION LICENSE VERSION 2",
+    "PYTHON LICENSE VERSION 2",
+    "PYTHON 2 0",
+    "PYTHON SOFTWARE FOUNDATION LICENSE 2 0",
+    "PSF 2 0",
     "UNLICENSE",
     "THE UNLICENSE UNLICENSE",
     "3 CLAUSE BSD LICENSE",
@@ -78,6 +82,27 @@ VERIFIED_PACKAGE_LICENSES = {
     # Reviewed per docs/DEPENDENCY_LICENSE_POLICY.md line 89 (greenlet 3.3.1).
     ("greenlet", "3.3.1", "MIT AND Python-2.0"): "MIT AND Python-2.0",
 }
+
+
+
+# Licenses accepted by the SPDX-style parser (is_approved) but restricted
+# by policy to exact package/version review (docs/DEPENDENCY_LICENSE_POLICY.md
+# line 28: "not a blanket approval of unversioned PSFL metadata"). Any row
+# whose License expression contains one of these terms must be matched by
+# VERIFIED_PACKAGE_LICENSES at row level; otherwise the row fails closed.
+RESTRICTED_ROW_LEVEL_TERMS = (
+    "PYTHON 2 0",
+    "PYTHON LICENSE VERSION 2",
+    "PYTHON SOFTWARE FOUNDATION LICENSE 2 0",
+    "PYTHON SOFTWARE FOUNDATION LICENSE VERSION 2",
+    "PSF 2 0",
+)
+
+
+def _expression_contains_restricted_term(expression: str) -> bool:
+    """True iff a restricted term appears as a whole token sequence."""
+    padded = f" {expression} "
+    return any(f" {term} " in padded for term in RESTRICTED_ROW_LEVEL_TERMS)
 
 
 def normalize(value: object) -> str:
@@ -202,6 +227,9 @@ def is_row_approved(row: dict[str, object]) -> bool:
             "MIT AND Python-2.0",
         })
         return elected in _OVERRIDE_PERMITTED
+    expression = _normalize_expression(license_name)
+    if _expression_contains_restricted_term(expression):
+        return False
     return is_approved(license_name)
 
 
