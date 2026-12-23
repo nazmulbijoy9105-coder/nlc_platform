@@ -23,8 +23,7 @@ class ApplicabilityRule:
     notes: str = ""
 
 # ═════════════════════════════════════════════════════════════════════
-# APPLICABILITY MODEL — 41 candidate mappings (not legally verified)
-# APPLICABILITY MODEL — 41 declared product-scope policies
+# APPLICABILITY MODEL — 45 declared product-scope policies (not legally verified)
 # ═════════════════════════════════════════════════════════════════════
 
 APPLICABILITY_REGISTRY: dict[str, ApplicabilityRule] = {
