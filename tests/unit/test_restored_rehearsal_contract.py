@@ -25,7 +25,7 @@ def test_backup_restore_drill_uses_current_winter_river_upgrade_rehearsal():
     assert "NLC_RESTORED_REHEARSAL_DATABASE_URL" not in workflow
 
 
-def test_current_upgrade_rehearsal_targets_single_0148_head():
+def test_current_upgrade_rehearsal_targets_single_0149_head():
     script = (
         ROOT / "scripts" / "rehearse_neon_staging_upgrade.py"
     ).read_text(encoding="utf-8")
