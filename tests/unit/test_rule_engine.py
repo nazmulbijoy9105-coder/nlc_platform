@@ -477,17 +477,21 @@ class TestAnnualReturnRules:
         profile.verified_fact_context = context
         return profile
 
-    def test_AR001_triggers_single_year_default(self, rule_engine, build_profile):
-        """1 year of unfiled returns → AR-001 YELLOW."""
+    def test_AR001_unverified_share_capital_does_not_infer_default(self, rule_engine, build_profile):
+        """A self-reported backlog cannot replace Section 36 applicability evidence."""
         profile = build_profile(
             unfiled_returns_count=1,
             annual_return_filed=False,
         )
         output = rule_engine.evaluate(profile)
-        assert_flag_triggered(output, "AR-001")
+        flag = next(f for f in output.flags if f.rule_id == "AR-001")
+        assert flag.flag_code == "ANNUAL_LIST_APPLICABILITY_UNRESOLVED"
+        assert flag.state == RuleState.UNKNOWN
+        assert flag.eval_state == "UNKNOWN"
+        assert flag.score_impact == 0
 
-    def test_AR002_triggers_two_year_backlog(self, rule_engine, build_profile):
-        """2+ years unfiled → AR-002 RED."""
+    def test_AR002_backlog_is_non_scoring_lawyer_review(self, rule_engine, build_profile):
+        """A reported two-year backlog is review context, not a statutory breach."""
         profile = self._verify_share_capital(build_profile(
             unfiled_returns_count=2,
             annual_return_filed=False,
@@ -499,9 +503,8 @@ class TestAnnualReturnRules:
         assert flag.score_impact == 0
         assert flag.is_black_override is False
 
-    @pytest.mark.black
-    def test_AR003_triggers_three_year_backlog(self, rule_engine, build_profile):
-        """3+ years unfiled → AR-003 BLACK (strike-off risk)."""
+    def test_AR003_backlog_does_not_establish_strike_off(self, rule_engine, build_profile):
+        """A reported three-year backlog is not proof of Section 346 proceedings."""
         profile = self._verify_share_capital(build_profile(
             unfiled_returns_count=3,
             annual_return_filed=False,
@@ -1329,7 +1332,7 @@ class TestSection150Applicability:
         )
         assert_flag_not_triggered(rule_engine.evaluate(profile), "INC-007")
 
-    def test_verified_section_150_case_is_review_only(self, rule_engine, build_profile):
+    def test_partial_scope_section_150_candidate_is_not_emitted(self, rule_engine, build_profile):
         profile = build_profile(
             company_type="PUBLIC_LIMITED",
             section150_prospectus_issued=True,
@@ -1992,7 +1995,7 @@ class TestVerdictRegression:
         assert flag.score_impact == 0
 
 
-    def test_strike_off_risk_flag_escalates_band(self, rule_engine, build_profile):
+    def test_annual_return_backlog_does_not_escalate_risk_band(self, rule_engine, build_profile):
         profile = build_profile(unfiled_returns_count=2, has_share_capital=True)
         profile.verified_fact_keys = frozenset(
             set(profile.verified_fact_keys or ()) | {"has_share_capital"}
