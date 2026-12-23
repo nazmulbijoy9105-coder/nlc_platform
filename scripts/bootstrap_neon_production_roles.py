@@ -73,7 +73,7 @@ def main() -> int:
     with open(github_env, "a", encoding="utf-8") as stream:
         for key, value in role_urls.items():
             print(f"::add-mask::{value}")
-            stream.write(f"{key}={value}\\n")
+            stream.write(f"{key}={value}\n")
     print(
         "NLC least-privilege roles bootstrapped and direct role URIs exported "
         f"for selected production branch {expected_branch}."
