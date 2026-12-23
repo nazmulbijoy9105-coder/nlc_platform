@@ -45,6 +45,8 @@ def assess_scope_source_completeness(register: dict[str, Any], workpack: dict[st
         locator_rows = locator_check.get("provision_locators") or []
         locators_verified = (
             locator_check.get("status") == "LOCATOR_FOUND_IN_CAPTURED_TEXT"
+            and locator_check.get("source_id") == source_id
+            and locator_check.get("source_sha256") == digest
             and bool(locator_rows)
             and all(item.get("locator_found") is True for item in locator_rows)
         )
@@ -52,7 +54,12 @@ def assess_scope_source_completeness(register: dict[str, Any], workpack: dict[st
         mapped_source_id = rule_sources.get(rule_id)
         captured = sources.get(mapped_source_id) if mapped_source_id else None
         status = source.get("source_capture_status")
-        capture_present = bool(status) and status not in {"DOWNLOAD_FAILED", "NOT_CAPTURED", "MISSING", "REJECTED"}
+        captured_status = captured.get("capture_status") if captured else None
+        capture_present = (
+            status in CAPTURE_SUCCESS_STATUSES
+            and captured is not None
+            and captured_status == status
+        )
         if status:
             integrity_status_counts[status] = integrity_status_counts.get(status, 0) + 1
         if not (candidate_provisions and locators_verified and _nonempty(source_url) and _sha(digest)
@@ -72,6 +79,13 @@ def assess_scope_source_completeness(register: dict[str, Any], workpack: dict[st
         "legal_effect_established": False,
         "scoring_release_authorized": False,
     }
+
+
+# The only status accepted as "captured" for the 85-rule source gate.
+# Any other value (including typos or fabricated statuses) must fail closed.
+CAPTURE_SUCCESS_STATUSES = frozenset({
+    "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+})
 
 
 def _date(value: Any) -> bool:

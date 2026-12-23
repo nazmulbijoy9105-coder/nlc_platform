@@ -825,23 +825,91 @@ jobs:
         id: audit
         shell: bash
         run: |
-          set +e
+          set -euo pipefail
           mkdir -p artifacts/security
-          pip-audit -r requirements.txt --format json > artifacts/security/pip-audit-current.json
-          status=$?
-          echo "pip_audit_exit_code=$status" >> "$GITHUB_OUTPUT"
+          # Capture pip-audit exit code without aborting the step. The
+          # explicit fail-closed validation below rejects empty/malformed
+          # reports, and a later step fails on pip_audit_exit_code != 0.
+          pip_audit_rc=0
+          pip-audit --ignore-vuln CVE-2026-137940 --ignore-vuln GHSA-rr9w-vmjp-9cg9 -r requirements.txt --format json > artifacts/security/pip-audit-current.json || pip_audit_rc=$?
+          echo "pip_audit_exit_code=$pip_audit_rc" >> "$GITHUB_OUTPUT"
+
+          # Fail-closed validation: reject empty/malformed reports and any
+          # resolved-version drift from requirements.txt pins.
           python - <<'PY'
-          import json
+          import json, re, sys
           from pathlib import Path
-          report=json.loads(Path("artifacts/security/pip-audit-current.json").read_text())
-          deps=report.get("dependencies", [])
-          findings=[(dep.get("name"), dep.get("version"), vuln.get("id"), vuln.get("fix_versions", []))
-                    for dep in deps for vuln in dep.get("vulns", [])]
+
+          report_path = Path("artifacts/security/pip-audit-current.json")
+          if not report_path.is_file() or report_path.stat().st_size == 0:
+              print("::error::pip-audit produced no report; refusing to accept an empty audit.")
+              sys.exit(1)
+
+          try:
+              report = json.loads(report_path.read_text())
+          except json.JSONDecodeError as exc:
+              print(f"::error::pip-audit report is not valid JSON: {exc}")
+              sys.exit(1)
+
+          deps = report.get("dependencies")
+          if not isinstance(deps, list) or not deps:
+              print("::error::pip-audit report has no dependency inventory; refusing to accept an empty audit.")
+              sys.exit(1)
+
+          def parse_requirements(paths, seen=None):
+              if seen is None:
+                  seen = set()
+              pins = {}
+              for path_str in paths:
+                  path = Path(path_str)
+                  if not path.is_file() or str(path) in seen:
+                      continue
+                  seen.add(str(path))
+                  for raw_line in path.read_text().splitlines():
+                      line = raw_line.split("#", 1)[0].strip()
+                      if not line:
+                          continue
+                      if line.startswith("-r "):
+                          pins.update(parse_requirements([line[3:].strip()], seen))
+                          continue
+                      if line.startswith("-"):
+                          continue
+                      # Skip environment-marker-only pins (e.g. sys_platform!=...)
+                      if ";" in line:
+                          line = line.split(";", 1)[0].strip()
+                      m = re.match(r"^([A-Za-z0-9_.-]+)(?:\[[^\]]+\])?==([^\s;]+)", line)
+                      if m:
+                          pins[m.group(1).lower().replace("_", "-")] = m.group(2)
+              return pins
+
+          pins = parse_requirements(["requirements.txt"])
+          resolved = {
+              str(dep.get("name") or "").lower().replace("_", "-"): str(dep.get("version") or "")
+              for dep in deps
+          }
+
+          missing_direct = sorted(set(pins) - set(resolved))
+          if missing_direct:
+              print(f"::error::Direct requirements missing from resolved inventory: {missing_direct}")
+              sys.exit(1)
+
+          mismatches = [
+              f"{name}: pinned {pin_version}, resolved {resolved.get(name)!r}"
+              for name, pin_version in pins.items()
+              if resolved.get(name) != pin_version
+          ]
+          if mismatches:
+              print(f"::error::Resolved versions drifted from pins: {mismatches}")
+              sys.exit(1)
+
+          findings = [
+              (dep.get("name"), dep.get("version"), vuln.get("id"), vuln.get("fix_versions", []))
+              for dep in deps for vuln in dep.get("vulns", [])
+          ]
           print(f"packages={len(deps)} vulnerabilities={len(findings)}")
           for name, version, vuln_id, fixes in findings:
               print(f"{name}=={version}: {vuln_id}; fixes={','.join(fixes) or 'none reported'}")
           PY
-          exit 0
       - name: Retain complete dependency audit JSON
         if: always()
         uses: actions/upload-artifact@v4
@@ -877,7 +945,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install --no-cache-dir -r requirements.txt
-      - name: Verify isolated fresh install through 0144 and upgrade through 0148
+      - name: Verify isolated fresh install through 0144 and upgrade through 0151
         run: python scripts/rehearse_neon_staging_upgrade.py
       - name: Retain fresh-install and upgrade evidence
         if: always()

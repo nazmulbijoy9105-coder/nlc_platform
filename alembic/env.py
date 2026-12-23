@@ -252,6 +252,42 @@ def _atomic_release_migration_chain() -> bool:
     }
 
 
+
+def _in_controlled_chain(revision: str | None) -> bool:
+    """True iff the revision identifier sorts at or after the first controlled migration."""
+    return bool(revision) and str(revision) >= "0144"
+
+
+def _atomic_chain_applies_to(connection: Connection) -> bool:
+    """Return True only when the DB is at 0144+ AND the target head is 0144+.
+
+    Historical migrations (pre-0144) rely on per-migration transaction
+    boundaries — several force mid-migration commits. Running them inside one
+    atomic transaction breaks them. The atomic single-transaction mode is only
+    safe when the entire remaining migration range is inside the reviewed
+    0144-to-head release chain.
+    """
+    if not _atomic_release_migration_chain():
+        return False
+    from alembic.script import ScriptDirectory
+    script = ScriptDirectory.from_config(config)
+    heads = script.get_heads()
+    if len(heads) != 1:
+        return False
+    if not _in_controlled_chain(heads[0]):
+        return False
+    try:
+        row = connection.execute(
+            text("SELECT version_num FROM alembic_version ORDER BY version_num")
+        ).first()
+    except Exception:
+        # Fresh database: no alembic_version table yet.
+        return False
+    if row is None:
+        return False
+    return _in_controlled_chain(row[0])
+
+
 # ── OFFLINE MODE ──────────────────────────────────────────────────────
 def run_migrations_offline() -> None:
     """
@@ -412,7 +448,7 @@ def do_run_migrations(connection: Connection) -> None:
         include_object=include_object,
         compare_type=True,
         compare_server_default=True,
-        transaction_per_migration=not _atomic_release_migration_chain(),
+        transaction_per_migration=not _atomic_chain_applies_to(connection),
         # Alembic will create/drop enums correctly
         include_schemas=True,
     )

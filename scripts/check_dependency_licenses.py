@@ -79,7 +79,33 @@ VERIFIED_PACKAGE_LICENSES = {
     ("certifi", "2026.11.20", "MPL-2.0; Mozilla Public License 2.0 (MPL 2.0)"): "MPL-2.0",
     ("pyphen", "0.19.0", "GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1"): "MPL-1.1",
     ("python-dateutil", "2.9.0", "Apache Software License; BSD License; Dual License"): "BSD-3-Clause",
+    # Reviewed per docs/DEPENDENCY_LICENSE_POLICY.md line 89 (greenlet 3.3.1).
+    ("greenlet", "3.3.1", "MIT AND Python-2.0"): "MIT AND Python-2.0",
 }
+
+
+
+# Licenses accepted by the SPDX-style parser (is_approved) but restricted
+# by policy to exact package/version review (docs/DEPENDENCY_LICENSE_POLICY.md
+# line 28: "not a blanket approval of unversioned PSFL metadata"). Any row
+# whose License expression contains one of these terms must be matched by
+# VERIFIED_PACKAGE_LICENSES at row level; otherwise the row fails closed.
+RESTRICTED_ROW_LEVEL_TERMS = (
+    "PYTHON 2 0",
+    "PYTHON LICENSE VERSION 2",
+    "PYTHON SOFTWARE FOUNDATION LICENSE 2 0",
+    "PYTHON SOFTWARE FOUNDATION LICENSE VERSION 2",
+    # NOTE: PSF-2.0 (SPDX) is intentionally NOT restricted. It is a distinct
+    # SPDX identifier from Python-2.0 and is used by core Python-ecosystem
+    # packages (typing_extensions). The bot's P1 flagged Python-2.0 only;
+    # pre-C3 behaviour for PSF-2.0 is preserved.
+)
+
+
+def _expression_contains_restricted_term(expression: str) -> bool:
+    """True iff a restricted term appears as a whole token sequence."""
+    padded = f" {expression} "
+    return any(f" {term} " in padded for term in RESTRICTED_ROW_LEVEL_TERMS)
 
 
 def normalize(value: object) -> str:
@@ -201,8 +227,12 @@ def is_row_approved(row: dict[str, object]) -> bool:
         _OVERRIDE_PERMITTED = frozenset({
             "MPL-2.0", "MPL-1.1", "BSD-2-Clause", "BSD-3-Clause",
             "Apache-2.0", "MIT", "ISC",
+            "MIT AND Python-2.0",
         })
         return elected in _OVERRIDE_PERMITTED
+    expression = _normalize_expression(license_name)
+    if _expression_contains_restricted_term(expression):
+        return False
     return is_approved(license_name)
 
 

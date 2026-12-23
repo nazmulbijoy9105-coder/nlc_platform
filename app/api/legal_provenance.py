@@ -792,6 +792,12 @@ async def record_legal_proposition_approval(
     primary_source_ref = authority.get("primary_source_record_id") or (source_refs[0] if len(source_refs) == 1 else None)
     if not primary_source_ref:
         raise HTTPException(409, "A unique primary source record must be identified before legal approval.")
+    if primary_source_ref not in source_refs:
+        raise HTTPException(
+            409,
+            "primary_source_record_id must be listed in source_record_ids "
+            "(the authenticated source set) before legal approval.",
+        )
     mapping_result = await db.execute(
         text(
             "SELECT m.id, m.source_id, m.mapping_kind, m.provision_citation "
@@ -856,7 +862,11 @@ async def record_legal_proposition_approval(
     })
     auth_payload = {
         **payload,
-        "created_by": str(current_user.id),
+        # DO NOT overwrite created_by here. _source_authentication_is_current
+        # uses payload["created_by"] as source_creator_id to reject self-
+        # authentication. The approver is already recorded in
+        # adjudication["reviewer_id"] / adjudication["approved_by"], and a
+        # separate check above enforces approver != candidate author.
         "authority": authority,
         "temporal_versions": temporal_versions,
         "adjudication": adjudication,
@@ -1941,6 +1951,7 @@ async def preview_or_release_deadline(
         adjustment=cast(Literal["NONE", "FOLLOWING", "PRECEDING"], definition.adjustment),
         exclude_trigger_day=definition.exclude_trigger_day,
         approved=is_owner_approved,
+        deadline_direction=definition.deadline_direction or "AFTER_EVENT",
     )
     candidate = calculate_deadline_candidate(
         rule,
