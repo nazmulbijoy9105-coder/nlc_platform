@@ -669,6 +669,21 @@ class RescueService(BaseService[RescuePlan]):
 
         await self._acquire_database_write_fence()
 
+        # P1 fix: reload engagement_id from the DB after acquiring the fence.
+        # Two concurrent callers can both load RescuePlan(engagement_id=None)
+        # before either reaches the fence; without this reload, the second
+        # caller continues with its stale object and creates a duplicate
+        # engagement. The DB value is authoritative under the fence.
+        fresh_row = (
+            await self.db.execute(
+                select(RescuePlan.id, RescuePlan.engagement_id)
+                .where(RescuePlan.id == rescue_plan.id)
+            )
+        ).one_or_none()
+        if fresh_row is None:
+            raise ValueError("The rescue plan no longer exists.")
+        rescue_plan.engagement_id = fresh_row.engagement_id
+
         # Make the endpoint idempotent if the plan is already linked.
         if rescue_plan.engagement_id is not None:
             existing = await self.db.execute(
