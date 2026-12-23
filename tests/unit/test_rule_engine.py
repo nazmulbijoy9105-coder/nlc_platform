@@ -395,7 +395,9 @@ class TestAuditRules:
             first_auditor_appointment_date=date.today() - timedelta(days=100),
         )
         output = rule_engine.evaluate(profile)
-        flag = next(f for f in output.flags if f.rule_id == "AUD-001")
+        aud001_flags = [f for f in output.flags if f.rule_id == "AUD-001"]
+        assert len(aud001_flags) == 1
+        flag = aud001_flags[0]
         assert flag.state == RuleState.UNKNOWN
         assert flag.flag_code == "FIRST_AUDITOR_EVIDENCE_CONTRADICTORY"
         assert flag.eval_state == "UNKNOWN"
