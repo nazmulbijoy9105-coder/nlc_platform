@@ -1865,18 +1865,26 @@ class NLCRuleEngine:
                     "A verified appointment date conflicts with the recorded non-appointment status; reconcile the evidence before deadline evaluation.",
                 )
                 appointment_date_verified = False
+            # Contradiction takes precedence over either side of the disputed
+            # fact. Do not let verified absence metadata turn the same record
+            # into a non-appointment violation while its date says otherwise.
             absence_verified = (
-                appointment_evidence_verified
+                not contradictory_appointment_evidence
+                and appointment_evidence_verified
                 and c.first_auditor_appointed is False
                 and not appointment_date_verified
             )
-            status = evaluate_deadline(
-                "AUD-001",
-                deadline_event_date,
-                c.first_auditor_appointment_date if appointment_date_verified else None,
-                evaluation_timestamp=self.today,
-                filing_absence_verified=absence_verified,
-                event_type=event_type,
+            status = (
+                DeadlineStatus.INSUFFICIENT_DATA
+                if contradictory_appointment_evidence
+                else evaluate_deadline(
+                    "AUD-001",
+                    deadline_event_date,
+                    c.first_auditor_appointment_date if appointment_date_verified else None,
+                    evaluation_timestamp=self.today,
+                    filing_absence_verified=absence_verified,
+                    event_type=event_type,
+                )
             )
             if status == DeadlineStatus.VIOLATION:
                 due = deadline_due_date_for_rule("AUD-001", deadline_event_date, event_type=event_type)
