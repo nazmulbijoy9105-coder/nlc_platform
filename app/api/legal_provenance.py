@@ -862,7 +862,11 @@ async def record_legal_proposition_approval(
     })
     auth_payload = {
         **payload,
-        "created_by": str(current_user.id),
+        # DO NOT overwrite created_by here. _source_authentication_is_current
+        # uses payload["created_by"] as source_creator_id to reject self-
+        # authentication. The approver is already recorded in
+        # adjudication["reviewer_id"] / adjudication["approved_by"], and a
+        # separate check above enforces approver != candidate author.
         "authority": authority,
         "temporal_versions": temporal_versions,
         "adjudication": adjudication,
