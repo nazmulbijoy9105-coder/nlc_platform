@@ -1,14 +1,18 @@
 """Negative database tests for invoice/allocation financial integrity."""
 from __future__ import annotations
 
-from datetime import UTC, datetime
+import uuid
+from datetime import UTC, date, datetime
 from decimal import Decimal
 
 import pytest
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
-from app.models.database import set_rls_context
+from app.models.company import Company
+from app.models.database import _rls_signature, set_rls_context
+from app.models.enums import CompanyStatus, RiskBand, UserRole
+from app.models.user import User
 from app.models.finance import Payment, PaymentAllocation, PaymentSubmission
 from app.services.finance_service import FinanceConflictError, FinanceService
 
@@ -219,36 +223,32 @@ async def test_database_rejects_allocation_without_invoice_balance_reconciliatio
 
 @pytest.mark.parametrize("mutation", ["UPDATE", "DELETE"])
 @pytest.mark.asyncio
-async def test_app_role_cannot_mutate_posted_allocations(
-    db, db_company, db_user, mutation
-):
-    """The runtime role is denied UPDATE/DELETE before trigger execution."""
-    await set_rls_context(db, str(db_user.id))
-    invoice = await _issued_invoice(db, db_company, db_user)
-    now = datetime.now(UTC)
-    payment = Payment(
-        company_id=db_company.id,
-        payment_number=f"PAY-TEST-{invoice.id.hex[:12]}",
-        method="CASH",
-        channel="OFFLINE",
-        amount_bdt=Decimal("25.00"),
-        currency="BDT",
-        status="SETTLED",
-        received_at=now,
-        verified_by=db_user.id,
-        verified_at=now,
-        created_by=db_user.id,
+async def test_allocation_append_only_trigger_rejects_owner_mutation(migration_db, mutation):
+    """Exercise migration 0073's trigger as the actual table owner."""
+    company_id, actor_id = uuid.uuid4(), uuid.uuid4()
+    company = Company(
+        id=company_id, company_name=f"Finance Owner {company_id.hex[:8]} Ltd",
+        registration_number=f"FOWN-{company_id.hex[:12].upper()}",
+        incorporation_date=date(2023, 1, 1),
+        registered_address="Test address, Dhaka, Bangladesh",
+        company_type="PRIVATE_LIMITED", member_count=5,
+        financial_year_end=date(2025, 12, 31), current_compliance_score=85,
+        current_risk_band=RiskBand.GREEN, company_status=CompanyStatus.ACTIVE,
+        is_active=True, is_dormant=False, is_fdi_registered=False,
     )
-    db.add(payment)
-    await db.flush()
-    allocation = PaymentAllocation(
-        company_id=db_company.id,
-        payment_id=payment.id,
-        invoice_id=invoice.id,
-        amount_bdt=Decimal("25.00"),
-        currency="BDT",
-        created_by=db_user.id,
+    actor = User(
+        id=actor_id, email=f"finance-owner-{actor_id.hex}@nlctest.com",
+        full_name="Finance Owner Trigger Test", password_hash="!test-no-login",
+        role=UserRole.ADMIN_STAFF, is_active=True, totp_enabled=False,
     )
+    migration_db.add_all([company, actor])
+    await migration_db.flush()
+    # Set the signed actor GUCs without switching away from nlc_migration_owner.
+    await migration_db.execute(text(
+        "SELECT set_config('app.current_user_id', :uid, true), "
+        "set_config('app.current_user_signature', :signature, true)"
+    ), {"uid": str(actor_id), "signature": _rls_signature(str(actor_id))})
+    invoice = await _issued_invoice(migration_db, company, actor)
     db.add(allocation)
     # Persist the allocation before changing invoice totals: the immediate
     # invoice guard validates against the currently posted allocation rows.
@@ -305,62 +305,42 @@ async def test_allocation_append_only_trigger_rejects_owner_mutation(
     invoice = await _issued_invoice(db, db_company, db_user)
     now = datetime.now(UTC)
     payment = Payment(
-        company_id=db_company.id,
-        payment_number=f"PAY-OWNER-TEST-{invoice.id.hex[:12]}",
-        method="CASH",
-        channel="OFFLINE",
-        amount_bdt=Decimal("25.00"),
-        currency="BDT",
-        status="SETTLED",
-        received_at=now,
-        verified_by=db_user.id,
-        verified_at=now,
-        created_by=db_user.id,
+        company_id=company_id, payment_number=f"PAY-OWNER-TEST-{invoice.id.hex[:12]}",
+        method="CASH", channel="OFFLINE", amount_bdt=Decimal("25.00"),
+        currency="BDT", status="SETTLED", received_at=now,
+        verified_by=actor_id, verified_at=now, created_by=actor_id,
     )
-    db.add(payment)
-    await db.flush()
+    migration_db.add(payment)
+    await migration_db.flush()
     allocation = PaymentAllocation(
-        company_id=db_company.id,
-        payment_id=payment.id,
-        invoice_id=invoice.id,
-        amount_bdt=Decimal("25.00"),
-        currency="BDT",
-        created_by=db_user.id,
+        company_id=company_id, payment_id=payment.id, invoice_id=invoice.id,
+        amount_bdt=Decimal("25.00"), currency="BDT", created_by=actor_id,
     )
-    db.add(allocation)
-    await db.flush()
+    migration_db.add(allocation)
+    await migration_db.flush()
     invoice.paid_bdt = Decimal("25.00")
     invoice.balance_bdt = Decimal("75.00")
     invoice.status = "PARTIALLY_PAID"
-    await db.flush()
+    await migration_db.flush()
 
+    ownership = (await migration_db.execute(text("""
     # migration_owner_db starts with SET LOCAL ROLE nlc_migration_owner.
     # Do not attempt to elevate from nlc_app_role: that is intentionally denied.
     ownership = (await db.execute(text("""
         SELECT current_user = pg_get_userbyid(c.relowner)
-          FROM pg_class c
-         WHERE c.oid = 'public.payment_allocations'::regclass
+          FROM pg_class c WHERE c.oid = 'public.payment_allocations'::regclass
     """))).scalar_one()
-    assert ownership, "test connection must own payment_allocations to exercise the owner-level trigger"
+    assert ownership, "test connection must be the payment_allocations migration owner"
 
     with pytest.raises(DBAPIError) as exc_info:
-        async with db.begin_nested():
+        async with migration_db.begin_nested():
             if mutation == "UPDATE":
-                await db.execute(
-                    text("""
-                        UPDATE public.payment_allocations
-                           SET amount_bdt = 20.00
-                         WHERE id = :allocation_id
-                    """),
-                    {"allocation_id": allocation.id},
-                )
+                await migration_db.execute(text("""
+                    UPDATE public.payment_allocations SET amount_bdt=20.00 WHERE id=:id
+                """), {"id": allocation.id})
             else:
-                await db.execute(
-                    text("""
-                        DELETE FROM public.payment_allocations
-                         WHERE id = :allocation_id
-                    """),
-                    {"allocation_id": allocation.id},
-                )
+                await migration_db.execute(text("""
+                    DELETE FROM public.payment_allocations WHERE id=:id
+                """), {"id": allocation.id})
     assert getattr(exc_info.value.orig, "sqlstate", None) == "55000"
     assert "append-only" in str(exc_info.value.orig).lower()

@@ -38,6 +38,8 @@ from app.compliance.fact_provenance import (
     fact_freshness_max_age_days,
     fact_freshness_status,
     is_internal_profile_fact_key,
+    verified_document_fact_keys,
+    resolve_company_fact_tips,
     resolve_current_fact_versions,
     verified_authoritative_fact_keys,
 )
@@ -628,6 +630,14 @@ class ComplianceService(BaseService[ComplianceFlag]):
             for field in dataclass_fields(CompanyProfile)
             if not is_internal_profile_fact_key(field.name)
         } - {"company_id", "company_name"}
+        # Compliance and rescue share one fact-chain resolver and ambiguity policy.
+        current_facts = list(
+            resolve_company_fact_tips(
+                fact_result.scalars().all(),
+                profile_field_names=profile_field_names,
+            ).values()
+        )
+        used_facts = []
         for fact in current_facts:
             if fact.fact_key in profile_field_names:
                 if fact.fact_key in {"first_agm_date", "last_agm_date", "agm_count"}:
@@ -1444,6 +1454,10 @@ class ComplianceService(BaseService[ComplianceFlag]):
                     flag.description if approved
                     else "Internal review signal only. No legal conclusion, breach, liability, penalty or compliance status is determined."
                 )
+                # Catalogue revision is distinct from the engine version.
+                existing_flag.rule_version = flag.rule_version or "UNBOUND"
+                existing_flag.flag_code = getattr(flag, "flag_code", None) or flag.rule_id
+                existing_flag.detail = getattr(flag, "detail", None)
                 # ComplianceFlag.rule_version is the catalogue revision; engine_version
                 # is stored on the evaluation run separately.
                 existing_flag.rule_version = flag.rule_version
@@ -1462,6 +1476,8 @@ class ComplianceService(BaseService[ComplianceFlag]):
                     id=uuid.uuid4(),
                     company_id=company_id,
                     rule_id=flag.rule_id,
+                    rule_version=flag.rule_version or "UNBOUND",
+                    flag_code=getattr(flag, "flag_code", None) or flag.rule_id,
                     rule_version=flag.rule_version,
                     flag_code=flag.rule_id,
                     statutory_basis=(

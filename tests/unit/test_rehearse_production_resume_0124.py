@@ -25,7 +25,7 @@ def test_0112_to_0128_script_exists_parses_and_imports():
 
 def test_rehearsal_revision_constants_are_pinned_to_the_full_path():
     assert rehearsal.START_REVISION == "0112_runtime_acl_and_alembic_rls"
-    assert rehearsal.HEAD_REVISION == "0132_merge_legal_traceability_and_candidate_ledger"
+    assert rehearsal.HEAD_REVISION == "0133_agm_multi_extraordinary"
     assert rehearsal.AGM_PRE_0125_REVISION == "0124_restore_85_rule_catalogue_parity"
     assert rehearsal.AGM_POST_0125_REVISION == "0125_reconcile_agm001_statutory_basis"
     assert rehearsal.AGM_POST_0126_REVISION == "0126_score_independent_rescue_workflow"

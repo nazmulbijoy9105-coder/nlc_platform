@@ -25,6 +25,16 @@ def upgrade() -> None:
         WHERE is_active IS TRUE
           AND verification_status = 'VERIFIED'
     """)
+    # Revision 0086 requires this login to exist on every upgraded database.
+    # Use static DDL with the asyncpg-backed migration runner.
+    op.execute("GRANT USAGE ON SCHEMA audit TO nlc_ci_audit_role")
+    op.execute(
+        "REVOKE ALL PRIVILEGES ON TABLE audit.active_legal_rule_ids "
+        "FROM PUBLIC, nlc_ci_audit_role"
+    )
+    op.execute(
+        "GRANT SELECT ON TABLE audit.active_legal_rule_ids TO nlc_ci_audit_role"
+    )
 
 
 def downgrade() -> None:

@@ -23,6 +23,8 @@ from canonical_architecture.rjsc_scope import (
 )
 from canonical_architecture.scoring_spec import SCORING_SPEC_VERSION
 
+from canonical_architecture.scoring_spec import SCORING_SPEC_VERSION
+
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 _UNMAPPED_SOURCE = "ENGINE_FINDING_WITHOUT_ACTIVE_CATALOGUE_RULE"
 UNRELEASED_REASON_GATE_CLOSED = "LEGAL_SCORE_RELEASE_GATE_CLOSED"
@@ -257,6 +259,7 @@ def evaluation_run_integrity_problems(run: Any) -> list[str]:
 
     engine_version = getattr(run, "engine_version", None)
     score_breakdown_snapshot = getattr(run, "score_breakdown_snapshot", None)
+    engine_version = getattr(run, "engine_version", None)
     evaluation_status = getattr(run, "evaluation_status", None)
     if score_breakdown_snapshot is None and evaluation_status == "NOT_RELEASED":
         # Mixed-version rollout compatibility: old writers persisted NULL for
@@ -284,6 +287,10 @@ def evaluation_run_integrity_problems(run: Any) -> list[str]:
             # A withheld evaluation is auditable without fabricating a score.
             # Keep this envelope deliberately minimal: no deductions, module
             # scores, raw total, coverage or inferred risk classification.
+            legacy_unversioned_fields = {
+                "status", "reason", "score", "risk_band", "scoring_data",
+            }
+            legacy_v1_fields = legacy_unversioned_fields | {"snapshot_schema_version"}
             # Allowed shapes:
             #   schema 1 + legacy keys only, OR
             #   schema 1 + versioned keys (engine/rjsc/scoring_spec/ilrmf).
@@ -300,6 +307,10 @@ def evaluation_run_integrity_problems(run: Any) -> list[str]:
             }
             schema_version = score_breakdown_snapshot.get("snapshot_schema_version")
             snapshot_keys = set(score_breakdown_snapshot)
+            valid_legacy_shape = (
+                schema_version is None and snapshot_keys == legacy_unversioned_fields
+            )
+            valid_v1_shape = (
 
             # Strict shape: only exact allowed key sets, and schema must be int 1.
             # Any extra key (raw_total, category_deductions, ...), wrong type for
@@ -309,6 +320,24 @@ def evaluation_run_integrity_problems(run: Any) -> list[str]:
                 and schema_version == 1
                 and snapshot_keys in (legacy_v1_fields, versioned_fields)
             )
+            valid_v2_shape = (
+                type(schema_version) is int
+                and schema_version == 2
+                and snapshot_keys == versioned_fields
+            )
+            if (
+                not (valid_legacy_shape or valid_v1_shape or valid_v2_shape)
+                or (
+                    not valid_legacy_shape
+                    and snapshot_keys != legacy_v1_fields
+                    and (
+                        score_breakdown_snapshot.get("engine_version") != engine_version
+                        or score_breakdown_snapshot.get("rjsc_scope_version") != RJSC_SCOPE_VERSION
+                        or score_breakdown_snapshot.get("scoring_spec_version") != SCORING_SPEC_VERSION
+                        or not isinstance(score_breakdown_snapshot.get("ilrmf_version"), str)
+                        or not score_breakdown_snapshot.get("ilrmf_version")
+                    )
+                )
 
             version_fields_ok = True
             if snapshot_keys == versioned_fields:

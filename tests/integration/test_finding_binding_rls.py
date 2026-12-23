@@ -319,6 +319,8 @@ async def test_nonempty_evidence_manifest_matches_database_rows_at_commit(db):
         financial_year_end=date(2025, 12, 31),
     ))
     await db.flush()
+    db.add(CompanyUserAccess(company_id=company_id, user_id=user_id, can_edit=True, can_view_financials=True, is_active=True, granted_by=user_id))
+    await db.flush()
     db.add(CompanyUserAccess(
         company_id=company_id,
         user_id=user_id,
@@ -582,6 +584,8 @@ async def test_flag_evaluation_finding_and_evidence_rollback_atomically(db):
                 financial_year_end=date(2025, 12, 31),
             ))
             await db.flush()
+            db.add(CompanyUserAccess(company_id=company_id, user_id=user_id, can_edit=True, can_view_financials=True, is_active=True, granted_by=user_id))
+            await db.flush()
             db.add(CompanyUserAccess(
                 company_id=company_id,
                 user_id=user_id,
@@ -669,6 +673,7 @@ async def test_flag_evaluation_finding_and_evidence_rollback_atomically(db):
     except RuntimeError as exc:
         assert "intentional rollback" in str(exc)
 
+    await set_admin_context(db)
     for table, column, value in (
         ("companies", "id", company_id),
         ("compliance_flags", "id", flag_id),

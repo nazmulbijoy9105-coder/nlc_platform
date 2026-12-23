@@ -23,7 +23,7 @@ import uuid
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 
-import httpx
+from app.core.http_transport import create_http_session
 from sqlalchemy import select
 
 from app.core.config import get_settings
@@ -327,10 +327,16 @@ class DocumentService(BaseService[Document]):
         if doc.ai_generated and not doc.human_approved:
             raise ValueError("AI Constitution violation: Unapproved AI document cannot be rendered to PDF.")
 
+        from app.services.pdf_render import require_pdf_renderer_parity
+
+        # Production PDF delivery stays disabled until the renderer parity suite
+        # is verified and the release gate is deliberately opened in code.
+        require_pdf_renderer_parity()
+
         # Download current content from S3
         content = await _download_from_s3(doc.s3_key, self._settings)
 
-        # Generate PDF via WeasyPrint
+        # Generate PDF via the shared Chromium renderer
         pdf_bytes = await _render_pdf(content, doc.title, self._settings)
 
         # Upload PDF to S3
@@ -406,14 +412,15 @@ async def _call_openai(system_prompt: str, user_prompt: str, settings) -> str:
         "max_tokens":   4096,
         "temperature":  0.1,   # Low temp for legal docs
     }
-    async with httpx.AsyncClient(timeout=settings.ai_request_timeout_seconds) as client:
-        resp = await client.post(
+    async with create_http_session(settings.ai_request_timeout_seconds) as client:
+        async with client.post(
             "https://api.openai.com/v1/chat/completions",
             headers=headers,
             json=payload,
-        )
-        resp.raise_for_status()
-        return resp.json()["choices"][0]["message"]["content"]  # type: ignore
+        ) as response:
+            response.raise_for_status()
+            result = await response.json()
+            return result["choices"][0]["message"]["content"]  # type: ignore
 
 
 async def _call_anthropic(system_prompt: str, user_prompt: str, settings) -> str:
@@ -429,14 +436,15 @@ async def _call_anthropic(system_prompt: str, user_prompt: str, settings) -> str
         "system":     system_prompt,
         "messages":   [{"role": "user", "content": user_prompt}],
     }
-    async with httpx.AsyncClient(timeout=settings.ai_request_timeout_seconds) as client:
-        resp = await client.post(
+    async with create_http_session(settings.ai_request_timeout_seconds) as client:
+        async with client.post(
             "https://api.anthropic.com/v1/messages",
             headers=headers,
             json=payload,
-        )
-        resp.raise_for_status()
-        return resp.json()["content"][0]["text"]  # type: ignore
+        ) as response:
+            response.raise_for_status()
+            result = await response.json()
+            return result["content"][0]["text"]  # type: ignore
 
 
 async def _call_local_llm(system_prompt: str, user_prompt: str, settings) -> str:
@@ -449,13 +457,14 @@ async def _call_local_llm(system_prompt: str, user_prompt: str, settings) -> str
         ],
         "stream": False,
     }
-    async with httpx.AsyncClient(timeout=settings.ai_request_timeout_seconds) as client:
-        resp = await client.post(
+    async with create_http_session(settings.ai_request_timeout_seconds) as client:
+        async with client.post(
             f"{settings.local_llm_base_url}/api/chat",
             json=payload,
-        )
-        resp.raise_for_status()
-        return resp.json()["message"]["content"]  # type: ignore
+        ) as response:
+            response.raise_for_status()
+            result = await response.json()
+            return result["message"]["content"]  # type: ignore
 
 
 async def _log_ai_call(
@@ -608,11 +617,10 @@ async def _presign_s3_url(s3_key: str, settings) -> str:
 
 async def _render_pdf(content: str, title: str, settings) -> bytes:
     """
-    Render document content to PDF using WeasyPrint.
-    Uses NLC branded templates.
+    Render the configured NLC document template through the shared Chromium
+    renderer. Jinja autoescaping protects tenant-controlled title and content.
     """
     import jinja2
-    import weasyprint
 
     loader = jinja2.FileSystemLoader(settings.pdf_template_path)
     env = jinja2.Environment(loader=loader, autoescape=True)
@@ -620,18 +628,17 @@ async def _render_pdf(content: str, title: str, settings) -> bytes:
     try:
         template = env.get_template("document.html")
     except jinja2.TemplateNotFound:
-        # Fallback minimal template
         from html import escape
 
-        # The fallback is assembled as an HTML string rather than rendered by
-        # Jinja, so escape all untrusted text before interpolating it.
         safe_title = escape(str(title), quote=True)
         safe_content = escape(str(content), quote=True)
         html = f"""
-        <html><head><style>
-          body {{ font-family: Arial, sans-serif; padding: 40px; }}
+        <!doctype html>
+        <html lang="bn"><head><meta charset="utf-8"><style>
+          @page {{ size: A4; margin: 20mm; }}
+          body {{ font-family: "Noto Sans Bengali", "Noto Sans", sans-serif; }}
           h1 {{ color: #1a1a2e; }}
-          pre {{ white-space: pre-wrap; }}
+          pre {{ white-space: pre-wrap; overflow-wrap: anywhere; }}
         </style></head>
         <body>
           <h1>{safe_title}</h1>
@@ -646,5 +653,6 @@ async def _render_pdf(content: str, title: str, settings) -> bytes:
     else:
         html = template.render(title=title, content=content)
 
-    pdf = weasyprint.HTML(string=html).write_pdf()
-    return pdf  # type: ignore
+    from app.services.pdf_render import render_html_to_pdf_async
+
+    return await render_html_to_pdf_async(html)

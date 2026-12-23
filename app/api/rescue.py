@@ -252,6 +252,12 @@ async def create_rescue_plan(
     profile = CompanyProfile(**_company_profile_kwargs(profile_data, CompanyProfile))
 
     from dataclasses import fields as dataclass_fields
+    from app.models.company_fact import CompanyFact
+    from app.compliance.fact_provenance import (
+        business_date_today, coerce_company_profile_fact_value,
+        fact_freshness_status, verified_document_fact_keys,
+        is_internal_profile_fact_key, resolve_company_fact_tips,
+    )
     fact_rows = list((await db.execute(
         select(CompanyFact).where(CompanyFact.company_id == body.company_id)
     )).scalars().all())
@@ -259,6 +265,12 @@ async def create_rescue_plan(
         item.name for item in dataclass_fields(CompanyProfile)
         if not is_internal_profile_fact_key(item.name)
     } - {"company_id", "company_name"}
+    try:
+        current_facts = list(
+            resolve_company_fact_tips(fact_rows, profile_field_names=profile_fields).values()
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     grouped_facts: dict[str, list[CompanyFact]] = {}
     for fact in fact_rows:
         grouped_facts.setdefault(fact.fact_key, []).append(fact)
