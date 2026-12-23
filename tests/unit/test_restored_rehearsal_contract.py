@@ -32,4 +32,4 @@ def test_current_upgrade_rehearsal_targets_single_0148_head():
 
     assert 'PROJECT_ID = "winter-river-11333171"' in script
     assert 'PARENT_BRANCH_ID = "br-sweet-grass-bi0r2b5e"' in script
-    assert 'EXPECTED_HEAD = "0148_director_event_date_provenance"' in script
+    assert 'EXPECTED_HEAD = "0149_sync_canonical_rule_definitions"' in script
