@@ -358,7 +358,9 @@ class TestComplianceService:
         # release pause withholds the score; counsel review is tracked separately.
         assert result["score"] is None
         assert result["risk_band"] == "NOT_EVALUATED"
-        assert result["legal_evaluation_status"] == "NOT_EVALUATED_PRODUCT_SCORING_DISABLED"
+        # The evaluator reports the more specific applicability hold when
+        # that gate is unresolved, while score/risk publication remains closed.
+        assert result["legal_evaluation_status"] == "NOT_EVALUATED_APPLICABILITY_UNRESOLVED"
         assert len(result["review_findings"]) == 1
         assert result["review_findings"][0]["rule_id"] == "AGM-001"
 
@@ -1454,6 +1456,13 @@ def test_rule_evaluator_scores_only_with_synthetic_persisted_legal_authorization
         legal_proposition,
         "assess_proposition_application",
         lambda *_args, **_kwargs: {"status": "READY_FOR_RULE_EVALUATION"},
+    )
+    # This isolated scoring-path test supplies a synthetic, already-reviewed
+    # applicability disposition as well as the proposition/temporal approvals.
+    monkeypatch.setattr(
+        engine_module,
+        "is_private_limited_rule_assessment_eligible",
+        lambda _rule_id: True,
     )
     profile = engine_module.CompanyProfile(
         company_id="integration-counsel-gate",
