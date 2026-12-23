@@ -44,7 +44,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
       NEON_PROJECT_ID: winter-river-11333171
       NEON_PARENT_BRANCH_ID: br-sweet-grass-bi0r2b5e
       NEON_TARGET_BRANCH_ID: br-bitter-snow-biwv3hzg
@@ -62,6 +61,8 @@ jobs:
       - name: Validate migration runner
         run: python -m py_compile scripts/rehearse_neon_staging_fresh_install.py alembic/env.py
       - name: Apply current migration head 0149 to the dedicated non-production child and verify inventory, roles, RLS and direct app-role login connectivity
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
         run: python scripts/rehearse_neon_staging_fresh_install.py
       - name: Upload persistent schema build report
         if: always() && hashFiles('artifacts/neon-staging-fresh-install-rehearsal.json') != ''
