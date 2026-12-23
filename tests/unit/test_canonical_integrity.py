@@ -422,7 +422,7 @@ def test_seed_statutory_basis_matches_engine_call_for_same_rule():
                 "AUD-001",
                 event_type=CalendarEventType.AUDITOR_APPOINTMENT,
             )
-            assert "__deadline_definition_statutory_section__" in engine_bases
+            assert _normalise_basis("__deadline_definition_statutory_section__") in engine_bases
             assert definition is not None
             assert seed_basis == _normalise_basis(definition.statutory_section)
             continue
