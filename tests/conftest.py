@@ -718,14 +718,30 @@ def rule_engine(monkeypatch):
     # their defining module, not the engine module (which no longer exports
     # incidental aliases). This fixture is test-only; production still uses
     # persisted legal-proposition snapshots and the real approval gate.
-    monkeypatch.setattr(
-        legal_proposition_module,
-        "proposition_authorization_status",
-        lambda _rule_id, **_kwargs: {
+    def _synthetic_proposition_authorization_status(rule_id, **kwargs):
+        # The synthetic fixture may authorize only propositions explicitly
+        # present in the profile's test registry. Tests that remove the
+        # persisted snapshot must exercise the real fail-closed boundary.
+        registry = kwargs.get("proposition_registry")
+        require_persisted = kwargs.get("require_persisted", False)
+        if require_persisted and (
+            not isinstance(registry, dict) or rule_id not in registry
+        ):
+            return {
+                "status": "NOT_FOUND",
+                "authorized": False,
+                "reason": "PERSISTED_PROPOSITION_NOT_FOUND",
+            }
+        return {
             "status": "AUTHORIZED",
             "authorized": True,
             "reason": "SYNTHETIC_TEST_FIXTURE",
-        },
+        }
+
+    monkeypatch.setattr(
+        legal_proposition_module,
+        "proposition_authorization_status",
+        _synthetic_proposition_authorization_status,
     )
     monkeypatch.setattr(
         legal_proposition_module,
