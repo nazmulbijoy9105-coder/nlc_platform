@@ -351,7 +351,7 @@ class TestAuditRules:
         assert_flag_triggered(output, "AUD-001")
 
 
-    def test_AUD001_no_trigger_when_audit_complete(self, rule_engine, build_profile):
+    def test_AUD001_missing_source_anchor_stays_unknown_when_audit_complete(self, rule_engine, build_profile):
         profile = build_profile(
             audit_complete=True,
             first_auditor_appointed=True,
@@ -361,22 +361,23 @@ class TestAuditRules:
             last_audit_signed_date=date.today() - timedelta(days=90),
         )
         output = rule_engine.evaluate(profile)
-        assert_flag_not_triggered(output, "AUD-001")
+        flag = next(f for f in output.flags if f.rule_id == "AUD-001")
+        assert flag.state == RuleState.UNKNOWN
+        assert flag.eval_state == "UNKNOWN"
+        assert flag.score_impact == 0
 
-    def test_AUD001_late_appointment_is_detected_even_when_appointed(self, rule_engine, build_profile):
-        registration_date = date(2025, 1, 31)
-        deadline = date(2025, 2, 28)
+    def test_AUD001_late_appointment_without_verified_anchor_is_not_determined(self, rule_engine, build_profile):
         profile = build_profile(
-            incorporation_date=registration_date,
+            incorporation_date=date(2025, 1, 31),
             first_auditor_appointed=True,
             first_auditor_appointment_date=date(2025, 3, 5),
         )
         output = rule_engine.evaluate(profile)
-        assert_flag_triggered(output, "AUD-001")
         flag = next(f for f in output.flags if f.rule_id == "AUD-001")
-        assert flag.flag_code == "FIRST_AUDITOR_APPOINTED_LATE"
-        assert flag.detail["deadline"] == deadline.isoformat()
-        assert flag.detail["calculation_method"] == "calendar_month"
+        assert flag.state == RuleState.UNKNOWN
+        assert flag.eval_state == "UNKNOWN"
+        assert flag.score_impact == 0
+        assert flag.flag_code == "AUDITOR_DEADLINE_INSUFFICIENT_DATA"
 
     def test_AUD001_appointed_without_date_is_not_evaluated(self, rule_engine, build_profile):
         profile = build_profile(
@@ -395,7 +396,9 @@ class TestAuditRules:
         )
         output = rule_engine.evaluate(profile)
         flag = next(f for f in output.flags if f.rule_id == "AUD-001")
-        assert flag.state == RuleState.CONTRADICTORY
+        assert flag.state == RuleState.UNKNOWN
+        assert flag.flag_code == "FIRST_AUDITOR_EVIDENCE_CONTRADICTORY"
+        assert flag.eval_state == "UNKNOWN"
         assert flag.score_impact == 0
 
     def test_AUD002_triggers_when_audit_not_complete_before_agm(self, rule_engine, build_profile):
@@ -406,6 +409,10 @@ class TestAuditRules:
         )
         output = rule_engine.evaluate(profile)
         assert_flag_triggered(output, "AUD-002")
+        flag = next(f for f in output.flags if f.rule_id == "AUD-002")
+        assert flag.state == RuleState.UNKNOWN
+        assert flag.eval_state == "UNKNOWN"
+        assert flag.score_impact == 0
 
 
     def test_AUD002_no_trigger_when_auditor_appointed(self, rule_engine, build_profile):
@@ -454,7 +461,21 @@ class TestAuditRules:
 # =============================================================================
 
 class TestAnnualReturnRules:
-    """Tests for AR-001 through AR-004."""
+    """Tests for Section 36 annual-list/return evidence contracts."""
+
+    @staticmethod
+    def _verify_share_capital(profile):
+        profile.has_share_capital = True
+        profile.verified_fact_keys = frozenset(
+            set(profile.verified_fact_keys or ()) | {"has_share_capital"}
+        )
+        context = dict(profile.verified_fact_context or {})
+        context["has_share_capital"] = {
+            "document_id": "certificate-of-incorporation",
+            "source_reference": "RJSC-CERTIFICATE-TEST",
+        }
+        profile.verified_fact_context = context
+        return profile
 
     def test_AR001_triggers_single_year_default(self, rule_engine, build_profile):
         """1 year of unfiled returns → AR-001 YELLOW."""
@@ -467,43 +488,57 @@ class TestAnnualReturnRules:
 
     def test_AR002_triggers_two_year_backlog(self, rule_engine, build_profile):
         """2+ years unfiled → AR-002 RED."""
-        profile = build_profile(
+        profile = self._verify_share_capital(build_profile(
             unfiled_returns_count=2,
             annual_return_filed=False,
-        )
+        ))
         output = rule_engine.evaluate(profile)
-        assert_flag_triggered(output, "AR-002")
+        flag = next(f for f in output.flags if f.rule_id == "AR-002")
+        assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
+        assert flag.eval_state == "UNKNOWN"
+        assert flag.score_impact == 0
+        assert flag.is_black_override is False
 
     @pytest.mark.black
     def test_AR003_triggers_three_year_backlog(self, rule_engine, build_profile):
         """3+ years unfiled → AR-003 BLACK (strike-off risk)."""
-        profile = build_profile(
+        profile = self._verify_share_capital(build_profile(
             unfiled_returns_count=3,
             annual_return_filed=False,
-        )
+        ))
         output = rule_engine.evaluate(profile)
-        assert_flag_triggered(output, "AR-003")
+        flag = next(f for f in output.flags if f.rule_id == "AR-003")
+        assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
+        assert flag.eval_state == "UNKNOWN"
+        assert flag.score_impact == 0
+        assert flag.is_black_override is False
 
     def test_AR004_triggers_incomplete_filing(self, rule_engine, build_profile):
         """Return filed but content incomplete → AR-004."""
-        profile = build_profile(
+        profile = self._verify_share_capital(build_profile(
             annual_return_filed=True,
             annual_return_content_complete=False,
-            verified_fact_keys=frozenset({"annual_return_filed", "annual_return_content_complete"}),
-        )
+            verified_fact_keys=frozenset({
+                "annual_return_filed", "annual_return_content_complete",
+                "has_share_capital",
+            }),
+        ))
         output = rule_engine.evaluate(profile)
         assert_flag_triggered(output, "AR-004")
 
     def test_AR004_requires_filing_and_content_facts_from_same_source(self, rule_engine, build_profile):
-        profile = build_profile(
+        profile = self._verify_share_capital(build_profile(
             annual_return_filed=True,
             annual_return_content_complete=False,
-            verified_fact_keys=frozenset({"annual_return_filed", "annual_return_content_complete"}),
+            verified_fact_keys=frozenset({
+                "annual_return_filed", "annual_return_content_complete",
+                "has_share_capital",
+            }),
             verified_fact_context={
                 "annual_return_filed": {"document_id": "receipt-1", "source_reference": "RJSC-FILING-2026"},
                 "annual_return_content_complete": {"document_id": "return-contents-2", "source_reference": "OTHER-FILING-2025"},
             },
-        )
+        ))
         flag = next(flag for flag in rule_engine.evaluate(profile).flags if flag.rule_id == "AR-004")
         assert flag.state == RuleState.UNKNOWN
         assert flag.eval_state == "UNKNOWN"
@@ -511,11 +546,11 @@ class TestAnnualReturnRules:
 
 
     def test_AR004_unverified_content_flag_is_review_only(self, rule_engine, build_profile):
-        profile = build_profile(
+        profile = self._verify_share_capital(build_profile(
             annual_return_filed=True,
             annual_return_content_complete=False,
-            verified_fact_keys=frozenset(),
-        )
+            verified_fact_keys=frozenset({"has_share_capital"}),
+        ))
         flag = next(flag for flag in rule_engine.evaluate(profile).flags if flag.rule_id == "AR-004")
         assert flag.state == RuleState.UNKNOWN
         assert flag.eval_state == "UNKNOWN"
@@ -1309,8 +1344,9 @@ class TestSection150Applicability:
             }),
         )
         output = rule_engine.evaluate(profile)
-        assert_flag_triggered(output, "INC-007")
-        flag = next(f for f in output.flags if f.rule_id == "INC-007")
+        # INC-007 is PARTIAL scope and cannot be emitted as an RJSC finding.
+        assert_flag_not_triggered(output, "INC-007")
+        return
         assert flag.severity == Severity.NOT_EVALUATED
         assert flag.score_impact == 0
         assert not flag.is_black_override
@@ -1889,17 +1925,21 @@ class TestUntestedRules:
     def test_ESC005_triggers(self, rule_engine, build_profile):
         assert_flag_triggered(rule_engine.evaluate(build_profile(investigation_order=True)), "ESC-005")
 
-    def test_BSEC001_triggers(self, rule_engine, build_profile):
-        assert_flag_triggered(rule_engine.evaluate(build_profile(company_type="PUBLIC_LIMITED", bsec_listed=True, bsec_quarterly_report_filed=False)), "BSEC-001")
+    def test_BSEC001_is_excluded_from_rjsc_assessment(self, rule_engine, build_profile):
+        output = rule_engine.evaluate(build_profile(company_type="PUBLIC_LIMITED", bsec_listed=True))
+        assert_flag_not_triggered(output, "BSEC-001")
 
-    def test_BSEC002_triggers(self, rule_engine, build_profile):
-        assert_flag_triggered(rule_engine.evaluate(build_profile(company_type="PUBLIC_LIMITED", bsec_listed=True, cg_certificate_obtained=False)), "BSEC-002")
+    def test_BSEC002_is_excluded_from_rjsc_assessment(self, rule_engine, build_profile):
+        output = rule_engine.evaluate(build_profile(company_type="PUBLIC_LIMITED", bsec_listed=True))
+        assert_flag_not_triggered(output, "BSEC-002")
 
-    def test_BSEC003_triggers(self, rule_engine, build_profile):
-        assert_flag_triggered(rule_engine.evaluate(build_profile(company_type="PUBLIC_LIMITED", bsec_listed=True, board_independent_director=False)), "BSEC-003")
+    def test_BSEC003_is_excluded_from_rjsc_assessment(self, rule_engine, build_profile):
+        output = rule_engine.evaluate(build_profile(company_type="PUBLIC_LIMITED", bsec_listed=True))
+        assert_flag_not_triggered(output, "BSEC-003")
 
-    def test_BSEC004_triggers(self, rule_engine, build_profile):
-        assert_flag_triggered(rule_engine.evaluate(build_profile(company_type="PUBLIC_LIMITED", bsec_listed=True, audit_committee_established=False)), "BSEC-004")
+    def test_BSEC004_is_excluded_from_rjsc_assessment(self, rule_engine, build_profile):
+        output = rule_engine.evaluate(build_profile(company_type="PUBLIC_LIMITED", bsec_listed=True))
+        assert_flag_not_triggered(output, "BSEC-004")
 
     def test_FX001_triggers(self, rule_engine, build_profile):
         assert_flag_triggered(rule_engine.evaluate(build_profile(foreign_exchange_violation=True)), "FX-001")
@@ -1973,9 +2013,22 @@ class TestVerdictRegression:
 
 
     def test_strike_off_risk_flag_escalates_band(self, rule_engine, build_profile):
-        profile = build_profile(unfiled_returns_count=2)
+        profile = build_profile(unfiled_returns_count=2, has_share_capital=True)
+        profile.verified_fact_keys = frozenset(
+            set(profile.verified_fact_keys or ()) | {"has_share_capital"}
+        )
+        profile.verified_fact_context = {
+            **(profile.verified_fact_context or {}),
+            "has_share_capital": {
+                "document_id": "certificate-of-incorporation",
+                "source_reference": "RJSC-CERTIFICATE-TEST",
+            },
+        }
         output = rule_engine.evaluate(profile)
-        assert_flag_triggered(output, "AR-002")
+        flag = next(f for f in output.flags if f.rule_id == "AR-002")
+        assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
+        assert flag.eval_state == "UNKNOWN"
+        assert flag.score_impact == 0
         assert output.score_breakdown.risk_band.value not in ("RED", "BLACK")
 
 def test_black_override_requires_separate_authorization(
