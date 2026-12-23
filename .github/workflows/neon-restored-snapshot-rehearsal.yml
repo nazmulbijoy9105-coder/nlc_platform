@@ -10,7 +10,7 @@ jobs:
   retired:
     # The historical restored branch belonged to the retired rapid-bonus
     # project. Current verification uses the winter-river fresh-install and
-    # 0144-to-0150 upgrade rehearsals; this workflow must not access old secrets.
+    # 0144-to-0151 upgrade rehearsals; this workflow must not access old secrets.
     if: false
     runs-on: ubuntu-latest
     steps:
