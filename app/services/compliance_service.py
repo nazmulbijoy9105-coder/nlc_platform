@@ -881,7 +881,16 @@ class ComplianceService(BaseService[ComplianceFlag]):
         # await; this prevents another task from swapping the snapshot mid-evaluation.
         from app.models.database import AsyncSessionLocal, set_catalog_context
         from app.rule_engine.deadline_repository import load_deadline_registry
-        from app.rule_engine.deadlines import configure_deadline_registry
+        from app.rule_engine.deadlines import (
+            configure_deadline_registry, use_deadline_registry,
+        )
+        # Per-request deadline snapshot. load_deadline_registry also calls
+        # configure_deadline_registry (process-wide), but every read below is
+        # routed through the ContextVar-scoped `use_deadline_registry` and
+        # the explicit definitions argument to active_deadline_table_hash.
+        # Concurrent requests cannot swap this request's snapshot between
+        # load, evaluate, and hash.
+        _deadline_definitions: tuple = ()
         try:
             # Deadline/source rows are protected by catalogue RLS. Do not
             # overwrite the tenant-scoped evaluation session's signed principal;
@@ -890,7 +899,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
             async with AsyncSessionLocal() as catalogue_session:
                 await set_catalog_context(catalogue_session)
                 async with catalogue_session.begin_nested():
-                    await load_deadline_registry(
+                    _deadline_definitions = await load_deadline_registry(
                         catalogue_session, as_of=evaluation_date
                     )
         except Exception:
@@ -899,7 +908,9 @@ class ComplianceService(BaseService[ComplianceFlag]):
             logger.exception(
                 "Deadline registry refresh failed; deadline findings remain NOT_EVALUATED"
             )
-        output = engine.evaluate(profile, today=evaluation_date)
+            _deadline_definitions = ()
+        with use_deadline_registry(_deadline_definitions):
+            output = engine.evaluate(profile, today=evaluation_date)
         from canonical_architecture.rjsc_scope import (
             RJSC_PARTIAL_RULE_IDS,
             filter_rjsc_items,
@@ -1649,7 +1660,9 @@ class ComplianceService(BaseService[ComplianceFlag]):
             ).encode("utf-8")
         ).hexdigest()
         from app.rule_engine.deadlines import active_deadline_table_hash
-        deadline_table_hash = active_deadline_table_hash()
+        # Hash the exact snapshot this request evaluated (explicitly passed),
+        # not process-wide state that a concurrent request could have swapped.
+        deadline_table_hash = active_deadline_table_hash(_deadline_definitions)
 
         # ── Score snapshot (monthly, append-only, tamper-evident) ──
         snapshot_month = today.replace(day=1)
