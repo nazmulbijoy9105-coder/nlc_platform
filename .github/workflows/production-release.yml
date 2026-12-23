@@ -1,10 +1,10 @@
-name: DISABLED — NLC production release (0144 to 0148; verification required)
+name: DISABLED — NLC production release (0144 to 0149; verification required)
 
 on:
   workflow_dispatch:
     inputs:
       confirm_production_release:
-        description: Type APPLY_0148_AND_DEPLOY to authorize the controlled production release
+        description: Type APPLY_0149_AND_DEPLOY to authorize the controlled production release
         required: true
         type: string
       api_url:
@@ -25,7 +25,7 @@ concurrency:
 jobs:
   release:
     # Fail closed: this controlled workflow targets the selected winter-river
-    # Neon project and migration head 0148. It remains disabled until the empty-or-0144
+    # Neon project and migration head 0149. It remains disabled until the empty-or-0144
     # production baseline, matching backup, fresh-install rehearsal and live security gates pass.
     if: false
     runs-on: ubuntu-latest
@@ -117,8 +117,8 @@ jobs:
           CONFIRM_PRODUCTION_RELEASE: ${{ inputs.confirm_production_release }}
         run: |
           set -euo pipefail
-          if [[ "$CONFIRM_PRODUCTION_RELEASE" != "APPLY_0148_AND_DEPLOY" ]]; then
-            echo "::error::Type APPLY_0148_AND_DEPLOY exactly to authorize this production operation."
+          if [[ "$CONFIRM_PRODUCTION_RELEASE" != "APPLY_0149_AND_DEPLOY" ]]; then
+            echo "::error::Type APPLY_0149_AND_DEPLOY exactly to authorize this production operation."
             exit 1
           fi
           for key in NEON_API_KEY RENDER_API_KEY; do
@@ -300,7 +300,7 @@ jobs:
           }
           echo "Production/backup logical schema and data parity verified."
 
-      - name: Rehearse fresh install and 0144-to-0148 upgrade; then migrate production
+      - name: Rehearse fresh install and 0144-to-0149 upgrade; then migrate production
         shell: bash
         run: |
           set -euo pipefail
@@ -360,8 +360,8 @@ jobs:
                       await conn.execute("SET ROLE nlc_migration_owner")
                   rows=await conn.fetch("SELECT version_num FROM public.alembic_version ORDER BY version_num")
                   heads=[str(row['version_num']) for row in rows]
-                  if heads != ['0148_director_event_date_provenance']:
-                      raise RuntimeError(f'Production DB did not reach exact 0148 head: {heads!r}')
+                  if heads != ['0149_sync_canonical_rule_definitions']:
+                      raise RuntimeError(f'Production DB did not reach exact 0149 head: {heads!r}')
               finally:
                   await conn.close()
           asyncio.run(main())
@@ -548,6 +548,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: nlc-production-release-0148-evidence
+          name: nlc-production-release-0149-evidence
           path: artifacts/*.json
           if-no-files-found: warn

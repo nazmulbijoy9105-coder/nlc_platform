@@ -45,7 +45,7 @@ jobs:
   deploy-render:
     name: Migrate then deploy Render
     needs: exact-auto-deploy-opt-in
-    # Explicitly disabled until the 0148 staging fresh-install/upgrade,
+    # Explicitly disabled until the 0149 staging fresh-install/upgrade,
     # RLS/role, deadline-runtime, backup and legal-release gates are complete.
     # Render production changes remain manual exact-SHA operations.
     if: false
