@@ -18,7 +18,7 @@
       "final_url": "https://www.dpp.gov.bd/upload_file/gazettes/50274_17214.pdf",
       "artifact_path": "artifacts/BD_BIDA_PROCEDURE_2023_29_MAY.pdf",
       "source_roles": [
-        "RULE_PRIMARY_INSTRUMENT"
+        "RELATED_OFFICIAL_INSTRUMENT"
       ]
     },
     {
@@ -397,10 +397,6 @@
     [
       "INC-005",
       "SRC-8bfb709675d8b51b"
-    ],
-    [
-      "INC-006",
-      "BD_BIDA_PROCEDURE_2023_29_MAY"
     ],
     [
       "INC-007",
