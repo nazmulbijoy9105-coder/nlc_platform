@@ -1856,7 +1856,10 @@ class NLCRuleEngine:
                 c.first_auditor_appointment_date is not None
                 and "first_auditor_appointment_date" in verified
             )
-            if appointment_date_verified and c.first_auditor_appointed is False:
+            contradictory_appointment_evidence = (
+                appointment_date_verified and c.first_auditor_appointed is False
+            )
+            if contradictory_appointment_evidence:
                 add_aud001_unknown(
                     "FIRST_AUDITOR_EVIDENCE_CONTRADICTORY",
                     "A verified appointment date conflicts with the recorded non-appointment status; reconcile the evidence before deadline evaluation.",
@@ -1925,7 +1928,7 @@ class NLCRuleEngine:
                 ))
             elif status == DeadlineStatus.COMPLIANT:
                 pass
-            else:
+            elif not contradictory_appointment_evidence:
                 add_aud001_unknown(
                     "AUDITOR_DEADLINE_INSUFFICIENT_DATA",
                     "AUD-001 requires a verified anchor date, appointment date or verified non-appointment evidence, and one enabled source-linked definition.",
