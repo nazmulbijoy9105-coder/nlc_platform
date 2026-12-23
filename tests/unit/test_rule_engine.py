@@ -2093,7 +2093,8 @@ def test_legal_authorization_gate_covers_all_in_scope_rjsc_findings_not_only_sco
     import inspect
 
     source = inspect.getsource(engine_module.NLCRuleEngine.evaluate)
-    gate_start = source.index("for flag in self._flags:")
+    snapshot_start = source.index("persisted_registry_snapshot")
+    gate_start = source.index("for flag in self._flags:", snapshot_start)
     gate_end = source.index("flag.detail = detail", gate_start)
     gate = source[gate_start:gate_end]
     assert "if not is_rjsc_rule_in_scope(flag.rule_id)" in gate
