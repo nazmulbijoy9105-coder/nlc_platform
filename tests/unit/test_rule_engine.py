@@ -319,7 +319,9 @@ class TestAGMRules:
         )
         output = rule_engine.evaluate(profile)
         flag = next(f for f in output.flags if f.rule_id == "AUD-004")
-        assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
+        assert flag.state == RuleState.UNKNOWN
+        assert flag.detail["candidate_state"] == RuleState.REQUIRES_LAWYER_JUDGMENT.value
+        assert flag.eval_state == "UNKNOWN"
         assert flag.score_impact == 0
 
 
@@ -828,7 +830,8 @@ class TestRegisterRules:
         )
         output = rule_engine.evaluate(profile)
         flag = next(flag for flag in output.flags if flag.rule_id == "REG-001")
-        assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
+        assert flag.state == RuleState.UNKNOWN
+        assert flag.detail["candidate_state"] == RuleState.REQUIRES_LAWYER_JUDGMENT.value
         assert flag.eval_state == "UNKNOWN"
         assert flag.score_impact == 0
 
@@ -1722,7 +1725,8 @@ class TestUntestedRules:
             verified_fact_keys=frozenset({"register_location"}),
         ))
         flag = next(flag for flag in output.flags if flag.rule_id == "REG-003")
-        assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
+        assert flag.state == RuleState.UNKNOWN
+        assert flag.detail["candidate_state"] == RuleState.REQUIRES_LAWYER_JUDGMENT.value
         assert flag.eval_state == "UNKNOWN"
         assert flag.score_impact == 0
 
