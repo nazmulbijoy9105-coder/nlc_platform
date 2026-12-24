@@ -27,7 +27,7 @@ class ApplicabilityRule:
 
 # ═════════════════════════════════════════════════════════════════════
 # APPLICABILITY MODEL — 85 explicit rule identities; candidate mappings remain unverified
-# 41 candidate predicate mappings + 44 explicit unresolved policies
+# 59 rule-specific predicate policies + 26 explicitly unresolved policies.
 # ═════════════════════════════════════════════════════════════════════
 
 APPLICABILITY_REGISTRY: dict[str, ApplicabilityRule] = {
@@ -718,3 +718,44 @@ APPLICABILITY_REGISTRY: dict[str, ApplicabilityRule] = {
         evidence_requirements=["NBR_BIN_CERTIFICATE_VAT_RETURN_OR_CHALLAN"],
     ),
 }
+
+# These policies have candidate fact/evidence inventories but no verified legal
+# applicability predicates. Candidate fact names are collection inputs only;
+# they must never be copied into conditions or treated as AND/OR legal tests.
+UNRESOLVED_APPLICABILITY_RULE_IDS = frozenset(
+    rule_id
+    for rule_id, policy in APPLICABILITY_REGISTRY.items()
+    if policy.applicability_unresolved
+)
+
+
+def applicability_assessment_for(rule_id: str) -> dict[str, object]:
+    """Return the rule applicability contract without promoting candidates.
+
+    required_facts and evidence_requirements are candidate collection
+    prerequisites, not proof of the legal conditions that make the rule apply.
+    An unresolved policy therefore remains non-assessable and non-scoring.
+    """
+    policy = APPLICABILITY_REGISTRY.get(rule_id)
+    if policy is None:
+        return {
+            "rule_id": rule_id,
+            "status": "UNASSESSED",
+            "applicability_verified": False,
+            "assessment_eligible": False,
+            "conditions": (),
+            "candidate_fact_inputs": (),
+            "candidate_evidence_requirements": (),
+        }
+    unresolved = policy.applicability_unresolved
+    return {
+        "rule_id": rule_id,
+        "status": "CONDITIONAL_CANDIDATE_UNVERIFIED" if unresolved else "POLICY_REQUIRES_SOURCE_REVIEW",
+        "applicability_verified": False,
+        "assessment_eligible": False,
+        "conditions": tuple(policy.conditions),
+        "candidate_fact_inputs": tuple(policy.required_facts),
+        "candidate_evidence_requirements": tuple(policy.evidence_requirements),
+        "exceptions": tuple(policy.exceptions),
+        "notes": policy.notes,
+    }
