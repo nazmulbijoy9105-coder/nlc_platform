@@ -43,6 +43,7 @@ from app.core.dependencies import (
 from app.models.user import User
 from app.models.company import Company
 from app.models.company_fact import CompanyFact
+from app.models.rescue import RescuePlan
 from app.compliance.fact_provenance import (
     business_date_today,
     coerce_company_profile_fact_value,
@@ -268,6 +269,11 @@ async def create_rescue_plan(
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail=str(exc),
+        current_facts, _pending_fact_successors = resolve_current_fact_versions(fact_rows)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Company fact version chain is ambiguous; rescue evaluation is withheld: {exc}",
         ) from exc
     used_facts = []
     for fact in current_facts:
@@ -311,6 +317,9 @@ async def create_rescue_plan(
                 getattr(fact, "effective_verification_status", fact.verification_status),
             ),
             "preserved_verified_hold": bool(getattr(fact, "preserved_verified_hold", False)),
+            "preserved_verified_hold": bool(
+                getattr(fact, "preserved_verified_hold", False)
+            ),
             "freshness_status": fact_freshness_status(
                 fact.fact_key, fact.observed_on, business_date_today()
             ),
@@ -350,6 +359,9 @@ async def create_rescue_plan(
     # Rescue evaluations use the same persisted legal approval snapshot as
     # ordinary compliance evaluations. If the loader is unavailable, abort the
     # request rather than continuing with an unverified proposition snapshot.
+    # Rescue evaluations require the persisted legal approval snapshot.
+    # If it cannot be loaded, block generation rather than falling back to
+    # the in-process candidate registry.
     try:
         from app.services.legal_proposition_runtime import (
             load_runtime_legal_propositions,
@@ -370,6 +382,22 @@ async def create_rescue_plan(
     # fail-closed overlay without requiring dataclass field declarations.
     setattr(profile, "legal_proposition_registry", runtime_proposition_registry)
     setattr(profile, "qualified_legal_reviewer_ids", runtime_qualified_reviewer_ids)
+        (
+            profile.legal_proposition_registry,
+            profile.qualified_legal_reviewer_ids,
+        ) = await load_runtime_legal_propositions(db)
+    except Exception as exc:
+        logger.exception(
+            "Persisted legal proposition loader unavailable for rescue; "
+            "rescue generation is blocked"
+        )
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=(
+                "Rescue generation is unavailable because persisted legal "
+                "approvals could not be loaded. No candidate-registry fallback is permitted."
+            ),
+        ) from exc
 
     engine = NLCRuleEngine()
     engine_output = engine.evaluate(profile)
@@ -602,15 +630,124 @@ async def update_rescue_step(
     plan = await rescue_svc.get_by_id_or_404(plan_id)
     await ensure_staff_company_scope(plan.company_id, current_user, db, additional_staff_id=plan.assigned_staff_id)
     await _assert_rescue_entitlement(plan.company_id, current_user, db)
+
+    # Serialize the action against company-fact writers and compliance
+    # evaluation. The company row is the shared tenant-level lock: acquire it
+    # before loading legal approvals or court-order facts, so a verified hold
+    # cannot commit between the hold check and the rescue-step update.
+    company_lock = await db.execute(
+        select(Company.id).where(Company.id == plan.company_id).with_for_update()
+    )
+    if company_lock.scalar_one_or_none() is None:
+        raise HTTPException(status_code=404, detail="Company not found.")
+
+    # Reload and lock the plan after the company lock. The earlier lookup is
+    # only for tenant/entitlement preflight; it may be stale if another request
+    # deactivated or replaced the plan while this request waited for the lock.
+    locked_plan_result = await db.execute(
+        select(RescuePlan)
+        .where(
+            RescuePlan.id == plan_id,
+            RescuePlan.company_id == plan.company_id,
+        )
+        .execution_options(populate_existing=True)
+        .with_for_update()
+    )
+    locked_plan = locked_plan_result.scalar_one_or_none()
+    if locked_plan is None or locked_plan.is_active is not True:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Rescue action blocked because this plan is no longer active.",
+        )
+    plan = locked_plan
+    await ensure_staff_company_scope(
+        plan.company_id, current_user, db,
+        additional_staff_id=plan.assigned_staff_id,
+    )
+    await _assert_rescue_entitlement(plan.company_id, current_user, db)
+
+    # Re-check persisted legal authority at action time. A plan created under
+    # an earlier approval must not remain actionable after expiry, revocation,
+    # source mismatch, or a newer unapproved proposition revision.
+    source_rule_ids = plan.source_rule_ids
+    if not isinstance(source_rule_ids, list) or not source_rule_ids:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Rescue action blocked: the plan has no verified statutory rule lineage.",
+        )
+    try:
+        from app.services.legal_proposition_runtime import load_runtime_legal_propositions
+        from canonical_architecture.legal_proposition import proposition_authorization_status
+
+        proposition_registry, reviewer_ids = await load_runtime_legal_propositions(db)
+    except Exception as exc:
+        logger.exception("Persisted legal approval register unavailable during rescue action")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Rescue action blocked because persisted legal approvals cannot be verified.",
+        ) from exc
+
+    for rule_id in source_rule_ids:
+        gate = proposition_authorization_status(
+            rule_id,
+            qualified_legal_reviewer_ids=reviewer_ids,
+            proposition_registry=proposition_registry,
+            require_persisted=True,
+        )
+        if gate.get("authorized") is not True:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={
+                    "message": "Rescue action blocked by an expired, revoked, mismatched, or unresolved legal approval.",
+                    "rule_id": rule_id,
+                    "legal_approval_status": gate.get("status"),
+                    "reason": gate.get("reason"),
+                },
+            )
+
+    # Reuse the same version resolver as compliance evaluation. An unverified
+    # successor cannot erase a verified court-order ancestor from the action gate.
+    if set(source_rule_ids).intersection({"AGM-001", "AGM-002"}):
+        fact_rows = list((await db.execute(
+            select(CompanyFact).where(CompanyFact.company_id == plan.company_id)
+        )).scalars().all())
+        try:
+            current_facts, _pending_successors = resolve_current_fact_versions(fact_rows)
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=f"AGM rescue action blocked by an ambiguous company-fact chain: {exc}",
+            ) from exc
+        held_order = next((
+            fact for fact in current_facts
+            if fact.fact_key == "agm_court_order_evidence"
+            and getattr(
+                getattr(fact, "effective_verification_status", fact.verification_status),
+                "value",
+                getattr(fact, "effective_verification_status", fact.verification_status),
+            ) == "VERIFIED"
+        ), None)
+        if held_order is not None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Rescue action blocked by a verified court-order review hold.",
+            )
+
     step = next((st for st in plan.steps if st.step_number == step_number), None)
     if step is None:
         raise HTTPException(status_code=404, detail="Rescue plan or step not found.")
-    updated = await rescue_svc.update_step(
-        step.id,
-        status=RescueStepStatus(body.status),
-        completion_notes=body.completion_notes,
-        updated_by=current_user.id,
-    )
+    try:
+        updated = await rescue_svc.update_step(
+            step.id,
+            status=RescueStepStatus(body.status),
+            completion_notes=body.completion_notes,
+            updated_by=current_user.id,
+        )
+    except PermissionError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(exc),
+        ) from exc
     if not updated:
         raise HTTPException(status_code=404, detail="Rescue plan or step not found.")
     await db.refresh(plan)

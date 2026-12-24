@@ -4,6 +4,7 @@ import pytest
 from canonical_architecture.rjsc_scope import (
     RJSC_IN_SCOPE_RULE_IDS,
     RJSC_OUT_OF_SCOPE_RULE_IDS,
+    RJSC_PARTIAL_RULE_IDS,
     RJSC_RULE_SCOPE,
     RJSC_SCOPE_VERSION,
     assert_rjsc_scope_parity,
@@ -13,15 +14,29 @@ from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
 
 
 def test_every_canonical_rule_has_exactly_one_versioned_rjsc_scope_classification():
-    assert RJSC_SCOPE_VERSION == "RJSC_SCOPE_2026-11-24.1"
+    assert RJSC_SCOPE_VERSION == "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.1"
     assert len(RJSC_RULE_SCOPE) == 85
     assert_rjsc_scope_parity(STATUTORY_RULE_REGISTRY)
+    assert RJSC_IN_SCOPE_RULE_IDS.isdisjoint(RJSC_PARTIAL_RULE_IDS)
     assert RJSC_IN_SCOPE_RULE_IDS.isdisjoint(RJSC_OUT_OF_SCOPE_RULE_IDS)
-    assert RJSC_IN_SCOPE_RULE_IDS | RJSC_OUT_OF_SCOPE_RULE_IDS == set(STATUTORY_RULE_REGISTRY)
+    assert RJSC_PARTIAL_RULE_IDS.isdisjoint(RJSC_OUT_OF_SCOPE_RULE_IDS)
+    assert RJSC_IN_SCOPE_RULE_IDS | RJSC_PARTIAL_RULE_IDS | RJSC_OUT_OF_SCOPE_RULE_IDS == set(STATUTORY_RULE_REGISTRY)
+    assert (len(RJSC_IN_SCOPE_RULE_IDS), len(RJSC_PARTIAL_RULE_IDS), len(RJSC_OUT_OF_SCOPE_RULE_IDS)) == (28, 41, 16)
 
 
 def test_out_of_scope_rules_are_not_eligible_for_any_rjsc_decision_gate():
     for rule_id in RJSC_OUT_OF_SCOPE_RULE_IDS:
+        row = RJSC_RULE_SCOPE[rule_id]
+        assert row["score_eligible"] is False
+        assert row["risk_eligible"] is False
+        assert row["rescue_eligible"] is False
+        assert row["release_eligible"] is False
+        assert is_rjsc_rule_in_scope(rule_id) is False
+
+
+
+def test_conditional_rules_are_inactive_until_applicability_is_established():
+    for rule_id in RJSC_PARTIAL_RULE_IDS:
         row = RJSC_RULE_SCOPE[rule_id]
         assert row["score_eligible"] is False
         assert row["risk_eligible"] is False
@@ -184,7 +199,10 @@ def test_injecting_any_out_of_scope_rule_cannot_change_any_engine_rjsc_decision(
         lambda self, company: self._add_flag(in_scope),
     )
     in_scope_control = NLCRuleEngine(today=date(2026, 11, 24)).evaluate(profile)
-    assert in_scope_control.score_breakdown.final_score < baseline.score_breakdown.final_score
+    # The positive-control finding is admitted, but scoring remains withheld
+    # because this fixture intentionally has no persisted legal approvals.
+    assert in_scope_control.score_breakdown.final_score is None
+    assert baseline.score_breakdown.final_score is None
 
     injected = ComplianceFlag(
         rule_id=rule_id,
@@ -276,16 +294,13 @@ def test_rjsc_release_gate_requires_scope_registry_parity_and_scope_is_not_legal
     from app.rule_engine.engine import legal_score_is_released
 
     assert_rjsc_scope_parity(STATUTORY_RULE_REGISTRY)
-    assert len(RJSC_OUT_OF_SCOPE_RULE_IDS) == 26
+    assert len(RJSC_OUT_OF_SCOPE_RULE_IDS) == 16
     assert all(
         RJSC_RULE_SCOPE[rule_id]["release_eligible"] is False
         for rule_id in RJSC_OUT_OF_SCOPE_RULE_IDS
     )
-    assert all(
-        RJSC_RULE_SCOPE[rule_id]["legal_review_status"]
-        == "REQUIRES_INDEPENDENT_LEGAL_REVIEW"
-        for rule_id in RJSC_RULE_SCOPE
-    )
+    assert all(RJSC_RULE_SCOPE[rule_id]["score_eligible"] is True for rule_id in RJSC_IN_SCOPE_RULE_IDS)
+    assert all(RJSC_RULE_SCOPE[rule_id]["release_eligible"] is False for rule_id in RJSC_PARTIAL_RULE_IDS | RJSC_OUT_OF_SCOPE_RULE_IDS)
     # Release availability remains subject to the independent product/legal
     # release controls; scope classification itself never approves a rule.
     assert isinstance(legal_score_is_released(), bool)
@@ -417,3 +432,34 @@ def test_out_of_scope_allowlist_entry_cannot_open_rjsc_release_gate(monkeypatch,
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({rule_id}))
     assert engine_module.legal_score_is_released() is False
+
+
+def test_foreign_shareholding_partial_rule_remains_an_informational_prompt():
+    from app.rule_engine.engine import CompanyProfile, NLCRuleEngine
+
+    profile = CompanyProfile(
+        company_id="partial-scope-test",
+        company_name="Partial Scope Ltd",
+        company_type="PRIVATE_LIMITED",
+        private_company_classification_review_required=True,
+        private_company_classification_verified=True,
+        has_foreign_shareholder=True,
+        encashment_certificate_uploaded=False,
+    )
+    engine = NLCRuleEngine(today=date(2026, 12, 19))
+    output = engine.evaluate(profile, today=date(2026, 12, 19))
+
+    partial_findings = [
+        flag for flag in output.flags
+        if flag.rule_id in RJSC_PARTIAL_RULE_IDS
+    ]
+    informational_flags = [
+        {"rule_id": flag.rule_id} for flag in partial_findings
+    ]
+
+    assert informational_flags
+    assert {"rule_id": "INC-005"} in informational_flags
+    inc005 = next(flag for flag in partial_findings if flag.rule_id == "INC-005")
+    assert inc005.eval_state == "UNKNOWN"
+    assert inc005.score_impact == 0
+    assert inc005.detail["breach_determined"] is False

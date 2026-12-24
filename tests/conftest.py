@@ -38,6 +38,7 @@ from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+from types import SimpleNamespace
 import pytest_asyncio
 from fastapi import Request
 from httpx import ASGITransport, AsyncClient
@@ -413,6 +414,21 @@ async def test_engine(request):
 
 
 # ---------------------------------------------------------------------------
+# Privileged migration fixtures — only for migration/audit-contract tests.
+# Ordinary application tests continue to use nlc_app_role via test_engine.
+# ---------------------------------------------------------------------------
+
+@pytest_asyncio.fixture(scope="session")
+async def migration_test_engine():
+    engine = create_async_engine(
+        TEST_DATABASE_MIGRATION_URL,
+        echo=False,
+        poolclass=NullPool,
+    )
+    yield engine
+    await engine.dispose()
+
+
 # Privileged migration-owner fixtures for schema/trigger contract tests only.
 # Ordinary application tests must continue to use db (nlc_app_role).
 # ---------------------------------------------------------------------------
@@ -430,6 +446,7 @@ async def migration_owner_db() -> AsyncGenerator[AsyncSession, None]:
             yield session
         finally:
             await session.close()
+            await transaction.rollback()
             if transaction.is_active:
                 await transaction.rollback()
     await engine.dispose()
@@ -688,12 +705,42 @@ def rule_engine(monkeypatch):
     is tested separately and remains empty/fail-closed in the real module.
     """
     import app.rule_engine.engine as engine_module
+    import canonical_architecture.legal_proposition as legal_proposition_module
 
+    catalogue = frozenset(engine_module.RJSC_IN_SCOPE_RULE_IDS)
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", catalogue)
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", catalogue)
     monkeypatch.setattr(
-        engine_module,
-        "VERIFIED_RULE_IDS",
-        frozenset(engine_module.PRODUCT_SCORING_RULE_IDS),
+        engine_module, "_TEST_SYNTHETIC_RELEASE_CONTEXT", True, raising=False
+    )
+    # The evaluator imports these helpers locally at evaluation time. Patch
+    # their defining module, not the engine module (which no longer exports
+    # incidental aliases). This fixture is test-only; production still uses
+    # persisted legal-proposition snapshots and the real approval gate.
+    monkeypatch.setattr(
+        legal_proposition_module,
+        "proposition_authorization_status",
+        lambda _rule_id, **_kwargs: {
+            "status": "AUTHORIZED",
+            "authorized": True,
+            "reason": "SYNTHETIC_TEST_FIXTURE",
+        },
+    )
+    monkeypatch.setattr(
+        legal_proposition_module,
+        "temporal_resolution_for_company_evaluation",
+        lambda _proposition, _company: {
+            "status": "SELECTED",
+            "event_date": "2026-01-01",
+            "event_date_verification_status": "VERIFIED",
+            "unresolved_temporal_issues": [],
+        },
+    )
+    monkeypatch.setattr(
+        legal_proposition_module,
+        "assess_proposition_application",
+        lambda *_args, **_kwargs: {"status": "READY_FOR_RULE_EVALUATION"},
     )
     return engine_module.NLCRuleEngine()
 
@@ -718,6 +765,8 @@ def build_profile():
         from app.rule_engine.engine import CompanyProfile
 
     def _build(**overrides) -> CompanyProfile:
+        import app.rule_engine.engine as engine_module
+
         today = date.today()
         defaults = {
             "company_id": str(uuid.uuid4()),
@@ -865,6 +914,31 @@ def build_profile():
                 )
             else:
                 defaults["first_auditor_appointment_date"] = None
+        if getattr(engine_module, "_TEST_SYNTHETIC_RELEASE_CONTEXT", False):
+            rule_ids = frozenset(engine_module.PRODUCT_SCORING_RULE_IDS)
+            if "legal_proposition_registry" not in overrides:
+                defaults["legal_proposition_registry"] = {
+                    rule_id: SimpleNamespace(
+                        rule_id=rule_id,
+                        required_fact_keys=frozenset(),
+                    )
+                    for rule_id in rule_ids
+                }
+            if "qualified_legal_reviewer_ids" not in overrides:
+                defaults["qualified_legal_reviewer_ids"] = frozenset(
+                    {"synthetic-test-reviewer"}
+                )
+            if "verified_fact_context" not in overrides:
+                contexts = dict(defaults.get("verified_fact_context", {}) or {})
+                for fact_key in defaults.get("verified_fact_keys", frozenset()) or ():
+                    contexts.setdefault(
+                        fact_key,
+                        {
+                            "document_id": f"TEST-EVIDENCE-{fact_key}",
+                            "source_reference": f"test://verified/{fact_key}",
+                        },
+                    )
+                defaults["verified_fact_context"] = contexts
         return CompanyProfile(**defaults)
 
     return _build
