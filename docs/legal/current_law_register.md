@@ -96,7 +96,7 @@ BCIC vs Registrar of Joint Stock Companies (High Court Division).
 | --- | --- | --- |
 | F-12 | CAP capital increase (engine ~999-1007) | cites s.52, 30 days; official Form IV = s.56, 15 days |
 | F-13 | share certificates (engine ~985-993) | cites s.158, 90 days; s.158 borders charges chapter - pin exact section |
-| F-2b | FY_END_AGM_DEADLINE_DAYS=182 | no Companies Act 1994 anchor (BSEC listed-company practice); scope per company type |
+| F-2b | Legacy 182-day financial-year AGM helper | removed from runtime; it had no Companies Act 1994 anchor and must not be applied to ordinary private companies; AGM-002 now uses s.81(1) calendar-year / 15-month rules only |
 | - | AGM notice 21 clear days (engine ~774-799) | cites s.85 - pin exact section |
 | - | first auditor 30 days | s.210(6) subsection pin |
 | - | engine.py line 668 | 120-day deadline - anchor to provision or document derivation |
