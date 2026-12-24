@@ -76,7 +76,7 @@ def _synthetic_complete_legal_release_for_engine_mechanics(monkeypatch):
     )
 
 
-def test_eligible_scoring_flags_reject_missing_proposition_authorization(rule_engine):
+def test_eligible_scoring_flags_reject_missing_proposition_authorization(rule_engine, monkeypatch):
     from types import SimpleNamespace
 
     rule_id = "AGM-001"
@@ -92,10 +92,16 @@ def test_eligible_scoring_flags_reject_missing_proposition_authorization(rule_en
         is_black_override=False,
         severity=Severity.RED,
     )
-    assert rule_engine._eligible_scoring_flags([flag]) == []
+    company = SimpleNamespace(company_id="score-fixture")
+    monkeypatch.setattr(
+        engine_module, "legal_score_is_released", lambda candidate: candidate is company
+    )
+    assert rule_engine._eligible_scoring_flags([flag], company) == []
 
     flag.detail = {"statutory_finding_authorized": True}
-    assert rule_engine._eligible_scoring_flags([flag]) == [flag]
+    assert rule_engine._eligible_scoring_flags([flag], company) == [flag]
+    # Missing company context cannot authorize a score-eligible finding.
+    assert rule_engine._eligible_scoring_flags([flag]) == []
 
 
 # =============================================================================
