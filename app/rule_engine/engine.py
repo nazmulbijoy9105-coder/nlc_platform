@@ -1279,6 +1279,9 @@ class NLCRuleEngine:
             is_private_limited_rule_assessment_eligible,
             private_limited_rule_applicability,
         )
+        from canonical_architecture.evidence_model import (
+            candidate_evidence_prerequisites,
+        )
 
         for flag in self._flags:
             scope_row = RJSC_RULE_SCOPE.get(flag.rule_id, {})
@@ -1289,6 +1292,9 @@ class NLCRuleEngine:
                     getattr(flag.state, "value", str(flag.state)),
                 )
                 partial_applicability = private_limited_rule_applicability(flag.rule_id)
+                detail["evidence_prerequisites"] = candidate_evidence_prerequisites(
+                    flag.rule_id
+                )
                 detail["private_limited_applicability"] = {
                     "status": partial_applicability.get("private_limited_applicability_status"),
                     "assessment_eligible": False,
@@ -1337,6 +1343,9 @@ class NLCRuleEngine:
             applicability_record = private_limited_rule_applicability(flag.rule_id)
             applicability_approved = is_private_limited_rule_assessment_eligible(flag.rule_id)
             detail = dict(flag.detail or {})
+            detail["evidence_prerequisites"] = candidate_evidence_prerequisites(
+                flag.rule_id
+            )
             detail["private_limited_applicability"] = {
                 "status": applicability_record.get("private_limited_applicability_status"),
                 "assessment_eligible": applicability_approved,
