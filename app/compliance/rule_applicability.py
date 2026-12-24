@@ -10,6 +10,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from canonical_architecture.applicability_model import APPLICABILITY_REGISTRY
+from canonical_architecture.rjsc_scope import RJSC_OUT_OF_SCOPE_RULE_IDS
 
 APPLICABILITY_POLICY_VERSION = "NLC-APPLICABILITY-2026-11-20.1"
 _VALID_STATUSES = frozenset({"APPLICABLE", "NOT_APPLICABLE", "UNKNOWN"})
@@ -100,6 +101,19 @@ def evaluate_rule_applicability(
     policy_registry: Mapping[str, Any] = APPLICABILITY_REGISTRY,
 ) -> dict[str, Any]:
     """Evaluate one rule's declared applicability predicates using verified facts only."""
+    if rule_id in RJSC_OUT_OF_SCOPE_RULE_IDS:
+        return {
+            "status": "NOT_APPLICABLE",
+            "reason": "RULE_OUT_OF_RJSC_PRODUCT_SCOPE",
+            "policy_version": APPLICABILITY_POLICY_VERSION,
+            "fact_evidence": [],
+            "scope": ["OUT_OF_RJSC_SCOPE"],
+            "conditions": [],
+            "exceptions": [],
+            "required_facts": [],
+            "evidence_requirements": [],
+        }
+
     policy = policy_registry.get(rule_id)
     if policy is None:
         return {
