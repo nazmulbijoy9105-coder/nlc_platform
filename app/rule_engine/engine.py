@@ -4609,6 +4609,30 @@ class NLCRuleEngine:
                 detail={"reported_annual_turnover_bdt": c.annual_turnover_bdt, "registration_threshold_bdt": _VAT_REGISTRATION_THRESHOLD_BDT, "turnover_tax_enlistment_threshold_bdt": _VAT_TURNOVER_TAX_ENLISTMENT_THRESHOLD_BDT, "rolling_12_month_turnover_verified": False, "mandatory_category_verified": False, "turnover_tax_enlistment_application_window_days": 30}
             ))
 
+        if c.tax_return_filed_for_current_fy is False and c.financial_year_end is None:
+            self._add_flag(ComplianceFlag(
+                rule_id="TAX-003",
+                flag_code="TAX_RETURN_DEADLINE_CANNOT_BE_COMPUTED",
+                severity=Severity.NOT_EVALUATED,
+                score_impact=0,
+                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                description=(
+                    "The profile reports that the current-year return has not been filed, "
+                    "but no company year-end is recorded. Determine the statutory tax "
+                    "income-year end and taxpayer class before calculating the section "
+                    "170(2) deadline. This is not a breach finding."
+                ),
+                statutory_basis="Income Tax Act 2023, sections 166, 170(2) and 171, as substituted by sections 97 and 99 of Finance Act 2026 (Act No. 96 of 2026), effective 1 July 2026",
+                state=RuleState.UNKNOWN,
+                eval_state="UNKNOWN",
+                detail={
+                    "financial_year_end_available": False,
+                    "tax_income_year_end_verified": False,
+                    "taxpayer_classification_verified": False,
+                    "deadline_calculated": False,
+                },
+            ))
+
         if c.tax_return_filed_for_current_fy is False and c.financial_year_end:
             # A company's return-filing duty must not be suppressed merely because
             # its TIN status is absent or unresolved; TAX-001 is a separate issue.
@@ -4636,9 +4660,9 @@ class NLCRuleEngine:
                     rule_id="TAX-003",
                     flag_code="ANNUAL_TAX_RETURN_OVERDUE",
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description=f"Potential company return delay of {delay} days using the provisional section 170(2) formula. Verify the applicable income year, taxpayer category, holiday roll-forward, written extension and subsequent amendments before determining default.",
+                    description=f"Potential company return delay of {delay} days using the provisional section 170(2) formula and company financial year-end as a candidate only. Verify that this is the statutory tax income-year end, the taxpayer category, holiday roll-forward and any applicable relief before determining default.",
                     statutory_basis="Income Tax Act 2023, sections 170(2) and 171, as substituted by sections 97 and 99 of Finance Act 2026 (Act No. 96 of 2026), effective 1 July 2026; taxpayer-specific and holiday verification required",
-                    detail={"delay_days": delay, "fy_year": fy_end.year, "ninth_month_date": ninth_month_date.isoformat(), "september_15_floor": september_floor.isoformat(), "provisional_deadline": deadline.isoformat(), "holiday_adjustment_verified": False, "extension_verified": False},
+                    detail={"delay_days": delay, "fy_year": fy_end.year, "financial_year_end_used_as_candidate": fy_end.isoformat(), "tax_income_year_end_verified": False, "taxpayer_classification_verified": False, "ninth_month_date": ninth_month_date.isoformat(), "september_15_floor": september_floor.isoformat(), "provisional_deadline": deadline.isoformat(), "holiday_adjustment_verified": False, "extension_verified": False},
                     state=RuleState.REQUIRES_LAWYER_JUDGMENT,
                     eval_state="UNKNOWN",
                     score_impact=0,
