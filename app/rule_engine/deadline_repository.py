@@ -166,7 +166,7 @@ async def load_deadline_registry(
             LegalDeadlineDefinition.effective_from <= as_of,
             or_(
                 LegalDeadlineDefinition.effective_to.is_(None),
-                LegalDeadlineDefinition.effective_to > as_of,
+                LegalDeadlineDefinition.effective_to >= as_of,
             ),
             # P1 fix: a deadline must not activate outside the legal source's
             # own effective period. LegalSource.effective_from/effective_to
@@ -178,7 +178,7 @@ async def load_deadline_registry(
             ),
             or_(
                 LegalSource.effective_to.is_(None),
-                LegalSource.effective_to > as_of,
+                LegalSource.effective_to >= as_of,
             ),
         )
         .order_by(

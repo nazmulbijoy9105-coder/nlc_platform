@@ -29,6 +29,7 @@ jobs:
         run: |
           python tools/acquire_85_rule_source_artifacts.py \
             --register docs/legal/85_rule_operating_interval_register_v1.json \
+            --scope-registry canonical_architecture/rjsc_scope_registry_v1.json \
             --out artifacts/85-rule-source-capture
       - name: Reconcile all legal registers and hash coverage
         id: apply
