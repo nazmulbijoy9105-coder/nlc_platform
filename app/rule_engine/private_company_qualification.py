@@ -60,7 +60,11 @@ def assess_private_company_qualification(
     evidence: PrivateCompanyEvidence,
 ) -> PrivateCompanyQualification:
     """Assess only the three s.2(1)(q) constitutional limbs and 50-member cap."""
-    if not evidence.company_type_verified or not evidence.company_type_evidence_ref:
+    if (
+        not evidence.company_type_verified
+        or not evidence.company_type_evidence_ref
+        or not evidence.company_type
+    ):
         return PrivateCompanyQualification(
             QualificationState.UNKNOWN,
             "Companies Act 1994, section 2(1)(q)",
