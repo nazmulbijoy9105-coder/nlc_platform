@@ -227,9 +227,11 @@ APPLICABILITY_REGISTRY: dict[str, ApplicabilityRule] = {
         "S53: Paid-up capital cannot exceed authorized capital."
     ),
     "INC-007": ApplicabilityRule(
-        "INC-007", ("PUBLIC",), ("business_commenced",), ("declaration_filed",),
-        "S150: Public company must file declaration before commencing business. "
-        "Exception: Private companies exempt (S150(6))."
+        "INC-007", ("PUBLIC_LIMITED",), ("section150_prospectus_issued", "section150_applicability_verified"), (),
+        "Section 150(1) is a candidate requirement only for a verified public limited company "
+        "where prospectus issue and every statutory condition are established. The private-company "
+        "exclusion is described in s.150(6), but the provision remains RECONCILE; this policy "
+        "does not authorize a breach finding or scoring. Require source-linked facts and counsel review."
     ),
 
     # ── Membership (Section 222) ────────────────────────────────────
