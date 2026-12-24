@@ -80,7 +80,8 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "IN_SCOPE_RJSC"
+      "scope_class": "IN_SCOPE_RJSC",
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "ACC-002",
@@ -103,7 +104,8 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "IN_SCOPE_RJSC"
+      "scope_class": "IN_SCOPE_RJSC",
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "ACC-003",
@@ -126,7 +128,8 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "AGM-001",
@@ -151,7 +154,8 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "IN_SCOPE_RJSC"
+      "scope_class": "IN_SCOPE_RJSC",
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "AGM-002",
@@ -182,7 +186,8 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "IN_SCOPE_RJSC"
+      "scope_class": "IN_SCOPE_RJSC",
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "AGM-003",
@@ -211,7 +216,8 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "IN_SCOPE_RJSC"
+      "scope_class": "IN_SCOPE_RJSC",
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "AGM-004",
@@ -240,7 +246,8 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "IN_SCOPE_RJSC"
+      "scope_class": "IN_SCOPE_RJSC",
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "AGM-005",
@@ -273,7 +280,8 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "AGM-006",
@@ -295,7 +303,8 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "AGM-007",
@@ -320,7 +329,8 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "AR-001",
@@ -341,7 +351,8 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "IN_SCOPE_RJSC"
+      "scope_class": "IN_SCOPE_RJSC",
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "AR-002",
@@ -360,7 +371,8 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "IN_SCOPE_RJSC"
+      "scope_class": "IN_SCOPE_RJSC",
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "AR-003",
@@ -379,7 +391,8 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "IN_SCOPE_RJSC"
+      "scope_class": "IN_SCOPE_RJSC",
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "AR-004",
@@ -398,7 +411,8 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "IN_SCOPE_RJSC"
+      "scope_class": "IN_SCOPE_RJSC",
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "AUD-001",
@@ -419,7 +433,8 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "IN_SCOPE_RJSC"
+      "scope_class": "IN_SCOPE_RJSC",
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "AUD-002",
@@ -442,7 +457,8 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "AUD-003",
@@ -465,7 +481,8 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "AUD-004",
@@ -486,7 +503,8 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "AUD-005",
@@ -507,7 +525,8 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "BNK-001",
@@ -526,7 +545,8 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "BNK-002",
@@ -545,7 +565,8 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "BNK-003",
@@ -564,7 +585,8 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "BOD-001",
@@ -588,7 +610,8 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "BOD-002",
@@ -612,7 +635,8 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "BOD-003",
@@ -636,7 +660,8 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "BSEC-001",
@@ -655,7 +680,9 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "OUT_OF_SCOPE"
+      "scope_class": "OUT_OF_SCOPE",
+      "scope": "DISABLED",
+      "reason": "Excluded from the RJSC-only private-limited product assessment; this does not waive or determine any external legal duty."
     },
     {
       "rule_id": "BSEC-002",
@@ -674,7 +701,9 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "OUT_OF_SCOPE"
+      "scope_class": "OUT_OF_SCOPE",
+      "scope": "DISABLED",
+      "reason": "Excluded from the RJSC-only private-limited product assessment; this does not waive or determine any external legal duty."
     },
     {
       "rule_id": "BSEC-003",
@@ -693,7 +722,9 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "OUT_OF_SCOPE"
+      "scope_class": "OUT_OF_SCOPE",
+      "scope": "DISABLED",
+      "reason": "Excluded from the RJSC-only private-limited product assessment; this does not waive or determine any external legal duty."
     },
     {
       "rule_id": "BSEC-004",
@@ -712,7 +743,9 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "OUT_OF_SCOPE"
+      "scope_class": "OUT_OF_SCOPE",
+      "scope": "DISABLED",
+      "reason": "Excluded from the RJSC-only private-limited product assessment; this does not waive or determine any external legal duty."
     },
     {
       "rule_id": "CAP-001",
@@ -742,7 +775,8 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "CAP-002",
@@ -772,7 +806,8 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "IN_SCOPE_RJSC"
+      "scope_class": "IN_SCOPE_RJSC",
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "CAP-003",
@@ -799,7 +834,8 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "CAP-004",
@@ -822,7 +858,8 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "IN_SCOPE_RJSC"
+      "scope_class": "IN_SCOPE_RJSC",
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "CHG-001",
@@ -854,7 +891,8 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "IN_SCOPE_RJSC"
+      "scope_class": "IN_SCOPE_RJSC",
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "DEF-001",
@@ -887,7 +925,8 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "DEF-002",
@@ -911,7 +950,8 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "DIR-001",
@@ -939,7 +979,8 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "IN_SCOPE_RJSC"
+      "scope_class": "IN_SCOPE_RJSC",
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "DIR-002",
@@ -963,7 +1004,8 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "IN_SCOPE_RJSC"
+      "scope_class": "IN_SCOPE_RJSC",
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "DIR-003",
@@ -995,7 +1037,8 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "IN_SCOPE_RJSC"
+      "scope_class": "IN_SCOPE_RJSC",
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "DIR-004",
@@ -1023,7 +1066,8 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "IN_SCOPE_RJSC"
+      "scope_class": "IN_SCOPE_RJSC",
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "DIR-005",
@@ -1046,7 +1090,8 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "DIR-006",
@@ -1065,7 +1110,8 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "DIR-007",
@@ -1097,7 +1143,8 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "IN_SCOPE_RJSC"
+      "scope_class": "IN_SCOPE_RJSC",
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "DIR-008",
@@ -1123,7 +1170,8 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "DIR-010",
@@ -1146,7 +1194,8 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "ESC-001",
@@ -1175,7 +1224,8 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "ESC-002",
@@ -1203,7 +1253,8 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "ESC-003",
@@ -1225,7 +1276,8 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "ESC-004",
@@ -1244,7 +1296,8 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "ESC-005",
@@ -1263,7 +1316,8 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "FX-001",
@@ -1281,7 +1335,9 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "OUT_OF_SCOPE"
+      "scope_class": "OUT_OF_SCOPE",
+      "scope": "DISABLED",
+      "reason": "Excluded from the RJSC-only private-limited product assessment; this does not waive or determine any external legal duty."
     },
     {
       "rule_id": "INC-001",
@@ -1309,7 +1365,8 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "IN_SCOPE_RJSC"
+      "scope_class": "IN_SCOPE_RJSC",
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "INC-003",
@@ -1335,7 +1392,8 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "IN_SCOPE_RJSC"
+      "scope_class": "IN_SCOPE_RJSC",
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "INC-004",
@@ -1360,7 +1418,8 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "INC-005",
@@ -1380,11 +1439,12 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "INC-006",
-      "rjsc_scope_class": "PARTIAL",
+      "rjsc_scope_class": "OUT_OF_SCOPE",
       "private_limited_applicability_status": "OUT_OF_RJSC_SCOPE",
       "applicability_conditions": [
         "bida_registered",
@@ -1399,7 +1459,9 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "OUT_OF_SCOPE"
+      "scope_class": "OUT_OF_SCOPE",
+      "scope": "DISABLED",
+      "reason": "Excluded from the RJSC-only private-limited product assessment; this does not waive or determine any external legal duty."
     },
     {
       "rule_id": "INC-007",
@@ -1432,7 +1494,8 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "LBR-001",
@@ -1460,7 +1523,9 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "OUT_OF_SCOPE"
+      "scope_class": "OUT_OF_SCOPE",
+      "scope": "DISABLED",
+      "reason": "Excluded from the RJSC-only private-limited product assessment; this does not waive or determine any external legal duty."
     },
     {
       "rule_id": "LBR-002",
@@ -1488,7 +1553,9 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "OUT_OF_SCOPE"
+      "scope_class": "OUT_OF_SCOPE",
+      "scope": "DISABLED",
+      "reason": "Excluded from the RJSC-only private-limited product assessment; this does not waive or determine any external legal duty."
     },
     {
       "rule_id": "LBR-003",
@@ -1506,7 +1573,9 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "OUT_OF_SCOPE"
+      "scope_class": "OUT_OF_SCOPE",
+      "scope": "DISABLED",
+      "reason": "Excluded from the RJSC-only private-limited product assessment; this does not waive or determine any external legal duty."
     },
     {
       "rule_id": "MEM-001",
@@ -1528,7 +1597,8 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "IN_SCOPE_RJSC"
+      "scope_class": "IN_SCOPE_RJSC",
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "OFF-001",
@@ -1551,7 +1621,8 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "IN_SCOPE_RJSC"
+      "scope_class": "IN_SCOPE_RJSC",
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "REG-001",
@@ -1574,7 +1645,8 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "REG-002",
@@ -1605,7 +1677,8 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "REG-003",
@@ -1633,7 +1706,8 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "SH-001",
@@ -1653,7 +1727,8 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "IN_SCOPE_RJSC"
+      "scope_class": "IN_SCOPE_RJSC",
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "SH-002",
@@ -1674,7 +1749,8 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "SH-003",
@@ -1694,7 +1770,8 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "IN_SCOPE_RJSC"
+      "scope_class": "IN_SCOPE_RJSC",
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "STR-001",
@@ -1718,7 +1795,8 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "IN_SCOPE_RJSC"
+      "scope_class": "IN_SCOPE_RJSC",
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "STR-002",
@@ -1742,7 +1820,8 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "IN_SCOPE_RJSC"
+      "scope_class": "IN_SCOPE_RJSC",
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "STR-003",
@@ -1765,7 +1844,8 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "IN_SCOPE_RJSC"
+      "scope_class": "IN_SCOPE_RJSC",
+      "scope": "RJSC_PRIVATE_LTD"
     },
     {
       "rule_id": "TAX-001",
@@ -1784,7 +1864,9 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "OUT_OF_SCOPE"
+      "scope_class": "OUT_OF_SCOPE",
+      "scope": "DISABLED",
+      "reason": "Excluded from the RJSC-only private-limited product assessment; this does not waive or determine any external legal duty."
     },
     {
       "rule_id": "TAX-002",
@@ -1805,7 +1887,9 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "OUT_OF_SCOPE"
+      "scope_class": "OUT_OF_SCOPE",
+      "scope": "DISABLED",
+      "reason": "Excluded from the RJSC-only private-limited product assessment; this does not waive or determine any external legal duty."
     },
     {
       "rule_id": "TAX-003",
@@ -1824,7 +1908,9 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "OUT_OF_SCOPE"
+      "scope_class": "OUT_OF_SCOPE",
+      "scope": "DISABLED",
+      "reason": "Excluded from the RJSC-only private-limited product assessment; this does not waive or determine any external legal duty."
     },
     {
       "rule_id": "TAX-004",
@@ -1845,7 +1931,9 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "OUT_OF_SCOPE"
+      "scope_class": "OUT_OF_SCOPE",
+      "scope": "DISABLED",
+      "reason": "Excluded from the RJSC-only private-limited product assessment; this does not waive or determine any external legal duty."
     },
     {
       "rule_id": "TL-001",
@@ -1863,7 +1951,9 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "OUT_OF_SCOPE"
+      "scope_class": "OUT_OF_SCOPE",
+      "scope": "DISABLED",
+      "reason": "Excluded from the RJSC-only private-limited product assessment; this does not waive or determine any external legal duty."
     },
     {
       "rule_id": "TL-002",
@@ -1881,7 +1971,9 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "OUT_OF_SCOPE"
+      "scope_class": "OUT_OF_SCOPE",
+      "scope": "DISABLED",
+      "reason": "Excluded from the RJSC-only private-limited product assessment; this does not waive or determine any external legal duty."
     },
     {
       "rule_id": "TR-001",
@@ -1908,11 +2000,12 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "TR-002",
-      "rjsc_scope_class": "PARTIAL",
+      "rjsc_scope_class": "OUT_OF_SCOPE",
       "private_limited_applicability_status": "OUT_OF_RJSC_SCOPE",
       "applicability_conditions": [
         "instrument_category",
@@ -1930,7 +2023,9 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "OUT_OF_SCOPE"
+      "scope_class": "OUT_OF_SCOPE",
+      "scope": "DISABLED",
+      "reason": "Excluded from the RJSC-only private-limited product assessment; this does not waive or determine any external legal duty."
     },
     {
       "rule_id": "TR-003",
@@ -1956,7 +2051,8 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "TR-004",
@@ -1980,7 +2076,8 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "TR-005",
@@ -2007,7 +2104,8 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "TR-006",
@@ -2028,7 +2126,8 @@
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
       "scope_class": "PARTIAL",
-      "reason": "Conditional product-scope candidate only. Required facts and evidence are not independently authenticated; public state is UNKNOWN/NOT_EVALUATED, with no score, risk, rescue, or release eligibility."
+      "reason": "Conditional product-scope candidate only. Candidate facts and evidence are not legally authenticated; public state remains UNKNOWN/NOT_EVALUATED with no score, risk, rescue, or release eligibility.",
+      "scope": "PARTIAL"
     },
     {
       "rule_id": "VAT-002",
@@ -2047,7 +2146,9 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "OUT_OF_SCOPE"
+      "scope_class": "OUT_OF_SCOPE",
+      "scope": "DISABLED",
+      "reason": "Excluded from the RJSC-only private-limited product assessment; this does not waive or determine any external legal duty."
     },
     {
       "rule_id": "VAT-003",
@@ -2066,7 +2167,9 @@
       "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
       "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
       "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json",
-      "scope_class": "OUT_OF_SCOPE"
+      "scope_class": "OUT_OF_SCOPE",
+      "scope": "DISABLED",
+      "reason": "Excluded from the RJSC-only private-limited product assessment; this does not waive or determine any external legal duty."
     }
   ],
   "scope_counts": {
