@@ -4609,8 +4609,11 @@ class NLCRuleEngine:
                 detail={"reported_annual_turnover_bdt": c.annual_turnover_bdt, "registration_threshold_bdt": _VAT_REGISTRATION_THRESHOLD_BDT, "turnover_tax_enlistment_threshold_bdt": _VAT_TURNOVER_TAX_ENLISTMENT_THRESHOLD_BDT, "rolling_12_month_turnover_verified": False, "mandatory_category_verified": False, "turnover_tax_enlistment_application_window_days": 30}
             ))
 
-        if c.tin_obtained and c.tax_return_filed_for_current_fy is False and c.financial_year_end:
-            # VERIFY against ITA 2023: company return due 15th day of 7th month after FY end (30 Jun -> 15 Jan)
+        if c.tax_return_filed_for_current_fy is False and c.financial_year_end:
+            # A company's return-filing duty must not be suppressed merely because
+            # its TIN status is absent or unresolved; TAX-001 is a separate issue.
+            # This date remains provisional until the tax income-year end (which
+            # may differ from the company financial year end) is independently verified.
             fy_end = c.financial_year_end
             # Finance Act 2026 (Act 96/2026) substituted Income Tax Act
             # s.170. For non-individuals, use the 15th day of the ninth
