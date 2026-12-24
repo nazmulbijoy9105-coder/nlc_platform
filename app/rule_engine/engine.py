@@ -291,6 +291,10 @@ class CompanyProfile:
     agm_held_without_audit: bool | None = None
     agm_scheduled_date: Optional[date] = None
     notice_sent_date: Optional[date] = None
+    # A missing notice date is not evidence that notice was never served.
+    # This negative fact must be separately verified against the meeting file.
+    agm_notice_absence_confirmed: bool | None = None
+    agm_notice_absence_evidence_ref: str | None = None
     short_notice_consent_obtained: bool | None = None
     short_notice_consent_verified: bool = False
     short_notice_consent_evidence_ref: str | None = None
@@ -2741,8 +2745,10 @@ class NLCRuleEngine:
             notice_definition = get_deadline_definition("AGM-004")
             warn = deadline_due_date_for_rule("AGM-004", c.agm_scheduled_date)
             notice_absence_verified = (
-                "notice_sent_date" in verified_keys
-                and self._fact_has_evidence_context(c, "notice_sent_date")
+                c.agm_notice_absence_confirmed is True
+                and "agm_notice_absence_confirmed" in verified_keys
+                and bool(c.agm_notice_absence_evidence_ref)
+                and self._fact_has_evidence_context(c, "agm_notice_absence_confirmed")
             )
             if warn is None:
                 self._add_flag(ComplianceFlag(
