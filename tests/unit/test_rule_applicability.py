@@ -145,3 +145,27 @@ def test_company_type_scope_requires_verified_company_type():
         policy_registry=policy,
     )
     assert public_company["status"] == "NOT_APPLICABLE"
+def test_inc007_private_company_is_not_applicable_without_public_only_facts():
+    from canonical_architecture.applicability_model import APPLICABILITY_REGISTRY
+
+    result = evaluate_rule_applicability(
+        "INC-007",
+        {"company_type": _Fact("company_type", "PRIVATE_LIMITED")},
+        policy_registry=APPLICABILITY_REGISTRY,
+    )
+    assert result["status"] == "NOT_APPLICABLE"
+    assert result["reason"] == "VERIFIED_COMPANY_TYPE_OUT_OF_SCOPE"
+    assert {item["fact_key"] for item in result["fact_evidence"]} == {"company_type"}
+
+
+def test_inc007_public_company_requires_verified_section150_predicates():
+    from canonical_architecture.applicability_model import APPLICABILITY_REGISTRY
+
+    result = evaluate_rule_applicability(
+        "INC-007",
+        {"company_type": _Fact("company_type", "PUBLIC_LIMITED")},
+        policy_registry=APPLICABILITY_REGISTRY,
+    )
+    assert result["status"] == "UNKNOWN"
+    assert "section150_prospectus_issued" in result["reason"]
+    assert "section150_applicability_verified" in result["reason"]
