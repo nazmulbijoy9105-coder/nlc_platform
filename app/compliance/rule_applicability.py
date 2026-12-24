@@ -112,6 +112,48 @@ def evaluate_rule_applicability(
             "exceptions": [],
         }
 
+    # Resolve verified company-type exclusions before requiring predicates
+    # that can only exist for an in-scope company class.
+    if "ALL" not in policy.applies_to:
+        company_type_record = verified_facts.get("company_type")
+        company_type_verified = (
+            _verified_fact(company_type_record)
+            if company_type_record is not None else None
+        )
+        if company_type_verified is None:
+            return {
+                "status": "UNKNOWN",
+                "reason": "MISSING_VERIFIED_FACTS:company_type",
+                "policy_version": APPLICABILITY_POLICY_VERSION,
+                "fact_evidence": [],
+                "scope": list(policy.applies_to),
+                "conditions": list(policy.conditions),
+                "exceptions": list(policy.exceptions),
+            }
+        company_type_value, company_type_evidence = company_type_verified
+        normalized_type = _normalize_company_type(company_type_value)
+        allowed_types = {_normalize_company_type(item) for item in policy.applies_to}
+        if normalized_type is None:
+            return {
+                "status": "UNKNOWN",
+                "reason": "COMPANY_TYPE_NOT_VERIFIED",
+                "policy_version": APPLICABILITY_POLICY_VERSION,
+                "fact_evidence": [company_type_evidence],
+                "scope": list(policy.applies_to),
+                "conditions": list(policy.conditions),
+                "exceptions": list(policy.exceptions),
+            }
+        if normalized_type not in allowed_types:
+            return {
+                "status": "NOT_APPLICABLE",
+                "reason": "VERIFIED_COMPANY_TYPE_OUT_OF_SCOPE",
+                "policy_version": APPLICABILITY_POLICY_VERSION,
+                "fact_evidence": [company_type_evidence],
+                "scope": list(policy.applies_to),
+                "conditions": list(policy.conditions),
+                "exceptions": list(policy.exceptions),
+            }
+
     referenced_keys = sorted(set(policy.conditions) | set(policy.exceptions) | (
         {"company_type"} if "ALL" not in policy.applies_to else set()
     ))
