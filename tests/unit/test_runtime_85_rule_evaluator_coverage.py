@@ -12,6 +12,11 @@ import pytest
 import app.rule_engine.engine as engine_module
 from app.rule_engine.engine import NLCRuleEngine
 from scripts.seed_rules import ILRMF_RULES
+from canonical_architecture.rjsc_scope import (
+    RJSC_IN_SCOPE_RULE_IDS,
+    RJSC_PARTIAL_RULE_IDS,
+    RJSC_OUT_OF_SCOPE_RULE_IDS,
+)
 from tools.engine_introspection import profiles, today
 
 
@@ -22,11 +27,20 @@ def test_all_private_limited_rules_are_emitted_by_runtime_evaluator() -> None:
     # Keep the production legal-score release gate closed. This test exercises
     # evaluator visibility only; it does not synthesize legal approvals.
     assert engine_module.legal_score_is_released() is False
-    # INC-007 is a public-company-only partial rule; ESC-003 is an
-    # internal escalation marker, not a statutory source finding. Both remain
-    # represented in the 85-rule catalogue but are not emitted as private-
-    # limited statutory findings.
-    expected = {rule["rule_id"] for rule in ILRMF_RULES} - {"INC-007", "ESC-003"}
+    # Only the 28 core RJSC rules and 41 PARTIAL rules may appear in
+    # public RJSC output. PARTIAL findings are informational-only and are
+    # normalized to UNKNOWN by the engine. OUT_OF_SCOPE rules must never be
+    # exposed by this RJSC evaluator, even if an internal legacy module ran.
+    # INC-007 is public-company-only and ESC-003 is an internal score marker.
+    expected = (set(RJSC_IN_SCOPE_RULE_IDS) | set(RJSC_PARTIAL_RULE_IDS)) - {
+        "INC-007", "ESC-003"
+    }
+    canonical_ids = {rule["rule_id"] for rule in ILRMF_RULES}
+    assert canonical_ids == (
+        set(RJSC_IN_SCOPE_RULE_IDS)
+        | set(RJSC_PARTIAL_RULE_IDS)
+        | set(RJSC_OUT_OF_SCOPE_RULE_IDS)
+    )
     emitted_by: dict[str, set[str]] = {}
 
     for profile_name, profile in profiles.items():
