@@ -1951,7 +1951,10 @@ async def preview_or_release_deadline(
         adjustment=cast(Literal["NONE", "FOLLOWING", "PRECEDING"], definition.adjustment),
         exclude_trigger_day=definition.exclude_trigger_day,
         approved=is_owner_approved,
-        deadline_direction=definition.deadline_direction or "AFTER_EVENT",
+        deadline_direction=cast(
+            Literal["AFTER_EVENT", "BEFORE_EVENT"],
+            definition.deadline_direction or "AFTER_EVENT",
+        ),
     )
     candidate = calculate_deadline_candidate(
         rule,
