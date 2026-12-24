@@ -4,7 +4,7 @@ Revision ID: 0152_schedule_x_vat_act113_metadata
 Revises: 0151_deadline_provenance_catalog_read
 Create Date: 2026-12-24
 
-This migration updates only the two active legal_rules catalogue descriptions and
+This migration updates only the four active legal_rules catalogue descriptions and
 technical versions. It snapshots each prior definition in legal_rule_versions.
 It does not authenticate sources, change legal approval, activate rules, or
 authorize scoring. The migration is forward-only to preserve version history.
@@ -40,10 +40,10 @@ _DEFINITIONS = {
         ),
         "description": (
             "AGM notice was shorter than the post-2020 statutory 21-day notice "
-            "period. Shorter notice may be valid with written consent of all "
+            "period. Shorter AGM notice may be valid only with written consent of all "
             "members entitled to attend and vote. Do not classify as defective "
-            "unless absence of the required consent is verified; clear-day "
-            "counting and legal consequence remain subject to counsel review."
+            "unless absence of the required consent is verified. The clear-day "
+            "counting convention and legal consequence remain subject to counsel review."
         ),
         "rule_condition": {
             "check_fn": "check_agm_003",
@@ -68,7 +68,7 @@ _DEFINITIONS = {
             "No notice date is recorded before the AGM. A defect is confirmed "
             "only where written short-notice consent from all members entitled "
             "to attend and vote is verified absent; otherwise legal status "
-            "remains unknown. Clear-day counting and legal consequence remain "
+            "remains unknown. The post-2020 statutory notice period is 21 days; the clear-day counting convention remains "
             "subject to counsel review."
         ),
         "rule_condition": {
