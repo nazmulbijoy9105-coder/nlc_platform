@@ -18,9 +18,27 @@ check("all source hashes are 64-hex",     not bad_src, f"bad={bad_src[:5]}")
 
 reg = json.load(open("docs/legal/85_rule_source_hash_register_v1.json"))
 entries = reg.get("rules", reg) if isinstance(reg, dict) else reg
-reg_ids = set(entries.keys()) if isinstance(entries, dict) else set()
-check("manifest IDs == register IDs", set(manifest) == reg_ids,
-      f"only_in_manifest={sorted(set(manifest)-reg_ids)[:5]} only_in_register={sorted(reg_ids-set(manifest))[:5]}")
+
+def _reg_ids(entries):
+    if isinstance(entries, dict):
+        return set(str(k) for k in entries.keys())
+    out = set()
+    if isinstance(entries, list):
+        for e in entries:
+            if isinstance(e, (list, tuple)) and e:
+                out.add(str(e[0]))
+            elif isinstance(e, dict):
+                rid = e.get("rule_id") or e.get("id")
+                if rid:
+                    out.add(str(rid))
+    return out
+
+reg_ids = _reg_ids(entries)
+manifest_ids = set(manifest.keys())
+
+check("manifest IDs == register IDs", manifest_ids == reg_ids,
+      f"only_in_manifest={sorted(manifest_ids-reg_ids)[:5]} "
+      f"only_in_register={sorted(reg_ids-manifest_ids)[:5]}")
 
 print("\nFAILURES:", FAIL)
 sys.exit(1 if FAIL else 0)
