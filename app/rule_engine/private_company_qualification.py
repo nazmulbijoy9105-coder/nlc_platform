@@ -126,8 +126,14 @@ def assess_private_company_qualification(
 
     assert evidence.total_current_members is not None
     assert evidence.excluded_employee_members is not None
+    # bool is a subclass of int in Python. Reject it explicitly: otherwise a
+    # malformed API payload such as true/false could be counted as 1/0 members.
     if (
-        evidence.total_current_members < 0
+        isinstance(evidence.total_current_members, bool)
+        or not isinstance(evidence.total_current_members, int)
+        or isinstance(evidence.excluded_employee_members, bool)
+        or not isinstance(evidence.excluded_employee_members, int)
+        or evidence.total_current_members < 0
         or evidence.excluded_employee_members < 0
         or evidence.excluded_employee_members > evidence.total_current_members
     ):
@@ -190,7 +196,13 @@ def assess_initial_private_membership(
     evidence_ref: str | None,
 ) -> IncorporationMembershipState:
     """Section 5 incorporation minimum; distinct from section 222 later shortfall."""
-    if not verified or not evidence_ref or member_count_at_incorporation is None:
+    if (
+        not verified
+        or not evidence_ref
+        or member_count_at_incorporation is None
+        or isinstance(member_count_at_incorporation, bool)
+        or not isinstance(member_count_at_incorporation, int)
+    ):
         return IncorporationMembershipState.UNKNOWN
     if member_count_at_incorporation < 0:
         return IncorporationMembershipState.UNKNOWN
