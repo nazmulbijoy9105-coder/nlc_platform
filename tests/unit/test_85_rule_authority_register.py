@@ -25,6 +25,7 @@ def test_consolidated_register_has_exact_85_rule_identity_parity():
 
 def test_all_85_ids_reconcile_across_runtime_scope_applicability_evidence_and_release():
     from canonical_architecture.applicability_model import APPLICABILITY_REGISTRY
+    from canonical_architecture.evidence_model import RULE_EVIDENCE_PREREQUISITES
     from canonical_architecture.private_limited_applicability import (
         PRIVATE_LIMITED_RULE_APPLICABILITY,
     )
@@ -44,12 +45,7 @@ def test_all_85_ids_reconcile_across_runtime_scope_applicability_evidence_and_re
         "source_workpack": {row["rule_id"] for row in workpack["rules"]},
         "checklist": {row["rule_id"] for row in checklist["rules"]},
         "source_hash_register": {pair[0] for pair in source_hashes["rules"]},
-        "evidence_prerequisites": set(
-            __import__(
-                "canonical_architecture.evidence_model",
-                fromlist=["RULE_EVIDENCE_PREREQUISITES"],
-            ).RULE_EVIDENCE_PREREQUISITES
-        ),
+        "evidence_prerequisites": set(RULE_EVIDENCE_PREREQUISITES),
         "statutory_registry": set(STATUTORY_RULE_REGISTRY),
         "rescue_registry": set(STATUTORY_RESCUE_REGISTRY),
         "applicability_model": set(APPLICABILITY_REGISTRY),
