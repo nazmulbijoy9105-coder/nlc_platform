@@ -373,7 +373,7 @@ _LEGACY_RULE_DICTS: Dict[str, Dict[str, Any]] = {
         "legal_domain": "Corporate",
         "law": "Section 85(1)(a), Companies Act 1994 (Bangladesh), as amended by section 5 of Companies (Second Amendment) Act 2020 (Act No. 24 of 2020)",
         "requirement": "No notice date is recorded before the AGM. A defect is confirmed only where written short-notice consent from all members entitled to attend and vote is verified absent; otherwise legal status remains unknown. The post-2020 statutory notice period is 21 days; the clear-day counting convention remains subject to counsel review.",
-        "provision": "UNVERIFIED CANDIDATE — Section 85(1)(a), Companies Act 1994 (Bangladesh)",
+        "provision": "UNVERIFIED CANDIDATE — Section 85(1)(a), Companies Act 1994 (Bangladesh), as amended by section 5 of Companies (Second Amendment) Act 2020 (Act No. 24 of 2020)",
         "provision_status": ProvisionStatus.RECONCILE,
         "applicability": "ALL_ACTIVE_COMPANIES",
         "exceptions": [],
