@@ -156,23 +156,30 @@ def test_all_85_rule_ids_have_an_explicit_applicability_policy():
 
 def test_unreconciled_rule_applicability_stays_unknown_even_with_verified_private_type():
     from canonical_architecture.applicability_model import APPLICABILITY_REGISTRY
+    from canonical_architecture.rjsc_scope import RJSC_OUT_OF_SCOPE_RULE_IDS
     from scripts.seed_rules import ILRMF_RULES
 
     for row in ILRMF_RULES:
-        policy = APPLICABILITY_REGISTRY[row["rule_id"]]
-        if not policy.applicability_unresolved:
-            continue
+        rule_id = row["rule_id"]
+        policy = APPLICABILITY_REGISTRY[rule_id]
         result = evaluate_rule_applicability(
-            row["rule_id"],
+            rule_id,
             {"company_type": _Fact("company_type", "PRIVATE_LIMITED")},
             policy_registry=APPLICABILITY_REGISTRY,
         )
-        assert result["status"] == "UNKNOWN", row["rule_id"]
-        assert result["reason"] == "RULE_SPECIFIC_APPLICABILITY_UNRESOLVED", row["rule_id"]
-        assert result["required_facts"] == list(policy.required_facts), row["rule_id"]
-        assert result["evidence_requirements"] == list(policy.evidence_requirements), row["rule_id"]
-        assert result["required_facts"], f"Missing rule-specific fact prerequisites: {row['rule_id']}"
-        assert result["evidence_requirements"], f"Missing rule-specific evidence prerequisites: {row['rule_id']}"
+        if rule_id in RJSC_OUT_OF_SCOPE_RULE_IDS:
+            assert result["status"] == "NOT_APPLICABLE", rule_id
+            assert result["reason"] == "RULE_OUT_OF_RJSC_PRODUCT_SCOPE", rule_id
+            assert policy.applicability_unresolved is False, rule_id
+            continue
+        if not policy.applicability_unresolved:
+            continue
+        assert result["status"] == "UNKNOWN", rule_id
+        assert result["reason"] == "RULE_SPECIFIC_APPLICABILITY_UNRESOLVED", rule_id
+        assert result["required_facts"] == list(policy.required_facts), rule_id
+        assert result["evidence_requirements"] == list(policy.evidence_requirements), rule_id
+        assert result["required_facts"], f"Missing rule-specific fact prerequisites: {rule_id}"
+        assert result["evidence_requirements"], f"Missing rule-specific evidence prerequisites: {rule_id}"
 
 
 def test_inc007_private_company_is_not_applicable_without_public_only_facts():
