@@ -63,6 +63,36 @@ def assess_private_company_qualification(
     evidence: PrivateCompanyEvidence,
 ) -> PrivateCompanyQualification:
     """Assess only the three s.2(1)(q) constitutional limbs and 50-member cap."""
+    # Dataclass annotations do not validate runtime/API payloads. Reject malformed
+    # truthy strings, numbers and other values before they can influence a legal
+    # qualification result. The Articles limbs and subsidiary status are tri-state.
+    strict_boolean_fields = (
+        evidence.company_type_verified,
+        evidence.subsidiary_status_verified,
+        evidence.transfer_restriction_verified,
+        evidence.member_limit_verified,
+        evidence.total_members_verified,
+        evidence.excluded_members_verified,
+        evidence.public_invitation_clause_verified,
+    )
+    tri_state_boolean_fields = (
+        evidence.is_private_subsidiary_of_public_company,
+        evidence.articles_transfer_restriction,
+        evidence.articles_member_limit_50,
+        evidence.articles_prohibit_public_invitation,
+    )
+    if (
+        not isinstance(evidence.company_type, str)
+        or any(type(value) is not bool for value in strict_boolean_fields)
+        or any(value is not None and type(value) is not bool for value in tri_state_boolean_fields)
+    ):
+        return PrivateCompanyQualification(
+            QualificationState.UNKNOWN,
+            "Companies Act 1994, section 2(1)(q)",
+            True,
+            "Company classification, verification flags or Articles facts contain malformed types; legal qualification cannot be assessed.",
+        )
+
     if (
         not evidence.company_type_verified
         or not evidence.company_type_evidence_ref
