@@ -488,6 +488,24 @@ class TestAnnualReturnRules:
         profile.verified_fact_context = context
         return profile
 
+    @staticmethod
+    def _verify_schedule_x(profile, *, source_reference="RJSC-FILING-2026", document_id="schedule-x-2026"):
+        keys = {
+            "annual_return_filed",
+            "annual_return_content_complete",
+            "annual_return_signatory_certification_present",
+            "private_company_public_invitation_certificate_attached",
+            "annual_return_disclosed_member_count",
+        }
+        if profile.annual_return_disclosed_member_count is not None and profile.annual_return_disclosed_member_count > 50:
+            keys.add("private_company_excess_members_exclusion_certificate_attached")
+        profile.verified_fact_keys = frozenset(set(profile.verified_fact_keys or ()) | keys)
+        context = dict(profile.verified_fact_context or {})
+        for key in keys:
+            context[key] = {"document_id": document_id, "source_reference": source_reference}
+        profile.verified_fact_context = context
+        return profile
+
     def test_AR001_unverified_share_capital_does_not_infer_default(self, rule_engine, build_profile):
         """A self-reported backlog cannot replace Section 36 applicability evidence."""
         profile = build_profile(
@@ -527,37 +545,65 @@ class TestAnnualReturnRules:
         assert flag.score_impact == 0
         assert flag.is_black_override is False
 
-    def test_AR004_triggers_incomplete_filing(self, rule_engine, build_profile):
-        """Return filed but content incomplete → AR-004."""
-        profile = self._verify_share_capital(build_profile(
+    def test_AR004_triggers_review_when_schedule_x_content_is_verified_incomplete(self, rule_engine, build_profile):
+        profile = self._verify_schedule_x(self._verify_share_capital(build_profile(
             annual_return_filed=True,
             annual_return_content_complete=False,
-            verified_fact_keys=frozenset({
-                "annual_return_filed", "annual_return_content_complete",
-                "has_share_capital",
-            }),
-        ))
-        output = rule_engine.evaluate(profile)
-        assert_flag_triggered(output, "AR-004")
+            annual_return_signatory_certification_present=True,
+            private_company_public_invitation_certificate_attached=True,
+            annual_return_disclosed_member_count=2,
+        )))
+        flag = next(flag for flag in rule_engine.evaluate(profile).flags if flag.rule_id == "AR-004")
+        assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
+        assert flag.eval_state == "REQUIRES_LAWYER_JUDGMENT"
+        assert flag.score_impact == 0
+        assert "Section 36(2)" in " ".join(flag.detail.get("missing", []))
+
+    def test_AR004_private_company_certificate_missing_is_detected_separately(self, rule_engine, build_profile):
+        profile = self._verify_schedule_x(self._verify_share_capital(build_profile(
+            annual_return_filed=True,
+            annual_return_content_complete=True,
+            annual_return_signatory_certification_present=True,
+            private_company_public_invitation_certificate_attached=False,
+            annual_return_disclosed_member_count=2,
+        )))
+        flag = next(flag for flag in rule_engine.evaluate(profile).flags if flag.rule_id == "AR-004")
+        assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
+        assert "Section 36(4)" in " ".join(flag.detail.get("missing", []))
+        assert flag.score_impact == 0
+
+    def test_AR004_excess_members_certificate_is_conditional_on_disclosed_count(self, rule_engine, build_profile):
+        profile = self._verify_schedule_x(self._verify_share_capital(build_profile(
+            annual_return_filed=True,
+            annual_return_content_complete=True,
+            annual_return_signatory_certification_present=True,
+            private_company_public_invitation_certificate_attached=True,
+            annual_return_disclosed_member_count=51,
+            private_company_excess_members_exclusion_certificate_attached=False,
+        )))
+        flag = next(flag for flag in rule_engine.evaluate(profile).flags if flag.rule_id == "AR-004")
+        assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
+        assert "above fifty" in " ".join(flag.detail.get("missing", []))
+        assert flag.score_impact == 0
 
     def test_AR004_requires_filing_and_content_facts_from_same_source(self, rule_engine, build_profile):
-        profile = self._verify_share_capital(build_profile(
+        profile = self._verify_schedule_x(self._verify_share_capital(build_profile(
             annual_return_filed=True,
             annual_return_content_complete=False,
-            verified_fact_keys=frozenset({
-                "annual_return_filed", "annual_return_content_complete",
-                "has_share_capital",
-            }),
-            verified_fact_context={
-                "annual_return_filed": {"document_id": "receipt-1", "source_reference": "RJSC-FILING-2026"},
-                "annual_return_content_complete": {"document_id": "return-contents-2", "source_reference": "OTHER-FILING-2025"},
-            },
-        ))
+            annual_return_signatory_certification_present=True,
+            private_company_public_invitation_certificate_attached=True,
+            annual_return_disclosed_member_count=2,
+        )))
+        context = dict(profile.verified_fact_context or {})
+        context["annual_return_content_complete"] = {
+            "document_id": "other-return",
+            "source_reference": "OTHER-FILING-2025",
+        }
+        profile.verified_fact_context = context
         flag = next(flag for flag in rule_engine.evaluate(profile).flags if flag.rule_id == "AR-004")
         assert flag.state == RuleState.UNKNOWN
         assert flag.eval_state == "UNKNOWN"
         assert flag.score_impact == 0
-
 
     def test_AR004_unverified_content_flag_is_review_only(self, rule_engine, build_profile):
         profile = self._verify_share_capital(build_profile(
@@ -570,13 +616,15 @@ class TestAnnualReturnRules:
         assert flag.eval_state == "UNKNOWN"
         assert flag.score_impact == 0
 
-    def test_AR004_no_trigger_when_complete(self, rule_engine, build_profile):
+    def test_AR004_unverified_complete_claim_does_not_prove_compliance(self, rule_engine, build_profile):
         profile = build_profile(
             annual_return_filed=True,
             annual_return_content_complete=True,
         )
-        output = rule_engine.evaluate(profile)
-        assert_flag_not_triggered(output, "AR-004")
+        flag = next(flag for flag in rule_engine.evaluate(profile).flags if flag.rule_id == "AR-004")
+        assert flag.state == RuleState.UNKNOWN
+        assert flag.eval_state == "UNKNOWN"
+        assert flag.score_impact == 0
 
     def test_no_return_flags_when_compliant(self, rule_engine, build_profile):
         profile = build_profile(
@@ -593,8 +641,11 @@ class TestAnnualReturnRules:
         assert ar001[0].state.value == "UNKNOWN"
         assert ar001[0].severity.value == "NOT_EVALUATED"
         assert ar001[0].score_impact == 0
-        for rule_id in ["AR-002", "AR-003", "AR-004"]:
+        for rule_id in ["AR-002", "AR-003"]:
             assert_flag_not_triggered(output, rule_id)
+        ar004 = next(flag for flag in output.flags if flag.rule_id == "AR-004")
+        assert ar004.state == RuleState.UNKNOWN
+        assert ar004.score_impact == 0
 
 
 # =============================================================================
