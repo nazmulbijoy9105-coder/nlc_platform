@@ -1,10 +1,10 @@
-name: Controlled Production Release 0112 to 0132
+name: DISABLED — NLC production release (0144 to 0148; verification required)
 
 on:
   workflow_dispatch:
     inputs:
       confirm_production_release:
-        description: Type APPLY_0132_AND_DEPLOY to authorize the controlled production release
+        description: Type APPLY_0148_AND_DEPLOY to authorize the controlled production release
         required: true
         type: string
       api_url:
@@ -24,18 +24,22 @@ concurrency:
 
 jobs:
   release:
-    if: github.ref == 'refs/heads/main'
+    # Fail closed: this controlled workflow targets the selected winter-river
+    # Neon project and migration head 0148. It remains disabled until the empty-or-0144
+    # production baseline, matching backup, fresh-install rehearsal and live security gates pass.
+    if: false
     runs-on: ubuntu-latest
     environment: production
     timeout-minutes: 90
     env:
       NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
       RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
-      NEON_PROJECT_ID: shiny-mode-66620616
-      NEON_PRODUCTION_BRANCH_ID: br-purple-fog-aodj8s04
-      NEON_PRODUCTION_ENDPOINT_ID: ep-broad-darkness-aoou0pie
-      NEON_BACKUP_BRANCH_ID: br-divine-glade-aovapmi5
-      NEON_BACKUP_ENDPOINT_ID: ep-nameless-shadow-ao2rhjhj
+      NEON_PROJECT_ID: winter-river-11333171
+      NEON_PRODUCTION_BRANCH_ID: br-shy-dew-biwey3yz
+      NEON_PRODUCTION_ENDPOINT_ID: ep-bold-wildflower-biypajt7
+      NEON_PARENT_BRANCH_ID: br-sweet-grass-bi0r2b5e
+      NEON_BACKUP_BRANCH_ID: br-raspy-shape-bitb5tey
+      NEON_BACKUP_ENDPOINT_ID: ep-crimson-sky-bi4nhp9l
       RENDER_SERVICE_ID: srv-d72sam94tr6s73dk8etg
       API_URL: ${{ inputs.api_url }}
       EXPECTED_DEPLOYED_SHA: ${{ github.sha }}
@@ -90,7 +94,7 @@ jobs:
           cache: pip
 
       - name: Install pinned pip-audit release-gate tool
-        run: python -m pip install --disable-pip-version-check --no-cache-dir "pip-audit==2.7.1"
+        run: python -m pip install --disable-pip-version-check --no-cache-dir "pip-audit==2.10.1"
 
       - name: Require all security-closure items to be CLOSED and audit current dependencies (audit F-12)
         run: python scripts/check_security_closure.py
@@ -113,8 +117,8 @@ jobs:
           CONFIRM_PRODUCTION_RELEASE: ${{ inputs.confirm_production_release }}
         run: |
           set -euo pipefail
-          if [[ "$CONFIRM_PRODUCTION_RELEASE" != "APPLY_0132_AND_DEPLOY" ]]; then
-            echo "::error::Type APPLY_0132_AND_DEPLOY exactly to authorize this production operation."
+          if [[ "$CONFIRM_PRODUCTION_RELEASE" != "APPLY_0148_AND_DEPLOY" ]]; then
+            echo "::error::Type APPLY_0148_AND_DEPLOY exactly to authorize this production operation."
             exit 1
           fi
           for key in NEON_API_KEY RENDER_API_KEY; do
@@ -147,8 +151,8 @@ jobs:
             echo "::error::Production target is not the expected default Neon branch."
             exit 1
           fi
-          if [[ "$BACKUP_NAME" != "nlc-prod-backup-2026-11-20-before-0122" || "$BACKUP_PARENT" != "$NEON_PRODUCTION_BRANCH_ID" || "$BACKUP_DEFAULT" != "false" ]]; then
-            echo "::error::The preserved 0112 backup branch is missing or not a child of production."
+          if [[ "$BACKUP_NAME" != "nlc-production-backup-2026-12-19" || "$BACKUP_PARENT" != "$NEON_PRODUCTION_BRANCH_ID" || "$BACKUP_DEFAULT" != "false" ]]; then
+            echo "::error::The production-derived backup branch is missing or not a child of production."
             exit 1
           fi
 
@@ -162,6 +166,29 @@ jobs:
             echo "::error::Render target does not match the expected manual-deploy NLC production service."
             exit 1
           fi
+
+      - name: Bootstrap least-privilege NLC roles on the selected production branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          NEON_API="https://console.neon.tech/api/v2/projects/$NEON_PROJECT_ID"
+          OWNER_URL=$(curl --silent --show-error --fail --get \
+            -H "Authorization: Bearer $NEON_API_KEY" \
+            -H "Accept: application/json" \
+            --data-urlencode "branch_id=$NEON_PRODUCTION_BRANCH_ID" \
+            --data-urlencode "endpoint_id=$NEON_PRODUCTION_ENDPOINT_ID" \
+            --data-urlencode "database_name=neondb" \
+            --data-urlencode "role_name=neondb_owner" \
+            --data-urlencode "pooled=false" \
+            "$NEON_API/connection_uri" | jq -r '.uri // empty')
+          if [[ -z "$OWNER_URL" ]]; then
+            echo "::error::Neon did not return the managed owner URI required for guarded role bootstrap."
+            exit 1
+          fi
+          echo "::add-mask::$OWNER_URL"
+          echo "NEON_OWNER_DATABASE_URL=$OWNER_URL" >> "$GITHUB_ENV"
+          export NEON_OWNER_DATABASE_URL="$OWNER_URL"
+          python scripts/bootstrap_neon_production_roles.py
 
       - name: Obtain direct migration, runtime, audit and backup connection URIs
         shell: bash
@@ -198,49 +225,82 @@ jobs:
           echo "::error::Release is intentionally blocked: the rehearsal target has not yet been provisioned as an isolated child of the preserved 0112 backup. The script upgrades its target and must never run against production or the preserved backup."
           exit 1
 
-      - name: Verify preserved backup is exactly at revision 0112
+      - name: Verify production and preserved backup share a safe pre-migration baseline
         shell: bash
         run: |
           python - <<'PY'
-          import asyncio
-          import os
-          import asyncpg
+          import asyncio, os, asyncpg
           from sqlalchemy.engine import make_url
           from app.db_url import prepare_asyncpg_connection
 
-          async def main():
-              raw = os.environ["BACKUP_DATABASE_URL"]
+          async def inspect(raw, expected_branch):
               url, args = prepare_asyncpg_connection(raw, require_tls=True)
               dsn = make_url(url).set(drivername="postgresql").render_as_string(hide_password=False)
               conn = await asyncpg.connect(dsn, **args)
               try:
-                  branch_id = await conn.fetchval("SELECT current_setting('neon.branch_id', true)")
-                  revision = await conn.fetchval("SELECT version_num FROM public.alembic_version")
-                  await conn.execute("SET ROLE nlc_migration_owner")
-                  branch_id = await conn.fetchval("SELECT current_setting('neon.branch_id', true)")
-                  active_role = await conn.fetchval("SELECT current_user")
-                  revision = await conn.fetchval("SELECT version_num FROM public.alembic_version")
-                  if active_role != "nlc_migration_owner":
-                      raise RuntimeError(f"Backup verification did not assume migration owner: {active_role!r}")
-                  if branch_id != os.environ["NEON_BACKUP_BRANCH_ID"]:
-                      raise RuntimeError(f"Backup connection reached wrong branch: {branch_id!r}")
-                  if revision != "0112_runtime_acl_and_alembic_rls":
-                      raise RuntimeError(f"Backup is not preserved at 0112: {revision!r}")
-                  print(f"Preserved backup verified: branch={branch_id}, revision={revision}")
+                  if await conn.fetchval("SELECT session_user") == "nlc_migration_user":
+                      await conn.execute("SET ROLE nlc_migration_owner")
+                  branch = await conn.fetchval("SELECT current_setting('neon.branch_id', true)")
+                  if branch != expected_branch:
+                      raise RuntimeError(f"Connection reached {branch!r}, expected {expected_branch!r}")
+                  has_version = await conn.fetchval("SELECT to_regclass('public.alembic_version') IS NOT NULL")
+                  if has_version:
+                      rows = await conn.fetch("SELECT version_num FROM public.alembic_version ORDER BY version_num")
+                      heads = [str(row["version_num"]) for row in rows]
+                      if heads != ["0144_revoke_audit_role_rls_helpers"]:
+                          raise RuntimeError(f"Only exact 0144 baseline is eligible for upgrade; found {heads!r}")
+                      return "0144"
+                  app_tables = await conn.fetchval(
+                      "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'"
+                  )
+                  if app_tables != 0:
+                      raise RuntimeError(
+                          f"Unversioned production/backup database contains {app_tables} public tables."
+                      )
+                  return "EMPTY"
               finally:
                   await conn.close()
 
+          async def main():
+              production = await inspect(os.environ["MIGRATION_DATABASE_URL"], os.environ["NEON_PRODUCTION_BRANCH_ID"])
+              backup = await inspect(os.environ["BACKUP_DATABASE_URL"], os.environ["NEON_BACKUP_BRANCH_ID"])
+              if production != backup:
+                  raise RuntimeError(f"Backup baseline {backup!r} does not match production baseline {production!r}")
+              print(f"Pre-migration baseline and backup parity verified: {production}")
           asyncio.run(main())
           PY
 
-      - name: Verify current production API readiness before migration
-        shell: bash
-        run: |
-          set -euo pipefail
-          curl --silent --show-error --fail "$API_URL/api/v1/health/ready" -o artifacts-pre-migration-health.json
-          jq -e '.ready == true and .database == "ok" and (.redis == "ok" or .redis == "degraded")' artifacts-pre-migration-health.json >/dev/null
+          # The branch-parent relationship and Alembic head alone do not prove
+          # the backup contains the same schema and data. Compare normalized
+          # logical schema and data dumps before accepting it as a recovery point.
+          TEMP_DIR="$(mktemp -d)"
+          trap 'rm -rf "$TEMP_DIR"' EXIT
+          # Neon is PostgreSQL 18; use the matching client rather than an
+          # older runner-installed pg_dump that refuses newer server versions.
+          docker run --rm postgres:18 pg_dump --version
+          docker run --rm --env NEON_OWNER_DATABASE_URL postgres:18 sh -c \
+            'pg_dump --schema-only --no-owner --no-privileges --no-comments "$NEON_OWNER_DATABASE_URL"' \
+            | sed -E '/^\\(restrict|unrestrict) /d' > "$TEMP_DIR/production-schema.sql"
+          docker run --rm --env BACKUP_DATABASE_URL postgres:18 sh -c \
+            'pg_dump --schema-only --no-owner --no-privileges --no-comments "$BACKUP_DATABASE_URL"' \
+            | sed -E '/^\\(restrict|unrestrict) /d' > "$TEMP_DIR/backup-schema.sql"
+          docker run --rm --env NEON_OWNER_DATABASE_URL postgres:18 sh -c \
+            'pg_dump --data-only --no-owner --no-privileges --no-comments "$NEON_OWNER_DATABASE_URL"' \
+            | sed -E '/^\\(restrict|unrestrict) /d' > "$TEMP_DIR/production-data.sql"
+          docker run --rm --env BACKUP_DATABASE_URL postgres:18 sh -c \
+            'pg_dump --data-only --no-owner --no-privileges --no-comments "$BACKUP_DATABASE_URL"' \
+            | sed -E '/^\\(restrict|unrestrict) /d' > "$TEMP_DIR/backup-data.sql"
+          cmp --silent "$TEMP_DIR/production-schema.sql" "$TEMP_DIR/backup-schema.sql" || {
+            echo "::error::Production and backup schema dumps differ; refusing to accept backup."
+            exit 1
+          }
+          cmp --silent "$TEMP_DIR/production-data.sql" "$TEMP_DIR/backup-data.sql" || {
+            echo "::error::Production and backup data dumps differ; refusing to accept backup."
+            exit 1
+          }
+          echo "Production/backup logical schema and data parity verified."
 
-      - name: Apply and verify production migrations 0112 through 0128
+      - name: Rehearse fresh install and 0144-to-0148 upgrade; then migrate production
         shell: bash
         run: |
           set -euo pipefail
@@ -250,10 +310,62 @@ jobs:
             echo "::error::main advanced during controlled release; expected $EXPECTED_DEPLOYED_SHA, current main is ${CURRENT_MAIN_SHA:-unresolved}. Refusing this mutation."
             exit 1
           fi
-          python scripts/rehearse_production_0112_to_0128.py
-          mkdir -p artifacts
-          curl --silent --show-error --fail "$API_URL/api/v1/health/ready" -o artifacts/pre-migration-health.json
-          jq -e '.ready == true and .database == "ok" and (.redis == "ok" or .redis == "degraded")' artifacts/pre-migration-health.json >/dev/null
+          NEON_PROJECT_ID="$NEON_PROJECT_ID" NEON_PARENT_BRANCH_ID="$NEON_PARENT_BRANCH_ID" python scripts/rehearse_neon_staging_upgrade.py
+          python - <<'PY'
+          import asyncio, os, asyncpg
+          from sqlalchemy.engine import make_url
+          from app.db_url import prepare_asyncpg_connection
+          async def main():
+              raw=os.environ["MIGRATION_DATABASE_URL"]
+              url,args=prepare_asyncpg_connection(raw, require_tls=True)
+              dsn=make_url(url).set(drivername="postgresql").render_as_string(hide_password=False)
+              conn=await asyncpg.connect(dsn, **args)
+              try:
+                  if await conn.fetchval("SELECT session_user") == "nlc_migration_user":
+                      await conn.execute("SET ROLE nlc_migration_owner")
+                  branch=await conn.fetchval("SELECT current_setting('neon.branch_id', true)")
+                  if branch != os.environ['NEON_PRODUCTION_BRANCH_ID']:
+                      raise RuntimeError(f'Production migration URI reached wrong branch: {branch!r}')
+                  has_version=await conn.fetchval("SELECT to_regclass('public.alembic_version') IS NOT NULL")
+                  if has_version:
+                      rows=await conn.fetch("SELECT version_num FROM public.alembic_version ORDER BY version_num")
+                      heads=[str(row['version_num']) for row in rows]
+                      if heads != ['0144_revoke_audit_role_rls_helpers']:
+                          raise RuntimeError(f'Production DB must be empty or exactly at 0144; found {heads!r}')
+                  else:
+                      app_tables=await conn.fetchval("SELECT count(*) FROM pg_tables WHERE schemaname='public'")
+                      if app_tables != 0:
+                          raise RuntimeError(f'Unversioned production DB contains {app_tables} public tables.')
+              finally:
+                  await conn.close()
+          asyncio.run(main())
+          PY
+          # Recheck the live API after staging rehearsal and immediately before
+          # the first production schema mutation.
+          curl --fail --silent --show-error --retry 5 --retry-connrefused \
+            --retry-delay 3 --max-time 15 \
+            "${API_URL%/}/api/v1/health/ready" >/dev/null
+          NLC_ATOMIC_MIGRATION_CHAIN=1 alembic upgrade head
+          python - <<'PY'
+          import asyncio, os, asyncpg
+          from sqlalchemy.engine import make_url
+          from app.db_url import prepare_asyncpg_connection
+          async def main():
+              raw=os.environ["MIGRATION_DATABASE_URL"]
+              url,args=prepare_asyncpg_connection(raw, require_tls=True)
+              dsn=make_url(url).set(drivername="postgresql").render_as_string(hide_password=False)
+              conn=await asyncpg.connect(dsn, **args)
+              try:
+                  if await conn.fetchval("SELECT session_user") == "nlc_migration_user":
+                      await conn.execute("SET ROLE nlc_migration_owner")
+                  rows=await conn.fetch("SELECT version_num FROM public.alembic_version ORDER BY version_num")
+                  heads=[str(row['version_num']) for row in rows]
+                  if heads != ['0148_director_event_date_provenance']:
+                      raise RuntimeError(f'Production DB did not reach exact 0148 head: {heads!r}')
+              finally:
+                  await conn.close()
+          asyncio.run(main())
+          PY
 
       - name: Configure Render readiness health check
         shell: bash
@@ -436,6 +548,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: nlc-production-release-0132-evidence
+          name: nlc-production-release-0148-evidence
           path: artifacts/*.json
           if-no-files-found: warn

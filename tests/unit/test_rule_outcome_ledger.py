@@ -382,8 +382,9 @@ def test_scope_registry_produces_exactly_one_outcome_for_each_of_85_rule_ids():
 
     assert len(outcomes) == len(RJSC_RULE_SCOPE) == 85
     assert {row["rule_id"] for row in outcomes} == set(RJSC_RULE_SCOPE)
-    assert sum(row["scope_class"] == "IN_SCOPE_RJSC" for row in outcomes) == 59
-    assert sum(row["scope_class"] == "OUT_OF_SCOPE" for row in outcomes) == 26
+    assert sum(row["scope_class"] == "IN_SCOPE_RJSC" for row in outcomes) == len(RJSC_IN_SCOPE_RULE_IDS) == 28
+    assert sum(row["scope_class"] == "PARTIAL" for row in outcomes) == 41
+    assert sum(row["scope_class"] == "OUT_OF_SCOPE" for row in outcomes) == 16
     assert {
         row["rule_id"] for row in outcomes if row["scope_class"] == "OUT_OF_SCOPE"
     } == set(RJSC_OUT_OF_SCOPE_RULE_IDS)
