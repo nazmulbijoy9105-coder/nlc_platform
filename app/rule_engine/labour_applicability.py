@@ -112,7 +112,8 @@ def classify_labour_worker(evidence: LabourWorkerEvidence) -> LabourWorkerClassi
     tasks. It never converts missing evidence into a non-worker conclusion.
     """
     if (
-        evidence.establishment_scope is LabourEstablishmentScope.UNKNOWN
+        evidence.establishment_scope is None
+        or evidence.establishment_scope is LabourEstablishmentScope.UNKNOWN
         or not evidence.establishment_scope_verified
         or not evidence.establishment_scope_evidence_ref
     ):
