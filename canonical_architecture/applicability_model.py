@@ -22,6 +22,8 @@ class ApplicabilityRule:
     exceptions: Tuple[str, ...]  # facts that, if True, make the rule NOT_APPLICABLE
     notes: str = ""
     applicability_unresolved: bool = False
+    required_facts: Tuple[str, ...] = ()
+    evidence_requirements: Tuple[str, ...] = ()
 
 # ═════════════════════════════════════════════════════════════════════
 # APPLICABILITY MODEL — 85 explicit rule identities; candidate mappings remain unverified
@@ -286,263 +288,351 @@ APPLICABILITY_REGISTRY: dict[str, ApplicabilityRule] = {
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["agm_count","agm_history_verified","incorporation_date","is_active"],
+        evidence_requirements=["AGM_MINUTES","AGM_NOTICE_MINUTES_ATTENDANCE_REGISTER_AND_ARTICLES","OFFICIAL_AUTHORITY_RECORD_OR_COMPANY_STATUTORY_REGISTER","RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK","RJSC_FILING_ACK"],
     ),
     "AR-002": ApplicabilityRule(
         "AR-002", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["last_return_filed_year","unfiled_returns_count"],
+        evidence_requirements=["RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK"],
     ),
     "AR-003": ApplicabilityRule(
         "AR-003", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["last_return_filed_year","unfiled_returns_count"],
+        evidence_requirements=["RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK"],
     ),
     "AR-004": ApplicabilityRule(
         "AR-004", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["annual_return_content_complete","annual_return_filed"],
+        evidence_requirements=["RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK"],
     ),
     "AUD-001": ApplicabilityRule(
         "AUD-001", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["first_auditor_appointed","incorporation_date"],
+        evidence_requirements=["FIRST_AUDITOR_BOARD_RESOLUTION_AND_AUDITOR_WRITTEN_CONSENT","RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK","RULE_SPECIFIC_PRIMARY_EVIDENCE_REQUIRED"],
     ),
     "AUD-002": ApplicabilityRule(
         "AUD-002", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["agm_held","audit_complete","last_agm_date","last_audit_signed_date"],
+        evidence_requirements=["AGM_NOTICE_MINUTES_ATTENDANCE_REGISTER_AND_ARTICLES","AUDITOR_APPOINTMENT_AUDIT_REPORT_AND_FINANCIAL_STATEMENTS"],
     ),
     "AUD-003": ApplicabilityRule(
         "AUD-003", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["agm_held","audit_complete","audit_completion_evidence_ref","audit_completion_verified"],
+        evidence_requirements=["AGM_NOTICE_MINUTES_ATTENDANCE_REGISTER_AND_ARTICLES","AUDITOR_APPOINTMENT_AUDIT_REPORT_AND_FINANCIAL_STATEMENTS"],
     ),
     "AUD-004": ApplicabilityRule(
         "AUD-004", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["agm_held","auditor_reappointed_at_agm"],
+        evidence_requirements=["AGM_NOTICE_MINUTES_ATTENDANCE_REGISTER_AND_ARTICLES","AUDITOR_APPOINTMENT_AUDIT_REPORT_AND_FINANCIAL_STATEMENTS"],
     ),
     "AUD-005": ApplicabilityRule(
         "AUD-005", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["agm_held_this_cycle","auditor_reappointed_at_agm"],
+        evidence_requirements=["AGM_NOTICE_MINUTES_ATTENDANCE_REGISTER_AND_ARTICLES","AUDITOR_APPOINTMENT_AUDIT_REPORT_AND_FINANCIAL_STATEMENTS"],
     ),
     "BNK-001": ApplicabilityRule(
         "BNK-001", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["winding_up_petition_filed"],
+        evidence_requirements=["CERTIFIED_COURT_OR_REGULATOR_ORDER"],
     ),
     "BNK-002": ApplicabilityRule(
         "BNK-002", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["liquidator_appointed"],
+        evidence_requirements=["WINDING_UP_RESOLUTION_COURT_ORDER_LIQUIDATOR_AND_RJSC_NOTICE"],
     ),
     "BNK-003": ApplicabilityRule(
         "BNK-003", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["court_ordered_winding_up"],
+        evidence_requirements=["CERTIFIED_COURT_OR_REGULATOR_ORDER"],
     ),
     "BSEC-001": ApplicabilityRule(
         "BSEC-001", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["bsec_listed","bsec_quarterly_report_filed"],
+        evidence_requirements=["BSEC_FILING_CERTIFICATE_OR_GOVERNANCE_RECORD"],
     ),
     "BSEC-002": ApplicabilityRule(
         "BSEC-002", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["bsec_listed","cg_certificate_obtained"],
+        evidence_requirements=["BSEC_FILING_CERTIFICATE_OR_GOVERNANCE_RECORD"],
     ),
     "BSEC-003": ApplicabilityRule(
         "BSEC-003", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["board_independent_director","bsec_listed"],
+        evidence_requirements=["BSEC_FILING_CERTIFICATE_OR_GOVERNANCE_RECORD"],
     ),
     "BSEC-004": ApplicabilityRule(
         "BSEC-004", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["audit_committee_established","bsec_listed"],
+        evidence_requirements=["BSEC_FILING_CERTIFICATE_OR_GOVERNANCE_RECORD"],
     ),
     "CAP-004": ApplicabilityRule(
         "CAP-004", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["form_viii_filed","special_resolution_date"],
+        evidence_requirements=["FORM_VIII","RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK","RJSC_FILING_ACK","SPECIAL_RESOLUTION_NOT_FILED","UNDERLYING_EVENT_RECORD_AND_TIMESTAMP"],
     ),
     "DIR-005": ApplicabilityRule(
         "DIR-005", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["register_of_directors_interests"],
+        evidence_requirements=["BOARD_MEETING_MINUTES","COMPANY_STATUTORY_REGISTER_OR_BOOK","CONTRACT_OR_ARRANGEMENT","DIRECTOR_INTEREST_DISCLOSURE","DIRECTOR_INTEREST_NOT_DISCLOSED"],
     ),
     "DIR-006": ApplicabilityRule(
         "DIR-006", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["register_of_contracts"],
+        evidence_requirements=["COMPANY_STATUTORY_REGISTER_OR_BOOK"],
     ),
     "ESC-003": ApplicabilityRule(
         "ESC-003", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["active_black_flags","active_red_flags","has_black_override","pre_override_score"],
+        evidence_requirements=["NLC_ENGINE_AUDIT_TRACE"],
     ),
     "ESC-004": ApplicabilityRule(
         "ESC-004", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["voluntary_winding_up"],
+        evidence_requirements=["WINDING_UP_RESOLUTION_COURT_ORDER_LIQUIDATOR_AND_RJSC_NOTICE"],
     ),
     "ESC-005": ApplicabilityRule(
         "ESC-005", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["investigation_order"],
+        evidence_requirements=["CERTIFIED_COURT_OR_REGULATOR_ORDER"],
     ),
     "FX-001": ApplicabilityRule(
         "FX-001", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["foreign_exchange_violation"],
+        evidence_requirements=["AD_BANK_ENCASHMENT_CERTIFICATE_BB_REPORTING_OR_BIDA_APPROVAL"],
     ),
     "INC-005": ApplicabilityRule(
         "INC-005", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["encashment_certificate_uploaded","has_foreign_shareholder"],
+        evidence_requirements=["AD_BANK_ENCASHMENT_CERTIFICATE_BB_REPORTING_OR_BIDA_APPROVAL"],
     ),
     "INC-006": ApplicabilityRule(
         "INC-006", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["bida_registered","remittance_amount_usd"],
+        evidence_requirements=["AD_BANK_ENCASHMENT_CERTIFICATE_BB_REPORTING_OR_BIDA_APPROVAL"],
     ),
     "LBR-001": ApplicabilityRule(
         "LBR-001", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["factory_license_obtained","factory_license_required_by_direction","labour_establishment_category","labour_license_scope_evidence_ref","labour_license_scope_verified","labour_license_scope_verified_at","labour_license_scope_verified_by","labour_license_status_evidence_ref","labour_license_status_verified","labour_license_status_verified_at","labour_license_status_verified_by"],
+        evidence_requirements=["DIFE_LICENCE_INSPECTION_OR_LABOUR_COURT_RECORD"],
     ),
     "LBR-002": ApplicabilityRule(
         "LBR-002", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["factory_license_expiry","factory_license_obtained","factory_license_required_by_direction","labour_license_scope_evidence_ref","labour_license_scope_verified","labour_license_scope_verified_at","labour_license_scope_verified_by","labour_license_status_evidence_ref","labour_license_status_verified","labour_license_status_verified_at","labour_license_status_verified_by"],
+        evidence_requirements=["DIFE_LICENCE_INSPECTION_OR_LABOUR_COURT_RECORD"],
     ),
     "LBR-003": ApplicabilityRule(
         "LBR-003", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["labour_court_order_pending"],
+        evidence_requirements=["DIFE_LICENCE_INSPECTION_OR_LABOUR_COURT_RECORD"],
     ),
     "SH-001": ApplicabilityRule(
         "SH-001", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["form_xv_filed","last_allotment_date"],
+        evidence_requirements=["RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK","UNDERLYING_EVENT_RECORD_AND_TIMESTAMP"],
     ),
     "SH-002": ApplicabilityRule(
         "SH-002", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["last_allotment_date","share_certificates_issued"],
+        evidence_requirements=["SHARE_TRANSFER_INSTRUMENT_REGISTER_SHARE_CERTIFICATE_AND_STAMP_PROOF","UNDERLYING_EVENT_RECORD_AND_TIMESTAMP"],
     ),
     "SH-003": ApplicabilityRule(
         "SH-003", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["capital_increase_date","form_iv_filed"],
+        evidence_requirements=["CAPITAL_RESOLUTION_RJSC_FILING_AND_REGISTER_OF_MEMBERS","RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK"],
     ),
     "TAX-001": ApplicabilityRule(
         "TAX-001", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["tin_number","tin_obtained"],
+        evidence_requirements=["NBR_TAXPAYER_CERTIFICATE_RETURN_RECEIPT_OR_CHALLAN"],
     ),
     "TAX-002": ApplicabilityRule(
         "TAX-002", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["annual_turnover_bdt","vat_registered"],
+        evidence_requirements=["NBR_BIN_CERTIFICATE_VAT_RETURN_OR_CHALLAN","ROLLING_12_MONTH_TURNOVER_LEDGER_AUDITED_ACCOUNTS_AND_NBR_VAT_RETURNS","RULE_SPECIFIC_PRIMARY_EVIDENCE_REQUIRED"],
     ),
     "TAX-003": ApplicabilityRule(
         "TAX-003", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["last_tax_return_filed","tax_return_filed_for_current_fy"],
+        evidence_requirements=["NBR_TAXPAYER_CERTIFICATE_RETURN_RECEIPT_OR_CHALLAN"],
     ),
     "TAX-004": ApplicabilityRule(
         "TAX-004", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["advance_tax_q1_paid","advance_tax_q2_paid","advance_tax_q3_paid","advance_tax_q4_paid"],
+        evidence_requirements=["NBR_TAXPAYER_CERTIFICATE_RETURN_RECEIPT_OR_CHALLAN"],
     ),
     "TL-001": ApplicabilityRule(
         "TL-001", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["trade_license_obtained"],
+        evidence_requirements=["TRADE_LICENCE"],
     ),
     "TL-002": ApplicabilityRule(
         "TL-002", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["trade_license_expiry"],
+        evidence_requirements=["TRADE_LICENCE"],
     ),
     "TR-002": ApplicabilityRule(
         "TR-002", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["instrument_category","share_transfers","stamp_duty_applicability_verified","stamp_duty_evidence_ref","stamp_duty_paid"],
+        evidence_requirements=["SHARE_TRANSFER_INSTRUMENT_REGISTER_SHARE_CERTIFICATE_AND_STAMP_PROOF"],
     ),
     "TR-003": ApplicabilityRule(
         "TR-003", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["aoa_transfer_restriction","articles_clause_evidence_ref","board_approved","share_transfers"],
+        evidence_requirements=["BOARD_RESOLUTION_APPROVING_SHARE_TRANSFER","RJSC_CERTIFIED_ARTICLES_CLAUSE_AND_FILED_AMENDMENT_CHAIN","RJSC_CERTIFIED_ARTICLES_TRANSFER_RESTRICTION_CLAUSE","RULE_SPECIFIC_PRIMARY_EVIDENCE_REQUIRED","SHARE_TRANSFER_INSTRUMENT_REGISTER_SHARE_CERTIFICATE_AND_STAMP_PROOF"],
     ),
     "TR-004": ApplicabilityRule(
         "TR-004", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["instrument_lodged_date","refusal_notice_evidence_ref","refusal_notice_sent","registration_refused","share_transfers"],
+        evidence_requirements=["OFFICIAL_AUTHORITY_RECORD_OR_COMPANY_STATUTORY_REGISTER","SHARE_TRANSFER_INSTRUMENT_REGISTER_SHARE_CERTIFICATE_AND_STAMP_PROOF"],
     ),
     "TR-005": ApplicabilityRule(
         "TR-005", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["aoa_transfer_restriction","articles_clause_evidence_ref","board_approved","share_transfers","transfer_registered"],
+        evidence_requirements=["BOARD_RESOLUTION_APPROVING_SHARE_TRANSFER","RJSC_CERTIFIED_ARTICLES_CLAUSE_AND_FILED_AMENDMENT_CHAIN","RJSC_CERTIFIED_ARTICLES_TRANSFER_RESTRICTION_CLAUSE","RULE_SPECIFIC_PRIMARY_EVIDENCE_REQUIRED","SHARE_TRANSFER_INSTRUMENT_REGISTER_SHARE_CERTIFICATE_AND_STAMP_PROOF"],
     ),
     "TR-006": ApplicabilityRule(
         "TR-006", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["is_irregular","share_transfers"],
+        evidence_requirements=["OFFICIAL_AUTHORITY_RECORD_OR_COMPANY_STATUTORY_REGISTER","SHARE_TRANSFER_INSTRUMENT_REGISTER_SHARE_CERTIFICATE_AND_STAMP_PROOF"],
     ),
     "VAT-002": ApplicabilityRule(
         "VAT-002", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["last_vat_return_filed","vat_registered"],
+        evidence_requirements=["NBR_BIN_CERTIFICATE_VAT_RETURN_OR_CHALLAN"],
     ),
     "VAT-003": ApplicabilityRule(
         "VAT-003", ("PRIVATE_LIMITED",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=True,
+        required_facts=["vat_annual_return_filed_for_fy","vat_registered"],
+        evidence_requirements=["NBR_BIN_CERTIFICATE_VAT_RETURN_OR_CHALLAN"],
     ),
 }
