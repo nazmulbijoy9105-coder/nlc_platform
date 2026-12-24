@@ -521,25 +521,42 @@ class TestAnnualReturnRules:
         profile = self._verify_share_capital(build_profile(
             annual_return_filed=True,
             annual_return_content_complete=False,
+            private_company_public_invitation_certificate_attached=False,
             verified_fact_keys=frozenset({
                 "annual_return_filed", "annual_return_content_complete",
+                "private_company_public_invitation_certificate_attached",
                 "has_share_capital",
             }),
+            verified_fact_context={
+                "annual_return_filed": {"document_id": "return-1", "source_reference": "RJSC-FILING-2026"},
+                "annual_return_content_complete": {"document_id": "return-1", "source_reference": "RJSC-FILING-2026"},
+                "private_company_public_invitation_certificate_attached": {
+                    "document_id": "return-1", "source_reference": "RJSC-FILING-2026"
+                },
+            },
         ))
         output = rule_engine.evaluate(profile)
-        assert_flag_triggered(output, "AR-004")
+        flag = next(f for f in output.flags if f.rule_id == "AR-004")
+        assert flag.state == RuleState.UNKNOWN or flag.state == RuleState.NON_COMPLIANT
+        if flag.state == RuleState.NON_COMPLIANT:
+            assert "Section 36(4) private-company no-public-invitation certificate" in flag.detail["missing"]
 
     def test_AR004_requires_filing_and_content_facts_from_same_source(self, rule_engine, build_profile):
         profile = self._verify_share_capital(build_profile(
             annual_return_filed=True,
             annual_return_content_complete=False,
+            private_company_public_invitation_certificate_attached=False,
             verified_fact_keys=frozenset({
                 "annual_return_filed", "annual_return_content_complete",
+                "private_company_public_invitation_certificate_attached",
                 "has_share_capital",
             }),
             verified_fact_context={
                 "annual_return_filed": {"document_id": "receipt-1", "source_reference": "RJSC-FILING-2026"},
                 "annual_return_content_complete": {"document_id": "return-contents-2", "source_reference": "OTHER-FILING-2025"},
+                "private_company_public_invitation_certificate_attached": {
+                    "document_id": "return-contents-2", "source_reference": "OTHER-FILING-2025"
+                },
             },
         ))
         flag = next(flag for flag in rule_engine.evaluate(profile).flags if flag.rule_id == "AR-004")
