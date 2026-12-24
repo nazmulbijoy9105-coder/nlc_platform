@@ -23,6 +23,52 @@ def test_consolidated_register_has_exact_85_rule_identity_parity():
     assert len({item["rule_id"] for item in assessments}) == 85
 
 
+def test_all_85_ids_reconcile_across_runtime_scope_applicability_evidence_and_release():
+    from canonical_architecture.applicability_model import APPLICABILITY_REGISTRY
+    from canonical_architecture.private_limited_applicability import (
+        PRIVATE_LIMITED_RULE_APPLICABILITY,
+    )
+    from canonical_architecture.rjsc_scope import RJSC_RULE_SCOPE
+    from canonical_architecture.statutory_rescue import STATUTORY_RESCUE_REGISTRY
+    from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
+    from scripts.seed_rules import ILRMF_RULES
+
+    register = load("85_rule_consolidated_authority_register_v1.json")
+    workpack = load("85_rule_source_and_evidence_workpack_v1.json")
+    checklist = load("85_rule_per_rule_checklist_v1.json")
+    canonical_ids = {row["rule_id"] for row in ILRMF_RULES}
+
+    layers = {
+        "authority_register": {row["rule_id"] for row in register["rules"]},
+        "source_workpack": {row["rule_id"] for row in workpack["rules"]},
+        "checklist": {row["rule_id"] for row in checklist["rules"]},
+        "statutory_registry": set(STATUTORY_RULE_REGISTRY),
+        "rescue_registry": set(STATUTORY_RESCUE_REGISTRY),
+        "applicability_model": set(APPLICABILITY_REGISTRY),
+        "private_limited_applicability": set(PRIVATE_LIMITED_RULE_APPLICABILITY),
+        "rjsc_scope": set(RJSC_RULE_SCOPE),
+    }
+    assert len(canonical_ids) == 85
+    assert all(ids == canonical_ids for ids in layers.values()), {
+        name: {
+            "missing": sorted(canonical_ids - ids),
+            "orphaned": sorted(ids - canonical_ids),
+        }
+        for name, ids in layers.items()
+        if ids != canonical_ids
+    }
+
+    assert register["legal_verification_status"] == "NOT_ESTABLISHED"
+    assert register["legal_release_authorized"] is False
+    assert register["scoring_release_authorized"] is False
+    for row in register["rules"]:
+        assert row["record_status"] == "UNRESOLVED", row["rule_id"]
+        assert row["release"]["score_eligible"] is False, row["rule_id"]
+        assert row["authority"]["source_validation"]["legal_review_status"] != "VERIFIED", row["rule_id"]
+    for row in PRIVATE_LIMITED_RULE_APPLICABILITY.values():
+        assert row["assessment_eligible"] is False, row["rule_id"]
+
+
 def test_candidates_are_not_misreported_as_verified_or_score_eligible():
     register = load("85_rule_consolidated_authority_register_v1.json")
     assert register["legal_release_authorized"] is False
