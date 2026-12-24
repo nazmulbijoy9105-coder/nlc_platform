@@ -133,13 +133,13 @@ rules:
   - rule_id: AGM-003
     product_status: PRODUCT_APPROVED
     product_active: true
-    score_eligible: true
+    score_eligible: false
     legal_review_status: REVIEW_REQUIRED
     legal_review_verified: false
   - rule_id: AGM-004
     product_status: PRODUCT_APPROVED
     product_active: true
-    score_eligible: true
+    score_eligible: false
     legal_review_status: REVIEW_REQUIRED
     legal_review_verified: false
   - rule_id: AGM-005
