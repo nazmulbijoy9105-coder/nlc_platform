@@ -41,6 +41,40 @@ def load_private_limited_applicability_registry() -> dict[str, dict[str, Any]]:
         if eligible is not (status in {"VERIFIED_APPLICABLE", "CONDITIONALLY_APPLICABLE"}):
             raise RuntimeError(f"Applicability eligibility/status mismatch for {rule_id}.")
         registry[rule_id] = row
+
+    # The applicability registry must never redefine product scope. Keep its
+    # exact 85 identities and class labels synchronized with the canonical
+    # RJSC scope registry; legal applicability remains a separate review gate.
+    from canonical_architecture.rjsc_scope import RJSC_RULE_SCOPE
+
+    if set(registry) != set(RJSC_RULE_SCOPE):
+        missing = sorted(set(RJSC_RULE_SCOPE) - set(registry))
+        extra = sorted(set(registry) - set(RJSC_RULE_SCOPE))
+        raise RuntimeError(
+            "Private-limited applicability identity parity failure: "
+            f"missing={missing} extra={extra}"
+        )
+    for rule_id, row in registry.items():
+        canonical_class = RJSC_RULE_SCOPE[rule_id]["scope_class"]
+        if row.get("rjsc_scope_class") != canonical_class or row.get("scope_class") != canonical_class:
+            raise RuntimeError(
+                f"Private-limited applicability scope mismatch for {rule_id}: "
+                f"expected {canonical_class}"
+            )
+        expected_status = {
+            "IN_SCOPE_RJSC": "UNASSESSED",
+            "PARTIAL": "CONDITIONAL_CANDIDATE_UNVERIFIED",
+            "OUT_OF_SCOPE": "OUT_OF_RJSC_SCOPE",
+        }[canonical_class]
+        if row.get("private_limited_applicability_status") != expected_status:
+            raise RuntimeError(
+                f"Private-limited applicability status/scope mismatch for {rule_id}: "
+                f"expected {expected_status}"
+            )
+        if row.get("assessment_eligible") is not False:
+            raise RuntimeError(
+                f"Unreviewed applicability cannot be assessment eligible: {rule_id}"
+            )
     return registry
 
 
