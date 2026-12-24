@@ -676,7 +676,6 @@ class EngineOutput:
 # BANGLADESH COMPANIES ACT 1994 CONSTANTS
 # ═══════════════════════════════════════════════════════════════════════
 
-FY_END_AGM_DEADLINE_DAYS = 182
 AGM_NOTICE_MINIMUM_DAYS = 21
 PRIVATE_COMPANY_QUORUM_SMALL = 2   # Section 85(2)(b): private company with ≤6 members
 PRIVATE_COMPANY_QUORUM_LARGE = 3   # Section 85(2)(b): private company with >6 members
@@ -6496,17 +6495,6 @@ class NLCRuleEngine:
         if delay <= 180:
             return 5
         return 10
-
-    def _get_fy_end_deadline(self, c: CompanyProfile) -> date:
-        # FIX Defect 20: Use company's actual financial_year_end instead of hardcoded 30 June.
-        fy_end = c.financial_year_end
-        if fy_end is None:
-            # Fallback: use 6 months after incorporation, or today if no incorporation date
-            base = c.incorporation_date or self.today
-            fy_end = date(base.year, base.month, base.day)
-        while c.last_agm_date and c.last_agm_date > fy_end:
-            fy_end = date(fy_end.year + 1, fy_end.month, fy_end.day)
-        return fy_end + timedelta(days=FY_END_AGM_DEADLINE_DAYS)
 
     def _calculate_agm_default_years(self, c: CompanyProfile) -> int:
         if not self._agm_history_is_verified(c) or c.agm_count is None:
