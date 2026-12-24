@@ -26,8 +26,8 @@ _RULE_ID = "TAX-003"
 _CHANGE_REASON = (
     "Correct the legacy TAX-003 section 75 anchor to the current non-individual "
     "filing deadline in Income Tax Act 2023 sections 170(2) and 171, as "
-    "substituted by Finance Act 2026 (Act No. 96 of 2026), effective 1 July "
-    "2026. Preserve the old row in legal_rule_versions. This is metadata "
+    "substituted by sections 97 and 99 of Finance Act 2026 (Act No.  96 of "
+    "2026), effective 1 July 2026. Preserve the old row in legal_rule_versions. This is metadata "
     "reconciliation only; legal review remains required and scoring stays off."
 )
 _DEFINITION = {
