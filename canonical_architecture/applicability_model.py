@@ -21,6 +21,7 @@ class ApplicabilityRule:
     conditions: Tuple[str, ...]  # facts that must be True for the rule to apply
     exceptions: Tuple[str, ...]  # facts that, if True, make the rule NOT_APPLICABLE
     notes: str = ""
+    applicability_unresolved: bool = False
 
 # ═════════════════════════════════════════════════════════════════════
 # APPLICABILITY MODEL — 41 candidate mappings (not legally verified)
@@ -279,5 +280,269 @@ APPLICABILITY_REGISTRY: dict[str, ApplicabilityRule] = {
     "DEF-002": ApplicabilityRule(
         "DEF-002", ("ALL",), ("penalty_notices_received",), ("penalty_notices_resolved",),
         "S397: Penalty for false statement. Fine up to Tk 10,000."
+    ),
+    "AR-001": ApplicabilityRule(
+        "AR-001", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "AR-002": ApplicabilityRule(
+        "AR-002", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "AR-003": ApplicabilityRule(
+        "AR-003", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "AR-004": ApplicabilityRule(
+        "AR-004", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "AUD-001": ApplicabilityRule(
+        "AUD-001", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "AUD-002": ApplicabilityRule(
+        "AUD-002", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "AUD-003": ApplicabilityRule(
+        "AUD-003", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "AUD-004": ApplicabilityRule(
+        "AUD-004", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "AUD-005": ApplicabilityRule(
+        "AUD-005", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "BNK-001": ApplicabilityRule(
+        "BNK-001", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "BNK-002": ApplicabilityRule(
+        "BNK-002", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "BNK-003": ApplicabilityRule(
+        "BNK-003", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "BSEC-001": ApplicabilityRule(
+        "BSEC-001", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "BSEC-002": ApplicabilityRule(
+        "BSEC-002", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "BSEC-003": ApplicabilityRule(
+        "BSEC-003", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "BSEC-004": ApplicabilityRule(
+        "BSEC-004", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "CAP-004": ApplicabilityRule(
+        "CAP-004", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "DIR-005": ApplicabilityRule(
+        "DIR-005", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "DIR-006": ApplicabilityRule(
+        "DIR-006", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "ESC-003": ApplicabilityRule(
+        "ESC-003", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "ESC-004": ApplicabilityRule(
+        "ESC-004", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "ESC-005": ApplicabilityRule(
+        "ESC-005", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "FX-001": ApplicabilityRule(
+        "FX-001", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "INC-005": ApplicabilityRule(
+        "INC-005", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "INC-006": ApplicabilityRule(
+        "INC-006", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "LBR-001": ApplicabilityRule(
+        "LBR-001", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "LBR-002": ApplicabilityRule(
+        "LBR-002", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "LBR-003": ApplicabilityRule(
+        "LBR-003", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "SH-001": ApplicabilityRule(
+        "SH-001", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "SH-002": ApplicabilityRule(
+        "SH-002", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "SH-003": ApplicabilityRule(
+        "SH-003", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "TAX-001": ApplicabilityRule(
+        "TAX-001", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "TAX-002": ApplicabilityRule(
+        "TAX-002", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "TAX-003": ApplicabilityRule(
+        "TAX-003", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "TAX-004": ApplicabilityRule(
+        "TAX-004", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "TL-001": ApplicabilityRule(
+        "TL-001", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "TL-002": ApplicabilityRule(
+        "TL-002", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "TR-002": ApplicabilityRule(
+        "TR-002", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "TR-003": ApplicabilityRule(
+        "TR-003", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "TR-004": ApplicabilityRule(
+        "TR-004", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "TR-005": ApplicabilityRule(
+        "TR-005", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "TR-006": ApplicabilityRule(
+        "TR-006", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "VAT-002": ApplicabilityRule(
+        "VAT-002", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
+    ),
+    "VAT-003": ApplicabilityRule(
+        "VAT-003", ("PRIVATE_LIMITED",), (), (),
+        "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
+        "non-scoring; candidate evidence is in the 85-rule workpack.",
+        applicability_unresolved=True,
     ),
 }
