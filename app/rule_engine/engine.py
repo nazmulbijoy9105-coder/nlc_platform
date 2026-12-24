@@ -4634,7 +4634,7 @@ class NLCRuleEngine:
                     flag_code="ANNUAL_TAX_RETURN_OVERDUE",
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description=f"Potential company return delay of {delay} days using the provisional section 170(2) formula. Verify the applicable income year, taxpayer category, holiday roll-forward, written extension and subsequent amendments before determining default.",
-                    statutory_basis="Income Tax Act 2023, Sections 170(2) and 171, as amended by Finance Act 2026 (Act No. 96 of 2026); taxpayer-specific and holiday verification required",
+                    statutory_basis="Income Tax Act 2023, sections 170(2) and 171, as substituted by sections 97 and 99 of Finance Act 2026 (Act No. 96 of 2026), effective 1 July 2026; taxpayer-specific and holiday verification required",
                     detail={"delay_days": delay, "fy_year": fy_end.year, "ninth_month_date": ninth_month_date.isoformat(), "september_15_floor": september_floor.isoformat(), "provisional_deadline": deadline.isoformat(), "holiday_adjustment_verified": False, "extension_verified": False},
                     state=RuleState.REQUIRES_LAWYER_JUDGMENT,
                     eval_state="UNKNOWN",
