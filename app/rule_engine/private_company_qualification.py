@@ -161,7 +161,7 @@ def assess_private_company_qualification(
             QualificationState.NOT_SATISFIED_CANDIDATE,
             "Companies Act 1994, section 2(1)(q)(i)-(iii)",
             True,
-            "At least one private-company constitutional limb or the adjusted 50-member ceiling is not satisfied. Counsel must assess the legal consequence and any cure; this is not an automatic reclassification or penalty."
+            "At least one private-company constitutional limb or the adjusted 50-member ceiling is not satisfied. Counsel must assess the legal consequence and any cure; this is not an automatic reclassification or penalty.",
             counted_members=counted_members,
             evidence_references=refs,
         )
