@@ -2656,7 +2656,7 @@ class NLCRuleEngine:
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description="AGM date and notice dispatch date are not both verified from the same documentary event, or the notice date is future-dated; no notice defect is determined.",
-                    statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
+                    statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh), as amended by section 5 of Companies (Second Amendment) Act 2020 (Act No. 24 of 2020); clear-day counting remains subject to legal review",
                     state=RuleState.UNKNOWN,
                     eval_state="UNKNOWN",
                 ))
@@ -2668,7 +2668,7 @@ class NLCRuleEngine:
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description="The effective-dated AGM notice deadline is unavailable or disabled; no notice defect is determined.",
-                    statutory_basis="Section 84, Companies Act 1994 (Bangladesh)",
+                    statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh), as amended by section 5 of Companies (Second Amendment) Act 2020 (Act No. 24 of 2020); clear-day counting remains subject to legal review",
                     state=RuleState.UNKNOWN,
                     eval_state="UNKNOWN",
                 ))
@@ -2698,7 +2698,7 @@ class NLCRuleEngine:
                             f"notice period is {required_days} {period_label}, but written "
                             "consent from all members entitled to attend and vote has not been verified."
                         ),
-                        statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
+                        statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh), as amended by section 5 of Companies (Second Amendment) Act 2020 (Act No. 24 of 2020); clear-day counting remains subject to legal review",
                         state=RuleState.UNKNOWN,
                         eval_state="UNKNOWN",
                         detail={
@@ -2714,15 +2714,18 @@ class NLCRuleEngine:
                     self._add_flag(ComplianceFlag(
                         rule_id="AGM-003",
                         flag_code="AGM_NOTICE_DEFECTIVE",
-                        severity=Severity.YELLOW,
-                        score_impact=5,
+                        severity=Severity.NOT_EVALUATED,
+                        score_impact=0,
                         revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                         description=(
-                            f"AGM notice provided {clear_days} {period_label} against the "
-                            f"source-linked {required_days}-day notice requirement; "
-                            "written short-notice consent is verified absent."
+                            f"Verified records indicate AGM notice provided {clear_days} {period_label} "
+                            f"against the source-linked {required_days}-day notice requirement and "
+                            "written short-notice consent is verified absent. The statutory "
+                            "counting convention and legal consequence remain subject to counsel review."
                         ),
-                        statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
+                        statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh), as amended by section 5 of Companies (Second Amendment) Act 2020 (Act No. 24 of 2020); clear-day counting remains subject to legal review",
+                        state=RuleState.REQUIRES_LAWYER_JUDGMENT,
+                        eval_state="REQUIRES_LAWYER_JUDGMENT",
                         detail={
                             "notice_days_elapsed": notice_days,
                             "counted_days": clear_days,
@@ -2749,7 +2752,7 @@ class NLCRuleEngine:
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description="The effective-dated pre-AGM notice warning deadline is unavailable or disabled; no notice failure is inferred.",
-                    statutory_basis="Section 84, Companies Act 1994 (Bangladesh)",
+                    statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh), as amended by section 5 of Companies (Second Amendment) Act 2020 (Act No. 24 of 2020); clear-day counting remains subject to legal review",
                     state=RuleState.UNKNOWN,
                     eval_state="UNKNOWN",
                 ))
@@ -2771,7 +2774,7 @@ class NLCRuleEngine:
                             f"{required_days}-day pre-AGM deadline; any written "
                             "short-notice consent has not been verified."
                         ),
-                        statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
+                        statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh), as amended by section 5 of Companies (Second Amendment) Act 2020 (Act No. 24 of 2020); clear-day counting remains subject to legal review",
                         state=RuleState.UNKNOWN,
                         eval_state="UNKNOWN",
                         detail={"days_to_agm": days_rem, "required_days": required_days, "deadline": warn.isoformat()},
@@ -2780,15 +2783,18 @@ class NLCRuleEngine:
                     self._add_flag(ComplianceFlag(
                         rule_id="AGM-004",
                         flag_code="AGM_NOTICE_NOT_ISSUED",
-                        severity=Severity.RED,
-                        score_impact=15,
+                        severity=Severity.NOT_EVALUATED,
+                        score_impact=0,
                         revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                         description=(
-                            f"AGM notice was not issued by the source-linked "
-                            f"{required_days}-day pre-AGM deadline; written short-notice "
-                            "consent is verified absent."
+                            f"Verified records indicate no AGM notice was issued by the "
+                            f"source-linked {required_days}-day pre-AGM deadline and written "
+                            "short-notice consent is verified absent. The statutory counting "
+                            "convention and legal consequence remain subject to counsel review."
                         ),
-                        statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
+                        statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh), as amended by section 5 of Companies (Second Amendment) Act 2020 (Act No. 24 of 2020); clear-day counting remains subject to legal review",
+                        state=RuleState.REQUIRES_LAWYER_JUDGMENT,
+                        eval_state="REQUIRES_LAWYER_JUDGMENT",
                         detail={"days_to_agm": days_rem, "required_days": required_days, "deadline": warn.isoformat(), "short_notice_consent": False},
                     ))
 
