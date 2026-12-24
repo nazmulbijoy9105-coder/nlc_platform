@@ -46,6 +46,19 @@ def test_all_private_limited_rules_are_emitted_by_runtime_evaluator() -> None:
     for profile_name, profile in profiles.items():
         output = NLCRuleEngine(today=today).evaluate(profile, today=today)
         for flag in output.flags:
+            assert flag.rule_id not in RJSC_OUT_OF_SCOPE_RULE_IDS, (
+                f"{profile_name} exposed out-of-scope rule {flag.rule_id}"
+            )
+            if flag.rule_id in RJSC_PARTIAL_RULE_IDS:
+                assert flag.state.value == "UNKNOWN", (
+                    f"{profile_name} exposed an adverse public state for PARTIAL "
+                    f"rule {flag.rule_id}: {flag.state}"
+                )
+                assert flag.eval_state == "UNKNOWN"
+                assert flag.severity.value == "NOT_EVALUATED"
+                assert flag.score_impact == 0
+                assert flag.conditional_applies is False
+                assert flag.is_black_override is False
             emitted_by.setdefault(flag.rule_id, set()).add(profile_name)
 
     emitted = set(emitted_by)
