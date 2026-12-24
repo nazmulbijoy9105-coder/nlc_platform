@@ -1,0 +1,179 @@
+name: Archive FRC primary Gazette binaries
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - research/dual-gate-accountability-dossier-20261215
+    paths:
+      - docs/research/FRC_GAZETTE_ARCHIVE_TRIGGER.txt
+
+permissions:
+  contents: write
+
+concurrency:
+  group: frc-primary-gazette-archive
+  cancel-in-progress: false
+
+jobs:
+  acquire-and-archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout research branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/dual-gate-accountability-dossier-20261215
+          fetch-depth: 0
+
+      - name: Install PDF inspection tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+
+      - name: Acquire official Gazette PDFs and build integrity manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          DEST="docs/research/source_archive/fra_frc"
+          mkdir -p "$DEST"
+          python - <<'PY'
+          import datetime, hashlib, json, pathlib, re, subprocess, urllib.request, urllib.error
+
+          dest = pathlib.Path("docs/research/source_archive/fra_frc")
+          sources = [
+            {
+              "source_id": "BD_FRC_SRO_179_2020_PIE_THRESHOLDS",
+              "filename": "BD_FRC_SRO_179_2020_Gazette.pdf",
+              "url": "https://www.dpp.gov.bd/upload_file/gazettes/36269_13623.pdf",
+              "instrument": "SRO 179/FRC/FRM/Notification/2020-01",
+              "instrument_date": "2020-03-11",
+              "gazette_date": "2020-07-06",
+              "gazette_page": "6771",
+              "legal_status": "official_primary_gazette; operative_notification_subject_to_counsel_temporal_review",
+              "expected_markers": ["179", "2020"]
+            },
+            {
+              "source_id": "BD_FRC_SRO_34_2023_PIE_REVENUE",
+              "filename": "BD_FRC_SRO_34_2023_Gazette.pdf",
+              "url": "https://www.dpp.gov.bd/upload_file/gazettes/47829_74988.pdf",
+              "instrument": "SRO 34-Ain/2023",
+              "instrument_date": "2023-02-08",
+              "gazette_date": "2023-02-16",
+              "gazette_page": "2325",
+              "legal_status": "official_primary_gazette; operative_notification_subject_to_counsel_temporal_review",
+              "expected_markers": ["34", "2023"]
+            },
+            {
+              "source_id": "BD_FRC_SRO_35_2023_PIE_ASSETS",
+              "filename": "BD_FRC_SRO_35_2023_Gazette.pdf",
+              "url": "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-legislativediv/2024/12/2a691fffc1b343289e09581107d8fa42.pdf",
+              "instrument": "SRO 35-Ain/2023",
+              "instrument_date": "2023-02-08",
+              "gazette_date": "2023-02-16",
+              "gazette_page": "2327",
+              "legal_status": "official_primary_gazette; operative_notification_subject_to_counsel_temporal_review",
+              "expected_markers": ["35", "2023"]
+            },
+            {
+              "source_id": "BD_FRC_SRO_36_2023_PIE_LIABILITIES",
+              "filename": "BD_FRC_SRO_36_2023_Gazette.pdf",
+              "url": "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-legislativediv/2024/12/36a73b90080f44268ac5190e528b5426.pdf",
+              "instrument": "SRO 36-Ain/2023",
+              "instrument_date": "2023-02-08",
+              "gazette_date": "2023-02-16",
+              "gazette_page": "2329",
+              "legal_status": "official_primary_gazette; operative_notification_subject_to_counsel_temporal_review",
+              "expected_markers": ["36", "2023"]
+            },
+            {
+              "source_id": "BD_FRC_SRO_223_2023_PIE_EMPLOYEE_RULE_DRAFT",
+              "filename": "BD_FRC_SRO_223_2023_DRAFT_Gazette.pdf",
+              "url": "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-legislativediv/2024/12/35293be529d44f039ed0b77f34b75a91.pdf",
+              "instrument": "Draft SRO 223-Ain/2023",
+              "instrument_date": "2023-07-12",
+              "gazette_date": "2023-07-26",
+              "gazette_page": "9975-9976",
+              "legal_status": "official_primary_gazette_draft_only_not_operative_final_rule",
+              "expected_markers": ["223", "2023"]
+            },
+            {
+              "source_id": "BD_FRC_SRO_291_2023_PIE_EMPLOYEE_RULE_FINAL",
+              "filename": "BD_FRC_SRO_291_2023_FINAL_Gazette.pdf",
+              "url": "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-legislativediv/2024/12/6b58fbfa0e4445979d64ab02ba3248ff.pdf",
+              "instrument": "SRO 291-Ain/2023",
+              "instrument_date": "2023-10-19",
+              "gazette_date": "2023-10-23",
+              "gazette_page": "14111-14112",
+              "legal_status": "official_primary_gazette_final_regulation_subject_to_counsel_temporal_review",
+              "expected_markers": ["291", "2023"]
+            }
+          ]
+
+          manifest = {
+            "archive_title": "Bangladesh FRC primary Gazette source archive",
+            "archive_scope": "FRC PIE threshold and workforce instruments; original Gazette binaries",
+            "repository": "nazmulbijoy9105-coder/nlc_platform",
+            "branch": "research/dual-gate-accountability-dossier-20261215",
+            "retrieved_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "capture_method": "GitHub Actions runner HTTPS download from exact official DPP / Legislative Division object-storage URLs",
+            "integrity_note": "SHA-256 is computed from exact archived PDF bytes; it establishes byte identity, not legal interpretation or completeness.",
+            "sources": []
+          }
+
+          for item in sources:
+            req = urllib.request.Request(item["url"], headers={"User-Agent": "NLC-Research-Source-Archive/1.0"})
+            with urllib.request.urlopen(req, timeout=90) as response:
+              data = response.read()
+              status = response.status
+              content_type = response.headers.get("Content-Type", "")
+              final_url = response.geturl()
+            if not data.startswith(b"%PDF-"):
+              raise RuntimeError(f"{item['source_id']}: response is not a PDF (status={status}, type={content_type}, first_bytes={data[:16]!r})")
+            if len(data) < 5000:
+              raise RuntimeError(f"{item['source_id']}: suspiciously small PDF ({len(data)} bytes)")
+            path = dest / item["filename"]
+            path.write_bytes(data)
+            text = subprocess.run(["pdftotext", "-layout", str(path), "-"], check=True, capture_output=True, text=True).stdout
+            pages = subprocess.run(["pdfinfo", str(path)], check=True, capture_output=True, text=True).stdout
+            page_match = re.search(r"^Pages:\s+(\d+)", pages, re.M)
+            marker_match = all(re.search(rf"(?<!\d){re.escape(marker)}(?!\d)", text) for marker in item["expected_markers"])
+            record = dict(item)
+            record.update({
+              "official_url": item["url"],
+              "final_url": final_url,
+              "http_status": status,
+              "content_type": content_type,
+              "byte_count": len(data),
+              "sha256": hashlib.sha256(data).hexdigest(),
+              "pdf_page_count": int(page_match.group(1)) if page_match else None,
+              "pdf_magic_valid": True,
+              "expected_numeric_markers_found_in_extracted_text": marker_match,
+              "content_review_status": "MARKER_MATCHED_REVIEW_REQUIRED" if marker_match else "MARKER_NOT_CONFIRMED_REVIEW_REQUIRED",
+              "legal_authentication_status": "OFFICIAL_HOST_AND_LOCATOR_RECORDED; COUNSEL_REVIEW_NOT_REPLACED",
+            })
+            manifest["sources"].append(record)
+
+          (dest / "FRC_GAZETTE_BINARY_MANIFEST.json").write_text(
+            json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+          )
+          print(json.dumps({"captured": len(manifest["sources"]), "files": [
+            {"source_id": x["source_id"], "bytes": x["byte_count"], "sha256": x["sha256"],
+             "pages": x["pdf_page_count"], "marker_match": x["expected_numeric_markers_found_in_extracted_text"]}
+            for x in manifest["sources"]
+          ]}, indent=2))
+          PY
+
+      - name: Commit permanent binary archive to research branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/research/source_archive/fra_frc
+          if git diff --cached --quiet; then
+            echo "No archive changes to commit."
+            exit 0
+          fi
+          git commit -m "research: archive official FRC Gazette source binaries"
+          git push origin HEAD:research/dual-gate-accountability-dossier-20261215

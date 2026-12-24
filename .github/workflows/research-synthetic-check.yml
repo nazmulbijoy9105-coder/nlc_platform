@@ -1,0 +1,51 @@
+name: Research synthetic fixture checks
+
+on:
+  push:
+    branches:
+      - research/dual-gate-accountability-dossier-20261215
+    paths:
+      - "research_tools/synthetic_company_gate_check.py"
+      - "research_tools/dual_gate_decision_contract.py"
+      - "research_tools/gate_object_validator.py"
+      - "research_tools/test_gate_object_validator.py"
+      - "research_tools/correction_impact.py"
+      - "research_tools/test_correction_impact.py"
+      - ".github/schemas/dual-gate-object-contract-v1.schema.json"
+      - "docs/research/DUAL_GATE_OBJECT_TEST_FIXTURES_v1.json"
+      - "docs/research/BD_SYNTHETIC_COMPANY_DELTA_COMPONENTS_v1.json"
+      - ".github/workflows/research-synthetic-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-fixture-integrity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout research branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/dual-gate-accountability-dossier-20261215
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate JSON syntax
+        run: python -m json.tool docs/research/BD_SYNTHETIC_COMPANY_DELTA_COMPONENTS_v1.json > /dev/null
+      - name: Compile checker
+        run: python -m py_compile research_tools/synthetic_company_gate_check.py
+      - name: Run synthetic-only and abstention checks
+        run: python research_tools/synthetic_company_gate_check.py
+      - name: Run abstract dual-gate positive and negative controls
+        run: python research_tools/dual_gate_decision_contract.py
+      - name: Run object contract validator
+        run: python research_tools/gate_object_validator.py
+      - name: Run object contract unit tests
+        run: python research_tools/test_gate_object_validator.py
+      - name: Compile correction impact planner and tests
+        run: python -m py_compile research_tools/correction_impact.py research_tools/test_correction_impact.py
+      - name: Run correction impact tests
+        run: python research_tools/test_correction_impact.py
