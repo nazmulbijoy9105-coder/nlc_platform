@@ -11,6 +11,8 @@ Establish whether each rule identity is consistently represented across canonica
 ## Required method
 1. Obtain a frozen commit SHA and a read-only inventory of every rule population.
 2. Build the union of identities; never assume either typed or legacy population is authoritative.
+3. Map canonical ID, historical IDs/aliases, runtime IDs, source IDs and database primary keys. Qualify every historical alias by source namespace and applicable validity interval; an unqualified legacy string is not a globally unique identity.
+4. Detect collisions, duplicate semantic rules, orphan rules, missing aliases, many-to-one and one-to-many mappings. Preserve distinct mappings across namespaces and intervals; mark ambiguous or unresolved mappings explicitly rather than forcing them to one canonical identity.
 3. Map canonical ID, historical IDs/aliases, runtime IDs, source IDs and database primary keys. For every alias, retain original jurisdiction/source scope, effective interval, source revision, mapping rationale and supersession chain; an alias must never widen legal or product applicability.
 4. Detect collisions, duplicate semantic rules, orphan rules, missing aliases, many-to-one and one-to-many mappings.
 5. Compare legal proposition, trigger, company applicability, exceptions, evidence contract, consequence, effective dates and evaluation semantics.
@@ -20,12 +22,15 @@ Establish whether each rule identity is consistently represented across canonica
 
 ## Required output
 One row per canonical identity with:
+canonical_id | aliases | typed_runtime_id | legacy_runtime_id | source_ref | applicability | exceptions | evidence_contract | legal_consequence | seed_status | DB_status | evaluator_status | report_status | defect_class | evidence | owner | disposition
 canonical_id | aliases_with_scope_and_effective_dates | typed_runtime_id | legacy_runtime_id | source_ref_and_version | jurisdiction | applicability | exceptions | evidence_contract | legal_consequence | seed_status | DB_status | evaluator_status | report_status | defect_class | evidence | owner | disposition
 
 Also report total populations, reconciliation arithmetic, unmatched records, collisions and limitations.
 
 ## Acceptance gates
 - No unexplained identity collision or silent overwrite.
+- Every resolved alias is unique within its source namespace and validity interval.
+- Ambiguous or unresolved aliases remain explicitly unresolved; never collapse mappings across namespaces or validity intervals.
 - Every alias resolves to exactly one canonical identity and preserves historical source scope, jurisdiction and effective dates.
 - Alias resolution never broadens the rule's company, jurisdictional or temporal applicability.
 - All populations reconcile with explicit inactive/historical status.
