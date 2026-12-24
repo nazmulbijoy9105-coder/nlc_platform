@@ -1212,7 +1212,7 @@ _LEGACY_RULE_DICTS: Dict[str, Dict[str, Any]] = {
         "rule_id": "TAX-003",
         "legal_domain": "Tax",
         "law": "Income Tax Act 2023, sections 170(2) and 171, as substituted by sections 97 and 99 of Finance Act 2026 (Act No. 96 of 2026), effective 1 July 2026; taxpayer-specific and holiday verification required",
-        "requirement": "For non-individual taxpayers, verify the s.170(2) deadline: 15th day of ninth month after income-year end, but not earlier than the following 15 September; check holiday roll-forward, extensions and taxpayer classification.",
+        "requirement": "For non-individual taxpayers, verify the s.170(2) deadline: 15th day of the ninth month after income-year end, or the following 15 September if that date would otherwise be earlier; check holiday roll-forward, extensions and taxpayer classification.",
         "provision": "UNVERIFIED CANDIDATE — Income Tax Act 2023, sections 170(2) and 171, as substituted by sections 97 and 99 of Finance Act 2026 (Act No. 96 of 2026), effective 1 July 2026; taxpayer-specific and holiday verification required",
         "provision_status": ProvisionStatus.RECONCILE,
         "applicability": "ALL_ACTIVE_COMPANIES",
