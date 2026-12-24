@@ -67,6 +67,11 @@ def test_inconsistent_member_exclusion_count_remains_unknown():
     assert result.state is QualificationState.UNKNOWN
 
 
+def test_missing_company_type_value_is_unknown_even_if_verification_flag_is_true():
+    result = assess_private_company_qualification(_evidence(company_type=None))
+    assert result.state is QualificationState.UNKNOWN
+
+
 def test_non_private_company_is_out_of_scope():
     result = assess_private_company_qualification(_evidence(company_type="PUBLIC_LIMITED"))
     assert result.state is QualificationState.OUT_OF_SCOPE
