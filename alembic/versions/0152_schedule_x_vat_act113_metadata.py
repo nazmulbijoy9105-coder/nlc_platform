@@ -39,11 +39,11 @@ _DEFINITIONS = {
             "section 5 of Companies (Second Amendment) Act 2020 (Act No. 24 of 2020)"
         ),
         "description": (
-            "AGM notice was shorter than the post-2020 statutory 21-day notice "
-            "period. Shorter AGM notice may be valid only with written consent of all "
-            "members entitled to attend and vote. Do not classify as defective "
-            "unless absence of the required consent is verified. The clear-day "
-            "counting convention and legal consequence remain subject to counsel review."
+            "AGM notice was shorter than the post-2020 statutory 21-day notice period. "
+            "Shorter AGM notice may be valid only with written consent of all members "
+            "entitled to attend and vote. The clear-day counting convention and legal "
+            "consequence remain subject to counsel review; do not classify as defective "
+            "unless absence of the required consent is verified."
         ),
         "rule_condition": {
             "check_fn": "check_agm_003",
