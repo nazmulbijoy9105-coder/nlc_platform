@@ -330,6 +330,9 @@ class CompanyProfile:
     annual_return_filing_status_verified_at: date | None = None
     annual_return_filing_status_verified_by: str | None = None
     annual_return_content_complete: bool | None = None
+    # Section 36(4) private-company certificate is a separate legal content item.
+    # No persistence/API verification path exists yet, so it remains UNKNOWN.
+    private_company_public_invitation_certificate_attached: bool | None = None
     annual_return_filed_date: Optional[date] = None
     schedule_x_attached: bool = False
     balance_sheet_attached: bool = False
@@ -1259,10 +1262,20 @@ class NLCRuleEngine:
             scope_row = RJSC_RULE_SCOPE.get(flag.rule_id, {})
             if scope_row.get("scope_class") == "PARTIAL":
                 detail = dict(flag.detail) if isinstance(flag.detail, dict) else {}
+                # Preserve the complete pre-scope candidate separately from
+                # the public RJSC result. PARTIAL scope is informational-only:
+                # candidate severity/state/score are audit metadata, never a
+                # customer-facing breach, score deduction or rescue trigger.
                 detail.setdefault(
                     "candidate_state",
                     getattr(flag.state, "value", str(flag.state)),
                 )
+                detail.setdefault(
+                    "candidate_severity",
+                    getattr(flag.severity, "value", str(flag.severity)),
+                )
+                detail.setdefault("candidate_eval_state", str(flag.eval_state or "UNKNOWN"))
+                detail.setdefault("candidate_score_impact", flag.score_impact)
                 detail.update(
                     {
                         "scope_class": "PARTIAL",
@@ -1969,7 +1982,11 @@ class NLCRuleEngine:
                 and bool(c.audit_completion_verified_by)
             )
             warning = c.agm_scheduled_date
-            if self.today >= warning:
+            # This is a pre-AGM readiness signal. It applies while the
+            # scheduled meeting is still in the future; after the meeting date,
+            # assess the actual meeting/audit record through the separate
+            # post-event rules rather than emitting a stale readiness warning.
+            if self.today < warning:
                 days_to = (c.agm_scheduled_date - self.today).days
                 if not audit_status_verified:
                     self._add_flag(ComplianceFlag(
@@ -3248,20 +3265,31 @@ class NLCRuleEngine:
         if c.annual_return_filed and c.annual_return_content_complete is False:
             verified = set(getattr(c, "verified_fact_keys", ()) or ())
             filing_status_verified = "annual_return_filed" in verified
-            content_verified = "annual_return_content_complete" in verified
+            content_verified = (
+                "annual_return_content_complete" in verified
+                and "private_company_public_invitation_certificate_attached" in verified
+            )
             missing = [
                 label
                 for field_name, label in (
-                    ("schedule_x_attached", "Schedule X"),
-                    ("balance_sheet_attached", "Balance Sheet"),
-                    ("profit_loss_attached", "P&L Account"),
-                    ("directors_list_attached", "Directors List"),
-                    ("shareholders_list_attached", "Shareholders List"),
+                    ("schedule_x_attached", "Schedule X annual-list contents"),
+                    ("directors_list_attached", "Directors particulars in Schedule X"),
+                    ("shareholders_list_attached", "Members particulars in Schedule X"),
+                    (
+                        "private_company_public_invitation_certificate_attached",
+                        "Section 36(4) private-company no-public-invitation certificate",
+                    ),
                 )
                 if field_name in verified and getattr(c, field_name, None) is False
             ]
-            same_filing_evidence = self._facts_share_evidence_context(
-                c, "annual_return_filed", "annual_return_content_complete"
+            same_filing_evidence = (
+                self._facts_share_evidence_context(
+                    c, "annual_return_filed", "annual_return_content_complete"
+                )
+                and self._facts_share_evidence_context(
+                    c, "annual_return_content_complete",
+                    "private_company_public_invitation_certificate_attached",
+                )
             )
             if filing_status_verified and content_verified and same_filing_evidence:
                 self._add_flag(ComplianceFlag(
@@ -3275,7 +3303,7 @@ class NLCRuleEngine:
                         "fact establish that the annual list/return is incomplete "
                         "under Section 36 and Schedule X."
                     ),
-                    statutory_basis="Section 36, Schedule X, Companies Act 1994 (Bangladesh)",
+                    statutory_basis="Section 36(2)-(4), Schedule X, Companies Act 1994 (Bangladesh); audited statements are a separate Section 190 filing",
                     state=RuleState.NON_COMPLIANT,
                     eval_state="VIOLATION",
                     detail={
@@ -3283,9 +3311,8 @@ class NLCRuleEngine:
                         "verified_fact_keys": sorted(
                             verified.intersection({
                                 "annual_return_content_complete",
+                                "private_company_public_invitation_certificate_attached",
                                 "schedule_x_attached",
-                                "balance_sheet_attached",
-                                "profit_loss_attached",
                                 "directors_list_attached",
                                 "shareholders_list_attached",
                             })
@@ -3305,7 +3332,7 @@ class NLCRuleEngine:
                         "the filing receipt and content checklist are not both "
                         "verified. This is an evidence-review prompt, not a breach."
                     ),
-                    statutory_basis="Section 36, Schedule X, Companies Act 1994 (Bangladesh)",
+                    statutory_basis="Section 36(2)-(4), Schedule X, Companies Act 1994 (Bangladesh); audited statements are a separate Section 190 filing",
                     state=RuleState.UNKNOWN,
                     eval_state="UNKNOWN",
                     detail={"reported_missing": missing},
@@ -4603,8 +4630,8 @@ class NLCRuleEngine:
                 severity=Severity.NOT_EVALUATED,
                 score_impact=0,
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                description="VAT return obligation and filing status require verification. Determine the applicable version of section 64, tax period, taxpayer category, holiday rule, extension/order and return evidence. This is not a finding of default.",
-                statutory_basis="Value Added Tax and Supplementary Duty Act 2012, section 64 as amended by Finance Act 2026 and VAT Amendment Ordinance 2026, with applicable VAT Rules/SROs",
+                description="VAT return obligation and filing status require verification. For tax periods from 1 October 2026, section 64 as substituted by Act No. 113 of 2026 requires a return for each tax period within 15 days, subject to next-working-day treatment for a public holiday, the specified 20-day filer classes and any Board extension order. The July–September 2026 interval must be assessed under the separate Finance Act 2026 wording and any NBR order. This is not a finding of default: verify tax period, taxpayer class, filing record and extension before determining default.",
+                statutory_basis="Value Added Tax and Supplementary Duty Act 2012, section 64 as substituted by the Value Added Tax and Supplementary Duty (Amendment) Act 2026 (Act No. 113 of 2026), effective 1 October 2026; Ordinance No. 38 of 2026 was repealed by section 3 with savings; the 1 July–30 September 2026 interval is separately governed by Finance Act 2026 (Act No. 96 of 2026)",
                 state=RuleState.UNKNOWN,
                 eval_state="UNKNOWN",
                 detail={"last_vat_return_filed": c.last_vat_return_filed.isoformat() if c.last_vat_return_filed else None, "tax_period_verified": False, "applicable_due_date_verified": False, "extension_status_verified": False},
