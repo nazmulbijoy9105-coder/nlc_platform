@@ -258,3 +258,18 @@ def test_user_asserted_fact_can_record_source_information_without_claiming_verif
     assert fact.verification_status is FactVerificationStatus.UNVERIFIED
     assert fact.is_verified_authoritative_fact is False
     assert "source reference" in fact.finding_disclosure
+
+
+def test_boolean_fact_provenance_preserves_false_as_json_boolean():
+    from app.compliance.fact_provenance import (
+        _json_safe_fact_value,
+        coerce_company_profile_fact_value,
+    )
+
+    assert _json_safe_fact_value(False) is False
+    assert _json_safe_fact_value(True) is True
+    assert coerce_company_profile_fact_value("agm_history_verified", False) is False
+    assert coerce_company_profile_fact_value("agm_history_verified", "false") is False
+    assert coerce_company_profile_fact_value("agm_history_verified", "true") is True
+    with pytest.raises(ValueError, match="must be a boolean"):
+        coerce_company_profile_fact_value("agm_history_verified", "no")

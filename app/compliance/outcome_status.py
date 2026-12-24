@@ -5,6 +5,8 @@ legal evaluation outcome. An open finding is not a positive compliance result.
 """
 from __future__ import annotations
 
+from typing import Any
+
 
 def _value(value) -> str:
     return str(getattr(value, "value", value) or "").strip().upper()
@@ -25,6 +27,7 @@ def _has_supporting_evidence(flag) -> bool:
     if not isinstance(detail, dict):
         return False
     stack = [detail]
+    stack: list[Any] = [detail]
     evidence_keys = {"evidence_ref", "source_reference", "document_id", "evidence_id"}
     while stack:
         current = stack.pop()
@@ -75,6 +78,9 @@ def derive_compliance_outcome(flag, *, legal_review_verified: bool) -> str:
         return "NON_COMPLIANT" if legal_review_verified else "REVIEW_REQUIRED"
     if state == "NOT_APPLICABLE":
         return "NOT_APPLICABLE" if legal_review_verified else "REVIEW_REQUIRED"
+        return "NON_COMPLIANT" if justification_verified else "REVIEW_REQUIRED"
+    if state == "NOT_APPLICABLE":
+        return "NOT_APPLICABLE" if justification_verified else "REVIEW_REQUIRED"
     if getattr(flag, "resolved", False):
         return "RESOLVED"
     if state == "COMPLIANT" and evaluation in {"COMPLIANT", "PASS", "PASSED"}:

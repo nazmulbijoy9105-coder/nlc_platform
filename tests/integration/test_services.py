@@ -74,6 +74,37 @@ class TestCompanyService:
         assert profile["is_manufacturing"] is is_manufacturing
 
     @pytest.mark.asyncio
+    async def test_current_director_count_excludes_inactive_and_soft_deleted_rows(self, db):
+        from app.models.enums import DirectorStatus
+        from app.models.people import Director
+        from app.services.company_service import CompanyService
+
+        svc = CompanyService(db)
+        company = await svc.create_company(
+            company_name="Director Count Filter Test Ltd",
+            registration_number=f"D-{uuid.uuid4().hex[:8].upper()}",
+            incorporation_date=date.today() - timedelta(days=365),
+            registered_address="456 Test Road, Dhaka",
+            company_type="PRIVATE_LIMITED",
+            financial_year_end=date(2025, 12, 31),
+        )
+        db.add_all([
+            Director(company_id=company.id, full_name="Active Director One",
+                     director_status=DirectorStatus.ACTIVE, is_active=True),
+            Director(company_id=company.id, full_name="Active Director Two",
+                     director_status=DirectorStatus.ACTIVE, is_active=True),
+            Director(company_id=company.id, full_name="Resigned Director",
+                     director_status=DirectorStatus.RESIGNED, is_active=True),
+            Director(company_id=company.id, full_name="Soft Deleted Director",
+                     director_status=DirectorStatus.ACTIVE, is_active=False),
+        ])
+        await db.flush()
+
+        profile = await svc.build_company_profile(company.id)
+        assert profile is not None
+        assert profile["current_director_count"] == 2
+
+    @pytest.mark.asyncio
     async def test_get_by_registration_number(self, db, db_company):
         from app.services.company_service import CompanyService
 
@@ -1465,8 +1496,34 @@ def test_rule_evaluator_scores_only_with_synthetic_persisted_legal_authorization
         first_auditor_appointment_verified_at=date(2026, 11, 1),
         first_auditor_appointment_verified_by="integration-reviewer",
         verified_fact_keys=frozenset({"incorporation_date", "first_auditor_appointed"}),
+        # This test's patched gate represents a synthetic persisted revision;
+        # supply its proposition object explicitly rather than relying on the
+        # in-process candidate fallback.
+        legal_proposition_registry={
+            "AUD-001": legal_proposition.QUALIFIED_LEGAL_PROPOSITION_REGISTRY["AUD-001"]
+        },
     )
-    output = engine_module.NLCRuleEngine(today=date(2026, 11, 15)).evaluate(profile)
+    from app.rule_engine.deadlines import DeadlineDefinition, use_deadline_registry
+
+    # Isolated test definition exercises the evaluator path without asserting
+    # that a candidate deadline is legally approved for production.
+    definition = DeadlineDefinition(
+        rule_id="AUD-001",
+        form="AUDITOR_APPOINTMENT",
+        anchor_event="incorporation_date",
+        deadline_days=None,
+        statutory_section="Section 210(6), Companies Act 1994 (Bangladesh)",
+        source_url="https://example.invalid/test-only/aud-001",
+        scope="RJSC_PRIVATE_LTD",
+        definition_version="TEST_ONLY_AUD001_ONE_CALENDAR_MONTH",
+        enabled=True,
+        source_sha256="b" * 64,
+        deadline_unit="MONTHS",
+        deadline_value=1,
+        event_type=engine_module.CalendarEventType.AUDITOR_APPOINTMENT.value,
+    )
+    with use_deadline_registry((definition,)):
+        output = engine_module.NLCRuleEngine(today=date(2026, 11, 15)).evaluate(profile)
     finding = next(flag for flag in output.flags if flag.rule_id == "AUD-001")
 
     assert finding.severity is engine_module.Severity.YELLOW

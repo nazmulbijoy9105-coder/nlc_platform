@@ -82,6 +82,17 @@ class CompanyCreateRequest(BaseModel):
     incorporation_date: date
     registered_address: str = Field(min_length=5, max_length=500)
     company_type: CompanyType = Field(default=CompanyType.PRIVATE_LIMITED)
+
+    @model_validator(mode="before")
+    @classmethod
+    def reject_non_private_company_types(cls, values):
+        # Omission keeps the product's PRIVATE_LIMITED default. An explicit
+        # value is an assertion, not proof, and every other type is rejected.
+        if isinstance(values, dict) and "company_type" in values:
+            supplied_type = values["company_type"]
+            if supplied_type not in (CompanyType.PRIVATE_LIMITED, CompanyType.PRIVATE_LIMITED.value):
+                raise ValueError("NLC accepts only PRIVATE_LIMITED companies; ONE_PERSON is a separate statutory category.")
+        return values
     financial_year_end: date | None = None
     revenue_tier: RevenueTier | None = None
     assigned_staff_id: uuid.UUID | None = None
@@ -104,6 +115,51 @@ class CompanyCreateRequest(BaseModel):
     penalty_notices_resolved: int = 0
     # None means manufacturing applicability has not been established.
     is_manufacturing: bool | None = None
+
+
+class PrivateCompanyClassificationReviewRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    articles_share_transfer_restriction_verified: bool
+    articles_public_invitation_prohibition_verified: bool
+    member_limit_verified: bool
+    employee_members_excluded: bool
+    joint_holders_counted_once: bool
+    one_person_company_excluded_verified: bool
+    formation_by_two_or_more_persons_verified: bool
+    member_count: int = Field(ge=1, le=50)
+    articles_evidence_ref: str = Field(min_length=5, max_length=2000)
+    member_register_evidence_ref: str = Field(min_length=5, max_length=2000)
+    company_registration_evidence_ref: str = Field(min_length=5, max_length=2000)
+
+    @model_validator(mode="after")
+    def require_all_statutory_criteria(self):
+        confirmations = (
+            self.articles_share_transfer_restriction_verified,
+            self.articles_public_invitation_prohibition_verified,
+            self.member_limit_verified,
+            self.employee_members_excluded,
+            self.joint_holders_counted_once,
+            self.one_person_company_excluded_verified,
+            self.formation_by_two_or_more_persons_verified,
+        )
+        if any(value is not True for value in confirmations):
+            raise ValueError(
+                "All Companies Act section 2(1)(t) criteria must be independently verified."
+            )
+        return self
+
+
+class PrivateCompanyClassificationResponse(BaseModel):
+    company_id: str
+    classification_status: str
+    verified_at: str
+    evidence_refs: dict[str, str]
+
+
+class PrivateCompanyClassificationRevocationRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    reason: str = Field(min_length=20, max_length=4000)
 
 
 class CompanyUpdateRequest(BaseModel):
@@ -245,6 +301,7 @@ class CompanyResponse(BaseModel):
     compliance_score: int | None
     band: str | None
     evaluation_status: str = "NOT_EVALUATED"
+    legal_evaluation_status: str = "NOT_EVALUATED"
     score_label: str = "Screening score"
     screening_only: bool = True
     legal_advice: bool = False
@@ -253,6 +310,8 @@ class CompanyResponse(BaseModel):
     director_count: int = 0
     violation_count: int = 0
     company_type: str | None = None
+    private_company_classification_verified: bool = False
+    private_company_classification_verified_at: str | None = None
     company_status: str | None = None
     financial_year_end: date | None = None
     registered_address: str | None = None
@@ -285,6 +344,7 @@ class ComplianceSummaryResponse(BaseModel):
     risk_band: str | None
     active_flags: int
     pending_review_flags: int = 0
+    informational_flags: list[dict] = Field(default_factory=list)
     black_flags: int
     red_flags: int
     yellow_flags: int
@@ -294,6 +354,7 @@ class ComplianceSummaryResponse(BaseModel):
     evaluation_hash: str | None = None
     evaluation_run_status: str | None = None
     evaluation_status: str = "NOT_EVALUATED"
+    legal_evaluation_status: str = "NOT_EVALUATED"
     evaluation_calculated_at: str | None = None
     engine_version: str | None = None
     ilrmf_version: str | None = None
@@ -568,6 +629,14 @@ def _company_to_response(
         compliance_score=compliance_score,
         band=risk_band,
         evaluation_status=evaluation_status,
+        legal_evaluation_status=(
+            (getattr(evaluation_run, "score_breakdown_snapshot", None) or {}).get(
+                "legal_evaluation_status",
+                "RELEASED" if score_is_current else "NOT_EVALUATED",
+            )
+            if isinstance(getattr(evaluation_run, "score_breakdown_snapshot", None), dict)
+            else "RELEASED" if score_is_current else "NOT_EVALUATED"
+        ),
         last_evaluated_at=(
             getattr(company, "last_evaluated_at", None).isoformat()
             if getattr(company, "last_evaluated_at", None) else None
@@ -575,6 +644,28 @@ def _company_to_response(
         director_count=director_count,
         violation_count=violation_count,
         company_type=_s(getattr(company, "company_type", None)),
+        private_company_classification_verified=bool(
+            getattr(company, "private_company_share_transfer_restriction_verified", False) is True
+            and getattr(company, "private_company_share_transfer_restriction_evidence_ref", None)
+            and getattr(company, "private_company_public_invitation_prohibition_verified", False) is True
+            and getattr(company, "private_company_public_invitation_prohibition_evidence_ref", None)
+            and getattr(company, "private_company_member_limit_verified", False) is True
+            and getattr(company, "private_company_employee_exclusion_verified", False) is True
+            and getattr(company, "private_company_joint_holders_counted_once_verified", False) is True
+            and getattr(company, "private_company_opc_exclusion_verified", False) is True
+            and getattr(company, "private_company_formation_minimum_verified", False) is True
+            and getattr(company, "private_company_opc_exclusion_evidence_ref", None)
+            and getattr(company, "private_company_member_count", None) is not None
+            and 1 <= getattr(company, "private_company_member_count", 0) <= 50
+            and getattr(company, "private_company_member_limit_evidence_ref", None)
+            and getattr(company, "private_company_classification_verified_at", None) is not None
+            and getattr(company, "private_company_classification_verified_by", None) is not None
+        ),
+        private_company_classification_verified_at=(
+            company.private_company_classification_verified_at.isoformat()
+            if getattr(company, "private_company_classification_verified_at", None)
+            else None
+        ),
         company_status=_s(getattr(company, "company_status", None)),
         financial_year_end=company.financial_year_end.isoformat() if getattr(company, "financial_year_end", None) else None,
         registered_address=getattr(company, "registered_address", None),
@@ -688,6 +779,12 @@ async def create_company(
             created_by=current_user.id,
             is_manufacturing=body.is_manufacturing,
         )
+    except ValueError as exc:
+        await db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(exc),
+        ) from exc
     except IntegrityError as exc:
         await db.rollback()
         raise HTTPException(
@@ -873,6 +970,112 @@ async def delete_company(company_id: uuid.UUID, request: Request, current_user: 
     return MessageResponse(message="Company deactivated.")
 
 
+@router.post(
+    "/{company_id}/private-company-classification",
+    response_model=PrivateCompanyClassificationResponse,
+    dependencies=[
+        Depends(require_roles("LEGAL_STAFF", "SUPER_ADMIN")),
+        Depends(require_company_access("company_id")),
+    ],
+    summary="Verify statutory private-company classification",
+)
+async def verify_private_company_classification(
+    company_id: uuid.UUID,
+    body: PrivateCompanyClassificationReviewRequest,
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db_for_user),
+):
+    """Record reviewer-backed Companies Act section 2(1)(t) evidence."""
+    service = CompanyService(db, actor_id=current_user.id)
+    try:
+        company = await service.record_private_company_classification(
+            company_id,
+            articles_share_transfer_restriction_verified=body.articles_share_transfer_restriction_verified,
+            articles_public_invitation_prohibition_verified=body.articles_public_invitation_prohibition_verified,
+            member_limit_verified=body.member_limit_verified,
+            employee_members_excluded=body.employee_members_excluded,
+            joint_holders_counted_once=body.joint_holders_counted_once,
+            one_person_company_excluded_verified=body.one_person_company_excluded_verified,
+            formation_by_two_or_more_persons_verified=body.formation_by_two_or_more_persons_verified,
+            member_count=body.member_count,
+            articles_evidence_ref=body.articles_evidence_ref,
+            member_register_evidence_ref=body.member_register_evidence_ref,
+            company_registration_evidence_ref=body.company_registration_evidence_ref,
+            reviewed_by=current_user.id,
+        )
+    except ValueError as exc:
+        await db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(exc),
+        ) from exc
+
+    await ActivityService(db).log(
+        action="PRIVATE_COMPANY_CLASSIFICATION_VERIFIED",
+        resource_type="company",
+        resource_id=str(company.id),
+        description=(
+            "Verified Companies Act 1994 section 2(1)(t) private-company criteria "
+            "against Articles and the register of members."
+        ),
+        ip_address=request.client.host if request.client else None,
+        actor_user_id=current_user.id,
+    )
+    return PrivateCompanyClassificationResponse(
+        company_id=str(company.id),
+        classification_status="VERIFIED",
+        verified_at=company.private_company_classification_verified_at.isoformat(),
+        evidence_refs={
+            "articles_share_transfer_restriction": company.private_company_share_transfer_restriction_evidence_ref,
+            "articles_public_invitation_prohibition": company.private_company_public_invitation_prohibition_evidence_ref,
+            "register_of_members": company.private_company_member_limit_evidence_ref,
+            "rjsc_incorporation_and_opc_exclusion": company.private_company_opc_exclusion_evidence_ref,
+        },
+    )
+
+
+@router.post(
+    "/{company_id}/private-company-classification/revoke",
+    dependencies=[
+        Depends(require_roles("LEGAL_STAFF", "SUPER_ADMIN")),
+        Depends(require_company_access("company_id")),
+    ],
+    summary="Revoke stale statutory private-company classification",
+)
+async def revoke_private_company_classification(
+    company_id: uuid.UUID,
+    body: PrivateCompanyClassificationRevocationRequest,
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db_for_user),
+):
+    """Revoke classification when Articles or membership evidence changes."""
+    service = CompanyService(db, actor_id=current_user.id)
+    try:
+        company = await service.revoke_private_company_classification(company_id)
+    except ValueError as exc:
+        await db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(exc),
+        ) from exc
+
+    await ActivityService(db).log(
+        action="PRIVATE_COMPANY_CLASSIFICATION_REVOKED",
+        resource_type="company",
+        resource_id=str(company.id),
+        description=f"Revoked section 2(1)(t) classification: {body.reason.strip()}",
+        ip_address=request.client.host if request.client else None,
+        actor_user_id=current_user.id,
+    )
+    return {
+        "company_id": str(company.id),
+        "classification_status": "REVIEW_REQUIRED",
+        "reason": body.reason.strip(),
+    }
+
+
 @router.post("/{company_id}/evaluate", response_model=ComplianceSummaryResponse, dependencies=[Depends(require_roles("ADMIN_STAFF", "SUPER_ADMIN", "LEGAL_STAFF")), Depends(require_company_access("company_id"))], summary="Trigger compliance evaluation")
 async def evaluate_company(company_id: uuid.UUID, request: Request, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db_for_user)):
     company_svc = CompanyService(db)
@@ -894,6 +1097,7 @@ async def evaluate_company(company_id: uuid.UUID, request: Request, current_user
         pre_override_score=result.get("raw_total") if score_is_current else None,
         risk_band=(getattr(company.current_risk_band, "value", company.current_risk_band) if score_is_current else "NOT_EVALUATED"),
         active_flags=flag_summary.get("total_active", 0),
+        informational_flags=result.get("informational_flags", []),
         black_flags=flag_summary.get("black", 0) if score_is_current else 0,
         red_flags=flag_summary.get("red", 0) if score_is_current else 0,
         yellow_flags=flag_summary.get("yellow", 0) if score_is_current else 0,
@@ -903,6 +1107,7 @@ async def evaluate_company(company_id: uuid.UUID, request: Request, current_user
         evaluation_hash=evaluation_run.score_hash if evaluation_run else result.get("evaluation_hash"),
         evaluation_run_status=_evaluation_run_response_status(company, evaluation_run) or result.get("evaluation_run_status"),
         evaluation_status=evaluation_status,
+        legal_evaluation_status=result.get("legal_evaluation_status", "NOT_EVALUATED"),
         evaluation_calculated_at=evaluation_run.calculated_at.isoformat() if evaluation_run else result.get("evaluation_calculated_at"),
         engine_version=evaluation_run.engine_version if evaluation_run else result.get("engine_version"),
         ilrmf_version=(evaluation_run.score_breakdown_snapshot or {}).get("ilrmf_version") if evaluation_run and isinstance(evaluation_run.score_breakdown_snapshot, dict) else result.get("ilrmf_version"),
@@ -966,6 +1171,10 @@ async def get_compliance(company_id: uuid.UUID, db: AsyncSession = Depends(get_d
         evaluation_hash=evaluation_run.score_hash if evaluation_run else None,
         evaluation_run_status=_evaluation_run_response_status(company, evaluation_run),
         evaluation_status=evaluation_status,
+        legal_evaluation_status=score_snapshot.get(
+            "legal_evaluation_status",
+            "RELEASED" if score_is_current else "NOT_EVALUATED",
+        ),
         evaluation_calculated_at=evaluation_run.calculated_at.isoformat() if evaluation_run else None,
         engine_version=evaluation_run.engine_version if evaluation_run else None,
         ilrmf_version=score_snapshot.get("ilrmf_version"),

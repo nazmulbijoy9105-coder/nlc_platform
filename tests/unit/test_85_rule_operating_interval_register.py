@@ -195,12 +195,24 @@ def test_bsec_code_provisions_and_current_female_director_deadline_are_traced() 
 def test_2005_companies_amendment_is_only_an_unresolved_lead() -> None:
     payload = load_register()
     candidates = payload["unresolved_instrument_candidates"]
-    assert len(candidates) == 1
-    candidate = candidates[0]
+    amendment_candidates = [
+        candidate for candidate in candidates
+        if candidate.get("instrument_title", "").startswith(
+            "Companies (Amendment) Act, 2005"
+        )
+    ]
+    assert len(amendment_candidates) == 1
+    candidate = amendment_candidates[0]
     assert candidate["publication_date"] is None
     assert candidate["commencement_date"] is None
     assert candidate["primary_gazette_status"] == "NOT_LOCATED"
     assert candidate["status"].startswith("CANDIDATE_INSTRUMENT_IDENTITY_AND_ORIGINAL_GAZETTE_UNVERIFIED")
+    assert candidate["status"].startswith("SECONDARY_CONSOLIDATED_FOOTNOTE_ONLY")
+    # The competing 1994 SRO commencement claim is a separate unresolved lead.
+    assert any(
+        item.get("source_id") == "REPORTED_BANGLADESH_BANK_SRO_311_LAW_1994_COMMENCEMENT_CLAIM"
+        for item in candidates
+    )
 
 
 def test_companies_act_2020_amendments_are_not_conflated() -> None:

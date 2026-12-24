@@ -14,6 +14,10 @@ jobs:
   fresh-install:
     # Credentialed staging rehearsal is manual and only trusted main-branch code may run.
     if: github.ref == 'refs/heads/main'
+  rehearse:
+    # Archived: this script is pinned to the retired rapid-bonus project and
+    # its November 2026 backup. Use the winter-river 0146 rehearsal workflows.
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:

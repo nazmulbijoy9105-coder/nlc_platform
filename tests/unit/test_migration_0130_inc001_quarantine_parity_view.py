@@ -5,7 +5,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 MIGRATION = ROOT / "alembic" / "versions" / "0130_inc001_quarantine_parity_view.py"
-REHEARSAL = ROOT / "scripts" / "rehearse_production_0112_to_0128.py"
 LOADER = ROOT / "scripts" / "load_canonical_revision_candidates.py"
 WORKFLOW = ROOT / ".github" / "workflows" / "production-0112-to-0122-rehearsal.yml"
 
@@ -60,11 +59,16 @@ def test_rehearsal_requires_both_inc_collision_quarantine_invariants():
 
 
 def test_candidate_loader_pins_to_corrected_audit_head():
+def test_candidate_loader_pins_to_current_isolated_neon_project_and_head():
     source = LOADER.read_text(encoding="utf-8")
-    assert 'EXPECTED_REVISION = "0132_merge_legal_traceability_and_candidate_ledger"' in source
+    assert 'PROJECT_ID = "winter-river-11333171"' in source
+    assert 'PRODUCTION_BRANCH_ID = "br-shy-dew-biwey3yz"' in source
+    assert 'REHEARSAL_PARENT_BRANCH_ID = "br-sweet-grass-bi0r2b5e"' in source
+    assert 'EXPECTED_REVISION = "0148_director_event_date_provenance"' in source
+    assert 'NLC_CANDIDATE_TARGET' in source
+    assert 'MIGRATION_DATABASE_URL' in source
 
 
-def test_rehearsal_checks_out_and_hashes_exact_pr_head():
+def test_retired_production_rehearsal_workflow_cannot_run():
     source = WORKFLOW.read_text(encoding="utf-8")
-    assert "ref: ${{ github.event.pull_request.head.sha || github.sha }}" in source
-    assert "NLC_EXPECTED_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}" in source
+    assert "if: false" in source

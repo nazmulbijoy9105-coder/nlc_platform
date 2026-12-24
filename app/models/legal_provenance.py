@@ -39,6 +39,44 @@ class LegalSource(Base):
     )
 
 
+class LegalSourceAuthentication(Base):
+    """Independent, append-only authentication of captured source artifacts."""
+
+    __tablename__ = "legal_source_authentications"
+    __table_args__ = (
+        CheckConstraint(
+            "authentication_status IN ('VERIFIED_PRIMARY_SOURCE','AUTHENTICATED','REJECTED','REVOKED')",
+            name="ck_legal_source_authentication_status",
+        ),
+        CheckConstraint(
+            "artifact_sha256 ~ '^[0-9a-fA-F]{64}$'",
+            name="ck_legal_source_authentication_sha256",
+        ),
+        Index(
+            "ix_legal_source_authentication_source_hash_created",
+            "source_id", "artifact_sha256", "sequence_no",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()")
+    )
+    sequence_no: Mapped[int] = mapped_column(BigInteger, Identity(), nullable=False, unique=True)
+    source_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("legal_sources.id", ondelete="RESTRICT"), nullable=False
+    )
+    artifact_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    authentication_status: Mapped[str] = mapped_column(String(32), nullable=False)
+    authentication_method: Mapped[str] = mapped_column(String(80), nullable=False)
+    evidence_reference: Mapped[str] = mapped_column(Text, nullable=False)
+    authenticated_by: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="RESTRICT"), nullable=False
+    )
+    authenticated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
 class LegalRuleSourceMapping(Base):
     __tablename__ = "legal_rule_source_mappings"
 
@@ -77,6 +115,9 @@ class LegalDeadlineDefinition(Base):
             "counting_convention IN ('CALENDAR_DAYS','CLEAR_DAYS')",
             name="ck_legal_deadline_counting_convention",
         ),
+        CheckConstraint("deadline_days IS NULL OR deadline_days >= 0", name="ck_legal_deadline_days_nonnegative"),
+        CheckConstraint("deadline_direction IN ('AFTER_EVENT','BEFORE_EVENT')", name="ck_legal_deadline_direction"),
+        CheckConstraint("counting_convention IN ('CALENDAR_DAYS','CLEAR_DAYS')", name="ck_legal_deadline_counting_convention"),
         CheckConstraint(
             "NOT enabled OR rule_id NOT IN ('AGM-003','AGM-004') OR "
             "(deadline_direction = 'BEFORE_EVENT' AND counting_convention = 'CLEAR_DAYS')",
@@ -86,12 +127,15 @@ class LegalDeadlineDefinition(Base):
             "scope IN ('RJSC_PRIVATE_LTD','RJSC_ONLY','PARTIAL','OUT_OF_SCOPE','DISABLED')",
             name="ck_legal_deadline_scope",
         ),
+        CheckConstraint("scope IN ('RJSC_PRIVATE_LTD','RJSC_ONLY','PARTIAL','OUT_OF_SCOPE','DISABLED')", name="ck_legal_deadline_scope"),
         CheckConstraint(
             "NOT enabled OR (scope IN ('RJSC_PRIVATE_LTD','RJSC_ONLY') AND form IS NOT NULL "
             "AND btrim(form) <> '' AND form <> 'UNRESOLVED' "
             "AND anchor_event IS NOT NULL AND btrim(anchor_event) <> '' "
             "AND anchor_event <> 'UNRESOLVED' AND "offset" >= 0 "
             "AND unit IN ('DAY','DAYS','MONTH','MONTHS') "
+            "AND anchor_event <> 'UNRESOLVED' AND \"offset\" >= 0 "
+            "AND unit IN ('DAY','DAYS','CLEAR_DAYS','MONTH','MONTHS','YEAR','YEARS') "
             "AND statutory_section IS NOT NULL AND btrim(statutory_section) <> '' "
             "AND source_url IS NOT NULL AND source_url LIKE 'https://%' "
             "AND adjustment = 'NONE' AND exclude_trigger_day IS TRUE "
