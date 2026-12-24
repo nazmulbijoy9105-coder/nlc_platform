@@ -102,11 +102,12 @@ def test_product_allowlist_without_persisted_approval_keeps_score_withheld(monke
     flag = _finding(rule_id="AUD-001")
     engine = NLCRuleEngine(today=TODAY)
 
-    # Environment switches and source hashes do not replace persisted approvals.
-    assert engine._eligible_scoring_flags([flag]) == [flag]
-    score = engine._calculate_score([flag], CompanyProfile(
-        company_id="fixture-score", company_name="Score Fixture Ltd."
-    ))
+    # A rule finding is eligible only in the context of a released company;
+    # score publication still requires the persisted per-rule approval snapshot.
+    company = CompanyProfile(company_id="fixture-score", company_name="Score Fixture Ltd.")
+    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda candidate: candidate is company)
+    assert engine._eligible_scoring_flags([flag], company) == [flag]
+    score = engine._calculate_score([flag], company)
     assert score.category_deductions["AUD"] == 0
     assert score.final_score is None
     assert score.risk_band == Severity.NOT_EVALUATED
@@ -119,11 +120,11 @@ def test_product_allowlisted_rule_can_score_in_controlled_release_fixture(monkey
     flag = _finding()
     engine = NLCRuleEngine(today=TODAY)
 
-    eligible = engine._eligible_scoring_flags([flag])
+    company = CompanyProfile(company_id="unapproved-agm", company_name="Unapproved Ltd.")
+    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda candidate: candidate is company)
+    eligible = engine._eligible_scoring_flags([flag], company)
     assert eligible == [flag]
-    score = engine._calculate_score(
-        [flag], CompanyProfile(company_id="unapproved-agm", company_name="Unapproved Ltd.")
-    )
+    score = engine._calculate_score([flag], company)
     assert score.category_deductions["AGM"] == 0
     assert score.final_score is None
     assert score.risk_band == Severity.NOT_EVALUATED
@@ -174,11 +175,9 @@ def test_explicit_product_release_pause_still_withholds_score(monkeypatch):
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset())
     flag = _finding()
     engine = NLCRuleEngine(today=TODAY)
-    assert engine._eligible_scoring_flags([flag]) == []
-    result = engine._calculate_score(
-        [flag],
-        CompanyProfile(company_id="paused-score", company_name="Paused Score Ltd."),
-    )
+    company = CompanyProfile(company_id="paused-score", company_name="Paused Score Ltd.")
+    assert engine._eligible_scoring_flags([flag], company) == []
+    result = engine._calculate_score([flag], company)
     assert result.category_deductions["AGM"] == 0
     assert result.final_score is None  # closed release gate publishes no arithmetic placeholder
     assert result.risk_band == Severity.NOT_EVALUATED
