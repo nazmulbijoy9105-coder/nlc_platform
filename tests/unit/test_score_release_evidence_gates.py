@@ -95,6 +95,25 @@ def test_unknown_never_enters_scoring_even_if_impact_was_supplied(monkeypatch):
     assert NLCRuleEngine(today=TODAY)._eligible_scoring_flags([unknown]) == []
 
 
+
+def test_partial_and_out_of_scope_rules_never_enter_scoring_even_with_candidate_authorization(monkeypatch):
+    from canonical_architecture.rjsc_scope import (
+        RJSC_PARTIAL_RULE_IDS,
+        RJSC_OUT_OF_SCOPE_RULE_IDS,
+    )
+
+    company = CompanyProfile(company_id="scope-score", company_name="Scope Score Ltd.")
+    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda candidate: candidate is company)
+    engine = NLCRuleEngine(today=TODAY)
+
+    for rule_id in (
+        sorted(RJSC_PARTIAL_RULE_IDS)[0],
+        sorted(RJSC_OUT_OF_SCOPE_RULE_IDS)[0],
+    ):
+        flag = _finding(rule_id=rule_id)
+        flag.detail["statutory_finding_authorized"] = True
+        assert engine._eligible_scoring_flags([flag], company) == [], rule_id
+
 def test_product_allowlist_without_persisted_approval_keeps_score_withheld(monkeypatch):
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001", "AUD-001"}))
