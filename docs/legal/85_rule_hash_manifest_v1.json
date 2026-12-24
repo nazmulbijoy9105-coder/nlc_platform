@@ -1,0 +1,427 @@
+{
+  "ACC-001": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "ACC-002": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "ACC-003": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "AGM-001": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "AGM-002": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "AGM-003": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "AGM-004": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "AGM-005": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "AGM-006": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "AGM-007": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "AR-001": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "AR-002": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "AR-003": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "AR-004": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "AUD-001": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "AUD-002": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "AUD-003": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "AUD-004": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "AUD-005": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "BNK-001": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "BNK-002": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "BNK-003": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "BOD-001": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "BOD-002": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "BOD-003": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "BSEC-001": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "BSEC-002": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "BSEC-003": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "BSEC-004": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "CAP-001": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "CAP-002": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "CAP-003": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "CAP-004": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "CHG-001": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "DEF-001": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "DEF-002": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "DIR-001": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "DIR-002": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "DIR-003": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "DIR-004": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "DIR-005": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "DIR-006": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "DIR-007": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "DIR-008": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "DIR-010": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "ESC-001": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "ESC-002": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "ESC-003": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "ESC-004": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "ESC-005": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "FX-001": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "INC-001": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "INC-003": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "INC-004": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "INC-005": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "INC-006": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "INC-007": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "LBR-001": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "LBR-002": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "LBR-003": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "MEM-001": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "OFF-001": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "REG-001": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "REG-002": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "REG-003": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "SH-001": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "SH-002": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "SH-003": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "STR-001": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "STR-002": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "STR-003": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "TAX-001": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "TAX-002": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "TAX-003": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "TAX-004": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "TL-001": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "TL-002": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "TR-001": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "TR-002": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "TR-003": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "TR-004": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "TR-005": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "TR-006": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "VAT-002": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  },
+  "VAT-003": {
+    "definition_sha256": null,
+    "source_sha256": null,
+    "source_uri": ""
+  }
+}
