@@ -27,7 +27,7 @@ def test_all_private_limited_rules_are_emitted_by_runtime_evaluator() -> None:
     # Keep the production legal-score release gate closed. This test exercises
     # evaluator visibility only; it does not synthesize legal approvals.
     assert engine_module.legal_score_is_released() is False
-    # Only the 28 core RJSC rules and 41 PARTIAL rules may appear in
+    # Only the 28 core RJSC rules and 39 PARTIAL rules may appear in
     # public RJSC output. PARTIAL findings are informational-only and are
     # normalized to UNKNOWN by the engine. OUT_OF_SCOPE rules must never be
     # exposed by this RJSC evaluator, even if an internal legacy module ran.
