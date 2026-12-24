@@ -100,3 +100,19 @@ def test_initial_private_membership_is_separate_from_later_section_222_shortfall
     assert assess_initial_private_membership(2, True, "rjsc://incorporation-members") is IncorporationMembershipState.SATISFIED_CANDIDATE
     assert assess_initial_private_membership(1, True, "rjsc://incorporation-members") is IncorporationMembershipState.NOT_SATISFIED_CANDIDATE
     assert assess_initial_private_membership(None, False, None) is IncorporationMembershipState.UNKNOWN
+
+
+
+def test_boolean_member_counts_are_rejected_instead_of_counted_as_integers():
+    assert assess_private_company_qualification(_evidence(
+        total_current_members=True,
+    )).state is QualificationState.UNKNOWN
+    assert assess_private_company_qualification(_evidence(
+        excluded_employee_members=False,
+    )).state is QualificationState.UNKNOWN
+
+
+def test_boolean_initial_member_count_is_unknown_not_a_statutory_shortfall():
+    assert assess_initial_private_membership(
+        True, True, "rjsc://incorporation-members"
+    ) is IncorporationMembershipState.UNKNOWN
