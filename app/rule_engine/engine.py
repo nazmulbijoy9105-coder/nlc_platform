@@ -3269,7 +3269,7 @@ class NLCRuleEngine:
                         "fact establish that the annual list/return is incomplete "
                         "under Section 36 and Schedule X."
                     ),
-                    statutory_basis="Section 36, Schedule X, Companies Act 1994 (Bangladesh)",
+                    statutory_basis="Section 36(2)-(4), Schedule X, Companies Act 1994 (Bangladesh); audited statements are a separate Section 190 filing",
                     state=RuleState.NON_COMPLIANT,
                     eval_state="VIOLATION",
                     detail={
@@ -3300,7 +3300,7 @@ class NLCRuleEngine:
                         "the filing receipt and content checklist are not both "
                         "verified. This is an evidence-review prompt, not a breach."
                     ),
-                    statutory_basis="Section 36, Schedule X, Companies Act 1994 (Bangladesh)",
+                    statutory_basis="Section 36(2)-(4), Schedule X, Companies Act 1994 (Bangladesh); audited statements are a separate Section 190 filing",
                     state=RuleState.UNKNOWN,
                     eval_state="UNKNOWN",
                     detail={"reported_missing": missing},
