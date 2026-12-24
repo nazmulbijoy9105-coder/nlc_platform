@@ -29,6 +29,9 @@ class PrivateCompanyEvidence:
     company_type: str | None
     company_type_verified: bool
     company_type_evidence_ref: str | None
+    is_private_subsidiary_of_public_company: bool | None
+    subsidiary_status_verified: bool
+    subsidiary_status_evidence_ref: str | None
     articles_transfer_restriction: bool | None
     transfer_restriction_verified: bool
     transfer_restriction_evidence_ref: str | None
@@ -72,6 +75,31 @@ def assess_private_company_qualification(
             "The registered company type has not been verified from an RJSC source.",
         )
 
+    if (
+        evidence.is_private_subsidiary_of_public_company is None
+        or not evidence.subsidiary_status_verified
+        or not evidence.subsidiary_status_evidence_ref
+    ):
+        return PrivateCompanyQualification(
+            QualificationState.UNKNOWN,
+            "Companies Act 1994, sections 2(1)(p)-(q) and 90(1)",
+            True,
+            "Private-subsidiary status has not been verified; do not apply the ordinary private-company path.",
+            evidence_references=(evidence.company_type_evidence_ref,),
+        )
+
+    if evidence.is_private_subsidiary_of_public_company:
+        return PrivateCompanyQualification(
+            QualificationState.OUT_OF_SCOPE,
+            "Companies Act 1994, sections 2(1)(p)-(q) and 90(1)",
+            True,
+            "The company is a private subsidiary of a public company; route it through the applicable public-company treatment and director threshold.",
+            evidence_references=(
+                evidence.company_type_evidence_ref,
+                evidence.subsidiary_status_evidence_ref,
+            ),
+        )
+
     company_type = (evidence.company_type or "").strip().upper()
     if company_type not in {"PRIVATE_LIMITED", "PRIVATE_COMPANY"}:
         return PrivateCompanyQualification(
@@ -98,6 +126,7 @@ def assess_private_company_qualification(
             evidence_references=tuple(
                 ref for ref in (
                     evidence.company_type_evidence_ref,
+                    evidence.subsidiary_status_evidence_ref,
                     evidence.transfer_restriction_evidence_ref,
                     evidence.member_limit_evidence_ref,
                     evidence.total_members_evidence_ref,
@@ -131,6 +160,7 @@ def assess_private_company_qualification(
     refs = tuple(
         ref for ref in (
             evidence.company_type_evidence_ref,
+            evidence.subsidiary_status_evidence_ref,
             evidence.transfer_restriction_evidence_ref,
             evidence.member_limit_evidence_ref,
             evidence.total_members_evidence_ref,
