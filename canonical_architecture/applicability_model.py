@@ -462,7 +462,7 @@ APPLICABILITY_REGISTRY: dict[str, ApplicabilityRule] = {
         evidence_requirements=["CERTIFIED_COURT_OR_REGULATOR_ORDER"],
     ),
     "BSEC-001": ApplicabilityRule(
-        "BSEC-001", ("PRIVATE_LIMITED",), (), (),
+        "BSEC-001", ("OUT_OF_RJSC_SCOPE",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=False,
@@ -470,7 +470,7 @@ APPLICABILITY_REGISTRY: dict[str, ApplicabilityRule] = {
         evidence_requirements=["BSEC_FILING_CERTIFICATE_OR_GOVERNANCE_RECORD"],
     ),
     "BSEC-002": ApplicabilityRule(
-        "BSEC-002", ("PRIVATE_LIMITED",), (), (),
+        "BSEC-002", ("OUT_OF_RJSC_SCOPE",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=False,
@@ -478,7 +478,7 @@ APPLICABILITY_REGISTRY: dict[str, ApplicabilityRule] = {
         evidence_requirements=["BSEC_FILING_CERTIFICATE_OR_GOVERNANCE_RECORD"],
     ),
     "BSEC-003": ApplicabilityRule(
-        "BSEC-003", ("PRIVATE_LIMITED",), (), (),
+        "BSEC-003", ("OUT_OF_RJSC_SCOPE",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=False,
@@ -486,7 +486,7 @@ APPLICABILITY_REGISTRY: dict[str, ApplicabilityRule] = {
         evidence_requirements=["BSEC_FILING_CERTIFICATE_OR_GOVERNANCE_RECORD"],
     ),
     "BSEC-004": ApplicabilityRule(
-        "BSEC-004", ("PRIVATE_LIMITED",), (), (),
+        "BSEC-004", ("OUT_OF_RJSC_SCOPE",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=False,
@@ -542,7 +542,7 @@ APPLICABILITY_REGISTRY: dict[str, ApplicabilityRule] = {
         evidence_requirements=["CERTIFIED_COURT_OR_REGULATOR_ORDER"],
     ),
     "FX-001": ApplicabilityRule(
-        "FX-001", ("PRIVATE_LIMITED",), (), (),
+        "FX-001", ("OUT_OF_RJSC_SCOPE",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=False,
@@ -558,7 +558,7 @@ APPLICABILITY_REGISTRY: dict[str, ApplicabilityRule] = {
         evidence_requirements=["AD_BANK_ENCASHMENT_CERTIFICATE_BB_REPORTING_OR_BIDA_APPROVAL"],
     ),
     "INC-006": ApplicabilityRule(
-        "INC-006", ("PRIVATE_LIMITED",), (), (),
+        "INC-006", ("OUT_OF_RJSC_SCOPE",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=False,
@@ -566,7 +566,7 @@ APPLICABILITY_REGISTRY: dict[str, ApplicabilityRule] = {
         evidence_requirements=["AD_BANK_ENCASHMENT_CERTIFICATE_BB_REPORTING_OR_BIDA_APPROVAL"],
     ),
     "LBR-001": ApplicabilityRule(
-        "LBR-001", ("PRIVATE_LIMITED",), (), (),
+        "LBR-001", ("OUT_OF_RJSC_SCOPE",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=False,
@@ -574,7 +574,7 @@ APPLICABILITY_REGISTRY: dict[str, ApplicabilityRule] = {
         evidence_requirements=["DIFE_LICENCE_INSPECTION_OR_LABOUR_COURT_RECORD"],
     ),
     "LBR-002": ApplicabilityRule(
-        "LBR-002", ("PRIVATE_LIMITED",), (), (),
+        "LBR-002", ("OUT_OF_RJSC_SCOPE",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=False,
@@ -582,7 +582,7 @@ APPLICABILITY_REGISTRY: dict[str, ApplicabilityRule] = {
         evidence_requirements=["DIFE_LICENCE_INSPECTION_OR_LABOUR_COURT_RECORD"],
     ),
     "LBR-003": ApplicabilityRule(
-        "LBR-003", ("PRIVATE_LIMITED",), (), (),
+        "LBR-003", ("OUT_OF_RJSC_SCOPE",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=False,
@@ -614,7 +614,7 @@ APPLICABILITY_REGISTRY: dict[str, ApplicabilityRule] = {
         evidence_requirements=["CAPITAL_RESOLUTION_RJSC_FILING_AND_REGISTER_OF_MEMBERS","RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK"],
     ),
     "TAX-001": ApplicabilityRule(
-        "TAX-001", ("PRIVATE_LIMITED",), (), (),
+        "TAX-001", ("OUT_OF_RJSC_SCOPE",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=False,
@@ -622,7 +622,7 @@ APPLICABILITY_REGISTRY: dict[str, ApplicabilityRule] = {
         evidence_requirements=["NBR_TAXPAYER_CERTIFICATE_RETURN_RECEIPT_OR_CHALLAN"],
     ),
     "TAX-002": ApplicabilityRule(
-        "TAX-002", ("PRIVATE_LIMITED",), (), (),
+        "TAX-002", ("OUT_OF_RJSC_SCOPE",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=False,
@@ -630,7 +630,7 @@ APPLICABILITY_REGISTRY: dict[str, ApplicabilityRule] = {
         evidence_requirements=["NBR_BIN_CERTIFICATE_VAT_RETURN_OR_CHALLAN","ROLLING_12_MONTH_TURNOVER_LEDGER_AUDITED_ACCOUNTS_AND_NBR_VAT_RETURNS","RULE_SPECIFIC_PRIMARY_EVIDENCE_REQUIRED"],
     ),
     "TAX-003": ApplicabilityRule(
-        "TAX-003", ("PRIVATE_LIMITED",), (), (),
+        "TAX-003", ("OUT_OF_RJSC_SCOPE",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=False,
@@ -638,7 +638,7 @@ APPLICABILITY_REGISTRY: dict[str, ApplicabilityRule] = {
         evidence_requirements=["NBR_TAXPAYER_CERTIFICATE_RETURN_RECEIPT_OR_CHALLAN"],
     ),
     "TAX-004": ApplicabilityRule(
-        "TAX-004", ("PRIVATE_LIMITED",), (), (),
+        "TAX-004", ("OUT_OF_RJSC_SCOPE",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=False,
@@ -646,7 +646,7 @@ APPLICABILITY_REGISTRY: dict[str, ApplicabilityRule] = {
         evidence_requirements=["NBR_TAXPAYER_CERTIFICATE_RETURN_RECEIPT_OR_CHALLAN"],
     ),
     "TL-001": ApplicabilityRule(
-        "TL-001", ("PRIVATE_LIMITED",), (), (),
+        "TL-001", ("OUT_OF_RJSC_SCOPE",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=False,
@@ -654,7 +654,7 @@ APPLICABILITY_REGISTRY: dict[str, ApplicabilityRule] = {
         evidence_requirements=["TRADE_LICENCE"],
     ),
     "TL-002": ApplicabilityRule(
-        "TL-002", ("PRIVATE_LIMITED",), (), (),
+        "TL-002", ("OUT_OF_RJSC_SCOPE",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=False,
@@ -662,7 +662,7 @@ APPLICABILITY_REGISTRY: dict[str, ApplicabilityRule] = {
         evidence_requirements=["TRADE_LICENCE"],
     ),
     "TR-002": ApplicabilityRule(
-        "TR-002", ("PRIVATE_LIMITED",), (), (),
+        "TR-002", ("OUT_OF_RJSC_SCOPE",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=False,
@@ -702,7 +702,7 @@ APPLICABILITY_REGISTRY: dict[str, ApplicabilityRule] = {
         evidence_requirements=["OFFICIAL_AUTHORITY_RECORD_OR_COMPANY_STATUTORY_REGISTER","SHARE_TRANSFER_INSTRUMENT_REGISTER_SHARE_CERTIFICATE_AND_STAMP_PROOF"],
     ),
     "VAT-002": ApplicabilityRule(
-        "VAT-002", ("PRIVATE_LIMITED",), (), (),
+        "VAT-002", ("OUT_OF_RJSC_SCOPE",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=False,
@@ -710,7 +710,7 @@ APPLICABILITY_REGISTRY: dict[str, ApplicabilityRule] = {
         evidence_requirements=["NBR_BIN_CERTIFICATE_VAT_RETURN_OR_CHALLAN"],
     ),
     "VAT-003": ApplicabilityRule(
-        "VAT-003", ("PRIVATE_LIMITED",), (), (),
+        "VAT-003", ("OUT_OF_RJSC_SCOPE",), (), (),
         "Rule-specific applicability has not been reconciled. Keep UNKNOWN and "
         "non-scoring; candidate evidence is in the 85-rule workpack.",
         applicability_unresolved=False,
