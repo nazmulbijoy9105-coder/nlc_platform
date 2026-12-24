@@ -36,12 +36,20 @@ def test_all_85_ids_reconcile_across_runtime_scope_applicability_evidence_and_re
     register = load("85_rule_consolidated_authority_register_v1.json")
     workpack = load("85_rule_source_and_evidence_workpack_v1.json")
     checklist = load("85_rule_per_rule_checklist_v1.json")
+    source_hashes = load("85_rule_source_hash_register_v1.json")
     canonical_ids = {row["rule_id"] for row in ILRMF_RULES}
 
     layers = {
         "authority_register": {row["rule_id"] for row in register["rules"]},
         "source_workpack": {row["rule_id"] for row in workpack["rules"]},
         "checklist": {row["rule_id"] for row in checklist["rules"]},
+        "source_hash_register": {pair[0] for pair in source_hashes["rules"]},
+        "evidence_prerequisites": set(
+            __import__(
+                "canonical_architecture.evidence_model",
+                fromlist=["RULE_EVIDENCE_PREREQUISITES"],
+            ).RULE_EVIDENCE_PREREQUISITES
+        ),
         "statutory_registry": set(STATUTORY_RULE_REGISTRY),
         "rescue_registry": set(STATUTORY_RESCUE_REGISTRY),
         "applicability_model": set(APPLICABILITY_REGISTRY),
