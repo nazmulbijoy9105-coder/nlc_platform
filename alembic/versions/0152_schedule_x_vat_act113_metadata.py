@@ -246,6 +246,7 @@ def upgrade() -> None:
             ),
             {
                 **expected,
+                "rule_condition": _canonical(definition["rule_condition"]),
                 "rule_id": rule_id,
                 "next_version": next_version,
                 "previous_version": previous_version,
