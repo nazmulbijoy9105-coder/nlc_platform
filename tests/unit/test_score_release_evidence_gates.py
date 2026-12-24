@@ -106,10 +106,7 @@ def test_partial_and_out_of_scope_rules_never_enter_scoring_even_with_candidate_
     monkeypatch.setattr(engine_module, "legal_score_is_released", lambda candidate: candidate is company)
     engine = NLCRuleEngine(today=TODAY)
 
-    for rule_id in (
-        sorted(RJSC_PARTIAL_RULE_IDS)[0],
-        sorted(RJSC_OUT_OF_SCOPE_RULE_IDS)[0],
-    ):
+    for rule_id in sorted(RJSC_PARTIAL_RULE_IDS | RJSC_OUT_OF_SCOPE_RULE_IDS):
         flag = _finding(rule_id=rule_id)
         flag.detail["statutory_finding_authorized"] = True
         assert engine._eligible_scoring_flags([flag], company) == [], rule_id
