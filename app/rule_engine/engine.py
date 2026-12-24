@@ -3279,8 +3279,6 @@ class NLCRuleEngine:
                                 "annual_return_content_complete",
                                 "private_company_public_invitation_certificate_attached",
                                 "schedule_x_attached",
-                                "balance_sheet_attached",
-                                "profit_loss_attached",
                                 "directors_list_attached",
                                 "shareholders_list_attached",
                             })
