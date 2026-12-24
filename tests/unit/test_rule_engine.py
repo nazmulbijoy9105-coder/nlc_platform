@@ -2057,6 +2057,21 @@ class TestVerdictRegression:
         assert flag.severity == Severity.NOT_EVALUATED
         assert flag.score_impact == 0
 
+
+    def test_tax003_remains_unknown_when_year_end_is_missing(self, rule_engine, build_profile):
+        profile = build_profile(
+            tin_obtained=False,
+            tax_return_filed_for_current_fy=False,
+            financial_year_end=None,
+        )
+        output = rule_engine.evaluate(profile, today=date(2026, 10, 1))
+        flag = next(flag for flag in output.flags if flag.rule_id == "TAX-003")
+        assert flag.flag_code == "TAX_RETURN_DEADLINE_CANNOT_BE_COMPUTED"
+        assert flag.state == RuleState.UNKNOWN
+        assert flag.eval_state == "UNKNOWN"
+        assert flag.severity == Severity.NOT_EVALUATED
+        assert flag.score_impact == 0
+
     def test_out_of_scope_trade_license_red_finding_cannot_escalate_rjsc_band(
         self, monkeypatch, rule_engine, build_profile
     ):
