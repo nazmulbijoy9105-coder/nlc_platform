@@ -199,3 +199,26 @@ def test_inc007_public_company_requires_verified_section150_predicates():
     assert result["status"] == "UNKNOWN"
     assert "section150_prospectus_issued" in result["reason"]
     assert "section150_applicability_verified" in result["reason"]
+
+
+def test_all_85_applicability_policies_have_candidate_fact_and_evidence_prerequisites():
+    import json
+    from pathlib import Path
+    from canonical_architecture.applicability_model import APPLICABILITY_REGISTRY
+
+    root = Path(__file__).resolve().parents[2]
+    source = json.loads(
+        (root / "canonical_architecture/private_limited_applicability_v1.json")
+        .read_text(encoding="utf-8")
+    )
+    rows = {row["rule_id"]: row for row in source["rules"]}
+    assert set(APPLICABILITY_REGISTRY) == set(rows)
+    assert len(rows) == 85
+
+    for rule_id, policy in APPLICABILITY_REGISTRY.items():
+        expected = rows[rule_id]
+        assert list(policy.required_facts) == expected["applicability_conditions"], rule_id
+        assert list(policy.evidence_requirements) == expected["evidence_requirements"], rule_id
+        assert policy.required_facts, f"Missing fact prerequisites: {rule_id}"
+        assert policy.evidence_requirements, f"Missing evidence prerequisites: {rule_id}"
+
