@@ -119,16 +119,16 @@ def test_partial_score_eligibility_is_rejected_even_when_one_rule_is_complete():
     assert any("partial score eligibility is forbidden" in error for error in errors)
 
 
-def test_scope_register_contains_28_core_41_conditional_and_16_excluded_rules():
+def test_scope_register_contains_28_core_39_conditional_and_18_excluded_rules():
     from canonical_architecture.rjsc_scope import RJSC_IN_SCOPE_RULE_IDS, RJSC_PARTIAL_RULE_IDS, RJSC_OUT_OF_SCOPE_RULE_IDS
 
     register = load("85_rule_consolidated_authority_register_v1.json")
     assert len(RJSC_IN_SCOPE_RULE_IDS) == 28
-    assert len(RJSC_PARTIAL_RULE_IDS) == 41
-    assert len(RJSC_OUT_OF_SCOPE_RULE_IDS) == 16
-    assert register["scope_boundary"]["expected_out_of_scope_rule_count"] == 16
+    assert len(RJSC_PARTIAL_RULE_IDS) == 39
+    assert len(RJSC_OUT_OF_SCOPE_RULE_IDS) == 18
+    assert register["scope_boundary"]["expected_out_of_scope_rule_count"] == 18
     assert register["scope_boundary"]["expected_in_scope_rule_count"] == 28
-    assert register["scope_boundary"]["expected_conditional_rule_count"] == 41
+    assert register["scope_boundary"]["expected_conditional_rule_count"] == 39
     assert register["scope_boundary"]["out_of_scope_rule_ids"] == sorted(RJSC_OUT_OF_SCOPE_RULE_IDS)
     assert register["scope_boundary"]["conditional_rule_ids"] == sorted(RJSC_PARTIAL_RULE_IDS)
     assert register["scope_boundary"]["in_scope_rule_ids"] == sorted(RJSC_IN_SCOPE_RULE_IDS)
