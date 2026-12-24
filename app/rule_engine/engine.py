@@ -29,6 +29,7 @@ from app.rule_engine.deadlines import (
 
 from canonical_architecture.rjsc_scope import (
     RJSC_IN_SCOPE_RULE_IDS,
+    RJSC_PARTIAL_RULE_IDS,
     RJSC_RULE_SCOPE,
     assert_rjsc_scope_parity,
     filter_rjsc_items,
@@ -1450,7 +1451,15 @@ class NLCRuleEngine:
             evaluation_date=self.today,
             engine_version=RULE_ENGINE_VERSION,
             ilrmf_version=ILRMF_VERSION,
-            flags=list(self._flags),
+            # Public RJSC output may include only core RJSC rules and
+            # explicitly PARTIAL informational signals. OUT_OF_SCOPE rules
+            # remain excluded even if legacy evaluator modules produced an
+            # internal candidate while building the audit trace.
+            flags=[
+                flag for flag in self._flags
+                if flag.rule_id in RJSC_IN_SCOPE_RULE_IDS
+                or flag.rule_id in RJSC_PARTIAL_RULE_IDS
+            ],
             score_breakdown=score,
             lifecycle_stage=stage,
             rescue_sequence=rescue,
