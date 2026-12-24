@@ -101,23 +101,31 @@ def calculate_deadline(
     if rule.effective_to is not None and trigger_date > rule.effective_to:
         return None
 
-    if rule.unit == "CLEAR_DAYS":
-        # Clear-day counting excludes the trigger day by definition; the due
-        # date follows the final clear day. Do not apply exclude_trigger_day twice.
+    if rule.deadline_direction == "BEFORE_EVENT":
+        if rule.unit == "CLEAR_DAYS":
+            # Both the service day and event day are excluded.
+            due = trigger_date - timedelta(days=rule.offset + 1)
+        elif rule.unit == "DAYS":
+            due = trigger_date - timedelta(days=rule.offset)
+        elif rule.unit == "MONTHS":
+            due = _add_months(trigger_date, -rule.offset)
+        elif rule.unit == "YEARS":
+            due = _add_years(trigger_date, -rule.offset)
+        else:  # pragma: no cover - Literal protects typed callers; runtime guard remains.
+            raise ValueError(f"Unsupported deadline unit: {rule.unit}")
+    elif rule.unit == "CLEAR_DAYS":
+        # Clear-day counting excludes the trigger day by definition.
         due = trigger_date + timedelta(days=rule.offset + 1)
     else:
         base = trigger_date + timedelta(days=1) if rule.exclude_trigger_day else trigger_date
-
-    if rule.unit == "CLEAR_DAYS":
-        pass  # due was computed above using the clear-day convention.
-    elif rule.unit == "DAYS":
-        due = base + timedelta(days=rule.offset)
-    elif rule.unit == "MONTHS":
-        due = _add_months(base, rule.offset)
-    elif rule.unit == "YEARS":
-        due = _add_years(base, rule.offset)
-    else:  # pragma: no cover - Literal protects typed callers; runtime guard remains.
-        raise ValueError(f"Unsupported deadline unit: {rule.unit}")
+        if rule.unit == "DAYS":
+            due = base + timedelta(days=rule.offset)
+        elif rule.unit == "MONTHS":
+            due = _add_months(base, rule.offset)
+        elif rule.unit == "YEARS":
+            due = _add_years(base, rule.offset)
+        else:  # pragma: no cover - Literal protects typed callers; runtime guard remains.
+            raise ValueError(f"Unsupported deadline unit: {rule.unit}")
 
     return _adjust_business_day(due, rule.adjustment, holidays)
 
