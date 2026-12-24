@@ -69,6 +69,22 @@ def test_all_85_ids_reconcile_across_runtime_scope_applicability_evidence_and_re
         assert row["assessment_eligible"] is False, row["rule_id"]
 
 
+
+def test_candidate_evidence_prerequisites_cover_all_85_without_legal_promotion():
+    from canonical_architecture.evidence_model import RULE_EVIDENCE_PREREQUISITES
+
+    register = load("85_rule_consolidated_authority_register_v1.json")
+    canonical_ids = {row["rule_id"] for row in register["rules"]}
+    assert set(RULE_EVIDENCE_PREREQUISITES) == canonical_ids
+    assert len(RULE_EVIDENCE_PREREQUISITES) == 85
+
+    for rule_id, row in RULE_EVIDENCE_PREREQUISITES.items():
+        assert row["required_facts"], rule_id
+        assert row["evidence_types"], rule_id
+        assert row["mapping_status"] == "CANDIDATE_ONLY_NOT_AUTHENTICATED", rule_id
+        assert row["legal_approval"] is False, rule_id
+        assert row["score_eligible"] is False, rule_id
+
 def test_candidates_are_not_misreported_as_verified_or_score_eligible():
     register = load("85_rule_consolidated_authority_register_v1.json")
     assert register["legal_release_authorized"] is False
