@@ -17,7 +17,7 @@ def _evidence(**overrides):
         "employment_evidence_ref": "hr-file://person-001",
         "written_section_2_49_b_responsibility_verified": False,
         "written_responsibility_type": None,
-        "written_responsibility_evidence_ref": None,
+        "written_responsibility_evidence_ref": "hr-file://delegation-record-review-001",
     }
     values.update(overrides)
     return LabourWorkerEvidence(**values)
@@ -36,6 +36,14 @@ def test_full_time_clerical_employee_is_worker_if_no_written_s249b_exclusion():
 def test_manager_title_alone_does_not_exclude_worker():
     result = classify_labour_worker(_evidence(work_category="BUSINESS_DEVELOPMENT"))
     assert result.status is LabourWorkerStatus.WORKER
+
+
+def test_absence_of_written_s249b_exclusion_requires_personnel_record_evidence():
+    result = classify_labour_worker(_evidence(
+        written_section_2_49_b_responsibility_verified=False,
+        written_responsibility_evidence_ref=None,
+    ))
+    assert result.status is LabourWorkerStatus.UNKNOWN
 
 
 def test_written_s249b_responsibility_requires_document_and_category():
