@@ -106,6 +106,15 @@ def classify_labour_worker(evidence: LabourWorkerEvidence) -> LabourWorkerClassi
             (evidence.establishment_scope_evidence_ref,),
         )
 
+    if not evidence.employment_evidence_ref:
+        return LabourWorkerClassification(
+            LabourWorkerStatus.UNKNOWN,
+            "Labour Act 2006, section 2(65), as substituted by Act No. 43 of 2026",
+            True,
+            "No authenticated individual employment record is linked to the asserted wage/work facts.",
+            (evidence.establishment_scope_evidence_ref,),
+        )
+
     if evidence.work_for_wages_verified is None or not evidence.work_category_verified:
         return LabourWorkerClassification(
             LabourWorkerStatus.UNKNOWN,
@@ -198,7 +207,7 @@ def classify_labour_worker(evidence: LabourWorkerEvidence) -> LabourWorkerClassi
 
     return LabourWorkerClassification(
         LabourWorkerStatus.WORKER,
-        "Labour Act 2006, section 2(65), as substituted by section 4(দ) of Bangladesh Labour (Amendment) Act 2026 (Act No. 43 of 2026)",
+        "Labour Act 2006, section 2(65), as substituted by section 4(d) of Bangladesh Labour (Amendment) Act 2026 (Act No. 43 of 2026)",
         True,
         "The person performs verified section 2(65) work for wages in a covered establishment, and no written section 2(49)(b) responsibility exclusion is verified. This is a candidate classification pending independent counsel review.",
         tuple(
