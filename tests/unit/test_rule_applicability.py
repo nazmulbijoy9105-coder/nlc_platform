@@ -169,6 +169,10 @@ def test_unreconciled_rule_applicability_stays_unknown_even_with_verified_privat
         )
         assert result["status"] == "UNKNOWN", row["rule_id"]
         assert result["reason"] == "RULE_SPECIFIC_APPLICABILITY_UNRESOLVED", row["rule_id"]
+        assert result["required_facts"] == list(policy.required_facts), row["rule_id"]
+        assert result["evidence_requirements"] == list(policy.evidence_requirements), row["rule_id"]
+        assert result["required_facts"], f"Missing rule-specific fact prerequisites: {row['rule_id']}"
+        assert result["evidence_requirements"], f"Missing rule-specific evidence prerequisites: {row['rule_id']}"
 
 
 def test_inc007_private_company_is_not_applicable_without_public_only_facts():
