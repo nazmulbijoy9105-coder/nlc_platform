@@ -28,7 +28,7 @@ class LabourWorkerStatus(str, Enum):
 
 
 SECTION_2_49_B_RESPONSIBILITIES = frozenset({
-    "MANAGERIAL",
+    "MANAGER",
     "CHIEF_EXECUTIVE",
     "MANAGEMENT",
     "ADMINISTRATIVE",
@@ -207,7 +207,7 @@ def classify_labour_worker(evidence: LabourWorkerEvidence) -> LabourWorkerClassi
 
     return LabourWorkerClassification(
         LabourWorkerStatus.WORKER,
-        "Labour Act 2006, section 2(65), as substituted by section 4(d) of Bangladesh Labour (Amendment) Act 2026 (Act No. 43 of 2026)",
+        "Labour Act 2006, section 2(65), as substituted by section 4 of Bangladesh Labour (Amendment) Act 2026 (Act No. 43 of 2026)",
         True,
         "The person performs verified section 2(65) work for wages in a covered establishment, and no written section 2(49)(b) responsibility exclusion is verified. This is a candidate classification pending independent counsel review.",
         tuple(
