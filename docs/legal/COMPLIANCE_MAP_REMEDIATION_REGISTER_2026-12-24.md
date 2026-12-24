@@ -87,3 +87,10 @@ Regression coverage added:
 - Boolean incorporation-time member count remains UNKNOWN.
 
 This remains a non-scoring candidate helper, not an active RJSC compliance decision.
+
+
+### Additional engineering hardening — strict runtime type validation
+
+The private-company candidate helper now validates runtime types for company type, verification flags, subsidiary status and all three Articles limbs before evaluating them. Dataclass type annotations are not runtime validation; malformed values such as `"false"` previously could be truthy and evade identity-based checks. Such inputs now return `UNKNOWN` rather than a qualification candidate or an exception.
+
+Regression coverage added for malformed Articles booleans, malformed verification flags, malformed subsidiary status and non-string company type. This remains candidate-only and non-scoring.
