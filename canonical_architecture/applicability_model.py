@@ -79,6 +79,22 @@ APPLICABILITY_REGISTRY: dict[str, ApplicabilityRule] = {
     ),
 
     # ── Registers Module (Sections 34-36, 89, 115, 159, 174) ────────
+    "AUD-001": ApplicabilityRule(
+        "AUD-001", ("ALL",), ("is_active",), (),
+        "S210(6): First auditor appointed by Board within one calendar month of registration."
+    ),
+    "AR-002": ApplicabilityRule(
+        "AR-002", ("ALL",), ("is_active",), (),
+        "S36 (Schedule X): 2+ year annual-return backlog. No private-company exception."
+    ),
+    "AR-003": ApplicabilityRule(
+        "AR-003", ("ALL",), ("is_active",), (),
+        "S36 (Schedule X): 3+ year annual-return backlog - strike-off risk."
+    ),
+    "AR-004": ApplicabilityRule(
+        "AR-004", ("ALL",), ("is_active", "annual_return_filed"), (),
+        "S36 (Schedule X): Filed annual return content incomplete."
+    ),
     "REG-001": ApplicabilityRule(
         "REG-001", ("ALL",), ("is_active",), (),
         "S34: Every company must maintain register of members."
