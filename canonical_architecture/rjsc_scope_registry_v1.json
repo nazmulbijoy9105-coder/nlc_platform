@@ -1078,7 +1078,7 @@
   },
   "scope_counts": {
     "in_scope_rjsc": 28,
-    "partial_conditional": 41,
-    "out_of_scope": 16
+    "partial_conditional": 39,
+    "out_of_scope": 18
   }
 }
