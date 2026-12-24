@@ -10,6 +10,9 @@ permissions:
 
 jobs:
   audit-role-memberships:
+    # Scheduled runs use main; manual runs are permitted only from main so
+    # untrusted branch code never receives the production audit credential.
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -22,9 +25,9 @@ jobs:
       - name: Obtain read-only production audit connection
         env:
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
-          NEON_PROJECT_ID: shiny-mode-66620616
-          NEON_PRODUCTION_BRANCH_ID: br-purple-fog-aodj8s04
-          NEON_PRODUCTION_ENDPOINT_ID: ep-broad-darkness-aoou0pie
+          NEON_PROJECT_ID: winter-river-11333171
+          NEON_PRODUCTION_BRANCH_ID: br-shy-dew-biwey3yz
+          NEON_PRODUCTION_ENDPOINT_ID: ep-bold-wildflower-biypajt7
         run: |
           set -euo pipefail
           if [[ -z "${NEON_API_KEY:-}" ]]; then

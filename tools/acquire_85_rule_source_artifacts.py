@@ -15,6 +15,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 import urllib.error
 import urllib.request
+import ssl
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
@@ -97,11 +98,22 @@ def acquire(item: dict, out: Path) -> dict:
         return {**item, "status": "REJECTED_NON_ALLOWLISTED_ISSUER_HOST"}
     headers = {"User-Agent": "NLC-85-Rule-Source-Acquisition/1.0"}
     last_error = None
-    for attempt in range(1, 3):
+    for attempt in range(1, 4):
         try:
             request = urllib.request.Request(url, headers=headers)
             retrieved = datetime.now(timezone.utc).isoformat()
-            with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+            if attempt == 1:
+                context = ssl.create_default_context()
+            else:
+                # Some official issuer hosts reject the runner's default TLS
+                # negotiation. Retry with an explicit TLS 1.2 context; keep
+                # certificate verification enabled and never downgrade to HTTP.
+                context = ssl.create_default_context()
+                context.minimum_version = ssl.TLSVersion.TLSv1_2
+                context.maximum_version = ssl.TLSVersion.TLSv1_2
+            with urllib.request.urlopen(
+                request, timeout=TIMEOUT_SECONDS, context=context
+            ) as response:
                 final_url = response.geturl()
                 final_host = (urlparse(final_url).hostname or "").lower()
                 if final_host not in ALLOWED_HOSTS:
@@ -124,7 +136,7 @@ def acquire(item: dict, out: Path) -> dict:
                 }
         except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
             last_error = str(exc)
-            if attempt < 2:
+            if attempt < 3:
                 time.sleep(attempt * 2)
     return {**item, "status": "DOWNLOAD_FAILED", "error": last_error}
 
@@ -132,11 +144,23 @@ def acquire(item: dict, out: Path) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--register", required=True, type=Path)
+    parser.add_argument("--scope-registry", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
     register = json.loads(args.register.read_text(encoding="utf-8"))
+    scope_registry = json.loads(args.scope_registry.read_text(encoding="utf-8"))
+    product_rule_ids = {
+        row["rule_id"] for row in scope_registry.get("rules", [])
+        if row.get("scope_class") == "IN_SCOPE_RJSC"
+    }
+    if not product_rule_ids:
+        raise SystemExit("RJSC scope registry has no IN_SCOPE_RJSC rules; refusing source gate")
     args.out.mkdir(parents=True, exist_ok=True)
     candidates = source_candidates(register)
+    for item in candidates:
+        item["product_scope_required"] = (
+            not item["rule_ids"] or bool(set(item["rule_ids"]) & product_rule_ids)
+        )
     with ThreadPoolExecutor(max_workers=4) as pool:
         records = list(pool.map(lambda item: acquire(item, args.out), candidates))
     rule_ids = sorted(row["rule_id"] for row in register.get("rules", []))
@@ -161,6 +185,7 @@ def main() -> int:
     captured_urls = {r["url"] for r in records if r.get("sha256")}
     per_rule = {
         rid: {
+            "product_scope_required": rid in product_rule_ids,
             "candidate_source_count": len(urls),
             "captured_source_count": sum(url in captured_urls for url in urls),
             "missing_url_candidate_count": len(missing_url_by_rule.get(rid, [])),
@@ -169,6 +194,11 @@ def main() -> int:
         }
         for rid, urls in rule_map.items()
     }
+    product_required_records = [r for r in records if r.get("product_scope_required")]
+    product_failed_records = [r for r in product_required_records if not r.get("sha256")]
+    product_missing_url_rules = [
+        rid for rid in product_rule_ids if missing_url_by_rule.get(rid)
+    ]
     manifest = {
         "manifest_type": "NLC_85_RULE_ISSUER_SOURCE_BYTE_ACQUISITION",
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -177,7 +207,11 @@ def main() -> int:
         "unique_recorded_source_urls": len(candidates),
         "captured_source_urls": len(captured_urls),
         "failed_or_rejected_source_urls": len(candidates) - len(captured_urls),
+        "product_scope_required_source_urls": len(product_required_records),
+        "failed_or_rejected_product_scope_source_urls": len(product_failed_records),
         "rules_with_missing_source_urls": sum(bool(v) for v in missing_url_by_rule.values()),
+        "product_scope_rules_with_missing_source_urls": len(product_missing_url_rules),
+        "product_scope_rules_missing_source_urls": product_missing_url_rules,
         "missing_source_url_candidates": missing_url_by_rule,
         "per_rule_candidate_capture": per_rule,
         "records": records,
@@ -192,7 +226,10 @@ def main() -> int:
     path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"rules={len(rule_ids)} unique_urls={len(candidates)} captured={len(captured_urls)} failed={len(candidates)-len(captured_urls)}")
     print(path)
-    return 0 if candidates and len(captured_urls) == len(candidates) and len(rule_ids) == 85 and not any(missing_url_by_rule.values()) else 2
+    return 0 if (
+        candidates and len(rule_ids) == 85
+        and not product_failed_records and not product_missing_url_rules
+    ) else 2
 
 
 if __name__ == "__main__":

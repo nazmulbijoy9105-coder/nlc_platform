@@ -1,0 +1,73 @@
+name: Build persistent NLC application schema on isolated Neon branch
+
+on:
+  push:
+    branches:
+      - integration/nlc-production-baseline-20261219
+    paths:
+      - "scripts/rehearse_neon_staging_fresh_install.py"
+      - "requirements.txt"
+      - "requirements-runtime.txt"
+      - ".github/workflows/neon-persistent-schema-build.yml"
+      - "alembic/versions/**"
+      - "app/models/**"
+      - "app/rule_engine/**"
+      - "app/services/compliance_service.py"
+  pull_request:
+    paths:
+      - "scripts/rehearse_neon_staging_fresh_install.py"
+      - "requirements.txt"
+      - "requirements-runtime.txt"
+      - ".github/workflows/neon-persistent-schema-build.yml"
+      - "alembic/versions/**"
+      - "app/models/**"
+      - "app/rule_engine/**"
+      - "app/services/compliance_service.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nlc-persistent-schema-br-bitter-snow-biwv3hzg-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # This job mutates a persistent non-production Neon branch and receives
+    # NEON_API_KEY. Never execute PR-controlled code with that credential.
+    if: >-
+      (github.event_name == 'workflow_dispatch' &&
+       github.ref == 'refs/heads/integration/nlc-production-baseline-20261219') ||
+      (github.event_name == 'push' &&
+       github.ref == 'refs/heads/integration/nlc-production-baseline-20261219')
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      NEON_PROJECT_ID: winter-river-11333171
+      NEON_PARENT_BRANCH_ID: br-sweet-grass-bi0r2b5e
+      NEON_TARGET_BRANCH_ID: br-bitter-snow-biwv3hzg
+      NEON_TARGET_ENDPOINT_ID: ep-damp-mud-bikd2y8y
+      PYTHONPATH: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Validate migration runner
+        run: python -m py_compile scripts/rehearse_neon_staging_fresh_install.py alembic/env.py
+      - name: Apply current migration head 0149 to the dedicated non-production child and verify inventory, roles, RLS and direct app-role login connectivity
+        run: python scripts/rehearse_neon_staging_fresh_install.py
+      - name: Upload persistent schema build report
+        if: always() && hashFiles('artifacts/neon-staging-fresh-install-rehearsal.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: nlc-persistent-application-schema-build
+          path: artifacts/neon-staging-fresh-install-rehearsal.json
+          if-no-files-found: error
+          retention-days: 30
