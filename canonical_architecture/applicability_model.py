@@ -24,8 +24,8 @@ class ApplicabilityRule:
     applicability_unresolved: bool = False
 
 # ═════════════════════════════════════════════════════════════════════
-# APPLICABILITY MODEL — 41 candidate mappings (not legally verified)
-# APPLICABILITY MODEL — 41 declared product-scope policies
+# APPLICABILITY MODEL — 85 explicit rule identities; candidate mappings remain unverified
+# 41 candidate predicate mappings + 44 explicit unresolved policies
 # ═════════════════════════════════════════════════════════════════════
 
 APPLICABILITY_REGISTRY: dict[str, ApplicabilityRule] = {
