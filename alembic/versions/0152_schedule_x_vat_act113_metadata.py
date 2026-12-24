@@ -1,4 +1,4 @@
-"""Reconcile AR-004 Schedule X and VAT-002 section 64 catalogue metadata.
+"""Reconcile AGM-003/004 notice, AR-004 Schedule X and VAT-002 section 64 catalogue metadata.
 
 Revision ID: 0152_schedule_x_vat_act113_metadata
 Revises: 0151_deadline_provenance_catalog_read
@@ -23,7 +23,7 @@ branch_labels = None
 depends_on = None
 
 _CHANGE_REASON = (
-    "Legal-engineering reconciliation: AR-004 now separates Schedule X section "
+    "Legal-engineering reconciliation: AGM-003/004 record the amended section 85(1)(a) notice period and remain non-scoring pending counsel review; AR-004 now separates Schedule X section "
     "36(2) content, section 36(3) signatory/factual-accuracy certification and "
     "section 36(4) private-company certificates; VAT-002 records the operative "
     "Act No. 113 of 2026 section 64 substitution and effective-date history. "
