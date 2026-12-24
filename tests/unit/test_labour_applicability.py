@@ -81,6 +81,11 @@ def test_section_1_4_exclusion_requires_review_not_worker_breach():
     assert result.review_required is True
 
 
+def test_missing_individual_employment_record_is_unknown():
+    result = classify_labour_worker(_evidence(employment_evidence_ref=None))
+    assert result.status is LabourWorkerStatus.UNKNOWN
+
+
 def test_missing_wage_or_work_category_evidence_is_unknown():
     result = classify_labour_worker(_evidence(
         work_for_wages_verified=None,
