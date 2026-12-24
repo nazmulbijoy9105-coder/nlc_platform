@@ -356,8 +356,8 @@ _LEGACY_RULE_DICTS: Dict[str, Dict[str, Any]] = {
     "AGM-003": {
         "rule_id": "AGM-003",
         "legal_domain": "Corporate",
-        "law": "Section 85(1)(a), Companies Act 1994 (Bangladesh)",
-        "requirement": "AGM notice was shorter than the statutory notice period. Shorter notice may be valid with written consent of all members entitled to attend and vote. Do not classify as defective unless absence of the required consent is verified.",
+        "law": "Section 85(1)(a), Companies Act 1994 (Bangladesh), as amended by section 5 of Companies (Second Amendment) Act 2020 (Act No. 24 of 2020)",
+        "requirement": "AGM notice was shorter than the statutory 21-day notice period. Shorter notice may be valid with written consent of all members entitled to attend and vote. Do not classify as defective unless absence of the required consent is verified.",
         "provision": "UNVERIFIED CANDIDATE — Section 85(1)(a), Companies Act 1994 (Bangladesh)",
         "provision_status": ProvisionStatus.RECONCILE,
         "applicability": "ALL_ACTIVE_COMPANIES",
@@ -371,7 +371,7 @@ _LEGACY_RULE_DICTS: Dict[str, Dict[str, Any]] = {
     "AGM-004": {
         "rule_id": "AGM-004",
         "legal_domain": "Corporate",
-        "law": "Section 85(1)(a), Companies Act 1994 (Bangladesh)",
+        "law": "Section 85(1)(a), Companies Act 1994 (Bangladesh), as amended by section 5 of Companies (Second Amendment) Act 2020 (Act No. 24 of 2020)",
         "requirement": "No notice date is recorded before the AGM. A defect is confirmed only where written short-notice consent from all members entitled to attend and vote is verified absent; otherwise legal status remains unknown.",
         "provision": "UNVERIFIED CANDIDATE — Section 85(1)(a), Companies Act 1994 (Bangladesh)",
         "provision_status": ProvisionStatus.RECONCILE,
