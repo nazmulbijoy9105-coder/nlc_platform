@@ -162,3 +162,42 @@ def test_scope_source_completeness_does_not_require_individual_legal_approval_re
     assert result["provision_text_locator_checks_required"] is True
     assert result["legal_authenticity_established"] is False
     assert result["scoring_release_authorized"] is False
+
+
+def test_private_limited_applicability_registry_reconciles_all_85_scope_classes():
+    from canonical_architecture.private_limited_applicability import (
+        PRIVATE_LIMITED_RULE_APPLICABILITY,
+    )
+    from canonical_architecture.rjsc_scope import (
+        RJSC_IN_SCOPE_RULE_IDS,
+        RJSC_PARTIAL_RULE_IDS,
+        RJSC_OUT_OF_SCOPE_RULE_IDS,
+    )
+
+    assert set(PRIVATE_LIMITED_RULE_APPLICABILITY) == (
+        set(RJSC_IN_SCOPE_RULE_IDS)
+        | set(RJSC_PARTIAL_RULE_IDS)
+        | set(RJSC_OUT_OF_SCOPE_RULE_IDS)
+    )
+    assert len(PRIVATE_LIMITED_RULE_APPLICABILITY) == 85
+
+    for rule_id in RJSC_IN_SCOPE_RULE_IDS:
+        row = PRIVATE_LIMITED_RULE_APPLICABILITY[rule_id]
+        assert row["scope_class"] == "IN_SCOPE_RJSC"
+        assert row["private_limited_applicability_status"] == "UNASSESSED"
+        assert row["assessment_eligible"] is False
+
+    for rule_id in RJSC_PARTIAL_RULE_IDS:
+        row = PRIVATE_LIMITED_RULE_APPLICABILITY[rule_id]
+        assert row["scope_class"] == "PARTIAL"
+        assert row["private_limited_applicability_status"] == "CONDITIONAL_CANDIDATE_UNVERIFIED"
+        assert row["assessment_eligible"] is False
+        assert row["applicability_conditions"]
+        assert row["evidence_requirements"]
+
+    for rule_id in RJSC_OUT_OF_SCOPE_RULE_IDS:
+        row = PRIVATE_LIMITED_RULE_APPLICABILITY[rule_id]
+        assert row["scope_class"] == "OUT_OF_SCOPE"
+        assert row["private_limited_applicability_status"] == "OUT_OF_RJSC_SCOPE"
+        assert row["assessment_eligible"] is False
+
