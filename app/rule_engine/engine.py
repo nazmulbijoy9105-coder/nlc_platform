@@ -3334,9 +3334,12 @@ class NLCRuleEngine:
                 false_fact_keys.append(
                     "private_company_excess_members_exclusion_certificate_attached"
                 )
+            same_filing_evidence_keys = list(false_fact_keys)
+            if excess_certificate_required:
+                same_filing_evidence_keys.append("annual_return_disclosed_member_count")
             same_filing_evidence = filing_status_verified and all(
                 self._facts_share_evidence_context(c, "annual_return_filed", key)
-                for key in false_fact_keys
+                for key in same_filing_evidence_keys
             )
             required_facts_verified = (
                 all(key in verified for key in required_items)
