@@ -34,9 +34,9 @@ _DEFINITION = {
     "rule_name": "Annual Tax Return Overdue",
     "rule_type": "DEADLINE",
     "statutory_basis": (
-        "Income Tax Act 2023, Sections 170(2) and 171, as amended by Finance "
-        "Act 2026 (Act No. 96 of 2026); taxpayer-specific and holiday "
-        "verification required"
+        "Income Tax Act 2023, sections 170(2) and 171, as substituted by sections "
+        "97 and 99 of Finance Act 2026 (Act No. 96 of 2026), effective "
+        "1 July 2026; taxpayer-specific and holiday verification required"
     ),
     "description": (
         "For non-individual taxpayers, verify the s.170(2) deadline: 15th day "
