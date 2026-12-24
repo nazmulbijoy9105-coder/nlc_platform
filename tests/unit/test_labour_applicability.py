@@ -77,6 +77,11 @@ def test_unverified_establishment_scope_never_defaults_to_covered():
     assert result.status is LabourWorkerStatus.UNKNOWN
 
 
+def test_missing_establishment_scope_value_is_unknown():
+    result = classify_labour_worker(_evidence(establishment_scope=None))
+    assert result.status is LabourWorkerStatus.UNKNOWN
+
+
 def test_epz_establishment_routes_to_separate_regime():
     result = classify_labour_worker(_evidence(
         establishment_scope=LabourEstablishmentScope.EPZ,
