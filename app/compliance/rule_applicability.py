@@ -121,6 +121,8 @@ def evaluate_rule_applicability(
             "scope": list(policy.applies_to),
             "conditions": list(policy.conditions),
             "exceptions": list(policy.exceptions),
+            "required_facts": list(getattr(policy, "required_facts", ())),
+            "evidence_requirements": list(getattr(policy, "evidence_requirements", ())),
         }
 
     # Resolve verified company-type exclusions before requiring predicates
