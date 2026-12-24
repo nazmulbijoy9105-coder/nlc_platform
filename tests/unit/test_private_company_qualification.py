@@ -116,3 +116,32 @@ def test_boolean_initial_member_count_is_unknown_not_a_statutory_shortfall():
     assert assess_initial_private_membership(
         True, True, "rjsc://incorporation-members"
     ) is IncorporationMembershipState.UNKNOWN
+
+
+
+def test_malformed_articles_boolean_is_unknown_not_satisfied():
+    result = assess_private_company_qualification(_evidence(
+        articles_transfer_restriction="false",
+    ))
+    assert result.state is QualificationState.UNKNOWN
+    assert result.counted_members is None
+
+
+def test_malformed_verification_flag_is_unknown_not_trusted():
+    result = assess_private_company_qualification(_evidence(
+        total_members_verified="true",
+    ))
+    assert result.state is QualificationState.UNKNOWN
+    assert result.counted_members is None
+
+
+def test_malformed_subsidiary_status_type_is_unknown():
+    result = assess_private_company_qualification(_evidence(
+        is_private_subsidiary_of_public_company="false",
+    ))
+    assert result.state is QualificationState.UNKNOWN
+
+
+def test_non_string_company_type_is_unknown_instead_of_raising():
+    result = assess_private_company_qualification(_evidence(company_type=123))
+    assert result.state is QualificationState.UNKNOWN
