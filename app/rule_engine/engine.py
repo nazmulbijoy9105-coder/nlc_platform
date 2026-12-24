@@ -330,6 +330,13 @@ class CompanyProfile:
     annual_return_filing_status_verified_at: date | None = None
     annual_return_filing_status_verified_by: str | None = None
     annual_return_content_complete: bool | None = None
+    # Section 36(3)-(4) Schedule X content assertions; only verified CompanyFacts
+    # can support a finding. The fields remain UNKNOWN until linked to the same
+    # filed-return source as annual_return_filed.
+    annual_return_signatory_certification_present: bool | None = None
+    private_company_public_invitation_certificate_attached: bool | None = None
+    annual_return_disclosed_member_count: int | None = None
+    private_company_excess_members_exclusion_certificate_attached: bool | None = None
     annual_return_filed_date: Optional[date] = None
     schedule_x_attached: bool = False
     balance_sheet_attached: bool = False
@@ -3264,55 +3271,96 @@ class NLCRuleEngine:
                 detail={"unfiled_count": c.unfiled_returns_count},
             ))
 
-        if c.annual_return_filed and c.annual_return_content_complete is False:
+        if c.annual_return_filed is True:
             verified = set(getattr(c, "verified_fact_keys", ()) or ())
             filing_status_verified = "annual_return_filed" in verified
-            content_verified = "annual_return_content_complete" in verified
+            required_items = {
+                "annual_return_content_complete": (
+                    c.annual_return_content_complete,
+                    "Section 36(2) Schedule X annual list and share-capital summary",
+                ),
+                "annual_return_signatory_certification_present": (
+                    c.annual_return_signatory_certification_present,
+                    "Section 36(3) signatory and factual-accuracy certification",
+                ),
+                "private_company_public_invitation_certificate_attached": (
+                    c.private_company_public_invitation_certificate_attached,
+                    "Section 36(4) no-public-invitation certificate",
+                ),
+            }
             missing = [
                 label
-                for field_name, label in (
-                    ("schedule_x_attached", "Schedule X"),
-                    ("balance_sheet_attached", "Balance Sheet"),
-                    ("profit_loss_attached", "P&L Account"),
-                    ("directors_list_attached", "Directors List"),
-                    ("shareholders_list_attached", "Shareholders List"),
-                )
-                if field_name in verified and getattr(c, field_name, None) is False
+                for key, (value, label) in required_items.items()
+                if key in verified and value is False
             ]
-            same_filing_evidence = self._facts_share_evidence_context(
-                c, "annual_return_filed", "annual_return_content_complete"
+            disclosed_count_verified = "annual_return_disclosed_member_count" in verified
+            disclosed_count = (
+                c.annual_return_disclosed_member_count
+                if disclosed_count_verified else None
             )
-            if filing_status_verified and content_verified and same_filing_evidence:
+            excess_certificate_required = (
+                disclosed_count_verified and disclosed_count is not None
+                and disclosed_count > 50
+            )
+            if excess_certificate_required:
+                if (
+                    "private_company_excess_members_exclusion_certificate_attached" in verified
+                    and c.private_company_excess_members_exclusion_certificate_attached is False
+                ):
+                    missing.append(
+                        "Section 36(4) certificate explaining members above fifty under section 2(1)(g)(ii)"
+                    )
+            false_fact_keys = [
+                key for key, (value, _label) in required_items.items()
+                if key in verified and value is False
+            ]
+            if (
+                excess_certificate_required
+                and "private_company_excess_members_exclusion_certificate_attached" in verified
+                and c.private_company_excess_members_exclusion_certificate_attached is False
+            ):
+                false_fact_keys.append(
+                    "private_company_excess_members_exclusion_certificate_attached"
+                )
+            same_filing_evidence = filing_status_verified and all(
+                self._facts_share_evidence_context(c, "annual_return_filed", key)
+                for key in false_fact_keys
+            )
+            required_facts_verified = (
+                all(key in verified for key in required_items)
+                and disclosed_count_verified
+                and disclosed_count is not None
+                and (
+                    not excess_certificate_required
+                    or "private_company_excess_members_exclusion_certificate_attached" in verified
+                )
+            )
+            if filing_status_verified and false_fact_keys and same_filing_evidence:
                 self._add_flag(ComplianceFlag(
                     rule_id="AR-004",
                     flag_code="ANNUAL_RETURN_VERIFIED_INCOMPLETE",
-                    severity=Severity.YELLOW,
-                    score_impact=8,
+                    severity=Severity.NOT_EVALUATED,
+                    score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description=(
-                        "Authenticated RJSC filing evidence and a verified content "
-                        "fact establish that the annual list/return is incomplete "
-                        "under Section 36 and Schedule X."
+                        "A reviewer has verified that one or more required Schedule X "
+                        "contents or private-company certificates are absent from the "
+                        "filed return. This remains a non-scoring legal review finding "
+                        "until the rule is independently counsel-approved."
                     ),
-                    statutory_basis="Section 36, Schedule X, Companies Act 1994 (Bangladesh)",
-                    state=RuleState.NON_COMPLIANT,
-                    eval_state="VIOLATION",
+                    statutory_basis="Section 36(2)-(4), Companies Act 1994 (Bangladesh)",
+                    state=RuleState.REQUIRES_LAWYER_JUDGMENT,
+                    eval_state="REQUIRES_LAWYER_JUDGMENT",
                     detail={
                         "missing": missing,
-                        "verified_fact_keys": sorted(
-                            verified.intersection({
-                                "annual_return_content_complete",
-                                "schedule_x_attached",
-                                "balance_sheet_attached",
-                                "profit_loss_attached",
-                                "directors_list_attached",
-                                "shareholders_list_attached",
-                            })
-                        ),
+                        "verified_fact_keys": sorted(set(false_fact_keys) | {"annual_return_filed"}),
                         "filing_status_fact_verified": True,
+                        "disclosed_member_count": disclosed_count,
+                        "excess_members_certificate_required": excess_certificate_required,
+                        "same_filing_evidence": True,
                     },
                 ))
-            else:
+            elif not required_facts_verified or not filing_status_verified or false_fact_keys:
                 self._add_flag(ComplianceFlag(
                     rule_id="AR-004",
                     flag_code="ANNUAL_RETURN_CONTENT_REQUIRES_VERIFICATION",
@@ -3320,14 +3368,22 @@ class NLCRuleEngine:
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description=(
-                        "The profile reports incomplete annual-return content, but "
-                        "the filing receipt and content checklist are not both "
-                        "verified. This is an evidence-review prompt, not a breach."
+                        "Schedule X content, the Section 36(3) signatory certification, "
+                        "the Section 36(4) private-company certificate and any certificate "
+                        "for members above fifty are not all independently verified "
+                        "against the same filed return. Missing evidence is UNKNOWN, not a breach."
                     ),
-                    statutory_basis="Section 36, Schedule X, Companies Act 1994 (Bangladesh)",
+                    statutory_basis="Section 36(2)-(4), Companies Act 1994 (Bangladesh)",
                     state=RuleState.UNKNOWN,
                     eval_state="UNKNOWN",
-                    detail={"reported_missing": missing},
+                    detail={
+                        "reported_missing": missing,
+                        "filing_status_fact_verified": filing_status_verified,
+                        "required_facts_verified": required_facts_verified,
+                        "same_filing_evidence": same_filing_evidence,
+                        "disclosed_member_count": disclosed_count,
+                        "excess_members_certificate_required": excess_certificate_required,
+                    },
                 ))
 
 # ───────────────────────────────────────────────────────────────────
@@ -4622,8 +4678,8 @@ class NLCRuleEngine:
                 severity=Severity.NOT_EVALUATED,
                 score_impact=0,
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                description="VAT return obligation and filing status require verification. Determine the applicable version of section 64, tax period, taxpayer category, holiday rule, extension/order and return evidence. This is not a finding of default.",
-                statutory_basis="Value Added Tax and Supplementary Duty Act 2012, section 64 as amended by Finance Act 2026 and VAT Amendment Ordinance 2026, with applicable VAT Rules/SROs",
+                description="VAT return obligation and filing status require verification. For the 1 July–30 September 2026 transition, Finance Act 2026 (Act No. 96 of 2026) required filing after each three tax periods. From 1 October 2026, section 64 as substituted by the VAT and Supplementary Duty (Amendment) Act 2026 (Act No. 113 of 2026) requires filing for each tax period within 15 days, with a next-working-day rule where day 15 is a public holiday and a 20-day period for specified government, semi-government, autonomous, bank, insurer and nil-return classes. The Board may extend time by order. This remains review-only until tax-period boundaries, taxpayer class, non-working days, any extension order and filing evidence are verified.",
+                statutory_basis="Value Added Tax and Supplementary Duty Act 2012, section 64 as substituted by the VAT and Supplementary Duty (Amendment) Act 2026 (Act No. 113 of 2026), effective 1 October 2026; Finance Act 2026 (Act No. 96 of 2026) for the 1 July–30 September 2026 transition",
                 state=RuleState.UNKNOWN,
                 eval_state="UNKNOWN",
                 detail={"last_vat_return_filed": c.last_vat_return_filed.isoformat() if c.last_vat_return_filed else None, "tax_period_verified": False, "applicable_due_date_verified": False, "extension_status_verified": False},
