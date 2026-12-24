@@ -1,7 +1,7 @@
 """Create authoritative 85-rule registry and persisted legal mapping contracts.
 
 Revision ID: 0149_authoritative_rule_registry
-Revises: 0148_director_event_date_provenance
+Revises: 0149_sync_canonical_rule_definitions
 
 The migration imports only already-recorded source hashes and candidate locators.
 It does not authenticate source bytes, confirm a provision, set an operative
@@ -17,7 +17,7 @@ from alembic import op
 from sqlalchemy.dialects import postgresql
 
 revision = "0149_authoritative_rule_registry"
-down_revision = "0148_director_event_date_provenance"
+down_revision = "0149_sync_canonical_rule_definitions"
 branch_labels = None
 depends_on = None
 
