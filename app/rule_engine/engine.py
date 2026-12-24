@@ -5852,7 +5852,9 @@ class NLCRuleEngine:
 
 
     def _eligible_scoring_flags(
-        self, flags: List[ComplianceFlag]
+        self,
+        flags: List[ComplianceFlag],
+        company: CompanyProfile | None = None,
     ) -> List[ComplianceFlag]:
         """Return active, confirmed findings admitted by product release and evidence rules."""
         return [
@@ -5864,6 +5866,7 @@ class NLCRuleEngine:
             and flag.eval_state == "VIOLATION"
             and isinstance(flag.detail, dict)
             and flag.detail.get("statutory_finding_authorized") is True
+            and company is not None
             and legal_score_is_released(company)
             and flag.rule_id in SCORE_DEDUCTION_RULE_IDS
             and not (
@@ -5894,9 +5897,13 @@ class NLCRuleEngine:
     def _score_from_deductions(deductions: Dict[str, int]) -> int:
         return score_from_category_deductions(deductions)
 
-    def _calculate_raw_score(self, flags: List[ComplianceFlag]) -> int:
+    def _calculate_raw_score(
+        self,
+        flags: List[ComplianceFlag],
+        company: CompanyProfile | None = None,
+    ) -> int:
         """Calculate the pre-escalation score using the authoritative formula."""
-        scored = self._eligible_scoring_flags(flags)
+        scored = self._eligible_scoring_flags(flags, company)
         return self._score_from_deductions(self._category_deductions(scored))
 
     def _calculate_score(self, flags: List[ComplianceFlag], company: CompanyProfile) -> ScoreBreakdown:
@@ -5912,7 +5919,7 @@ class NLCRuleEngine:
         # One eligibility filter and one category-cap implementation are
         # shared with the pre-escalation score to prevent calculation drift.
         scored = (
-            self._eligible_scoring_flags(flags)
+            self._eligible_scoring_flags(flags, company)
             if approval_snapshot_complete
             else []
         )
