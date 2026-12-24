@@ -24,8 +24,8 @@ EVIDENCE_ROLE_FACT_CANDIDATE_LINKS: dict[tuple[str, str], dict[str, Any]] = {
         "rationale": "Candidate evidence for the recorded consent fact; verify the consenting body, resolution, date, scope and legal sufficiency before reliance.",
     },
     ("INC-007", "COMMENCEMENT_DECLARATION"): {
-        "fact_keys": ["declaration_filed"],
-        "rationale": "Candidate evidence for the declaration-filing fact; verify issuer, filing identity, acceptance status and operative date.",
+        "fact_keys": ["company_type", "section150_prospectus_issued", "section150_applicability_verified", "business_commencement_declaration_verified", "declaration_filed"],
+        "rationale": "Candidate evidence links only: independently verify public-company classification, prospectus issue, every Section 150 applicability condition, the declaration instrument and RJSC acceptance/filing status. A missing document or search result alone is not proof of non-filing.",
     },
     ("REG-003", "REGISTER_ENTRY"): {
         "fact_keys": ["register_at_approved_location"],
