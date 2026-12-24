@@ -1,0 +1,94 @@
+from app.rule_engine.labour_applicability import (
+    LabourEstablishmentScope,
+    LabourWorkerEvidence,
+    LabourWorkerStatus,
+    classify_labour_worker,
+)
+
+
+def _evidence(**overrides):
+    values = {
+        "establishment_scope": LabourEstablishmentScope.COVERED,
+        "establishment_scope_verified": True,
+        "establishment_scope_evidence_ref": "company-record://covered-establishment",
+        "work_for_wages_verified": True,
+        "work_category": "CLERICAL",
+        "work_category_verified": True,
+        "employment_evidence_ref": "hr-file://person-001",
+        "written_section_2_49_b_responsibility_verified": False,
+        "written_responsibility_type": None,
+        "written_responsibility_evidence_ref": None,
+    }
+    values.update(overrides)
+    return LabourWorkerEvidence(**values)
+
+
+def test_full_time_clerical_employee_is_worker_if_no_written_s249b_exclusion():
+    result = classify_labour_worker(_evidence())
+    assert result.status is LabourWorkerStatus.WORKER
+    assert result.review_required is True
+    assert result.evidence_references == (
+        "company-record://covered-establishment",
+        "hr-file://person-001",
+    )
+
+
+def test_manager_title_alone_does_not_exclude_worker():
+    result = classify_labour_worker(_evidence(work_category="BUSINESS_DEVELOPMENT"))
+    assert result.status is LabourWorkerStatus.WORKER
+
+
+def test_written_s249b_responsibility_requires_document_and_category():
+    result = classify_labour_worker(_evidence(
+        written_section_2_49_b_responsibility_verified=True,
+        written_responsibility_type="MANAGERIAL",
+        written_responsibility_evidence_ref=None,
+    ))
+    assert result.status is LabourWorkerStatus.UNKNOWN
+
+
+def test_verified_written_s249b_responsibility_is_non_scoring_exclusion_candidate():
+    result = classify_labour_worker(_evidence(
+        written_section_2_49_b_responsibility_verified=True,
+        written_responsibility_type="SUPERVISORY",
+        written_responsibility_evidence_ref="hr-file://written-delegation-001",
+    ))
+    assert result.status is LabourWorkerStatus.EXCLUDED_UNDER_SECTION_2_49_B
+    assert result.review_required is True
+
+
+def test_unverified_establishment_scope_never_defaults_to_covered():
+    result = classify_labour_worker(_evidence(
+        establishment_scope=LabourEstablishmentScope.UNKNOWN,
+        establishment_scope_verified=False,
+        establishment_scope_evidence_ref=None,
+    ))
+    assert result.status is LabourWorkerStatus.UNKNOWN
+
+
+def test_epz_establishment_routes_to_separate_regime():
+    result = classify_labour_worker(_evidence(
+        establishment_scope=LabourEstablishmentScope.EPZ,
+    ))
+    assert result.status is LabourWorkerStatus.EPZ_SEPARATE_REGIME
+
+
+def test_section_1_4_exclusion_requires_review_not_worker_breach():
+    result = classify_labour_worker(_evidence(
+        establishment_scope=LabourEstablishmentScope.SECTION_1_4_EXCLUDED,
+    ))
+    assert result.status is LabourWorkerStatus.OUT_OF_SCOPE
+    assert result.review_required is True
+
+
+def test_missing_wage_or_work_category_evidence_is_unknown():
+    result = classify_labour_worker(_evidence(
+        work_for_wages_verified=None,
+        work_category_verified=False,
+    ))
+    assert result.status is LabourWorkerStatus.UNKNOWN
+
+
+def test_unrecognised_work_category_is_not_guessed_from_title():
+    result = classify_labour_worker(_evidence(work_category="CHIEF_EXECUTIVE"))
+    assert result.status is LabourWorkerStatus.UNKNOWN
