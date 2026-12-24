@@ -63,936 +63,1886 @@
       "rule_id": "ACC-001",
       "rjsc_scope_class": "IN_SCOPE_RJSC",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "agm_held",
+        "financial_statements_presented"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "AGM_MINUTES",
+        "AGM_NOTICE_MINUTES_ATTENDANCE_REGISTER_AND_ARTICLES",
+        "AUDITED_ACCOUNTS",
+        "AUDITOR_APPOINTMENT_AUDIT_REPORT_AND_FINANCIAL_STATEMENTS",
+        "FINANCIAL_STATEMENTS_NOT_PRESENTED"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "ACC-002",
       "rjsc_scope_class": "IN_SCOPE_RJSC",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "agm_held",
+        "financial_statements_filed"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "AGM_NOTICE_MINUTES_ATTENDANCE_REGISTER_AND_ARTICLES",
+        "AUDITED_ACCOUNTS",
+        "AUDITOR_APPOINTMENT_AUDIT_REPORT_AND_FINANCIAL_STATEMENTS",
+        "BALANCE_SHEET_NOT_FILED",
+        "RJSC_FILING_ACK"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "ACC-003",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "books_of_account_kept",
+        "is_active"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "AUDITOR_APPOINTMENT_AUDIT_REPORT_AND_FINANCIAL_STATEMENTS",
+        "BOOKS_NOT_MAINTAINED",
+        "BOOKS_OF_ACCOUNT",
+        "OFFICIAL_AUTHORITY_RECORD_OR_COMPANY_STATUTORY_REGISTER"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "AGM-001",
       "rjsc_scope_class": "IN_SCOPE_RJSC",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "agm_count",
+        "agm_history_verified",
+        "incorporation_date",
+        "is_active"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "AGM_MINUTES",
+        "AGM_NOTICE_MINUTES_ATTENDANCE_REGISTER_AND_ARTICLES",
+        "OFFICIAL_AUTHORITY_RECORD_OR_COMPANY_STATUTORY_REGISTER",
+        "RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK",
+        "RJSC_FILING_ACK"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "AGM-002",
       "rjsc_scope_class": "IN_SCOPE_RJSC",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "agm_count",
+        "agm_extension_application_date",
+        "agm_extension_evidence_ref",
+        "agm_extension_granted_until",
+        "agm_held_this_cycle",
+        "agm_history_verified",
+        "has_held_first_agm",
+        "incorporation_date",
+        "is_active",
+        "last_agm_date"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "AGM_MINUTES",
+        "AGM_NOTICE_MINUTES_ATTENDANCE_REGISTER_AND_ARTICLES",
+        "OFFICIAL_AUTHORITY_RECORD_OR_COMPANY_STATUTORY_REGISTER",
+        "RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK",
+        "RJSC_FILING_ACK"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "AGM-003",
       "rjsc_scope_class": "IN_SCOPE_RJSC",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "agm_date",
+        "agm_scheduled",
+        "notice_sent_date",
+        "short_notice_consent_evidence_ref",
+        "short_notice_consent_obtained",
+        "short_notice_consent_verified"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "AGM_MINUTES",
+        "AGM_NOTICE_MINUTES_ATTENDANCE_REGISTER_AND_ARTICLES",
+        "NOTICE_DEFECTIVE",
+        "NOTICE_SENT_PROOF",
+        "RULE_SPECIFIC_PRIMARY_EVIDENCE_REQUIRED",
+        "UNDERLYING_EVENT_RECORD_AND_TIMESTAMP",
+        "WRITTEN_SHORT_NOTICE_CONSENT_AND_AGM_NOTICE_SERVICE_PROOF"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "AGM-004",
       "rjsc_scope_class": "IN_SCOPE_RJSC",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "agm_scheduled",
+        "agm_scheduled_date",
+        "notice_sent_date",
+        "short_notice_consent_evidence_ref",
+        "short_notice_consent_obtained",
+        "short_notice_consent_verified"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "AGM_MINUTES",
+        "AGM_NOTICE_MINUTES_ATTENDANCE_REGISTER_AND_ARTICLES",
+        "NOTICE_SENT_PROOF",
+        "NO_NOTICE_SENT",
+        "RULE_SPECIFIC_PRIMARY_EVIDENCE_REQUIRED",
+        "UNDERLYING_EVENT_RECORD_AND_TIMESTAMP",
+        "WRITTEN_SHORT_NOTICE_CONSENT_AND_AGM_NOTICE_SERVICE_PROOF"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "AGM-005",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "agm_attendance_evidence_ref",
+        "agm_attendance_verified",
+        "agm_held",
+        "agm_held_this_cycle",
+        "agm_quorum_basis_verified",
+        "agm_quorum_evidence_ref",
+        "agm_quorum_required",
+        "company_type",
+        "member_count",
+        "members_present_at_agm",
+        "quorum_required"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "AGM_MINUTES",
+        "AGM_NOTICE_MINUTES_ATTENDANCE_REGISTER_AND_ARTICLES",
+        "ATTENDANCE_REGISTER",
+        "INSUFFICIENT_QUORUM",
+        "RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "AGM-006",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "agm_held",
+        "agm_minutes_prepared"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "AGM_MINUTES",
+        "AGM_NOTICE_MINUTES_ATTENDANCE_REGISTER_AND_ARTICLES",
+        "MINUTES_MISSING"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "AGM-007",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
-      "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "applicability_conditions": [
+        "agm_adjourned_without_notice"
+      ],
+      "exceptions_and_qualifications": [
+        "articles_version_at_meeting"
+      ],
+      "evidence_requirements": [
+        "ADJOURNMENT_NOTICE",
+        "ADJOURNMENT_NOTICE_REQUIRES_REVIEW",
+        "AGM_MINUTES",
+        "AGM_NOTICE_MINUTES_ATTENDANCE_REGISTER_AND_ARTICLES",
+        "ARTICLES_OF_ASSOCIATION"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "AR-001",
       "rjsc_scope_class": "IN_SCOPE_RJSC",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "annual_return_filed",
+        "last_agm_date",
+        "unfiled_returns_count"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "AGM_NOTICE_MINUTES_ATTENDANCE_REGISTER_AND_ARTICLES",
+        "RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "AR-002",
       "rjsc_scope_class": "IN_SCOPE_RJSC",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "last_return_filed_year",
+        "unfiled_returns_count"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "AR-003",
       "rjsc_scope_class": "IN_SCOPE_RJSC",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "last_return_filed_year",
+        "unfiled_returns_count"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "AR-004",
       "rjsc_scope_class": "IN_SCOPE_RJSC",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "annual_return_content_complete",
+        "annual_return_filed"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "AUD-001",
       "rjsc_scope_class": "IN_SCOPE_RJSC",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "first_auditor_appointed",
+        "incorporation_date"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "FIRST_AUDITOR_BOARD_RESOLUTION_AND_AUDITOR_WRITTEN_CONSENT",
+        "RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK",
+        "RULE_SPECIFIC_PRIMARY_EVIDENCE_REQUIRED"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "AUD-002",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "agm_held",
+        "audit_complete",
+        "last_agm_date",
+        "last_audit_signed_date"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "AGM_NOTICE_MINUTES_ATTENDANCE_REGISTER_AND_ARTICLES",
+        "AUDITOR_APPOINTMENT_AUDIT_REPORT_AND_FINANCIAL_STATEMENTS"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "AUD-003",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "agm_held",
+        "audit_complete",
+        "audit_completion_evidence_ref",
+        "audit_completion_verified"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "AGM_NOTICE_MINUTES_ATTENDANCE_REGISTER_AND_ARTICLES",
+        "AUDITOR_APPOINTMENT_AUDIT_REPORT_AND_FINANCIAL_STATEMENTS"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "AUD-004",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "agm_held",
+        "auditor_reappointed_at_agm"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "AGM_NOTICE_MINUTES_ATTENDANCE_REGISTER_AND_ARTICLES",
+        "AUDITOR_APPOINTMENT_AUDIT_REPORT_AND_FINANCIAL_STATEMENTS"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "AUD-005",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "agm_held_this_cycle",
+        "auditor_reappointed_at_agm"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "AGM_NOTICE_MINUTES_ATTENDANCE_REGISTER_AND_ARTICLES",
+        "AUDITOR_APPOINTMENT_AUDIT_REPORT_AND_FINANCIAL_STATEMENTS"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "BNK-001",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "winding_up_petition_filed"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "CERTIFIED_COURT_OR_REGULATOR_ORDER"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "BNK-002",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "liquidator_appointed"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "WINDING_UP_RESOLUTION_COURT_ORDER_LIQUIDATOR_AND_RJSC_NOTICE"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "BNK-003",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "court_ordered_winding_up"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "CERTIFIED_COURT_OR_REGULATOR_ORDER"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "BOD-001",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "is_active",
+        "last_board_meeting_date"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "BOARD_MEETING_HISTORY",
+        "BOARD_MEETING_MINUTES",
+        "INCOMPLETE_BOARD_MEETING_HISTORY",
+        "OFFICIAL_AUTHORITY_RECORD_OR_COMPANY_STATUTORY_REGISTER",
+        "UNDERLYING_EVENT_RECORD_AND_TIMESTAMP"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "BOD-002",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "board_meeting_held",
+        "board_meeting_notice_given"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "BOARD_MEETING_MINUTES_ATTENDANCE_AND_BOARD_CALENDAR",
+        "BOARD_MEETING_NOTICE",
+        "BOARD_MEETING_NOTICE_AND_DISPATCH_SERVICE_LOG",
+        "NOTICE_NOT_GIVEN",
+        "RULE_SPECIFIC_PRIMARY_EVIDENCE_REQUIRED"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "BOD-003",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "board_meeting_held",
+        "board_minutes_prepared"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "BOARD_MEETING_MINUTES",
+        "BOARD_MEETING_MINUTES_ATTENDANCE_AND_BOARD_CALENDAR",
+        "BOARD_MINUTE_BOOK_SIGNED_MINUTES",
+        "MINUTES_NOT_PREPARED",
+        "RULE_SPECIFIC_PRIMARY_EVIDENCE_REQUIRED"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "BSEC-001",
       "rjsc_scope_class": "OUT_OF_SCOPE",
       "private_limited_applicability_status": "OUT_OF_RJSC_SCOPE",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "bsec_listed",
+        "bsec_quarterly_report_filed"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "BSEC_FILING_CERTIFICATE_OR_GOVERNANCE_RECORD"
+      ],
       "independent_legal_review_required": false,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "BSEC-002",
       "rjsc_scope_class": "OUT_OF_SCOPE",
       "private_limited_applicability_status": "OUT_OF_RJSC_SCOPE",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "bsec_listed",
+        "cg_certificate_obtained"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "BSEC_FILING_CERTIFICATE_OR_GOVERNANCE_RECORD"
+      ],
       "independent_legal_review_required": false,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "BSEC-003",
       "rjsc_scope_class": "OUT_OF_SCOPE",
       "private_limited_applicability_status": "OUT_OF_RJSC_SCOPE",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "board_independent_director",
+        "bsec_listed"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "BSEC_FILING_CERTIFICATE_OR_GOVERNANCE_RECORD"
+      ],
       "independent_legal_review_required": false,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "BSEC-004",
       "rjsc_scope_class": "OUT_OF_SCOPE",
       "private_limited_applicability_status": "OUT_OF_RJSC_SCOPE",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "audit_committee_established",
+        "bsec_listed"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "BSEC_FILING_CERTIFICATE_OR_GOVERNANCE_RECORD"
+      ],
       "independent_legal_review_required": false,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "CAP-001",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "articles_authority_evidence_ref",
+        "capital_increase",
+        "capital_increase_date",
+        "capital_increase_event_verified",
+        "capital_increase_resolution",
+        "shareholder_resolution_evidence_ref"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "BOARD_RESOLUTION",
+        "CAPITAL_CHANGE_WITHOUT_RESOLUTION",
+        "CAPITAL_RESOLUTION_RJSC_FILING_AND_REGISTER_OF_MEMBERS",
+        "RJSC_CERTIFIED_MEMORANDUM_AND_ARTICLES_IN_FORCE_ON_CAPITAL_EVENT_DATE",
+        "RJSC_FILING_ACK",
+        "RULE_SPECIFIC_PRIMARY_EVIDENCE_REQUIRED",
+        "SHAREHOLDER_RESOLUTION_SIGNED_MINUTES_AND_FORM_VIII_RJSC_ACK"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "CAP-002",
       "rjsc_scope_class": "IN_SCOPE_RJSC",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "charge_created",
+        "charge_creation_date",
+        "creation_date_evidence_ref",
+        "form_xviii_filed_date",
+        "form_xviii_filing_evidence_ref",
+        "registrability_evidence_ref",
+        "registrar_extension_evidence_ref"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "CHARGE_INSTRUMENT_REGISTER_AND_RJSC_FORM_XVIII",
+        "CHARGE_NOT_REGISTERED",
+        "COURT_ORDER_EXTENDING_CHARGE_REGISTRATION_PERIOD",
+        "FORM_XVIII",
+        "RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK",
+        "RJSC_FILING_ACK",
+        "RULE_SPECIFIC_PRIMARY_EVIDENCE_REQUIRED"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "CAP-003",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
-      "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "applicability_conditions": [
+        "capital_reduction",
+        "capital_reduction_court_order_obtained",
+        "capital_reduction_pending"
+      ],
+      "exceptions_and_qualifications": [
+        "court_order_obtained"
+      ],
+      "evidence_requirements": [
+        "BOARD_RESOLUTION",
+        "CAPITAL_REDUCTION_WITHOUT_COURT",
+        "CAPITAL_RESOLUTION_RJSC_FILING_AND_REGISTER_OF_MEMBERS",
+        "CERTIFIED_COURT_OR_REGULATOR_ORDER",
+        "COURT_ORDER"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "CAP-004",
       "rjsc_scope_class": "IN_SCOPE_RJSC",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "form_viii_filed",
+        "special_resolution_date"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "FORM_VIII",
+        "RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK",
+        "RJSC_FILING_ACK",
+        "SPECIAL_RESOLUTION_NOT_FILED",
+        "UNDERLYING_EVENT_RECORD_AND_TIMESTAMP"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "CHG-001",
       "rjsc_scope_class": "IN_SCOPE_RJSC",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "charges",
+        "registrability_evidence_ref",
+        "registrar_extension_evidence_ref",
+        "satisfaction_evidence_ref",
+        "satisfaction_filed_date",
+        "satisfaction_filing_evidence_ref"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "CHARGE_INSTRUMENT",
+        "CHARGE_INSTRUMENT_REGISTER_AND_RJSC_FORM_XVIII",
+        "CHARGE_SATISFACTION_NOT_FILED",
+        "COURT_ORDER_EXTENDING_CHARGE_REGISTRATION_PERIOD",
+        "FORM_XXVIII",
+        "RJSC_FILING_ACK",
+        "RJSC_FILING_STATUS_EVIDENCE",
+        "RULE_SPECIFIC_PRIMARY_EVIDENCE_REQUIRED",
+        "S159_REGISTRABILITY_EVIDENCE",
+        "SATISFACTION_EVIDENCE"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "DEF-001",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "any_director_disqualified",
+        "authority",
+        "continuing_status",
+        "director_name",
+        "disqualification_grounds",
+        "effective_date",
+        "evidence_ref"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "COURT_FINDING_OF_UNSOUND_MIND",
+        "DIRECTOR_DISQUALIFICATION_GROUND_SPECIFIC_PRIMARY_RECORD",
+        "DIRECTOR_DISQUALIFIED",
+        "DIRECTOR_REGISTER_FORM_XII_CONSENT_AND_BOARD_RESOLUTION",
+        "INSOLVENCY_ORDER",
+        "OFFICIAL_AUTHORITY_RECORD_OR_COMPANY_STATUTORY_REGISTER",
+        "RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK",
+        "RULE_SPECIFIC_PRIMARY_EVIDENCE_REQUIRED",
+        "UNDERLYING_EVENT_RECORD_AND_TIMESTAMP"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "DEF-002",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
-      "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "applicability_conditions": [
+        "penalty_notices_received",
+        "penalty_notices_resolved"
+      ],
+      "exceptions_and_qualifications": [
+        "penalty_notices_resolved"
+      ],
+      "evidence_requirements": [
+        "PENALTY_NOTICE",
+        "PENALTY_NOTICES_UNRESOLVED",
+        "REGULATOR_NOTICE_ORDER_AND_PAYMENT_OR_DISPOSAL_PROOF"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "DIR-001",
       "rjsc_scope_class": "IN_SCOPE_RJSC",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "appointment_date",
+        "appointment_delay_days",
+        "director_appointed",
+        "director_changes",
+        "directors_verified"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "APPOINTMENT_NOT_FILED",
+        "DERIVED_STATUTORY_FILING_DELAY_FROM_APPOINTMENT_AND_RJSC_RECEIPT",
+        "DIRECTOR_REGISTER_FORM_XII_CONSENT_AND_BOARD_RESOLUTION",
+        "FORM_XII",
+        "RJSC_FILING_ACK",
+        "RULE_SPECIFIC_PRIMARY_EVIDENCE_REQUIRED",
+        "UNDERLYING_EVENT_RECORD_AND_TIMESTAMP"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "DIR-002",
       "rjsc_scope_class": "IN_SCOPE_RJSC",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "departure_date",
+        "departure_delay_days",
+        "director_changes",
+        "director_departed"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "DEPARTURE_NOT_FILED",
+        "DIRECTOR_REGISTER_FORM_XII_CONSENT_AND_BOARD_RESOLUTION",
+        "FORM_XII",
+        "RJSC_FILING_ACK"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "DIR-003",
       "rjsc_scope_class": "IN_SCOPE_RJSC",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "appointment_delay_days",
+        "departure_delay_days",
+        "director_change_unfiled_over_1_year",
+        "director_changes",
+        "form_xii_evidence_ref",
+        "form_xii_filed",
+        "form_xii_status_verified",
+        "form_xii_verified_at",
+        "form_xii_verified_by"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "DERIVED_STATUTORY_FILING_DELAY_FROM_APPOINTMENT_AND_RJSC_RECEIPT",
+        "DIRECTOR_REGISTER_FORM_XII_CONSENT_AND_BOARD_RESOLUTION",
+        "FILING_OVERDUE_1_YEAR",
+        "FORM_XII",
+        "RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK",
+        "RJSC_FILING_ACK",
+        "RULE_SPECIFIC_PRIMARY_EVIDENCE_REQUIRED"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "DIR-004",
       "rjsc_scope_class": "IN_SCOPE_RJSC",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "cessation_date",
+        "departed_director_on_register",
+        "director_changes",
+        "form_xii_filed",
+        "legal_review_required"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "COUNSEL_REVIEW_RECORD",
+        "DEPARTED_DIRECTOR_STILL_ACTIVE",
+        "DIRECTOR_REGISTER_FORM_XII_CONSENT_AND_BOARD_RESOLUTION",
+        "FORM_XII",
+        "REGISTER_ENTRY",
+        "RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK",
+        "WINDING_UP_RESOLUTION_COURT_ORDER_LIQUIDATOR_AND_RJSC_NOTICE"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "DIR-005",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "register_of_directors_interests"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "BOARD_MEETING_MINUTES",
+        "COMPANY_STATUTORY_REGISTER_OR_BOOK",
+        "CONTRACT_OR_ARRANGEMENT",
+        "DIRECTOR_INTEREST_DISCLOSURE",
+        "DIRECTOR_INTEREST_NOT_DISCLOSED"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "DIR-006",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "register_of_contracts"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "COMPANY_STATUTORY_REGISTER_OR_BOOK"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "DIR-007",
       "rjsc_scope_class": "IN_SCOPE_RJSC",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "RJSC_form_version",
+        "appointment_date",
+        "consent_evidence_ref",
+        "consent_filed",
+        "consent_filed_date",
+        "consent_verified",
+        "consent_verified_at",
+        "consent_verified_by",
+        "director_appointed",
+        "director_changes"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "CONSENT_NOT_FILED",
+        "DIRECTOR_CONSENT",
+        "DIRECTOR_REGISTER_FORM_XII_CONSENT_AND_BOARD_RESOLUTION",
+        "RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK",
+        "RJSC_FILING_ACK",
+        "UNDERLYING_EVENT_RECORD_AND_TIMESTAMP"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "DIR-008",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
-      "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "applicability_conditions": [
+        "director_holds_office_of_profit",
+        "director_office_of_profit"
+      ],
+      "exceptions_and_qualifications": [
+        "company_consent_given"
+      ],
+      "evidence_requirements": [
+        "BOARD_RESOLUTION",
+        "DIRECTOR_REGISTER_FORM_XII_CONSENT_AND_BOARD_RESOLUTION",
+        "GENERAL_MEETING_CONSENT",
+        "OFFICE_OF_PROFIT_APPOINTMENT",
+        "OFFICE_OF_PROFIT_REQUIRES_REVIEW"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "DIR-010",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "managing_director_appointed",
+        "managing_director_appointment_date"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "DIRECTOR_REGISTER_FORM_XII_CONSENT_AND_BOARD_RESOLUTION",
+        "MD_APPOINTMENT_LETTER",
+        "MD_REAPPOINTMENT_RESOLUTION",
+        "MD_TERM_REQUIRES_REVIEW"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "ESC-001",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "active_red_flags",
+        "active_yellow_flags",
+        "last_agm_date",
+        "unfiled_returns_count"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "AGM_NOTICE_MINUTES_ATTENDANCE_REGISTER_AND_ARTICLES",
+        "FILING_HISTORY",
+        "NLC_ENGINE_AUDIT_TRACE",
+        "RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK",
+        "RJSC_FILING_ACK",
+        "RJSC_STATUS_CERTIFICATE",
+        "STRIKE_OFF_NOTICE",
+        "STRIKE_OFF_STATUS_REQUIRES_REVIEW"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "ESC-002",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "last_rjsc_compliance_date",
+        "on_rjsc_strike_off_list",
+        "rjsc_status",
+        "rjsc_strike_off_notice_date",
+        "unfiled_returns_count"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "FILING_HISTORY",
+        "NOTICE_SERVICE_PROOF",
+        "RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK",
+        "RJSC_STATUS_CERTIFICATE",
+        "STRIKE_OFF_IMMINENT_REQUIRES_REVIEW",
+        "STRIKE_OFF_NOTICE"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "ESC-003",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "active_black_flags",
+        "active_red_flags",
+        "has_black_override",
+        "pre_override_score"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "NLC_ENGINE_AUDIT_TRACE"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "ESC-004",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "voluntary_winding_up"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "WINDING_UP_RESOLUTION_COURT_ORDER_LIQUIDATOR_AND_RJSC_NOTICE"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "ESC-005",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "investigation_order"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "CERTIFIED_COURT_OR_REGULATOR_ORDER"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "FX-001",
       "rjsc_scope_class": "OUT_OF_SCOPE",
       "private_limited_applicability_status": "OUT_OF_RJSC_SCOPE",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "foreign_exchange_violation"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "AD_BANK_ENCASHMENT_CERTIFICATE_BB_REPORTING_OR_BIDA_APPROVAL"
+      ],
       "independent_legal_review_required": false,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "INC-001",
       "rjsc_scope_class": "IN_SCOPE_RJSC",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
-      "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "applicability_conditions": [
+        "is_active",
+        "moa_aoa_evidence_ref",
+        "moa_aoa_filed",
+        "moa_aoa_verified",
+        "rjsc_registry_search_result"
+      ],
+      "exceptions_and_qualifications": [
+        "moa_aoa_filed"
+      ],
+      "evidence_requirements": [
+        "MOA_AOA_NOT_FILED",
+        "OFFICIAL_AUTHORITY_RECORD_OR_COMPANY_STATUTORY_REGISTER",
+        "RJSC_CERTIFICATE",
+        "RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK",
+        "RJSC_FILING_ACK"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "INC-003",
       "rjsc_scope_class": "IN_SCOPE_RJSC",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "company_type",
+        "current_director_count",
+        "directors_verified",
+        "is_private_subsidiary_of_public_company"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "DIRECTOR_REGISTER_FORM_XII_CONSENT_AND_BOARD_RESOLUTION",
+        "FORM_XII",
+        "MINIMUM_DIRECTORS_NOT_MET",
+        "OFFICIAL_AUTHORITY_RECORD_OR_COMPANY_STATUTORY_REGISTER",
+        "REGISTER_ENTRY",
+        "RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "INC-004",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "authorized_capital_bdt",
+        "paid_up_capital_bdt",
+        "shares_allotted"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "CAPITAL_RESOLUTION_RJSC_FILING_AND_REGISTER_OF_MEMBERS",
+        "FORM_IV",
+        "PAID_UP_AUTHORIZED_CAPITAL_MISMATCH",
+        "REGISTER_ENTRY",
+        "SHARE_TRANSFER_INSTRUMENT_REGISTER_SHARE_CERTIFICATE_AND_STAMP_PROOF"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "INC-005",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "encashment_certificate_uploaded",
+        "has_foreign_shareholder"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "AD_BANK_ENCASHMENT_CERTIFICATE_BB_REPORTING_OR_BIDA_APPROVAL"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "INC-006",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "bida_registered",
+        "remittance_amount_usd"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "AD_BANK_ENCASHMENT_CERTIFICATE_BB_REPORTING_OR_BIDA_APPROVAL"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "INC-007",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
-      "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "applicability_conditions": [
+        "business_commenced",
+        "business_commencement_declaration_evidence_ref",
+        "business_commencement_declaration_filed",
+        "business_commencement_declaration_verified",
+        "company_type",
+        "section150_applicability_evidence_ref",
+        "section150_applicability_verified",
+        "section150_prospectus_issued"
+      ],
+      "exceptions_and_qualifications": [
+        "declaration_filed"
+      ],
+      "evidence_requirements": [
+        "BUSINESS_COMMENCEMENT_DECLARATION_AND_RJSC_FILING",
+        "BUSINESS_STARTED_WITHOUT_DECLARATION",
+        "COMMENCEMENT_DECLARATION",
+        "OFFICIAL_AUTHORITY_RECORD_OR_COMPANY_STATUTORY_REGISTER",
+        "RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK",
+        "RJSC_FILING_ACK"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "LBR-001",
       "rjsc_scope_class": "OUT_OF_SCOPE",
       "private_limited_applicability_status": "OUT_OF_RJSC_SCOPE",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "factory_license_obtained",
+        "factory_license_required_by_direction",
+        "labour_establishment_category",
+        "labour_license_scope_evidence_ref",
+        "labour_license_scope_verified",
+        "labour_license_scope_verified_at",
+        "labour_license_scope_verified_by",
+        "labour_license_status_evidence_ref",
+        "labour_license_status_verified",
+        "labour_license_status_verified_at",
+        "labour_license_status_verified_by"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "DIFE_LICENCE_INSPECTION_OR_LABOUR_COURT_RECORD"
+      ],
       "independent_legal_review_required": false,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "LBR-002",
       "rjsc_scope_class": "OUT_OF_SCOPE",
       "private_limited_applicability_status": "OUT_OF_RJSC_SCOPE",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "factory_license_expiry",
+        "factory_license_obtained",
+        "factory_license_required_by_direction",
+        "labour_license_scope_evidence_ref",
+        "labour_license_scope_verified",
+        "labour_license_scope_verified_at",
+        "labour_license_scope_verified_by",
+        "labour_license_status_evidence_ref",
+        "labour_license_status_verified",
+        "labour_license_status_verified_at",
+        "labour_license_status_verified_by"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "DIFE_LICENCE_INSPECTION_OR_LABOUR_COURT_RECORD"
+      ],
       "independent_legal_review_required": false,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "LBR-003",
       "rjsc_scope_class": "OUT_OF_SCOPE",
       "private_limited_applicability_status": "OUT_OF_RJSC_SCOPE",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "labour_court_order_pending"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "DIFE_LICENCE_INSPECTION_OR_LABOUR_COURT_RECORD"
+      ],
       "independent_legal_review_required": false,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "MEM-001",
       "rjsc_scope_class": "IN_SCOPE_RJSC",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "is_active",
+        "member_count"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "AGM_NOTICE_MINUTES_ATTENDANCE_REGISTER_AND_ARTICLES",
+        "MEMBERSHIP_BELOW_MINIMUM",
+        "OFFICIAL_AUTHORITY_RECORD_OR_COMPANY_STATUTORY_REGISTER",
+        "REGISTER_ENTRY"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "OFF-001",
       "rjsc_scope_class": "IN_SCOPE_RJSC",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "form_vi_filed",
+        "registered_office_change_date",
+        "registered_office_changed"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "FORM_VI",
+        "OFFICE_CHANGE_NOT_FILED",
+        "RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK",
+        "RJSC_FILING_ACK"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "REG-001",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "is_active",
+        "maintained_registers"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "COMPANY_STATUTORY_REGISTER_OR_BOOK",
+        "OFFICIAL_AUTHORITY_RECORD_OR_COMPANY_STATUTORY_REGISTER",
+        "REGISTER_ENTRY",
+        "REGISTER_MISSING"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "REG-002",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "is_active",
+        "minutes_book_agm_maintained",
+        "register_of_charges_maintained",
+        "register_of_members_maintained"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "AGM_MINUTES",
+        "AGM_MINUTES_VERIFIED_ABSENT",
+        "AGM_NOTICE_MINUTES_ATTENDANCE_REGISTER_AND_ARTICLES",
+        "CHARGES_REGISTER_VERIFIED_ABSENT",
+        "CHARGE_INSTRUMENT_REGISTER_AND_RJSC_FORM_XVIII",
+        "COMPANY_STATUTORY_REGISTER_OR_BOOK",
+        "MEMBERS_REGISTER_VERIFIED_ABSENT",
+        "OFFICIAL_AUTHORITY_RECORD_OR_COMPANY_STATUTORY_REGISTER",
+        "REGISTER_OF_CHARGES_ENTRY",
+        "REGISTER_OF_MEMBERS_ENTRY"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "REG-003",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
-      "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "applicability_conditions": [
+        "alternative_location_notified",
+        "is_active",
+        "register_location"
+      ],
+      "exceptions_and_qualifications": [
+        "register_at_approved_location"
+      ],
+      "evidence_requirements": [
+        "AGM_NOTICE_MINUTES_ATTENDANCE_REGISTER_AND_ARTICLES",
+        "BOARD_RESOLUTION_ON_LOCATION",
+        "COMPANY_STATUTORY_REGISTER_OR_BOOK",
+        "OFFICIAL_AUTHORITY_RECORD_OR_COMPANY_STATUTORY_REGISTER",
+        "REGISTER_ENTRY",
+        "REGISTER_NOT_AT_REGISTERED_OFFICE"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "SH-001",
       "rjsc_scope_class": "IN_SCOPE_RJSC",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "form_xv_filed",
+        "last_allotment_date"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK",
+        "UNDERLYING_EVENT_RECORD_AND_TIMESTAMP"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "SH-002",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "last_allotment_date",
+        "share_certificates_issued"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "SHARE_TRANSFER_INSTRUMENT_REGISTER_SHARE_CERTIFICATE_AND_STAMP_PROOF",
+        "UNDERLYING_EVENT_RECORD_AND_TIMESTAMP"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "SH-003",
       "rjsc_scope_class": "IN_SCOPE_RJSC",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "capital_increase_date",
+        "form_iv_filed"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "CAPITAL_RESOLUTION_RJSC_FILING_AND_REGISTER_OF_MEMBERS",
+        "RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "STR-001",
       "rjsc_scope_class": "IN_SCOPE_RJSC",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "name_change",
+        "name_change_date",
+        "name_change_pending"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "BOARD_RESOLUTION",
+        "NAME_CHANGE_NOT_FILED",
+        "RJSC_CERTIFICATE",
+        "RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK",
+        "RJSC_FILING_ACK"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "STR-002",
       "rjsc_scope_class": "IN_SCOPE_RJSC",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "object_clause_change",
+        "object_clause_change_date",
+        "object_clause_change_pending"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "BOARD_RESOLUTION",
+        "COURT_ORDER",
+        "OBJECT_CHANGE_NOT_FILED",
+        "RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK",
+        "RJSC_FILING_ACK"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "STR-003",
       "rjsc_scope_class": "IN_SCOPE_RJSC",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "aoa_alteration",
+        "aoa_alteration_date",
+        "aoa_alteration_pending"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "AOA_ALTERATION_NOT_FILED",
+        "BOARD_RESOLUTION",
+        "RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK",
+        "RJSC_FILING_ACK"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "TAX-001",
       "rjsc_scope_class": "OUT_OF_SCOPE",
       "private_limited_applicability_status": "OUT_OF_RJSC_SCOPE",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "tin_number",
+        "tin_obtained"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "NBR_TAXPAYER_CERTIFICATE_RETURN_RECEIPT_OR_CHALLAN"
+      ],
       "independent_legal_review_required": false,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "TAX-002",
       "rjsc_scope_class": "OUT_OF_SCOPE",
       "private_limited_applicability_status": "OUT_OF_RJSC_SCOPE",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "annual_turnover_bdt",
+        "vat_registered"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "NBR_BIN_CERTIFICATE_VAT_RETURN_OR_CHALLAN",
+        "ROLLING_12_MONTH_TURNOVER_LEDGER_AUDITED_ACCOUNTS_AND_NBR_VAT_RETURNS",
+        "RULE_SPECIFIC_PRIMARY_EVIDENCE_REQUIRED"
+      ],
       "independent_legal_review_required": false,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "TAX-003",
       "rjsc_scope_class": "OUT_OF_SCOPE",
       "private_limited_applicability_status": "OUT_OF_RJSC_SCOPE",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "last_tax_return_filed",
+        "tax_return_filed_for_current_fy"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "NBR_TAXPAYER_CERTIFICATE_RETURN_RECEIPT_OR_CHALLAN"
+      ],
       "independent_legal_review_required": false,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "TAX-004",
       "rjsc_scope_class": "OUT_OF_SCOPE",
       "private_limited_applicability_status": "OUT_OF_RJSC_SCOPE",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "advance_tax_q1_paid",
+        "advance_tax_q2_paid",
+        "advance_tax_q3_paid",
+        "advance_tax_q4_paid"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "NBR_TAXPAYER_CERTIFICATE_RETURN_RECEIPT_OR_CHALLAN"
+      ],
       "independent_legal_review_required": false,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "TL-001",
       "rjsc_scope_class": "OUT_OF_SCOPE",
       "private_limited_applicability_status": "OUT_OF_RJSC_SCOPE",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "trade_license_obtained"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "TRADE_LICENCE"
+      ],
       "independent_legal_review_required": false,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "TL-002",
       "rjsc_scope_class": "OUT_OF_SCOPE",
       "private_limited_applicability_status": "OUT_OF_RJSC_SCOPE",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "trade_license_expiry"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "TRADE_LICENCE"
+      ],
       "independent_legal_review_required": false,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "TR-001",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "form_117_filed",
+        "instrument_evidence_ref",
+        "instrument_recorded",
+        "share_transfer",
+        "share_transfers"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "FORM_XVII",
+        "NO_TRANSFER_INSTRUMENT",
+        "RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK",
+        "SHARE_TRANSFER_INSTRUMENT_REGISTER_SHARE_CERTIFICATE_AND_STAMP_PROOF",
+        "STAMP_DUTY_CERTIFICATE"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "TR-002",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "instrument_category",
+        "share_transfers",
+        "stamp_duty_applicability_verified",
+        "stamp_duty_evidence_ref",
+        "stamp_duty_paid"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "SHARE_TRANSFER_INSTRUMENT_REGISTER_SHARE_CERTIFICATE_AND_STAMP_PROOF"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "TR-003",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "aoa_transfer_restriction",
+        "articles_clause_evidence_ref",
+        "board_approved",
+        "share_transfers"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "BOARD_RESOLUTION_APPROVING_SHARE_TRANSFER",
+        "RJSC_CERTIFIED_ARTICLES_CLAUSE_AND_FILED_AMENDMENT_CHAIN",
+        "RJSC_CERTIFIED_ARTICLES_TRANSFER_RESTRICTION_CLAUSE",
+        "RULE_SPECIFIC_PRIMARY_EVIDENCE_REQUIRED",
+        "SHARE_TRANSFER_INSTRUMENT_REGISTER_SHARE_CERTIFICATE_AND_STAMP_PROOF"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "TR-004",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "instrument_lodged_date",
+        "refusal_notice_evidence_ref",
+        "refusal_notice_sent",
+        "registration_refused",
+        "share_transfers"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "OFFICIAL_AUTHORITY_RECORD_OR_COMPANY_STATUTORY_REGISTER",
+        "SHARE_TRANSFER_INSTRUMENT_REGISTER_SHARE_CERTIFICATE_AND_STAMP_PROOF"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "TR-005",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "aoa_transfer_restriction",
+        "articles_clause_evidence_ref",
+        "board_approved",
+        "share_transfers",
+        "transfer_registered"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "BOARD_RESOLUTION_APPROVING_SHARE_TRANSFER",
+        "RJSC_CERTIFIED_ARTICLES_CLAUSE_AND_FILED_AMENDMENT_CHAIN",
+        "RJSC_CERTIFIED_ARTICLES_TRANSFER_RESTRICTION_CLAUSE",
+        "RULE_SPECIFIC_PRIMARY_EVIDENCE_REQUIRED",
+        "SHARE_TRANSFER_INSTRUMENT_REGISTER_SHARE_CERTIFICATE_AND_STAMP_PROOF"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "TR-006",
       "rjsc_scope_class": "PARTIAL",
       "private_limited_applicability_status": "UNASSESSED",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "is_irregular",
+        "share_transfers"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "OFFICIAL_AUTHORITY_RECORD_OR_COMPANY_STATUTORY_REGISTER",
+        "SHARE_TRANSFER_INSTRUMENT_REGISTER_SHARE_CERTIFICATE_AND_STAMP_PROOF"
+      ],
       "independent_legal_review_required": true,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "VAT-002",
       "rjsc_scope_class": "OUT_OF_SCOPE",
       "private_limited_applicability_status": "OUT_OF_RJSC_SCOPE",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "last_vat_return_filed",
+        "vat_registered"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "NBR_BIN_CERTIFICATE_VAT_RETURN_OR_CHALLAN"
+      ],
       "independent_legal_review_required": false,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     },
     {
       "rule_id": "VAT-003",
       "rjsc_scope_class": "OUT_OF_SCOPE",
       "private_limited_applicability_status": "OUT_OF_RJSC_SCOPE",
-      "applicability_conditions": [],
+      "applicability_conditions": [
+        "vat_annual_return_filed_for_fy",
+        "vat_registered"
+      ],
       "exceptions_and_qualifications": [],
-      "evidence_requirements": [],
+      "evidence_requirements": [
+        "NBR_BIN_CERTIFICATE_VAT_RETURN_OR_CHALLAN"
+      ],
       "independent_legal_review_required": false,
       "assessment_eligible": false,
-      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class."
+      "rationale": "No rule-specific private-company applicability conclusion has yet been independently approved. Do not infer universal applicability from the Companies Act citation or RJSC scope class.",
+      "candidate_mapping_status": "CANDIDATE_ONLY_NOT_VERIFIED",
+      "candidate_mapping_source": "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
     }
   ]
 }
