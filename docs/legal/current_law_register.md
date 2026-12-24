@@ -3,6 +3,20 @@
 ### Income tax — advance tax
 Finance Act 2026 (Act 96/2026), sections 87–88, changes Income Tax Act 2023 section 154(1)'s threshold from BDT 6 lakh to BDT 10 lakh, removes “minimum” from section 155(2), and adds “or more” after “less” in section 155(5). Section 156 retains a separate BDT 6 lakh threshold for new assessees. Section 154(2) exclusions, the A-B computation, source deductions, estimates, instalments, holidays and actual payments remain taxpayer-specific. TAX-004 stays NOT_EVALUATED.
 
+### Labour Act — worker scope, records and minimum wage
+The Bangladesh Labour (Amendment) Act 2026 (Act No. 43 of 2026), assented to and effective immediately on 10 April 2026, substituted sections 2(49)(b) and 2(65). The current section 2(65) definition covers persons (including apprentices) employed directly or through a contractor for wages in skilled, unskilled, manual, technical, business-development or clerical work, except persons entrusted in writing with the managerial, chief-executive, management, administrative or supervisory responsibilities described in section 2(49)(b). Therefore "full-time employee" and job title alone are not the legal test. The establishment must also be checked against section 1(4); EPZ establishments require a separate EPZ Labour Act analysis.
+
+For a covered establishment and a person classified as a worker, section 5 requires an appointment letter and a photo identity card. Labour Rules 2015, rule 19(4)-(7), specifies appointment-letter particulars, Form 6 photo ID and Form 6(A) records. Section 6 requires a service book; section 9 requires a register of workers and its prescribed particulars. The exact current Rules/forms for wage registers, leave registers, attendance/muster rolls and service books must be mapped to the 2015 Rules as amended by SRO No. 53-Law/2026 before separate hard-fail rules are created.
+
+There is **no universal statutory BDT 12,500 minimum wage for all Bangladeshi workers**. Sections 138–140 establish a sector/industry and worker-class Wage Board/Gazette process. BDT 12,500 was the 2023 entry-level RMG rate, not a national floor. A 2026 RMG draft recommendation proposed a revised structure, but a Wage Board recommendation/draft is not itself a binding wage notification under section 140(1). Do not encode either BDT 12,500 or the proposed BDT 17,000 as a universal company rule. Each minimum-wage rule needs the applicable sector, grade, location, effective Gazette notification, wage components, exemptions and any superseding order.
+
+Primary references:
+- Labour (Amendment) Act 2026, Act No. 43 of 2026: https://bdlaws.minlaw.gov.bd/act-print-1672.html
+- DPP Gazette record for Act No. 43 of 2026: https://www.dpp.gov.bd/bgpress/index.php/document/get_extraordinary/61202
+- Labour Rules amendment SRO No. 53-Law/2026 (16 February 2026): https://www.dpp.gov.bd/upload_file/gazettes/60704_22970.pdf
+- Labour Rules 2015 original Gazette: https://www.dpp.gov.bd/upload_file/gazettes/14212_75510.pdf
+- Labour Act sections 138–140: https://bdlaws.minlaw.gov.bd/act-details-952.html?lang=en
+
 ### AGM notice — Companies Act 1994, section 85(1)(a)
 The user's proposed 14-day ordinary-business / 21-day special-resolution split is not the current rule for an AGM. Section 5 of the Companies (Second Amendment) Act 2020 (Act No. 24 of 2020), effective immediately on 26 November 2020, replaced the word "fourteen" with "twenty-one" in section 85(1)(a). An AGM therefore requires 21 days' written notice. A shorter-notice AGM requires written agreement of **all** members entitled to attend and vote; the 95% test applies to the other meeting category in section 85(1)(a)(ii), not to an AGM. A special resolution has its separate section 87(2) notice-of-intention requirement. The precise counting convention needs counsel disposition: the current deadline registry records CLEAR_DAYS, while the RJSC model Articles describe 21 calendar days' advance notice. Until that issue is signed off, AGM-003/004 are non-scoring review findings only.
 Primary references: https://bdlaws.minlaw.gov.bd/upload/act/2020-12-30-12-59-25-Act-No-24-of-2020.pdf ; https://ebrs.roc.gov.bd/public/faqs
