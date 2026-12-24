@@ -1245,8 +1245,9 @@ class NLCRuleEngine:
         self._run_structural_change_rules(company)
         self._run_escalation_rules(company)
 
-        # Keep the full evaluator result available for audit and other regulatory
-        # workflows. The RJSC scope registry controls only RJSC decision paths.
+        # Collect module candidates internally, then derive RJSC decisions
+        # only from the explicit scope registry. PARTIAL candidates are
+        # informational-only; OUT_OF_SCOPE candidates are never public output.
         rjsc_flags = filter_rjsc_items(self._flags)
 
         # One proposition gate is shared by compliance output and rescue authorization.
