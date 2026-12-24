@@ -82,6 +82,23 @@ def test_rescue_service_requires_released_rule_findings_and_rule_linked_steps(mo
 
 
 
+
+def test_rescue_service_rejects_missing_evaluation_company_identity():
+    from types import SimpleNamespace
+
+    from app.services.rescue_service import validate_rescue_engine_output
+
+    output = SimpleNamespace(
+        score_breakdown=SimpleNamespace(risk_band="NOT_EVALUATED", final_score=None),
+        flags=[],
+        rescue_sequence=[],
+    )
+    with pytest.raises(PermissionError, match="missing the company identity"):
+        validate_rescue_engine_output(
+            output, expected_company_id="company-1", score_withheld=True
+        )
+
+
 def test_rescue_service_rejects_findings_blocked_by_shared_legal_proposition_gate(monkeypatch):
     from types import SimpleNamespace
 
