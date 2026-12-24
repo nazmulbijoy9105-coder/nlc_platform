@@ -38,6 +38,6 @@ For AGM-related court orders, retain event-specific source/certification, appeal
 
 ## Scope and court-order controls
 
-The RJSC-only scope registry currently classifies 26 rules OUT_OF_SCOPE. The existing parameterized injection test runs once for each of those IDs and includes an in-scope positive control. This is runtime isolation evidence only; it is not a legal-validity finding. The consolidated register checker verifies that the test and 26-ID scope inventory remain present.
+The RJSC-only scope registry currently classifies 18 rules OUT_OF_SCOPE. The existing parameterized injection test runs once for each of those IDs and includes an in-scope positive control. This is runtime isolation evidence only; it is not a legal-validity finding. The consolidated register checker verifies that the test and 18-ID scope inventory remain present.
 
 The fact-provenance policy assigns AGM court-order status a 30-day maximum age. Stale status is not a discharge of the order and the affected risk band remains withheld. The AGM interpretation matrix also requires a reasoned, event-scoped decision before the next affected score publication; a missing decision keeps publication withheld.
