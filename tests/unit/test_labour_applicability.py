@@ -41,7 +41,7 @@ def test_manager_title_alone_does_not_exclude_worker():
 def test_written_s249b_responsibility_requires_document_and_category():
     result = classify_labour_worker(_evidence(
         written_section_2_49_b_responsibility_verified=True,
-        written_responsibility_type="MANAGERIAL",
+        written_responsibility_type="MANAGER",
         written_responsibility_evidence_ref=None,
     ))
     assert result.status is LabourWorkerStatus.UNKNOWN
