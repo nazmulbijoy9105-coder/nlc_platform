@@ -159,26 +159,27 @@ def classify_labour_worker(evidence: LabourWorkerEvidence) -> LabourWorkerClassi
         )
 
     written_responsibility = evidence.written_section_2_49_b_responsibility_verified
-    if written_responsibility is None:
+    if (
+        written_responsibility is None
+        or not evidence.written_responsibility_evidence_ref
+    ):
         return LabourWorkerClassification(
             LabourWorkerStatus.UNKNOWN,
             "Labour Act 2006, sections 2(49)(b) and 2(65), as substituted by Act No. 43 of 2026",
             True,
-            "The existence or absence of a written section 2(49)(b) responsibility instrument has not been verified. A title such as 'manager' is not a substitute for that evidence.",
+            "The existence or absence of a written section 2(49)(b) responsibility instrument has not been verified against an authenticated personnel/delegation record. A title such as 'manager' is not a substitute for that evidence.",
             tuple(
                 ref for ref in (
                     evidence.establishment_scope_evidence_ref,
                     evidence.employment_evidence_ref,
+                    evidence.written_responsibility_evidence_ref,
                 ) if ref
             ),
         )
 
     if written_responsibility is True:
         responsibility_type = (evidence.written_responsibility_type or "").strip().upper()
-        if (
-            responsibility_type not in SECTION_2_49_B_RESPONSIBILITIES
-            or not evidence.written_responsibility_evidence_ref
-        ):
+        if responsibility_type not in SECTION_2_49_B_RESPONSIBILITIES:
             return LabourWorkerClassification(
                 LabourWorkerStatus.UNKNOWN,
                 "Labour Act 2006, sections 2(49)(b) and 2(65), as substituted by Act No. 43 of 2026",
