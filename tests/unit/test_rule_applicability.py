@@ -145,6 +145,32 @@ def test_company_type_scope_requires_verified_company_type():
         policy_registry=policy,
     )
     assert public_company["status"] == "NOT_APPLICABLE"
+def test_all_85_rule_ids_have_an_explicit_applicability_policy():
+    from canonical_architecture.applicability_model import APPLICABILITY_REGISTRY
+    from scripts.seed_rules import ILRMF_RULES
+
+    canonical_ids = {row["rule_id"] for row in ILRMF_RULES}
+    assert len(canonical_ids) == 85
+    assert set(APPLICABILITY_REGISTRY) == canonical_ids
+
+
+def test_unreconciled_rule_applicability_stays_unknown_even_with_verified_private_type():
+    from canonical_architecture.applicability_model import APPLICABILITY_REGISTRY
+    from scripts.seed_rules import ILRMF_RULES
+
+    for row in ILRMF_RULES:
+        policy = APPLICABILITY_REGISTRY[row["rule_id"]]
+        if not policy.applicability_unresolved:
+            continue
+        result = evaluate_rule_applicability(
+            row["rule_id"],
+            {"company_type": _Fact("company_type", "PRIVATE_LIMITED")},
+            policy_registry=APPLICABILITY_REGISTRY,
+        )
+        assert result["status"] == "UNKNOWN", row["rule_id"]
+        assert result["reason"] == "RULE_SPECIFIC_APPLICABILITY_UNRESOLVED", row["rule_id"]
+
+
 def test_inc007_private_company_is_not_applicable_without_public_only_facts():
     from canonical_architecture.applicability_model import APPLICABILITY_REGISTRY
 
