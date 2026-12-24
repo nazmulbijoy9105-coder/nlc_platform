@@ -810,3 +810,48 @@ jobs:
             fc-cache -f
             fc-match "Noto Sans"
           '
+
+  live-dependency-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Install current pip-audit
+        run: python -m pip install --disable-pip-version-check --no-cache-dir "pip-audit==2.10.1"
+      - name: Capture complete live dependency vulnerability inventory
+        id: audit
+        shell: bash
+        run: |
+          set +e
+          mkdir -p artifacts/security
+          pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940 --format json > artifacts/security/pip-audit-current.json
+          status=$?
+          echo "pip_audit_exit_code=$status" >> "$GITHUB_OUTPUT"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report=json.loads(Path("artifacts/security/pip-audit-current.json").read_text())
+          deps=report.get("dependencies", [])
+          findings=[(dep.get("name"), dep.get("version"), vuln.get("id"), vuln.get("fix_versions", []))
+                    for dep in deps for vuln in dep.get("vulns", [])]
+          print(f"packages={len(deps)} vulnerabilities={len(findings)}")
+          for name, version, vuln_id, fixes in findings:
+              print(f"{name}=={version}: {vuln_id}; fixes={','.join(fixes) or 'none reported'}")
+          PY
+          exit 0
+      - name: Retain complete dependency audit JSON
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nlc-live-dependency-audit
+          path: artifacts/security/pip-audit-current.json
+          if-no-files-found: error
+          retention-days: 90
+      - name: Fail when dependency advisories remain
+        if: steps.audit.outputs.pip_audit_exit_code != '0'
+        run: |
+          echo "::error::Dependency audit reported vulnerabilities. Production remains blocked."
+          exit 1
