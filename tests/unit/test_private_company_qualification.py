@@ -12,6 +12,9 @@ def _evidence(**overrides):
         "company_type": "PRIVATE_LIMITED",
         "company_type_verified": True,
         "company_type_evidence_ref": "rjsc://company-type",
+        "is_private_subsidiary_of_public_company": False,
+        "subsidiary_status_verified": True,
+        "subsidiary_status_evidence_ref": "rjsc://subsidiary-status",
         "articles_transfer_restriction": True,
         "transfer_restriction_verified": True,
         "transfer_restriction_evidence_ref": "articles://transfer-restriction",
@@ -37,6 +40,21 @@ def test_private_company_member_cap_excludes_verified_employee_members():
     assert result.state is QualificationState.SATISFIED_CANDIDATE
     assert result.counted_members == 50
     assert result.review_required is True
+
+
+def test_private_subsidiary_of_public_company_routes_out_of_ordinary_private_path():
+    result = assess_private_company_qualification(_evidence(
+        is_private_subsidiary_of_public_company=True,
+    ))
+    assert result.state is QualificationState.OUT_OF_SCOPE
+
+
+def test_unknown_private_subsidiary_status_does_not_assume_ordinary_private_company():
+    result = assess_private_company_qualification(_evidence(
+        subsidiary_status_verified=False,
+        subsidiary_status_evidence_ref=None,
+    ))
+    assert result.state is QualificationState.UNKNOWN
 
 
 def test_private_company_more_than_fifty_counted_members_is_review_candidate():
