@@ -18,6 +18,41 @@ class LabourEstablishmentScope(str, Enum):
     UNKNOWN = "UNKNOWN"
 
 
+class LabourEmploymentClass(str, Enum):
+    APPRENTICE = "APPRENTICE"
+    SUBSTITUTE = "SUBSTITUTE"
+    CASUAL = "CASUAL"
+    TEMPORARY = "TEMPORARY"
+    PROBATIONER = "PROBATIONER"
+    PERMANENT = "PERMANENT"
+    SEASONAL = "SEASONAL"
+    UNKNOWN = "UNKNOWN"
+
+
+class ServiceBookApplicability(str, Enum):
+    APPLIES = "APPLIES"
+    EXEMPT_UNDER_SECTION_6_9 = "EXEMPT_UNDER_SECTION_6_9"
+    UNKNOWN = "UNKNOWN"
+
+
+_SERVICE_BOOK_EXEMPT_CLASSES = frozenset({
+    LabourEmploymentClass.APPRENTICE,
+    LabourEmploymentClass.SUBSTITUTE,
+    LabourEmploymentClass.CASUAL,
+})
+
+
+def service_book_applicability(
+    employment_class: LabourEmploymentClass,
+) -> ServiceBookApplicability:
+    """Apply the express section 6(9) exclusions; never guess an unknown class."""
+    if employment_class is LabourEmploymentClass.UNKNOWN:
+        return ServiceBookApplicability.UNKNOWN
+    if employment_class in _SERVICE_BOOK_EXEMPT_CLASSES:
+        return ServiceBookApplicability.EXEMPT_UNDER_SECTION_6_9
+    return ServiceBookApplicability.APPLIES
+
+
 class LabourWorkerStatus(str, Enum):
     WORKER = "WORKER"
     EXCLUDED_UNDER_SECTION_2_49_B = "EXCLUDED_UNDER_SECTION_2_49_B"
