@@ -75,3 +75,15 @@ The following rows extend the map beyond the four immediate legal-data defects. 
 - Build a typed, per-period VAT return event model and wire the pure helper to runtime; keep VAT-002 NOT_EVALUATED until that exists.
 - Expand the 85-rule registry only after candidate Labour rules have exact primary-source capture, effective-date analysis, tests and counsel dispositions.
 - No merge, deployment or scoring activation is authorised by this register.
+
+
+## Additional engineering hardening — typed member-count evidence
+
+The private-company candidate classifier now rejects booleans and non-integer values for total members, excluded employee-members, and incorporation-time member count. This is necessary because Python treats `bool` as a subclass of `int`; without an explicit guard, malformed payloads such as `true` could be silently interpreted as one member and produce a false statutory candidate result. Invalid values remain `UNKNOWN`; they do not become a breach or a score deduction.
+
+Regression coverage added:
+- Boolean `total_current_members` remains UNKNOWN.
+- Boolean `excluded_employee_members` remains UNKNOWN.
+- Boolean incorporation-time member count remains UNKNOWN.
+
+This remains a non-scoring candidate helper, not an active RJSC compliance decision.
