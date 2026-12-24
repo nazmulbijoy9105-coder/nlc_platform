@@ -42,11 +42,12 @@ def test_private_company_member_cap_excludes_verified_employee_members():
     assert result.review_required is True
 
 
-def test_private_subsidiary_of_public_company_routes_out_of_ordinary_private_path():
+def test_private_subsidiary_of_public_company_keeps_private_limb_check_and_s90_director_rule():
     result = assess_private_company_qualification(_evidence(
         is_private_subsidiary_of_public_company=True,
     ))
-    assert result.state is QualificationState.OUT_OF_SCOPE
+    assert result.state is QualificationState.SATISFIED_CANDIDATE
+    assert "s.90(1)" in result.reason
 
 
 def test_unknown_private_subsidiary_status_does_not_assume_ordinary_private_company():
