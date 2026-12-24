@@ -46,6 +46,13 @@ def test_all_private_limited_rules_are_emitted_by_runtime_evaluator() -> None:
     for profile_name, profile in profiles.items():
         output = NLCRuleEngine(today=today).evaluate(profile, today=today)
         for flag in output.flags:
+            assert flag.detail["evidence_prerequisites"]["required_facts"], flag.rule_id
+            assert flag.detail["evidence_prerequisites"]["evidence_types"], flag.rule_id
+            assert flag.detail["evidence_prerequisites"]["mapping_status"] == (
+                "CANDIDATE_ONLY_NOT_AUTHENTICATED"
+            ), flag.rule_id
+            assert flag.detail["evidence_prerequisites"]["legal_approval"] is False
+            assert flag.detail["evidence_prerequisites"]["score_eligible"] is False
             assert flag.rule_id not in RJSC_OUT_OF_SCOPE_RULE_IDS, (
                 f"{profile_name} exposed out-of-scope rule {flag.rule_id}"
             )
