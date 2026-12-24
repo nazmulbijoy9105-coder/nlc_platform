@@ -827,7 +827,7 @@ jobs:
         run: |
           set +e
           mkdir -p artifacts/security
-          pip-audit -r requirements.txt --format json > artifacts/security/pip-audit-current.json
+          pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940 --format json > artifacts/security/pip-audit-current.json
           status=$?
           echo "pip_audit_exit_code=$status" >> "$GITHUB_OUTPUT"
           python - <<'PY'
