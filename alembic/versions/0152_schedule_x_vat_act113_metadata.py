@@ -31,6 +31,58 @@ _CHANGE_REASON = (
 )
 
 _DEFINITIONS = {
+    "AGM-003": {
+        "rule_name": "AGM Short Notice — Consent Verification",
+        "rule_type": "THRESHOLD",
+        "statutory_basis": (
+            "Section 85(1)(a), Companies Act 1994 (Bangladesh), as amended by "
+            "section 5 of Companies (Second Amendment) Act 2020 (Act No. 24 of 2020)"
+        ),
+        "description": (
+            "AGM notice was shorter than the post-2020 statutory 21-day notice "
+            "period. Shorter notice may be valid with written consent of all "
+            "members entitled to attend and vote. Do not classify as defective "
+            "unless absence of the required consent is verified; clear-day "
+            "counting and legal consequence remain subject to counsel review."
+        ),
+        "rule_condition": {
+            "check_fn": "check_agm_003",
+            "trigger": "notice_interval_below_21_days AND short_notice_consent_verified == True AND short_notice_consent_obtained == False",
+            "data_points": [
+                "notice_sent_date",
+                "agm_date",
+                "short_notice_consent_obtained",
+                "short_notice_consent_verified",
+                "short_notice_consent_evidence_ref",
+            ],
+        },
+    },
+    "AGM-004": {
+        "rule_name": "AGM Notice or Short-Notice Consent Missing",
+        "rule_type": "DEADLINE",
+        "statutory_basis": (
+            "Section 85(1)(a), Companies Act 1994 (Bangladesh), as amended by "
+            "section 5 of Companies (Second Amendment) Act 2020 (Act No. 24 of 2020)"
+        ),
+        "description": (
+            "No notice date is recorded before the AGM. A defect is confirmed "
+            "only where written short-notice consent from all members entitled "
+            "to attend and vote is verified absent; otherwise legal status "
+            "remains unknown. Clear-day counting and legal consequence remain "
+            "subject to counsel review."
+        ),
+        "rule_condition": {
+            "check_fn": "check_agm_004",
+            "trigger": "agm_scheduled_date_reached AND notice_sent_date IS NULL AND short_notice_consent_verified == True AND short_notice_consent_obtained == False",
+            "data_points": [
+                "agm_scheduled_date",
+                "notice_sent_date",
+                "short_notice_consent_obtained",
+                "short_notice_consent_verified",
+                "short_notice_consent_evidence_ref",
+            ],
+        },
+    },
     "AR-004": {
         "rule_name": "Schedule X Content and Private-Company Certificates",
         "rule_type": "THRESHOLD",
