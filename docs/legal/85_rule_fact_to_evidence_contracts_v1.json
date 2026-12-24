@@ -6598,5 +6598,439 @@
       "rescue_eligible": false
     }
   ],
-  "source_note": "Fact keys, evidence links and issuer procedures are extracted from the current workpack as candidate links. They are not promoted to verified contracts. The user's Part 2 rows are an additional proposal; several keys/IDs conflict with canonical rule semantics and must be reconciled before evaluator wiring."
+  "source_note": "Fact keys, evidence links and issuer procedures are extracted from the current workpack as candidate links. They are not promoted to verified contracts. The user's Part 2 rows are an additional proposal; several keys/IDs conflict with canonical rule semantics and must be reconciled before evaluator wiring.",
+  "proposed_fact_mappings": [
+    {
+      "fact_key": "incorporation_certificate_present",
+      "proposed_rule_id": "INC-001",
+      "evidence_type": "RJSC_CERTIFICATE_PDF",
+      "verification_source": "RJSC_REGISTER",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "INC-001 current rule is MoA/AoA registration status under s.23; certificate is evidence but does not prove the proposed s.5/6/9/11 formation mapping."
+    },
+    {
+      "fact_key": "memorandum_subscribers_count",
+      "proposed_rule_id": "INC-001",
+      "evidence_type": "MEMORANDUM_SCAN_AND_SUBSCRIBER_SIGNATURES",
+      "verification_source": "REGISTERED_MEMORANDUM_AND_RJSC_CERTIFIED_COPY",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "Candidate fact; verify minimum subscriber count against company type and original registered memorandum."
+    },
+    {
+      "fact_key": "memorandum_witnessed_by_two",
+      "proposed_rule_id": "INC-001",
+      "evidence_type": "MEMORANDUM_ATTESTATION_PAGE",
+      "verification_source": "REGISTERED_MEMORANDUM_AND_WITNESS_ATTESTATIONS",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "Candidate fact; verify exact statutory execution requirements and original document."
+    },
+    {
+      "fact_key": "name_not_deceptively_similar",
+      "proposed_rule_id": "INC-001",
+      "evidence_type": "RJSC_NAME_CLEARANCE_OR_SEARCH_REPORT",
+      "verification_source": "RJSC_NAME_SEARCH",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "Candidate fact; distinguish name clearance from final registration and later name changes."
+    },
+    {
+      "fact_key": "articles_adopted",
+      "proposed_rule_id": "INC-001",
+      "evidence_type": "ARTICLES_OF_ASSOCIATION_AND_ADOPTION_RESOLUTION",
+      "verification_source": "RJSC_REGISTERED_ARTICLES_AND_COMPANY_RESOLUTIONS",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "Candidate fact; match version effective on incorporation and later amendments."
+    },
+    {
+      "fact_key": "registered_office_address",
+      "proposed_rule_id": "INC-001",
+      "evidence_type": "FORM_I_AND_ADDRESS_PROOF",
+      "verification_source": "RJSC_FILING_AND_REGISTERED_OFFICE_RECORD",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "Candidate fact; later office changes map separately to OFF-001."
+    },
+    {
+      "fact_key": "director_count_minimum",
+      "proposed_rule_id": "INC-003",
+      "evidence_type": "FORM_XII_AND_REGISTER_OF_DIRECTORS",
+      "verification_source": "RJSC_RECORD_AND_VERIFIED_DIRECTOR_REGISTER",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "Canonical correction: minimum-director test belongs to INC-003, not DIR-001. Private subsidiary of public company may require different minimum."
+    },
+    {
+      "fact_key": "director_consent_obtained",
+      "proposed_rule_id": "DIR-007",
+      "evidence_type": "FORM_IX_AND_SIGNED_CONSENT",
+      "verification_source": "SIGNED_CONSENT_AND_RJSC_FILING",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "DIR-007 is a candidate identity; exact statutory basis and filing requirements remain unresolved."
+    },
+    {
+      "fact_key": "director_disqualification_check",
+      "proposed_rule_id": "DEF-001",
+      "evidence_type": "DIRECTOR_DECLARATION_AND_AUTHORITY_SEARCH",
+      "verification_source": "SIGNED_DECLARATION_PLUS_AUTHENTICATED_ORDERS_OR_REGISTERS",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "Disqualification is director-specific; declaration alone cannot prove absence of statutory disqualification."
+    },
+    {
+      "fact_key": "managing_director_appointed",
+      "proposed_rule_id": "DIR-010",
+      "evidence_type": "BOARD_RESOLUTION_AND_APPOINTMENT_LETTER",
+      "verification_source": "SIGNED_BOARD_MINUTES_AND_COMPANY_RECORDS",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "DIR-010 concerns MD term review; appointment fact alone does not establish a breach."
+    },
+    {
+      "fact_key": "director_shareholding_disclosed",
+      "proposed_rule_id": "DIR-005",
+      "evidence_type": "REGISTER_OF_DIRECTORS_SHAREHOLDINGS",
+      "verification_source": "STATUTORY_REGISTER_AND_RELEVANT_FILINGS",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "Candidate mapping only; distinguish shareholding register from disclosure of directors' interests."
+    },
+    {
+      "fact_key": "authorised_capital_declared",
+      "proposed_rule_id": "CAP-001",
+      "evidence_type": "REGISTERED_MEMORANDUM_AND_FORM_II",
+      "verification_source": "RJSC_CERTIFIED_MEMORANDUM_AND_FORM_II_ACK",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "Candidate fact; CAP-001 is capital increase/alteration, not a universal declaration-only breach."
+    },
+    {
+      "fact_key": "paid_up_capital_recorded",
+      "proposed_rule_id": "INC-004",
+      "evidence_type": "ALLOTMENT_REGISTER_BANK_STATEMENT_AND_RECEIPT",
+      "verification_source": "COMPANY_SHARE_REGISTER_AND_BANK_OR_PAYMENT_RECORD",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "INC-004 currently covers disputed paid-up/authorised mismatch; this fact alone is not an adverse finding."
+    },
+    {
+      "fact_key": "share_allotment_return_filed",
+      "proposed_rule_id": "SH-001",
+      "evidence_type": "FORM_XV_AND_RJSC_RECEIPT",
+      "verification_source": "RJSC_FILING_STATUS",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "Canonical correction: SH-001 uses Form XV under s.151, not CAP-002/Form XVI."
+    },
+    {
+      "fact_key": "register_of_members_maintained",
+      "proposed_rule_id": "REG-001",
+      "evidence_type": "REGISTER_OF_MEMBERS",
+      "verification_source": "COMPANY_STATUTORY_REGISTER_AND_INSPECTION_RECORD",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "Candidate fact; require completeness and period-specific register evidence."
+    },
+    {
+      "fact_key": "annual_summary_schedule_x_filed",
+      "proposed_rule_id": "AR-001",
+      "evidence_type": "SCHEDULE_X_ANNUAL_RETURN_AND_RJSC_RECEIPT",
+      "verification_source": "RJSC_FILING_RECORD",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "Candidate fact; separate annual-return filing clock from first/subsequent AGM clocks."
+    },
+    {
+      "fact_key": "private_company_certificate_attached",
+      "proposed_rule_id": "AR-001",
+      "evidence_type": "PRIVATE_COMPANY_NO_PUBLIC_INVITATION_CERTIFICATE",
+      "verification_source": "SIGNED_DIRECTOR_OR_OFFICER_CERTIFICATE_AND_RJSC_FILED_RETURN",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "Candidate fact; verify exact s.36(4) wording, signatory and required return attachment."
+    },
+    {
+      "fact_key": "no_public_invitation_declared",
+      "proposed_rule_id": "AR-001",
+      "evidence_type": "SECTION_36_4_CERTIFICATE",
+      "verification_source": "SIGNED_CERTIFICATE_AND_SUPPORTING_SHARE_ISSUE_RECORDS",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "Candidate fact; certificate statement is not conclusive without source and company record review."
+    },
+    {
+      "fact_key": "agm_held_within_statutory_period",
+      "proposed_rule_id": "AGM-001/AGM-002",
+      "evidence_type": "AGM_MINUTES_AND_RJSC_OR_COMPANY_RECORD",
+      "verification_source": "VERIFIED_AGM_HISTORY_AND_INCORPORATION_DATE",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "Split first AGM (AGM-001) from subsequent AGM (AGM-002); require complete AGM history and extension/court orders."
+    },
+    {
+      "fact_key": "agm_notice_14_days",
+      "proposed_rule_id": "AGM-003/AGM-004",
+      "evidence_type": "AGM_NOTICE_AND_DISPATCH_PROOF",
+      "verification_source": "NOTICE_AND_SERVICE_EVIDENCE",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "Correction: current s.85(1) notice period is 21 days, not 14; apply the exact amended provision and any valid short-notice consent."
+    },
+    {
+      "fact_key": "quorum_present_at_agm",
+      "proposed_rule_id": "AGM-005",
+      "evidence_type": "SIGNED_ATTENDANCE_REGISTER_AND_PROXY_RECORDS",
+      "verification_source": "MEMBER_REGISTER_ARTICLES_AND_ATTENDANCE_EVIDENCE",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "Candidate fact; calculate quorum using applicable statutory default and operative Articles."
+    },
+    {
+      "fact_key": "statutory_meeting_held",
+      "proposed_rule_id": "UNMAPPED_NO_CANONICAL_MTG_ID",
+      "evidence_type": "STATUTORY_REPORT_AND_FORM_VII",
+      "verification_source": "RJSC_FILING_AND_COMPANY_RECORD",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "No MTG-001 identity exists in current 85-rule catalogue; do not create or alias an ID without scope decision."
+    },
+    {
+      "fact_key": "special_resolution_filed_15_days",
+      "proposed_rule_id": "UNMAPPED_RESOLUTION_FILING_RULE",
+      "evidence_type": "FORM_VIII_AND_RJSC_RECEIPT",
+      "verification_source": "RJSC_FILING_STATUS",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "Likely s.88/Form VIII; no RES-001 exists in current catalogue. Separate resolution filing from allotment and charges."
+    },
+    {
+      "fact_key": "minutes_signed_by_chairman",
+      "proposed_rule_id": "AGM-006",
+      "evidence_type": "MINUTE_BOOK_AND_CHAIRMAN_SIGNATURE",
+      "verification_source": "ORIGINAL_COMPANY_MINUTE_BOOK",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "Candidate fact for minutes; check s.89 and meeting type; do not map to general meeting notice."
+    },
+    {
+      "fact_key": "books_of_account_maintained",
+      "proposed_rule_id": "ACC-003",
+      "evidence_type": "GENERAL_LEDGER_TRIAL_BALANCE_CASHBOOK_AND_VOUCHERS",
+      "verification_source": "ACCOUNTING_SYSTEM_AND_COMPANY_RECORDS",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "Canonical correction: books-of-account rule is ACC-003 under s.181; ACC-001 is accounts not presented at AGM."
+    },
+    {
+      "fact_key": "books_retained_12_years",
+      "proposed_rule_id": "ACC-003",
+      "evidence_type": "ACCOUNTING_ARCHIVE_VOUCHERS_AND_RETENTION_LOG",
+      "verification_source": "SYSTEM_AUDIT_AND_PHYSICAL_ARCHIVE_INSPECTION",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "Candidate fact; retention period and shorter-company-life rule require exact s.181(5) treatment."
+    },
+    {
+      "fact_key": "balance_sheet_prepared",
+      "proposed_rule_id": "ACC-001/ACC-002",
+      "evidence_type": "SIGNED_BALANCE_SHEET_AND_BOARD_APPROVAL",
+      "verification_source": "BOARD_RECORDS_AND_AUDITOR_SIGNED_ACCOUNTS",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "Preparation/presentation and Registrar filing are separate statutory tests."
+    },
+    {
+      "fact_key": "profit_loss_prepared",
+      "proposed_rule_id": "ACC-001/ACC-002",
+      "evidence_type": "SIGNED_PROFIT_AND_LOSS_ACCOUNT",
+      "verification_source": "BOARD_RECORDS_AND_AUDITOR_SIGNED_ACCOUNTS",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "Preparation/presentation and Registrar filing are separate statutory tests."
+    },
+    {
+      "fact_key": "auditor_appointed_in_agm",
+      "proposed_rule_id": "AUD-004/AUD-005",
+      "evidence_type": "AGM_APPOINTMENT_RESOLUTION_AND_WRITTEN_CONSENT",
+      "verification_source": "AGM_MINUTES_AND_AUDITOR_RECORDS",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "AUD-001 is first auditor within one month; AGM appointment/reappointment maps to distinct existing auditor rules."
+    },
+    {
+      "fact_key": "auditor_remuneration_fixed",
+      "proposed_rule_id": "UNMAPPED_AUDITOR_REMUNERATION_OBLIGATION",
+      "evidence_type": "AGM_RESOLUTION_OR_VALID_AUTHORITY_DECISION",
+      "verification_source": "MINUTES_AND_REMUNERATION_APPROVAL_RECORD",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "Do not map remuneration to AUD-001 without separate canonical rule definition and approved legal scope."
+    },
+    {
+      "fact_key": "auditor_not_disqualified",
+      "proposed_rule_id": "AUD-004/AUD-005_REVIEW_PLUS_S212",
+      "evidence_type": "AUDITOR_DECLARATION_AND_ICAB_STATUS",
+      "verification_source": "ICAB_REGISTER_AND_COMPANY_OFFICER_RELATIONSHIP_RECORDS",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "Section 212 qualification/disqualification is a separate eligibility test; candidate crosswalk needs legal review."
+    },
+    {
+      "fact_key": "audited_accounts_filed_30_days",
+      "proposed_rule_id": "ACC-002",
+      "evidence_type": "BALANCE_SHEET_P_AND_L_AND_RJSC_RECEIPTS",
+      "verification_source": "RJSC_FILING_RECORD",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "Canonical correction: ACC-002 is Registrar filing under s.190; 30-day trigger and private-company separate filing must be encoded."
+    },
+    {
+      "fact_key": "board_report_attached",
+      "proposed_rule_id": "ACC-002",
+      "evidence_type": "SIGNED_BOARD_REPORT_AND_STATUTORY_ACCOMPANYING_DOCUMENTS",
+      "verification_source": "BOARD_APPROVAL_AND_RJSC_FILED_ACCOUNTS",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "Candidate evidence; verify whether report is required in the applicable company and filing context."
+    },
+    {
+      "fact_key": "charge_created",
+      "proposed_rule_id": "CAP-002",
+      "evidence_type": "EXECUTED_CHARGE_INSTRUMENT_AND_FORM_XVIII",
+      "verification_source": "CHARGE_INSTRUMENT_AND_RJSC_FILING",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "Canonical correction: charge creation/registration within 21 days is CAP-002 under s.159; CHG-001 concerns satisfaction."
+    },
+    {
+      "fact_key": "charge_registered_21_days",
+      "proposed_rule_id": "CAP-002",
+      "evidence_type": "RJSC_FORM_XVIII_ACKNOWLEDGEMENT",
+      "verification_source": "RJSC_REGISTER_AND_FILING_ACK",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "Candidate fact; establish registrability and creation date before deadline evaluation."
+    },
+    {
+      "fact_key": "register_of_charges_maintained",
+      "proposed_rule_id": "REG-002",
+      "evidence_type": "REGISTER_OF_CHARGES",
+      "verification_source": "COMPANY_STATUTORY_REGISTER_AND_INSPECTION",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "Candidate fact; distinguish internal register maintenance from Registrar registration."
+    },
+    {
+      "fact_key": "annual_return_filed_21_days",
+      "proposed_rule_id": "AR-001",
+      "evidence_type": "SCHEDULE_X_AND_RJSC_FILING_RECEIPT",
+      "verification_source": "RJSC_FILING_STATUS",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "Candidate fact; verify exact s.36 filing period and event anchor against operative Act text."
+    },
+    {
+      "fact_key": "late_filing_fee_paid",
+      "proposed_rule_id": "AR-001",
+      "evidence_type": "RJSC_LATE_FEE_RECEIPT",
+      "verification_source": "RJSC_PORTAL_AND_TREASURY_OR_BANK_RECEIPT",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "Fee payment does not by itself establish timely filing or cure all consequences; record separate dates."
+    },
+    {
+      "fact_key": "default_notice_received",
+      "proposed_rule_id": "UNMAPPED_NO_PEN_001_ID",
+      "evidence_type": "RJSC_DEFAULT_NOTICE_AND_SERVICE_PROOF",
+      "verification_source": "AUTHENTICATED_RJSC_CORRESPONDENCE",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "No PEN-001 exists in the canonical 85; a notice is an event/evidence, not itself a penalty determination."
+    },
+    {
+      "fact_key": "fine_paid",
+      "proposed_rule_id": "UNMAPPED_NO_PEN_001_ID",
+      "evidence_type": "TREASURY_CHALLAN_AND_BANK_RECEIPT",
+      "verification_source": "TREASURY_OR_BANK_VERIFICATION",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "Payment evidence must be tied to the correct assessed penalty, liable person, period and receipt."
+    },
+    {
+      "fact_key": "officer_liability_exposure",
+      "proposed_rule_id": "UNMAPPED_NO_PEN_001_ID",
+      "evidence_type": "LEGAL_MEMORANDUM_AND_PRIMARY_ORDERS",
+      "verification_source": "INDEPENDENT_COUNSEL_REVIEW_AND_AUTHORITY_RECORDS",
+      "missing_or_unknown_outcome": "NOT_EVALUATED",
+      "mapping_status": "CANDIDATE_REQUIRES_CANONICAL_AND_LEGAL_REVIEW",
+      "reconciliation_note": "Legal exposure is not a simple company fact; no adverse outcome without statutory elements and responsible-person proof."
+    }
+  ],
+  "proposed_fact_mapping_summary": {
+    "provided_rows": 41,
+    "accepted_as_candidate_only": 41,
+    "canonical_rule_ids_changed": 0,
+    "unmapped_or_split_items": [
+      {
+        "fact_key": "agm_held_within_statutory_period",
+        "proposed_rule_id": "AGM-001/AGM-002"
+      },
+      {
+        "fact_key": "agm_notice_14_days",
+        "proposed_rule_id": "AGM-003/AGM-004"
+      },
+      {
+        "fact_key": "statutory_meeting_held",
+        "proposed_rule_id": "UNMAPPED_NO_CANONICAL_MTG_ID"
+      },
+      {
+        "fact_key": "special_resolution_filed_15_days",
+        "proposed_rule_id": "UNMAPPED_RESOLUTION_FILING_RULE"
+      },
+      {
+        "fact_key": "balance_sheet_prepared",
+        "proposed_rule_id": "ACC-001/ACC-002"
+      },
+      {
+        "fact_key": "profit_loss_prepared",
+        "proposed_rule_id": "ACC-001/ACC-002"
+      },
+      {
+        "fact_key": "auditor_appointed_in_agm",
+        "proposed_rule_id": "AUD-004/AUD-005"
+      },
+      {
+        "fact_key": "auditor_remuneration_fixed",
+        "proposed_rule_id": "UNMAPPED_AUDITOR_REMUNERATION_OBLIGATION"
+      },
+      {
+        "fact_key": "auditor_not_disqualified",
+        "proposed_rule_id": "AUD-004/AUD-005_REVIEW_PLUS_S212"
+      },
+      {
+        "fact_key": "default_notice_received",
+        "proposed_rule_id": "UNMAPPED_NO_PEN_001_ID"
+      },
+      {
+        "fact_key": "fine_paid",
+        "proposed_rule_id": "UNMAPPED_NO_PEN_001_ID"
+      },
+      {
+        "fact_key": "officer_liability_exposure",
+        "proposed_rule_id": "UNMAPPED_NO_PEN_001_ID"
+      }
+    ],
+    "important_corrections": [
+      "ACC-001 is financial statements not presented; books of account is ACC-003.",
+      "Share allotment filing is SH-001/Form XV, not CAP-002/Form XVI.",
+      "Charge creation/registration is CAP-002/Form XVIII; CHG-001 is charge satisfaction.",
+      "First AGM and subsequent AGM are AGM-001 and AGM-002; notice and quorum are separate rules.",
+      "Current s.85 AGM notice is 21 days, not 14 days, subject to statutory exceptions/consent.",
+      "No MTG-001, RES-001, RET-001, ANN-001 or PEN-001 identity exists in the current canonical 85-rule catalogue."
+    ]
+  }
 }
