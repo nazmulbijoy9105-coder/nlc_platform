@@ -13,7 +13,7 @@ prima facie evidence.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Tuple
+from typing import Any, Tuple
 
 @dataclass(frozen=True)
 class EvidenceMapping:
@@ -28,7 +28,7 @@ class EvidenceMapping:
 # separate from EVIDENCE_REGISTRY: it records candidate fact/evidence links
 # without asserting that a document is legally sufficient, authentic, or
 # capable of proving compliance/non-compliance.
-RULE_EVIDENCE_PREREQUISITES: dict[str, dict[str, object]] = {
+RULE_EVIDENCE_PREREQUISITES: dict[str, dict[str, Any]] = {
     "ACC-001": {
         "required_facts": ["agm_held","financial_statements_presented"],
         "evidence_types": ["AGM_MINUTES","AGM_NOTICE_MINUTES_ATTENDANCE_REGISTER_AND_ARTICLES","AUDITED_ACCOUNTS","AUDITOR_APPOINTMENT_AUDIT_REPORT_AND_FINANCIAL_STATEMENTS","FINANCIAL_STATEMENTS_NOT_PRESENTED"],
