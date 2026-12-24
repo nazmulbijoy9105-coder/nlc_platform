@@ -586,6 +586,26 @@ class TestAnnualReturnRules:
         assert "above fifty" in " ".join(flag.detail.get("missing", []))
         assert flag.score_impact == 0
 
+    def test_AR004_excess_member_count_must_share_the_filed_return_evidence(self, rule_engine, build_profile):
+        profile = self._verify_schedule_x(self._verify_share_capital(build_profile(
+            annual_return_filed=True,
+            annual_return_content_complete=True,
+            annual_return_signatory_certification_present=True,
+            private_company_public_invitation_certificate_attached=True,
+            annual_return_disclosed_member_count=51,
+            private_company_excess_members_exclusion_certificate_attached=False,
+        )))
+        context = dict(profile.verified_fact_context or {})
+        context["annual_return_disclosed_member_count"] = {
+            "document_id": "other-register",
+            "source_reference": "OTHER-RETURN-2025",
+        }
+        profile.verified_fact_context = context
+        flag = next(flag for flag in rule_engine.evaluate(profile).flags if flag.rule_id == "AR-004")
+        assert flag.state == RuleState.UNKNOWN
+        assert flag.eval_state == "UNKNOWN"
+        assert flag.score_impact == 0
+
     def test_AR004_requires_filing_and_content_facts_from_same_source(self, rule_engine, build_profile):
         profile = self._verify_schedule_x(self._verify_share_capital(build_profile(
             annual_return_filed=True,
