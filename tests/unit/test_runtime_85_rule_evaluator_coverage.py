@@ -59,6 +59,17 @@ def test_all_private_limited_rules_are_emitted_by_runtime_evaluator() -> None:
                 assert flag.score_impact == 0
                 assert flag.conditional_applies is False
                 assert flag.is_black_override is False
+                assert flag.detail["private_limited_applicability"]["status"] == (
+                    "CONDITIONAL_CANDIDATE_UNVERIFIED"
+                )
+                assert flag.detail["private_limited_applicability"]["assessment_eligible"] is False
+                assert flag.detail["private_limited_applicability"]["decision_status"] == (
+                    "CONDITIONAL_CANDIDATE_UNVERIFIED"
+                )
+                assert flag.detail["score_eligible"] is False
+                assert flag.detail["risk_eligible"] is False
+                assert flag.detail["rescue_eligible"] is False
+                assert flag.detail["release_eligible"] is False
             emitted_by.setdefault(flag.rule_id, set()).add(profile_name)
 
     emitted = set(emitted_by)
