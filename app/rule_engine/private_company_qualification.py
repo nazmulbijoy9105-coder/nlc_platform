@@ -98,18 +98,6 @@ def assess_private_company_qualification(
             evidence_references=(evidence.company_type_evidence_ref,),
         )
 
-    if evidence.is_private_subsidiary_of_public_company:
-        return PrivateCompanyQualification(
-            QualificationState.OUT_OF_SCOPE,
-            "Companies Act 1994, sections 2(1)(p)-(q) and 90(1)",
-            True,
-            "The company is a private subsidiary of a public company; route it through the applicable public-company treatment and director threshold.",
-            evidence_references=(
-                evidence.company_type_evidence_ref,
-                evidence.subsidiary_status_evidence_ref,
-            ),
-        )
-
     required = (
         (evidence.articles_transfer_restriction, evidence.transfer_restriction_verified, evidence.transfer_restriction_evidence_ref),
         (evidence.articles_member_limit_50, evidence.member_limit_verified, evidence.member_limit_evidence_ref),
@@ -173,7 +161,7 @@ def assess_private_company_qualification(
             QualificationState.NOT_SATISFIED_CANDIDATE,
             "Companies Act 1994, section 2(1)(q)(i)-(iii)",
             True,
-            "At least one private-company constitutional limb or the adjusted 50-member ceiling is not satisfied. Counsel must assess the legal consequence and any cure; this is not an automatic reclassification or penalty.",
+            "At least one private-company constitutional limb or the adjusted 50-member ceiling is not satisfied. Counsel must assess the legal consequence and any cure; this is not an automatic reclassification or penalty."
             counted_members=counted_members,
             evidence_references=refs,
         )
@@ -182,7 +170,15 @@ def assess_private_company_qualification(
         QualificationState.SATISFIED_CANDIDATE,
         "Companies Act 1994, section 2(1)(q)(i)-(iii)",
         True,
-        "The three Articles restrictions and adjusted member ceiling are supported by verified records. This remains a candidate status pending counsel review and is not a public-company classification opinion.",
+        (
+            "The three Articles restrictions and adjusted member ceiling are supported by verified records. "
+            "This remains a candidate status pending counsel review. "
+            + (
+                "The entity is also a private subsidiary of a public company, so the s.90(1) three-director threshold must be applied. "
+                if evidence.is_private_subsidiary_of_public_company
+                else ""
+            )
+        ),
         counted_members=counted_members,
         evidence_references=refs,
     )
