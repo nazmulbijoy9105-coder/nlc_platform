@@ -1,8 +1,11 @@
 from app.rule_engine.labour_applicability import (
+    LabourEmploymentClass,
     LabourEstablishmentScope,
     LabourWorkerEvidence,
     LabourWorkerStatus,
+    ServiceBookApplicability,
     classify_labour_worker,
+    service_book_applicability,
 )
 
 
@@ -105,3 +108,26 @@ def test_missing_wage_or_work_category_evidence_is_unknown():
 def test_unrecognised_work_category_is_not_guessed_from_title():
     result = classify_labour_worker(_evidence(work_category="CHIEF_EXECUTIVE"))
     assert result.status is LabourWorkerStatus.UNKNOWN
+
+
+def test_service_book_is_exempt_for_apprentice_substitute_and_casual_workers():
+    for worker_class in (
+        LabourEmploymentClass.APPRENTICE,
+        LabourEmploymentClass.SUBSTITUTE,
+        LabourEmploymentClass.CASUAL,
+    ):
+        assert service_book_applicability(worker_class) is ServiceBookApplicability.EXEMPT_UNDER_SECTION_6_9
+
+
+def test_service_book_applies_to_other_classified_workers():
+    for worker_class in (
+        LabourEmploymentClass.TEMPORARY,
+        LabourEmploymentClass.PROBATIONER,
+        LabourEmploymentClass.PERMANENT,
+        LabourEmploymentClass.SEASONAL,
+    ):
+        assert service_book_applicability(worker_class) is ServiceBookApplicability.APPLIES
+
+
+def test_unknown_worker_class_does_not_assume_service_book_duty_or_exemption():
+    assert service_book_applicability(LabourEmploymentClass.UNKNOWN) is ServiceBookApplicability.UNKNOWN
