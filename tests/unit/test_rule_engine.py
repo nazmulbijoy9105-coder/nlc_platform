@@ -2043,6 +2043,20 @@ class TestVerdictRegression:
         output = rule_engine.evaluate(profile, today=date(2026, 10, 1))
         assert_flag_triggered(output, "TAX-003")
 
+
+    def test_tax003_review_is_not_suppressed_by_missing_tin(self, rule_engine, build_profile):
+        profile = build_profile(
+            tin_obtained=False,
+            tax_return_filed_for_current_fy=False,
+            financial_year_end=date(2025, 6, 30),
+        )
+        output = rule_engine.evaluate(profile, today=date(2026, 10, 1))
+        flag = next(flag for flag in output.flags if flag.rule_id == "TAX-003")
+        assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
+        assert flag.eval_state == "UNKNOWN"
+        assert flag.severity == Severity.NOT_EVALUATED
+        assert flag.score_impact == 0
+
     def test_out_of_scope_trade_license_red_finding_cannot_escalate_rjsc_band(
         self, monkeypatch, rule_engine, build_profile
     ):
