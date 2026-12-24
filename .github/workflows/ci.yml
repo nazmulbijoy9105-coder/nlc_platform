@@ -856,6 +856,19 @@ jobs:
               print("::error::pip-audit report has no dependency inventory; refusing to accept an empty audit.")
               sys.exit(1)
 
+          def canon(name):
+              # PEP 503 canonical name: collapse [-_.]+ to - and lowercase
+              return re.sub(r"[-_.]+", "-", str(name or "")).lower()
+
+          def marker_allows(marker):
+              if not marker:
+                  return True
+              try:
+                  from packaging.markers import Marker
+                  return Marker(marker).evaluate()
+              except Exception:
+                  return True
+
           def parse_requirements(paths, seen=None):
               if seen is None:
                   seen = set()
@@ -874,17 +887,24 @@ jobs:
                           continue
                       if line.startswith("-"):
                           continue
-                      # Skip environment-marker-only pins (e.g. sys_platform!=...)
+                      # Honor environment markers — if the marker excludes this
+                      # environment, pip-audit correctly won't resolve it, so we
+                      # must not expect it in the resolved inventory either.
+                      marker = None
                       if ";" in line:
-                          line = line.split(";", 1)[0].strip()
+                          line, marker = line.split(";", 1)
+                          line = line.strip()
+                          marker = marker.strip()
+                      if not marker_allows(marker):
+                          continue
                       m = re.match(r"^([A-Za-z0-9_.-]+)(?:\[[^\]]+\])?==([^\s;]+)", line)
                       if m:
-                          pins[m.group(1).lower().replace("_", "-")] = m.group(2)
+                          pins[canon(m.group(1))] = m.group(2)
               return pins
 
           pins = parse_requirements(["requirements.txt"])
           resolved = {
-              str(dep.get("name") or "").lower().replace("_", "-"): str(dep.get("version") or "")
+              canon(dep.get("name")): str(dep.get("version") or "")
               for dep in deps
           }
 
