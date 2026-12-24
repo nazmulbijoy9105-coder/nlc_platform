@@ -221,3 +221,40 @@ def test_private_limited_applicability_registry_reconciles_all_85_scope_classes(
         assert row["private_limited_applicability_status"] == "OUT_OF_RJSC_SCOPE"
         assert row["assessment_eligible"] is False
 
+
+
+def test_26_unresolved_applicability_policies_expose_candidate_inputs_without_promotion():
+    from canonical_architecture.applicability_model import (
+        APPLICABILITY_REGISTRY,
+        UNRESOLVED_APPLICABILITY_RULE_IDS,
+        applicability_assessment_for,
+    )
+
+    expected = {
+        "AGM-001", "AR-002", "AR-003", "AR-004", "AUD-001", "AUD-002",
+        "AUD-003", "AUD-004", "AUD-005", "BNK-001", "BNK-002", "BNK-003",
+        "BSEC-001", "DIR-005", "DIR-006", "ESC-003", "ESC-004", "ESC-005",
+        "FX-001", "INC-006", "SH-002", "SH-003", "TAX-001", "TR-004",
+        "TR-005", "TR-006",
+    }
+    assert UNRESOLVED_APPLICABILITY_RULE_IDS == expected
+    for rule_id in expected:
+        policy = APPLICABILITY_REGISTRY[rule_id]
+        result = applicability_assessment_for(rule_id)
+        assert policy.conditions == (), rule_id
+        assert policy.required_facts, rule_id
+        assert policy.evidence_requirements, rule_id
+        assert result["status"] == "CONDITIONAL_CANDIDATE_UNVERIFIED", rule_id
+        assert result["applicability_verified"] is False, rule_id
+        assert result["assessment_eligible"] is False, rule_id
+        assert set(result["candidate_fact_inputs"]) == set(policy.required_facts), rule_id
+        assert set(result["candidate_evidence_requirements"]) == set(policy.evidence_requirements), rule_id
+
+
+def test_unknown_applicability_rule_fails_closed():
+    from canonical_architecture.applicability_model import applicability_assessment_for
+
+    result = applicability_assessment_for("UNKNOWN-999")
+    assert result["status"] == "UNASSESSED"
+    assert result["applicability_verified"] is False
+    assert result["assessment_eligible"] is False
