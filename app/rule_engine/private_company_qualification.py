@@ -1,0 +1,171 @@
+"""Non-scoring private-company qualification checks.
+
+These checks assess the constitutional conditions in Companies Act 1994
+section 2(1)(q) separately from the minimum-member incorporation requirement
+in section 5 and the later shortfall consequence in section 222. They are
+candidate legal-review outputs, not statutory breach or scoring decisions.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from enum import Enum
+
+
+class QualificationState(str, Enum):
+    SATISFIED_CANDIDATE = "SATISFIED_CANDIDATE"
+    NOT_SATISFIED_CANDIDATE = "NOT_SATISFIED_CANDIDATE"
+    UNKNOWN = "UNKNOWN"
+    OUT_OF_SCOPE = "OUT_OF_SCOPE"
+
+
+class IncorporationMembershipState(str, Enum):
+    SATISFIED_CANDIDATE = "SATISFIED_CANDIDATE"
+    NOT_SATISFIED_CANDIDATE = "NOT_SATISFIED_CANDIDATE"
+    UNKNOWN = "UNKNOWN"
+
+
+@dataclass(frozen=True)
+class PrivateCompanyEvidence:
+    company_type: str | None
+    company_type_verified: bool
+    company_type_evidence_ref: str | None
+    articles_transfer_restriction: bool | None
+    transfer_restriction_verified: bool
+    transfer_restriction_evidence_ref: str | None
+    articles_member_limit_50: bool | None
+    member_limit_verified: bool
+    member_limit_evidence_ref: str | None
+    total_current_members: int | None
+    total_members_verified: bool
+    total_members_evidence_ref: str | None
+    excluded_employee_members: int | None
+    excluded_members_verified: bool
+    excluded_members_evidence_ref: str | None
+    articles_prohibit_public_invitation: bool | None
+    public_invitation_clause_verified: bool
+    public_invitation_clause_evidence_ref: str | None
+
+
+@dataclass(frozen=True)
+class PrivateCompanyQualification:
+    state: QualificationState
+    legal_basis: str
+    review_required: bool
+    reason: str
+    counted_members: int | None = None
+    evidence_references: tuple[str, ...] = ()
+
+
+def assess_private_company_qualification(
+    evidence: PrivateCompanyEvidence,
+) -> PrivateCompanyQualification:
+    """Assess only the three s.2(1)(q) constitutional limbs and 50-member cap."""
+    if not evidence.company_type_verified or not evidence.company_type_evidence_ref:
+        return PrivateCompanyQualification(
+            QualificationState.UNKNOWN,
+            "Companies Act 1994, section 2(1)(q)",
+            True,
+            "The registered company type has not been verified from an RJSC source.",
+        )
+
+    company_type = (evidence.company_type or "").strip().upper()
+    if company_type not in {"PRIVATE_LIMITED", "PRIVATE_COMPANY"}:
+        return PrivateCompanyQualification(
+            QualificationState.OUT_OF_SCOPE,
+            "Companies Act 1994, section 2(1)(q)",
+            True,
+            "The verified entity type is not a private company; apply the correct company-type rules.",
+            evidence_references=(evidence.company_type_evidence_ref,),
+        )
+
+    required = (
+        (evidence.articles_transfer_restriction, evidence.transfer_restriction_verified, evidence.transfer_restriction_evidence_ref),
+        (evidence.articles_member_limit_50, evidence.member_limit_verified, evidence.member_limit_evidence_ref),
+        (evidence.articles_prohibit_public_invitation, evidence.public_invitation_clause_verified, evidence.public_invitation_clause_evidence_ref),
+        (evidence.total_current_members is not None, evidence.total_members_verified, evidence.total_members_evidence_ref),
+        (evidence.excluded_employee_members is not None, evidence.excluded_members_verified, evidence.excluded_members_evidence_ref),
+    )
+    if any(value is None or not verified or not reference for value, verified, reference in required):
+        return PrivateCompanyQualification(
+            QualificationState.UNKNOWN,
+            "Companies Act 1994, section 2(1)(q)",
+            True,
+            "One or more s.2(1)(q) Articles clauses or member-count facts lack verified source evidence.",
+            evidence_references=tuple(
+                ref for ref in (
+                    evidence.company_type_evidence_ref,
+                    evidence.transfer_restriction_evidence_ref,
+                    evidence.member_limit_evidence_ref,
+                    evidence.total_members_evidence_ref,
+                    evidence.excluded_members_evidence_ref,
+                    evidence.public_invitation_clause_evidence_ref,
+                ) if ref
+            ),
+        )
+
+    assert evidence.total_current_members is not None
+    assert evidence.excluded_employee_members is not None
+    if (
+        evidence.total_current_members < 0
+        or evidence.excluded_employee_members < 0
+        or evidence.excluded_employee_members > evidence.total_current_members
+    ):
+        return PrivateCompanyQualification(
+            QualificationState.UNKNOWN,
+            "Companies Act 1994, section 2(1)(q)(ii)",
+            True,
+            "The member-count reconciliation is internally inconsistent; do not calculate the statutory cap.",
+        )
+
+    counted_members = evidence.total_current_members - evidence.excluded_employee_members
+    failed_limb = (
+        evidence.articles_transfer_restriction is False
+        or evidence.articles_member_limit_50 is False
+        or evidence.articles_prohibit_public_invitation is False
+        or counted_members > 50
+    )
+    refs = tuple(
+        ref for ref in (
+            evidence.company_type_evidence_ref,
+            evidence.transfer_restriction_evidence_ref,
+            evidence.member_limit_evidence_ref,
+            evidence.total_members_evidence_ref,
+            evidence.excluded_members_evidence_ref,
+            evidence.public_invitation_clause_evidence_ref,
+        ) if ref
+    )
+    if failed_limb:
+        return PrivateCompanyQualification(
+            QualificationState.NOT_SATISFIED_CANDIDATE,
+            "Companies Act 1994, section 2(1)(q)(i)-(iii)",
+            True,
+            "At least one private-company constitutional limb or the adjusted 50-member ceiling is not satisfied. Counsel must assess the legal consequence and any cure; this is not an automatic reclassification or penalty.",
+            counted_members=counted_members,
+            evidence_references=refs,
+        )
+
+    return PrivateCompanyQualification(
+        QualificationState.SATISFIED_CANDIDATE,
+        "Companies Act 1994, section 2(1)(q)(i)-(iii)",
+        True,
+        "The three Articles restrictions and adjusted member ceiling are supported by verified records. This remains a candidate status pending counsel review and is not a public-company classification opinion.",
+        counted_members=counted_members,
+        evidence_references=refs,
+    )
+
+
+def assess_initial_private_membership(
+    member_count_at_incorporation: int | None,
+    verified: bool,
+    evidence_ref: str | None,
+) -> IncorporationMembershipState:
+    """Section 5 incorporation minimum; distinct from section 222 later shortfall."""
+    if not verified or not evidence_ref or member_count_at_incorporation is None:
+        return IncorporationMembershipState.UNKNOWN
+    if member_count_at_incorporation < 0:
+        return IncorporationMembershipState.UNKNOWN
+    return (
+        IncorporationMembershipState.SATISFIED_CANDIDATE
+        if member_count_at_incorporation >= 2
+        else IncorporationMembershipState.NOT_SATISFIED_CANDIDATE
+    )
