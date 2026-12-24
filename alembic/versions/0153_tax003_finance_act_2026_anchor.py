@@ -40,9 +40,9 @@ _DEFINITION = {
     ),
     "description": (
         "For non-individual taxpayers, verify the s.170(2) deadline: 15th day "
-        "of the ninth month after income-year end, or the following 15 September if that date would otherwise be earlier; check "
-        "following 15 extensions and "
-        "taxpayer classification."
+        "of the ninth month after income-year end, or the following 15 September "
+        "if that date would otherwise be earlier; check holiday roll-forward, "
+        "extensions and taxpayer classification."
     ),
     "rule_condition": {
         "check_fn": "check_tax_003",
