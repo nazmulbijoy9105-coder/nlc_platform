@@ -75,6 +75,16 @@ def assess_private_company_qualification(
             "The registered company type has not been verified from an RJSC source.",
         )
 
+    company_type = (evidence.company_type or "").strip().upper()
+    if company_type not in {"PRIVATE_LIMITED", "PRIVATE_COMPANY"}:
+        return PrivateCompanyQualification(
+            QualificationState.OUT_OF_SCOPE,
+            "Companies Act 1994, section 2(1)(q)",
+            True,
+            "The verified entity type is not a private company; apply the correct company-type rules.",
+            evidence_references=(evidence.company_type_evidence_ref,),
+        )
+
     if (
         evidence.is_private_subsidiary_of_public_company is None
         or not evidence.subsidiary_status_verified
@@ -98,16 +108,6 @@ def assess_private_company_qualification(
                 evidence.company_type_evidence_ref,
                 evidence.subsidiary_status_evidence_ref,
             ),
-        )
-
-    company_type = (evidence.company_type or "").strip().upper()
-    if company_type not in {"PRIVATE_LIMITED", "PRIVATE_COMPANY"}:
-        return PrivateCompanyQualification(
-            QualificationState.OUT_OF_SCOPE,
-            "Companies Act 1994, section 2(1)(q)",
-            True,
-            "The verified entity type is not a private company; apply the correct company-type rules.",
-            evidence_references=(evidence.company_type_evidence_ref,),
         )
 
     required = (
