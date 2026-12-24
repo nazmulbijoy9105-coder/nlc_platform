@@ -57,12 +57,13 @@ def validate_rescue_engine_output(
     has_engine_company_id = (
         evaluated_company_id is not None and bool(str(evaluated_company_id).strip())
     )
-    if (
-        expected_company_id is not None
-        and has_engine_company_id
-        and str(evaluated_company_id) != str(expected_company_id)
-    ):
-        raise PermissionError("Rescue evaluation company does not match the requested tenant.")
+    if expected_company_id is not None:
+        if not has_engine_company_id:
+            raise PermissionError(
+                "Rescue evaluation is missing the company identity required for tenant binding."
+            )
+        if str(evaluated_company_id) != str(expected_company_id):
+            raise PermissionError("Rescue evaluation company does not match the requested tenant.")
 
     score = getattr(engine_output, "score_breakdown", None)
     final_score = getattr(score, "final_score", None)
