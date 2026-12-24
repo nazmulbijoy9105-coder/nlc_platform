@@ -201,6 +201,15 @@ jobs:
               pinned_versions[package] = version
           summary["pinned_requirement_count"] = len(pinned_versions)
 
+          # Known intentional transitive-only packages — see base commit 79aeefff
+          # "keep transitive SBOM libraries out of direct dev pins". These are
+          # transitive deps of cyclonedx-python-lib (SBOM), not direct pins.
+          ALLOWED_TRANSITIVE_ONLY = frozenset({
+              "boolean-py",
+              "defusedxml",
+              "py-serializable",
+          })
+          
           for name in ("pypi", "osv"):
               path = root / f"pip-audit-{name}.json"
               if not path.is_file() or not path.stat().st_size:
@@ -233,6 +242,8 @@ jobs:
               }
               for package, actual in versions.items():
                   if package not in pinned_versions:
+                      if package in ALLOWED_TRANSITIVE_ONLY:
+                          continue
                       summary["errors"].append(
                           f"{name}: resolved package {package} has no active exact requirements pin"
                       )
