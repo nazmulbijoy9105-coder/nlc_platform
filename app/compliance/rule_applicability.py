@@ -112,6 +112,17 @@ def evaluate_rule_applicability(
             "exceptions": [],
         }
 
+    if getattr(policy, "applicability_unresolved", False) is True:
+        return {
+            "status": "UNKNOWN",
+            "reason": "RULE_SPECIFIC_APPLICABILITY_UNRESOLVED",
+            "policy_version": APPLICABILITY_POLICY_VERSION,
+            "fact_evidence": [],
+            "scope": list(policy.applies_to),
+            "conditions": list(policy.conditions),
+            "exceptions": list(policy.exceptions),
+        }
+
     # Resolve verified company-type exclusions before requiring predicates
     # that can only exist for an in-scope company class.
     if "ALL" not in policy.applies_to:
