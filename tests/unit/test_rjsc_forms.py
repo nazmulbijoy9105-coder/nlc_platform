@@ -1,5 +1,9 @@
 """RJSC Forms tests."""
 
+import asyncio
+from datetime import date
+from unittest.mock import AsyncMock, Mock
+
 class TestRJSCForms:
     def test_form_reference_has_all_forms(self):
         from app.models.rjsc_forms import RJSC_FORMS_REFERENCE
@@ -75,3 +79,33 @@ class TestRJSCForms:
         from app.models.rjsc_forms import RJSC_FORMS_REFERENCE
         for form in RJSC_FORMS_REFERENCE:
             assert "deadline_days" in form
+
+    def test_form_ix_separates_statutory_deadline_from_rjsc_form_cross_reference(self):
+        from app.models.rjsc_forms import RJSC_FORMS_REFERENCE
+
+        form = next(f for f in RJSC_FORMS_REFERENCE if f["form_code"] == "FORM_IX")
+        assert form["section"] == "Section 92"
+        assert form["statutory_deadline_section"] == "Section 93(2)"
+        assert form["deadline_anchor"] == "director_appointment_date"
+        assert form["deadline_days"] == 30
+
+    def test_new_company_initialization_does_not_guess_event_deadlines(self):
+        from app.services.rjsc_form_service import RJSCFormService
+
+        db = Mock()
+        db.flush = AsyncMock()
+        service = RJSCFormService(db)
+        filings = asyncio.run(
+            service.initialize_forms_for_new_company(
+                company_id="sample-company",
+                incorporation_date=date(2026, 1, 1),
+            )
+        )
+        form_ix = next(f for f in filings if f.form_code == "FORM_IX")
+        form_xii = next(f for f in filings if f.form_code == "FORM_XII")
+        assert form_ix.due_date is None
+        assert form_xii.due_date is None
+        assert form_ix.section_reference == (
+            "Section 92 (form reference); statutory deadline: Section 93(2)"
+        )
+

@@ -3546,6 +3546,7 @@ class NLCRuleEngine:
                     and change.consent_verified
                     and bool(change.consent_evidence_ref)
                 ),
+                event_type=change.event_type,
             )
             if (
                 change.event_type == "appointment"
@@ -3561,17 +3562,18 @@ class NLCRuleEngine:
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description=(
-                        "Verified director consent filing status is recorded, but "
-                        "the source-linked Form IX deadline is unresolved. No "
-                        "statutory breach or score is assigned."
+                        "The appointment and consent filing status are verified, but "
+                        "no current approved, source-authenticated deadline definition "
+                        "is loaded. Section 93(2) identifies the statutory 30-day "
+                        "post-appointment filing duty; no breach or score is assigned "
+                        "until the operative definition is authenticated and approved."
                     ),
-                    statutory_basis=(
-                        "Section 93(2), Companies Act 1994 (Bangladesh); "
-                        "section 92/Form IX mapping requires review"
-                    ),
+                    statutory_basis="Section 93(2), Companies Act 1994 (Bangladesh)",
                     detail={
                         "director_id": change.director_id,
                         "form": "Form IX",
+                        "form_reference_section": "Section 92 (RJSC Form IX cross-reference)",
+                        "statutory_deadline_section": "Section 93(2)",
                         "deadline_status": consent_deadline_status.value,
                         "consent_filed": change.consent_filed,
                         "event_date": change.event_date.isoformat()
@@ -3590,8 +3592,12 @@ class NLCRuleEngine:
                 and bool(change.consent_evidence_ref)
                 and consent_deadline_status == DeadlineStatus.VIOLATION
             ):
-                consent_due_date = deadline_due_date_for_rule("DIR-007", change.event_date)
-                consent_definition = get_deadline_definition("DIR-007")
+                consent_due_date = deadline_due_date_for_rule(
+                    "DIR-007", change.event_date, event_type=change.event_type
+                )
+                consent_definition = get_deadline_definition(
+                    "DIR-007", change.event_date, event_type=change.event_type
+                )
                 consent_period_value = (
                     consent_definition.deadline_value
                     if consent_definition and consent_definition.deadline_value is not None
@@ -3608,18 +3614,20 @@ class NLCRuleEngine:
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description=(
-                        f"Written director consent is reported outside the source-linked Form IX "
-                        f"deadline ({consent_delay} days overdue). The source-linked "
-                        "period and trigger must be reconciled with sections 92/93 "
-                        "and current RJSC Form IX instructions. "
-                        "No default is determined without authenticated filing evidence."
+                        f"Verified written director consent was filed {consent_delay} days "
+                        "after the section 93(2) deadline, or verified non-filing continues "
+                        "after that deadline. The prescribed form and filing channel are "
+                        "separate procedural mappings; this remains a lawyer-review "
+                        "finding and is not an automatically released legal conclusion."
                     ),
-                    statutory_basis="Section 93(2), Companies Act 1994 (Bangladesh); section 92/Form IX mapping requires review",
+                    statutory_basis="Section 93(2), Companies Act 1994 (Bangladesh)",
                     detail={
                         "director_id": change.director_id,
                         "delay": consent_delay,
                         "statutory_deadline": consent_due_date.isoformat() if consent_due_date else None,
                         "form": "Form IX",
+                        "form_reference_section": "Section 92 (RJSC Form IX cross-reference)",
+                        "statutory_deadline_section": "Section 93(2)",
                         "deadline_period_value": consent_period_value,
                         "anchor_event": consent_definition.anchor_event if consent_definition else None,
                     },

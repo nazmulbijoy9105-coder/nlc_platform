@@ -104,16 +104,16 @@ APPLICABILITY_REGISTRY: dict[str, ApplicabilityRule] = {
     # ── Directors Module (Sections 92, 93, 94, 104, 110, 115) ──────
     "DIR-001": ApplicabilityRule(
         "DIR-001", ("ALL",), ("director_appointed", "directors_verified"), (),
-        "S92: 14-day filing of director appointment via Form XII. "
-        "NOT 30 days — the 14-day deadline is statutory."
+        "S115(2): 14-day filing of director particulars via Form XII. "
+        "Keep this separate from the director's 30-day consent filing under s.93(2)."
     ),
     "DIR-002": ApplicabilityRule(
         "DIR-002", ("ALL",), ("director_departed",), (),
-        "S92: 14-day filing of director departure. Same deadline as appointment."
+        "S115(2): 14-day filing of director cessation/change particulars via Form XII."
     ),
     "DIR-003": ApplicabilityRule(
         "DIR-003", ("ALL",), ("director_change_unfiled_over_1_year",), (),
-        "S92: Continuing offence. Each day of default adds to fine."
+        "S115(2): Form XII particulars/change filing is due within 14 days. The >1-year threshold is NLC escalation policy only; no continuing-offence consequence is inferred."
     ),
     "DIR-004": ApplicabilityRule(
         "DIR-004", ("ALL",), ("departed_director_on_register",), (),
@@ -125,11 +125,13 @@ APPLICABILITY_REGISTRY: dict[str, ApplicabilityRule] = {
         ("UNCONFIRMED_REQUIRES_COUNSEL_MAPPING",),
         ("director_appointed",),
         (),
-        "UNRESOLVED — director_appointed is only a candidate event input, not a "
-        "validated applicability or deadline rule. The statutory s.92 / s.93(2) "
-        "mapping and RJSC Form IX instructions require independent reconciliation. "
-        "Do not infer a filing breach, universal company scope or a 30-day deadline "
-        "from this entry. Keep the finding NOT_EVALUATED pending source and counsel review."
+        "Section 93(2) imposes a 30-day post-appointment duty to sign and file "
+        "written consent with the Registrar. Section 92 contains separate pre-registration "
+        "requirements and is the cross-reference shown on RJSC Form IX materials. Keep "
+        "the statutory deadline basis (s.93(2)) distinct from the form cross-reference "
+        "(s.92). Applicability, prescribed form and filing channel remain subject to "
+        "source authentication and counsel approval; no breach or score is released "
+        "without verified appointment, filing-status and evidence facts."
     ),
     "DIR-008": ApplicabilityRule(
         "DIR-008", ("ALL",), ("director_holds_office_of_profit",), ("company_consent_given",),

@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import date, timedelta
+from datetime import date
 
 from sqlalchemy import select
 
@@ -66,10 +66,17 @@ class RJSCFormService(BaseService[RJSCFormFiling]):
             form_code=form_ref["form_code"],
             form_number=form_ref["form_number"],
             form_name=form_ref["form_name"],
-            section_reference=form_ref["section"],
+            section_reference=(
+                f'{form_ref["section"]} (form reference); statutory deadline: '
+                f'{form_ref["statutory_deadline_section"]}'
+                if form_ref.get("statutory_deadline_section")
+                else form_ref["section"]
+            ),
             related_rule_id=form_ref["rule_id"],
             filing_status="PENDING",
-            due_date=due_date or (date.today() + timedelta(days=form_ref["deadline_days"])),  # type: ignore
+            # A duration without its triggering event is not a due date.
+            # Do not manufacture deadlines from today's date.
+            due_date=due_date,
             financial_year=financial_year,
         )
         self.db.add(filing)
@@ -104,13 +111,17 @@ class RJSCFormService(BaseService[RJSCFormFiling]):
         incorporation_date: date,
     ) -> list[RJSCFormFiling]:
         """Create initial form filing records for a newly incorporated company."""
+        # The incorporation date is not the trigger for most RJSC filings:
+        # Form IX runs from each director's appointment; Form XII runs from
+        # appointment/change; Schedule X runs from the relevant AGM; and share,
+        # charge and resolution forms each have their own event. Create records
+        # without due dates until the corresponding verified event is supplied.
         filings = []
         for form_ref in RJSC_FORMS_REFERENCE:
-            due = incorporation_date + timedelta(days=form_ref["deadline_days"]) if form_ref["deadline_days"] > 0 else None  # type: ignore
             filing = await self.create_form_filing(
                 company_id=company_id,
                 form_code=form_ref["form_code"],  # type: ignore
-                due_date=due,
+                due_date=None,
             )
             filings.append(filing)
         return filings

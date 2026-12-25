@@ -7,7 +7,7 @@ creating a filing task.
 from __future__ import annotations
 
 from datetime import date
-from typing import TypedDict
+from typing import NotRequired, TypedDict
 
 from sqlalchemy import Date, ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
@@ -50,19 +50,24 @@ class RJSCFormReference(TypedDict):
     section: str
     rule_id: str | None
     deadline_days: int | None
+    # Some RJSC form labels cite a different provision from the statutory
+    # provision that imposes the filing deadline. Preserve both separately.
+    statutory_deadline_section: NotRequired[str]
+    deadline_anchor: NotRequired[str]
 
 
 # RJSC's current public forms/FAQ and the prescribed forms were checked.
 # This is a reference catalogue, not independent legal approval. "deadline_days"
-# is a statutory period only where stated;
-# 0 means event-driven/no fixed day count, and None means do not auto-schedule.
+# is the duration after the relevant legal event, not a due date by itself.
+# A caller must supply the verified trigger date before a filing is scheduled;
+# 0 means no fixed day count and None means no fixed duration is defined.
 RJSC_FORMS_REFERENCE: list[RJSCFormReference] = [
     {"form_code": "FORM_I", "form_number": "I", "form_name": "Declaration on Registration of Company", "section": "Section 25", "rule_id": None, "deadline_days": 0},
     {"form_code": "FORM_III", "form_number": "III", "form_name": "Notice of Consolidation/Division of Share Capital", "section": "Sections 53-54", "rule_id": "CAP-001", "deadline_days": 15},
     {"form_code": "FORM_IV", "form_number": "IV", "form_name": "Notice of Increase in Share Capital", "section": "Section 56", "rule_id": "SH-003", "deadline_days": 15},
     {"form_code": "FORM_VI", "form_number": "VI", "form_name": "Notice of Change of Registered Office", "section": "Section 77", "rule_id": "OFF-001", "deadline_days": 28},
     {"form_code": "FORM_VIII", "form_number": "VIII", "form_name": "Special or Extraordinary Resolution", "section": "Section 88(1)", "rule_id": "CAP-004", "deadline_days": 15},
-    {"form_code": "FORM_IX", "form_number": "IX", "form_name": "Consent of Director to Act", "section": "Section 92", "rule_id": "DIR-007", "deadline_days": 30},
+    {"form_code": "FORM_IX", "form_number": "IX", "form_name": "Consent of Director to Act", "section": "Section 92", "statutory_deadline_section": "Section 93(2)", "deadline_anchor": "director_appointment_date", "rule_id": "DIR-007", "deadline_days": 30},
     {"form_code": "FORM_X", "form_number": "X", "form_name": "List of Persons Consenting to be Directors", "section": "Section 92", "rule_id": None, "deadline_days": 0},
     {"form_code": "SCHEDULE_X", "form_number": "Schedule X", "form_name": "Annual Return", "section": "Section 36", "rule_id": "AR-001", "deadline_days": 21},
     {"form_code": "FORM_XII", "form_number": "XII", "form_name": "Particulars of Directors, Managers and Changes", "section": "Section 115", "rule_id": "DIR-001", "deadline_days": 14},
