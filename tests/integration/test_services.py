@@ -1370,7 +1370,7 @@ def test_company_flag_api_exposes_source_verified_product_signal(monkeypatch):
     assert response.score_impact == 0
     assert response.legal_review_status == "NOT_LEGALLY_VERIFIED"
     assert response.is_black_override is False  # AGM-001 is not product-authorised for BLACK override
-    assert response.rule_name == "Candidate AGM finding"
+    assert response.rule_name.startswith("Candidate product-risk signal — pending source verification")
 
 
 @pytest.mark.asyncio
