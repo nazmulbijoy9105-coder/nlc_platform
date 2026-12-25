@@ -1463,7 +1463,7 @@ class NLCRuleEngine:
         score = self._calculate_score(rjsc_flags, company)
         rescue = self._generate_rescue_sequence(company, rjsc_flags, score)
         rescue_dispositions = self._build_rescue_dispositions(
-            rjsc_flags, score, rescue
+            rjsc_flags, score, rescue, company=company
         )
 
         fdi_active = company.has_foreign_shareholder or company.is_fdi_registered
@@ -2416,6 +2416,12 @@ class NLCRuleEngine:
                     and c.agm_extension_granted_until.year > extension_base_deadline.year
                 )
                 if extension_crosses_calendar_year:
+                    # The predicate above proves both values are present; bind
+                    # them locally so static typing preserves that guarantee.
+                    extension_application_date = c.agm_extension_application_date
+                    extension_granted_until = c.agm_extension_granted_until
+                    assert extension_application_date is not None
+                    assert extension_granted_until is not None
                     self._add_flag(ComplianceFlag(
                         rule_id="AGM-002",
                         flag_code="AGM_EXTENSION_CALENDAR_YEAR_EFFECT_REQUIRES_COUNSEL",
@@ -2425,8 +2431,8 @@ class NLCRuleEngine:
                         description="The verified Registrar extension crosses a calendar-year boundary. Whether it satisfies the independent calendar-year AGM duty requires qualified counsel; no automatic cure or breach is inferred.",
                         statutory_basis="Section 81(1), Companies Act 1994 (Bangladesh)",
                         detail={
-                            "extension_application_date": c.agm_extension_application_date.isoformat(),
-                            "extension_granted_until": c.agm_extension_granted_until.isoformat(),
+                            "extension_application_date": extension_application_date.isoformat(),
+                            "extension_granted_until": extension_granted_until.isoformat(),
                             "missing_calendar_years": missing_calendar_years,
                             "legal_effect": "REQUIRES_LAWYER_JUDGMENT",
                         },
@@ -4310,6 +4316,24 @@ class NLCRuleEngine:
                     if charge.created_outside_bangladesh is True
                     else "CHARGE_CREATION_DATE"
                 )
+                if deadline_anchor_date is None:
+                    self._add_flag(ComplianceFlag(
+                        rule_id="CAP-002",
+                        flag_code="CHARGE_DEADLINE_ANCHOR_DATE_MISSING",
+                        severity=Severity.NOT_EVALUATED,
+                        score_impact=0,
+                        revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                        description="The Section 159 deadline anchor date is unavailable. No registration deadline or breach is inferred.",
+                        statutory_basis="Section 159(1), Companies Act 1994 (Bangladesh)",
+                        detail={
+                            "charge_id": charge.charge_id,
+                            "deadline_anchor_event": deadline_anchor_event,
+                            "legal_effect": "UNKNOWN",
+                        },
+                        state=RuleState.UNKNOWN,
+                        eval_state="UNKNOWN",
+                    ))
+                    continue
                 registration_deadline = deadline_due_date_for_rule(
                     "CAP-002", deadline_anchor_date
                 )
@@ -5823,7 +5847,7 @@ class NLCRuleEngine:
             for f in self._flags if not f.resolved and f.conditional_applies
         )
 
-        if legal_score_is_released(company) and (pre_score <= 29 or has_black_override):
+        if legal_score_is_released(c) and (pre_score <= 29 or has_black_override):
             black_count = len([
                 f for f in self._flags
                 if f.rule_id in PRODUCT_SCORING_RULE_IDS
@@ -6172,6 +6196,7 @@ class NLCRuleEngine:
         flags: List[ComplianceFlag],
         score: ScoreBreakdown,
         rescue_sequence: List[Dict[str, Any]],
+        company: CompanyProfile | None = None,
     ) -> List[Dict[str, Any]]:
         """Produce one auditable disposition per in-scope RJSC finding.
 
@@ -6301,7 +6326,7 @@ class NLCRuleEngine:
         # generated from confirmed violations; the disposition gate
         # authorizes them independently of the withheld score.
         score_band = getattr(score.risk_band, "value", score.risk_band)
-        if legal_score_is_released(company) and score_band not in (
+        if legal_score_is_released(c) and score_band not in (
             Severity.RED.value, Severity.BLACK.value
         ):
             return []
@@ -6323,7 +6348,7 @@ class NLCRuleEngine:
         released_risk_band = getattr(
             getattr(score, "risk_band", None), "value", getattr(score, "risk_band", None)
         )
-        if legal_score_is_released(company) and released_risk_band not in (
+        if legal_score_is_released(c) and released_risk_band not in (
             Severity.RED.value, Severity.BLACK.value
         ):
             return []
