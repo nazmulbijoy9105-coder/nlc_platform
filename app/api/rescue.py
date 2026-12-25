@@ -222,6 +222,16 @@ async def create_rescue_plan(
     await _assert_rescue_entitlement(body.company_id, current_user, db)
     company = await company_svc.get_by_id_or_404(body.company_id)
 
+    # Match compliance evaluation's global-before-company lock order. The
+    # runtime proposition loader uses this same transaction-wide barrier;
+    # taking it after the company row lock can deadlock with an evaluation.
+    from app.services.legal_proposition_runtime import acquire_runtime_legal_proposition_snapshot
+    if not await acquire_runtime_legal_proposition_snapshot(db):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Rescue generation is unavailable because the legal approval snapshot is busy.",
+        )
+
     # Serialize the preflight check with every other rescue-plan creator.
     await db.execute(
         select(Company.id).where(Company.id == body.company_id).with_for_update()
@@ -358,7 +368,7 @@ async def create_rescue_plan(
         (
             profile.legal_proposition_registry,
             profile.qualified_legal_reviewer_ids,
-        ) = await load_runtime_legal_propositions(db)
+        ) = await load_runtime_legal_propositions(db, lock_acquired=True)
     except Exception as exc:
         logger.exception(
             "Persisted legal proposition loader unavailable for rescue; "
@@ -604,10 +614,19 @@ async def update_rescue_step(
     await ensure_staff_company_scope(plan.company_id, current_user, db, additional_staff_id=plan.assigned_staff_id)
     await _assert_rescue_entitlement(plan.company_id, current_user, db)
 
-    # Serialize the action against company-fact writers and compliance
-    # evaluation. The company row is the shared tenant-level lock: acquire it
-    # before loading legal approvals or court-order facts, so a verified hold
-    # cannot commit between the hold check and the rescue-step update.
+    # Match compliance evaluation's global-before-company lock order.
+    # Legal-proposition loading acquires the global snapshot barrier; taking
+    # it after this company lock can deadlock with an evaluation holding the
+    # barrier while waiting for the same company row.
+    from app.services.legal_proposition_runtime import acquire_runtime_legal_proposition_snapshot
+    if not await acquire_runtime_legal_proposition_snapshot(db):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Rescue action is unavailable because the legal approval snapshot is busy.",
+        )
+
+    # The company row then serializes fact writers, evaluation and rescue
+    # mutation so a new legal hold cannot commit between check and action.
     company_lock = await db.execute(
         select(Company.id).where(Company.id == plan.company_id).with_for_update()
     )
@@ -652,7 +671,9 @@ async def update_rescue_step(
         from app.services.legal_proposition_runtime import load_runtime_legal_propositions
         from canonical_architecture.legal_proposition import proposition_authorization_status
 
-        proposition_registry, reviewer_ids = await load_runtime_legal_propositions(db)
+        proposition_registry, reviewer_ids = await load_runtime_legal_propositions(
+            db, lock_acquired=True
+        )
     except Exception as exc:
         logger.exception("Persisted legal approval register unavailable during rescue action")
         raise HTTPException(
