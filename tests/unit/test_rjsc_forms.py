@@ -84,8 +84,8 @@ class TestRJSCForms:
         from app.models.rjsc_forms import RJSC_FORMS_REFERENCE
 
         form = next(f for f in RJSC_FORMS_REFERENCE if f["form_code"] == "FORM_IX")
-        assert form["section"] == "Section 93(2)"
-        assert form["form_reference_section"] == "Section 92 (RJSC Form IX cross-reference)"
+        assert form["section"] == "Section 92"
+        assert form["statutory_deadline_section"] == "Section 93(2)"
         assert form["deadline_anchor"] == "director_appointment_date"
         assert form["deadline_days"] == 30
 
@@ -105,5 +105,7 @@ class TestRJSCForms:
         form_xii = next(f for f in filings if f.form_code == "FORM_XII")
         assert form_ix.due_date is None
         assert form_xii.due_date is None
-        assert form_ix.section_reference == "Section 93(2)"
+        assert form_ix.section_reference == (
+            "Section 92 (form reference); statutory deadline: Section 93(2)"
+        )
 
