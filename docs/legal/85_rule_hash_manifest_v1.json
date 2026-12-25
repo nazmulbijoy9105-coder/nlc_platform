@@ -210,7 +210,7 @@
     "source_uri": "https://bdlaws.minlaw.gov.bd/act-print-788.html"
   },
   "DIR-007": {
-    "definition_sha256": "8bb49f2621de0873c0a728426c05dc88136c0492b49277b90df3ce4c87bd118",
+    "definition_sha256": "8bb49f2621de0873c0a728426c05dc88136c0492b492779b90df3ce4c87bd118",
     "source_sha256": "c1384a59cddabaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
     "source_uri": "https://bdlaws.minlaw.gov.bd/act-print-788.html"
   },
@@ -415,7 +415,7 @@
     "source_uri": "https://bdlaws.minlaw.gov.bd/act-print-788.html"
   },
   "VAT-002": {
-    "definition_sha256": "021658bcf0240f0f704d0b8c34358626629497be97883654fe6d6b7ee2844d83",
+    "definition_sha256": "021658bcf0240f0f704d0b8c34358626629497be97883654fe7d6b7ee2844d83",
     "source_sha256": "ed52b161e172f630ad48f168457cc8e208377cb40b034603f3c517604db345ee",
     "source_uri": "https://bdlaws.minlaw.gov.bd/act-print-1106.html"
   },
