@@ -486,4 +486,8 @@ def test_sample_g_director_consent_filed_after_section_93_2_thirty_days_is_revie
     assert target[0].severity == Severity.NOT_EVALUATED
     assert target[0].score_impact == 0
     assert target[0].detail["statutory_deadline"] == "2026-01-31"
+    assert target[0].detail["statutory_deadline_section"] == "Section 93(2)"
+    assert target[0].detail["form_reference_section"] == (
+        "Section 92 (RJSC Form IX cross-reference)"
+    )
     assert target[0].detail["delay"] == 1
