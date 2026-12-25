@@ -66,7 +66,12 @@ class RJSCFormService(BaseService[RJSCFormFiling]):
             form_code=form_ref["form_code"],
             form_number=form_ref["form_number"],
             form_name=form_ref["form_name"],
-            section_reference=form_ref["section"],
+            section_reference=(
+                f'{form_ref["section"]} (form reference); statutory deadline: '
+                f'{form_ref["statutory_deadline_section"]}'
+                if form_ref.get("statutory_deadline_section")
+                else form_ref["section"]
+            ),
             related_rule_id=form_ref["rule_id"],
             filing_status="PENDING",
             # A duration without its triggering event is not a due date.
