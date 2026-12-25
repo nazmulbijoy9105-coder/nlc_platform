@@ -3572,6 +3572,8 @@ class NLCRuleEngine:
                     detail={
                         "director_id": change.director_id,
                         "form": "Form IX",
+                        "form_reference_section": "Section 92 (RJSC Form IX cross-reference)",
+                        "statutory_deadline_section": "Section 93(2)",
                         "deadline_status": consent_deadline_status.value,
                         "consent_filed": change.consent_filed,
                         "event_date": change.event_date.isoformat()
@@ -3624,6 +3626,8 @@ class NLCRuleEngine:
                         "delay": consent_delay,
                         "statutory_deadline": consent_due_date.isoformat() if consent_due_date else None,
                         "form": "Form IX",
+                        "form_reference_section": "Section 92 (RJSC Form IX cross-reference)",
+                        "statutory_deadline_section": "Section 93(2)",
                         "deadline_period_value": consent_period_value,
                         "anchor_event": consent_definition.anchor_event if consent_definition else None,
                     },
