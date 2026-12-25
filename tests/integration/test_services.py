@@ -1001,6 +1001,7 @@ def test_score_allocation_applies_only_with_explicit_legal_authorization(monkeyp
 
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(report_module, "_legal_score_is_released", lambda: True)
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
     finding = SimpleNamespace(
         rule_id="AGM-001",
@@ -1365,15 +1366,15 @@ def test_company_flag_api_exposes_source_verified_product_signal(monkeypatch):
 
     response = companies_api._flag_to_response(flag)
 
-    assert response.severity == "RED"
-    assert response.score_impact == 15
-    assert response.legal_review_status == "LEGALLY_VERIFIED"
+    assert response.severity == "NOT_EVALUATED"
+    assert response.score_impact == 0
+    assert response.legal_review_status == "NOT_LEGALLY_VERIFIED"
     assert response.is_black_override is False  # AGM-001 is not product-authorised for BLACK override
     assert response.rule_name == "Candidate AGM finding"
 
 
 @pytest.mark.asyncio
-async def test_black_override_api_uses_product_authorization_not_counsel_gate(monkeypatch):
+async def test_black_override_api_requires_enabled_release_and_verified_rule(monkeypatch):
     import app.api.rules as rules_api
     import app.rule_engine.engine as engine_module
 
@@ -1412,14 +1413,14 @@ async def test_black_override_api_uses_product_authorization_not_counsel_gate(mo
                 )
             ]
 
+    monkeypatch.setattr(rules_api, "legal_score_is_released", lambda: True)
     monkeypatch.setattr(rules_api, "RulesService", FakeRulesService)
     result = await rules_api.get_black_overrides(current_user=None, db=object())
 
     assert len(result) == 1
     assert result[0].rule_id == "INC-003"
     assert result[0].is_black_override is True
-    # Source verification and product-owner override authorization are the
-    # release controls; no separate independent-counsel sign-off is required.
+    # This test simulates an already-enabled release and a counsel-verified rule.
     assert result[0].default_severity == "RED"
     assert result[0].score_impact == 20
     assert result[0].verification_status == "VERIFIED"
@@ -1446,6 +1447,7 @@ def test_rule_evaluator_scores_only_with_synthetic_persisted_legal_authorization
             "assessment_eligible": True,
         },
     )
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASE_FORCE_OFF", False)
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(
         engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AUD-001"})
@@ -1525,7 +1527,7 @@ def test_rule_evaluator_scores_only_with_synthetic_persisted_legal_authorization
     assert finding.state is engine_module.RuleState.NON_COMPLIANT
     assert finding.eval_state == "VIOLATION"
     assert finding.score_impact > 0
-    assert engine_module.legal_score_is_released() is True
+    assert engine_module.legal_score_is_released(profile) is True
     assert output.score_breakdown.category_deductions["AUD"] > 0
 
 
