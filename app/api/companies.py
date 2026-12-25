@@ -427,8 +427,13 @@ def _flag_to_response(flag) -> FlagResponse:
             "STATUTORY_BASIS_MISMATCH",
         }
     )
+    statutory_finding_authorized = (
+        isinstance(detail, dict)
+        and detail.get("statutory_finding_authorized") is True
+    )
     score_eligible = (
-        not identity_binding_conflict
+        statutory_finding_authorized
+        and not identity_binding_conflict
         and _legal_score_is_released()
         and is_rjsc_rule_in_scope(flag.rule_id)
         and flag.rule_id in SCORE_DEDUCTION_RULE_IDS
@@ -439,6 +444,7 @@ def _flag_to_response(flag) -> FlagResponse:
     legally_verified = (
         is_rjsc_rule_in_scope(str(flag.rule_id))
         and flag.rule_id in engine_module.VERIFIED_RULE_IDS
+        and statutory_finding_authorized
     )
     severity = getattr(flag.severity, "value", flag.severity)
     return FlagResponse(
