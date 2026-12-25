@@ -930,7 +930,7 @@ LEGAL_SCORE_RELEASE_FORCE_OFF: bool = os.getenv("LEGAL_SCORE_RELEASE_FORCE_OFF",
 # Compatibility control for explicitly synthetic test contexts only. This value
 # is never read as production authorization; the persisted proposition snapshot
 # remains the sole production release authority.
-LEGAL_SCORE_RELEASED: bool = True
+LEGAL_SCORE_RELEASED: bool = False
 _TEST_SYNTHETIC_RELEASE_CONTEXT: bool = False
 
 
