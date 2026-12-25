@@ -461,7 +461,7 @@ def _reconcile_engine_output_identity_conflicts(output, catalogue_identity_confl
     )
 
 
-def _applied_score_impacts(flags) -> list[dict]:
+def _applied_score_impacts(flags, *, score_is_released: bool = False) -> list[dict]:
     """Reconcile every finding to the same versioned score allocation as the engine.
 
     Returned entries remain aligned to the original flags. Only confirmed,
@@ -472,7 +472,6 @@ def _applied_score_impacts(flags) -> list[dict]:
         AUTHORIZED_BLACK_OVERRIDE_RULE_IDS,
         SCORE_DEDUCTION_RULE_IDS,
         RuleState,
-        legal_score_is_released,
     )
     from canonical_architecture.rjsc_scope import (
         RJSC_RULE_SCOPE,
@@ -491,7 +490,7 @@ def _applied_score_impacts(flags) -> list[dict]:
             )
             results[index] = {"applied": 0, "status": status}
             continue
-        if not legal_score_is_released():
+        if not score_is_released:
             results[index] = {"applied": 0, "status": "LEGAL_SCORE_NOT_RELEASED"}
             continue
         state = getattr(flag, "state", None)
@@ -1085,7 +1084,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
             catalogue_identity_conflicts
         )
         score_is_released = (
-            legal_score_is_released()
+            legal_score_is_released(profile)
             and risk_band_value != "NOT_EVALUATED"
             and not score_blocking_identity_conflicts
             and not applicability_unresolved_rule_ids
@@ -1103,6 +1102,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
             catalogue_snapshot=catalogue_rows,
             catalogue_identity_conflicts=catalogue_identity_conflicts,
             informational_flags=informational_flags,
+            score_is_released=score_is_released,
         )
 
         logger.info(
@@ -1112,7 +1112,9 @@ class ComplianceService(BaseService[ComplianceFlag]):
             f"Flags={len(output.flags)} | Trigger={trigger_source}"
         )
 
-        applied_impacts = _applied_score_impacts(output.flags)
+        applied_impacts = _applied_score_impacts(
+            output.flags, score_is_released=score_is_released
+        )
         applied_total = sum(item["applied"] for item in applied_impacts)
         category_deductions = dict(output.score_breakdown.category_deductions or {})
         category_total = sum(category_deductions.values())
@@ -1410,6 +1412,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
         catalogue_snapshot: list[LegalRule] | None = None,
         catalogue_identity_conflicts: dict[str, dict] | None = None,
         informational_flags: list[dict] | None = None,
+        score_is_released: bool = False,
     ) -> tuple[ComplianceEvaluationRun, RescueWorkflowOutcome]:
         """
         Persist all evaluation results to DB atomically.
@@ -1423,7 +1426,6 @@ class ComplianceService(BaseService[ComplianceFlag]):
             CATEGORY_CAPS,
             _COVERAGE_FIELDS,
             PRODUCT_SCORING_RULE_IDS,
-            legal_score_is_released,
         )
 
         fact_provenance_snapshot = jsonable_encoder(
@@ -1487,12 +1489,12 @@ class ComplianceService(BaseService[ComplianceFlag]):
         score_blocking_identity_conflicts = _score_blocking_catalogue_conflicts(
             catalogue_identity_conflicts or {}
         )
-        if not legal_score_is_released() or score_blocking_identity_conflicts:
+        if not score_is_released or score_blocking_identity_conflicts:
             risk_band = RiskBand.NOT_EVALUATED
         score_for_current = (
             score
             if (
-                legal_score_is_released()
+                score_is_released
                 and not score_blocking_identity_conflicts
                 and risk_band != RiskBand.NOT_EVALUATED
             )
@@ -1710,7 +1712,9 @@ class ComplianceService(BaseService[ComplianceFlag]):
             .limit(1)
         )
         previous_hash = previous_result.scalar_one_or_none()
-        applied_impacts = _applied_score_impacts(output.flags)
+        applied_impacts = _applied_score_impacts(
+            output.flags, score_is_released=score_for_current is not None
+        )
         dispositions = getattr(output, "rescue_dispositions", None) or []
         disposition_by_flag = {
             item.get("flag_code"): item
@@ -1776,14 +1780,14 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 "status": "NOT_RELEASED",
                 "reason": (
                     UNRELEASED_REASON_GATE_CLOSED
-                    if not legal_score_is_released()
+                    if not score_is_released
                     else "LEGAL_APPROVAL_SNAPSHOT_INCOMPLETE"
                     if sb.override_reason == "LEGAL_APPROVAL_SNAPSHOT_INCOMPLETE"
                     else UNRELEASED_REASON_INSUFFICIENT_EVIDENCE
                 ),
                 "legal_evaluation_status": (
                     "NOT_EVALUATED_PRODUCT_SCORING_DISABLED"
-                    if not legal_score_is_released()
+                    if not score_is_released
                     else "NOT_EVALUATED_LEGAL_APPROVAL_SNAPSHOT_INCOMPLETE"
                     if sb.override_reason == "LEGAL_APPROVAL_SNAPSHOT_INCOMPLETE"
                     else "NOT_EVALUATED_INSUFFICIENT_EVIDENCE"
