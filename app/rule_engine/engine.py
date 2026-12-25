@@ -1150,12 +1150,6 @@ class NLCRuleEngine:
         second_source = second.get("source_reference")
         return bool(first_source and second_source and first_source == second_source)
 
-    @staticmethod
-    def _fact_has_evidence_context(company: CompanyProfile, fact_key: str) -> bool:
-        """Require a document or source reference for a verified fact."""
-        contexts = getattr(company, "verified_fact_context", {}) or {}
-        context = contexts.get(fact_key) or {}
-        return bool(context.get("document_id") or context.get("source_reference"))
 
     def evaluate(self, company: CompanyProfile, today: date | None = None) -> EngineOutput:
         """Evaluate a company profile. Thread-safety: create a fresh NLCRuleEngine() per call — self._flags is instance state."""
@@ -1259,10 +1253,20 @@ class NLCRuleEngine:
             scope_row = RJSC_RULE_SCOPE.get(flag.rule_id, {})
             if scope_row.get("scope_class") == "PARTIAL":
                 detail = dict(flag.detail) if isinstance(flag.detail, dict) else {}
+                # Preserve the complete pre-scope candidate separately from
+                # the public RJSC result. PARTIAL scope is informational-only:
+                # candidate severity/state/score are audit metadata, never a
+                # customer-facing breach, score deduction or rescue trigger.
                 detail.setdefault(
                     "candidate_state",
                     getattr(flag.state, "value", str(flag.state)),
                 )
+                detail.setdefault(
+                    "candidate_severity",
+                    getattr(flag.severity, "value", str(flag.severity)),
+                )
+                detail.setdefault("candidate_eval_state", str(flag.eval_state or "UNKNOWN"))
+                detail.setdefault("candidate_score_impact", flag.score_impact)
                 detail.update(
                     {
                         "scope_class": "PARTIAL",
@@ -1886,24 +1890,35 @@ class NLCRuleEngine:
                 c.first_auditor_appointment_date is not None
                 and "first_auditor_appointment_date" in verified
             )
-            if appointment_date_verified and c.first_auditor_appointed is False:
+            contradictory_appointment_evidence = (
+                appointment_date_verified and c.first_auditor_appointed is False
+            )
+            if contradictory_appointment_evidence:
                 add_aud001_unknown(
                     "FIRST_AUDITOR_EVIDENCE_CONTRADICTORY",
                     "A verified appointment date conflicts with the recorded non-appointment status; reconcile the evidence before deadline evaluation.",
                 )
                 appointment_date_verified = False
+            # Contradiction takes precedence over either side of the disputed
+            # fact. Do not let verified absence metadata turn the same record
+            # into a non-appointment violation while its date says otherwise.
             absence_verified = (
-                appointment_evidence_verified
+                not contradictory_appointment_evidence
+                and appointment_evidence_verified
                 and c.first_auditor_appointed is False
                 and not appointment_date_verified
             )
-            status = evaluate_deadline(
-                "AUD-001",
-                deadline_event_date,
-                c.first_auditor_appointment_date if appointment_date_verified else None,
-                evaluation_timestamp=self.today,
-                filing_absence_verified=absence_verified,
-                event_type=event_type,
+            status = (
+                DeadlineStatus.INSUFFICIENT_DATA
+                if contradictory_appointment_evidence
+                else evaluate_deadline(
+                    "AUD-001",
+                    deadline_event_date,
+                    c.first_auditor_appointment_date if appointment_date_verified else None,
+                    evaluation_timestamp=self.today,
+                    filing_absence_verified=absence_verified,
+                    event_type=event_type,
+                )
             )
             if status == DeadlineStatus.VIOLATION:
                 due = deadline_due_date_for_rule("AUD-001", deadline_event_date, event_type=event_type)
@@ -1955,7 +1970,7 @@ class NLCRuleEngine:
                 ))
             elif status == DeadlineStatus.COMPLIANT:
                 pass
-            else:
+            elif not contradictory_appointment_evidence:
                 add_aud001_unknown(
                     "AUDITOR_DEADLINE_INSUFFICIENT_DATA",
                     "AUD-001 requires a verified anchor date, appointment date or verified non-appointment evidence, and one enabled source-linked definition.",
@@ -1969,7 +1984,11 @@ class NLCRuleEngine:
                 and bool(c.audit_completion_verified_by)
             )
             warning = c.agm_scheduled_date
-            if self.today >= warning:
+            # This is a pre-AGM readiness signal. It applies while the
+            # scheduled meeting is still in the future; after the meeting date,
+            # assess the actual meeting/audit record through the separate
+            # post-event rules rather than emitting a stale readiness warning.
+            if self.today < warning:
                 days_to = (c.agm_scheduled_date - self.today).days
                 if not audit_status_verified:
                     self._add_flag(ComplianceFlag(
