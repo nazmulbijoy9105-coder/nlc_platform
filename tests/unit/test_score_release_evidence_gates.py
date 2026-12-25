@@ -201,13 +201,42 @@ def test_explicit_product_release_pause_still_withholds_score(monkeypatch):
 
 
 def test_product_release_requires_complete_rjsc_source_verification(monkeypatch):
+    from types import SimpleNamespace
+    import canonical_architecture.legal_proposition as legal_proposition_module
+
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASE_FORCE_OFF", False)
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(
         engine_module, "PRODUCT_SCORING_RULE_IDS",
         frozenset({"AGM-001", "AUD-001"}),
     )
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
-    assert engine_module.legal_score_is_released() is False
+    monkeypatch.setattr(
+        legal_proposition_module,
+        "proposition_authorization_status",
+        lambda rule_id, **_kwargs: {"authorized": rule_id in engine_module.VERIFIED_RULE_IDS},
+    )
+    company = CompanyProfile(
+        company_id="persisted-release-gate",
+        company_name="Persisted Release Gate Ltd.",
+        legal_release_authorized=True,
+        scoring_release_authorized=True,
+        legal_proposition_registry={
+            "AGM-001": SimpleNamespace(),
+            "AUD-001": SimpleNamespace(),
+        },
+        qualified_legal_reviewer_ids=frozenset({"reviewer-1"}),
+    )
+    assert engine_module.legal_score_is_released(company) is False
+
+    monkeypatch.setattr(
+        engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001", "AUD-001"})
+    )
+    assert engine_module.legal_score_is_released(company) is True
+
+    # Empty product allowlist still fails closed even when the switch is on.
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset())
+    assert engine_module.legal_score_is_released(company) is False
 
     monkeypatch.setattr(
         engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001", "AUD-001"})
