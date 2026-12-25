@@ -4,6 +4,8 @@ from datetime import date, datetime, timezone
 from types import SimpleNamespace
 from uuid import uuid4
 
+import pytest
+
 from app.models.enums import CalendarEventType
 from app.rule_engine.deadlines import DeadlineDefinition, use_deadline_registry
 from app.rule_engine.engine import (
@@ -66,6 +68,40 @@ def _annual_return_test_registry() -> tuple[DeadlineDefinition, ...]:
         ),
     )
 
+
+
+@pytest.mark.parametrize("member_count,expected_quorum", [(6, 2), (7, 3)])
+def test_sample_a_private_company_default_quorum_uses_verified_articles_silence(
+    member_count: int, expected_quorum: int
+):
+    reviewer = uuid4()
+    meeting = SimpleNamespace(
+        agm_held=True,
+        agm_held_verified=True,
+        agm_held_evidence_ref="fixture://agm-held",
+        agm_held_verified_at=datetime(2026, 7, 1, tzinfo=timezone.utc),
+        agm_held_verified_by=reviewer,
+        members_present=expected_quorum,
+        members_present_verified=True,
+        members_present_evidence_ref="fixture://attendance-register",
+        members_present_verified_at=datetime(2026, 7, 1, tzinfo=timezone.utc),
+        members_present_verified_by=reviewer,
+        quorum_required=None,
+        quorum_required_verified=True,
+        quorum_evidence_ref="fixture://certified-articles-silent-on-quorum",
+        quorum_verified_at=datetime(2026, 7, 1, tzinfo=timezone.utc),
+        quorum_verified_by=reviewer,
+        member_register_snapshot_verified=True,
+        member_register_evidence_ref="fixture://member-register",
+        member_register_verified_at=datetime(2026, 7, 1, tzinfo=timezone.utc),
+        member_register_verified_by=reviewer,
+        entitled_members_count=member_count,
+        notice_evidence=[],
+        quorum_met=True,
+    )
+    evidence = _agm_profile_evidence(meeting, "PRIVATE_LIMITED")
+    assert evidence["agm_quorum_required"] == expected_quorum
+    assert evidence["agm_quorum_basis_verified"] is True
 
 def test_sample_a_seven_member_private_company_without_verified_articles_is_unknown():
     profile = CompanyProfile(
@@ -397,8 +433,9 @@ def test_sample_f_verified_first_auditor_appointment_after_one_calendar_month():
     assert target[0].detail["candidate_eval_state"] == "VIOLATION"
     assert target[0].detail["legal_validation_status"] == "PENDING_SOURCE_VERIFICATION_AND_OWNER_DISPOSITION"
     assert target[0].score_impact > 0
-    assert target[0].detail["deadline"] == "2026-02-28"
-    assert target[0].detail["calculation_method"] == "calendar_month"
+    assert target[0].detail["deadline_date"] == "2026-02-28"
+    assert target[0].detail["deadline_unit"] == "MONTH"
+    assert target[0].detail["deadline_value"] == 1
 
 
 def test_sample_g_director_consent_filed_after_section_93_2_thirty_days_is_review_only():
