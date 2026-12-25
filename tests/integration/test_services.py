@@ -1504,6 +1504,9 @@ def test_rule_evaluator_scores_only_with_synthetic_persisted_legal_authorization
         legal_proposition_registry={
             "AUD-001": legal_proposition.QUALIFIED_LEGAL_PROPOSITION_REGISTRY["AUD-001"]
         },
+        legal_release_authorized=True,
+        scoring_release_authorized=True,
+        qualified_legal_reviewer_ids=frozenset({"integration-reviewer"}),
     )
     synthetic_deadline = DeadlineDefinition(
         rule_id="AUD-001",
