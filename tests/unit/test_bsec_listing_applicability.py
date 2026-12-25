@@ -47,6 +47,7 @@ def test_public_company_unknown_listing_status_stays_unknown():
         bsec_listed=None,
     )
     output = NLCRuleEngine(today=date(2026, 11, 15)).evaluate(profile)
+    # Public-company BSEC listing duties are outside the private-limited
+    # RJSC assessment product; they must not be emitted as RJSC findings.
     flags = [flag for flag in output.flags if flag.rule_id.startswith("BSEC-")]
-    assert len(flags) == 4
-    assert all(flag.state == RuleState.UNKNOWN for flag in flags)
+    assert flags == []
