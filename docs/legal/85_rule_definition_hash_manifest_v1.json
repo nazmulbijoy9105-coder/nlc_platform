@@ -1,0 +1,1215 @@
+{
+  "manifest_version": 1,
+  "jurisdiction": "BD",
+  "canonical_rule_count": 85,
+  "definition_hash_contract": "canonical-json-v1",
+  "definition_hash_semantics": "definition_sha256 is the SHA-256 of the canonical JSON v1 of the rule definition. It is an engineering digest of the definition text only; it carries no legal effect, no legal authentication, and no scoring authorisation.",
+  "source_hash_semantics": "source_sha256 is the recorded SHA-256 of the byte capture of the primary legal source document (Gazette/Act) as registered in 85_rule_source_hash_register_v1.json (as_of 2026-12-18); the full carried record for each source_id is in the sources index. Byte capture is not legal authentication.",
+  "hash_coverage": "85/85 rule rows have primary-source SHA-256 mappings; 49/50 recorded source URLs were captured in the 2026-12-18 run; source-capture completeness remains blocked.",
+  "unique_primary_source_count": 11,
+  "legal_effect": "NONE",
+  "score_eligibility": false,
+  "provenance": {
+    "repository": "nazmulbijoy9105-coder/nlc_platform",
+    "definition_source": "canonical_architecture/statutory_rules.py",
+    "definition_source_blob_sha": "c81c17d443ed671e11cc34b037ad66a7f0027a1c",
+    "hash_contract_source": "app/rule_engine/canonical_identity.py",
+    "hash_contract_source_blob_sha": "93e4cbf2a9d1d751284056a85265b42658d20517",
+    "source_register": "docs/legal/85_rule_source_hash_register_v1.json",
+    "source_register_blob_sha": "e627ecb59af647836e70dc5b7b371b1d5e35649c",
+    "uncommitted_changes_in_inputs": ""
+  },
+  "rules": [
+    {
+      "rule_id": "ACC-001",
+      "definition_sha256": "d1a9501eb5a2a1f3365591a78688deadb9985d6845aace9806602f76908ea851",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "ACC-002",
+      "definition_sha256": "66564b5f600bd3a80065e131d53c1484449c185d9f63b8297c6013493fb200ad",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "ACC-003",
+      "definition_sha256": "41aea8a75251b67f0d9981639971bbc9a823153ec8ec737895a62a8fbdb8e492",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "AGM-001",
+      "definition_sha256": "454c9f44437ec65d38e194b6abbb53d593d682b474177d7f4c917b944e748db8",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "AGM-002",
+      "definition_sha256": "4530cc315c77ec795e0cd28abdc00d0980fca1ed082a8b523c1467f05da6bcea",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "AGM-003",
+      "definition_sha256": "b8a38c1e6815422487adab7e365d569e018bb5f45341a9c16f6f1615abfd4139",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "AGM-004",
+      "definition_sha256": "fbde95e4bedc41e39c29c20bf06673c388ddd1f1f38b56c1b215a417b7ac9ca6",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "AGM-005",
+      "definition_sha256": "98f1417d8ad6e52d6c6228f3d1fbeb03645833e6cd182f438c91facaf12b1476",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "AGM-006",
+      "definition_sha256": "eb3bce4f538009e3e69a53ff0749eb65ca9fc8c83d6c22cfb1d22bc6893efad2",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "AGM-007",
+      "definition_sha256": "bcee8ab30aab9e1813c80c326f4955327aa4a48cb66ec62738d77d91b60280db",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "AR-001",
+      "definition_sha256": "d019f8453b4830e25f9bd43564a19744f29b94cb009dd269baa28249d7ec25ce",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "AR-002",
+      "definition_sha256": "1437fec5c6d8481d8f6029316070bf72459300237568c0a7fe87c1370822664c",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "AR-003",
+      "definition_sha256": "4d4a498c6881d0625687f61f2830cb181146706fbb75b02aebfd86892595a3e5",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "AR-004",
+      "definition_sha256": "a0c81879b8e3d8ae821b9c1d01d7694952bb3fff388bfbb77563b77d7a81b4a8",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "AUD-001",
+      "definition_sha256": "1a1421f3c3c0ff1a5e42785637b30cf1d2b054eb3ee1ac2c7e7d025841aca86b",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "AUD-002",
+      "definition_sha256": "844c6e8054e52305328855e5a763fa849073473ee53d21c03025b89517e0760e",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "AUD-003",
+      "definition_sha256": "940a76c60b11000b6f3a590bacad372f977137b5e9f9fa08659ec95acdabae10",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "AUD-004",
+      "definition_sha256": "717819d67c37bfc60f83054cf08d05e5ff4ca21067b0806908b455ecd1374252",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "AUD-005",
+      "definition_sha256": "7f41a1fe2255fd3e0fa52790d8498e2f0daa9215c178b84a8cbbf0914cc8e75d",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "BNK-001",
+      "definition_sha256": "07d8871c1280721d496e9fb22680f43c2a38b55fd8eafef76a75529a339bf7a3",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "BNK-002",
+      "definition_sha256": "8eb3a5c8910f191bf1601c22e8ac0a7ba273c8bbf5a18936096998c950c314f9",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "BNK-003",
+      "definition_sha256": "ef581110b7c01f3aedc49edb743d4e1525de5a58120d352b2cb9212066824c26",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "BOD-001",
+      "definition_sha256": "5b46d291eefa42d51eb56c305703ed6d620a12e325b7d900ddb8f4f0c2b81934",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "BOD-002",
+      "definition_sha256": "4e84f4b1237967f3cd038f9cbf819b901756a5f4b8614ee0bfd75240a8fc9a92",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "BOD-003",
+      "definition_sha256": "70bb4838f34f9ff15d95f993e0ae3e499ef4a3638884de7120220f69b022553c",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "BSEC-001",
+      "definition_sha256": "f935839d94d26fe22f522590900fd8ae9688ce817b599526ade3c8f5c78d53d8",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-794eff44a6487e87",
+      "source_sha256": "72ae5382fa965d5515a880727f56c9f06811bce8bebc30669cb8794abdf96ab9",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "BSEC-002",
+      "definition_sha256": "a5c3cf8a29ff466c31b8b0146ea37c218dd1e62b0d85e4fe78c2cea139d2100e",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "BD_BSEC_CGC_2018",
+      "source_sha256": "d57cc282ab771c1caa34883a8ebe737ac98ff66c06608fd44a03c766a2ed5ed4",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "BSEC-003",
+      "definition_sha256": "b9575303a493294b6d6c374d3d2269a9ba1ca1042d665571be4ba6be1fc57dee",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "BD_BSEC_CGC_2018",
+      "source_sha256": "d57cc282ab771c1caa34883a8ebe737ac98ff66c06608fd44a03c766a2ed5ed4",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "BSEC-004",
+      "definition_sha256": "75bd9d38004fc9e477e50de78188baab7f50d418fb2ecc93d7cb685440849929",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "BD_BSEC_CGC_2018",
+      "source_sha256": "d57cc282ab771c1caa34883a8ebe737ac98ff66c06608fd44a03c766a2ed5ed4",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "CAP-001",
+      "definition_sha256": "e01a307541acdcd900e81ab16907a69c183ffff308590ff90c2cc162081f5ae3",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "CAP-002",
+      "definition_sha256": "d367f03cdecdf434c365f1067a12539911d6aea0da28babcaa193c4dac9a5522",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "CAP-003",
+      "definition_sha256": "762ab942eb92300445f46a2177e9a476dc314dc25b96b2feff58b58300fad8c7",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "CAP-004",
+      "definition_sha256": "f5ff90a12405cf5c9e77d91d2e6f823526ee62f81820fb3517058ad809f3a3c8",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "CHG-001",
+      "definition_sha256": "d9ed47ce6f9e181d5a1dc66ff393308138ddc40a3dc46cf299ee2704bff3120a",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "DEF-001",
+      "definition_sha256": "b9418cf7bba7117b21be3a5a884ff40d56e0f7f6680eefc109de4e95d2282adf",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "DEF-002",
+      "definition_sha256": "509458335e6cb8dccdbce92f51c1cbc3913b29e471963b232f5e05d6a04c5e8d",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "DIR-001",
+      "definition_sha256": "dabef45be24ca8235404cdbb72221b2239d7bad25dbf2791a8a7db4c1328ff4e",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "DIR-002",
+      "definition_sha256": "8c92bab7d006d82ba26ffa3e2fa24eb02e2f996db72b74e98f1af1478525e506",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "DIR-003",
+      "definition_sha256": "fab76c7803b82e896a7536b238d847ffd4e9fc919aebd8bfd980c147099a077a",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "DIR-004",
+      "definition_sha256": "e58bfb509233b0de77012c18c9b56f39e929e4af36c0d535b79390bda4f6f6b5",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "DIR-005",
+      "definition_sha256": "156425d1b68edef1b417cdc58b2c7dddc32cc82b85239e3c5b566407e4268847",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "DIR-006",
+      "definition_sha256": "d27b3f6114948a8c0c12d0a5900d5a13a52d21dcf19314e8060c948384b95ce3",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "DIR-007",
+      "definition_sha256": "8bb49f2621de0873c0a728426c05dc88136c0492b492779b90df3ce4c87bd118",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "DIR-008",
+      "definition_sha256": "dcb3e2045749987d2e4619208dd800bb74ade364ee7fa1eaf13dd2571fc5f6bc",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "DIR-010",
+      "definition_sha256": "d1cd063642d67e26a0e5f32be78433a4be664e60ae614bbfebf832870325ac4e",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "ESC-001",
+      "definition_sha256": "bf4638a8d53de71cac93424b09b7589aa6a384202428157cfdc1af142929f913",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "ESC-002",
+      "definition_sha256": "97b7e37112d0b99332e8c1370ca315a6c6de6b1fb2de197503ca5d6d2699bab5",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "ESC-003",
+      "definition_sha256": "0602778cb62333239c4bf13e409bf06aad1957eb026616f4bcca7d0940e566f2",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "ESC-004",
+      "definition_sha256": "d2f0e53d25738aeeff7f4ba7fb1294a48b6216ea675f61e7cd25bb8d42b2baf5",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "ESC-005",
+      "definition_sha256": "4af2a1e549074de12a4fb10ea886816e9c93051d8b86fd12a08cc658652390f4",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "FX-001",
+      "definition_sha256": "cc99681c8362d72393352d2dbcb94b7c8eb9a12cf269667f264ce61ebb0332c1",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-e047ceec82f33a01",
+      "source_sha256": "9f46f7b4e8786611b3a1fcfeaffd4dbc443e40b64e00b4b993790d139934de54",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "INC-001",
+      "definition_sha256": "407965081db3c7f827ddd305d95434e7525ecab1db844f3fe213e7742cece396",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "INC-003",
+      "definition_sha256": "440e0f020dad49c3474d458301db680aca0928ac3f38bd0039599731c85e0099",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "INC-004",
+      "definition_sha256": "e49b0dd399a4dcaf16810e6f7bb787ac0259e97b8d8836654be1aa4c04080980",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "INC-005",
+      "definition_sha256": "b6cd663cd664ce6160c520ce9bf3e31688086a4a6ce5f47031128e62f949d92b",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-8bfb709675d8b51b",
+      "source_sha256": "23dd3f50cfe1ea67747fc933e890f55f0230d8b104dc3e8db63a000ae5eee59f",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "INC-006",
+      "definition_sha256": "397718db1babcc91560c95795ce7fdf09db2948432c95b49149e8607f31169b6",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "BD_BIDA_PROCEDURE_2023_29_MAY",
+      "source_sha256": "42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "INC-007",
+      "definition_sha256": "a78b8bc7f4c9af9ae197953791ebc57e1ec10772fc2e3354aae5d87c5b2fce2a",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "LBR-001",
+      "definition_sha256": "5656a66a4e39eaed9f560458d6ad36fe05d9ed0ce8670b7d6d31623f28affb52",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-b93cacbb37271cae",
+      "source_sha256": "b22fa1b57681ff79e11b6efb9edfd8b000c15db23aafd512a92d7179ed5cee07",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "LBR-002",
+      "definition_sha256": "a1557422beca9936778d412f3f847ec04bd84e818fd41a232b570ec87058a197",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-b93cacbb37271cae",
+      "source_sha256": "b22fa1b57681ff79e11b6efb9edfd8b000c15db23aafd512a92d7179ed5cee07",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "LBR-003",
+      "definition_sha256": "a2019dcec65b02a27461372d108ed06ca0ac587f3737056202700171959b71e3",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-b93cacbb37271cae",
+      "source_sha256": "b22fa1b57681ff79e11b6efb9edfd8b000c15db23aafd512a92d7179ed5cee07",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "MEM-001",
+      "definition_sha256": "006964306f3f3ea523d5511bcc0e1e9ccdb7239afd985986e6ba19d62266278f",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "OFF-001",
+      "definition_sha256": "b7ce87acce548e8d2bb931ccc2467dc6563b727345a873068aef1be9b2f62700",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "REG-001",
+      "definition_sha256": "2f16510f334e22141aee66adb4df7b3bd4d4fd4c1466e9dd6dfdeda89f446152",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "REG-002",
+      "definition_sha256": "2bfe2603c8347949bc9fb698280762b23853a7febbbb7cf5dcdd683062f255fc",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "REG-003",
+      "definition_sha256": "f62d8649fcc16ae0f9e650bb82efdf6ee17711867aaaa473f84ccf298d733df9",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "SH-001",
+      "definition_sha256": "ee5c92737a408b115e065474ae3bb5c8ca16d17d93d5fc60bd9e231d52409317",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "SH-002",
+      "definition_sha256": "22d1670a032ca57e63814d27ac14d265a19908963c224d46801274ca3adef83c",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "SH-003",
+      "definition_sha256": "2a1eac6284fa7be9ba9147cfac559e82e0032570bf242f906fe954d24c5a0877",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "STR-001",
+      "definition_sha256": "52511746aa4d21a51085b8a3cf7ea1e9fab863f674998b1c0545bcd4d1a7939f",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "STR-002",
+      "definition_sha256": "2a84f1ec9880aef03933d62638bea1ea622752454ff3a8f042a547e204da88ac",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "STR-003",
+      "definition_sha256": "1c220c13fc62c629e20b8435b22d9d5ee7417b446308dc65d73bc5295bcd98f4",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "TAX-001",
+      "definition_sha256": "12927ec8e4eb47285027a75d1d88ac11bb6f5edf1be2a7cdd86c68ceb6509d66",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-67c0507d721695c4",
+      "source_sha256": "c32439e8ba7def011bb5bb0f6e3aaf7e62d2e533862cd720eef40341390b2612",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "TAX-002",
+      "definition_sha256": "12bd3738eaa81e70d342deac6b93a2ae2e3a61c198ba1bdfdad79f70e9a74060",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-1f6cd87d2e789c4a",
+      "source_sha256": "ed52b161e172f630ad48f168457cc8e208377cb40b034603f3c517604db345ee",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "TAX-003",
+      "definition_sha256": "ab9b7fa5ef1db551f9f9c5d8be69f576c1591ebc0b644c6300be6bfb28452ed3",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-67c0507d721695c4",
+      "source_sha256": "c32439e8ba7def011bb5bb0f6e3aaf7e62d2e533862cd720eef40341390b2612",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "TAX-004",
+      "definition_sha256": "a5e44db33b56e16fe6b0623a779d57adc2913813d41aed9945022f41e2d7bcb7",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-67c0507d721695c4",
+      "source_sha256": "c32439e8ba7def011bb5bb0f6e3aaf7e62d2e533862cd720eef40341390b2612",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "TL-001",
+      "definition_sha256": "aa3292db5c4c513cb18469d97c9ca255acd17e81374546c11a2e6f233ec5ba97",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-b82b72d0e1d0f1a4",
+      "source_sha256": "e268a2d84222ee969c56899e4a6cef451641849dd36fdaeba344e1572a44633b",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "TL-002",
+      "definition_sha256": "e6f44badf714dd297ab3d7dd5796b57b18ba0cf845d5eb5381b10d89115e659e",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-b82b72d0e1d0f1a4",
+      "source_sha256": "e268a2d84222ee969c56899e4a6cef451641849dd36fdaeba344e1572a44633b",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "TR-001",
+      "definition_sha256": "f02d7a3fe55c3df8876315e74390c25da0354a61fb0d011295fe4a392662fb92",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "TR-002",
+      "definition_sha256": "6a451c38bc1dbb25be5687265f6c05f5a209def45347143a75597d33407a29e1",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE",
+      "source_sha256": "76fb0baa2122930c66d054da5a9d18c4e1b0a5cf47ff8f281c2618959b1a21eb",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "TR-003",
+      "definition_sha256": "0371b2cca12dbb496dbb1b60c94b095969e4512840eb845f57c75cb2f0570b01",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "TR-004",
+      "definition_sha256": "dd0a3fc345c4686c09e21a236b83b98f1294fd14f6a7907b1bdecef6ced72ab4",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "TR-005",
+      "definition_sha256": "cd6ac77e1ab1297e1f717c43c1f70e4c8bcb563e60d680931a059c2a639cb6f4",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "TR-006",
+      "definition_sha256": "5d373f9d03b7395283515e5255745e98a6ae27afbcb5924ecea1f7405def6cbb",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-618b6f0bce839c6c",
+      "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "VAT-002",
+      "definition_sha256": "021658bcf0240f0f704d0b8c34358626629497be97883654fe7d6b7ee2844d83",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-1f6cd87d2e789c4a",
+      "source_sha256": "ed52b161e172f630ad48f168457cc8e208377cb40b034603f3c517604db345ee",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    },
+    {
+      "rule_id": "VAT-003",
+      "definition_sha256": "9ba0b82486ec0057c9fb84baea9b56f0a1c2cff29525ab8dc86531700165ae30",
+      "definition_hash_contract": "canonical-json-v1",
+      "source_id": "SRC-1f6cd87d2e789c4a",
+      "source_sha256": "ed52b161e172f630ad48f168457cc8e208377cb40b034603f3c517604db345ee",
+      "artifact_verification": {
+        "status": "NOT_VERIFIED_IN_THIS_RUN"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "BD_BIDA_PROCEDURE_2023_29_MAY",
+      "title": "Bangladesh Investment Development Authority (BIDA) Procedure 2023 — Gazette copy dated 29 May 2023",
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/50274_17214.pdf",
+      "final_url": "https://www.dpp.gov.bd/upload_file/gazettes/50274_17214.pdf",
+      "sha256": "42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c",
+      "bytes": 457812,
+      "content_type": "application/pdf",
+      "retrieved_at_utc": "2026-12-18T23:40:25.895099+00:00",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "artifact_path": "artifacts/BD_BIDA_PROCEDURE_2023_29_MAY.pdf",
+      "source_roles": [
+        "RULE_PRIMARY_INSTRUMENT"
+      ]
+    },
+    {
+      "source_id": "BD_BSEC_CGC_2018",
+      "title": "BSEC Corporate Governance Code 2018",
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
+      "final_url": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
+      "sha256": "d57cc282ab771c1caa34883a8ebe737ac98ff66c06608fd44a03c766a2ed5ed4",
+      "bytes": 287607,
+      "content_type": "application/pdf",
+      "retrieved_at_utc": "2026-12-18T23:40:23.894661+00:00",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "artifact_path": "artifacts/BD_BSEC_CGC_2018.pdf",
+      "source_roles": [
+        "LOCATED_PRIMARY_RECORD_ANCHOR",
+        "RULE_PRIMARY_INSTRUMENT",
+        "RULE_AMENDMENT_CANDIDATE"
+      ]
+    },
+    {
+      "source_id": "BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE",
+      "title": "Finance Act, 2022 (Act No. 13 of 2022)",
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf",
+      "final_url": "https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf",
+      "sha256": "76fb0baa2122930c66d054da5a9d18c4e1b0a5cf47ff8f281c2618959b1a21eb",
+      "bytes": 915019,
+      "content_type": "application/pdf",
+      "retrieved_at_utc": "2026-12-18T23:40:25.421981+00:00",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "artifact_path": "artifacts/BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE.pdf",
+      "source_roles": [
+        "LOCATED_PRIMARY_RECORD_ANCHOR",
+        "RULE_AMENDMENT_CANDIDATE"
+      ]
+    },
+    {
+      "source_id": "SRC-1f6cd87d2e789c4a",
+      "title": "Value Added Tax and Supplementary Duty Act, 2012 (Act No. 47 of 2012)",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-1106.html",
+      "final_url": "https://bdlaws.minlaw.gov.bd/act-print-1106.html",
+      "sha256": "ed52b161e172f630ad48f168457cc8e208377cb40b034603f3c517604db345ee",
+      "bytes": 1053982,
+      "content_type": "text/html;charset=UTF-8",
+      "retrieved_at_utc": "2026-12-18T23:39:35.435757+00:00",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "artifact_path": "artifacts/SRC-1f6cd87d2e789c4a.html",
+      "source_roles": [
+        "RULE_PRIMARY_INSTRUMENT"
+      ]
+    },
+    {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "title": "Companies Act, 1994 (Act XVIII of 1994)",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "bytes": 2030544,
+      "content_type": "text/html;charset=UTF-8",
+      "retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "artifact_path": "artifacts/SRC-618b6f0bce839c6c.html",
+      "source_roles": [
+        "RULE_PRIMARY_INSTRUMENT"
+      ]
+    },
+    {
+      "source_id": "SRC-67c0507d721695c4",
+      "title": "Income Tax Act, 2023 (Act No. XII of 2023)",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-1429.html",
+      "final_url": "https://bdlaws.minlaw.gov.bd/act-print-1429.html",
+      "sha256": "c32439e8ba7def011bb5bb0f6e3aaf7e62d2e533862cd720eef40341390b2612",
+      "bytes": 2365142,
+      "content_type": "text/html;charset=UTF-8",
+      "retrieved_at_utc": "2026-12-18T23:39:41.655559+00:00",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "artifact_path": "artifacts/SRC-67c0507d721695c4.html",
+      "source_roles": [
+        "RULE_PRIMARY_INSTRUMENT"
+      ]
+    },
+    {
+      "source_id": "SRC-794eff44a6487e87",
+      "title": "BSEC Conditions on Financial Reporting and Disclosure for Listed Companies, Notification dated 20 June 2018",
+      "url": "https://sec.gov.bd/storage/laws/Gazette_Notification_on_Financial_Reporting_and_Disclosure_08.08.2018.pdf",
+      "final_url": "https://sec.gov.bd/storage/laws/Gazette_Notification_on_Financial_Reporting_and_Disclosure_08.08.2018.pdf",
+      "sha256": "72ae5382fa965d5515a880727f56c9f06811bce8bebc30669cb8794abdf96ab9",
+      "bytes": 193669,
+      "content_type": "application/pdf",
+      "retrieved_at_utc": "2026-12-18T23:40:03.807286+00:00",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "artifact_path": "artifacts/SRC-794eff44a6487e87.pdf",
+      "source_roles": [
+        "RULE_PRIMARY_INSTRUMENT",
+        "RULE_AMENDMENT_CANDIDATE"
+      ]
+    },
+    {
+      "source_id": "SRC-8bfb709675d8b51b",
+      "title": "Guidelines for Foreign Exchange Transactions 2018, Volumes 1 and 2; FE Circular No. 08",
+      "url": "https://www.bb.org.bd/mediaroom/circulars/fepd/mar042018fepd08e.pdf",
+      "final_url": "https://www.bb.org.bd/mediaroom/circulars/fepd/mar042018fepd08e.pdf",
+      "sha256": "23dd3f50cfe1ea67747fc933e890f55f0230d8b104dc3e8db63a000ae5eee59f",
+      "bytes": 100472,
+      "content_type": "application/pdf",
+      "retrieved_at_utc": "2026-12-18T23:40:18.117686+00:00",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "artifact_path": "artifacts/SRC-8bfb709675d8b51b.pdf",
+      "source_roles": [
+        "RULE_AMENDMENT_CANDIDATE",
+        "RULE_PRIMARY_INSTRUMENT"
+      ]
+    },
+    {
+      "source_id": "SRC-b82b72d0e1d0f1a4",
+      "title": "Local authority-specific model tax schedule under the relevant local-government Act",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-1026.html",
+      "final_url": "https://bdlaws.minlaw.gov.bd/act-print-1026.html",
+      "sha256": "e268a2d84222ee969c56899e4a6cef451641849dd36fdaeba344e1572a44633b",
+      "bytes": 490637,
+      "content_type": "text/html;charset=UTF-8",
+      "retrieved_at_utc": "2026-12-18T23:39:34.886218+00:00",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "artifact_path": "artifacts/SRC-b82b72d0e1d0f1a4.html",
+      "source_roles": [
+        "RULE_PRIMARY_INSTRUMENT"
+      ]
+    },
+    {
+      "source_id": "SRC-b93cacbb37271cae",
+      "title": "Bangladesh Labour Act, 2006 (Act No. 42 of 2006)",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-952.html",
+      "final_url": "https://bdlaws.minlaw.gov.bd/act-print-952.html",
+      "sha256": "b22fa1b57681ff79e11b6efb9edfd8b000c15db23aafd512a92d7179ed5cee07",
+      "bytes": 2010020,
+      "content_type": "text/html;charset=UTF-8",
+      "retrieved_at_utc": "2026-12-18T23:39:56.102017+00:00",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "artifact_path": "artifacts/SRC-b93cacbb37271cae.html",
+      "source_roles": [
+        "RULE_PRIMARY_INSTRUMENT"
+      ]
+    },
+    {
+      "source_id": "SRC-e047ceec82f33a01",
+      "title": "Foreign Exchange Regulation Act, 1947 (Act VII of 1947)",
+      "url": "https://bdlaws.minlaw.gov.bd/act-218.html",
+      "final_url": "https://bdlaws.minlaw.gov.bd/act-218.html",
+      "sha256": "9f46f7b4e8786611b3a1fcfeaffd4dbc443e40b64e00b4b993790d139934de54",
+      "bytes": 104856,
+      "content_type": "text/html;charset=UTF-16",
+      "retrieved_at_utc": "2026-12-18T23:39:34.864430+00:00",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "artifact_path": "artifacts/SRC-e047ceec82f33a01.html",
+      "source_roles": [
+        "RULE_PRIMARY_INSTRUMENT"
+      ]
+    }
+  ],
+  "related_sources": [
+    {
+      "source_id": "BD_FERA_1947_BB_ISSUER_COPY",
+      "title": "Foreign Exchange Regulation Act, 1947 (Act VII of 1947)",
+      "url": "https://www.bb.org.bd/feidportal/guidelines/fera1947.pdf",
+      "sha256": "e087922c9c27df50591428527694e333db9d7fe0f4dae64a8817c4785f189b4a",
+      "bytes": 296947,
+      "content_type": "application/pdf",
+      "retrieved_at_utc": "2026-12-10T20:10:34.806877+00:00",
+      "capture_status": "HISTORICAL_BYTES_CAPTURED_NOT_REVALIDATED_IN_LATEST_ARTIFACT",
+      "latest_capture_status": "NOT_PRESENT_AS_THIS_SOURCE_ID_IN_RUN_48777592727",
+      "historical_claimed_sha256": "e087922c9c27df50591428527694e333db9d7fe0f4dae64a8817c4785f189b4a"
+    },
+    {
+      "source_id": "SRC-63a9ad112d1edb48",
+      "title": "Stamp Act, 1899 (Act No. II of 1899) — official BDLaws consolidated parent Act text",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-77.html",
+      "sha256": "27eb505ad892fee51a8240b72649b22f4ac20268833b3f07b933786b00fc8426",
+      "bytes": 222423,
+      "content_type": "text/html;charset=UTF-8",
+      "retrieved_at_utc": "2026-12-10T20:10:10.043235+00:00",
+      "capture_status": "HISTORICAL_BYTES_CAPTURED_NOT_REVALIDATED_IN_LATEST_ARTIFACT",
+      "latest_capture_status": "NOT_CAPTURED_IN_RUN_48777592727",
+      "historical_claimed_sha256": "27eb505ad892fee51a8240b72649b22f4ac20268833b3f07b933786b00fc8426",
+      "source_description": "Parent Act consolidated text. The page's section 29 cross-reference is part of an unresolved discrepancy with the Finance Act 2022 substituted Schedule I; do not describe this hash as the Schedule I Article 61(a) source."
+    },
+    {
+      "source_id": "BD_ACT_7_2020_HTML",
+      "original_source_id": "BD_ACT_7_2020",
+      "title": "Companies (Amendment) Act, 2020 (Act No. 7 of 2020) — official BDLaws text",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+      "sha256": "c43a13573a00522e7f3f7b0df205377ef2db281e3771adbd914b8224c80972b8",
+      "bytes": 38175,
+      "content_type": "text/html;charset=UTF-8",
+      "retrieved_at_utc": "2026-12-18T23:39:36.841806Z",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_roles": [
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "AGM-003",
+        "AGM-004",
+        "AR-002",
+        "AR-003"
+      ]
+    },
+    {
+      "source_id": "BD_ACT_7_2020_DPP_GAZETTE",
+      "original_source_id": "BD_ACT_7_2020",
+      "title": "Companies (Amendment) Act, 2020 (Act No. 7 of 2020) — DPP Gazette copy",
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/35520_31945.pdf",
+      "sha256": "e77a7a1d045cdb7d8d234aa0be7acf70055181b8e666c709d808462c8f60dfb5",
+      "bytes": 107115,
+      "content_type": "application/pdf",
+      "retrieved_at_utc": "2026-12-18T23:40:24.635098Z",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_roles": [
+        "LOCATED_PRIMARY_RECORD_ANCHOR",
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "AGM-003",
+        "AGM-004",
+        "AR-002",
+        "AR-003"
+      ]
+    },
+    {
+      "source_id": "BD_ACT_24_2020_HTML",
+      "original_source_id": "BD_ACT_24_2020",
+      "title": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020) — official BDLaws text",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+      "sha256": "25bd9e81b90a150a827f052b86d9554c433c334bbdfba05a1191ddb92bbd1966",
+      "bytes": 80638,
+      "content_type": "text/html;charset=UTF-8",
+      "retrieved_at_utc": "2026-12-18T23:39:39.004562Z",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_roles": [
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "AGM-003",
+        "AGM-004",
+        "AR-002",
+        "AR-003"
+      ]
+    },
+    {
+      "source_id": "BD_ACT_24_2020_DPP_GAZETTE",
+      "original_source_id": "BD_ACT_24_2020",
+      "title": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020) — DPP Gazette copy",
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
+      "sha256": "66634fe8f2d520585f39e89a87346898fc2e39daaa4f5cb38343582e37cb5d13",
+      "bytes": 205042,
+      "content_type": "application/pdf",
+      "retrieved_at_utc": "2026-12-18T23:40:24.728188Z",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_roles": [
+        "LOCATED_PRIMARY_RECORD_ANCHOR",
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "AGM-003",
+        "AGM-004",
+        "AR-002",
+        "AR-003"
+      ]
+    },
+    {
+      "source_id": "BD_DPP_SRO_321_LAW_1994",
+      "title": "SRO No. 321-Law/1994 — Companies Act 1994 commencement notification",
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+      "sha256": "d6635802c5a1c18623cd3641d2e9905e81b4acdd57685ad1b56eeba3c3bc21ba",
+      "bytes": 73337,
+      "content_type": "application/pdf",
+      "retrieved_at_utc": "2026-12-18T23:40:23.912503Z",
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_roles": [
+        "COMMENCEMENT_INSTRUMENT"
+      ],
+      "rule_ids": [],
+      "limitations": [
+        "DPP index date and original Gazette page publication date discrepancy remains open; commencement date is located as 1994-12-01; rule-specific operative intervals remain unresolved."
+      ]
+    }
+  ],
+  "latest_capture": {
+    "workflow_run_id": "50409966170",
+    "manifest_sha256": "52302b61feb59838dbe311a556a8f470c8fc3c7ca513217dc03fe2f4006ba298",
+    "manifest_created_at_utc": "2026-12-18T23:40:32.151132+00:00",
+    "unique_recorded_source_urls": 50,
+    "captured_source_urls": 49,
+    "failed_or_rejected_source_urls": 1,
+    "rules_with_primary_source_hash_count": 85,
+    "rules_missing_primary_source_hash_count": 0,
+    "missing_rule_ids": [],
+    "status": "PRIMARY_SOURCE_HASH_MAPPING_COMPLETE_SOURCE_CAPTURE_INCOMPLETE",
+    "hashes_are_not_legal_authenticity_or_effect_approval": true,
+    "artifact_name": "85-rule-source-capture",
+    "artifact_retention_days": 90,
+    "workflow_run_url": "https://github.com/nazmulbijoy9105-coder/nlc_platform/actions/runs/50409966170",
+    "artifact_id": 17276863167,
+    "artifact_zip_sha256": "9d9aeb2bf3f1e471949638121eabecc8e544b229aa954f9b28d934ebbd310bd4",
+    "captured_artifact_hashes_recomputed_and_verified": 49,
+    "captured_artifacts_size_checks_passed": 49,
+    "failed_source_records": [
+      {
+        "source_id": "BD_BB_FEID_CIRCULAR_LETTER_06_2023",
+        "rule_ids": [
+          "INC-006"
+        ],
+        "url": "https://www.bida.gov.bd/storage/app/media/pdf/Guideline2023.pdf",
+        "status": "DOWNLOAD_FAILED",
+        "error": "SSL/TLS handshake failure (SSLV3_ALERT_HANDSHAKE_FAILURE)",
+        "note": "Bangladesh Bank FEID Circular Letter No. 06 dated 2023-10-17 identifies this BIDA-hosted URL and the 2023-05-29 notification. The retained artifact contains no bytes from this URL. The separately captured DPP Gazette BIDA Procedure record is not substituted for this distinct URL."
+      }
+    ]
+  },
+  "limitations": [
+    "Rules sharing one primary Act or issuer source intentionally share a SHA-256 value.",
+    "This register covers primary-source hashes per rule; amendment-chain completeness is a separate requirement.",
+    "Rule-specific provisions, commencement, scope, operative intervals and legal/product-owner dispositions remain separate gates.",
+    "FX-001 is OUT_OF_SCOPE for RJSC. Its Foreign Exchange Regulation Act 1947 source bytes are mapped for integrity only; the transaction-specific provision, scope and operative interval remain unverified.",
+    "The 2026-12-18 capture maps primary-source SHA-256 values to all 85 rule rows, but captured only 49 of 50 recorded source URLs. The remaining failed URL is the BIDA-hosted Guideline2023.pdf amendment-candidate URL for INC-006; the capture-completeness check failed. Do not describe source acquisition as complete.",
+    "The 2026-12-18 artifact contains a separately identified DPP Gazette BIDA Procedure 2023 record dated 29 May 2023, mapped to INC-006. The failed BIDA-hosted Guideline2023.pdf URL is separately identified by Bangladesh Bank FEID Circular Letter No. 06. Do not assume the two documents are identical or substitute one for the other without document-level reconciliation.",
+    "The official BDLaws Foreign Exchange Regulation Act 1947 page is mapped to FX-001. This establishes byte identity only; exact provision mapping, amendment completeness, legal applicability and operative interval remain unvalidated.",
+    "TR-002 currently maps to the captured Finance Act 2022 Gazette Schedule I replacement, not a captured consolidated Stamp Act text; source-chain completeness and operative effect remain unverified.",
+    "The preserved source_capture_integrity_review is dated 2026-12-14 and predates the 2026-12-18 capture. It is not a review or authentication of that later capture."
+  ]
+}
