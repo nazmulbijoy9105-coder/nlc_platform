@@ -1246,7 +1246,7 @@ def test_score_allocation_covers_inactive_excluded_black_and_duplicate_paths(mon
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", product_ids)
     monkeypatch.setattr(engine_module, "SCORE_DEDUCTION_RULE_IDS", product_ids)
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", product_ids)
-    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda: True)
+    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda *_args: True)
 
     def finding(rule_id, *, resolved=False, state=RuleState.NON_COMPLIANT,
                 eval_state="VIOLATION", severity="RED", impact=5,
