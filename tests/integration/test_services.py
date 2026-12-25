@@ -999,10 +999,7 @@ def test_score_allocation_applies_only_with_explicit_legal_authorization(monkeyp
     from app.rule_engine.engine import RuleState
     from app.services.compliance_service import _applied_score_impacts
 
-    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
-    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
-    monkeypatch.setattr(report_module, "_legal_score_is_released", lambda: True)
-    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(engine_module, "SCORE_DEDUCTION_RULE_IDS", frozenset({"AGM-001"}))
     finding = SimpleNamespace(
         rule_id="AGM-001",
         state=RuleState.NON_COMPLIANT,
@@ -1077,9 +1074,9 @@ def test_pdf_report_scores_product_allowlisted_rules_and_lists_counsel_review_it
     import app.rule_engine.engine as engine_module
     from app.services import pdf_report_service as report_module
 
-    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
-    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(engine_module, "SCORE_DEDUCTION_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(report_module, "_legal_score_is_released", lambda: True)
     verified = SimpleNamespace(
         rule_id="AGM-001", severity="RED", description="Verified finding",
         score_impact=10, score_impact_applied=10, scoring_status="APPLIED",
