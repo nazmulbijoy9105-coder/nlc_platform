@@ -7,7 +7,7 @@ creating a filing task.
 from __future__ import annotations
 
 from datetime import date
-from typing import TypedDict
+from typing import NotRequired, TypedDict
 
 from sqlalchemy import Date, ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
@@ -50,6 +50,10 @@ class RJSCFormReference(TypedDict):
     section: str
     rule_id: str | None
     deadline_days: int | None
+    # Some RJSC form labels cite a different provision from the statutory
+    # provision that imposes the filing deadline. Preserve both separately.
+    form_reference_section: NotRequired[str]
+    deadline_anchor: NotRequired[str]
 
 
 # RJSC's current public forms/FAQ and the prescribed forms were checked.
@@ -62,7 +66,7 @@ RJSC_FORMS_REFERENCE: list[RJSCFormReference] = [
     {"form_code": "FORM_IV", "form_number": "IV", "form_name": "Notice of Increase in Share Capital", "section": "Section 56", "rule_id": "SH-003", "deadline_days": 15},
     {"form_code": "FORM_VI", "form_number": "VI", "form_name": "Notice of Change of Registered Office", "section": "Section 77", "rule_id": "OFF-001", "deadline_days": 28},
     {"form_code": "FORM_VIII", "form_number": "VIII", "form_name": "Special or Extraordinary Resolution", "section": "Section 88(1)", "rule_id": "CAP-004", "deadline_days": 15},
-    {"form_code": "FORM_IX", "form_number": "IX", "form_name": "Consent of Director to Act", "section": "Section 92", "rule_id": "DIR-007", "deadline_days": 30},
+    {"form_code": "FORM_IX", "form_number": "IX", "form_name": "Consent of Director to Act", "section": "Section 93(2)", "form_reference_section": "Section 92 (RJSC Form IX cross-reference)", "deadline_anchor": "director_appointment_date", "rule_id": "DIR-007", "deadline_days": 30},
     {"form_code": "FORM_X", "form_number": "X", "form_name": "List of Persons Consenting to be Directors", "section": "Section 92", "rule_id": None, "deadline_days": 0},
     {"form_code": "SCHEDULE_X", "form_number": "Schedule X", "form_name": "Annual Return", "section": "Section 36", "rule_id": "AR-001", "deadline_days": 21},
     {"form_code": "FORM_XII", "form_number": "XII", "form_name": "Particulars of Directors, Managers and Changes", "section": "Section 115", "rule_id": "DIR-001", "deadline_days": 14},
