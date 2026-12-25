@@ -1187,7 +1187,7 @@
     "artifact_id": 17276863167,
     "artifact_zip_sha256": "9d9aeb2bf3f1e471949638121eabecc8e544b229aa954f9b28d934ebbd310bd4",
     "captured_artifact_hashes_recomputed_and_verified": 49,
-    "captured_artifacts_size_checks_passed": 49,
+    "captured_artifact_size_checks_passed": 49,
     "failed_source_records": [
       {
         "source_id": "BD_BB_FEID_CIRCULAR_LETTER_06_2023",
