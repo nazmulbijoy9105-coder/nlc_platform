@@ -58,8 +58,9 @@ class RJSCFormReference(TypedDict):
 
 # RJSC's current public forms/FAQ and the prescribed forms were checked.
 # This is a reference catalogue, not independent legal approval. "deadline_days"
-# is a statutory period only where stated;
-# 0 means event-driven/no fixed day count, and None means do not auto-schedule.
+# is the duration after the relevant legal event, not a due date by itself.
+# A caller must supply the verified trigger date before a filing is scheduled;
+# 0 means no fixed day count and None means no fixed duration is defined.
 RJSC_FORMS_REFERENCE: list[RJSCFormReference] = [
     {"form_code": "FORM_I", "form_number": "I", "form_name": "Declaration on Registration of Company", "section": "Section 25", "rule_id": None, "deadline_days": 0},
     {"form_code": "FORM_III", "form_number": "III", "form_name": "Notice of Consolidation/Division of Share Capital", "section": "Sections 53-54", "rule_id": "CAP-001", "deadline_days": 15},
