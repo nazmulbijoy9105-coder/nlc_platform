@@ -988,7 +988,7 @@ def test_score_allocation_uses_product_allowlist_and_excludes_unknown_findings(m
         detail={},
     )
 
-    allocations = _applied_score_impacts([confirmed, unknown])
+    allocations = _applied_score_impacts([confirmed, unknown], score_is_released=True)
 
     assert allocations[0] == {"applied": 15, "status": "APPLIED"}
     assert allocations[1] == {"applied": 0, "status": "NOT_A_CONFIRMED_VIOLATION"}
@@ -1013,7 +1013,7 @@ def test_score_allocation_applies_only_with_explicit_legal_authorization(monkeyp
         detail={"statutory_finding_authorized": True},
     )
 
-    assert _applied_score_impacts([finding]) == [
+    assert _applied_score_impacts([finding], score_is_released=True) == [
         {"applied": 10, "status": "APPLIED"}
     ]
 
@@ -1270,7 +1270,7 @@ def test_score_allocation_covers_inactive_excluded_black_and_duplicate_paths(mon
         finding("AUD-001", event_key="shared-event"),
         finding("AGM-001", event_key="shared-event"),
     ]
-    results = _applied_score_impacts(rows)
+    results = _applied_score_impacts(rows, score_is_released=True)
 
     assert results[0]["status"] == "INACTIVE"
     assert results[1]["status"] == "NOT_A_CONFIRMED_VIOLATION"
@@ -1547,7 +1547,7 @@ def test_compliance_score_impact_uses_product_allowlist_and_global_release(monke
         detail={"statutory_finding_authorized": True},
     )
 
-    result = compliance_module._applied_score_impacts([flag])
+    result = compliance_module._applied_score_impacts([flag], score_is_released=True)
 
     assert result == [{"applied": 10, "status": "APPLIED"}]
 
