@@ -130,7 +130,8 @@ production-artifact scope exclusion, not a license approval.
    `a583fb35ff7a7f961d4dc2e0a9aa006eb9cbb48045ba2bb2345c80038063a961`.
    Requirements SHA-256:
    `017c8f1c52a8a246458d11c450915c93831e32b0d5d590259a6b1e89b0c3b446`.
-   The requirements file has not changed since that audited digest.
+   **NOTE (2026-12-23):** The requirements file has changed since that audited digest. Current `requirements.txt` SHA-256: `2f208b80fc60c96e0c16c180f533b7566f51cf6f6832c59664d3edc85b9635c6` (recorded 2026-12-23). A fresh full dependency audit against this manifest must be completed and its artifact retained before this closure item remains valid. The prior 2026-12-20 audit does not cover the current requirements set.
+   **Accepted-risk note (2026-12-24):** CVE-2026-137940 affects Pillow 13.0.0 (`ImageMath` integer divide exception; CVSS 4.0 5.7; local/High/UI-required; availability-only; no fix version reported by PyPI or OSV). Repository grep found no `ImageMath` usage, so the vulnerable API is not reachable from this application. The release gate and CI audits ignore exactly CVE-2026-137940 / GHSA-rr9w-vmjp-9cg9 until Pillow 13.1.0 is available; a patched custom wheel (upstream commit f1d7ae17) is the preferred follow-up. Review date: 2027-01-15. This note does not add another status line for item 2.
 3. **Compatibility:** run the complete backend suite against the upgraded
    FastAPI/Starlette, filelock, Pillow, and other dependency versions before
    deployment. Do not deploy this branch based only on successful resolution.

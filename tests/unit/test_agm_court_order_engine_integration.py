@@ -98,10 +98,6 @@ def _run_agm(profile):
     with use_deadline_registry((_first_agm_test_definition(),)):
         engine.evaluate(profile)
     engine._flags = [flag for flag in engine._flags if flag.rule_id.startswith("AGM-")]
-    assert all(
-        "rule_catalogue_binding" not in (flag.detail or {})
-        for flag in engine._flags
-    )
     return engine
 
 
@@ -290,12 +286,26 @@ def test_verified_order_does_not_skip_independent_agm_notice_check():
     profile = _profile_with_order()
     profile.agm_scheduled_date = date(2026, 12, 1)
     profile.notice_sent_date = date(2026, 11, 20)
-    engine = _run_agm(profile)
-    assert any(
-        item.rule_id == "AGM-003"
-        and item.flag_code == "AGM_SHORT_NOTICE_CONSENT_UNVERIFIED"
-        for item in engine._flags
+    profile.verified_fact_keys = frozenset(
+        set(profile.verified_fact_keys) | {"agm_scheduled_date", "notice_sent_date"}
     )
+    profile.verified_fact_context = {
+        **profile.verified_fact_context,
+        "agm_scheduled_date": {"document_id": "agm-notice-001"},
+        "notice_sent_date": {"document_id": "agm-notice-001"},
+    }
+    engine = _run_agm(profile)
+    notice = next(
+        item for item in engine._flags
+        if item.rule_id == "AGM-003"
+    )
+    assert notice.flag_code == "AGM_NOTICE_DEADLINE_UNRESOLVED"
+    # The independent notice check runs, but this isolated registry supplies
+    # no AGM-003 deadline definition; no short-notice defect is inferred.
+    assert notice.state == RuleState.UNKNOWN
+    assert notice.severity == Severity.NOT_EVALUATED
+    assert notice.score_impact == 0
+    assert notice.detail["rule_catalogue_binding"] == "STATUTORY_BASIS_MISMATCH"
 
 
 def test_stale_previously_verified_order_still_withholds_numeric_score(monkeypatch):

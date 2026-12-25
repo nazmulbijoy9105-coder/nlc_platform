@@ -1,10 +1,10 @@
-name: DISABLED — NLC production release (0144 to 0148; verification required)
+name: DISABLED — NLC production release (0144 to 0151; verification required)
 
 on:
   workflow_dispatch:
     inputs:
       confirm_production_release:
-        description: Type APPLY_0148_AND_DEPLOY to authorize the controlled production release
+        description: Type APPLY_0151_AND_DEPLOY to authorize the controlled production release
         required: true
         type: string
       api_url:
@@ -25,7 +25,7 @@ concurrency:
 jobs:
   release:
     # Fail closed: this controlled workflow targets the selected winter-river
-    # Neon project and migration head 0148. It remains disabled until the empty-or-0144
+    # Neon project and migration head 0151. It remains disabled until the empty-or-0144
     # production baseline, matching backup, fresh-install rehearsal and live security gates pass.
     if: false
     runs-on: ubuntu-latest
@@ -117,8 +117,8 @@ jobs:
           CONFIRM_PRODUCTION_RELEASE: ${{ inputs.confirm_production_release }}
         run: |
           set -euo pipefail
-          if [[ "$CONFIRM_PRODUCTION_RELEASE" != "APPLY_0148_AND_DEPLOY" ]]; then
-            echo "::error::Type APPLY_0148_AND_DEPLOY exactly to authorize this production operation."
+          if [[ "$CONFIRM_PRODUCTION_RELEASE" != "APPLY_0151_AND_DEPLOY" ]]; then
+            echo "::error::Type APPLY_0151_AND_DEPLOY exactly to authorize this production operation."
             exit 1
           fi
           for key in NEON_API_KEY RENDER_API_KEY; do
@@ -211,7 +211,7 @@ jobs:
           MIGRATION_URL=$(get_uri "$NEON_PRODUCTION_BRANCH_ID" "$NEON_PRODUCTION_ENDPOINT_ID" "nlc_migration_user")
           APP_URL=$(get_uri "$NEON_PRODUCTION_BRANCH_ID" "$NEON_PRODUCTION_ENDPOINT_ID" "nlc_app_role")
           AUDIT_URL=$(get_uri "$NEON_PRODUCTION_BRANCH_ID" "$NEON_PRODUCTION_ENDPOINT_ID" "nlc_ci_audit_role")
-          BACKUP_URL=$(get_uri "$NEON_BACKUP_BRANCH_ID" "$NEON_BACKUP_ENDPOINT_ID" "nlc_migration_user")
+          BACKUP_URL=$(get_uri "$NEON_BACKUP_BRANCH_ID" "$NEON_BACKUP_ENDPOINT_ID" "neondb_owner")
           for key in MIGRATION_URL APP_URL AUDIT_URL BACKUP_URL; do
             if [[ -z "${!key}" ]]; then
               echo "::error::Neon did not return the required direct connection URI: $key"
@@ -222,6 +222,10 @@ jobs:
 
           # SAFETY: the current workflow points the rehearsal script at production.
           # Refuse to run it until a disposable child branch is provisioned and pinned.
+          # Persist BACKUP_DATABASE_URL for the downstream parity step. Writes to
+          # $GITHUB_ENV survive a failing step; downstream steps still require the
+          # safety block below to be lifted before they can run.
+          echo "BACKUP_DATABASE_URL=$BACKUP_URL" >> "$GITHUB_ENV"
           echo "::error::Release is intentionally blocked: the rehearsal target has not yet been provisioned as an isolated child of the preserved 0112 backup. The script upgrades its target and must never run against production or the preserved backup."
           exit 1
 
@@ -300,7 +304,7 @@ jobs:
           }
           echo "Production/backup logical schema and data parity verified."
 
-      - name: Rehearse fresh install and 0144-to-0148 upgrade; then migrate production
+      - name: Rehearse fresh install and 0144-to-0151 upgrade; then migrate production
         shell: bash
         run: |
           set -euo pipefail
@@ -360,8 +364,8 @@ jobs:
                       await conn.execute("SET ROLE nlc_migration_owner")
                   rows=await conn.fetch("SELECT version_num FROM public.alembic_version ORDER BY version_num")
                   heads=[str(row['version_num']) for row in rows]
-                  if heads != ['0148_director_event_date_provenance']:
-                      raise RuntimeError(f'Production DB did not reach exact 0148 head: {heads!r}')
+                  if heads != ['0151_deadline_provenance_catalog_read']:
+                      raise RuntimeError(f'Production DB did not reach exact 0151 head: {heads!r}')
               finally:
                   await conn.close()
           asyncio.run(main())
@@ -548,6 +552,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: nlc-production-release-0148-evidence
+          name: nlc-production-release-0151-evidence
           path: artifacts/*.json
           if-no-files-found: warn

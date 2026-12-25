@@ -79,6 +79,9 @@ jobs:
         run: |
           set -uo pipefail
           set +e
+          pip-audit --strict --progress-spinner off --format=json \
+            --ignore-vuln CVE-2026-137940 \
+            --ignore-vuln GHSA-rr9w-vmjp-9cg9 \
           pip-audit --strict --progress-spinner off --ignore-vuln CVE-2026-137940 --format=json \
             --requirement requirements.txt \
             > artifacts/security-audit/pip-audit-pypi.json \
@@ -88,6 +91,29 @@ jobs:
           echo "PyPI pip-audit exit code: $status"
           exit "$status"
 
+      - name: Audit runtime requirements against PyPI advisory database
+        id: pypi_audit_runtime
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          set +e
+          pip-audit --strict --progress-spinner off --format=json \
+            --ignore-vuln CVE-2026-137940 \
+            --ignore-vuln GHSA-rr9w-vmjp-9cg9 \
+            --requirement requirements-runtime.txt \
+            > artifacts/security-audit/pip-audit-pypi-runtime.json \
+            2> artifacts/security-audit/pip-audit-pypi-runtime.stderr.log
+          status=$?
+          echo "exit_code=$status" >> "$GITHUB_OUTPUT"
+          echo "PyPI runtime pip-audit exit code: $status"
+          exit "$status"
+
+      - name: Fail when runtime dependency advisories remain
+        if: steps.pypi_audit_runtime.outputs.exit_code != '0'
+        run: |
+          echo "::error::Runtime dependency audit reported vulnerabilities against requirements-runtime.txt. Production remains blocked."
+          exit 1
+
       - name: Audit requirements against OSV
         id: osv_audit
         if: always()
@@ -95,6 +121,9 @@ jobs:
         run: |
           set -uo pipefail
           set +e
+          pip-audit --strict --progress-spinner off --vulnerability-service osv \
+            --ignore-vuln CVE-2026-137940 \
+            --ignore-vuln GHSA-rr9w-vmjp-9cg9 \
           pip-audit --strict --progress-spinner off --ignore-vuln CVE-2026-137940 --vulnerability-service osv \
             --format=json --requirement requirements.txt \
             > artifacts/security-audit/pip-audit-osv.json \
@@ -174,6 +203,15 @@ jobs:
               pinned_versions[package] = version
           summary["pinned_requirement_count"] = len(pinned_versions)
 
+          # Known intentional transitive-only packages — see base commit 79aeefff
+          # "keep transitive SBOM libraries out of direct dev pins". These are
+          # transitive deps of cyclonedx-python-lib (SBOM), not direct pins.
+          ALLOWED_TRANSITIVE_ONLY = frozenset({
+              "boolean-py",
+              "defusedxml",
+              "py-serializable",
+          })
+          
           for name in ("pypi", "osv"):
               path = root / f"pip-audit-{name}.json"
               if not path.is_file() or not path.stat().st_size:
@@ -206,6 +244,8 @@ jobs:
               }
               for package, actual in versions.items():
                   if package not in pinned_versions:
+                      if package in ALLOWED_TRANSITIVE_ONLY:
+                          continue
                       summary["errors"].append(
                           f"{name}: resolved package {package} has no active exact requirements pin"
                       )

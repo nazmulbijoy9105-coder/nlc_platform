@@ -5,7 +5,7 @@ from canonical_architecture.applicability_model import APPLICABILITY_REGISTRY
 
 def test_applicability_registry_count_is_explicit_candidate_inventory():
     # This is a count of candidate mappings, not legally verified rules.
-    assert len(APPLICABILITY_REGISTRY) == 41
+    assert len(APPLICABILITY_REGISTRY) == 45
 
 
 def test_dir_007_does_not_claim_universal_scope_or_verified_deadline():

@@ -291,6 +291,10 @@ class CompanyProfile:
     agm_held_without_audit: bool | None = None
     agm_scheduled_date: Optional[date] = None
     notice_sent_date: Optional[date] = None
+    # A missing notice date is not evidence that notice was never served.
+    # This negative fact must be separately verified against the meeting file.
+    agm_notice_absence_confirmed: bool | None = None
+    agm_notice_absence_evidence_ref: str | None = None
     short_notice_consent_obtained: bool | None = None
     short_notice_consent_verified: bool = False
     short_notice_consent_evidence_ref: str | None = None
@@ -330,6 +334,13 @@ class CompanyProfile:
     annual_return_filing_status_verified_at: date | None = None
     annual_return_filing_status_verified_by: str | None = None
     annual_return_content_complete: bool | None = None
+    # Section 36(3)-(4) Schedule X content assertions; only verified CompanyFacts
+    # can support a finding. The fields remain UNKNOWN until linked to the same
+    # filed-return source as annual_return_filed.
+    annual_return_signatory_certification_present: bool | None = None
+    private_company_public_invitation_certificate_attached: bool | None = None
+    annual_return_disclosed_member_count: int | None = None
+    private_company_excess_members_exclusion_certificate_attached: bool | None = None
     annual_return_filed_date: Optional[date] = None
     schedule_x_attached: bool = False
     balance_sheet_attached: bool = False
@@ -665,7 +676,6 @@ class EngineOutput:
 # BANGLADESH COMPANIES ACT 1994 CONSTANTS
 # ═══════════════════════════════════════════════════════════════════════
 
-FY_END_AGM_DEADLINE_DAYS = 182
 AGM_NOTICE_MINIMUM_DAYS = 21
 PRIVATE_COMPANY_QUORUM_SMALL = 2   # Section 85(2)(b): private company with ≤6 members
 PRIVATE_COMPANY_QUORUM_LARGE = 3   # Section 85(2)(b): private company with >6 members
@@ -1150,12 +1160,6 @@ class NLCRuleEngine:
         second_source = second.get("source_reference")
         return bool(first_source and second_source and first_source == second_source)
 
-    @staticmethod
-    def _fact_has_evidence_context(company: CompanyProfile, fact_key: str) -> bool:
-        """Require a document or source reference for a verified fact."""
-        contexts = getattr(company, "verified_fact_context", {}) or {}
-        context = contexts.get(fact_key) or {}
-        return bool(context.get("document_id") or context.get("source_reference"))
 
     def evaluate(self, company: CompanyProfile, today: date | None = None) -> EngineOutput:
         """Evaluate a company profile. Thread-safety: create a fresh NLCRuleEngine() per call — self._flags is instance state."""
@@ -1259,10 +1263,20 @@ class NLCRuleEngine:
             scope_row = RJSC_RULE_SCOPE.get(flag.rule_id, {})
             if scope_row.get("scope_class") == "PARTIAL":
                 detail = dict(flag.detail) if isinstance(flag.detail, dict) else {}
+                # Preserve the complete pre-scope candidate separately from
+                # the public RJSC result. PARTIAL scope is informational-only:
+                # candidate severity/state/score are audit metadata, never a
+                # customer-facing breach, score deduction or rescue trigger.
                 detail.setdefault(
                     "candidate_state",
                     getattr(flag.state, "value", str(flag.state)),
                 )
+                detail.setdefault(
+                    "candidate_severity",
+                    getattr(flag.severity, "value", str(flag.severity)),
+                )
+                detail.setdefault("candidate_eval_state", str(flag.eval_state or "UNKNOWN"))
+                detail.setdefault("candidate_score_impact", flag.score_impact)
                 detail.update(
                     {
                         "scope_class": "PARTIAL",
@@ -1886,24 +1900,35 @@ class NLCRuleEngine:
                 c.first_auditor_appointment_date is not None
                 and "first_auditor_appointment_date" in verified
             )
-            if appointment_date_verified and c.first_auditor_appointed is False:
+            contradictory_appointment_evidence = (
+                appointment_date_verified and c.first_auditor_appointed is False
+            )
+            if contradictory_appointment_evidence:
                 add_aud001_unknown(
                     "FIRST_AUDITOR_EVIDENCE_CONTRADICTORY",
                     "A verified appointment date conflicts with the recorded non-appointment status; reconcile the evidence before deadline evaluation.",
                 )
                 appointment_date_verified = False
+            # Contradiction takes precedence over either side of the disputed
+            # fact. Do not let verified absence metadata turn the same record
+            # into a non-appointment violation while its date says otherwise.
             absence_verified = (
-                appointment_evidence_verified
+                not contradictory_appointment_evidence
+                and appointment_evidence_verified
                 and c.first_auditor_appointed is False
                 and not appointment_date_verified
             )
-            status = evaluate_deadline(
-                "AUD-001",
-                deadline_event_date,
-                c.first_auditor_appointment_date if appointment_date_verified else None,
-                evaluation_timestamp=self.today,
-                filing_absence_verified=absence_verified,
-                event_type=event_type,
+            status = (
+                DeadlineStatus.INSUFFICIENT_DATA
+                if contradictory_appointment_evidence
+                else evaluate_deadline(
+                    "AUD-001",
+                    deadline_event_date,
+                    c.first_auditor_appointment_date if appointment_date_verified else None,
+                    evaluation_timestamp=self.today,
+                    filing_absence_verified=absence_verified,
+                    event_type=event_type,
+                )
             )
             if status == DeadlineStatus.VIOLATION:
                 due = deadline_due_date_for_rule("AUD-001", deadline_event_date, event_type=event_type)
@@ -1955,7 +1980,7 @@ class NLCRuleEngine:
                 ))
             elif status == DeadlineStatus.COMPLIANT:
                 pass
-            else:
+            elif not contradictory_appointment_evidence:
                 add_aud001_unknown(
                     "AUDITOR_DEADLINE_INSUFFICIENT_DATA",
                     "AUD-001 requires a verified anchor date, appointment date or verified non-appointment evidence, and one enabled source-linked definition.",
@@ -1969,7 +1994,11 @@ class NLCRuleEngine:
                 and bool(c.audit_completion_verified_by)
             )
             warning = c.agm_scheduled_date
-            if self.today >= warning:
+            # This is a pre-AGM readiness signal. It applies while the
+            # scheduled meeting is still in the future; after the meeting date,
+            # assess the actual meeting/audit record through the separate
+            # post-event rules rather than emitting a stale readiness warning.
+            if self.today < warning:
                 days_to = (c.agm_scheduled_date - self.today).days
                 if not audit_status_verified:
                     self._add_flag(ComplianceFlag(
@@ -2630,7 +2659,7 @@ class NLCRuleEngine:
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description="AGM date and notice dispatch date are not both verified from the same documentary event, or the notice date is future-dated; no notice defect is determined.",
-                    statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
+                    statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh), as amended by section 5 of Companies (Second Amendment) Act 2020 (Act No. 24 of 2020); clear-day counting remains subject to legal review",
                     state=RuleState.UNKNOWN,
                     eval_state="UNKNOWN",
                 ))
@@ -2642,7 +2671,7 @@ class NLCRuleEngine:
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description="The effective-dated AGM notice deadline is unavailable or disabled; no notice defect is determined.",
-                    statutory_basis="Section 84, Companies Act 1994 (Bangladesh)",
+                    statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh), as amended by section 5 of Companies (Second Amendment) Act 2020 (Act No. 24 of 2020); clear-day counting remains subject to legal review",
                     state=RuleState.UNKNOWN,
                     eval_state="UNKNOWN",
                 ))
@@ -2672,7 +2701,7 @@ class NLCRuleEngine:
                             f"notice period is {required_days} {period_label}, but written "
                             "consent from all members entitled to attend and vote has not been verified."
                         ),
-                        statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
+                        statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh), as amended by section 5 of Companies (Second Amendment) Act 2020 (Act No. 24 of 2020); clear-day counting remains subject to legal review",
                         state=RuleState.UNKNOWN,
                         eval_state="UNKNOWN",
                         detail={
@@ -2688,15 +2717,18 @@ class NLCRuleEngine:
                     self._add_flag(ComplianceFlag(
                         rule_id="AGM-003",
                         flag_code="AGM_NOTICE_DEFECTIVE",
-                        severity=Severity.YELLOW,
-                        score_impact=5,
+                        severity=Severity.NOT_EVALUATED,
+                        score_impact=0,
                         revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                         description=(
-                            f"AGM notice provided {clear_days} {period_label} against the "
-                            f"source-linked {required_days}-day notice requirement; "
-                            "written short-notice consent is verified absent."
+                            f"Verified records indicate AGM notice provided {clear_days} {period_label} "
+                            f"against the source-linked {required_days}-day notice requirement and "
+                            "written short-notice consent is verified absent. The statutory "
+                            "counting convention and legal consequence remain subject to counsel review."
                         ),
-                        statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
+                        statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh), as amended by section 5 of Companies (Second Amendment) Act 2020 (Act No. 24 of 2020); clear-day counting remains subject to legal review",
+                        state=RuleState.REQUIRES_LAWYER_JUDGMENT,
+                        eval_state="REQUIRES_LAWYER_JUDGMENT",
                         detail={
                             "notice_days_elapsed": notice_days,
                             "counted_days": clear_days,
@@ -2712,8 +2744,10 @@ class NLCRuleEngine:
             notice_definition = get_deadline_definition("AGM-004")
             warn = deadline_due_date_for_rule("AGM-004", c.agm_scheduled_date)
             notice_absence_verified = (
-                "notice_sent_date" in verified_keys
-                and self._fact_has_evidence_context(c, "notice_sent_date")
+                c.agm_notice_absence_confirmed is True
+                and "agm_notice_absence_confirmed" in verified_keys
+                and bool(c.agm_notice_absence_evidence_ref)
+                and self._fact_has_evidence_context(c, "agm_notice_absence_confirmed")
             )
             if warn is None:
                 self._add_flag(ComplianceFlag(
@@ -2723,7 +2757,7 @@ class NLCRuleEngine:
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description="The effective-dated pre-AGM notice warning deadline is unavailable or disabled; no notice failure is inferred.",
-                    statutory_basis="Section 84, Companies Act 1994 (Bangladesh)",
+                    statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh), as amended by section 5 of Companies (Second Amendment) Act 2020 (Act No. 24 of 2020); clear-day counting remains subject to legal review",
                     state=RuleState.UNKNOWN,
                     eval_state="UNKNOWN",
                 ))
@@ -2745,7 +2779,7 @@ class NLCRuleEngine:
                             f"{required_days}-day pre-AGM deadline; any written "
                             "short-notice consent has not been verified."
                         ),
-                        statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
+                        statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh), as amended by section 5 of Companies (Second Amendment) Act 2020 (Act No. 24 of 2020); clear-day counting remains subject to legal review",
                         state=RuleState.UNKNOWN,
                         eval_state="UNKNOWN",
                         detail={"days_to_agm": days_rem, "required_days": required_days, "deadline": warn.isoformat()},
@@ -2754,15 +2788,18 @@ class NLCRuleEngine:
                     self._add_flag(ComplianceFlag(
                         rule_id="AGM-004",
                         flag_code="AGM_NOTICE_NOT_ISSUED",
-                        severity=Severity.RED,
-                        score_impact=15,
+                        severity=Severity.NOT_EVALUATED,
+                        score_impact=0,
                         revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                         description=(
-                            f"AGM notice was not issued by the source-linked "
-                            f"{required_days}-day pre-AGM deadline; written short-notice "
-                            "consent is verified absent."
+                            f"Verified records indicate no AGM notice was issued by the "
+                            f"source-linked {required_days}-day pre-AGM deadline and written "
+                            "short-notice consent is verified absent. The statutory counting "
+                            "convention and legal consequence remain subject to counsel review."
                         ),
-                        statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
+                        statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh), as amended by section 5 of Companies (Second Amendment) Act 2020 (Act No. 24 of 2020); clear-day counting remains subject to legal review",
+                        state=RuleState.REQUIRES_LAWYER_JUDGMENT,
+                        eval_state="REQUIRES_LAWYER_JUDGMENT",
                         detail={"days_to_agm": days_rem, "required_days": required_days, "deadline": warn.isoformat(), "short_notice_consent": False},
                     ))
 
@@ -3245,55 +3282,99 @@ class NLCRuleEngine:
                 detail={"unfiled_count": c.unfiled_returns_count},
             ))
 
-        if c.annual_return_filed and c.annual_return_content_complete is False:
+        if c.annual_return_filed is True:
             verified = set(getattr(c, "verified_fact_keys", ()) or ())
             filing_status_verified = "annual_return_filed" in verified
-            content_verified = "annual_return_content_complete" in verified
+            required_items = {
+                "annual_return_content_complete": (
+                    c.annual_return_content_complete,
+                    "Section 36(2) Schedule X annual list and share-capital summary",
+                ),
+                "annual_return_signatory_certification_present": (
+                    c.annual_return_signatory_certification_present,
+                    "Section 36(3) signatory and factual-accuracy certification",
+                ),
+                "private_company_public_invitation_certificate_attached": (
+                    c.private_company_public_invitation_certificate_attached,
+                    "Section 36(4) no-public-invitation certificate",
+                ),
+            }
             missing = [
                 label
-                for field_name, label in (
-                    ("schedule_x_attached", "Schedule X"),
-                    ("balance_sheet_attached", "Balance Sheet"),
-                    ("profit_loss_attached", "P&L Account"),
-                    ("directors_list_attached", "Directors List"),
-                    ("shareholders_list_attached", "Shareholders List"),
-                )
-                if field_name in verified and getattr(c, field_name, None) is False
+                for key, (value, label) in required_items.items()
+                if key in verified and value is False
             ]
-            same_filing_evidence = self._facts_share_evidence_context(
-                c, "annual_return_filed", "annual_return_content_complete"
+            disclosed_count_verified = "annual_return_disclosed_member_count" in verified
+            disclosed_count = (
+                c.annual_return_disclosed_member_count
+                if disclosed_count_verified else None
             )
-            if filing_status_verified and content_verified and same_filing_evidence:
+            excess_certificate_required = (
+                disclosed_count_verified and disclosed_count is not None
+                and disclosed_count > 50
+            )
+            if excess_certificate_required:
+                if (
+                    "private_company_excess_members_exclusion_certificate_attached" in verified
+                    and c.private_company_excess_members_exclusion_certificate_attached is False
+                ):
+                    missing.append(
+                        "Section 36(4) certificate explaining members above fifty under section 2(1)(g)(ii)"
+                    )
+            false_fact_keys = [
+                key for key, (value, _label) in required_items.items()
+                if key in verified and value is False
+            ]
+            if (
+                excess_certificate_required
+                and "private_company_excess_members_exclusion_certificate_attached" in verified
+                and c.private_company_excess_members_exclusion_certificate_attached is False
+            ):
+                false_fact_keys.append(
+                    "private_company_excess_members_exclusion_certificate_attached"
+                )
+            same_filing_evidence_keys = list(false_fact_keys)
+            if excess_certificate_required:
+                same_filing_evidence_keys.append("annual_return_disclosed_member_count")
+            same_filing_evidence = filing_status_verified and all(
+                self._facts_share_evidence_context(c, "annual_return_filed", key)
+                for key in same_filing_evidence_keys
+            )
+            required_facts_verified = (
+                all(key in verified for key in required_items)
+                and disclosed_count_verified
+                and disclosed_count is not None
+                and (
+                    not excess_certificate_required
+                    or "private_company_excess_members_exclusion_certificate_attached" in verified
+                )
+            )
+            if filing_status_verified and false_fact_keys and same_filing_evidence:
                 self._add_flag(ComplianceFlag(
                     rule_id="AR-004",
                     flag_code="ANNUAL_RETURN_VERIFIED_INCOMPLETE",
-                    severity=Severity.YELLOW,
-                    score_impact=8,
+                    severity=Severity.NOT_EVALUATED,
+                    score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description=(
-                        "Authenticated RJSC filing evidence and a verified content "
-                        "fact establish that the annual list/return is incomplete "
-                        "under Section 36 and Schedule X."
+                        "A reviewer has verified that one or more required Schedule X "
+                        "contents or private-company certificates are absent from the "
+                        "filed return. This remains a non-scoring legal review finding "
+                        "until the rule is independently counsel-approved."
                     ),
-                    statutory_basis="Section 36, Schedule X, Companies Act 1994 (Bangladesh)",
-                    state=RuleState.NON_COMPLIANT,
-                    eval_state="VIOLATION",
+                    statutory_basis="Section 36(2)-(4), Companies Act 1994 (Bangladesh)",
+                    state=RuleState.REQUIRES_LAWYER_JUDGMENT,
+                    eval_state="REQUIRES_LAWYER_JUDGMENT",
                     detail={
                         "missing": missing,
-                        "verified_fact_keys": sorted(
-                            verified.intersection({
-                                "annual_return_content_complete",
-                                "schedule_x_attached",
-                                "balance_sheet_attached",
-                                "profit_loss_attached",
-                                "directors_list_attached",
-                                "shareholders_list_attached",
-                            })
-                        ),
+                        "verified_fact_keys": sorted(set(false_fact_keys) | {"annual_return_filed"}),
                         "filing_status_fact_verified": True,
+                        "disclosed_member_count": disclosed_count,
+                        "excess_members_certificate_required": excess_certificate_required,
+                        "same_filing_evidence": True,
                     },
                 ))
-            else:
+            elif not required_facts_verified or not filing_status_verified or false_fact_keys:
                 self._add_flag(ComplianceFlag(
                     rule_id="AR-004",
                     flag_code="ANNUAL_RETURN_CONTENT_REQUIRES_VERIFICATION",
@@ -3301,14 +3382,22 @@ class NLCRuleEngine:
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description=(
-                        "The profile reports incomplete annual-return content, but "
-                        "the filing receipt and content checklist are not both "
-                        "verified. This is an evidence-review prompt, not a breach."
+                        "Schedule X content, the Section 36(3) signatory certification, "
+                        "the Section 36(4) private-company certificate and any certificate "
+                        "for members above fifty are not all independently verified "
+                        "against the same filed return. Missing evidence is UNKNOWN, not a breach."
                     ),
-                    statutory_basis="Section 36, Schedule X, Companies Act 1994 (Bangladesh)",
+                    statutory_basis="Section 36(2)-(4), Companies Act 1994 (Bangladesh)",
                     state=RuleState.UNKNOWN,
                     eval_state="UNKNOWN",
-                    detail={"reported_missing": missing},
+                    detail={
+                        "reported_missing": missing,
+                        "filing_status_fact_verified": filing_status_verified,
+                        "required_facts_verified": required_facts_verified,
+                        "same_filing_evidence": same_filing_evidence,
+                        "disclosed_member_count": disclosed_count,
+                        "excess_members_certificate_required": excess_certificate_required,
+                    },
                 ))
 
 # ───────────────────────────────────────────────────────────────────
@@ -4519,8 +4608,35 @@ class NLCRuleEngine:
                 detail={"reported_annual_turnover_bdt": c.annual_turnover_bdt, "registration_threshold_bdt": _VAT_REGISTRATION_THRESHOLD_BDT, "turnover_tax_enlistment_threshold_bdt": _VAT_TURNOVER_TAX_ENLISTMENT_THRESHOLD_BDT, "rolling_12_month_turnover_verified": False, "mandatory_category_verified": False, "turnover_tax_enlistment_application_window_days": 30}
             ))
 
-        if c.tin_obtained and c.tax_return_filed_for_current_fy is False and c.financial_year_end:
-            # VERIFY against ITA 2023: company return due 15th day of 7th month after FY end (30 Jun -> 15 Jan)
+        if c.tax_return_filed_for_current_fy is False and c.financial_year_end is None:
+            self._add_flag(ComplianceFlag(
+                rule_id="TAX-003",
+                flag_code="TAX_RETURN_DEADLINE_CANNOT_BE_COMPUTED",
+                severity=Severity.NOT_EVALUATED,
+                score_impact=0,
+                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                description=(
+                    "The profile reports that the current-year return has not been filed, "
+                    "but no company year-end is recorded. Determine the statutory tax "
+                    "income-year end and taxpayer class before calculating the section "
+                    "170(2) deadline. This is not a breach finding."
+                ),
+                statutory_basis="Income Tax Act 2023, sections 166, 170(2) and 171, as substituted by sections 97 and 99 of Finance Act 2026 (Act No. 96 of 2026), effective 1 July 2026",
+                state=RuleState.UNKNOWN,
+                eval_state="UNKNOWN",
+                detail={
+                    "financial_year_end_available": False,
+                    "tax_income_year_end_verified": False,
+                    "taxpayer_classification_verified": False,
+                    "deadline_calculated": False,
+                },
+            ))
+
+        if c.tax_return_filed_for_current_fy is False and c.financial_year_end:
+            # A company's return-filing duty must not be suppressed merely because
+            # its TIN status is absent or unresolved; TAX-001 is a separate issue.
+            # This date remains provisional until the tax income-year end (which
+            # may differ from the company financial year end) is independently verified.
             fy_end = c.financial_year_end
             # Finance Act 2026 (Act 96/2026) substituted Income Tax Act
             # s.170. For non-individuals, use the 15th day of the ninth
@@ -4543,9 +4659,9 @@ class NLCRuleEngine:
                     rule_id="TAX-003",
                     flag_code="ANNUAL_TAX_RETURN_OVERDUE",
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description=f"Potential company return delay of {delay} days using the provisional section 170(2) formula. Verify the applicable income year, taxpayer category, holiday roll-forward, written extension and subsequent amendments before determining default.",
-                    statutory_basis="Income Tax Act 2023, Sections 170(2) and 171, as amended by Finance Act 2026 (Act No. 96 of 2026); taxpayer-specific and holiday verification required",
-                    detail={"delay_days": delay, "fy_year": fy_end.year, "ninth_month_date": ninth_month_date.isoformat(), "september_15_floor": september_floor.isoformat(), "provisional_deadline": deadline.isoformat(), "holiday_adjustment_verified": False, "extension_verified": False},
+                    description=f"Potential company return delay of {delay} days using the provisional section 170(2) formula and company financial year-end as a candidate only. Verify that this is the statutory tax income-year end, the taxpayer category, holiday roll-forward and any applicable relief before determining default.",
+                    statutory_basis="Income Tax Act 2023, sections 170(2) and 171, as substituted by sections 97 and 99 of Finance Act 2026 (Act No. 96 of 2026), effective 1 July 2026; taxpayer-specific and holiday verification required",
+                    detail={"delay_days": delay, "fy_year": fy_end.year, "financial_year_end_used_as_candidate": fy_end.isoformat(), "tax_income_year_end_verified": False, "taxpayer_classification_verified": False, "ninth_month_date": ninth_month_date.isoformat(), "september_15_floor": september_floor.isoformat(), "provisional_deadline": deadline.isoformat(), "holiday_adjustment_verified": False, "extension_verified": False},
                     state=RuleState.REQUIRES_LAWYER_JUDGMENT,
                     eval_state="UNKNOWN",
                     score_impact=0,
@@ -4603,8 +4719,8 @@ class NLCRuleEngine:
                 severity=Severity.NOT_EVALUATED,
                 score_impact=0,
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                description="VAT return obligation and filing status require verification. Determine the applicable version of section 64, tax period, taxpayer category, holiday rule, extension/order and return evidence. This is not a finding of default.",
-                statutory_basis="Value Added Tax and Supplementary Duty Act 2012, section 64 as amended by Finance Act 2026 and VAT Amendment Ordinance 2026, with applicable VAT Rules/SROs",
+                description="VAT return obligation and filing status require verification. For the 1 July–30 September 2026 transition, Finance Act 2026 (Act No. 96 of 2026) required filing after each three tax periods. From 1 October 2026, section 64 as substituted by the VAT and Supplementary Duty (Amendment) Act 2026 (Act No. 113 of 2026) requires filing for each tax period within 15 days, with a next-working-day rule where day 15 is a public holiday and a 20-day period for specified government, semi-government, autonomous, bank, insurer and nil-return classes. The Board may extend time by order. This remains review-only until tax-period boundaries, taxpayer class, non-working days, any extension order and filing evidence are verified.",
+                statutory_basis="Value Added Tax and Supplementary Duty Act 2012, section 64 as substituted by the VAT and Supplementary Duty (Amendment) Act 2026 (Act No. 113 of 2026), effective 1 October 2026; Finance Act 2026 (Act No. 96 of 2026) for the 1 July–30 September 2026 transition",
                 state=RuleState.UNKNOWN,
                 eval_state="UNKNOWN",
                 detail={"last_vat_return_filed": c.last_vat_return_filed.isoformat() if c.last_vat_return_filed else None, "tax_period_verified": False, "applicable_due_date_verified": False, "extension_status_verified": False},
@@ -6379,17 +6495,6 @@ class NLCRuleEngine:
         if delay <= 180:
             return 5
         return 10
-
-    def _get_fy_end_deadline(self, c: CompanyProfile) -> date:
-        # FIX Defect 20: Use company's actual financial_year_end instead of hardcoded 30 June.
-        fy_end = c.financial_year_end
-        if fy_end is None:
-            # Fallback: use 6 months after incorporation, or today if no incorporation date
-            base = c.incorporation_date or self.today
-            fy_end = date(base.year, base.month, base.day)
-        while c.last_agm_date and c.last_agm_date > fy_end:
-            fy_end = date(fy_end.year + 1, fy_end.month, fy_end.day)
-        return fy_end + timedelta(days=FY_END_AGM_DEADLINE_DAYS)
 
     def _calculate_agm_default_years(self, c: CompanyProfile) -> int:
         if not self._agm_history_is_verified(c) or c.agm_count is None:

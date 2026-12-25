@@ -16,6 +16,7 @@ from typing import Literal
 
 
 Adjustment = Literal["NONE", "FOLLOWING", "PRECEDING"]
+Direction = Literal["AFTER_EVENT", "BEFORE_EVENT"]
 Unit = Literal["DAYS", "CLEAR_DAYS", "MONTHS", "YEARS"]
 
 
@@ -31,6 +32,7 @@ class DeadlineRule:
     adjustment: Adjustment = "NONE"
     exclude_trigger_day: bool = False
     approved: bool = False
+    deadline_direction: Direction = "AFTER_EVENT"
 
     def __post_init__(self) -> None:
         if not self.rule_id.strip():
@@ -41,6 +43,8 @@ class DeadlineRule:
             raise ValueError(f"unsupported deadline unit: {self.unit}")
         if self.adjustment not in ("NONE", "FOLLOWING", "PRECEDING"):
             raise ValueError(f"unsupported business-day adjustment: {self.adjustment}")
+        if self.deadline_direction not in ("AFTER_EVENT", "BEFORE_EVENT"):
+            raise ValueError(f"unsupported deadline direction: {self.deadline_direction}")
         if self.offset < 0:
             raise ValueError("offset cannot be negative")
         if self.effective_to is not None and self.effective_to < self.effective_from:
@@ -97,23 +101,31 @@ def calculate_deadline(
     if rule.effective_to is not None and trigger_date > rule.effective_to:
         return None
 
-    if rule.unit == "CLEAR_DAYS":
-        # Clear-day counting excludes the trigger day by definition; the due
-        # date follows the final clear day. Do not apply exclude_trigger_day twice.
+    if rule.deadline_direction == "BEFORE_EVENT":
+        if rule.unit == "CLEAR_DAYS":
+            # Both the service day and event day are excluded.
+            due = trigger_date - timedelta(days=rule.offset + 1)
+        elif rule.unit == "DAYS":
+            due = trigger_date - timedelta(days=rule.offset)
+        elif rule.unit == "MONTHS":
+            due = _add_months(trigger_date, -rule.offset)
+        elif rule.unit == "YEARS":
+            due = _add_years(trigger_date, -rule.offset)
+        else:  # pragma: no cover - Literal protects typed callers; runtime guard remains.
+            raise ValueError(f"Unsupported deadline unit: {rule.unit}")
+    elif rule.unit == "CLEAR_DAYS":
+        # Clear-day counting excludes the trigger day by definition.
         due = trigger_date + timedelta(days=rule.offset + 1)
     else:
         base = trigger_date + timedelta(days=1) if rule.exclude_trigger_day else trigger_date
-
-    if rule.unit == "CLEAR_DAYS":
-        pass  # due was computed above using the clear-day convention.
-    elif rule.unit == "DAYS":
-        due = base + timedelta(days=rule.offset)
-    elif rule.unit == "MONTHS":
-        due = _add_months(base, rule.offset)
-    elif rule.unit == "YEARS":
-        due = _add_years(base, rule.offset)
-    else:  # pragma: no cover - Literal protects typed callers; runtime guard remains.
-        raise ValueError(f"Unsupported deadline unit: {rule.unit}")
+        if rule.unit == "DAYS":
+            due = base + timedelta(days=rule.offset)
+        elif rule.unit == "MONTHS":
+            due = _add_months(base, rule.offset)
+        elif rule.unit == "YEARS":
+            due = _add_years(base, rule.offset)
+        else:  # pragma: no cover - Literal protects typed callers; runtime guard remains.
+            raise ValueError(f"Unsupported deadline unit: {rule.unit}")
 
     return _adjust_business_day(due, rule.adjustment, holidays)
 
@@ -202,7 +214,20 @@ def calculate_deadline_candidate(
     if rule.effective_to is not None and trigger_date > rule.effective_to:
         return None
 
-    if rule.unit == "CLEAR_DAYS":
+    if rule.deadline_direction == "BEFORE_EVENT":
+        if rule.unit == "CLEAR_DAYS":
+            # Both the service day and event day are excluded.
+            due = trigger_date - timedelta(days=rule.offset + 1)
+        elif rule.unit == "DAYS":
+            due = trigger_date - timedelta(days=rule.offset)
+        elif rule.unit == "MONTHS":
+            due = _add_months(trigger_date, -rule.offset)
+        elif rule.unit == "YEARS":
+            due = _add_years(trigger_date, -rule.offset)
+        else:  # pragma: no cover
+            raise ValueError(f"Unsupported deadline unit: {rule.unit}")
+    elif rule.unit == "CLEAR_DAYS":
+        # Clear-day counting excludes the trigger day by definition.
         due = trigger_date + timedelta(days=rule.offset + 1)
     else:
         base = trigger_date + timedelta(days=1) if rule.exclude_trigger_day else trigger_date

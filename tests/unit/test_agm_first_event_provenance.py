@@ -114,6 +114,28 @@ def test_verified_later_last_agm_date_takes_precedence_over_first_event():
     assert components[0] == date(2026, 9, 30)
 
 
+def test_subsequent_agm_deadline_is_not_modified_by_financial_year_end():
+    profile = CompanyProfile(
+        company_id="financial-year-independence",
+        company_name="Financial Year Independence Ltd",
+        agm_count=2,
+        agm_history_verified=True,
+        agm_history_evidence_ref="agm-history:verified",
+        agm_history_verified_at=date(2026, 11, 27),
+        agm_history_verified_by="history-reviewer",
+        last_agm_date=date(2025, 6, 30),
+        financial_year_end=date(2025, 6, 30),
+    )
+    engine = NLCRuleEngine()
+    first = engine._subsequent_agm_deadline_components(profile)
+    profile.financial_year_end = date(2025, 12, 31)
+    second = engine._subsequent_agm_deadline_components(profile)
+
+    assert first is not None and second is not None
+    assert first[2] == second[2]
+    assert first[3] == second[3]
+
+
 def test_unverified_first_agm_date_is_not_used_as_statutory_event():
     profile = CompanyProfile(
         company_id="unverified-first-company",
