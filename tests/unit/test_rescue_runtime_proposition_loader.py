@@ -15,9 +15,11 @@ RESCUE_API = ROOT / "app/api/rescue.py"
 
 def test_rescue_evaluation_loads_persisted_legal_approvals_before_engine():
     source = RESCUE_API.read_text(encoding="utf-8")
-    loader = source.index("load_runtime_legal_propositions(db)")
+    barrier = source.index("acquire_runtime_legal_proposition_snapshot(db)")
+    company_lock = source.index("with_for_update()", barrier)
+    loader = source.index("load_runtime_legal_propositions(db, lock_acquired=True)")
     engine = source.index("engine = NLCRuleEngine()", loader)
-    assert loader < engine
+    assert barrier < company_lock < loader < engine
     assert "profile.legal_proposition_registry" in source
     assert "profile.qualified_legal_reviewer_ids" in source
     assert "No candidate-registry fallback is permitted." in source
@@ -29,7 +31,12 @@ def test_rescue_step_actions_recheck_approval_and_court_order_holds():
     action = source.index("async def update_rescue_step")
     end = source.index("# POST /rescue/plans/{plan_id}/engagement", action)
     body = source[action:end]
-    assert "load_runtime_legal_propositions(db)" in body
+    barrier = body.index("acquire_runtime_legal_proposition_snapshot(db)")
+    company_lock = body.index("with_for_update()")
+    loader = body.index("load_runtime_legal_propositions(")
+    assert barrier < company_lock < loader
+    assert "load_runtime_legal_propositions(" in body
+    assert "lock_acquired=True" in body
     assert "proposition_authorization_status(" in body
     assert "require_persisted=True" in body
     assert "agm_court_order_evidence" in body
@@ -84,6 +91,10 @@ async def test_verified_court_hold_blocks_step_update_after_company_lock(monkeyp
     )
     monkeypatch.setattr(
         rescue_api, "_assert_rescue_entitlement", AsyncMock()
+    )
+    monkeypatch.setattr(
+        "app.services.legal_proposition_runtime.acquire_runtime_legal_proposition_snapshot",
+        AsyncMock(return_value=True),
     )
     monkeypatch.setattr(
         "app.services.legal_proposition_runtime.load_runtime_legal_propositions",
