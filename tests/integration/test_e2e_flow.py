@@ -75,7 +75,7 @@ class TestFullUserJourney:
 
 
     @pytest.mark.asyncio
-    async def test_black_override_is_enabled_only_after_complete_release_gate(
+    async def test_black_override_stays_disabled_without_company_approval_snapshot(
         self, api_client, super_admin_headers, monkeypatch
     ):
         required_ids = frozenset(
@@ -89,7 +89,7 @@ class TestFullUserJourney:
         monkeypatch.setattr(
             engine_module, "AUTHORIZED_BLACK_OVERRIDE_RULE_IDS", frozenset({"INC-003"})
         )
-        assert engine_module.legal_score_is_released() is True
+        assert engine_module.legal_score_is_released() is False
 
         response = await api_client.get("/api/v1/rules", headers=super_admin_headers)
         assert response.status_code == 200
@@ -98,4 +98,4 @@ class TestFullUserJourney:
         black_overrides = {
             rule["rule_id"] for rule in rules if rule.get("is_black_override")
         }
-        assert black_overrides == {"INC-003"}
+        assert black_overrides == set()
