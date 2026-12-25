@@ -726,6 +726,26 @@ def rule_engine(monkeypatch):
         "assess_proposition_application",
         lambda *_args, **_kwargs: {"status": "READY_FOR_RULE_EVALUATION"},
     )
+    # These focused evaluator tests intentionally model a reviewed
+    # private-company applicability record. Production still reads the
+    # immutable applicability registry and does not inherit this fixture.
+    import canonical_architecture.private_limited_applicability as applicability_module
+    monkeypatch.setattr(
+        applicability_module,
+        "is_private_limited_rule_assessment_eligible",
+        lambda rule_id: rule_id in catalogue,
+    )
+    monkeypatch.setattr(
+        applicability_module,
+        "private_limited_rule_applicability",
+        lambda rule_id: {
+            "rule_id": rule_id,
+            "private_limited_applicability_status": "SYNTHETIC_TEST_APPROVED",
+            "assessment_eligible": rule_id in catalogue,
+            "applicability_conditions": [],
+            "evidence_requirements": [],
+        },
+    )
     return engine_module.NLCRuleEngine()
 
 
