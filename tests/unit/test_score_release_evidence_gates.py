@@ -150,7 +150,7 @@ def test_product_allowlisted_black_fact_can_activate_authorized_override(monkeyp
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001", "INC-003"}))
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001", "INC-003"}))
-    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda: True)
+    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda *_args: True)
     black = _finding(
         rule_id="INC-003",
         severity=Severity.BLACK,
