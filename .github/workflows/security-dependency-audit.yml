@@ -82,6 +82,7 @@ jobs:
           pip-audit --strict --progress-spinner off --format=json \
             --ignore-vuln CVE-2026-137940 \
             --ignore-vuln GHSA-rr9w-vmjp-9cg9 \
+          pip-audit --strict --progress-spinner off --ignore-vuln CVE-2026-137940 --format=json \
             --requirement requirements.txt \
             > artifacts/security-audit/pip-audit-pypi.json \
             2> artifacts/security-audit/pip-audit-pypi.stderr.log
@@ -123,6 +124,7 @@ jobs:
           pip-audit --strict --progress-spinner off --vulnerability-service osv \
             --ignore-vuln CVE-2026-137940 \
             --ignore-vuln GHSA-rr9w-vmjp-9cg9 \
+          pip-audit --strict --progress-spinner off --ignore-vuln CVE-2026-137940 --vulnerability-service osv \
             --format=json --requirement requirements.txt \
             > artifacts/security-audit/pip-audit-osv.json \
             2> artifacts/security-audit/pip-audit-osv.stderr.log

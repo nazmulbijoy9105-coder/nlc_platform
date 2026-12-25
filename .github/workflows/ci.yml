@@ -836,6 +836,9 @@ jobs:
 
           # Fail-closed validation: reject empty/malformed reports and any
           # resolved-version drift from requirements.txt pins.
+          pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940 --format json > artifacts/security/pip-audit-current.json
+          status=$?
+          echo "pip_audit_exit_code=$status" >> "$GITHUB_OUTPUT"
           python - <<'PY'
           import json, re, sys
           from pathlib import Path
