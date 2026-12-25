@@ -108,7 +108,7 @@ def test_injecting_any_out_of_scope_rule_cannot_change_any_engine_rjsc_decision(
 
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     # Isolate scope filtering from the independent 85-rule publication gate.
-    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda: True)
+    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda *_args: True)
 
     # SCOPE_ISOLATION_PROPOSITION_STUB_IN_FAILING_TEST
     # The proposition gate has its own dedicated test suite. This test asserts
