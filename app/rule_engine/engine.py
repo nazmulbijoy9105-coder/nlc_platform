@@ -3546,6 +3546,7 @@ class NLCRuleEngine:
                     and change.consent_verified
                     and bool(change.consent_evidence_ref)
                 ),
+                event_type=change.event_type,
             )
             if (
                 change.event_type == "appointment"
@@ -3589,8 +3590,12 @@ class NLCRuleEngine:
                 and bool(change.consent_evidence_ref)
                 and consent_deadline_status == DeadlineStatus.VIOLATION
             ):
-                consent_due_date = deadline_due_date_for_rule("DIR-007", change.event_date)
-                consent_definition = get_deadline_definition("DIR-007")
+                consent_due_date = deadline_due_date_for_rule(
+                    "DIR-007", change.event_date, event_type=change.event_type
+                )
+                consent_definition = get_deadline_definition(
+                    "DIR-007", change.event_date, event_type=change.event_type
+                )
                 consent_period_value = (
                     consent_definition.deadline_value
                     if consent_definition and consent_definition.deadline_value is not None
