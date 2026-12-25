@@ -335,12 +335,15 @@ def test_sample_e_verified_rjsc_filing_after_21_days_retains_late_default():
         finding = _by_rule(_flags(profile), "AR-001")
     target = [flag for flag in finding if flag.flag_code == "ANNUAL_RETURN_FILED_LATE"]
     assert len(target) == 1
-    assert target[0].state == RuleState.NON_COMPLIANT
-    assert target[0].eval_state == "VIOLATION"
+    assert target[0].state == RuleState.UNKNOWN
+    assert target[0].eval_state == "UNKNOWN"
+    assert target[0].severity == Severity.NOT_EVALUATED
     assert target[0].detail["candidate_state"] == RuleState.NON_COMPLIANT.value
     assert target[0].detail["candidate_eval_state"] == "VIOLATION"
+    assert target[0].detail["candidate_score_impact"] > 0
+    assert target[0].detail["statutory_finding_authorized"] is False
     assert target[0].detail["legal_validation_status"] == "PENDING_SOURCE_VERIFICATION_AND_OWNER_DISPOSITION"
-    assert target[0].score_impact > 0
+    assert target[0].score_impact == 0
     assert target[0].detail["delay_days"] == 9
 
 
@@ -379,12 +382,15 @@ def test_sample_e_verified_rjsc_non_filing_after_21_days_is_a_candidate_default(
         finding = _by_rule(_flags(profile), "AR-001")
     target = [flag for flag in finding if flag.flag_code == "ANNUAL_RETURN_DEFAULT"]
     assert len(target) == 1
-    assert target[0].state == RuleState.NON_COMPLIANT
-    assert target[0].eval_state == "VIOLATION"
+    assert target[0].state == RuleState.UNKNOWN
+    assert target[0].eval_state == "UNKNOWN"
+    assert target[0].severity == Severity.NOT_EVALUATED
     assert target[0].detail["candidate_state"] == RuleState.NON_COMPLIANT.value
     assert target[0].detail["candidate_eval_state"] == "VIOLATION"
+    assert target[0].detail["candidate_score_impact"] > 0
+    assert target[0].detail["statutory_finding_authorized"] is False
     assert target[0].detail["legal_validation_status"] == "PENDING_SOURCE_VERIFICATION_AND_OWNER_DISPOSITION"
-    assert target[0].score_impact > 0
+    assert target[0].score_impact == 0
 
 
 def test_sample_f_verified_first_auditor_appointment_after_one_calendar_month():
@@ -427,12 +433,15 @@ def test_sample_f_verified_first_auditor_appointment_after_one_calendar_month():
         finding = _by_rule(_flags(profile, date(2026, 3, 10)), "AUD-001")
     target = [flag for flag in finding if flag.flag_code == "FIRST_AUDITOR_APPOINTED_LATE"]
     assert len(target) == 1
-    assert target[0].state == RuleState.NON_COMPLIANT
-    assert target[0].eval_state == "VIOLATION"
+    assert target[0].state == RuleState.UNKNOWN
+    assert target[0].eval_state == "UNKNOWN"
+    assert target[0].severity == Severity.NOT_EVALUATED
     assert target[0].detail["candidate_state"] == RuleState.NON_COMPLIANT.value
     assert target[0].detail["candidate_eval_state"] == "VIOLATION"
+    assert target[0].detail["candidate_score_impact"] > 0
+    assert target[0].detail["statutory_finding_authorized"] is False
     assert target[0].detail["legal_validation_status"] == "PENDING_SOURCE_VERIFICATION_AND_OWNER_DISPOSITION"
-    assert target[0].score_impact > 0
+    assert target[0].score_impact == 0
     assert target[0].detail["deadline_date"] == "2026-02-28"
     assert target[0].detail["deadline_unit"] == "MONTH"
     assert target[0].detail["deadline_value"] == 1
