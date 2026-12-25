@@ -976,11 +976,13 @@ def legal_score_is_released(company=None) -> bool:
     authorization sources; the runtime-loaded persisted proposition snapshot
     and its explicit register-level authorization fields are mandatory.
     """
-    if _TEST_SYNTHETIC_RELEASE_CONTEXT is True:
-        # Unit/integration fixtures may exercise deterministic scoring mechanics
-        # without manufacturing persisted counsel approvals. This branch is
-        # unreachable in production unless application code mutates a private
-        # module constant; it is never configured by environment or request data.
+    if (
+        _TEST_SYNTHETIC_RELEASE_CONTEXT is True
+        and bool(os.getenv("PYTEST_CURRENT_TEST"))
+    ):
+        # Pytest-only synthetic fixture: production processes cannot activate
+        # this branch through environment or request data. Persisted company
+        # approvals remain the only production release authority.
         return LEGAL_SCORE_RELEASED is True
     if LEGAL_SCORE_RELEASE_FORCE_OFF is True or company is None:
         return False
