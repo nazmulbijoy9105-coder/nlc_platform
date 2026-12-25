@@ -171,7 +171,7 @@ async def test_release_switch_does_not_bypass_unresolved_applicability_and_expos
     # production release flags and persisted legal approvals remain unchanged.
     monkeypatch.setattr(
         "app.rule_engine.engine.legal_score_is_released",
-        lambda: True,
+        lambda *_args: True,
     )
 
     result = await evaluation.service.evaluate_company(
@@ -259,7 +259,7 @@ async def test_approval_loader_failure_keeps_outer_tenant_transaction_and_fails_
         AsyncMock(side_effect=RuntimeError("approval register unavailable")),
     )
     monkeypatch.setattr("app.rule_engine.engine.LEGAL_SCORE_RELEASED", True)
-    monkeypatch.setattr("app.rule_engine.engine.legal_score_is_released", lambda: True)
+    monkeypatch.setattr("app.rule_engine.engine.legal_score_is_released", lambda *_args: True)
     # The fake engine output represents the fail-closed result expected from
     # the real engine when legal_proposition_load_failed is set.
     evaluation.engine.evaluate.return_value.score_breakdown.risk_band = "NOT_EVALUATED"
@@ -290,7 +290,7 @@ async def test_approval_loader_failure_keeps_outer_tenant_transaction_and_fails_
 def test_real_rule_engine_withholds_score_when_persisted_approval_load_fails(monkeypatch):
     monkeypatch.setattr(
         "app.rule_engine.engine.legal_score_is_released",
-        lambda: True,
+        lambda *_args: True,
     )
     profile = CompanyProfile(
         company_id="approval-loader-failure-real-engine",
@@ -329,7 +329,7 @@ async def test_evaluation_timestamp_controls_engine_date_and_persisted_run(evalu
 async def test_approval_snapshot_blocker_has_distinct_public_status(evaluation, monkeypatch):
     monkeypatch.setattr(
         "app.rule_engine.engine.legal_score_is_released",
-        lambda: True,
+        lambda *_args: True,
     )
     breakdown = evaluation.engine.evaluate.return_value.score_breakdown
     breakdown.risk_band = "NOT_EVALUATED"
@@ -352,7 +352,7 @@ def test_real_engine_with_failed_approval_load_cannot_publish_score(monkeypatch)
     import app.rule_engine.engine as engine_module
 
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
-    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda: True)
+    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda *_args: True)
 
     profile = CompanyProfile(
         company_id="approval-load-failure",
