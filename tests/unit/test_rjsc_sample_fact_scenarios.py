@@ -285,12 +285,12 @@ def test_sample_d_verified_minute_book_inspection_routes_to_legal_review():
     assert finding[0].score_impact == 0
 
 
-def test_sample_e_unverified_non_filing_is_unknown_not_a_default():
+def test_sample_e_unverified_share_capital_scope_keeps_annual_list_unknown():
+    # A reported non-filing cannot be assessed until the company is proven
+    # to fall within the share-capital annual-list obligation.
     profile = CompanyProfile(
         company_id="sample-e-unverified-return",
         company_name="Sample E Ltd",
-        last_agm_date=date(2026, 6, 30),
-        annual_return_filed=False,
     )
     finding = _by_rule(_flags(profile), "AR-001")
     assert len(finding) == 1
