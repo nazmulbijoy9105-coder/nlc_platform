@@ -456,7 +456,21 @@ def test_sample_g_director_consent_filed_after_section_93_2_thirty_days_is_revie
             )
         ],
     )
-    finding = _by_rule(_flags(profile), "DIR-007")
+    definition = DeadlineDefinition(
+        rule_id="DIR-007",
+        event_type="appointment",
+        form="FORM_IX",
+        anchor_event="appointment_date",
+        deadline_days=30,
+        statutory_section="Section 93(2), Companies Act 1994",
+        source_url="https://example.invalid/test-only",
+        scope="RJSC_ONLY",
+        definition_version="sample-fact-test-only",
+        enabled=True,
+        source_sha256="a" * 64,
+    )
+    with use_deadline_registry((definition,)):
+        finding = _by_rule(_flags(profile), "DIR-007")
     target = [flag for flag in finding if flag.flag_code == "DIRECTOR_CONSENT_FILING_REQUIRES_REVIEW"]
     assert len(target) == 1
     assert target[0].state == RuleState.REQUIRES_LAWYER_JUDGMENT
