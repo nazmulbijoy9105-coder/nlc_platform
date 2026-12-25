@@ -11,7 +11,7 @@ These are product-scope predicates, not a certification of legal correctness or 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Tuple
+from typing import Sequence, Tuple
 
 @dataclass(frozen=True)
 class ApplicabilityRule:
@@ -22,8 +22,8 @@ class ApplicabilityRule:
     exceptions: Tuple[str, ...]  # facts that, if True, make the rule NOT_APPLICABLE
     notes: str = ""
     applicability_unresolved: bool = False
-    required_facts: Tuple[str, ...] = ()
-    evidence_requirements: Tuple[str, ...] = ()
+    required_facts: Sequence[str] = ()
+    evidence_requirements: Sequence[str] = ()
 
 # ═════════════════════════════════════════════════════════════════════
 # APPLICABILITY MODEL — 85 explicit rule identities; candidate mappings remain unverified
