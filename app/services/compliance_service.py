@@ -812,6 +812,8 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 # The outer transaction retains tenant RLS context, the company row
                 # lock, the proposition barrier and the database compatibility marker.
                 async with self.db.begin_nested():
+                    # The outer transaction retains tenant RLS context while
+                    # this SAVEPOINT isolates only the approval snapshot SELECT.
                     (
                         profile.legal_proposition_registry,
                         profile.qualified_legal_reviewer_ids,
