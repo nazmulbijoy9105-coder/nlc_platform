@@ -50,7 +50,7 @@ def _synthetic_complete_legal_release_for_engine_mechanics(monkeypatch):
     """Exercise score math under an explicitly synthetic, fully authorized test fixture."""
     from canonical_architecture import legal_proposition
 
-    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda _company=None: True)
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", engine_module.PRODUCT_SCORING_RULE_IDS)
     monkeypatch.setattr(
         legal_proposition,
