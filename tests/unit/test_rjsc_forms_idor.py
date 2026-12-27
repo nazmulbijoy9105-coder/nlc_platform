@@ -50,6 +50,7 @@ def client_view_headers(client_view_token) -> dict[str, str]:
     return {"Authorization": f"Bearer {client_view_token}"}
 
 class TestMarkFormFiledBasics:
+    """User-reported filing is not represented as independently verified."""
     @pytest.mark.asyncio
     async def test_401_without_auth_token(self, api_client, db_filing):
         resp = await api_client.patch(
@@ -109,7 +110,7 @@ class TestMarkFormFiledBasics:
         )
         assert resp.status_code == 200, f"Expected 200, got {resp.status_code}: {resp.text}"
         body = resp.json()
-        assert body["filing_status"] == "FILED"
+        assert body["filing_status"] == "REPORTED_FILED"
         assert body["filed_date"] == "2024-12-01"
         assert body["rjsc_receipt_number"] == "RJSC-RECEIPT-001"
 
@@ -147,3 +148,14 @@ class TestMarkFormFiledIDOR:
         assert resp.status_code in (403, 404), (
             f"Expected 403/404 for cross-tenant access, got {resp.status_code}"
         )
+
+
+    @pytest.mark.asyncio
+    async def test_reported_filing_is_not_verified_filing(self, api_client, db_filing, admin_headers):
+        resp = await api_client.patch(
+            f"/api/v1/rjsc-forms/{db_filing.id}/filed",
+            json={"filed_date": "2024-12-01"},
+            headers=admin_headers,
+        )
+        assert resp.status_code == 200, f"Expected 200, got {resp.status_code}: {resp.text}"
+        assert resp.json()["filing_status"] == "REPORTED_FILED"
