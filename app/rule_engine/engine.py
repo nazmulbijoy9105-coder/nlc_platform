@@ -686,13 +686,13 @@ CAPITAL_INCREASE_NOTICE_DEADLINE_DAYS = 15  # Section 56: notice of increase
 SPECIAL_RESOLUTION_DEADLINE_DAYS = 15  # Companies Act 1994, Section 88 (15 days)
 
 REQUIRED_REGISTERS = [
-    "members", "charges", "transfers", "debentures",
+    "members", "directors", "charges", "transfers", "debentures",
     "minutes_agm", "minutes_board",
 ]
-# Director particulars are an RJSC filing event under Section 115, not an
-# internal register inferred from maintained_registers. DIR-001 evaluates
-# Form XII separately when a director appointment/change event exists.
-CORE_REGISTERS = ["members", "charges", "minutes_agm", "minutes_board"]
+# Section 115(1) requires the internal register of directors/managers; the
+# separate Section 115(2) particulars return (Form XII) is evaluated by DIR-001.
+# The internal register is therefore part of the core register inventory.
+CORE_REGISTERS = ["members", "directors", "charges", "minutes_agm", "minutes_board"]
 
 # Product-owner-authorized BLACK override allowlist. A BLACK label alone is
 # never sufficient: the rule must also be in the product scoring allowlist and
@@ -3900,7 +3900,7 @@ class NLCRuleEngine:
             for register_name, field_name in register_fields.items()
             if field_name in verified and getattr(c, field_name, None) is False
         }
-        core_names = {"members", "charges", "minutes_agm", "minutes_board"}
+        core_names = {"members", "directors", "charges", "minutes_agm", "minutes_board"}
         core_missing = sorted(core_names.intersection(verified_missing))
         non_core_missing = sorted(set(verified_missing) - core_names)
 
@@ -3931,6 +3931,8 @@ class NLCRuleEngine:
             parts = []
             if "members" in core_missing:
                 parts.append("Members register (Section 34 — internal)")
+            if "directors" in core_missing:
+                parts.append("Register of directors and managers (Section 115(1) — internal)")
             if "charges" in core_missing:
                 parts.append("Charges register (Section 174 — internal)")
             if "minutes_agm" in core_missing or "minutes_board" in core_missing:
@@ -3950,7 +3952,7 @@ class NLCRuleEngine:
                     "are included; legacy register inventories and missing uploads "
                     "do not establish absence."
                 ),
-                statutory_basis="Sections 34, 89, 174, Companies Act 1994 (Bangladesh)",
+                statutory_basis="Sections 34, 89, 115(1), 174, Companies Act 1994 (Bangladesh)",
                 state=RuleState.VERIFIED_ABSENT,
                 eval_state="VIOLATION",
                 detail={
