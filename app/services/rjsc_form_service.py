@@ -146,8 +146,6 @@ class RJSCFormService(BaseService[RJSCFormFiling]):
         await self._require_private_limited_company(str(filing.company_id))
         if filing.filing_status != "REPORTED_FILED":
             raise ValueError("Only REPORTED_FILED records can be verified.")
-        if filing.filed_by is not None and str(filing.filed_by) == str(verified_by):
-            raise ValueError("The filing reporter cannot independently verify the same filing.")
         try:
             document_uuid = uuid.UUID(str(evidence_document_id))
             reviewer_uuid = uuid.UUID(str(verified_by))
