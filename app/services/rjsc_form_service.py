@@ -1,12 +1,15 @@
 """RJSC Form Service — manages statutory form filings"""
 from __future__ import annotations
 
+import re
 import uuid
-from datetime import date
+from datetime import date, datetime, timezone
 
 from sqlalchemy import select
 
 from app.models.company import Company
+from app.models.documents import Document
+from app.models.enums import DocumentType
 from app.models.enums import CompanyType
 from app.models.rjsc_forms import RJSC_FORMS_REFERENCE, RJSCFormFiling
 from app.services.base import BaseService
@@ -124,6 +127,60 @@ class RJSCFormService(BaseService[RJSCFormFiling]):
         filing.filed_by = filed_by
         if notes:
             filing.notes = notes
+        self.db.add(filing)
+        await self.db.flush()
+        return filing
+
+    async def verify_filed(
+        self,
+        form_id: str,
+        evidence_document_id: str,
+        verified_by: str,
+    ) -> RJSCFormFiling | None:
+        """Promote a user report only after a same-company receipt is reviewed."""
+        filing = await self.get_by_id(form_id)  # type: ignore
+        if filing is None:
+            return None
+        await self._require_private_limited_company(str(filing.company_id))
+        if filing.filing_status != "REPORTED_FILED":
+            raise ValueError("Only REPORTED_FILED records can be verified.")
+        try:
+            document_uuid = uuid.UUID(str(evidence_document_id))
+            reviewer_uuid = uuid.UUID(str(verified_by))
+            company_uuid = uuid.UUID(str(filing.company_id))
+        except (TypeError, ValueError, AttributeError) as exc:
+            raise ValueError("Valid evidence document and reviewer IDs are required.") from exc
+
+        result = await self.db.execute(
+            select(Document).where(
+                Document.id == document_uuid,
+                Document.company_id == company_uuid,
+                Document.is_active.is_(True),
+            ).limit(1)
+        )
+        document = result.scalar_one_or_none()
+        if document is None:
+            raise ValueError("Filing evidence document was not found for this company.")
+        document_type = getattr(document.document_type, "value", document.document_type)
+        checksum = document.checksum_sha256 or ""
+        if (
+            document_type != DocumentType.STATUTORY_NOTICE.value
+            or not document.s3_key
+            or not re.fullmatch(r"[0-9a-fA-F]{64}", checksum)
+            or document.ai_generated is not False
+            or document.human_approved is not True
+            or document.approved_by is None
+            or document.approved_at is None
+        ):
+            raise ValueError(
+                "Evidence must be an active, human-approved STATUTORY_NOTICE document "
+                "with stored bytes and a valid SHA-256 checksum."
+            )
+
+        filing.filing_status = "VERIFIED_FILED"
+        filing.filing_evidence_document_id = document_uuid
+        filing.filing_verified_at = datetime.now(timezone.utc)
+        filing.filing_verified_by = reviewer_uuid
         self.db.add(filing)
         await self.db.flush()
         return filing
