@@ -164,7 +164,12 @@ async def list_overdue_forms(company_id: str, current_user=Depends(get_current_u
         section_reference=f.section_reference, related_rule_id=f.related_rule_id,
         filing_status=f.filing_status, due_date=f.due_date.isoformat() if f.due_date else None,
         filed_date=f.filed_date.isoformat() if f.filed_date else None,
-        rjsc_receipt_number=f.rjsc_receipt_number, notes=f.notes,
+        rjsc_receipt_number=f.rjsc_receipt_number,
+        filing_evidence_document_id=(str(f.filing_evidence_document_id) if f.filing_evidence_document_id else None),
+        filing_evidence_sha256=f.filing_evidence_sha256,
+        filing_verified_at=(f.filing_verified_at.isoformat() if f.filing_verified_at else None),
+        filing_verified_by=(str(f.filing_verified_by) if f.filing_verified_by else None),
+        notes=f.notes,
         financial_year=f.financial_year,
     ) for f in forms]
 
@@ -183,6 +188,7 @@ async def create_form_filing(
         await ensure_staff_company_scope(uuid.UUID(company_id), current_user, db)
     svc = RJSCFormService(db)
     try:
+        await svc.require_private_limited_company(company_id)
         filing = await svc.create_form_filing(
             company_id=company_id,
             form_code=body.form_code,
@@ -226,6 +232,7 @@ async def mark_form_filed(
         if not _access.scalar_one_or_none():
             raise HTTPException(status_code=403, detail="Access denied — filing belongs to another company")
     try:
+        await svc.require_private_limited_company(str(filing_check.company_id))
         filing = await svc.mark_filed(
             form_id=str(form_id),
             filed_date=body.filed_date,
@@ -270,6 +277,7 @@ async def verify_form_filed(
         await ensure_staff_company_scope(filing_check.company_id, current_user, db)
     await _assert_rjsc_entitlement(filing_check.company_id, current_user, db)
     try:
+        await svc.require_private_limited_company(str(filing_check.company_id))
         filing = await svc.verify_filed(
             form_id=str(form_id),
             evidence_document_id=str(body.evidence_document_id),
