@@ -26,6 +26,11 @@ def upgrade() -> None:
     )
     op.add_column(
         "rjsc_form_filings",
+        sa.Column("legacy_unverified_filing_status", sa.String(20), nullable=True),
+        schema="public",
+    )
+    op.add_column(
+        "rjsc_form_filings",
         sa.Column("filing_evidence_document_id", postgresql.UUID(as_uuid=True), nullable=True),
         schema="public",
     )
@@ -65,6 +70,17 @@ def upgrade() -> None:
         ondelete="RESTRICT",
     )
 
+    # Preserve the previous status labels and due dates as non-operative history.
+    # Neither the old FILED nor OVERDUE label has the evidence/trigger binding
+    # required for a verified filing or statutory deadline conclusion.
+    op.execute(
+        sa.text(
+            "UPDATE public.rjsc_form_filings "
+            "SET legacy_unverified_filing_status = filing_status "
+            "WHERE filing_status IN ('FILED', 'OVERDUE') "
+            "AND legacy_unverified_filing_status IS NULL"
+        )
+    )
     # Historical due dates have no persisted trigger/evidence binding in this
     # table, so they cannot safely drive overdue labels. Clear them rather than
     # preserving an unsupported statutory conclusion.
