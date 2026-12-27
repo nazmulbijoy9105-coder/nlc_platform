@@ -6,10 +6,11 @@ creating a filing task.
 """
 from __future__ import annotations
 
-from datetime import date
+import uuid
+from datetime import date, datetime
 from typing import NotRequired, TypedDict
 
-from sqlalchemy import Date, ForeignKey, String, Text
+from sqlalchemy import CheckConstraint, Date, DateTime, ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .base import Base
@@ -19,6 +20,16 @@ from .mixins import TimestampMixin, UUIDPrimaryKeyMixin
 class RJSCFormFiling(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     """Tracks individual RJSC form filings per company."""
     __tablename__ = "rjsc_form_filings"
+    __table_args__ = (
+        CheckConstraint(
+            "filing_status <> 'VERIFIED_FILED' OR ("
+            "filed_date IS NOT NULL "
+            "AND filing_evidence_document_id IS NOT NULL "
+            "AND filing_verified_at IS NOT NULL "
+            "AND filing_verified_by IS NOT NULL)",
+            name="ck_rjsc_form_verified_filing_provenance",
+        ),
+    )
 
     company_id: Mapped[str] = mapped_column(
         ForeignKey("companies.id", ondelete="CASCADE"), nullable=False, index=True
@@ -35,6 +46,15 @@ class RJSCFormFiling(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     filed_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     rjsc_receipt_number: Mapped[str | None] = mapped_column(String(255), nullable=True)
     rjsc_acknowledgment_number: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    # A user report is not an independently verified RJSC filing. VERIFIED_FILED
+    # requires a same-company, human-approved receipt document and reviewer trail.
+    filing_evidence_document_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("documents.id", ondelete="RESTRICT"), nullable=True
+    )
+    filing_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    filing_verified_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT"), nullable=True
+    )
     filed_by: Mapped[str | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     financial_year: Mapped[str | None] = mapped_column(String(20), nullable=True)
