@@ -77,7 +77,7 @@ for rule_id in sorted(ids):
         "source_sha256": source_hash,
     }
 
-OUT.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+OUT.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 missing_definitions = [rid for rid, row in manifest.items() if not row["definition_sha256"]]
 missing_sources = [rid for rid, row in manifest.items() if not row["source_sha256"]]
 print(f"wrote {OUT} for {len(manifest)} rules")
