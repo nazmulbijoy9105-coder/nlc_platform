@@ -3527,104 +3527,48 @@ class NLCRuleEngine:
                         eval_state="UNKNOWN",
                     ))
 
-            # Section 93(2) consent is a distinct filing from Form XII. Do not
-            # infer it from form_filed; require its own verified status.
-            consent_deadline_status = evaluate_deadline(
-                "DIR-007",
-                change.event_date,
-                change.consent_filed_date,
-                evaluation_timestamp=self.today,
-                filing_absence_verified=(
-                    change.consent_filed is False
-                    and change.consent_verified
-                    and bool(change.consent_evidence_ref)
-                ),
-                event_type=change.event_type,
-            )
-            if (
-                change.event_type == "appointment"
-                and change.consent_filed is not None
-                and change.consent_verified
-                and bool(change.consent_evidence_ref)
-                and consent_deadline_status == DeadlineStatus.INSUFFICIENT_DATA
-            ):
+            # DIR-007 remains legally unresolved. The current source register
+            # contains conflicting section anchors for Form IX (s.92 versus
+            # s.93(2)); neither metadata hashes nor a candidate provision
+            # establish the operative duty. Do not run a deadline evaluator,
+            # infer a breach, or score this rule until authenticated source
+            # text and a persisted legal approval resolve the proposition.
+            if change.event_type == "appointment":
                 self._add_flag(ComplianceFlag(
                     rule_id="DIR-007",
-                    flag_code="DIRECTOR_CONSENT_DEADLINE_NOT_EVALUATED",
+                    flag_code="DIRECTOR_CONSENT_LEGAL_BASIS_UNRESOLVED",
                     severity=Severity.NOT_EVALUATED,
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description=(
-                        "The appointment and consent filing status are verified, but "
-                        "no current approved, source-authenticated deadline definition "
-                        "is loaded. Section 93(2) identifies the statutory 30-day "
-                        "post-appointment filing duty; no breach or score is assigned "
-                        "until the operative definition is authenticated and approved."
+                        "Director-consent filing applicability and statutory "
+                        "deadline remain unresolved because the Form IX "
+                        "cross-reference and candidate statutory anchor conflict. "
+                        "No due date, breach, or score is determined pending "
+                        "authenticated operative text and persisted legal approval."
                     ),
-                    statutory_basis="Section 93(2), Companies Act 1994 (Bangladesh)",
+                    statutory_basis=(
+                        "UNRESOLVED — Companies Act 1994 (Bangladesh); "
+                        "Form IX statutory anchor requires source reconciliation"
+                    ),
                     detail={
                         "director_id": change.director_id,
                         "form": "Form IX",
-                        "form_reference_section": "Section 92 (RJSC Form IX cross-reference)",
-                        "statutory_deadline_section": "Section 93(2)",
-                        "deadline_status": consent_deadline_status.value,
+                        "candidate_form_reference_section": "Section 92",
+                        "candidate_statutory_deadline_section": "Section 93(2)",
+                        "legal_proposition_status": "RECONCILE",
+                        "source_authentication_status": "NOT_ESTABLISHED",
+                        "deadline_status": "NOT_EVALUATED",
                         "consent_filed": change.consent_filed,
-                        "event_date": change.event_date.isoformat()
-                        if change.event_date
-                        else None,
-                        "consent_status_verified": True,
+                        "consent_status_verified": change.consent_verified is True,
                         "consent_evidence_ref": change.consent_evidence_ref,
+                        "event_date": (
+                            change.event_date.isoformat()
+                            if change.event_date else None
+                        ),
+                        "score_impact": 0,
                     },
                     state=RuleState.UNKNOWN,
-                    eval_state="UNKNOWN",
-                ))
-
-            if (
-                change.event_type == "appointment"
-                and change.consent_verified
-                and bool(change.consent_evidence_ref)
-                and consent_deadline_status == DeadlineStatus.VIOLATION
-            ):
-                consent_due_date = deadline_due_date_for_rule(
-                    "DIR-007", change.event_date, event_type=change.event_type
-                )
-                consent_definition = get_deadline_definition(
-                    "DIR-007", change.event_date, event_type=change.event_type
-                )
-                consent_period_value = (
-                    consent_definition.deadline_value
-                    if consent_definition and consent_definition.deadline_value is not None
-                    else consent_definition.deadline_days if consent_definition else None
-                )
-                consent_delay = (
-                    max(0, ((change.consent_filed_date or self.today) - consent_due_date).days)
-                    if consent_due_date is not None else 0
-                )
-                self._add_flag(ComplianceFlag(
-                    rule_id="DIR-007",
-                    flag_code="DIRECTOR_CONSENT_FILING_REQUIRES_REVIEW",
-                    severity=Severity.NOT_EVALUATED,
-                    score_impact=0,
-                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description=(
-                        f"Verified written director consent was filed {consent_delay} days "
-                        "after the section 93(2) deadline, or verified non-filing continues "
-                        "after that deadline. The prescribed form and filing channel are "
-                        "separate procedural mappings; this remains a lawyer-review "
-                        "finding and is not an automatically released legal conclusion."
-                    ),
-                    statutory_basis="Section 93(2), Companies Act 1994 (Bangladesh)",
-                    detail={
-                        "director_id": change.director_id,
-                        "delay": consent_delay,
-                        "statutory_deadline": consent_due_date.isoformat() if consent_due_date else None,
-                        "form": "Form IX",
-                        "form_reference_section": "Section 92 (RJSC Form IX cross-reference)",
-                        "statutory_deadline_section": "Section 93(2)",
-                        "deadline_period_value": consent_period_value,
-                        "anchor_event": consent_definition.anchor_event if consent_definition else None,
-                    },
-                    state=RuleState.REQUIRES_LAWYER_JUDGMENT,
                     eval_state="UNKNOWN",
                 ))
 
