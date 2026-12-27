@@ -5783,7 +5783,7 @@ class NLCRuleEngine:
         )
 
         # Band = worst of (score-based band, highest active flag severity)
-        # Prevents false GREEN when a RED-severity rule fires (BLACK handled above)'t override
+        # Prevents false GREEN when an authorized RED finding is active; BLACK override is handled above.
         if release_authorized and not critical:
             severity_rank = {Severity.GREEN: 0, Severity.YELLOW: 1, Severity.RED: 2, Severity.BLACK: 3}
             max_flag_severity = Severity.GREEN
