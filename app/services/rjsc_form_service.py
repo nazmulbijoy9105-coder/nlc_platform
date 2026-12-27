@@ -121,6 +121,8 @@ class RJSCFormService(BaseService[RJSCFormFiling]):
         if not filing:
             return None
         await self._require_private_limited_company(str(filing.company_id))
+        if filing.filing_status == "VERIFIED_FILED":
+            raise ValueError("A VERIFIED_FILED record cannot be downgraded by a filing report.")
         filing.filing_status = "REPORTED_FILED"
         filing.filed_date = filed_date
         filing.rjsc_receipt_number = rjsc_receipt_number
