@@ -1,6 +1,6 @@
 """
 NLC — RJSC Statutory Forms Registry
-Maps internal compliance rules to official RJSC statutory forms.
+Maps internal rules to procedural RJSC form references; this catalogue is not authenticated legal authority.
 """
 from dataclasses import dataclass
 
@@ -13,7 +13,7 @@ class RJSCForm:
     related_rules: list[str]
     download_url: str = ""  # Populated dynamically or manually verified
 
-# Official mapping of Bangladesh Companies Act 1994 forms
+# Candidate procedural mappings only. A reference period is not a due date or legal approval.
 RJSC_FORMS_REGISTRY: dict[str, RJSCForm] = {
     "FORM_XII": RJSCForm(
         form_code="FORM_XII",
@@ -25,14 +25,14 @@ RJSC_FORMS_REGISTRY: dict[str, RJSCForm] = {
     "SCHEDULE_X": RJSCForm(
         form_code="SCHEDULE_X",
         form_name="Annual Return (Schedule X)",
-        purpose="Statutory annual return under Section 36, filed within 21 days of the AGM.",
+        purpose="Candidate reference: annual return under Section 36; the 21-day period requires authenticated source and a verified AGM trigger before scheduling.",
         related_rules=["AR-001", "AR-002"],
         download_url="https://app.roc.gov.bd/Guidlines/Download/Form-X.pdf"
     ),
     "FORM_VI": RJSCForm(
         form_code="FORM_VI",
         form_name="Notice of Change of Registered Office",
-        purpose="Notify change of registered office address.",
+        purpose="Candidate procedural reference for notifying a change of registered office address; verify the operative filing period and trigger before scheduling.",
         related_rules=["OFF-001"],
         download_url="https://app.roc.gov.bd/Guidlines/Download/Form-VI.doc"
     ),
@@ -46,42 +46,42 @@ RJSC_FORMS_REGISTRY: dict[str, RJSCForm] = {
     "FORM_23B": RJSCForm(
         form_code="FORM_23B",
         form_name="Auditor Notice of Appointment",
-        purpose="Auditor notice to Registrar under Section 210(2), within 30 days.",
+        purpose="Candidate reference to the auditor notice duty under Section 210(2); verify the duty-holder, receipt trigger and operative period before scheduling.",
         related_rules=[],
         download_url=""
     ),
     "FORM_VIII": RJSCForm(
         form_code="FORM_VIII",
         form_name="Special or Extraordinary Resolution",
-        purpose="File a copy of a special or extraordinary resolution within 15 days under Section 88(1).",
+        purpose="Candidate reference for filing a special or extraordinary resolution under Section 88(1); verify the operative period and resolution date before scheduling.",
         related_rules=["CAP-004", "STR-001", "STR-002", "STR-003"],
         download_url=""
     ),
     "FORM_XV": RJSCForm(
         form_code="FORM_XV",
         form_name="Return of Allotment",
-        purpose="File return of allotment within 60 days under Section 151.",
+        purpose="Candidate reference for a return of allotment under Section 151; verify the operative period and verified allotment trigger before scheduling.",
         related_rules=["SH-001"],
         download_url=""
     ),
     "FORM_XVIII": RJSCForm(
         form_code="FORM_XVIII",
         form_name="Particulars of a Charge",
-        purpose="Register creation of a mortgage or charge within 21 days under Section 159.",
+        purpose="Candidate reference for charge registration under Section 159; verify registrability, creation date and operative period before scheduling.",
         related_rules=["CAP-002"],
         download_url=""
     ),
     "FORM_XIX": RJSCForm(
         form_code="FORM_XIX",
         form_name="Particulars of Modification of Mortgage or Charge",
-        purpose="File modification within 21 days under Section 167(3).",
+        purpose="Candidate reference for charge modification under Section 167(3); verify the operative period and modification event before scheduling.",
         related_rules=["CHG-002"],
         download_url=""
     ),
     "FORM_XXVIII": RJSCForm(
         form_code="FORM_XXVIII",
         form_name="Memorandum of Satisfaction of Mortgage or Charge",
-        purpose="File satisfaction within 21 days; Section 172 and RJSC process guidance.",
+        purpose="Candidate reference for charge satisfaction under Section 172; verify the operative period, satisfaction date and current RJSC procedure before scheduling.",
         related_rules=["CHG-001"],
         download_url=""
     )
