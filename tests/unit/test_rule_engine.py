@@ -829,16 +829,18 @@ class TestTransferRules:
 
 class TestRegisterRules:
 
-    def test_REG001_is_review_only_for_verified_non_core_register_absence(self, rule_engine, build_profile):
+    def test_REG002_treats_verified_director_register_absence_as_core_record_review(self, rule_engine, build_profile):
         profile = build_profile(
             register_of_directors_maintained=False,
             verified_fact_keys=frozenset({"register_of_directors_maintained"}),
         )
         output = rule_engine.evaluate(profile)
-        flag = next(flag for flag in output.flags if flag.rule_id == "REG-001")
-        assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
+        flag = next(flag for flag in output.flags if flag.rule_id == "REG-002")
+        assert flag.state == RuleState.UNKNOWN
         assert flag.eval_state == "UNKNOWN"
         assert flag.score_impact == 0
+        assert "directors" in flag.detail["missing_core"]
+        assert "115(1)" in flag.statutory_basis
 
     def test_REG001_ignores_unattributed_legacy_register_inventory(self, rule_engine, build_profile):
         profile = build_profile(
