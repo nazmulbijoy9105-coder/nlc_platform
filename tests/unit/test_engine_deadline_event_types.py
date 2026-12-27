@@ -200,7 +200,7 @@ def test_verified_absent_consent_with_unresolved_deadline_is_not_evaluated():
         engine._run_director_rules(company)
 
     [flag] = [flag for flag in engine._flags if flag.rule_id == "DIR-007"]
-    assert flag.flag_code == "DIRECTOR_CONSENT_DEADLINE_NOT_EVALUATED"
+    assert flag.flag_code == "DIRECTOR_CONSENT_LEGAL_BASIS_UNRESOLVED"
     assert flag.eval_state == "UNKNOWN"
     assert flag.score_impact == 0
 
