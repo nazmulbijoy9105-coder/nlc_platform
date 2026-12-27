@@ -49,6 +49,7 @@ class RJSCFormFiling(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     # Preserve historical caller-entered dates after they are removed from the
     # active deadline field for lack of a verified trigger/provenance binding.
     legacy_unverified_due_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    legacy_unverified_filing_status: Mapped[str | None] = mapped_column(String(20), nullable=True)
     filed_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     rjsc_receipt_number: Mapped[str | None] = mapped_column(String(255), nullable=True)
     rjsc_acknowledgment_number: Mapped[str | None] = mapped_column(String(255), nullable=True)
