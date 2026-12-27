@@ -18,7 +18,7 @@ from app.services.base import BaseService
 class RJSCFormService(BaseService[RJSCFormFiling]):
     model = RJSCFormFiling
 
-    async def _require_private_limited_company(self, company_id: str) -> Company:
+    async def require_private_limited_company(self, company_id: str) -> Company:
         """Enforce the RJSC product boundary at the service layer."""
         try:
             company_uuid = uuid.UUID(str(company_id))
