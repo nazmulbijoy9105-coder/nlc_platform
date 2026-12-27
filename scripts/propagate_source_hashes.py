@@ -103,15 +103,16 @@ def _populate_workpack_rule(rule: dict, source_id: str | None, src: dict | None)
         rule["source_hash_source_id"] = None
         rule["source_hash_status"] = UNRESOLVED
         for key in (
-            "source_capture_sha256", "source_capture_source_id",
-            "source_capture_url", "source_capture_bytes",
-            "source_capture_content_type", "source_capture_retrieved_at_utc",
-            "source_capture_artifact_path", "source_capture_workflow_id",
-            "source_url_declared", "source_url_captured",
+            "source_capture_source_id", "source_capture_url",
+            "source_capture_bytes", "source_capture_content_type",
+            "source_capture_retrieved_at_utc", "source_capture_artifact_path",
+            "source_capture_workflow_id", "source_url_declared",
+            "source_url_captured",
         ):
             sv.pop(key, None)
-        # Keep an explicit unresolved state, but do not publish null digest or
-        # source-identity fields as if a rule had a captured artifact.
+        # Preserve an explicit unresolved digest/status pair. None is not a
+        # capture hash; it makes the missing source mapping machine-readable.
+        sv["source_capture_sha256"] = None
         sv["source_capture_status"] = UNRESOLVED
         sv["source_url_mismatch"] = False
         return "unresolved"
@@ -166,7 +167,6 @@ def _populate_authority_rule(ar: dict, source_id: str | None, src: dict | None) 
         if isinstance(references, dict):
             for key in capture_fields:
                 references.pop(key, None)
-            references["source_capture_status"] = UNRESOLVED
         return
 
     ar["source_hash"] = src["sha256"]
