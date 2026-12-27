@@ -160,3 +160,11 @@ class TestRJSCForms:
                 company_id=str(uuid.uuid4()),
                 form_code="FORM_XII",
             ))
+
+    def test_integration_form_ix_reference_does_not_assert_a_deadline(self):
+        from app.integrations.rjsc_forms_registry import RJSC_FORMS_REGISTRY
+
+        form = RJSC_FORMS_REGISTRY["FORM_IX"]
+        assert "unresolved" in form.purpose.lower()
+        assert "30 days" not in form.purpose.lower()
+        assert form.related_rules == ["DIR-007"]
