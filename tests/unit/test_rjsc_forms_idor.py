@@ -210,9 +210,11 @@ class TestMarkFormFiledIDOR:
         body = verified.json()
         assert body["filing_status"] == "VERIFIED_FILED"
         assert body["filing_evidence_document_id"] == str(receipt.id)
+        assert body["filing_evidence_sha256"] == "a" * 64
         assert body["filing_verified_by"] == str(reviewer_id)
         assert body["filing_verified_at"] is not None
 
         await db.refresh(db_filing)
         assert db_filing.filing_status == "VERIFIED_FILED"
         assert db_filing.filing_evidence_document_id == receipt.id
+        assert db_filing.filing_evidence_sha256 == "a" * 64
