@@ -64,6 +64,12 @@ def upgrade() -> None:
     # table, so they cannot safely drive overdue labels. Clear them rather than
     # preserving an unsupported statutory conclusion.
     op.execute(sa.text("UPDATE public.rjsc_form_filings SET due_date = NULL WHERE due_date IS NOT NULL"))
+    op.execute(
+        sa.text(
+            "UPDATE public.rjsc_form_filings SET filing_status = 'PENDING' "
+            "WHERE filing_status = 'OVERDUE'"
+        )
+    )
 
     # A historical FILED label did not prove that a receipt was reviewed.
     # Preserve its date and receipt number, but remove the unsupported
