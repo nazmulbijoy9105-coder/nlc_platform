@@ -39,7 +39,7 @@ RJSC_FORMS_REGISTRY: dict[str, RJSCForm] = {
     "FORM_IX": RJSCForm(
         form_code="FORM_IX",
         form_name="Consent of Director to Act",
-        purpose="Director consent to act; Section 92, file within 30 days of appointment.",
+        purpose="Form IX procedural cross-reference to Section 92 only; operative statutory duty and filing period unresolved. Do not calculate a deadline or determine breach pending authenticated source reconciliation.",
         related_rules=["DIR-007"],
         download_url=""
     ),
