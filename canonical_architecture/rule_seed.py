@@ -6,7 +6,9 @@ canonical_architecture.rule_seed so relative imports inside sibling
 modules resolve correctly. Falls back to the hash register for the ID
 list if statutory_rules does not expose it as a list.
 """
-import importlib, json, pathlib
+import importlib
+import json
+import pathlib
 
 PKG = "canonical_architecture"
 _ids = None
@@ -33,14 +35,16 @@ def _extract_ids(mod):
                 return sorted(set(v.keys()))
     # list of dicts each with rule_id/id/code
     for a in dir(mod):
-        if a.startswith("_"): continue
+        if a.startswith("_"):
+            continue
         v = getattr(mod, a)
         if isinstance(v, (list, tuple)) and len(v) >= 50:
             ids = []
             for it in v:
                 if isinstance(it, dict):
                     rid = it.get("rule_id") or it.get("id") or it.get("code") or it.get("rule_key")
-                    if rid: ids.append(str(rid))
+                    if rid:
+                        ids.append(str(rid))
                 elif isinstance(it, str):
                     ids.append(it)
             if len(ids) >= 50:
@@ -60,7 +64,8 @@ def _extract_defs(mod, ids):
                 for it in v:
                     if isinstance(it, dict):
                         rid = it.get("rule_id") or it.get("id") or it.get("code") or it.get("rule_key")
-                        if rid: out[str(rid)] = it
+                        if rid:
+                            out[str(rid)] = it
     return out
 
 if sr is not None:
@@ -90,7 +95,8 @@ if _ids is None:
                 got.append(str(e[0]))
             elif isinstance(e, dict):
                 rid = e.get("rule_id") or e.get("id")
-                if rid: got.append(str(rid))
+                if rid:
+                    got.append(str(rid))
         _ids = sorted(set(got))
 
 if not _ids:
