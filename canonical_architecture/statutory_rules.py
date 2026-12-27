@@ -672,7 +672,7 @@ _LEGACY_RULE_DICTS: Dict[str, Dict[str, Any]] = {
         "rule_id": "REG-001",
         "legal_domain": "Corporate",
         "law": "Companies Act 1994 (Bangladesh) and applicable Articles; individual register duties require their own statutory mapping",
-        "requirement": "Non-core statutory register inventory is incomplete. The Form XII return/notification to RJSC under Section 115(2) is evaluated separately by DIR-001; that filing status does not establish maintenance of the internal directors' register required by Section 115(1), nor does this aggregate inventory prove an individual statutory default.",
+        "requirement": "Non-core statutory register inventory is incomplete. The internal register of directors and managers under Section 115(1) is assessed separately as a core record by REG-002; the Form XII return/notification under Section 115(2) is evaluated separately by DIR-001. This aggregate inventory does not establish an individual statutory default.",
         "provision": "UNVERIFIED CANDIDATE — Companies Act 1994 (Bangladesh) and applicable Articles; individual register duties require their own statutory mapping",
         "provision_status": ProvisionStatus.RECONCILE,
         "applicability": "ALL_ACTIVE_COMPANIES",
