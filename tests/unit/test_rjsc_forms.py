@@ -168,3 +168,20 @@ class TestRJSCForms:
         assert "unresolved" in form.purpose.lower()
         assert "30 days" not in form.purpose.lower()
         assert form.related_rules == ["DIR-007"]
+
+    def test_clients_cannot_supply_filing_verification_identity_or_status(self):
+        from pydantic import ValidationError
+        from app.api.rjsc_forms import MarkFiledRequest, VerifyFiledRequest
+
+        with pytest.raises(ValidationError):
+            MarkFiledRequest(
+                filed_date=date(2026, 12, 1),
+                filing_status="VERIFIED_FILED",
+                filing_verified_by=str(uuid.uuid4()),
+            )
+        with pytest.raises(ValidationError):
+            VerifyFiledRequest(
+                evidence_document_id=uuid.uuid4(),
+                verified_by=str(uuid.uuid4()),
+                filing_status="VERIFIED_FILED",
+            )
