@@ -193,7 +193,11 @@ def audit_current_dependencies() -> tuple[bool, str]:
             )
             (accepted_findings if is_reviewed_pillow_exception else blocking_findings).append(finding)
 
-    if result.returncode not in (0, 1) or blocking_findings:
+    expected_audit_exit = (
+        result.returncode == 0
+        or (result.returncode == 1 and bool(accepted_findings) and not blocking_findings)
+    )
+    if not expected_audit_exit or blocking_findings:
         return False, (
             f"current dependency audit failed: exit={result.returncode}, "
             f"packages={len(dependencies)}, accepted_pillow_advisories={len(accepted_findings)}, "
