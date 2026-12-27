@@ -1153,10 +1153,21 @@ class NLCRuleEngine:
 
     @staticmethod
     def _fact_has_evidence_context(company: CompanyProfile, fact_key: str) -> bool:
-        """Require a document or source reference for a verified fact."""
-        contexts = getattr(company, "verified_fact_context", {}) or {}
-        context = contexts.get(fact_key) or {}
-        return bool(context.get("document_id") or context.get("source_reference"))
+        """Require a fact-specific persisted evidence reference.
+
+        A verification marker or a bare hash is not an evidence locator.
+        The context must identify a retrievable source/document for this fact.
+        """
+        contexts = getattr(company, "verified_fact_context", None)
+        if not isinstance(contexts, dict):
+            return False
+        context = contexts.get(fact_key)
+        if not isinstance(context, dict):
+            return False
+        return any(
+            isinstance(context.get(key), str) and bool(context[key].strip())
+            for key in ("source_reference", "evidence_ref", "document_id")
+        )
 
     def evaluate(self, company: CompanyProfile, today: date | None = None) -> EngineOutput:
         """Evaluate a company profile. Thread-safety: create a fresh NLCRuleEngine() per call — self._flags is instance state."""
