@@ -25,6 +25,9 @@ class RJSCFormFiling(UUIDPrimaryKeyMixin, TimestampMixin, Base):
             "filing_status <> 'VERIFIED_FILED' OR ("
             "filed_date IS NOT NULL "
             "AND filing_evidence_document_id IS NOT NULL "
+            "AND filing_evidence_sha256 IS NOT NULL "
+            "AND length(filing_evidence_sha256) = 64 "
+            "AND translate(filing_evidence_sha256, '0123456789abcdef', '') = '' "
             "AND filing_verified_at IS NOT NULL "
             "AND filing_verified_by IS NOT NULL)",
             name="ck_rjsc_form_verified_filing_provenance",
@@ -51,6 +54,7 @@ class RJSCFormFiling(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     filing_evidence_document_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("documents.id", ondelete="RESTRICT"), nullable=True
     )
+    filing_evidence_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
     filing_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     filing_verified_by: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("users.id", ondelete="RESTRICT"), nullable=True
