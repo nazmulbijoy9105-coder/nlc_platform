@@ -463,9 +463,10 @@ def test_annual_agm_rule_without_resolved_dual_period_definition_is_not_complian
     ) == DeadlineStatus.INSUFFICIENT_DATA
 
 
-def test_no_deadline_rule_is_prohibited_from_deadline_evaluation():
+@pytest.mark.parametrize("rule_id", ["MEM-001", "DIR-007"])
+def test_no_deadline_rule_is_prohibited_from_deadline_evaluation(rule_id):
     with pytest.raises(ValueError, match="no-deadline"):
-        evaluate("MEM-001", date(2026, 1, 1), date(2026, 1, 2), definitions=[])
+        evaluate(rule_id, date(2026, 1, 1), date(2026, 1, 2), definitions=[])
 
 
 @pytest.mark.parametrize(
