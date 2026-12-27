@@ -3905,8 +3905,8 @@ class NLCRuleEngine:
         non_core_missing = sorted(set(verified_missing) - core_names)
 
         if non_core_missing:
-            # The generic director-register inventory signal needs a separate
-            # proposition/evidence review; do not turn it into a scored breach.
+            # Non-core register labels have no universal statutory mapping here.
+            # Keep the aggregate inventory as a review prompt, not a breach.
             self._add_flag(ComplianceFlag(
                 rule_id="REG-001",
                 flag_code="STATUTORY_REGISTER_REVIEW_REQUIRED",
