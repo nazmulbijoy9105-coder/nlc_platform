@@ -1,0 +1,84 @@
+"""Add evidence-backed verification provenance to RJSC filing records.
+
+Revision ID: 0150_rjsc_filing_verification_provenance
+Revises: 0149_sync_canonical_rule_definitions
+
+Legacy FILED rows are conservatively reclassified as REPORTED_FILED because
+the prior schema did not require a filing receipt document or reviewer trail.
+No existing row is promoted to VERIFIED_FILED.
+"""
+from alembic import op
+import sqlalchemy as sa
+from sqlalchemy.dialects import postgresql
+
+
+revision = "0150_rjsc_filing_verification_provenance"
+down_revision = "0149_sync_canonical_rule_definitions"
+branch_labels = None
+depends_on = None
+
+
+def upgrade() -> None:
+    op.add_column(
+        "rjsc_form_filings",
+        sa.Column("filing_evidence_document_id", postgresql.UUID(as_uuid=True), nullable=True),
+        schema="public",
+    )
+    op.add_column(
+        "rjsc_form_filings",
+        sa.Column("filing_verified_at", sa.DateTime(timezone=True), nullable=True),
+        schema="public",
+    )
+    op.add_column(
+        "rjsc_form_filings",
+        sa.Column("filing_verified_by", postgresql.UUID(as_uuid=True), nullable=True),
+        schema="public",
+    )
+    op.create_foreign_key(
+        "fk_rjsc_form_filings_evidence_document",
+        "rjsc_form_filings",
+        "documents",
+        ["filing_evidence_document_id"],
+        ["id"],
+        source_schema="public",
+        referent_schema="public",
+        ondelete="RESTRICT",
+    )
+    op.create_foreign_key(
+        "fk_rjsc_form_filings_verified_by",
+        "rjsc_form_filings",
+        "users",
+        ["filing_verified_by"],
+        ["id"],
+        source_schema="public",
+        referent_schema="public",
+        ondelete="RESTRICT",
+    )
+
+    # A historical FILED label did not prove that a receipt was reviewed.
+    # Preserve its date and receipt number, but remove the unsupported
+    # implication of independent verification.
+    op.execute(
+        sa.text(
+            "UPDATE public.rjsc_form_filings "
+            "SET filing_status = 'REPORTED_FILED' "
+            "WHERE filing_status = 'FILED'"
+        )
+    )
+    op.create_check_constraint(
+        "ck_rjsc_form_verified_filing_provenance",
+        "rjsc_form_filings",
+        "filing_status <> 'VERIFIED_FILED' OR ("
+        "filed_date IS NOT NULL "
+        "AND filing_evidence_document_id IS NOT NULL "
+        "AND filing_verified_at IS NOT NULL "
+        "AND filing_verified_by IS NOT NULL)",
+        schema="public",
+    )
+
+
+def downgrade() -> None:
+    raise RuntimeError(
+        "0150 is forward-only: preserve filing evidence and verification history. "
+        "Do not restore legacy FILED labels without provenance."
+    )
