@@ -76,8 +76,9 @@ class FormFilingResponse(BaseModel):
 
 
 class CreateFormFilingRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+
     form_code: str
-    due_date: date | None = None
     financial_year: str | None = None
 
 
@@ -168,7 +169,6 @@ async def create_form_filing(
         filing = await svc.create_form_filing(
             company_id=company_id,
             form_code=body.form_code,
-            due_date=body.due_date,
             financial_year=body.financial_year,
         )
     except ValueError as e:
@@ -185,7 +185,7 @@ async def create_form_filing(
 
 @router.patch("/{form_id}/filed", response_model=FormFilingResponse,
               dependencies=[Depends(require_roles("ADMIN_STAFF", "SUPER_ADMIN", "LEGAL_STAFF"))],
-              summary="Mark RJSC form as filed")
+              summary="Record a user-reported RJSC filing; verification is separate")
 async def mark_form_filed(
     form_id: uuid.UUID,
     body: MarkFiledRequest,
