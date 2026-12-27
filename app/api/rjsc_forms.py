@@ -5,7 +5,8 @@ Endpoints:
   GET    /rjsc-forms/{company_id}/pending   List pending forms
   GET    /rjsc-forms/{company_id}/overdue   List overdue forms
   POST   /rjsc-forms/{company_id}           Create form filing
-  PATCH  /rjsc-forms/{form_id}/filed        Mark as filed
+  PATCH  /rjsc-forms/{form_id}/filed        Record user-reported filing
+  PATCH  /rjsc-forms/{form_id}/verify       Verify filed receipt evidence
   GET    /rjsc-forms/reference              Get all RJSC form types
 """
 from __future__ import annotations
