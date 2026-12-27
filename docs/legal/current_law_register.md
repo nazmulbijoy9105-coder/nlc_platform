@@ -108,7 +108,7 @@ Sources this round: app.roc.gov.bd FORM IX page (Consent of Director to Act, sec
 ## P5 promotion log
 
 - 2026-10-30 R4-P3: AR-001 (s.36, 21-day annual return; re-verified this round) and SH-002 (s.158, 90-day share certificate; F-13 CLOSED) promoted into VERIFIED_RULE_IDS. Allowlist 41 -> 43.
-- 2026-10-30 R4-P4b (F-27 completion): stale inline caps confirmed at multiple sites with different groupings; grouping-independent per-term rewrite applied everywhere (all sites now read CATEGORY_CAPS). Divisor 240 retained in _calculate_raw_score. Dual score model flagged as F-28; BLACK-override eval_state gap flagged as F-29.
+- 2026-10-30 R4-P4b (F-27 completion): stale inline caps confirmed at multiple sites with different groupings; grouping-independent per-term rewrite applied everywhere (all sites now read CATEGORY_CAPS). Divisor 240 retained in _calculate_raw_score. F-27 score-path clarification: _calculate_raw_score is the pre-escalation trigger and _calculate_score is the user-facing result; both use the shared CATEGORY_CAPS calculation. BLACK-override eval_state gap flagged as F-29.
 - R4-P5d (F-29 CLOSED): BLACK override + ESC-003 trigger now exclude UNKNOWN flags (eval_state != UNKNOWN) at 3 sites: _calculate_score critical primary (~1892), critical fallback (~1895), _run_escalation_rules has_black_override (~1767, context-anchored edit after C_COUNT=0 exposed invisible byte mismatch - cat -A diagnostics in transcript). Reporting counters intentionally un-gated (black_flag_count ~1955, lifecycle stage ~2112, rescue priority ~2045/2079). F-27 RESOLVED: _calculate_raw_score (Model A, caps-normalized /240) is ESC-003 trigger-only; _calculate_score (Model B, 100 minus capped deds) is user-facing; both P5-gated and UNKNOWN-safe. ESC-003 threshold pre_score<=29 equals >=71 percent cap budget consumed - policy decision point, unchanged. Zero live-behavior delta today (no BLACK rule emits UNKNOWN). F-30 RESOLVED in current branch: black_count is filtered to active authorized violations. F-31 stale: no current lifecycle consumer of has_black_override was found. F-32 citation divergences engine vs statutory_rules (ESC-004 286/234/196, ESC-005 195/199, ESC-001/002 346/304-305, special resolution 87 vs 113, SH- internals, capital reduction 59 vs 150, form mismatches) - queued for bdlaws verification round.
 - R4-P6b (F-30 CLOSED): ESC-003 black_count (line 1772) now counts only active BLACK indicators: adds state == RuleState.NON_COMPLIANT, eval_state != UNKNOWN, not resolved, conditional_applies - matching the active-flag convention used by both scoring paths. Zero live-behavior delta today (rule-emitted flags are NON_COMPLIANT and active by construction; no BLACK rule emits UNKNOWN). Prior attempt R4-P6 auto-reverted: post-guard expected GATE_TOTAL=4 but the new line itself contributes 1 match (correct value 5) - guard failed safe, no corruption. F-33 RESOLVED in current branch: BLACK override and severity floor require legal_score_is_released()/release_authorized; ESC-003 creation is also release-gated.
 
@@ -120,7 +120,7 @@ Source: external audit of PDF NLC_Compliance_Report_5aab4f3f-80bf-4de8-8e84-3935
 (Structural BLACK Co / TEST-BB3DDCF6, report date 2026-10-30), checked line by line against
 bdlaws.minlaw.gov.bd act-788 (TOC titles for ss.34/35/36/89/94/115/163/164/165/174/210; verbatim
 s.94 via section-32918 and s.115 via section-32939 fetched 2026-10-30) and against this engine tree.
-F-series queue (F-22..F-33) unchanged by this section; EA rows add cross-cutting items only.
+F-series F-22..F-33 statuses were reconciled against the current engine and statutory registry in the current integration branch; EA rows add cross-cutting items only.
 
 ### EA-01 - DEF-001 five-year claim (audit s.2) - OPEN, P0
 - VERDICT: audit CORRECT on the core defect. s.94 verbatim: five grounds only - (a) unsound mind
@@ -238,7 +238,7 @@ Legacy database values are deliberately not backfilled as verified. Defaults are
 - VERIFIED_ABSENT is accepted only as an explicit confirmed state.
 - BLACK override and severity escalation require a confirmed violation state.
 - Score hash now includes the complete profile input, evaluation date, engine/ILRMF versions, verified-rule allowlist and evaluated flag signatures.
-- ESC-003's policy threshold and override design remain unchanged pending the documented F-33 owner decision.
+- F-33 is closed in the current engine: BLACK override, severity floor and ESC-003 publication require the legal release gate. The policy threshold remains unchanged.
 
 ### Legal review still required before calling the corpus legally validated
 
