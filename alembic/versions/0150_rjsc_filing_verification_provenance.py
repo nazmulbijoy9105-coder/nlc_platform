@@ -26,6 +26,11 @@ def upgrade() -> None:
     )
     op.add_column(
         "rjsc_form_filings",
+        sa.Column("filing_evidence_sha256", sa.String(64), nullable=True),
+        schema="public",
+    )
+    op.add_column(
+        "rjsc_form_filings",
         sa.Column("filing_verified_at", sa.DateTime(timezone=True), nullable=True),
         schema="public",
     )
@@ -76,6 +81,9 @@ def upgrade() -> None:
         "filing_status <> 'VERIFIED_FILED' OR ("
         "filed_date IS NOT NULL "
         "AND filing_evidence_document_id IS NOT NULL "
+        "AND filing_evidence_sha256 IS NOT NULL "
+        "AND length(filing_evidence_sha256) = 64 "
+        "AND translate(filing_evidence_sha256, '0123456789abcdef', '') = '' "
         "AND filing_verified_at IS NOT NULL "
         "AND filing_verified_by IS NOT NULL)",
         schema="public",
