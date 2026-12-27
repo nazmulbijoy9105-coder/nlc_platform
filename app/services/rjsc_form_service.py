@@ -191,6 +191,7 @@ class RJSCFormService(BaseService[RJSCFormFiling]):
 
         filing.filing_status = "VERIFIED_FILED"
         filing.filing_evidence_document_id = document_uuid
+        filing.filing_evidence_sha256 = checksum.lower()
         filing.filing_verified_at = datetime.now(timezone.utc)
         filing.filing_verified_by = reviewer_uuid
         self.db.add(filing)
