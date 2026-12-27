@@ -72,6 +72,7 @@ class FormFilingResponse(BaseModel):
     filed_date: str | None
     rjsc_receipt_number: str | None
     filing_evidence_document_id: str | None = None
+    filing_evidence_sha256: str | None = None
     filing_verified_at: str | None = None
     filing_verified_by: str | None = None
     notes: str | None
@@ -117,6 +118,7 @@ async def list_forms(company_id: str, current_user=Depends(get_current_user), db
         filed_date=f.filed_date.isoformat() if f.filed_date else None,
         rjsc_receipt_number=f.rjsc_receipt_number,
         filing_evidence_document_id=(str(f.filing_evidence_document_id) if f.filing_evidence_document_id else None),
+        filing_evidence_sha256=f.filing_evidence_sha256,
         filing_verified_at=(f.filing_verified_at.isoformat() if f.filing_verified_at else None),
         filing_verified_by=(str(f.filing_verified_by) if f.filing_verified_by else None),
         notes=f.notes,
@@ -243,6 +245,7 @@ async def mark_form_filed(
         filed_date=filing.filed_date.isoformat() if filing.filed_date else None,
         rjsc_receipt_number=filing.rjsc_receipt_number,
         filing_evidence_document_id=(str(filing.filing_evidence_document_id) if filing.filing_evidence_document_id else None),
+        filing_evidence_sha256=filing.filing_evidence_sha256,
         filing_verified_at=(filing.filing_verified_at.isoformat() if filing.filing_verified_at else None),
         filing_verified_by=(str(filing.filing_verified_by) if filing.filing_verified_by else None),
         notes=filing.notes,
@@ -285,6 +288,7 @@ async def verify_form_filed(
         filed_date=filing.filed_date.isoformat() if filing.filed_date else None,
         rjsc_receipt_number=filing.rjsc_receipt_number,
         filing_evidence_document_id=str(filing.filing_evidence_document_id),
+        filing_evidence_sha256=filing.filing_evidence_sha256,
         filing_verified_at=filing.filing_verified_at.isoformat() if filing.filing_verified_at else None,
         filing_verified_by=str(filing.filing_verified_by) if filing.filing_verified_by else None,
         notes=filing.notes,
