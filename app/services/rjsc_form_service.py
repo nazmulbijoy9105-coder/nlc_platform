@@ -6,12 +6,27 @@ from datetime import date
 
 from sqlalchemy import select
 
+from app.models.company import Company
+from app.models.enums import CompanyType
 from app.models.rjsc_forms import RJSC_FORMS_REFERENCE, RJSCFormFiling
 from app.services.base import BaseService
 
 
 class RJSCFormService(BaseService[RJSCFormFiling]):
     model = RJSCFormFiling
+
+    async def _require_private_limited_company(self, company_id: str) -> Company:
+        """Enforce the RJSC product boundary at the service layer."""
+        result = await self.db.execute(
+            select(Company).where(Company.id == company_id).limit(1)
+        )
+        company = result.scalar_one_or_none()
+        if company is None:
+            raise ValueError("Company not found.")
+        company_type = getattr(company.company_type, "value", company.company_type)
+        if company_type != CompanyType.PRIVATE_LIMITED.value:
+            raise ValueError("RJSC filing workflows are restricted to PRIVATE_LIMITED companies.")
+        return company
 
     async def get_forms_for_company(self, company_id: str) -> list[RJSCFormFiling]:
         """Get all RJSC form filings for a company."""
@@ -28,7 +43,7 @@ class RJSCFormService(BaseService[RJSCFormFiling]):
             select(RJSCFormFiling)
             .where(
                 RJSCFormFiling.company_id == company_id,
-                RJSCFormFiling.filing_status == "PENDING",
+                RJSCFormFiling.filing_status.in_(["PENDING", "REPORTED_FILED"]),
             )
             .order_by(RJSCFormFiling.due_date)
         )
@@ -55,7 +70,10 @@ class RJSCFormService(BaseService[RJSCFormFiling]):
         due_date: date | None = None,
         financial_year: str | None = None,
     ) -> RJSCFormFiling:
-        """Create a new form filing record."""
+        """Create a filing task without accepting caller-authoritative deadlines."""
+        await self._require_private_limited_company(company_id)
+        if due_date is not None:
+            raise ValueError("Caller-supplied due dates are not accepted; a deadline requires a verified triggering event and approved deadline definition.")
         form_ref = next((f for f in RJSC_FORMS_REFERENCE if f["form_code"] == form_code), None)
         if not form_ref:
             raise ValueError(f"Unknown form code: {form_code}")
@@ -74,9 +92,9 @@ class RJSCFormService(BaseService[RJSCFormFiling]):
             ),
             related_rule_id=form_ref["rule_id"],
             filing_status="PENDING",
-            # A duration without its triggering event is not a due date.
-            # Do not manufacture deadlines from today's date.
-            due_date=due_date,
+            # No deadline is assigned until a verified triggering event and
+            # approved deadline definition are bound by a dedicated workflow.
+            due_date=None,
             financial_year=financial_year,
         )
         self.db.add(filing)
@@ -91,11 +109,12 @@ class RJSCFormService(BaseService[RJSCFormFiling]):
         filed_by: str | None = None,
         notes: str | None = None,
     ) -> RJSCFormFiling | None:
-        """Mark a form as filed with RJSC."""
+        """Record a user-reported filing; this does not verify RJSC filing."""
         filing = await self.get_by_id(form_id)  # type: ignore
         if not filing:
             return None
-        filing.filing_status = "FILED"
+        await self._require_private_limited_company(str(filing.company_id))
+        filing.filing_status = "REPORTED_FILED"
         filing.filed_date = filed_date
         filing.rjsc_receipt_number = rjsc_receipt_number
         filing.filed_by = filed_by
@@ -110,7 +129,8 @@ class RJSCFormService(BaseService[RJSCFormFiling]):
         company_id: str,
         incorporation_date: date,
     ) -> list[RJSCFormFiling]:
-        """Create initial form filing records for a newly incorporated company."""
+        """Create initial tasks only for a supported private-limited company."""
+        await self._require_private_limited_company(company_id)
         # The incorporation date is not the trigger for most RJSC filings:
         # Form IX runs from each director's appointment; Form XII runs from
         # appointment/change; Schedule X runs from the relevant AGM; and share,
