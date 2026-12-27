@@ -85,8 +85,11 @@ APPLICABILITY_REGISTRY: dict[str, ApplicabilityRule] = {
     ),
     "REG-002": ApplicabilityRule(
         "REG-002", ("ALL",), ("is_active",), (),
-        "S34-36, 89, 115, 159, 174: Core registers: members, directors, "
-        "charges, minutes. No exceptions for company type."
+        "Sections 34, 89, 115(1), 174: core records are the registers of "
+        "members, directors/managers and charges, plus meeting minutes. "
+        "Form XII under Section 115(2) is a separate filing and does not "
+        "prove maintenance of the internal directors register. No company-type "
+        "exception is assumed; the legal proposition remains unapproved."
     ),
     "REG-003": ApplicabilityRule(
         "REG-003", ("ALL",), ("is_active",), ("register_at_approved_location",),
@@ -125,13 +128,12 @@ APPLICABILITY_REGISTRY: dict[str, ApplicabilityRule] = {
         ("UNCONFIRMED_REQUIRES_COUNSEL_MAPPING",),
         ("director_appointed",),
         (),
-        "Section 93(2) imposes a 30-day post-appointment duty to sign and file "
-        "written consent with the Registrar. Section 92 contains separate pre-registration "
-        "requirements and is the cross-reference shown on RJSC Form IX materials. Keep "
-        "the statutory deadline basis (s.93(2)) distinct from the form cross-reference "
-        "(s.92). Applicability, prescribed form and filing channel remain subject to "
-        "source authentication and counsel approval; no breach or score is released "
-        "without verified appointment, filing-status and evidence facts."
+        "Director-consent filing duty, operative statutory provision, trigger "
+        "and filing period are unresolved. RJSC Form IX materials cross-reference "
+        "Section 92, while an earlier candidate mapping asserted Section 93(2). "
+        "Neither candidate is treated as operative law until authenticated text "
+        "and persisted legal approval resolve the conflict. Do not calculate a "
+        "deadline or determine breach; retain UNKNOWN and zero impact."
     ),
     "DIR-008": ApplicabilityRule(
         "DIR-008", ("ALL",), ("director_holds_office_of_profit",), ("company_consent_given",),
