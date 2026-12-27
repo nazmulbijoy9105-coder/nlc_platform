@@ -389,7 +389,7 @@ class TestComplianceService:
         # release pause withholds the score; counsel review is tracked separately.
         assert result["score"] is None
         assert result["risk_band"] == "NOT_EVALUATED"
-        assert result["legal_evaluation_status"] == "NOT_EVALUATED_PRODUCT_SCORING_DISABLED"
+        assert result["legal_evaluation_status"] == "NOT_EVALUATED_APPLICABILITY_UNRESOLVED"
         assert len(result["review_findings"]) == 1
         assert result["review_findings"][0]["rule_id"] == "AGM-001"
 
@@ -1496,6 +1496,16 @@ def test_rule_evaluator_scores_only_with_synthetic_persisted_legal_authorization
         first_auditor_appointment_verified_at=date(2026, 11, 1),
         first_auditor_appointment_verified_by="integration-reviewer",
         verified_fact_keys=frozenset({"incorporation_date", "first_auditor_appointed"}),
+        verified_fact_context={
+            "incorporation_date": {
+                "document_id": "AUD-001-INCORPORATION-RECORD",
+                "source_reference": "TEST-AUD-001-INCORPORATION",
+            },
+            "first_auditor_appointed": {
+                "document_id": "AUD-001-APPOINTMENT-RECORD",
+                "source_reference": "TEST-AUD-001-APPOINTMENT",
+            },
+        },
         # This test's patched gate represents a synthetic persisted revision;
         # supply its proposition object explicitly rather than relying on the
         # in-process candidate fallback.
