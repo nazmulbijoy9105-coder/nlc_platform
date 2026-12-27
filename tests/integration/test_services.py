@@ -435,6 +435,7 @@ class TestComplianceService:
             "score": None,
             "risk_band": "NOT_EVALUATED",
             "scoring_data": "WITHHELD",
+            "legal_evaluation_status": "NOT_EVALUATED_PRODUCT_SCORING_DISABLED",
             "engine_version": "test-engine-v1",
             "rjsc_scope_version": RJSC_SCOPE_VERSION,
             "scoring_spec_version": SCORING_SPEC_VERSION,
@@ -1485,6 +1486,24 @@ def test_rule_evaluator_scores_only_with_synthetic_persisted_legal_authorization
         legal_proposition,
         "assess_proposition_application",
         lambda *_args, **_kwargs: {"status": "READY_FOR_RULE_EVALUATION"},
+    )
+    # This test isolates the evaluator's downstream path with a synthetic
+    # applicability approval. It does not modify the production registry or
+    # establish a real legal conclusion for AUD-001.
+    from canonical_architecture import private_limited_applicability
+    monkeypatch.setattr(
+        private_limited_applicability,
+        "private_limited_rule_applicability",
+        lambda rule_id: {
+            "rule_id": rule_id,
+            "private_limited_applicability_status": "VERIFIED_APPLICABLE",
+            "assessment_eligible": rule_id == "AUD-001",
+        },
+    )
+    monkeypatch.setattr(
+        private_limited_applicability,
+        "is_private_limited_rule_assessment_eligible",
+        lambda rule_id: rule_id == "AUD-001",
     )
     profile = engine_module.CompanyProfile(
         company_id="integration-counsel-gate",
