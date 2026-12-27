@@ -9,8 +9,7 @@ from sqlalchemy import select
 
 from app.models.company import Company
 from app.models.documents import Document
-from app.models.enums import DocumentType
-from app.models.enums import CompanyType
+from app.models.enums import CompanyType, DocumentType
 from app.models.rjsc_forms import RJSC_FORMS_REFERENCE, RJSCFormFiling
 from app.services.base import BaseService
 
@@ -80,7 +79,7 @@ class RJSCFormService(BaseService[RJSCFormFiling]):
         """Create a filing task without accepting caller-authoritative deadlines."""
         if due_date is not None:
             raise ValueError("Caller-supplied due dates are not accepted; a deadline requires a verified triggering event and approved deadline definition.")
-        await self._require_private_limited_company(company_id)
+        await self.require_private_limited_company(company_id)
         form_ref = next((f for f in RJSC_FORMS_REFERENCE if f["form_code"] == form_code), None)
         if not form_ref:
             raise ValueError(f"Unknown form code: {form_code}")
