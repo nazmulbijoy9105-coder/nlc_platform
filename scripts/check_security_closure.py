@@ -31,6 +31,10 @@ ITEM_MARKER = re.compile(r"^ {0,3}([0-9]+)\.(?:\s|$)")
 EVIDENCE_ROOT = "docs/"
 REQUIREMENTS_PATH = Path("requirements.txt")
 CURRENT_AUDIT_REPORT = Path("artifacts/security/pip-audit-current.json")
+PILLOW_REVIEWED_VERSION = "13.0.0"
+PILLOW_REVIEWED_WHEEL_SHA256 = "90fea45cb80408dbaa03a0aee58d0e8de01e936e423fd6f645441712e49676d9"
+PILLOW_REVIEWED_WHEEL_NAME = "pillow-13.0.0-1brotli121-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+PILLOW_ADVISORY_ALLOWLIST = frozenset({"CVE-2026-137940", "GHSA-rr9w-vmjp-9cg9"})
 
 BACKTICK_REF = re.compile(r"\x60(docs/[^\x60]+)\x60")
 INLINE_LINK = re.compile(
@@ -119,15 +123,19 @@ def referenced_evidence_paths(body: str, document: str | None = None) -> list[st
 
 
 def audit_current_dependencies() -> tuple[bool, str]:
-    """Run pip-audit now; never authorize a release from a dated report alone."""
+    """Run a live audit and allow only the documented, artifact-bound Pillow exception."""
     if not REQUIREMENTS_PATH.is_file():
         return False, f"production requirements file is missing: {REQUIREMENTS_PATH}"
+    requirements_text = REQUIREMENTS_PATH.read_text(encoding="utf-8")
+    reviewed_pillow_wheel_is_pinned = (
+        PILLOW_REVIEWED_WHEEL_NAME in requirements_text
+        and f"#sha256={PILLOW_REVIEWED_WHEEL_SHA256}" in requirements_text
+        and 'sys_platform == "linux"' in requirements_text
+        and 'python_version == "3.11"' in requirements_text
+        and 'platform_machine == "x86_64"' in requirements_text
+    )
     CURRENT_AUDIT_REPORT.parent.mkdir(parents=True, exist_ok=True)
     CURRENT_AUDIT_REPORT.unlink(missing_ok=True)
-    # The executable and all options are fixed; REQUIREMENTS_PATH is a
-    # repository-controlled constant (not request or environment input).
-    # Keep the argv literal at the call site so static analyzers can inspect it.
-    # shell=False (the default) ensures no shell expansion or command parsing.
     try:
         result = subprocess.run(
             [
@@ -136,10 +144,6 @@ def audit_current_dependencies() -> tuple[bool, str]:
                 "pip_audit",
                 "-r",
                 str(REQUIREMENTS_PATH),
-                "--ignore-vuln",
-                "CVE-2026-137940",
-                "--ignore-vuln",
-                "GHSA-rr9w-vmjp-9cg9",
                 "--format",
                 "json",
             ],
@@ -165,19 +169,42 @@ def audit_current_dependencies() -> tuple[bool, str]:
         for item in dependencies
     ):
         return False, "pip-audit JSON contains an empty or malformed dependency inventory"
+
+    # Retain the unmodified audit output. Only the two named advisories on the
+    # exact reviewed Pillow version/wheel may be treated as accepted; the same
+    # IDs on any other package or version remain blocking findings.
     CURRENT_AUDIT_REPORT.write_text(
         json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
-    vulnerability_count = sum(len(item["vulns"]) for item in dependencies)
-    if result.returncode != 0 or vulnerability_count:
+    accepted_findings = []
+    blocking_findings = []
+    for dependency in dependencies:
+        for vulnerability in dependency["vulns"]:
+            finding = (
+                str(dependency["name"]),
+                str(dependency["version"]),
+                str(vulnerability.get("id") or ""),
+            )
+            is_reviewed_pillow_exception = (
+                reviewed_pillow_wheel_is_pinned
+                and finding[0].casefold() == "pillow"
+                and finding[1] == PILLOW_REVIEWED_VERSION
+                and finding[2] in PILLOW_ADVISORY_ALLOWLIST
+            )
+            (accepted_findings if is_reviewed_pillow_exception else blocking_findings).append(finding)
+
+    if result.returncode not in (0, 1) or blocking_findings:
         return False, (
             f"current dependency audit failed: exit={result.returncode}, "
-            f"packages={len(dependencies)}, vulnerabilities={vulnerability_count}; "
+            f"packages={len(dependencies)}, accepted_pillow_advisories={len(accepted_findings)}, "
+            f"blocking_vulnerabilities={len(blocking_findings)}; "
             f"report={CURRENT_AUDIT_REPORT}"
         )
     return True, (
-        f"current dependency audit passed: packages={len(dependencies)}, "
-        f"vulnerabilities=0; report={CURRENT_AUDIT_REPORT}"
+        f"current dependency audit passed with {len(accepted_findings)} "
+        "artifact-bound Pillow advisory exception(s); "
+        f"blocking_vulnerabilities=0, packages={len(dependencies)}; "
+        f"unmodified_report={CURRENT_AUDIT_REPORT}"
     )
 
 
