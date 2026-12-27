@@ -135,3 +135,28 @@ class TestRJSCForms:
                 form_code="FORM_XII",
                 due_date=date(2026, 12, 1),
             ))
+
+    def test_create_request_rejects_client_supplied_due_date(self):
+        from pydantic import ValidationError
+        from app.api.rjsc_forms import CreateFormFilingRequest
+
+        with pytest.raises(ValidationError):
+            CreateFormFilingRequest(
+                form_code="FORM_XII",
+                due_date=date(2026, 12, 1),
+            )
+
+    def test_service_rejects_one_person_company(self):
+        from app.models.enums import CompanyType
+        from app.services.rjsc_form_service import RJSCFormService
+
+        db = Mock()
+        db.execute = AsyncMock(return_value=Mock(
+            scalar_one_or_none=Mock(return_value=Mock(company_type=CompanyType.ONE_PERSON))
+        ))
+        service = RJSCFormService(db)
+        with pytest.raises(ValueError, match="PRIVATE_LIMITED"):
+            asyncio.run(service.create_form_filing(
+                company_id=str(uuid.uuid4()),
+                form_code="FORM_XII",
+            ))
