@@ -44,7 +44,7 @@ class RJSCFormService(BaseService[RJSCFormFiling]):
         return list(result.scalars().all())
 
     async def get_pending_forms(self, company_id: str) -> list[RJSCFormFiling]:
-        """Get forms that are pending (not yet overdue or filed)."""
+        """Get tasks awaiting filing or verification of a user-reported filing."""
         result = await self.db.execute(
             select(RJSCFormFiling)
             .where(
