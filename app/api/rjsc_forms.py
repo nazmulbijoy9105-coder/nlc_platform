@@ -88,12 +88,16 @@ class CreateFormFilingRequest(BaseModel):
 
 
 class MarkFiledRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+
     filed_date: date
     rjsc_receipt_number: str | None = None
     notes: str | None = None
 
 
 class VerifyFiledRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+
     evidence_document_id: uuid.UUID
 
 
