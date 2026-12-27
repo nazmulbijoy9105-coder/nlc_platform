@@ -75,9 +75,9 @@ class RJSCFormService(BaseService[RJSCFormFiling]):
         financial_year: str | None = None,
     ) -> RJSCFormFiling:
         """Create a filing task without accepting caller-authoritative deadlines."""
-        await self._require_private_limited_company(company_id)
         if due_date is not None:
             raise ValueError("Caller-supplied due dates are not accepted; a deadline requires a verified triggering event and approved deadline definition.")
+        await self._require_private_limited_company(company_id)
         form_ref = next((f for f in RJSC_FORMS_REFERENCE if f["form_code"] == form_code), None)
         if not form_ref:
             raise ValueError(f"Unknown form code: {form_code}")
