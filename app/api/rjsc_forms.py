@@ -139,7 +139,11 @@ async def list_pending_forms(company_id: str, current_user=Depends(get_current_u
         section_reference=f.section_reference, related_rule_id=f.related_rule_id,
         filing_status=f.filing_status, due_date=f.due_date.isoformat() if f.due_date else None,
         filed_date=f.filed_date.isoformat() if f.filed_date else None,
-        rjsc_receipt_number=f.rjsc_receipt_number, notes=f.notes,
+        rjsc_receipt_number=f.rjsc_receipt_number,
+        filing_evidence_document_id=(str(f.filing_evidence_document_id) if f.filing_evidence_document_id else None),
+        filing_verified_at=(f.filing_verified_at.isoformat() if f.filing_verified_at else None),
+        filing_verified_by=(str(f.filing_verified_by) if f.filing_verified_by else None),
+        notes=f.notes,
         financial_year=f.financial_year,
     ) for f in forms]
 
