@@ -8,6 +8,7 @@ list if statutory_rules does not expose it as a list.
 """
 import importlib
 import json
+from dataclasses import asdict, is_dataclass
 import pathlib
 
 PKG = "canonical_architecture"
@@ -28,7 +29,7 @@ def _extract_ids(mod):
             if isinstance(v, (list, tuple, set)) and all(isinstance(x, str) for x in v):
                 return sorted(set(v))
     # dict keyed by rule_id
-    for a in ("RULES", "RULE_DEFINITIONS", "STATUTORY_RULES", "RULE_BODIES"):
+    for a in ("RULES", "RULE_DEFINITIONS", "STATUTORY_RULES", "STATUTORY_RULE_REGISTRY", "RULE_BODIES"):
         if hasattr(mod, a):
             v = getattr(mod, a)
             if isinstance(v, dict) and v and all(isinstance(k, str) for k in list(v)[:5]):
@@ -53,13 +54,13 @@ def _extract_ids(mod):
 
 def _extract_defs(mod, ids):
     out = {}
-    for a in ("RULE_DEFINITIONS", "STATUTORY_RULES", "RULES", "RULE_BODIES"):
+    for a in ("RULE_DEFINITIONS", "STATUTORY_RULES", "STATUTORY_RULE_REGISTRY", "RULES", "RULE_BODIES"):
         if hasattr(mod, a):
             v = getattr(mod, a)
             if isinstance(v, dict):
                 for k, val in v.items():
                     if isinstance(k, str):
-                        out[k] = val
+                        out[k] = asdict(val) if is_dataclass(val) else val
             elif isinstance(v, (list, tuple)):
                 for it in v:
                     if isinstance(it, dict):
