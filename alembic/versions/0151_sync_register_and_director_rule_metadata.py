@@ -49,7 +49,7 @@ _DEFINITIONS = {
         "description": "Core internal records include the register of members (Section 34), register of directors and managers (Section 115(1)), general and Board meeting minutes (Section 89), and register of charges (Section 174). The separate particulars return/Form XII under Section 115(2) is evaluated by DIR-001; filing Form XII does not establish that the internal Section 115(1) register is maintained.",
         "rule_condition": {
             "check_fn": "check_reg_002",
-            "trigger": "members_register_missing OR directors_register_missing OR charges_register_missing OR minutes_agm_missing OR minutes_board_missing",
+            "trigger": "verified register_of_members_maintained == False OR verified register_of_directors_maintained == False OR verified register_of_charges_maintained == False OR verified minutes_book_agm_maintained == False OR verified minutes_book_board_maintained == False",
             "data_points": [
                 "register_of_members_maintained",
                 "register_of_directors_maintained",
