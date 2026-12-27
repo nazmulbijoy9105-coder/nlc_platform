@@ -96,7 +96,7 @@ jobs:
           set -uo pipefail
           set +e
           pip-audit --strict --progress-spinner off --ignore-vuln CVE-2026-137940 --vulnerability-service osv \
-            --format=json --requirement requirements.txt \
+            --format=json --requirement requirements-runtime.txt \
             > artifacts/security-audit/pip-audit-osv.json \
             2> artifacts/security-audit/pip-audit-osv.stderr.log
           status=$?
@@ -130,7 +130,7 @@ jobs:
               try:
                   requirement = Requirement(line)
               except Exception as exc:
-                  summary["errors"].append(f"requirements.txt:{line_number}: invalid requirement: {exc}")
+                  summary["errors"].append(f"requirements-runtime.txt:{line_number}: invalid requirement: {exc}")
                   continue
               if requirement.marker and not requirement.marker.evaluate(environment):
                   continue
