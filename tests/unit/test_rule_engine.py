@@ -565,7 +565,7 @@ class TestDirectorConsentEvidence:
         assert flag.severity == Severity.NOT_EVALUATED
         assert flag.score_impact == 0
 
-    def test_DIR007_does_not_infer_missing_consent_without_verified_evidence(self, rule_engine, build_profile, make_director_change):
+    def test_DIR007_missing_consent_facts_still_produce_explicit_unknown(self, rule_engine, build_profile, make_director_change):
         change = make_director_change(
             days_ago=45,
             form_filed=True,
@@ -573,7 +573,15 @@ class TestDirectorConsentEvidence:
             consent_verified=False,
             consent_evidence_ref=None,
         )
-        assert_flag_not_triggered(rule_engine.evaluate(build_profile(director_changes=[change])), "DIR-007")
+        output = rule_engine.evaluate(build_profile(director_changes=[change]))
+        flag = next(f for f in output.flags if f.rule_id == "DIR-007")
+        assert flag.state == RuleState.UNKNOWN
+        assert flag.eval_state == "UNKNOWN"
+        assert flag.severity == Severity.NOT_EVALUATED
+        assert flag.score_impact == 0
+        assert flag.flag_code == "DIRECTOR_CONSENT_LEGAL_BASIS_UNRESOLVED"
+        assert flag.detail["legal_proposition_status"] == "RECONCILE"
+        assert flag.detail["source_authentication_status"] == "NOT_ESTABLISHED"
 
 
 class TestDirectorRules:
