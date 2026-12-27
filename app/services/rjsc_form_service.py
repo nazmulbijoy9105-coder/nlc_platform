@@ -176,6 +176,8 @@ class RJSCFormService(BaseService[RJSCFormFiling]):
         if (
             document_type != DocumentType.STATUTORY_NOTICE.value
             or not document.s3_key
+            or not document.file_size_bytes
+            or document.file_size_bytes <= 0
             or not re.fullmatch(r"[0-9a-fA-F]{64}", checksum)
             or document.ai_generated is not False
             or document.human_approved is not True
