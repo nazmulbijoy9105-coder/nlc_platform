@@ -123,7 +123,7 @@ class RJSCFormService(BaseService[RJSCFormFiling]):
         filing = await self.get_by_id(filing_uuid)
         if not filing:
             return None
-        await self._require_private_limited_company(str(filing.company_id))
+        await self.require_private_limited_company(str(filing.company_id))
         if filing.filing_status == "VERIFIED_FILED":
             raise ValueError("A VERIFIED_FILED record cannot be downgraded by a filing report.")
         filing.filing_status = "REPORTED_FILED"
@@ -150,7 +150,7 @@ class RJSCFormService(BaseService[RJSCFormFiling]):
         filing = await self.get_by_id(filing_uuid)
         if filing is None:
             return None
-        await self._require_private_limited_company(str(filing.company_id))
+        await self.require_private_limited_company(str(filing.company_id))
         if filing.filing_status != "REPORTED_FILED":
             raise ValueError("Only REPORTED_FILED records can be verified.")
         try:
@@ -203,7 +203,7 @@ class RJSCFormService(BaseService[RJSCFormFiling]):
         incorporation_date: date,
     ) -> list[RJSCFormFiling]:
         """Create initial tasks only for a supported private-limited company."""
-        await self._require_private_limited_company(company_id)
+        await self.require_private_limited_company(company_id)
         # The incorporation date is not the trigger for most RJSC filings:
         # Form IX runs from each director's appointment; Form XII runs from
         # appointment/change; Schedule X runs from the relevant AGM; and share,
