@@ -17,8 +17,12 @@ class RJSCFormService(BaseService[RJSCFormFiling]):
 
     async def _require_private_limited_company(self, company_id: str) -> Company:
         """Enforce the RJSC product boundary at the service layer."""
+        try:
+            company_uuid = uuid.UUID(str(company_id))
+        except (TypeError, ValueError, AttributeError) as exc:
+            raise ValueError("A valid company ID is required for RJSC filing workflows.") from exc
         result = await self.db.execute(
-            select(Company).where(Company.id == company_id).limit(1)
+            select(Company).where(Company.id == company_uuid).limit(1)
         )
         company = result.scalar_one_or_none()
         if company is None:
