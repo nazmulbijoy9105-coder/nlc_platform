@@ -48,7 +48,7 @@ BCIC vs Registrar of Joint Stock Companies (High Court Division).
 | s.36 (Schedule X, 21 days) | Annual Return | roc.gov.bd returns table |
 | s.77 (Form VI, 28 days) | OFF registered office | roc.gov.bd |
 | s.88(1) (Form VIII, 15 days) | Special resolutions | roc.gov.bd |
-| s.92 (Form IX, 30 days) | DIR consent to act | roc.gov.bd Form IX page ("See sec. 92") |
+| s.92 (Form IX cross-reference only; operative duty and filing period unresolved) | DIR-007 | RJSC Form IX label is a procedural cross-reference, not authenticated proof of the operative deadline provision |
 | s.115 (Form XII, 14 days) | DIR particulars | roc.gov.bd |
 | s.151 (Form XV, 60 days) | SH allotment return | roc.gov.bd |
 | s.159(1) (Form XVIII, 21 days) | CHG registration | roc.gov.bd (ss.159 & 391) |
@@ -103,7 +103,7 @@ Sources this round: bdlaws.minlaw.gov.bd act-788 TOC (sections 23, 34, 36, 52, 5
 | F-28 | multi-file (bonus official pins) | Official RJSC returns-filing table: Balance Sheet AND P and L within 30 days of AGM; Form 23B (auditor notice) within 30 days [s.210(2), duty-holder auditor]; Form III 15 days [s.53 and 54]; Form IV 15 days [s.56 - reconfirms F-12]; Form VI 28 days [s.77]; Form VIII 15 days [s.88(1)]; Form XII 14 days [s.115]; Form XV 60 days [s.151]; Form XVIII 21 days [s.159 and 391]; Form XIX 21 days [s.167(3)]; Form XXVIII 21 days - RJSC process-brief cites [Section 12 and 391] but the Form XXVIII page and bdlaws TOC title for s.172 (registration of payment/satisfaction of mortgage and charge) say s.172 - prefer s.172, record discrepancy; Schedule X annual return clock = 21 days from AGM | Feed into F-12/F-6 fixes and the AR-001 anchor check (probe R3-P9). VERIFIED |
 | F-10 STATUS | engine.py main lines 528 and 756 | Sites re-confirmed on main (line drift +14 vs branch). AGM-001 already has a proper upstream UNKNOWN branch (agm_count None or incorporation_date None - severity YELLOW, impact 0, state=RuleState.UNKNOWN, early return), which is the engine's own correct idiom for missing data. The 756 hardcode sits strictly inside the overdue branch where facts are determined | Fix pattern: 756 - delete the eval_state line (violation stands); 528 - replace eval_state hardcode with state=RuleState.UNKNOWN + score_impact 0; plus F-20 floor hardening. CRITICAL |
 
-Sources this round: app.roc.gov.bd FORM IX page (Consent of Director to Act, sec. 92(1)(Ka)); app.roc.gov.bd RJSC Business Process Brief returns-filing tables (Form IX 30d s.92, Form XII 14d s.115, Form IV 15d s.56, Form 23B 30d s.210(2), Form XXVIII 21d, Schedule X 21d s.36); bdlaws act-788 TOC (s.93 = consent of candidate for director).
+Sources this round: app.roc.gov.bd FORM IX page (Consent of Director to Act, sec. 92(1)(Ka)); app.roc.gov.bd RJSC Business Process Brief returns-filing tables (Form IX section 92 cross-reference only; 30-day statutory deadline unresolved (DIR-007), Form XII 14d s.115, Form IV 15d s.56, Form 23B 30d s.210(2), Form XXVIII 21d, Schedule X 21d s.36); bdlaws act-788 TOC (s.93 = consent of candidate for director).
 
 ## P5 promotion log
 
