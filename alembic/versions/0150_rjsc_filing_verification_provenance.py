@@ -55,6 +55,11 @@ def upgrade() -> None:
         ondelete="RESTRICT",
     )
 
+    # Historical due dates have no persisted trigger/evidence binding in this
+    # table, so they cannot safely drive overdue labels. Clear them rather than
+    # preserving an unsupported statutory conclusion.
+    op.execute(sa.text("UPDATE public.rjsc_form_filings SET due_date = NULL WHERE due_date IS NOT NULL"))
+
     # A historical FILED label did not prove that a receipt was reviewed.
     # Preserve its date and receipt number, but remove the unsupported
     # implication of independent verification.
