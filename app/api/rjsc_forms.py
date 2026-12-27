@@ -71,6 +71,9 @@ class FormFilingResponse(BaseModel):
     due_date: str | None
     filed_date: str | None
     rjsc_receipt_number: str | None
+    filing_evidence_document_id: str | None = None
+    filing_verified_at: str | None = None
+    filing_verified_by: str | None = None
     notes: str | None
     financial_year: str | None
 
@@ -86,6 +89,10 @@ class MarkFiledRequest(BaseModel):
     filed_date: date
     rjsc_receipt_number: str | None = None
     notes: str | None = None
+
+
+class VerifyFiledRequest(BaseModel):
+    evidence_document_id: uuid.UUID
 
 
 @router.get("/reference", dependencies=[Depends(require_roles("SUPER_ADMIN"))])
@@ -108,7 +115,11 @@ async def list_forms(company_id: str, current_user=Depends(get_current_user), db
         section_reference=f.section_reference, related_rule_id=f.related_rule_id,
         filing_status=f.filing_status, due_date=f.due_date.isoformat() if f.due_date else None,
         filed_date=f.filed_date.isoformat() if f.filed_date else None,
-        rjsc_receipt_number=f.rjsc_receipt_number, notes=f.notes,
+        rjsc_receipt_number=f.rjsc_receipt_number,
+        filing_evidence_document_id=(str(f.filing_evidence_document_id) if f.filing_evidence_document_id else None),
+        filing_verified_at=(f.filing_verified_at.isoformat() if f.filing_verified_at else None),
+        filing_verified_by=(str(f.filing_verified_by) if f.filing_verified_by else None),
+        notes=f.notes,
         financial_year=f.financial_year,
     ) for f in forms]
 
@@ -222,6 +233,52 @@ async def mark_form_filed(
         section_reference=filing.section_reference, related_rule_id=filing.related_rule_id,
         filing_status=filing.filing_status, due_date=filing.due_date.isoformat() if filing.due_date else None,
         filed_date=filing.filed_date.isoformat() if filing.filed_date else None,
-        rjsc_receipt_number=filing.rjsc_receipt_number, notes=filing.notes,
+        rjsc_receipt_number=filing.rjsc_receipt_number,
+        filing_evidence_document_id=(str(filing.filing_evidence_document_id) if filing.filing_evidence_document_id else None),
+        filing_verified_at=(filing.filing_verified_at.isoformat() if filing.filing_verified_at else None),
+        filing_verified_by=(str(filing.filing_verified_by) if filing.filing_verified_by else None),
+        notes=filing.notes,
+        financial_year=filing.financial_year,
+    )
+
+
+@router.patch("/{form_id}/verify", response_model=FormFilingResponse,
+              dependencies=[Depends(require_roles("ADMIN_STAFF", "SUPER_ADMIN", "LEGAL_STAFF"))],
+              summary="Verify a reported RJSC filing against an approved receipt document")
+async def verify_form_filed(
+    form_id: uuid.UUID,
+    body: VerifyFiledRequest,
+    current_user=Depends(get_current_user),
+    db: AsyncSession = Depends(get_db_for_user),
+):
+    svc = RJSCFormService(db)
+    filing_check = await svc.get_by_id(form_id)
+    if not filing_check:
+        raise HTTPException(status_code=404, detail="Form filing not found")
+    if current_user.role == "LEGAL_STAFF":
+        await ensure_staff_company_scope(filing_check.company_id, current_user, db)
+    await _assert_rjsc_entitlement(filing_check.company_id, current_user, db)
+    try:
+        filing = await svc.verify_filed(
+            form_id=str(form_id),
+            evidence_document_id=str(body.evidence_document_id),
+            verified_by=str(current_user.id),
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    if filing is None:
+        raise HTTPException(status_code=404, detail="Form filing not found")
+    return FormFilingResponse(
+        id=str(filing.id), company_id=str(filing.company_id), form_code=filing.form_code,
+        form_number=filing.form_number, form_name=filing.form_name,
+        section_reference=filing.section_reference, related_rule_id=filing.related_rule_id,
+        filing_status=filing.filing_status,
+        due_date=filing.due_date.isoformat() if filing.due_date else None,
+        filed_date=filing.filed_date.isoformat() if filing.filed_date else None,
+        rjsc_receipt_number=filing.rjsc_receipt_number,
+        filing_evidence_document_id=str(filing.filing_evidence_document_id),
+        filing_verified_at=filing.filing_verified_at.isoformat() if filing.filing_verified_at else None,
+        filing_verified_by=str(filing.filing_verified_by) if filing.filing_verified_by else None,
+        notes=filing.notes,
         financial_year=filing.financial_year,
     )
