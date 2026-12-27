@@ -117,7 +117,11 @@ class RJSCFormService(BaseService[RJSCFormFiling]):
         notes: str | None = None,
     ) -> RJSCFormFiling | None:
         """Record a user-reported filing; this does not verify RJSC filing."""
-        filing = await self.get_by_id(form_id)  # type: ignore
+        try:
+            filing_uuid = uuid.UUID(str(form_id))
+        except (TypeError, ValueError, AttributeError) as exc:
+            raise ValueError("A valid filing ID is required.") from exc
+        filing = await self.get_by_id(filing_uuid)
         if not filing:
             return None
         await self._require_private_limited_company(str(filing.company_id))
@@ -140,7 +144,11 @@ class RJSCFormService(BaseService[RJSCFormFiling]):
         verified_by: str,
     ) -> RJSCFormFiling | None:
         """Promote a user report only after a same-company receipt is reviewed."""
-        filing = await self.get_by_id(form_id)  # type: ignore
+        try:
+            filing_uuid = uuid.UUID(str(form_id))
+        except (TypeError, ValueError, AttributeError) as exc:
+            raise ValueError("A valid filing ID is required.") from exc
+        filing = await self.get_by_id(filing_uuid)
         if filing is None:
             return None
         await self._require_private_limited_company(str(filing.company_id))
