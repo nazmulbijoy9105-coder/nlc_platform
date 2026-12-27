@@ -1,8 +1,11 @@
 """RJSC Forms tests."""
 
 import asyncio
+import uuid
 from datetime import date
 from unittest.mock import AsyncMock, Mock
+
+import pytest
 
 class TestRJSCForms:
     def test_form_reference_has_all_forms(self):
@@ -84,20 +87,25 @@ class TestRJSCForms:
         from app.models.rjsc_forms import RJSC_FORMS_REFERENCE
 
         form = next(f for f in RJSC_FORMS_REFERENCE if f["form_code"] == "FORM_IX")
-        assert form["section"] == "Section 92"
-        assert form["statutory_deadline_section"] == "Section 93(2)"
-        assert form["deadline_anchor"] == "director_appointment_date"
-        assert form["deadline_days"] == 30
+        assert form["section"].startswith("Section 92")
+        assert "statutory_deadline_section" not in form
+        assert form["deadline_anchor"] == "UNRESOLVED_PENDING_SOURCE_AUTHENTICATION"
+        assert form["deadline_days"] is None
 
     def test_new_company_initialization_does_not_guess_event_deadlines(self):
         from app.services.rjsc_form_service import RJSCFormService
 
         db = Mock()
         db.flush = AsyncMock()
+        db.add = Mock()
+        from app.models.enums import CompanyType
+        db.execute = AsyncMock(return_value=Mock(
+            scalar_one_or_none=Mock(return_value=Mock(company_type=CompanyType.PRIVATE_LIMITED))
+        ))
         service = RJSCFormService(db)
         filings = asyncio.run(
             service.initialize_forms_for_new_company(
-                company_id="sample-company",
+                company_id=str(uuid.uuid4()),
                 incorporation_date=date(2026, 1, 1),
             )
         )
@@ -105,7 +113,25 @@ class TestRJSCForms:
         form_xii = next(f for f in filings if f.form_code == "FORM_XII")
         assert form_ix.due_date is None
         assert form_xii.due_date is None
-        assert form_ix.section_reference == (
-            "Section 92 (form reference); statutory deadline: Section 93(2)"
-        )
+        assert form_ix.section_reference.startswith("Section 92")
+        assert "statutory deadline" not in form_ix.section_reference.lower()
 
+
+    def test_form_ix_deadline_is_disabled_while_legal_anchor_is_unresolved(self):
+        from app.models.rjsc_forms import RJSC_FORMS_REFERENCE
+
+        form = next(f for f in RJSC_FORMS_REFERENCE if f["form_code"] == "FORM_IX")
+        assert form["deadline_days"] is None
+        assert form["deadline_anchor"] == "UNRESOLVED_PENDING_SOURCE_AUTHENTICATION"
+
+    def test_create_form_filing_rejects_caller_supplied_due_date(self):
+        from app.services.rjsc_form_service import RJSCFormService
+
+        db = Mock()
+        service = RJSCFormService(db)
+        with pytest.raises(ValueError, match="Caller-supplied due dates"):
+            asyncio.run(service.create_form_filing(
+                company_id=str(uuid.uuid4()),
+                form_code="FORM_XII",
+                due_date=date(2026, 12, 1),
+            ))
