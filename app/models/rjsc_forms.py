@@ -67,7 +67,7 @@ RJSC_FORMS_REFERENCE: list[RJSCFormReference] = [
     {"form_code": "FORM_IV", "form_number": "IV", "form_name": "Notice of Increase in Share Capital", "section": "Section 56", "rule_id": "SH-003", "deadline_days": 15},
     {"form_code": "FORM_VI", "form_number": "VI", "form_name": "Notice of Change of Registered Office", "section": "Section 77", "rule_id": "OFF-001", "deadline_days": 28},
     {"form_code": "FORM_VIII", "form_number": "VIII", "form_name": "Special or Extraordinary Resolution", "section": "Section 88(1)", "rule_id": "CAP-004", "deadline_days": 15},
-    {"form_code": "FORM_IX", "form_number": "IX", "form_name": "Consent of Director to Act", "section": "Section 92", "statutory_deadline_section": "Section 93(2)", "deadline_anchor": "director_appointment_date", "rule_id": "DIR-007", "deadline_days": 30},
+    {"form_code": "FORM_IX", "form_number": "IX", "form_name": "Consent of Director to Act", "section": "Section 92 (RJSC form cross-reference only; operative statutory duty unresolved)", "deadline_anchor": "UNRESOLVED_PENDING_SOURCE_AUTHENTICATION", "rule_id": "DIR-007", "deadline_days": None},
     {"form_code": "FORM_X", "form_number": "X", "form_name": "List of Persons Consenting to be Directors", "section": "Section 92", "rule_id": None, "deadline_days": 0},
     {"form_code": "SCHEDULE_X", "form_number": "Schedule X", "form_name": "Annual Return", "section": "Section 36", "rule_id": "AR-001", "deadline_days": 21},
     {"form_code": "FORM_XII", "form_number": "XII", "form_name": "Particulars of Directors, Managers and Changes", "section": "Section 115", "rule_id": "DIR-001", "deadline_days": 14},
