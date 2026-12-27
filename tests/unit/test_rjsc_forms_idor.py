@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import date
+from datetime import date, datetime, timezone
 
 import pytest
 
@@ -159,3 +159,60 @@ class TestMarkFormFiledIDOR:
         )
         assert resp.status_code == 200, f"Expected 200, got {resp.status_code}: {resp.text}"
         assert resp.json()["filing_status"] == "REPORTED_FILED"
+
+
+    @pytest.mark.asyncio
+    async def test_verified_filing_requires_approved_same_company_receipt(
+        self, api_client, db_filing, admin_headers, admin_token, db
+    ):
+        from app.core.security import decode_token
+        from app.models.documents import Document
+        from app.models.enums import DocumentType
+
+        payload = decode_token(admin_token)
+        reviewer_id = uuid.UUID(payload.get("user_id") or payload.get("sub"))
+
+        reported = await api_client.patch(
+            f"/api/v1/rjsc-forms/{db_filing.id}/filed",
+            json={"filed_date": "2026-12-01", "rjsc_receipt_number": "RJSC-2026-001"},
+            headers=admin_headers,
+        )
+        assert reported.status_code == 200
+        assert reported.json()["filing_status"] == "REPORTED_FILED"
+
+        receipt = Document(
+            company_id=uuid.UUID(str(db_filing.company_id)),
+            document_type=DocumentType.STATUTORY_NOTICE,
+            title="RJSC filing receipt",
+            s3_key="test/rjsc/receipt.pdf",
+            file_size_bytes=1024,
+            mime_type="application/pdf",
+            checksum_sha256="a" * 64,
+            ai_generated=False,
+            in_review_queue=False,
+            human_approved=True,
+            approved_by=reviewer_id,
+            approved_at=datetime.now(timezone.utc),
+            auto_sent_blocked=True,
+            is_client_visible=False,
+            created_by=reviewer_id,
+            is_active=True,
+        )
+        db.add(receipt)
+        await db.flush()
+
+        verified = await api_client.patch(
+            f"/api/v1/rjsc-forms/{db_filing.id}/verify",
+            json={"evidence_document_id": str(receipt.id)},
+            headers=admin_headers,
+        )
+        assert verified.status_code == 200, verified.text
+        body = verified.json()
+        assert body["filing_status"] == "VERIFIED_FILED"
+        assert body["filing_evidence_document_id"] == str(receipt.id)
+        assert body["filing_verified_by"] == str(reviewer_id)
+        assert body["filing_verified_at"] is not None
+
+        await db.refresh(db_filing)
+        assert db_filing.filing_status == "VERIFIED_FILED"
+        assert db_filing.filing_evidence_document_id == receipt.id
