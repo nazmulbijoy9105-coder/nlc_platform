@@ -81,7 +81,9 @@ APPLICABILITY_REGISTRY: dict[str, ApplicabilityRule] = {
     # ── Registers Module (Sections 34-36, 89, 115, 159, 174) ────────
     "REG-001": ApplicabilityRule(
         "REG-001", ("ALL",), ("is_active",), (),
-        "S34: Every company must maintain register of members."
+        "Aggregate non-core register inventory review only. Core register duties "
+        "are assessed separately under REG-002; do not infer a statutory breach "
+        "from an incomplete inventory or assign a universal provision here."
     ),
     "REG-002": ApplicabilityRule(
         "REG-002", ("ALL",), ("is_active",), (),
