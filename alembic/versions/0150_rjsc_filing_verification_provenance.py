@@ -21,6 +21,11 @@ depends_on = None
 def upgrade() -> None:
     op.add_column(
         "rjsc_form_filings",
+        sa.Column("legacy_unverified_due_date", sa.Date(), nullable=True),
+        schema="public",
+    )
+    op.add_column(
+        "rjsc_form_filings",
         sa.Column("filing_evidence_document_id", postgresql.UUID(as_uuid=True), nullable=True),
         schema="public",
     )
@@ -63,6 +68,13 @@ def upgrade() -> None:
     # Historical due dates have no persisted trigger/evidence binding in this
     # table, so they cannot safely drive overdue labels. Clear them rather than
     # preserving an unsupported statutory conclusion.
+    op.execute(
+        sa.text(
+            "UPDATE public.rjsc_form_filings "
+            "SET legacy_unverified_due_date = due_date "
+            "WHERE due_date IS NOT NULL AND legacy_unverified_due_date IS NULL"
+        )
+    )
     op.execute(sa.text("UPDATE public.rjsc_form_filings SET due_date = NULL WHERE due_date IS NOT NULL"))
     op.execute(
         sa.text(
