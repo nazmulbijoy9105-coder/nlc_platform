@@ -1343,3 +1343,82 @@ async def test_canonical_rule_registry_is_signed_read_only_and_not_audit_visible
         text("SELECT count(*) FROM public.legal_rule_revisions")
     )
     assert signed_admin.scalar_one() >= 0
+
+@pytest.mark.asyncio
+async def test_verified_rjsc_filing_and_receipt_are_immutable_through_runtime_role(
+    db, db_company, db_client_user, db_super_admin, db_user
+):
+    """Direct SQL from an authorized tenant editor cannot rewrite verified evidence."""
+    import uuid
+    from datetime import date, datetime, timezone
+
+    from app.models.documents import Document
+    from app.models.enums import DocumentType
+    from app.models.rjsc_forms import RJSCFormFiling
+
+    await set_admin_context(db)
+    document_id = uuid.uuid4()
+    filing_id = uuid.uuid4()
+    checksum = "a" * 64
+    now = datetime.now(timezone.utc)
+
+    receipt = Document(
+        id=document_id,
+        company_id=db_company.id,
+        document_type=DocumentType.STATUTORY_NOTICE,
+        title="Verified RJSC filing receipt",
+        s3_key=f"test/receipts/{document_id}.pdf",
+        file_size_bytes=128,
+        checksum_sha256=checksum,
+        ai_generated=False,
+        human_approved=True,
+        approved_by=db_user.id,
+        approved_at=now,
+        auto_sent_blocked=True,
+        is_active=True,
+    )
+    filing = RJSCFormFiling(
+        id=filing_id,
+        company_id=db_company.id,
+        form_code="FORM_XII",
+        form_number="XII",
+        form_name="Director particulars",
+        section_reference="test-only evidence integrity fixture",
+        filing_status="VERIFIED_FILED",
+        filed_date=date.today(),
+        filed_by=str(db_client_user.id),
+        rjsc_receipt_number="TEST-RECEIPT-0152",
+        filing_evidence_document_id=document_id,
+        filing_evidence_sha256=checksum,
+        filing_verified_at=now,
+        filing_verified_by=db_super_admin.id,
+    )
+    db.add(receipt)
+    await db.flush()
+    db.add(filing)
+    await db.flush()
+
+    # The client is an authorized editor of this company. These writes go
+    # directly to PostgreSQL and bypass RJSCFormService entirely.
+    await set_rls_context(db, str(db_client_user.id))
+    with pytest.raises(DBAPIError, match="immutable"):
+        async with db.begin_nested():
+            await db.execute(
+                text(
+                    "UPDATE public.rjsc_form_filings "
+                    "SET filing_evidence_sha256 = :replacement "
+                    "WHERE id = :filing_id"
+                ),
+                {"replacement": "b" * 64, "filing_id": filing_id},
+            )
+
+    with pytest.raises(DBAPIError, match="immutable"):
+        async with db.begin_nested():
+            await db.execute(
+                text(
+                    "UPDATE public.documents SET checksum_sha256 = :replacement "
+                    "WHERE id = :document_id"
+                ),
+                {"replacement": "c" * 64, "document_id": document_id},
+            )
+
