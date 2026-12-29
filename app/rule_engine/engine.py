@@ -3317,6 +3317,51 @@ class NLCRuleEngine:
 # ───────────────────────────────────────────────────────────────────
     def _run_director_rules(self, c: CompanyProfile) -> None:
         for change in c.director_changes:
+            # DIR-007 remains legally unresolved. The current source register
+            # contains conflicting section anchors for Form IX (s.92 versus
+            # s.93(2)); neither metadata hashes nor a candidate provision
+            # establish the operative duty. Do not run a deadline evaluator,
+            # infer a breach, or score this rule until authenticated source
+            # text and a persisted legal approval resolve the proposition.
+            if change.event_type == "appointment":
+                self._add_flag(ComplianceFlag(
+                    rule_id="DIR-007",
+                    flag_code="DIRECTOR_CONSENT_LEGAL_BASIS_UNRESOLVED",
+                    severity=Severity.NOT_EVALUATED,
+                    score_impact=0,
+                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                    description=(
+                        "Director-consent filing applicability and statutory "
+                        "deadline remain unresolved because the Form IX "
+                        "cross-reference and candidate statutory anchor conflict. "
+                        "No due date, breach, or score is determined pending "
+                        "authenticated operative text and persisted legal approval."
+                    ),
+                    statutory_basis=(
+                        "UNRESOLVED — Companies Act 1994 (Bangladesh); "
+                        "Form IX statutory anchor requires source reconciliation"
+                    ),
+                    detail={
+                        "director_id": change.director_id,
+                        "form": "Form IX",
+                        "candidate_form_reference_section": "Section 92",
+                        "candidate_statutory_deadline_section": "Section 93(2)",
+                        "legal_proposition_status": "RECONCILE",
+                        "source_authentication_status": "NOT_ESTABLISHED",
+                        "deadline_status": "NOT_EVALUATED",
+                        "consent_filed": change.consent_filed,
+                        "consent_status_verified": change.consent_verified is True,
+                        "consent_evidence_ref": change.consent_evidence_ref,
+                        "event_date": (
+                            change.event_date.isoformat()
+                            if change.event_date else None
+                        ),
+                        "score_impact": 0,
+                    },
+                    state=RuleState.UNKNOWN,
+                    eval_state="UNKNOWN",
+                ))
+
             if change.event_type == "appointment":
                 rule_id = "DIR-001"
                 event_type_resolved = True
@@ -3535,50 +3580,6 @@ class NLCRuleEngine:
                         eval_state="UNKNOWN",
                     ))
 
-            # DIR-007 remains legally unresolved. The current source register
-            # contains conflicting section anchors for Form IX (s.92 versus
-            # s.93(2)); neither metadata hashes nor a candidate provision
-            # establish the operative duty. Do not run a deadline evaluator,
-            # infer a breach, or score this rule until authenticated source
-            # text and a persisted legal approval resolve the proposition.
-            if change.event_type == "appointment":
-                self._add_flag(ComplianceFlag(
-                    rule_id="DIR-007",
-                    flag_code="DIRECTOR_CONSENT_LEGAL_BASIS_UNRESOLVED",
-                    severity=Severity.NOT_EVALUATED,
-                    score_impact=0,
-                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description=(
-                        "Director-consent filing applicability and statutory "
-                        "deadline remain unresolved because the Form IX "
-                        "cross-reference and candidate statutory anchor conflict. "
-                        "No due date, breach, or score is determined pending "
-                        "authenticated operative text and persisted legal approval."
-                    ),
-                    statutory_basis=(
-                        "UNRESOLVED — Companies Act 1994 (Bangladesh); "
-                        "Form IX statutory anchor requires source reconciliation"
-                    ),
-                    detail={
-                        "director_id": change.director_id,
-                        "form": "Form IX",
-                        "candidate_form_reference_section": "Section 92",
-                        "candidate_statutory_deadline_section": "Section 93(2)",
-                        "legal_proposition_status": "RECONCILE",
-                        "source_authentication_status": "NOT_ESTABLISHED",
-                        "deadline_status": "NOT_EVALUATED",
-                        "consent_filed": change.consent_filed,
-                        "consent_status_verified": change.consent_verified is True,
-                        "consent_evidence_ref": change.consent_evidence_ref,
-                        "event_date": (
-                            change.event_date.isoformat()
-                            if change.event_date else None
-                        ),
-                        "score_impact": 0,
-                    },
-                    state=RuleState.UNKNOWN,
-                    eval_state="UNKNOWN",
-                ))
 
     # ───────────────────────────────────────────────────────────────────
     # MODULE 5: SHAREHOLDING
