@@ -1,5 +1,4 @@
-name: Production 0112 to 0129 Neon Migration Rehearsal
-name: Legacy production snapshot migration rehearsal (manual)
+name: Archived production snapshot migration rehearsal (manual)
 
 on:
   workflow_dispatch:
@@ -270,12 +269,6 @@ jobs:
           name: nlc-0132-migration-and-85-candidate-evidence
           path: artifacts/
 
-      - name: Upload isolated migration rehearsal report
-        if: always() && hashFiles('artifacts/neon-production-0112-to-0129.json') != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: nlc-production-0112-to-0129-rehearsal
-          path: artifacts/neon-production-0112-to-0129.json
         if: always() && hashFiles('artifacts/neon-production-0112-to-0132.json') != ''
         uses: actions/upload-artifact@v4
         with:
