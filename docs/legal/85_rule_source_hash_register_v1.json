@@ -1,9 +1,9 @@
 {
   "register_type": "NLC_85_RULE_PRIMARY_SOURCE_HASH_REGISTER",
-  "as_of_date": "2026-12-18",
+  "as_of_date": "2026-12-29",
   "canonical_rule_count": 85,
-  "hash_coverage": "85/85 rule rows have primary-source SHA-256 mappings; 49/50 recorded source URLs were captured in the 2026-12-18 run; source-capture completeness remains blocked.",
-  "unique_primary_source_count": 11,
+  "hash_coverage": "84/85 rule rows have current primary-source SHA-256 mappings; INC-006 remains unmapped pending source-document reconciliation.",
+  "unique_primary_source_count": 10,
   "hash_semantics": "SHA-256 of exact bytes retrieved from the listed official issuer/Gazette URL; byte integrity only, not legal authenticity or legal-effect approval.",
   "sources": [
     {
@@ -528,7 +528,8 @@
     "The 2026-12-18 artifact contains a separately identified DPP Gazette BIDA Procedure 2023 record dated 29 May 2023, mapped to INC-006. The failed BIDA-hosted Guideline2023.pdf URL is separately identified by Bangladesh Bank FEID Circular Letter No. 06. Do not assume the two documents are identical or substitute one for the other without document-level reconciliation.",
     "The official BDLaws Foreign Exchange Regulation Act 1947 page is mapped to FX-001. This establishes byte identity only; exact provision mapping, amendment completeness, legal applicability and operative interval remain unvalidated.",
     "TR-002 currently maps to the captured Finance Act 2022 Gazette Schedule I replacement, not a captured consolidated Stamp Act text; source-chain completeness and operative effect remain unverified.",
-    "The preserved source_capture_integrity_review is dated 2026-12-14 and predates the 2026-12-18 capture. It is not a review or authentication of that later capture."
+    "The preserved source_capture_integrity_review is dated 2026-12-14 and predates the 2026-12-18 capture. It is not a review or authentication of that later capture.",
+    "Current mapping reconciliation dated 2026-12-29 removes the INC-006 rule-to-source mapping. The separately captured DPP Gazette BIDA Procedure 2023 bytes are retained in the source inventory but are not treated as the missing BIDA-hosted Guideline2023.pdf capture or as proof of INC-006's legal proposition."
   ],
   "latest_capture": {
     "workflow_run_id": "50409966170",
@@ -714,5 +715,16 @@
       "AR-003"
     ],
     "note": "Both BDLaws text and DPP Gazette copies for the 2020 Companies Amendment Acts are indexed as distinct byte captures. They are not represented as authenticated legal instruments."
+  },
+  "current_rule_mapping_reconciliation": {
+    "recorded_at_utc": "2026-12-29T12:00:00Z",
+    "canonical_rule_rows": 85,
+    "mapped_rule_rows": 84,
+    "unmapped_rule_ids": [
+      "INC-006"
+    ],
+    "unique_mapped_primary_sources": 10,
+    "status": "PRIMARY_SOURCE_HASH_MAPPING_INCOMPLETE",
+    "reason": "INC-006's previous BIDA Procedure 2023 mapping is not substituted for the distinct BIDA-hosted Guideline2023.pdf URL identified by Bangladesh Bank FEID Circular Letter No. 06; the latter URL has no captured bytes."
   }
 }
