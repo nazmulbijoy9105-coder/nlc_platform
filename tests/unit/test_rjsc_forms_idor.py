@@ -169,6 +169,7 @@ class TestMarkFormFiledIDOR:
         from app.models.documents import Document
         from app.models.database import set_rls_context
         from app.models.enums import DocumentType
+        from sqlalchemy import text
 
         payload = decode_token(super_admin_token)
         reviewer_id = uuid.UUID(payload.get("user_id") or payload.get("sub"))
@@ -184,6 +185,10 @@ class TestMarkFormFiledIDOR:
         # actor context. Re-establish the reviewer identity after that request,
         # on the exact transaction that inserts the approved receipt.
         await set_rls_context(db, str(reviewer_id))
+        signed_actor = (
+            await db.execute(text("SELECT public.nlc_current_user_id()"))
+        ).scalar_one()
+        assert uuid.UUID(str(signed_actor)) == reviewer_id
 
         receipt = Document(
             company_id=uuid.UUID(str(db_filing.company_id)),
