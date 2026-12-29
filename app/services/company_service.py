@@ -1017,7 +1017,7 @@ class CompanyService(BaseService[Company]):
         latest_agm = latest_year_rows[0] if len(latest_year_rows) == 1 else None
         current_year_rows = [
             row for row in annual_agms
-            if row.financial_year == date.today().year and row.agm_type == "ANNUAL"
+            if row.financial_year == assessment_date.year and row.agm_type == "ANNUAL"
         ]
         current_cycle_agm = current_year_rows[0] if len(current_year_rows) == 1 else None
         current_cycle_verified = bool(
