@@ -26,6 +26,12 @@ def test_signed_catalog_principal_can_read_only_the_public_legal_catalogue():
     assert "legal_source_authentication_staff_insert" not in source
 
 
+def test_first_annual_list_is_allowed_by_the_deadline_ledger():
+    source = MIGRATION.read_text(encoding="utf-8")
+    assert "ck_legal_deadline_event_type" in source
+    assert "'FIRST_ANNUAL_LIST'" in source
+
+
 def test_verified_private_company_classification_requires_member_count():
     source = MIGRATION.read_text(encoding="utf-8")
     required = "private_company_member_count IS NOT NULL"
