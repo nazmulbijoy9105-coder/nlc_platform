@@ -185,3 +185,60 @@ class TestRJSCForms:
                 verified_by=str(uuid.uuid4()),
                 filing_status="VERIFIED_FILED",
             )
+
+    def test_all_rjsc_read_paths_enforce_private_limited_boundary(self):
+        from app.services.rjsc_form_service import RJSCFormService
+
+        for method_name in ("get_forms_for_company", "get_pending_forms", "get_overdue_forms", "update_overdue_status"):
+            db = Mock()
+            service = RJSCFormService(db)
+            service.require_private_limited_company = AsyncMock(
+                side_effect=ValueError("RJSC filing workflows are restricted to PRIVATE_LIMITED companies.")
+            )
+            with pytest.raises(ValueError, match="PRIVATE_LIMITED"):
+                asyncio.run(getattr(service, method_name)(str(uuid.uuid4())))
+            db.execute.assert_not_called()
+
+    def test_mark_filed_rejects_future_filing_date(self):
+        from datetime import timedelta
+        from types import SimpleNamespace
+        from app.services.rjsc_form_service import RJSCFormService
+
+        db = Mock()
+        service = RJSCFormService(db)
+        service.get_by_id = AsyncMock(return_value=SimpleNamespace(
+            company_id=str(uuid.uuid4()),
+            filing_status="PENDING",
+            filed_date=None,
+            filed_by=None,
+            rjsc_receipt_number=None,
+            notes=None,
+        ))
+        service.require_private_limited_company = AsyncMock(return_value=Mock())
+        with pytest.raises(ValueError, match="cannot be in the future"):
+            asyncio.run(service.mark_filed(
+                form_id=str(uuid.uuid4()),
+                filed_date=date.today() + timedelta(days=1),
+                filed_by=str(uuid.uuid4()),
+            ))
+
+    def test_reporter_cannot_verify_their_own_rjsc_filing(self):
+        from types import SimpleNamespace
+        from app.services.rjsc_form_service import RJSCFormService
+
+        actor = str(uuid.uuid4())
+        db = Mock()
+        service = RJSCFormService(db)
+        service.get_by_id = AsyncMock(return_value=SimpleNamespace(
+            company_id=str(uuid.uuid4()),
+            filing_status="REPORTED_FILED",
+            filed_by=actor,
+        ))
+        service.require_private_limited_company = AsyncMock(return_value=Mock())
+        with pytest.raises(ValueError, match="cannot independently verify"):
+            asyncio.run(service.verify_filed(
+                form_id=str(uuid.uuid4()),
+                evidence_document_id=str(uuid.uuid4()),
+                verified_by=actor,
+            ))
+        db.execute.assert_not_called()
