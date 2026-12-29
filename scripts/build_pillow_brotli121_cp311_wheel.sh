@@ -53,12 +53,12 @@ import sys
 source_path, version_path, test_path = map(pathlib.Path, sys.argv[1:4])
 version = sys.argv[4]
 source = source_path.read_text(encoding="utf-8")
-include_anchor = '#include "libImaging/Imaging.h"\\n\\n#include <math.h>'
+include_anchor = '#include "libImaging/Imaging.h"\n\n#include <math.h>'
 if include_anchor not in source:
     raise SystemExit("Unexpected Pillow 13.0.0 ImageMath include block")
 source = source.replace(
     include_anchor,
-    '#include "libImaging/Imaging.h"\\n\\n#include <stdint.h>\\n#include <math.h>',
+    '#include "libImaging/Imaging.h"\n\n#include <stdint.h>\n#include <math.h>',
     1,
 )
 old = """#define DIV_I(type, v1, v2) ((v2) != 0) ? (v1) / (v2) : 0
@@ -67,7 +67,7 @@ old = """#define DIV_I(type, v1, v2) ((v2) != 0) ? (v1) / (v2) : 0
 #define MOD_I(type, v1, v2) ((v2) != 0) ? (v1) % (v2) : 0
 #define MOD_F(type, v1, v2) ((v2) != 0.0F) ? fmod((v1), (v2)) : 0.0F"""
 new = """/* Handle potential overflow of INT32_MIN / -1 */
-#define DIV_I(type, v1, v2) \\\\
+#define DIV_I(type, v1, v2) \\
     ((v2) == 0) ? 0 : ((v2) == -1 && (v1) == INT32_MIN) ? INT32_MIN : (v1) / (v2)
 #define DIV_F(type, v1, v2) ((v2) == 0.0F) ? 0.0F : (v1) / (v2)
 
@@ -87,7 +87,7 @@ version_path.write_text(
 )
 
 test_source = test_path.read_text(encoding="utf-8")
-anchor = "def test_bitwise_invert() -> None:\\n"
+anchor = "def test_bitwise_invert() -> None:\n"
 regression = '''def test_binary_int32_min() -> None:
     # Upstream regression for CVE-2026-137940: INT32_MIN / -1 and % -1.
     M = Image.new("I", (1, 1), -(2**31))
@@ -106,15 +106,15 @@ regression = '''def test_binary_int32_min() -> None:
 if anchor not in test_source:
     raise SystemExit("Pillow ImageMath regression-test insertion anchor missing")
 test_path.write_text(test_source.replace(anchor, regression + anchor, 1), encoding="utf-8")
-print(f"Applied upstream fix {sys.argv[4]} to Pillow {version}")
+print(f"Applied CVE-2026-137940 fix and Brotli remediation to Pillow {version}")
 PY
 git clone --quiet --no-checkout --filter=blob:none https://github.com/python-pillow/test-images.git "${WORK}/test-images"
 git -C "${WORK}/test-images" fetch --quiet --depth 1 origin "${TEST_IMAGES_COMMIT}"
 git -C "${WORK}/test-images" checkout --quiet "${TEST_IMAGES_COMMIT}"
 cp -a "${WORK}/test-images" "${SOURCE}/test-images-main"
 
-# The only package build input changed from the released source is Brotli's
-# dependency version in Pillow's wheel manifest; refuse any other baseline.
+# Keep the existing wheel dependency graph except for the reviewed Brotli bump.
+# The ImageMath security patch above is independently regression-tested.
 python3 - "${SOURCE}/.github/dependencies.json" "${BROTLI_OLD}" "${BROTLI_FIXED}" <<'PY'
 import json
 import pathlib
