@@ -878,7 +878,11 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install --no-cache-dir -r requirements.txt
-      - name: Verify isolated fresh install through 0144 and upgrade through 0148
+      - name: Verify asserted-empty Neon fresh install through 0149
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+        run: python scripts/rehearse_neon_staging_fresh_install.py
+      - name: Verify isolated Neon 0144 baseline upgrade through 0149
         env:
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
         run: python scripts/rehearse_neon_staging_upgrade.py
@@ -888,6 +892,7 @@ jobs:
         with:
           name: nlc-neon-fresh-install-upgrade
           path: |
+            artifacts/neon-staging-fresh-install-rehearsal.json
             artifacts/neon-staging-upgrade-rehearsal.json
             artifacts/neon-staging-rule-parity.json
           if-no-files-found: warn
