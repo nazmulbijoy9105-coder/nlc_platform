@@ -169,6 +169,10 @@ jobs:
 
       - name: Bootstrap least-privilege NLC roles on the selected production branch
         shell: bash
+        env:
+          NLC_MIGRATION_ROLE_PASSWORD: ${{ secrets.NLC_MIGRATION_ROLE_PASSWORD }}
+          NLC_AUDIT_ROLE_PASSWORD: ${{ secrets.NLC_AUDIT_ROLE_PASSWORD }}
+          NLC_APP_ROLE_PASSWORD: ${{ secrets.NLC_APP_ROLE_PASSWORD }}
         run: |
           set -euo pipefail
           NEON_API="https://console.neon.tech/api/v2/projects/$NEON_PROJECT_ID"
@@ -300,8 +304,12 @@ jobs:
           }
           echo "Production/backup logical schema and data parity verified."
 
-      - name: Rehearse fresh install and 0144-to-0148 upgrade; then migrate production
+      - name: Rehearse fresh install and 0144-to-0149 upgrade; then migrate production
         shell: bash
+        env:
+          NLC_MIGRATION_ROLE_PASSWORD: ${{ secrets.NLC_MIGRATION_ROLE_PASSWORD }}
+          NLC_AUDIT_ROLE_PASSWORD: ${{ secrets.NLC_AUDIT_ROLE_PASSWORD }}
+          NLC_APP_ROLE_PASSWORD: ${{ secrets.NLC_APP_ROLE_PASSWORD }}
         run: |
           set -euo pipefail
           mkdir -p artifacts
