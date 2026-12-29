@@ -85,13 +85,23 @@ def test_ci_triggered_render_deploy_checks_security_closure_before_migrations():
     )
 
 
-def test_manual_release_confirmation_names_the_current_0129_head():
-    source = (
-        ROOT / ".github" / "workflows" / "production-release.yml"
-    ).read_text(encoding="utf-8")
-    assert "APPLY_0129_AND_DEPLOY" in source
-    assert "APPLY_0128_AND_DEPLOY" not in source
-    assert "nlc-production-release-0129-evidence" in source
+def test_manual_release_confirmation_and_artifact_are_enforced():
+    steps = _workflow_steps(".github/workflows/production-release.yml", "release")
+    confirmation = next(
+        step for step in steps
+        if step.get("name") == "Require explicit release confirmation and credentials"
+    )
+    run = confirmation.get("run", "")
+    assert 'CONFIRM_PRODUCTION_RELEASE" != "APPLY_0148_AND_DEPLOY"' in run
+    assert "exit 1" in run
+
+    uploads = [
+        step for step in steps
+        if step.get("uses") == "actions/upload-artifact@v4"
+        and step.get("with", {}).get("name") == "nlc-production-release-0148-evidence"
+    ]
+    assert len(uploads) == 1
+    assert uploads[0]["with"]["path"] == "artifacts/*.json"
 def test_main_security_closure_workflow_retains_audit_report_after_gate():
     steps = _workflow_steps(
         ".github/workflows/security-closure-release-reminder.yml", "full-closure"
