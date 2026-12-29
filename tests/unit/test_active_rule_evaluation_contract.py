@@ -46,7 +46,9 @@ def test_legacy_rule_ids_are_preserved():
 
 def test_reg002_is_limited_to_internal_records():
     assert set(CORE_REGISTERS) == {"members", "directors", "charges", "minutes_agm", "minutes_board"}
-    assert "directors" not in REQUIRED_REGISTERS
+    # The internal directors/managers register is a separate record duty;
+    # this rule must not conflate it with the Form XII RJSC filing.
+    assert "directors" in REQUIRED_REGISTERS
     mapping = EVIDENCE_REGISTRY["REG-002"]
     assert mapping.source_section == "S34/S89/S115(1)/S174"
     assert "REGISTER_OF_MEMBERS_ENTRY" in mapping.primary_evidence
