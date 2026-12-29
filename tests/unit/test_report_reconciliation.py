@@ -39,6 +39,12 @@ def _enable_authorized_score_for_report_test(monkeypatch, rule_ids):
         "app.services.pdf_report_service.SCORE_DEDUCTION_RULE_IDS",
         frozenset(rule_ids),
     )
+    # These report arithmetic tests use a synthetic in-scope rule set. The
+    # production scope classifier remains fail-closed outside this fixture.
+    monkeypatch.setattr(
+        "app.services.pdf_report_service.is_rjsc_rule_in_scope",
+        lambda rule_id: rule_id in test_rules,
+    )
 
 FLAGS = [
     _flag("REG-002", "BLACK", 12),
