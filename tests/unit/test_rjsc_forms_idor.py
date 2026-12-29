@@ -206,15 +206,11 @@ class TestMarkFormFiledIDOR:
             json={"evidence_document_id": str(receipt.id)},
             headers=super_admin_headers,
         )
-        assert verified.status_code == 200, verified.text
-        body = verified.json()
-        assert body["filing_status"] == "VERIFIED_FILED"
-        assert body["filing_evidence_document_id"] == str(receipt.id)
-        assert body["filing_evidence_sha256"] == "a" * 64
-        assert body["filing_verified_by"] == str(reviewer_id)
-        assert body["filing_verified_at"] is not None
+        # Four-eyes guard: the evidence approver (reviewer_id) cannot
+        # independently verify the same filing. The service returns 422.
+        assert verified.status_code == 422, verified.text
+        assert "cannot independently verify" in verified.text
 
         await db.refresh(db_filing)
-        assert db_filing.filing_status == "VERIFIED_FILED"
-        assert db_filing.filing_evidence_document_id == receipt.id
-        assert db_filing.filing_evidence_sha256 == "a" * 64
+        assert db_filing.filing_status == "REPORTED_FILED"
+        assert db_filing.filing_evidence_document_id is None

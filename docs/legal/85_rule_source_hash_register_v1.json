@@ -57,13 +57,13 @@
     {
       "source_id": "SRC-1f6cd87d2e789c4a",
       "title": "Value Added Tax and Supplementary Duty Act, 2012 (Act No. 47 of 2012)",
-      "url": "https://bdlaws.minlaw.gov.bd/act-print-1106.html",
+      "url": "http://bdlaws.minlaw.gov.bd/act-print-1106.html",
       "sha256": "ed52b161e172f630ad48f168457cc8e208377cb40b034603f3c517604db345ee",
       "bytes": 1053982,
       "content_type": "text/html;charset=UTF-8",
       "retrieved_at_utc": "2026-12-18T23:39:35.435757+00:00",
       "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
-      "final_url": "https://bdlaws.minlaw.gov.bd/act-print-1106.html",
+      "final_url": "http://bdlaws.minlaw.gov.bd/act-print-1106.html",
       "artifact_path": "artifacts/SRC-1f6cd87d2e789c4a.html",
       "source_roles": [
         "RULE_PRIMARY_INSTRUMENT"
@@ -72,13 +72,13 @@
     {
       "source_id": "SRC-618b6f0bce839c6c",
       "title": "Companies Act, 1994 (Act XVIII of 1994)",
-      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "url": "http://bdlaws.minlaw.gov.bd/act-print-788.html",
       "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "bytes": 2030544,
       "content_type": "text/html;charset=UTF-8",
       "retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
       "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
-      "final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "final_url": "http://bdlaws.minlaw.gov.bd/act-print-788.html",
       "artifact_path": "artifacts/SRC-618b6f0bce839c6c.html",
       "source_roles": [
         "RULE_PRIMARY_INSTRUMENT"
@@ -87,13 +87,13 @@
     {
       "source_id": "SRC-67c0507d721695c4",
       "title": "Income Tax Act, 2023 (Act No. XII of 2023)",
-      "url": "https://bdlaws.minlaw.gov.bd/act-print-1429.html",
+      "url": "http://bdlaws.minlaw.gov.bd/act-print-1429.html",
       "sha256": "c32439e8ba7def011bb5bb0f6e3aaf7e62d2e533862cd720eef40341390b2612",
       "bytes": 2365142,
       "content_type": "text/html;charset=UTF-8",
       "retrieved_at_utc": "2026-12-18T23:39:41.655559+00:00",
       "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
-      "final_url": "https://bdlaws.minlaw.gov.bd/act-print-1429.html",
+      "final_url": "http://bdlaws.minlaw.gov.bd/act-print-1429.html",
       "artifact_path": "artifacts/SRC-67c0507d721695c4.html",
       "source_roles": [
         "RULE_PRIMARY_INSTRUMENT"
@@ -134,13 +134,13 @@
     {
       "source_id": "SRC-b82b72d0e1d0f1a4",
       "title": "Local authority-specific model tax schedule under the relevant local-government Act",
-      "url": "https://bdlaws.minlaw.gov.bd/act-print-1026.html",
+      "url": "http://bdlaws.minlaw.gov.bd/act-print-1026.html",
       "sha256": "e268a2d84222ee969c56899e4a6cef451641849dd36fdaeba344e1572a44633b",
       "bytes": 490637,
       "content_type": "text/html;charset=UTF-8",
       "retrieved_at_utc": "2026-12-18T23:39:34.886218+00:00",
       "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
-      "final_url": "https://bdlaws.minlaw.gov.bd/act-print-1026.html",
+      "final_url": "http://bdlaws.minlaw.gov.bd/act-print-1026.html",
       "artifact_path": "artifacts/SRC-b82b72d0e1d0f1a4.html",
       "source_roles": [
         "RULE_PRIMARY_INSTRUMENT"
@@ -149,13 +149,13 @@
     {
       "source_id": "SRC-b93cacbb37271cae",
       "title": "Bangladesh Labour Act, 2006 (Act No. 42 of 2006)",
-      "url": "https://bdlaws.minlaw.gov.bd/act-print-952.html",
+      "url": "http://bdlaws.minlaw.gov.bd/act-print-952.html",
       "sha256": "b22fa1b57681ff79e11b6efb9edfd8b000c15db23aafd512a92d7179ed5cee07",
       "bytes": 2010020,
       "content_type": "text/html;charset=UTF-8",
       "retrieved_at_utc": "2026-12-18T23:39:56.102017+00:00",
       "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
-      "final_url": "https://bdlaws.minlaw.gov.bd/act-print-952.html",
+      "final_url": "http://bdlaws.minlaw.gov.bd/act-print-952.html",
       "artifact_path": "artifacts/SRC-b93cacbb37271cae.html",
       "source_roles": [
         "RULE_PRIMARY_INSTRUMENT"
@@ -164,13 +164,13 @@
     {
       "source_id": "SRC-e047ceec82f33a01",
       "title": "Foreign Exchange Regulation Act, 1947 (Act VII of 1947)",
-      "url": "https://bdlaws.minlaw.gov.bd/act-218.html",
+      "url": "http://bdlaws.minlaw.gov.bd/act-218.html",
       "sha256": "9f46f7b4e8786611b3a1fcfeaffd4dbc443e40b64e00b4b993790d139934de54",
       "bytes": 104856,
       "content_type": "text/html;charset=UTF-16",
       "retrieved_at_utc": "2026-12-18T23:39:34.864430+00:00",
       "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
-      "final_url": "https://bdlaws.minlaw.gov.bd/act-218.html",
+      "final_url": "http://bdlaws.minlaw.gov.bd/act-218.html",
       "artifact_path": "artifacts/SRC-e047ceec82f33a01.html",
       "source_roles": [
         "RULE_PRIMARY_INSTRUMENT"
@@ -579,7 +579,7 @@
     {
       "source_id": "SRC-63a9ad112d1edb48",
       "title": "Stamp Act, 1899 (Act No. II of 1899) — official BDLaws consolidated parent Act text",
-      "url": "https://bdlaws.minlaw.gov.bd/act-print-77.html",
+      "url": "http://bdlaws.minlaw.gov.bd/act-print-77.html",
       "sha256": "27eb505ad892fee51a8240b72649b22f4ac20268833b3f07b933786b00fc8426",
       "bytes": 222423,
       "content_type": "text/html;charset=UTF-8",
@@ -593,7 +593,7 @@
       "source_id": "BD_ACT_7_2020_HTML",
       "original_source_id": "BD_ACT_7_2020",
       "title": "Companies (Amendment) Act, 2020 (Act No. 7 of 2020) — official BDLaws text",
-      "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+      "url": "http://bdlaws.minlaw.gov.bd/act-print-1308.html",
       "sha256": "c43a13573a00522e7f3f7b0df205377ef2db281e3771adbd914b8224c80972b8",
       "bytes": 38175,
       "content_type": "text/html;charset=UTF-8",
@@ -634,7 +634,7 @@
       "source_id": "BD_ACT_24_2020_HTML",
       "original_source_id": "BD_ACT_24_2020",
       "title": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020) — official BDLaws text",
-      "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+      "url": "http://bdlaws.minlaw.gov.bd/act-print-1353.html",
       "sha256": "25bd9e81b90a150a827f052b86d9554c433c334bbdfba05a1191ddb92bbd1966",
       "bytes": 80638,
       "content_type": "text/html;charset=UTF-8",

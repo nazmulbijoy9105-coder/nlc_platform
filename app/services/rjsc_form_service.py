@@ -201,7 +201,7 @@ class RJSCFormService(BaseService[RJSCFormFiling]):
             raise ValueError("The filing reporter cannot approve the evidence used to verify the filing.")
         if str(document.approved_by) == str(reviewer_uuid):
             raise ValueError("The evidence approver cannot independently verify the same filing.")
-        if document.approved_at.date() < filing.filed_date:
+        if filing.filed_date is not None and document.approved_at.date() < filing.filed_date:
             raise ValueError("Filing evidence must be approved on or after the reported filing date.")
         if document.approved_at.date() > date.today():
             raise ValueError("Filing evidence cannot have a future approval date.")
