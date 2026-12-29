@@ -38,14 +38,14 @@ def _authorized_proposition_detail():
     }
 
 
-def _allow_test_lineage(monkeypatch):
+def _allow_test_lineage(monkeypatch, rule_id="REG-002"):
     """Bypass legal adjudication only for these persistence-contract tests."""
     import app.services.rescue_service as rescue_module
 
     monkeypatch.setattr(
         rescue_module,
         "validate_rescue_engine_output",
-        lambda *args, **kwargs: frozenset({"REG-002"}),
+        lambda *args, **kwargs: frozenset({rule_id}),
     )
 
 
@@ -174,13 +174,13 @@ async def test_generate_rescue_plan_passes_engagement_id_to_create(monkeypatch):
 async def test_generate_rescue_plan_persists_score_independently_when_product_scoring_is_disabled(
     monkeypatch,
 ):
-    _allow_test_lineage(monkeypatch)
+    _allow_test_lineage(monkeypatch, "AGM-001")
     from app.rule_engine import engine as engine_module
     from app.services.rescue_service import RescueService
 
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
-    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"REG-002"}))
-    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"REG-002"}))
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
 
     company_id = uuid.uuid4()
     created_plan = MagicMock()
@@ -192,7 +192,9 @@ async def test_generate_rescue_plan_persists_score_independently_when_product_sc
     db.execute = AsyncMock(
         side_effect=[
             _db_result((company_id, "PRIVATE_LIMITED")),  # company row lock
+            _db_result([]),  # no active legal-hold facts
             _db_result(None),        # no active plan
+            _db_result([]),  # no active legal-hold facts on locked recheck
             _db_result(None),        # deactivate any stale active plan
             _db_result(created_plan),  # eager reload
         ]
@@ -203,7 +205,7 @@ async def test_generate_rescue_plan_persists_score_independently_when_product_sc
     svc._create_tasks_from_steps = AsyncMock()
 
     flag = MagicMock()
-    flag.rule_id = "REG-002"
+    flag.rule_id = "AGM-001"
     flag.resolved = False
     flag.conditional_applies = True
     flag.state = "NON_COMPLIANT"
@@ -224,7 +226,7 @@ async def test_generate_rescue_plan_persists_score_independently_when_product_sc
     engine_output.company_id = company_id
     engine_output.flags = [flag]
     engine_output.rescue_sequence = [
-        {"title": "Hold the overdue AGM", "related_rules": ["REG-002"]}
+        {"title": "Hold the overdue AGM", "related_rules": ["AGM-001"]}
     ]
     engine_output.score_breakdown = MagicMock(final_score=50, risk_band="RED")
 
@@ -240,7 +242,7 @@ async def test_generate_rescue_plan_persists_score_independently_when_product_sc
     assert create_kwargs["initial_score"] is None
     assert create_kwargs["initial_risk_band"] == "NOT_EVALUATED"
     assert create_kwargs["workflow_mode"] == "STATUTORY_ACTION_AUTHORIZED"
-    assert create_kwargs["source_rule_ids"] == ["REG-002"]
+    assert create_kwargs["source_rule_ids"] == ["AGM-001"]
     svc._create_step.assert_awaited_once()
 
 
@@ -252,13 +254,13 @@ async def test_generate_rescue_plan_persists_score_independently_when_product_sc
 async def test_generate_rescue_plan_stores_score_only_when_evaluation_released_it(
     monkeypatch, score_withheld, expected_score, expected_band,
 ):
-    _allow_test_lineage(monkeypatch)
+    _allow_test_lineage(monkeypatch, "AGM-001")
     from app.rule_engine import engine as engine_module
     from app.services.rescue_service import RescueService
 
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
-    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"REG-002"}))
-    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"REG-002"}))
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
     assert engine_module.legal_score_is_released() is True
 
     company_id = uuid.uuid4()
@@ -271,7 +273,9 @@ async def test_generate_rescue_plan_stores_score_only_when_evaluation_released_i
     db.execute = AsyncMock(
         side_effect=[
             _db_result((company_id, "PRIVATE_LIMITED")),  # company row lock
+            _db_result([]),  # no active legal-hold facts
             _db_result(None),        # no active plan
+            _db_result([]),  # no active legal-hold facts on locked recheck
             _db_result(None),        # deactivate any stale active plan
             _db_result(created_plan),  # eager reload
         ]
@@ -282,7 +286,7 @@ async def test_generate_rescue_plan_stores_score_only_when_evaluation_released_i
     svc._create_tasks_from_steps = AsyncMock()
 
     flag = MagicMock()
-    flag.rule_id = "REG-002"
+    flag.rule_id = "AGM-001"
     flag.resolved = False
     flag.conditional_applies = True
     flag.state = "NON_COMPLIANT"
@@ -303,7 +307,7 @@ async def test_generate_rescue_plan_stores_score_only_when_evaluation_released_i
     engine_output.company_id = company_id
     engine_output.flags = [flag]
     engine_output.rescue_sequence = [
-        {"title": "Hold the overdue AGM", "related_rules": ["REG-002"]}
+        {"title": "Hold the overdue AGM", "related_rules": ["AGM-001"]}
     ]
     engine_output.score_breakdown = MagicMock(final_score=50, risk_band="RED")
 
@@ -319,7 +323,7 @@ async def test_generate_rescue_plan_stores_score_only_when_evaluation_released_i
     assert create_kwargs["initial_score"] == expected_score
     assert create_kwargs["initial_risk_band"] == expected_band
     assert create_kwargs["workflow_mode"] == "STATUTORY_ACTION_AUTHORIZED"
-    assert create_kwargs["source_rule_ids"] == ["REG-002"]
+    assert create_kwargs["source_rule_ids"] == ["AGM-001"]
 
 
 def test_rescue_engagement_service_contract_matches_admin_endpoint():
