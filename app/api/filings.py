@@ -866,6 +866,17 @@ async def verify_first_annual_list_filing_status(
             detail="NLC first annual-list verification is restricted to private limited companies.",
         )
 
+    if (
+        body.filed
+        and body.filed_date is not None
+        and company.incorporation_date is not None
+        and body.filed_date < company.incorporation_date
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail="A filing date cannot precede the company's incorporation date.",
+        )
+
     company.first_annual_list_filed = body.filed
     company.first_annual_list_filed_date = body.filed_date
     company.first_annual_list_status_verified = True
