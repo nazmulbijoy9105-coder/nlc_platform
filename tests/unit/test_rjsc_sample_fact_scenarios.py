@@ -281,7 +281,7 @@ def test_sample_d_verified_minute_book_inspection_routes_to_legal_review():
     finding = _by_rule(_flags(profile), "AGM-006")
     assert len(finding) == 1
     assert finding[0].state == RuleState.UNKNOWN
-    assert finding[0].detail["legal_validation_status"] == "PENDING_PRIVATE_LIMITED_APPLICABILITY_REVIEW"
+    assert finding[0].detail["scope_class"] == "PARTIAL"
     assert finding[0].severity == Severity.NOT_EVALUATED
     assert finding[0].score_impact == 0
 
