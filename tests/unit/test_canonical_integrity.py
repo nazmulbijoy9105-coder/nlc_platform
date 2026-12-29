@@ -414,6 +414,12 @@ def test_seed_statutory_basis_matches_engine_call_for_same_rule():
             _normalise_basis(value) for value in engine_data.get(rule_id, set())
         }
 
+        if rule_id in {"AGM-003", "AGM-004"}:
+            # Runtime catalogue binding compares the exact statutory basis,
+            # not just its normalized section or a citation prefix.
+            assert engine_data.get(rule_id) == {row["statutory_basis"]}
+            continue
+
         if rule_id == "AUD-001":
             # The catalogue names a candidate subsection. The unresolved branch
             # cites the parent section; the deadline branch must use the citation

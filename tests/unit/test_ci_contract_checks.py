@@ -123,9 +123,8 @@ def test_production_image_and_license_sbom_use_runtime_requirements():
     assert "pip_audit==" not in runtime_requirements
     assert "cyclonedx-python-lib==" in development_requirements
     assert "pip_audit==" in development_requirements
-    # The serializer and boolean parser are pinned audit-tool dependencies only.
-    assert {"py-serializable", "boolean-py"} <= development_packages
-    assert "defusedxml" not in development_packages
+    # These are pinned for reproducible CI audits, not shipped in the image.
+    assert {"defusedxml", "py-serializable", "boolean-py"} <= development_packages
 
 def test_dependency_license_expression_parser_preserves_fail_closed_policy():
     from scripts.check_dependency_licenses import is_approved
