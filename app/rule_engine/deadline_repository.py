@@ -126,6 +126,7 @@ async def load_deadline_registry(
     session: AsyncSession,
     *,
     as_of: date,
+    install_globally: bool = True,
 ) -> tuple[DeadlineDefinition, ...]:
     """Load effective deadline rows without making registry completeness a startup gate.
 
@@ -285,5 +286,7 @@ async def load_deadline_registry(
         definitions,
         in_scope_deadline_rule_ids=in_scope_deadline_ids,
     )
-    configure_deadline_registry(definitions)
-    return tuple(definitions)
+    snapshot = tuple(definitions)
+    if install_globally:
+        configure_deadline_registry(snapshot)
+    return snapshot
