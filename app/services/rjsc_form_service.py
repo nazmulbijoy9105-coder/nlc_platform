@@ -129,8 +129,10 @@ class RJSCFormService(BaseService[RJSCFormFiling]):
         await self.require_private_limited_company(str(filing.company_id))
         if filed_date > date.today():
             raise ValueError("A reported RJSC filing date cannot be in the future.")
-        if filing.filing_status == "VERIFIED_FILED":
-            raise ValueError("A VERIFIED_FILED record cannot be downgraded by a filing report.")
+        if filing.filing_status == "REPORTED_FILED":
+            raise ValueError("A reported filing is immutable; create an audited correction instead.")
+        if filing.filing_status not in {"PENDING", "OVERDUE"}:
+            raise ValueError("Only pending or overdue filings can be reported.")
         filing.filing_status = "REPORTED_FILED"
         filing.filed_date = filed_date
         filing.rjsc_receipt_number = rjsc_receipt_number
@@ -194,6 +196,15 @@ class RJSCFormService(BaseService[RJSCFormFiling]):
                 "Evidence must be an active, human-approved STATUTORY_NOTICE document "
                 "with stored bytes and a valid SHA-256 checksum."
             )
+
+        if str(document.approved_by) == str(filing.filed_by):
+            raise ValueError("The filing reporter cannot approve the evidence used to verify the filing.")
+        if str(document.approved_by) == str(reviewer_uuid):
+            raise ValueError("The evidence approver cannot independently verify the same filing.")
+        if document.approved_at.date() < filing.filed_date:
+            raise ValueError("Filing evidence must be approved on or after the reported filing date.")
+        if document.approved_at.date() > date.today():
+            raise ValueError("Filing evidence cannot have a future approval date.")
 
         filing.filing_status = "VERIFIED_FILED"
         filing.filing_evidence_document_id = document_uuid
