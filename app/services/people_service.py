@@ -8,7 +8,7 @@ AI Constitution Article 2: NID/passport data encrypted at application layer.
 """
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import date, datetime, timezone
 from typing import TYPE_CHECKING
 
 from sqlalchemy import select, update
@@ -69,18 +69,31 @@ class DirectorService(BaseService[Director]):
         is_chairman: bool = False,
         shares_held: int = 0,
         appointment_filed_date: date | None = None,
+        appointment_date_verified: bool = False,
+        appointment_date_evidence_ref: str | None = None,
+        appointment_date_verified_at: datetime | None = None,
+        appointment_date_verified_by: uuid.UUID | None = None,
     ) -> Director:
+        """Record an appointment date without deriving a statutory deadline.
+
+        A verified event date must carry its own evidence reference and reviewer.
+        Deadline evaluation is performed only from the effective-dated legal
+        deadline registry, not from a hard-coded period in this service.
         """
-        Record a director appointment.
-        Auto-calculates filing delay (Section 115 CA 1994: file within 14 days).
-        """
-        delay_days = 0
-        filing_delayed = False
-        if appointment_filed_date:
-            deadline = appointment_date + timedelta(days=14)
-            if appointment_filed_date > deadline:
-                delay_days = (appointment_filed_date - deadline).days
-                filing_delayed = True
+        if appointment_date_verified and (
+            not appointment_date_evidence_ref
+            or not appointment_date_evidence_ref.strip()
+            or appointment_date_verified_by is None
+        ):
+            raise ValueError(
+                "verified appointment dates require a fact-evidence reference and reviewer"
+            )
+        if not appointment_date_verified:
+            appointment_date_evidence_ref = None
+            appointment_date_verified_at = None
+            appointment_date_verified_by = None
+        elif appointment_date_verified_at is None:
+            appointment_date_verified_at = datetime.now(timezone.utc)
 
         director = await self.create(
             company_id=company_id,
@@ -91,9 +104,11 @@ class DirectorService(BaseService[Director]):
             nationality=nationality,
             address=address,
             appointment_date=appointment_date,
+            appointment_date_verified=appointment_date_verified,
+            appointment_date_evidence_ref=appointment_date_evidence_ref,
+            appointment_date_verified_at=appointment_date_verified_at,
+            appointment_date_verified_by=appointment_date_verified_by,
             appointment_filed_date=appointment_filed_date,
-            appointment_filing_delayed=filing_delayed,
-            appointment_delay_days=delay_days,
             director_status=DirectorStatus.ACTIVE,
             shares_held=shares_held,
             is_managing_director=is_managing_director,
@@ -118,34 +133,79 @@ class DirectorService(BaseService[Director]):
         departure_type: DirectorStatus,  # RESIGNED | REMOVED | DECEASED
         departure_date: date,
         departure_filed_date: date | None = None,
+        departure_date_verified: bool = False,
+        departure_date_evidence_ref: str | None = None,
+        departure_date_verified_at: datetime | None = None,
+        departure_date_verified_by: uuid.UUID | None = None,
+        form_xii_filed: bool | None = None,
+        form_xii_filed_date: date | None = None,
+        form_xii_verified: bool = False,
+        form_xii_evidence_ref: str | None = None,
+        form_xii_verified_at: datetime | None = None,
+        form_xii_verified_by: uuid.UUID | None = None,
     ) -> Director | None:
-        """
-        Record a director's departure.
-        Auto-calculates departed_still_liable if filing is missing/late.
+        """Record a cessation event and separately verified Form XII status.
+
+        Missing filing evidence is not converted into a statutory default or
+        personal-liability conclusion. Deadline evaluation uses the legal
+        deadline registry and its operative period.
         """
         director = await self.get_by_id(director_id)
         if not director:
             return None
 
-        delay_days = 0
-        filing_delayed = False
-        if departure_filed_date:
-            deadline = departure_date + timedelta(days=14)  # Section 115: 14 days
-            if departure_filed_date > deadline:
-                delay_days = (departure_filed_date - deadline).days
-                filing_delayed = True
+        if departure_date_verified and (
+            not departure_date_evidence_ref
+            or not departure_date_evidence_ref.strip()
+            or departure_date_verified_by is None
+        ):
+            raise ValueError(
+                "verified departure dates require a fact-evidence reference and reviewer"
+            )
+        if not departure_date_verified:
+            departure_date_evidence_ref = None
+            departure_date_verified_at = None
+            departure_date_verified_by = None
+        elif departure_date_verified_at is None:
+            departure_date_verified_at = datetime.now(timezone.utc)
 
-        # Still liable if departure not filed with RJSC
-        still_liable = departure_filed_date is None
+        if form_xii_verified and (
+            form_xii_filed is None
+            or not form_xii_evidence_ref
+            or not form_xii_evidence_ref.strip()
+            or form_xii_verified_by is None
+            or (form_xii_filed and form_xii_filed_date is None)
+        ):
+            raise ValueError(
+                "verified Form XII status requires a filing status, evidence reference and reviewer"
+            )
+        if not form_xii_verified:
+            form_xii_filed = None
+            form_xii_filed_date = None
+            form_xii_evidence_ref = None
+            form_xii_verified_at = None
+            form_xii_verified_by = None
+        elif form_xii_verified_at is None:
+            form_xii_verified_at = datetime.now(timezone.utc)
 
         updated = await self.update_instance(
             director,
             director_status=departure_type,
             departure_date=departure_date,
-            departure_filed_date=departure_filed_date,
-            departure_filing_delayed=filing_delayed,
-            departure_delay_days=delay_days,
-            departed_still_liable=still_liable,
+            departure_date_verified=departure_date_verified,
+            departure_date_evidence_ref=departure_date_evidence_ref,
+            departure_date_verified_at=departure_date_verified_at,
+            departure_date_verified_by=departure_date_verified_by,
+            departure_filed_date=(
+                form_xii_filed_date if form_xii_verified and form_xii_filed else None
+            ),
+            form_xii_filed=form_xii_filed,
+            form_xii_filed_date=form_xii_filed_date if form_xii_verified else None,
+            form_xii_status_verified=form_xii_verified,
+            form_xii_evidence_ref=form_xii_evidence_ref,
+            form_xii_verified_at=form_xii_verified_at,
+            form_xii_verified_by=form_xii_verified_by,
+            departed_still_liable=None,
         )
         await self.db.flush()
         await invalidate_company_score(self.db, updated.company_id)
