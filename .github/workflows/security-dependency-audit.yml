@@ -264,6 +264,52 @@ jobs:
                           summary["errors"].append(
                               f"resolved {package}={actual!r}; expected {expected}"
                           )
+          # Validate the runtime-only manifest's separate audit output too.
+          runtime_report_path = root / "pip-audit-pypi-runtime.json"
+          if not runtime_report_path.is_file() or not runtime_report_path.stat().st_size:
+              summary["errors"].append("pypi-runtime: missing or empty JSON report")
+          else:
+              try:
+                  runtime_report = json.loads(runtime_report_path.read_text(encoding="utf-8"))
+                  runtime_dependencies = runtime_report.get("dependencies")
+                  if not isinstance(runtime_dependencies, list) or not runtime_dependencies:
+                      summary["errors"].append("pypi-runtime: missing or empty dependency inventory")
+                  else:
+                      runtime_versions = {
+                          canonicalize_name(str(dep.get("name", ""))): str(dep.get("version") or "")
+                          for dep in runtime_dependencies
+                      }
+                      runtime_env = default_environment()
+                      for line_number, raw in enumerate(
+                          Path("requirements-runtime.txt").read_text(encoding="utf-8").splitlines(), 1
+                      ):
+                          line = raw.strip()
+                          if not line or line.startswith("#"):
+                              continue
+                          try:
+                              requirement = Requirement(line)
+                          except Exception as exc:
+                              summary["errors"].append(
+                                  f"requirements-runtime.txt:{line_number}: invalid requirement: {exc}"
+                              )
+                              continue
+                          if requirement.marker and not requirement.marker.evaluate(runtime_env):
+                              continue
+                          specifiers = list(requirement.specifier)
+                          if len(specifiers) != 1 or specifiers[0].operator != "==":
+                              summary["errors"].append(
+                                  f"requirements-runtime.txt:{line_number}: {requirement.name} must use one exact == pin"
+                              )
+                              continue
+                          package = canonicalize_name(requirement.name)
+                          expected = specifiers[0].version
+                          actual = runtime_versions.get(package)
+                          if actual != expected:
+                              summary["errors"].append(
+                                  f"pypi-runtime: resolved {package}={actual!r}; runtime pin expects {expected}"
+                              )
+              except Exception as exc:
+                  summary["errors"].append(f"pypi-runtime: invalid report or manifest: {exc}")
           (root / "summary.json").write_text(
               json.dumps(summary, indent=2) + "\n", encoding="utf-8"
           )
@@ -339,7 +385,9 @@ jobs:
         if: always()
         env:
           PYPI_OUTCOME: ${{ steps.pypi_audit.outcome }}
+          RUNTIME_PYPI_OUTCOME: ${{ steps.pypi_audit_runtime.outcome }}
           OSV_OUTCOME: ${{ steps.osv_audit.outcome }}
         run: |
           test "$PYPI_OUTCOME" = "success"
+          test "$RUNTIME_PYPI_OUTCOME" = "success"
           test "$OSV_OUTCOME" = "success"
