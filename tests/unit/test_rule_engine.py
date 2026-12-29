@@ -1602,6 +1602,11 @@ class TestEngineIntegrity:
         monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
         monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"INC-003"}))
         monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"INC-003"}))
+        # Isolate override mechanics; this fixture has no persisted approvals.
+        monkeypatch.setattr(
+            engine_module, "persisted_scoring_approval_snapshot_complete",
+            lambda _company: False,
+        )
         monkeypatch.setattr(
             "app.rule_engine.engine.AUTHORIZED_BLACK_OVERRIDE_RULE_IDS", frozenset()
         )
