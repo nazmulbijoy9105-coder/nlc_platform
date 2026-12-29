@@ -144,7 +144,7 @@ def upgrade() -> None:
             END IF;
             RETURN NEW;
         END;
-        $;
+        $nlc$;
         CREATE TRIGGER trg_rjsc_form_private_limited_company
         BEFORE INSERT OR UPDATE OF company_id ON public.rjsc_form_filings
         FOR EACH ROW EXECUTE FUNCTION public.enforce_rjsc_form_private_limited_company();
@@ -153,7 +153,7 @@ def upgrade() -> None:
         CREATE OR REPLACE FUNCTION public.prevent_company_type_change_with_rjsc_filings()
         RETURNS trigger
         LANGUAGE plpgsql
-        AS $
+        AS $nlc$
         BEGIN
             IF NEW.company_type::text <> 'PRIVATE_LIMITED'
                AND EXISTS (SELECT 1 FROM public.rjsc_form_filings f WHERE f.company_id = NEW.id) THEN
@@ -162,7 +162,7 @@ def upgrade() -> None:
             END IF;
             RETURN NEW;
         END;
-        $;
+        $nlc$;
         CREATE TRIGGER trg_company_type_rjsc_filing_boundary
         BEFORE UPDATE OF company_type ON public.companies
         FOR EACH ROW EXECUTE FUNCTION public.prevent_company_type_change_with_rjsc_filings();
