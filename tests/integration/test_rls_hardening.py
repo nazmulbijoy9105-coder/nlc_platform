@@ -1398,11 +1398,47 @@ async def test_verified_rjsc_filing_and_receipt_are_immutable_through_runtime_ro
     db.add(receipt)
     await db.flush()
     db.add(filing)
+    reported_filing = RJSCFormFiling(
+        id=uuid.uuid4(),
+        company_id=db_company.id,
+        form_code="FORM_XV",
+        form_number="XV",
+        form_name="Return of allotment",
+        section_reference="test-only signed-actor fixture",
+        filing_status="REPORTED_FILED",
+        filed_date=date.today(),
+        filed_by=str(db_client_user.id),
+        rjsc_receipt_number="TEST-REPORTED-0152",
+    )
+    db.add(reported_filing)
     await db.flush()
 
-    # The client is an authorized editor of this company. These writes go
-    # directly to PostgreSQL and bypass RJSCFormService entirely.
+    # The client is an authorized editor of this company. Direct SQL must not
+    # allow that client to nominate a different staff member as verifier.
     await set_rls_context(db, str(db_client_user.id))
+    with pytest.raises(DBAPIError, match="signed runtime actor"):
+        async with db.begin_nested():
+            await db.execute(
+                text(
+                    "UPDATE public.rjsc_form_filings SET "
+                    "filing_status = 'VERIFIED_FILED', "
+                    "filing_evidence_document_id = :document_id, "
+                    "filing_evidence_sha256 = :checksum, "
+                    "filing_verified_at = :verified_at, "
+                    "filing_verified_by = :verifier_id "
+                    "WHERE id = :filing_id"
+                ),
+                {
+                    "document_id": document_id,
+                    "checksum": checksum,
+                    "verified_at": now,
+                    "verifier_id": db_super_admin.id,
+                    "filing_id": reported_filing.id,
+                },
+            )
+
+    # A verified filing's own provenance and the receipt it relies on are
+    # immutable even when an authorized tenant editor bypasses the service.
     with pytest.raises(DBAPIError, match="immutable"):
         async with db.begin_nested():
             await db.execute(
