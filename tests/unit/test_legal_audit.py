@@ -98,7 +98,8 @@ class TestDirectorDisqualification:
         assert flag.state == RuleState.UNKNOWN
         assert flag.eval_state == "UNKNOWN"
         assert flag.detail["candidate_severity"] == Severity.RED.value
-        assert flag.detail["legal_validation_status"] == "PENDING_SOURCE_VERIFICATION_AND_OWNER_DISPOSITION"
+        assert flag.detail["scope_class"] == "PARTIAL"
+        assert flag.detail["candidate_state"] == RuleState.DISPUTED.value
         assert flag.is_black_override is False
         assert flag.score_impact == 0
         # P0 FIX: No "5 years" claim
@@ -424,8 +425,29 @@ class TestVerifiedAGMStatutoryDeadlines:
             agm_held_this_cycle=False,
             **self._verified_history(),
         )
-        on_deadline = NLCRuleEngine().evaluate(profile, today=date(2025, 7, 31))
-        after_deadline = NLCRuleEngine().evaluate(profile, today=date(2025, 8, 1))
+        from app.rule_engine.deadlines import DeadlineDefinition, use_deadline_registry
+
+        definition = DeadlineDefinition(
+            rule_id="AGM-001",
+            form="FIRST_AGM",
+            anchor_event="incorporation_date",
+            deadline_days=None,
+            statutory_section="Section 81(1), Companies Act 1994 (Bangladesh)",
+            source_url="https://example.invalid/test-only/agm-001",
+            scope="RJSC_PRIVATE_LTD",
+            definition_version="TEST_ONLY_18_CALENDAR_MONTHS",
+            enabled=True,
+            deadline_unit="MONTHS",
+            deadline_value=18,
+            deadline_direction="AFTER_EVENT",
+            counting_convention="CALENDAR_DAYS",
+            adjustment="NONE",
+            exclude_trigger_day=True,
+            event_type="FIRST_AGM",
+        )
+        with use_deadline_registry((definition,)):
+            on_deadline = NLCRuleEngine().evaluate(profile, today=date(2025, 7, 31))
+            after_deadline = NLCRuleEngine().evaluate(profile, today=date(2025, 8, 1))
         assert _flag_by_id(on_deadline, "AGM-001") is None
         assert _flag_by_id(after_deadline, "AGM-001") is not None
 
@@ -474,7 +496,8 @@ def test_DEF_002_notice_count_alone_is_not_a_confirmed_statutory_breach():
     result = NLCRuleEngine().evaluate(profile, today=date(2026, 11, 3))
     flag = _flag_by_id(result, "DEF-002")
     assert flag is not None
-    assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
+    assert flag.state == RuleState.UNKNOWN
+    assert flag.detail["scope_class"] == "PARTIAL"
     assert flag.detail["candidate_state"] == RuleState.REQUIRES_LAWYER_JUDGMENT.value
     assert flag.severity == Severity.NOT_EVALUATED
     assert flag.score_impact == 0
