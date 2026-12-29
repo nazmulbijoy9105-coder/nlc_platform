@@ -89,7 +89,7 @@ async def test_service_rejects_second_active_plan_after_company_lock(monkeypatch
         statements.append(statement)
         if len(statements) == 1:
             return _result((company_id, "PRIVATE_LIMITED"))
-        if len(statements) == 5:
+        if len(statements) == 3:
             return _result(active_plan_id)
         return _result(None)
 
