@@ -454,6 +454,8 @@ class TestRJSCForms:
         assert "Verified RJSC filing evidence and provenance are immutable" in migration
         assert "Reported or verified RJSC filing records cannot be deleted" in migration
         assert "nlc_current_user_id()" in migration
+        assert "trg_enforce_document_human_approval_actor" in migration
+        assert "Document approver must match the signed runtime actor" in migration
 
     def test_receipt_document_is_unique_to_one_filing_in_model_and_migration(self):
         from app.models.rjsc_forms import RJSCFormFiling
