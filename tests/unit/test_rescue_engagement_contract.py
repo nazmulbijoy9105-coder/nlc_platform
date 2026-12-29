@@ -20,6 +20,7 @@ def _db_result(value):
     result = MagicMock()
     result.scalar_one_or_none.return_value = value
     result.scalar_one.return_value = value
+    result.scalars.return_value.all.return_value = value if isinstance(value, list) else []
     return result
 
 
