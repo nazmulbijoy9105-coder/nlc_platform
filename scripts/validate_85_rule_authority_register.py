@@ -31,8 +31,27 @@ def assess_scope_source_completeness(register: dict[str, Any], workpack: dict[st
     boundary = register.get("scope_boundary") or {}
     core_ids = set(boundary.get("in_scope_rule_ids") or ())
     workpack_rows = {row.get("rule_id"): row for row in workpack.get("rules", [])}
-    rule_sources = {pair[0]: pair[1] for pair in hash_register.get("rules", []) if isinstance(pair, list) and len(pair) == 2}
-    sources = {row.get("source_id"): row for row in hash_register.get("sources", []) if isinstance(row, dict) and row.get("source_id")}
+    rule_pairs = hash_register.get("rules", [])
+    if not isinstance(rule_pairs, list) or any(
+        not isinstance(pair, list) or len(pair) != 2
+        or not all(isinstance(value, str) and value.strip() for value in pair)
+        for pair in rule_pairs
+    ):
+        raise ValueError("hash-register rule mappings must be two-string lists")
+    rule_ids = [pair[0] for pair in rule_pairs]
+    if len(rule_ids) != len(set(rule_ids)):
+        raise ValueError("hash-register contains duplicate rule ID mappings")
+    rule_sources = {pair[0]: pair[1] for pair in rule_pairs}
+    source_rows = hash_register.get("sources", [])
+    if not isinstance(source_rows, list) or any(
+        not isinstance(row, dict) or not isinstance(row.get("source_id"), str)
+        for row in source_rows
+    ):
+        raise ValueError("hash-register source rows are malformed")
+    source_ids = [row["source_id"] for row in source_rows]
+    if len(source_ids) != len(set(source_ids)):
+        raise ValueError("hash-register contains duplicate source IDs")
+    sources = {row["source_id"]: row for row in source_rows}
     missing = []
     integrity_status_counts: dict[str, int] = {}
     for rule_id in sorted(core_ids):
@@ -45,14 +64,27 @@ def assess_scope_source_completeness(register: dict[str, Any], workpack: dict[st
         locator_rows = locator_check.get("provision_locators") or []
         locators_verified = (
             locator_check.get("status") == "LOCATOR_FOUND_IN_CAPTURED_TEXT"
+            and locator_check.get("source_id") == source_id
+            and locator_check.get("source_sha256") == digest
             and bool(locator_rows)
-            and all(item.get("locator_found") is True for item in locator_rows)
+            and all(
+                isinstance(item, dict) and item.get("locator_found") is True
+                for item in locator_rows
+            )
         )
         source_url = source.get("primary_source_url")
         mapped_source_id = rule_sources.get(rule_id)
         captured = sources.get(mapped_source_id) if mapped_source_id else None
         status = source.get("source_capture_status")
-        capture_present = bool(status) and status not in {"DOWNLOAD_FAILED", "NOT_CAPTURED", "MISSING", "REJECTED"}
+        capture_present = (
+            isinstance(status, str)
+            and status in {
+                "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+                "HISTORICAL_BYTES_CAPTURED_NOT_REVALIDATED_IN_LATEST_ARTIFACT",
+            }
+            and isinstance(captured, dict)
+            and captured.get("capture_status") == status
+        )
         if status:
             integrity_status_counts[status] = integrity_status_counts.get(status, 0) + 1
         if not (candidate_provisions and locators_verified and _nonempty(source_url) and _sha(digest)
