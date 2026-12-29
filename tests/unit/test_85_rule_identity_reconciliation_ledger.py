@@ -95,6 +95,22 @@ def test_follow_up_preserves_each_definition_and_leaves_identity_unresolved():
                 **expected_main_definition,
                 "statutory_basis": "Section 89(1), Companies Act 1994 (Bangladesh)",
             }
+        if rule_id == "REG-002":
+            # The reconciliation ledger is a preserved historical snapshot.
+            # Its pre-reconciliation description intentionally excludes the
+            # internal directors register; the current seed now maps that
+            # separate Section 115(1) record to REG-002. Do not rewrite the
+            # historical comparison row to match the later correction.
+            expected_main_definition = {
+                **expected_main_definition,
+                "description": (
+                    "Core internal records missing: register of members (Section 34), "
+                    "general and Board meeting minutes (Section 89), and register of "
+                    "charges (Section 174). Director particulars/Form XII are a separate "
+                    "RJSC filing obligation evaluated by DIR-001 under Section 115; "
+                    "they are not inferred from the internal register inventory."
+                ),
+            }
         assert _stable(_with_lowercase_trigger_booleans(row["main_definition"])) == _stable(
             _with_lowercase_trigger_booleans(expected_main_definition)
         )
