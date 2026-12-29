@@ -385,7 +385,7 @@ def main() -> None:
     endpoint_id = ""
     report = {
         "status": "RUNNING",
-        "rehearsal_type": "0144_to_0149_upgrade",
+        "rehearsal_type": "0144_to_0150_upgrade",
         "project_id": PROJECT_ID,
         "parent_branch_id": PARENT_BRANCH_ID,
         "parent_branch_name": PARENT_BRANCH_NAME,
