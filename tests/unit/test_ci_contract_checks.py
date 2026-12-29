@@ -87,6 +87,8 @@ def test_unapproved_psfl_is_rejected_without_a_runtime_license_decision():
 def test_production_image_and_license_sbom_use_runtime_requirements():
     from pathlib import Path
 
+    from packaging.utils import canonicalize_name
+
     dockerfile = Path("Dockerfile").read_text(encoding="utf-8")
     license_workflow = Path(".github/workflows/license-policy.yml").read_text(encoding="utf-8")
     sbom_workflow = Path(".github/workflows/sbom.yml").read_text(encoding="utf-8")
@@ -94,10 +96,18 @@ def test_production_image_and_license_sbom_use_runtime_requirements():
     runtime_requirements = Path("requirements-runtime.txt").read_text(encoding="utf-8")
     development_requirements = Path("requirements.txt").read_text(encoding="utf-8")
 
+    def pinned_packages(requirements):
+        return {
+            canonicalize_name(line.split("==", 1)[0].strip())
+            for line in requirements.splitlines()
+            if "==" in line and not line.lstrip().startswith("#")
+        }
+
+    runtime_packages = pinned_packages(runtime_requirements)
+    development_packages = pinned_packages(development_requirements)
+
     assert "COPY requirements-runtime.txt ." in dockerfile
-    assert "defusedxml==0.7.1" not in runtime_requirements
-    assert "py-serializable==1.1.2" not in runtime_requirements
-    assert "boolean.py==5.0" not in runtime_requirements
+    assert {"defusedxml", "py-serializable", "boolean-py", "cyclonedx-python-lib"}.isdisjoint(runtime_packages)
     assert "CI-only module" in dockerfile
     assert "defusedxml" in dockerfile
     assert "-r requirements-runtime.txt" in dockerfile
@@ -113,9 +123,9 @@ def test_production_image_and_license_sbom_use_runtime_requirements():
     assert "pip_audit==" not in runtime_requirements
     assert "cyclonedx-python-lib==" in development_requirements
     assert "pip_audit==" in development_requirements
-    assert "defusedxml==" not in development_requirements
-    assert "py-serializable==" not in development_requirements
-    assert "boolean.py==" not in development_requirements
+    # The serializer and boolean parser are pinned audit-tool dependencies only.
+    assert {"py-serializable", "boolean-py"} <= development_packages
+    assert "defusedxml" not in development_packages
 
 def test_dependency_license_expression_parser_preserves_fail_closed_policy():
     from scripts.check_dependency_licenses import is_approved

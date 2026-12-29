@@ -1,21 +1,40 @@
+from io import StringIO
 from pathlib import Path
+from runpy import run_path
+
+from alembic.migration import MigrationContext
+from alembic.operations import Operations
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_director_event_dates_have_independent_provenance_columns():
     model = (ROOT / "app/models/people.py").read_text(encoding="utf-8")
-    migration = (
-        ROOT / "alembic/versions/0146_consolidated_deadline_provenance.py"
-    ).read_text(encoding="utf-8")
+    migration = run_path(str(ROOT / "alembic/versions/0146_consolidated_deadline_provenance.py"))
+    output = StringIO()
+    context = MigrationContext.configure(
+        dialect_name="postgresql", opts={"as_sql": True, "output_buffer": output}
+    )
+    with Operations.context(context):
+        migration["upgrade"]()
+    statements = [" ".join(statement.split()) for statement in output.getvalue().split(";")]
 
     for prefix in ("appointment", "departure"):
-        assert f"{prefix}_date_verified" in model
-        assert f"{prefix}_date_evidence_ref" in model
-        assert f"{prefix}_date_verified_at" in model
-        assert f"{prefix}_date_verified_by" in model
-        assert f"{prefix}_date_verified" in migration
-        assert f"ck_directors_{prefix}_date_provenance" in migration
+        for suffix in ("verified", "evidence_ref", "verified_at", "verified_by"):
+            column = f"{prefix}_date_{suffix}"
+            assert column in model
+            assert any(
+                s.startswith(f"ALTER TABLE public.directors ADD COLUMN {column} ")
+                for s in statements
+            )
+        constraint_prefix = (
+            f"ALTER TABLE public.directors ADD CONSTRAINT ck_directors_{prefix}_date_provenance "
+        )
+        [constraint] = [s for s in statements if s.startswith(constraint_prefix)]
+        assert f"NOT {prefix}_date_verified OR" in constraint
+        for suffix in ("date", "date_evidence_ref", "date_verified_at", "date_verified_by"):
+            assert f"{prefix}_{suffix} IS NOT NULL" in constraint
+        assert f"btrim({prefix}_date_evidence_ref) <> ''" in constraint
 
 
 def test_company_profile_builder_does_not_invent_missing_director_dates():

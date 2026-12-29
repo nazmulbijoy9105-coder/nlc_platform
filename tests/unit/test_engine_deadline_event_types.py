@@ -173,6 +173,7 @@ def test_auditor_anchor_lookup_uses_event_type_before_the_date_is_known():
 
     [flag] = [flag for flag in engine._flags if flag.rule_id == "AUD-001"]
     assert flag.flag_code == "FIRST_AUDITOR_APPOINTED_LATE"
+    assert flag.statutory_basis == appointment.statutory_section
     assert flag.detail["anchor_event"] == "incorporation_date"
     assert flag.detail["deadline_date"] == "2026-01-15"
     assert flag.detail["delay_days"] == 5

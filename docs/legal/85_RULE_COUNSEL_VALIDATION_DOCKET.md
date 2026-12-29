@@ -1249,8 +1249,9 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 
 ### REG-002 — Core Statutory Registers Missing
 
-- **Catalogue anchor:** Sections 34, 89, 174, Companies Act 1994 (Bangladesh)
-- **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Sections 34, 89, 174, Companies Act 1994 (Bangladesh)
+- **Catalogue anchor:** Sections 34, 89, 115(1), 174, Companies Act 1994 (Bangladesh)
+- **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Sections 34, 89, 115(1), 174, Companies Act 1994 (Bangladesh)
+- **Review scope:** Assess the internal register of directors and managers separately from the Form XII particulars return under Section 115(2) (DIR-001). Filing Form XII is not evidence that the internal register is maintained.
 
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING

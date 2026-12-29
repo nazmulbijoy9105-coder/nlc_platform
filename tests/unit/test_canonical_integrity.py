@@ -415,16 +415,14 @@ def test_seed_statutory_basis_matches_engine_call_for_same_rule():
         }
 
         if rule_id == "AUD-001":
-            from app.models.enums import CalendarEventType
-            from app.rule_engine.deadlines import get_deadline_definition
-
-            definition = get_deadline_definition(
-                "AUD-001",
-                event_type=CalendarEventType.AUDITOR_APPOINTMENT,
-            )
-            assert "deadline definition statutory section" in engine_bases
-            assert definition is not None
-            assert seed_basis == _normalise_basis(definition.statutory_section)
+            # The catalogue names a candidate subsection. The unresolved branch
+            # cites the parent section; the deadline branch must use the citation
+            # of the selected source-linked definition, not the candidate text.
+            assert seed_basis == _normalise_basis("Section 210(6), Companies Act 1994 (Bangladesh)")
+            assert engine_bases == {
+                _normalise_basis("Section 210, Companies Act 1994 (Bangladesh)"),
+                "deadline definition statutory section",
+            }
             continue
 
         # Keep the existing compatibility rule (exact or contained basis), but
@@ -601,8 +599,10 @@ def test_counsel_docket_covers_all_85_rules_and_matches_unverified_candidates():
         assert anchor_suffix in allowed_anchor_suffixes, (
             match.group(1), anchor_suffix, catalogue_anchor
         )
+        candidate_label = (
+            "unresolved" if rule.provision.startswith("UNRESOLVED CANDIDATE — ") else "unverified"
+        )
         assert (
-            "- **Current canonical provision candidate (unverified):** "
-            f"{rule.provision}"
-        ) in block
+            f"- **Current canonical provision candidate ({candidate_label}):** {rule.provision}"
+        ) in block.splitlines()
         assert "- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required." in block
