@@ -3473,16 +3473,14 @@ class NLCRuleEngine:
                     eval_state="UNKNOWN",
                 ))
 
+            # Internal follow-up and cessation review does not depend on an
+            # approved statutory deadline. It requires a verified event date
+            # and verified Form XII absence, and remains zero-impact.
             if (
                 change.form_filed is False
                 and change.form_filed_verified
                 and bool(change.form_filed_evidence_ref)
             ):
-            # Internal follow-up and cessation review do not depend on a
-                # legally approved Form XII deadline. They require a verified event
-                # date and verified filing absence, and remain zero-impact review items.
-                # >365 days is an NLC internal escalation threshold, not a
-                # separate statutory deadline or a continuing-offence rule.
                 if delay > 365:
                     self._add_flag(ComplianceFlag(
                         rule_id="DIR-003",
@@ -3501,7 +3499,6 @@ class NLCRuleEngine:
                         state=RuleState.REQUIRES_LAWYER_JUDGMENT,
                         eval_state="UNKNOWN",
                     ))
-    
                 if change.event_type in ("resignation", "removal", "death"):
                     self._add_flag(ComplianceFlag(
                         rule_id="DIR-004",
@@ -3515,12 +3512,13 @@ class NLCRuleEngine:
                             "requires case-specific legal review; non-filing alone does "
                             "not automatically establish continuing director liability."
                         ),
-                        statutory_basis="Section 115, Companies Act 1994 (Bangladesh)",
+                        statutory_basis="Section 115(2), Companies Act 1994 (Bangladesh)",
                         detail={"director_id": change.director_id, "legal_review_required": True},
                         state=RuleState.REQUIRES_LAWYER_JUDGMENT,
                         eval_state="UNKNOWN",
                     ))
-                if (
+
+            if (
                 rule_id is not None
                 and change.form_filed is False
                 and change.form_filed_verified
@@ -3537,7 +3535,6 @@ class NLCRuleEngine:
                 else:
                     rule_id = "DIR-001"
                     flag_code = "FORM_XII_CHANGE_REQUIRES_REVIEW"
-
                 director_deadline = deadline_due_date_for_rule(
                     rule_id, change.event_date, event_type=CalendarEventType.FORM_XII
                 )
@@ -3586,8 +3583,6 @@ class NLCRuleEngine:
                     state=RuleState.NON_COMPLIANT,
                     eval_state="VIOLATION",
                 ))
-
-
 
 
     # ───────────────────────────────────────────────────────────────────
