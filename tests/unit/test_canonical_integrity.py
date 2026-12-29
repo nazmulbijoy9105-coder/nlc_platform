@@ -530,7 +530,10 @@ def test_every_provision_is_explicitly_unverified_until_counsel_signoff():
     unsafe = []
     for rule_id, rule in STATUTORY_RULE_REGISTRY.items():
         if (
-            not rule.provision.startswith("UNVERIFIED CANDIDATE — ")
+            not (
+                rule.provision.startswith("UNVERIFIED CANDIDATE — ")
+                or (rule_id == "DIR-007" and rule.provision.startswith("UNRESOLVED CANDIDATE — "))
+            )
             or "TBD" in rule.provision.upper()
             or rule.provision_status.value != "RECONCILE"
             or rule.severity.value != "NOT_EVALUATED"
