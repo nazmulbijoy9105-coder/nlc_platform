@@ -8,6 +8,7 @@ impersonating a human user. Private-company classification provenance must
 include a non-null, in-range member count whenever the classification is
 verified.
 """
+import sqlalchemy as sa
 from alembic import op
 
 revision = "0150_catalog_rls_and_private_member_gate"
@@ -17,6 +18,22 @@ depends_on = None
 
 
 def upgrade() -> None:
+    # A missing Form XII filing record is not proof of personal liability.
+    # Existing values were historically derived from absence of a filing date;
+    # clear that unverified inference and make the public state explicitly nullable.
+    op.execute(
+        "UPDATE public.directors SET departed_still_liable = NULL "
+        "WHERE departed_still_liable IS NOT NULL"
+    )
+    op.alter_column(
+        "directors",
+        "departed_still_liable",
+        existing_type=sa.Boolean(),
+        nullable=True,
+        server_default=None,
+        schema="public",
+    )
+
     # The signed CATALOG principal has a valid signed identity but deliberately
     # has no UUID user ID. Keep ordinary human reads user-bound and grant this
     # principal SELECT only; write policies remain SUPER_ADMIN-only.
