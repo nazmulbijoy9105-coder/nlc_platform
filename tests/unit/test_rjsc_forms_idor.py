@@ -167,10 +167,13 @@ class TestMarkFormFiledIDOR:
     ):
         from app.core.security import decode_token
         from app.models.documents import Document
+        from app.models.database import set_rls_context
         from app.models.enums import DocumentType
 
         payload = decode_token(super_admin_token)
         reviewer_id = uuid.UUID(payload.get("user_id") or payload.get("sub"))
+        # The DB-side approval trigger binds approved_by to the signed actor.
+        await set_rls_context(db, str(reviewer_id))
 
         reported = await api_client.patch(
             f"/api/v1/rjsc-forms/{db_filing.id}/filed",
