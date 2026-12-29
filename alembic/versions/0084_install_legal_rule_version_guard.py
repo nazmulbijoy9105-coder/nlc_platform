@@ -49,10 +49,6 @@ def upgrade() -> None:
             "OR pg_has_role(session_user, 'pg_database_owner', 'USAGE')"
         )
     ).scalar_one()
-    if not migration_role_is_controlled:
-        raise RuntimeError(
-            "Legal-rule guard migration requires nlc_migration_user with "
-            "nlc_migration_owner active through its SET-only membership"
     if not migration_principal_is_trusted:
         raise RuntimeError(
             "Legal-rule guard migration requires nlc_migration_user with "
@@ -81,6 +77,7 @@ def upgrade() -> None:
             IF pg_has_role(session_user, 'pg_database_owner', 'USAGE')
                OR (
                    session_user = 'nlc_migration_user'
+                   AND current_user = 'nlc_migration_owner'
                    AND pg_has_role(session_user, 'nlc_migration_owner', 'SET')
                ) THEN
                 RETURN NEW;
