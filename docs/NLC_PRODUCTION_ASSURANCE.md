@@ -14,7 +14,7 @@ the exact release SHA before any production migration or deployment step:
 Do **not** declare production-ready until:
 
 - [ ] Green CI on the exact release SHA (lint, unit, integration, docker smoke)
-- [ ] Successful asserted-empty Neon fresh installation through **0148**, plus an isolated populated-baseline upgrade rehearsal **0144 → 0148**
+- [ ] Successful asserted-empty Neon fresh installation through **0149**, plus an isolated populated-baseline upgrade rehearsal **0144 → 0149**
 - [ ] Single authoritative production release path (no competing auto-migrate)
 - [ ] Live security closure (all findings CLOSED + live dependency audit)
 - [ ] Legal-engine P0 gates green (catalogue, RJSC scope, provenance, publication)
@@ -31,7 +31,7 @@ Cross-repository compatibility
   → OpenAPI contract, frontend compatibility, client drift, browser E2E
 
 Migration rehearsal (protected / not a casual PR check)
-  → asserted-empty fresh install through 0148; separate 0144 baseline upgrade → exact 0148 head → schema, roles, grants, RLS, runtime
+  → asserted-empty fresh install through 0149; separate 0144 baseline upgrade → exact 0149 head → schema, roles, grants, RLS, runtime
 
 Release authorization (protected production environment)
   → live security closure, human approval, exact SHA, migration evidence
@@ -111,7 +111,7 @@ Required (not informational):
 
 **Not ordinary PR checks** (protected release stages):
 
-- Protected Neon rehearsals: asserted-empty fresh install through 0148 and isolated 0144→0148 upgrade
+- Protected Neon rehearsals: asserted-empty fresh install through 0148 and isolated 0144→0149 upgrade
 - Live security closure (`check_security_closure.py` without `--structure-only`)
 - Production environment approval
 - Post-deploy tenant smoke + live rule parity
