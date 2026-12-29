@@ -79,7 +79,7 @@ def test_neon_rehearsal_deletes_only_its_disposable_child():
     assert '"POST",' in script
     assert '"DELETE", f"{API_ROOT}/branches/{branch_id}"' in script
     assert 'PARENT_BRANCH_ID = "br-sweet-grass-bi0r2b5e"' in script
-    assert 'EXPECTED_HEAD = "0149_sync_canonical_rule_definitions"' in script
+    assert 'EXPECTED_HEAD = "0150_catalog_rls_and_private_member_gate"' in script
 
 
 def test_neon_roles_are_sql_created_without_neon_superuser_membership():
