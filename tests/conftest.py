@@ -301,6 +301,7 @@ async def test_engine(request):
             "DATABASE_URL": TEST_DATABASE_URL,
             "MIGRATION_DATABASE_URL": TEST_DATABASE_MIGRATION_URL,
             "NLC_RLS_HMAC_SECRET": TEST_RLS_HMAC_SECRET,
+            "NLC_ATOMIC_MIGRATION_CHAIN": "0",
         },
         capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
@@ -317,6 +318,7 @@ async def test_engine(request):
             "DATABASE_URL": TEST_DATABASE_URL,
             "MIGRATION_DATABASE_URL": TEST_DATABASE_MIGRATION_URL,
             "NLC_RLS_HMAC_SECRET": TEST_RLS_HMAC_SECRET,
+            "NLC_ATOMIC_MIGRATION_CHAIN": "0",
         },
         capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
@@ -342,6 +344,7 @@ async def test_engine(request):
             "DATABASE_URL": TEST_DATABASE_URL,
             "MIGRATION_DATABASE_URL": TEST_DATABASE_MIGRATION_URL,
             "NLC_RLS_HMAC_SECRET": TEST_RLS_HMAC_SECRET,
+            "NLC_ATOMIC_MIGRATION_CHAIN": "0",
         },
         capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
