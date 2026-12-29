@@ -32,6 +32,15 @@ def test_first_annual_list_is_allowed_by_the_deadline_ledger():
     assert "'FIRST_ANNUAL_LIST'" in source
 
 
+def test_unverified_departed_director_liability_is_nullable_unknown():
+    source = MIGRATION.read_text(encoding="utf-8")
+    model = (ROOT / "app" / "models" / "people.py").read_text(encoding="utf-8")
+    assert "UPDATE public.directors SET departed_still_liable = NULL" in source
+    assert '"departed_still_liable",\n        existing_type=sa.Boolean(),\n        nullable=True' in source
+    assert "departed_still_liable: Mapped[bool | None]" in model
+    assert "Boolean, nullable=True, default=None" in model
+
+
 def test_verified_private_company_classification_requires_member_count():
     source = MIGRATION.read_text(encoding="utf-8")
     model = (ROOT / "app" / "models" / "company.py").read_text(encoding="utf-8")
