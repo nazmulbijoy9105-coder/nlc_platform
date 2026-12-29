@@ -210,7 +210,7 @@ def _agm_profile_evidence(latest_agm, company_type=None) -> dict:
 
 
 
-def _agm_rows_as_of(active_agms, assessment_date: date) -> list:
+def _agm_rows_as_of(active_agms: list[Any], assessment_date: date) -> list[Any]:
     """Exclude future AGM events from historical as-of evaluations."""
     return [
         row for row in active_agms
