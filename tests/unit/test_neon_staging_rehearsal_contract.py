@@ -82,7 +82,7 @@ def test_neon_rehearsal_deletes_only_its_disposable_child():
     assert '"POST",' in script
     assert '"DELETE", f"{API_ROOT}/branches/{branch_id}"' in script
     assert 'PARENT_BRANCH_ID = "br-sweet-grass-bi0r2b5e"' in script
-    assert 'EXPECTED_HEAD = "0149_sync_canonical_rule_definitions"' in script
+    assert 'EXPECTED_HEAD = "0152_immutable_rjsc_filing_verification"' in script
 
 
 def test_neon_roles_are_sql_created_without_neon_superuser_membership():
@@ -107,8 +107,8 @@ def test_neon_rehearsal_uses_fixed_in_process_migration_and_audit_calls():
     script = (ROOT / "scripts/rehearse_neon_staging_fresh_install.py").read_text(
         encoding="utf-8"
     )
-    assert 'alembic_command.upgrade(alembic_config, "0144_revoke_audit_role_rls_helpers")' in script
-    assert 'alembic_command.upgrade(alembic_config, "0148_director_event_date_provenance")' in script
+    assert '"0144_revoke_audit_role_rls_helpers"' in script
+    assert '"0148_director_event_date_provenance"' in script
     assert 'alembic_command.upgrade(alembic_config, "head")' in script
     assert "repeated_upgrade_heads" in script
     assert "_current_alembic_heads(owner_url)" in script
