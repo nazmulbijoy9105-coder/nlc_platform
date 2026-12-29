@@ -46,12 +46,15 @@ mkdir -p "${SOURCE}/Tests"
 cp "${RECIPE}/Tests/test_imagemath_lambda_eval.py" "${SOURCE}/Tests/"
 # Apply only the two-line arithmetic correction from the pinned upstream
 # security commit; fail if the 13.0.0 source differs from the reviewed base.
-python3 - "${SOURCE}/src/_imagingmath.c" "${SOURCE}/src/PIL/_version.py" "${SOURCE}/Tests/test_imagemath_lambda_eval.py" "${PILLOW_VERSION}" <<'PY'
+python3 - "${SOURCE}/src/_imagingmath.c" "${SOURCE}/src/PIL/_version.py" "${SOURCE}/Tests/test_imagemath_lambda_eval.py" "${PILLOW_VERSION}" "${PILLOW_SECURITY_FIX_COMMIT}" <<'PY'
 import pathlib
 import sys
 
 source_path, version_path, test_path = map(pathlib.Path, sys.argv[1:4])
 version = sys.argv[4]
+security_fix_commit = sys.argv[5]
+if security_fix_commit != "f1d7ae17507a9131ee5f7599dd045a6ef4d40e08":
+    raise SystemExit("Unexpected Pillow CVE remediation commit")
 source = source_path.read_text(encoding="utf-8")
 include_anchor = '#include "libImaging/Imaging.h"\n\n#include <math.h>'
 if include_anchor not in source:
@@ -106,7 +109,7 @@ regression = '''def test_binary_int32_min() -> None:
 if anchor not in test_source:
     raise SystemExit("Pillow ImageMath regression-test insertion anchor missing")
 test_path.write_text(test_source.replace(anchor, regression + anchor, 1), encoding="utf-8")
-print(f"Applied CVE-2026-137940 fix and Brotli remediation to Pillow {version}")
+print(f"Applied upstream security fix {security_fix_commit} and Brotli remediation to Pillow {version}")
 PY
 git clone --quiet --no-checkout --filter=blob:none https://github.com/python-pillow/test-images.git "${WORK}/test-images"
 git -C "${WORK}/test-images" fetch --quiet --depth 1 origin "${TEST_IMAGES_COMMIT}"
