@@ -35,7 +35,8 @@ class RJSCFormService(BaseService[RJSCFormFiling]):
         return company
 
     async def get_forms_for_company(self, company_id: str) -> list[RJSCFormFiling]:
-        """Get all RJSC form filings for a company."""
+        """Get all RJSC form filings for a supported private-limited company."""
+        await self.require_private_limited_company(company_id)
         result = await self.db.execute(
             select(RJSCFormFiling)
             .where(RJSCFormFiling.company_id == company_id)
@@ -44,7 +45,8 @@ class RJSCFormService(BaseService[RJSCFormFiling]):
         return list(result.scalars().all())
 
     async def get_pending_forms(self, company_id: str) -> list[RJSCFormFiling]:
-        """Get tasks awaiting filing or verification of a user-reported filing."""
+        """Get tasks awaiting filing or verification for a private-limited company."""
+        await self.require_private_limited_company(company_id)
         result = await self.db.execute(
             select(RJSCFormFiling)
             .where(
@@ -56,7 +58,8 @@ class RJSCFormService(BaseService[RJSCFormFiling]):
         return list(result.scalars().all())
 
     async def get_overdue_forms(self, company_id: str) -> list[RJSCFormFiling]:
-        """Get forms that are overdue (status=OVERDUE or PENDING past due_date)."""
+        """Get overdue tasks only where an established due date is present."""
+        await self.require_private_limited_company(company_id)
         today = date.today()
         result = await self.db.execute(
             select(RJSCFormFiling)
@@ -220,7 +223,8 @@ class RJSCFormService(BaseService[RJSCFormFiling]):
         return filings
 
     async def update_overdue_status(self, company_id: str) -> int:
-        """Update PENDING forms to OVERDUE if past due date. Returns count updated."""
+        """Update only supported-company tasks with an established due date."""
+        await self.require_private_limited_company(company_id)
         today = date.today()
         result = await self.db.execute(
             select(RJSCFormFiling)
