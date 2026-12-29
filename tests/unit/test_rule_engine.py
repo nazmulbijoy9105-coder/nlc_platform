@@ -438,7 +438,10 @@ class TestAuditRules:
             agm_held_without_audit=True,
         )
         output = rule_engine.evaluate(profile)
-        assert_flag_not_triggered(output, "AUD-003")
+        flag = next(f for f in output.flags if f.rule_id == "AUD-003")
+        assert flag.state == RuleState.UNKNOWN
+        assert flag.is_black_override is False
+        assert flag.score_impact == 0
         assert output.score_breakdown.override_applied is False
 
     @pytest.mark.black
