@@ -152,9 +152,10 @@ class DirectorService(BaseService[Director]):
             )
         # The deadline engine owns source-linked filing periods. A missing
         # filing date is not verified absence and cannot establish liability.
+        # Preserve the legacy liability marker; this method has no verified
+        # registry evidence with which to change it.
         delay_days = 0
         filing_delayed = False
-        still_liable = False
 
         updated = await self.update_instance(
             director,
@@ -167,7 +168,6 @@ class DirectorService(BaseService[Director]):
             departure_filed_date=departure_filed_date,
             departure_filing_delayed=filing_delayed,
             departure_delay_days=delay_days,
-            departed_still_liable=still_liable,
         )
         await self.db.flush()
         await invalidate_company_score(self.db, updated.company_id)
