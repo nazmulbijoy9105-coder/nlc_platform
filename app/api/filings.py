@@ -859,6 +859,16 @@ async def verify_first_annual_list_filing_status(
         raise HTTPException(status_code=404, detail="Company not found.")
     await ensure_staff_company_scope(company_id, current_user, db)
 
+    if (
+        body.filed_date is not None
+        and company.incorporation_date is not None
+        and body.filed_date < company.incorporation_date
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail="A first annual-list filing date cannot precede company incorporation.",
+        )
+
     company_type = getattr(company.company_type, "value", company.company_type)
     if company_type != "PRIVATE_LIMITED":
         raise HTTPException(
