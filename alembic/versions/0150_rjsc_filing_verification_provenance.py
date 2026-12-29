@@ -116,6 +116,20 @@ def upgrade() -> None:
         schema="public",
     )
     op.execute(sa.text("""
+        DO $
+        DECLARE unsupported_count bigint;
+        BEGIN
+            SELECT count(*) INTO unsupported_count
+            FROM public.rjsc_form_filings f
+            JOIN public.companies c ON c.id = f.company_id
+            WHERE c.company_type::text IS DISTINCT FROM 'PRIVATE_LIMITED';
+            IF unsupported_count > 0 THEN
+                RAISE EXCEPTION '0150 blocked: % existing RJSC filing rows belong to non-PRIVATE_LIMITED companies', unsupported_count;
+            END IF;
+        END;
+        $;
+    """))
+    op.execute(sa.text("""
         CREATE OR REPLACE FUNCTION public.enforce_rjsc_form_private_limited_company()
         RETURNS trigger
         LANGUAGE plpgsql
