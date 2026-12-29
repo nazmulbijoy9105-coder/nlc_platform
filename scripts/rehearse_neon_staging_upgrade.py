@@ -10,7 +10,6 @@ import asyncio
 import json
 import os
 import time
-import secrets
 import sys
 import time
 from datetime import datetime, timezone
@@ -104,12 +103,39 @@ def _connect_args(raw: str) -> tuple[str, dict]:
 async def _bootstrap_roles(owner_url: str) -> tuple[str, str, str]:
     # SQL-created roles do not inherit Neon’s neon_superuser membership. API-
     # created roles do, so do not use the Neon role-creation endpoint here.
-    migration_password = secrets.token_hex(32)
-    audit_password = secrets.token_hex(32)
-    app_password = secrets.token_hex(32)
+    migration_password = os.environ.get("NLC_MIGRATION_ROLE_PASSWORD", "").strip()
+    audit_password = os.environ.get("NLC_AUDIT_ROLE_PASSWORD", "").strip()
+    app_password = os.environ.get("NLC_APP_ROLE_PASSWORD", "").strip()
+    if not all((migration_password, audit_password, app_password)):
+        raise RuntimeError(
+            "Persistent NLC_MIGRATION_ROLE_PASSWORD, NLC_AUDIT_ROLE_PASSWORD and "
+            "NLC_APP_ROLE_PASSWORD secrets are required; refusing to create or rotate roles."
+        )
     dsn, args = _connect_args(owner_url)
     connection = await asyncpg.connect(dsn, **args)
     try:
+        existing_rows = await connection.fetch(
+            """
+            SELECT rolname FROM pg_roles
+             WHERE rolname IN (
+                 'nlc_migration_user', 'nlc_ci_audit_role', 'nlc_app_role'
+             )
+            """
+        )
+        existing_names = {str(row["rolname"]) for row in existing_rows}
+        for role_name, password in (
+            ("nlc_migration_user", migration_password),
+            ("nlc_ci_audit_role", audit_password),
+            ("nlc_app_role", app_password),
+        ):
+            if role_name not in existing_names:
+                continue
+            role_url = make_url(owner_url).set(
+                username=role_name, password=password
+            ).render_as_string(hide_password=False)
+            role_dsn, role_args = _connect_args(role_url)
+            role_connection = await asyncpg.connect(role_dsn, **role_args)
+            await role_connection.close()
         await connection.execute(
             """
             DO $roles$
@@ -185,6 +211,8 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str, str]:
             ("nlc_ci_audit_role", audit_password),
             ("nlc_app_role", app_password),
         ):
+            if role_name in existing_names:
+                continue
             password_statement = await connection.fetchval(
                 "SELECT format('ALTER ROLE %I PASSWORD %L', $1::text, $2::text)",
                 role_name,
