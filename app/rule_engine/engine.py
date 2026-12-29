@@ -31,6 +31,10 @@ from canonical_architecture.scoring_spec import (
     category_deductions_from_flags,
     score_from_category_deductions,
 )
+from canonical_architecture.private_limited_applicability import (
+    is_private_limited_rule_assessment_eligible,
+    private_limited_rule_applicability,
+)
 
 from app.compliance.fact_provenance import business_date_today
 from app.models.enums import CalendarEventType
@@ -1242,11 +1246,6 @@ class NLCRuleEngine:
         )
         qualified_reviewer_ids: frozenset[str] = getattr(
             company, "qualified_legal_reviewer_ids", frozenset()
-        )
-
-        from canonical_architecture.private_limited_applicability import (
-            is_private_limited_rule_assessment_eligible,
-            private_limited_rule_applicability,
         )
 
         for flag in self._flags:
