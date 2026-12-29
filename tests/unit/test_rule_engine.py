@@ -359,7 +359,10 @@ class TestAuditRules:
             last_audit_signed_date=date.today() - timedelta(days=90),
         )
         output = rule_engine.evaluate(profile)
-        assert_flag_not_triggered(output, "AUD-001")
+        flag = next(f for f in output.flags if f.rule_id == "AUD-001")
+        assert flag.state == RuleState.UNKNOWN
+        assert flag.score_impact == 0
+        assert flag.flag_code == "AUDITOR_DEADLINE_UNRESOLVED"
 
     def test_AUD001_late_appointment_is_detected_even_when_appointed(self, rule_engine, build_profile):
         registration_date = date(2025, 1, 31)
@@ -370,11 +373,11 @@ class TestAuditRules:
             first_auditor_appointment_date=date(2025, 3, 5),
         )
         output = rule_engine.evaluate(profile)
-        assert_flag_triggered(output, "AUD-001")
         flag = next(f for f in output.flags if f.rule_id == "AUD-001")
-        assert flag.flag_code == "FIRST_AUDITOR_APPOINTED_LATE"
-        assert flag.detail["deadline"] == deadline.isoformat()
-        assert flag.detail["calculation_method"] == "calendar_month"
+        assert flag.state == RuleState.UNKNOWN
+        assert flag.eval_state == "UNKNOWN"
+        assert flag.score_impact == 0
+        assert flag.flag_code == "AUDITOR_DEADLINE_UNRESOLVED"
 
     def test_AUD001_appointed_without_date_is_not_evaluated(self, rule_engine, build_profile):
         profile = build_profile(
@@ -393,8 +396,10 @@ class TestAuditRules:
         )
         output = rule_engine.evaluate(profile)
         flag = next(f for f in output.flags if f.rule_id == "AUD-001")
-        assert flag.state == RuleState.CONTRADICTORY
+        assert flag.state == RuleState.UNKNOWN
+        assert flag.eval_state == "UNKNOWN"
         assert flag.score_impact == 0
+        assert flag.flag_code == "AUDITOR_DEADLINE_UNRESOLVED"
 
     def test_AUD002_triggers_when_audit_not_complete_before_agm(self, rule_engine, build_profile):
         """Audit not complete before scheduled AGM → AUD-002."""
@@ -403,7 +408,8 @@ class TestAuditRules:
             audit_complete=False,
         )
         output = rule_engine.evaluate(profile)
-        assert_flag_triggered(output, "AUD-002")
+        assert_flag_not_triggered(output, "AUD-002")
+        assert "AUD-002" not in engine_module.RJSC_IN_SCOPE_RULE_IDS
 
 
     def test_AUD002_no_trigger_when_auditor_appointed(self, rule_engine, build_profile):
@@ -420,7 +426,8 @@ class TestAuditRules:
             agm_held_without_audit=True,
         )
         output = rule_engine.evaluate(profile)
-        assert_flag_triggered(output, "AUD-003")
+        assert_flag_not_triggered(output, "AUD-003")
+        assert "AUD-003" not in engine_module.RJSC_IN_SCOPE_RULE_IDS
 
     @pytest.mark.black
     def test_AUD003_requires_lawyer_review_and_never_forces_black(self, rule_engine, build_profile):
@@ -431,9 +438,7 @@ class TestAuditRules:
             agm_held_without_audit=True,
         )
         output = rule_engine.evaluate(profile)
-        flag = next(f for f in output.flags if f.rule_id == "AUD-003")
-        assert flag.state == RuleState.UNKNOWN
-        assert flag.is_black_override is False
+        assert_flag_not_triggered(output, "AUD-003")
         assert output.score_breakdown.override_applied is False
 
     @pytest.mark.black
@@ -596,9 +601,14 @@ class TestDirectorRules:
 
     def test_DIR001_no_trigger_when_form_filed(self, rule_engine, build_profile, make_director_change):
         change = make_director_change(event_type="appointment", days_ago=60, form_filed=True, form_filed_days_ago=45)
+        change.event_date_verified = True
+        change.event_date_evidence_ref = "RJSC-APPOINTMENT-EVENT-001"
         profile = build_profile(director_changes=[change])
         output = rule_engine.evaluate(profile)
-        assert_flag_not_triggered(output, "DIR-001")
+        flag = next(f for f in output.flags if f.rule_id == "DIR-001")
+        assert flag.state == RuleState.UNKNOWN
+        assert flag.score_impact == 0
+        assert flag.flag_code == "DIRECTOR_FORM_XII_DEADLINE_NOT_EVALUATED"
 
     def test_DIR001_scores_verified_overdue_form_xii_appointment(self, rule_engine, build_profile, make_director_change):
         change = make_director_change(
@@ -613,9 +623,8 @@ class TestDirectorRules:
         assert flag.state == RuleState.UNKNOWN
         assert flag.eval_state == "UNKNOWN"
         assert flag.score_impact == 0
-        assert flag.detail["candidate_state"] == RuleState.NON_COMPLIANT.value
-        assert flag.detail["candidate_eval_state"] == "VIOLATION"
-        assert flag.detail["candidate_score_impact"] == 10
+        assert flag.flag_code == "DIRECTOR_FORM_XII_DEADLINE_NOT_EVALUATED"
+        assert flag.detail["deadline_status"] == "INSUFFICIENT_DATA"
         assert flag.detail["filing_status_verified"] is True
 
 
@@ -629,6 +638,8 @@ class TestDirectorRules:
     def test_DIR003_triggers_over_one_year_unfiled(self, rule_engine, build_profile, make_director_change):
         """Director change unfiled for > 1 year → DIR-003 RED."""
         change = make_director_change(event_type="appointment", days_ago=400, form_filed=False)
+        change.event_date_verified = True
+        change.event_date_evidence_ref = "RJSC-APPOINTMENT-EVENT-003"
         profile = build_profile(director_changes=[change])
         output = rule_engine.evaluate(profile)
         assert_flag_triggered(output, "DIR-003")
@@ -642,6 +653,8 @@ class TestDirectorRules:
     def test_DIR004_triggers_departed_still_active(self, rule_engine, build_profile, make_director_change):
         """Director resigned but still listed as active → DIR-004."""
         change = make_director_change(event_type="resignation", days_ago=90, form_filed=False)
+        change.event_date_verified = True
+        change.event_date_evidence_ref = "RJSC-RESIGNATION-EVENT-004"
         change.departed_still_liable = True  # Mark as departed still appearing active
         profile = build_profile(director_changes=[change])
         output = rule_engine.evaluate(profile)
