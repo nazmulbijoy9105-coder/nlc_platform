@@ -38,7 +38,7 @@ def workflow():
     async def execute(stmt):
         sql = str(stmt.compile(dialect=postgresql.dialect()))
         result = MagicMock()
-        if sql.startswith("SELECT rescue_steps.rescue_plan_id, rescue_steps.company_id"):
+        if sql.startswith("SELECT rescue_steps.rescue_plan_id, rescue_steps.company_id") and len(stmt.selected_columns) == 2:
             label = "step plan lookup"
             result.one_or_none.return_value = state.step_identity
         elif sql.startswith("SELECT companies.id"):

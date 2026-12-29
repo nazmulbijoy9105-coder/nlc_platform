@@ -109,7 +109,7 @@ def test_eligible_scoring_flags_reject_missing_proposition_authorization(rule_en
 # =============================================================================
 
 class TestBaseline:
-    """A fully compliant company should produce zero flags and GREEN band."""
+    """Exercise the compliant-profile baseline independently of score release."""
 
     def test_compliant_company_no_flags(self, rule_engine, compliant_profile):
         output = rule_engine.evaluate(compliant_profile)
@@ -117,14 +117,11 @@ class TestBaseline:
             f"Expected 0 flags for compliant company, got: {[f.rule_id for f in output.flags]}"
         )
 
-    def test_compliant_company_green_band(self, rule_engine, compliant_profile):
-        output = rule_engine.evaluate(compliant_profile)
-        assert output.score_breakdown.final_score >= 70
-
-    def test_compliant_company_score_100(self, rule_engine, compliant_profile):
-        """Perfect compliance = score of 100."""
-        output = rule_engine.evaluate(compliant_profile)
-        assert output.score_breakdown.final_score == 100
+    def test_compliant_company_score_is_withheld_without_approval(self, rule_engine, build_profile):
+        output = rule_engine.evaluate(build_profile(legal_proposition_registry={}))
+        assert output.score_breakdown.final_score is None
+        assert output.score_breakdown.raw_total is None
+        assert output.score_breakdown.risk_band == Severity.NOT_EVALUATED
 
     def test_engine_output_has_required_fields(self, rule_engine, compliant_profile):
         today = date.today()
@@ -408,14 +405,20 @@ class TestAuditRules:
         assert flag.score_impact == 0
         assert flag.flag_code == "AUDITOR_DEADLINE_INSUFFICIENT_DATA"
 
-    def test_AUD002_triggers_when_audit_not_complete_before_agm(self, rule_engine, build_profile):
-        """Audit not complete before scheduled AGM → AUD-002."""
+    def test_AUD002_is_information_only_when_audit_status_is_unverified(self, rule_engine, build_profile):
         profile = build_profile(
             agm_scheduled_date=date.today() + timedelta(days=10),
             audit_complete=False,
+            audit_completion_verified=False,
         )
         output = rule_engine.evaluate(profile)
-        assert_flag_not_triggered(output, "AUD-002")
+        flag = next(f for f in output.flags if f.rule_id == "AUD-002")
+        assert flag.flag_code == "AUDIT_COMPLETION_STATUS_UNVERIFIED"
+        assert flag.state == RuleState.UNKNOWN
+        assert flag.severity == Severity.NOT_EVALUATED
+        assert flag.score_impact == 0
+        assert flag.detail["scope_gate"] == "INFORMATIONAL_ONLY"
+        assert flag.detail["rescue_eligible"] is False
         assert "AUD-002" not in engine_module.RJSC_IN_SCOPE_RULE_IDS
 
 
@@ -1217,11 +1220,15 @@ class TestScoreBanding:
     """Verify score → band mapping is correct and non-overlapping."""
 
     def test_unknown_finding_does_not_reduce_agm_module_score(
-        self, rule_engine, compliant_profile
+        self, monkeypatch, rule_engine, build_profile
     ):
-        """UNKNOWN evidence must not deduct points from a module score."""
+        """UNKNOWN evidence must not deduct points in an isolated release fixture."""
+        rule_ids = frozenset({"AGM-001"})
+        monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", rule_ids)
+        monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", rule_ids)
+        profile = build_profile()
         flag = ComplianceFlag(
-            rule_id="AGM-TEST",
+            rule_id="AGM-001",
             flag_code="AGM-TEST",
             severity=Severity.YELLOW,
             score_impact=5,
@@ -1231,10 +1238,11 @@ class TestScoreBanding:
             state=RuleState.UNKNOWN,
         )
 
-        result = rule_engine._calculate_score([flag], compliant_profile)
+        result = rule_engine._calculate_score([flag], profile)
 
         assert result.agm_score == 20
         assert result.raw_total == 100
+        assert result.final_score == 100
 
     """Verify score → band mapping is correct and non-overlapping."""
 
@@ -1255,10 +1263,6 @@ class TestScoreBanding:
     def test_score_to_band_mapping(self, rule_engine, score, expected_band):
         band = rule_engine._score_to_band(score)
         assert band == expected_band, f"Score {score} → expected {expected_band}, got {band}"
-
-    def test_score_never_exceeds_100(self, rule_engine, compliant_profile):
-        output = rule_engine.evaluate(compliant_profile)
-        assert output.score_breakdown.final_score <= 100
 
     def test_score_is_withheld_without_persisted_legal_authority(
         self, monkeypatch, rule_engine, black_band_profile
@@ -1568,8 +1572,9 @@ class TestEngineIntegrity:
 
     def test_all_rule_modules_execute_without_error(self, rule_engine, build_profile):
         """Every rule module runs without raising exceptions."""
-        # Trigger conditions across all modules
+        # Trigger conditions across all modules without authorizing publication.
         profile = build_profile(
+            legal_proposition_registry={},
             agm_held_this_cycle=True,
             audit_complete=False,
             current_director_count=0,
@@ -1588,8 +1593,8 @@ class TestEngineIntegrity:
         # Must not crash, must produce valid output
         assert output is not None
         assert len(output.flags) > 0
-        assert output.score_breakdown.risk_band != "BLACK"
-        assert output.score_breakdown.final_score == 100  # all generated findings remain UNKNOWN without sufficient evidence
+        assert output.score_breakdown.risk_band == Severity.NOT_EVALUATED
+        assert output.score_breakdown.final_score is None
         assert output.score_breakdown.override_applied is False
 
     def test_score_never_exceeds_100_with_no_flags(self, monkeypatch, rule_engine, build_profile):
