@@ -29,7 +29,8 @@ ALLOWED_HOSTS = {
     "bida.gov.bd", "www.bida.gov.bd", "scs.ssd.gov.bd",
 }
 MAX_BYTES = 50 * 1024 * 1024
-TIMEOUT_SECONDS = 30
+TIMEOUT_SECONDS = 60
+MAX_ATTEMPTS = 5
 URL_FIELDS = (
     "gazette_pdf_url", "gazette_artifact_url", "official_document_url",
     "official_text_url", "primary_source_url", "source_url", "url",
@@ -96,19 +97,30 @@ def acquire(item: dict, out: Path) -> dict:
     host = (urlparse(url).hostname or "").lower()
     if urlparse(url).scheme != "https" or host not in ALLOWED_HOSTS:
         return {**item, "status": "REJECTED_NON_ALLOWLISTED_ISSUER_HOST"}
-    headers = {"User-Agent": "NLC-85-Rule-Source-Acquisition/1.0"}
+    # Use a conventional browser User-Agent and explicit content negotiation.
+    # Some official issuer sites reset requests carrying automation-specific
+    # User-Agent strings. This changes neither the URL nor TLS verification.
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+            "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+        ),
+        "Accept": "text/html,application/xhtml+xml,application/xml,application/pdf,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9,bn;q=0.8",
+        "Accept-Encoding": "identity",
+        "Connection": "close",
+        "Cache-Control": "no-cache",
+        "Referer": "https://bdlaws.minlaw.gov.bd/",
+    }
     last_error = None
-    for attempt in range(1, 4):
+    for attempt in range(1, MAX_ATTEMPTS + 1):
         try:
             request = urllib.request.Request(url, headers=headers)
             retrieved = datetime.now(timezone.utc).isoformat()
-            if attempt == 1:
-                context = ssl.create_default_context()
-            else:
-                # Some official issuer hosts reject the runner's default TLS
-                # negotiation. Retry with an explicit TLS 1.2 context; keep
-                # certificate verification enabled and never downgrade to HTTP.
-                context = ssl.create_default_context()
+            context = ssl.create_default_context()
+            if attempt > 1:
+                # Retry with an explicit TLS 1.2 context while keeping
+                # certificate verification enabled and never downgrading HTTP.
                 context.minimum_version = ssl.TLSVersion.TLSv1_2
                 context.maximum_version = ssl.TLSVersion.TLSv1_2
             with urllib.request.urlopen(
@@ -136,8 +148,9 @@ def acquire(item: dict, out: Path) -> dict:
                 }
         except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
             last_error = str(exc)
-            if attempt < 3:
-                time.sleep(attempt * 2)
+            if attempt < MAX_ATTEMPTS:
+                # Exponential backoff plus jitter-free deterministic delay.
+                time.sleep(min(2 ** attempt, 16))
     return {**item, "status": "DOWNLOAD_FAILED", "error": last_error}
 
 
