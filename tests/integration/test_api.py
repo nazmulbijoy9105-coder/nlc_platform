@@ -402,7 +402,7 @@ class TestCompanies:
             "risk_band": "NOT_EVALUATED",
             "scoring_data": "WITHHELD",
             "engine_version": run.engine_version,
-            "rjsc_scope_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.1",
+            "rjsc_scope_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
             "legal_evaluation_status": "NOT_EVALUATED_PRODUCT_SCORING_DISABLED",
             "scoring_spec_version": "2.0.0",
             "ilrmf_version": "2.3",
