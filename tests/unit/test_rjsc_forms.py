@@ -229,12 +229,15 @@ class TestRJSCForms:
 
         actor = str(uuid.uuid4())
         db = Mock()
-        service = RJSCFormService(db)
-        service.get_by_id = AsyncMock(return_value=SimpleNamespace(
+        filing = SimpleNamespace(
             company_id=str(uuid.uuid4()),
             filing_status="REPORTED_FILED",
             filed_by=actor,
+        )
+        db.execute = AsyncMock(return_value=Mock(
+            scalar_one_or_none=Mock(return_value=filing)
         ))
+        service = RJSCFormService(db)
         service.require_private_limited_company = AsyncMock(return_value=Mock())
         with pytest.raises(ValueError, match="cannot independently verify"):
             asyncio.run(service.verify_filed(
@@ -350,6 +353,10 @@ class TestRJSCForms:
 
         document.approved_by = uuid.uuid4()
         document.approved_at = datetime(2026, 12, 1, tzinfo=timezone.utc)
+        db.execute = AsyncMock(side_effect=[
+            Mock(scalar_one_or_none=Mock(return_value=filing)),
+            Mock(scalar_one_or_none=Mock(return_value=document)),
+        ])
         with pytest.raises(ValueError, match="approved on or after"):
             asyncio.run(service.verify_filed(
                 form_id=str(uuid.uuid4()),
