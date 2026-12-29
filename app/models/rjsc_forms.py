@@ -10,7 +10,7 @@ import uuid
 from datetime import date, datetime
 from typing import NotRequired, TypedDict
 
-from sqlalchemy import CheckConstraint, Date, DateTime, ForeignKey, String, Text
+from sqlalchemy import CheckConstraint, Date, DateTime, ForeignKey, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .base import Base
@@ -21,6 +21,10 @@ class RJSCFormFiling(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     """Tracks individual RJSC form filings per company."""
     __tablename__ = "rjsc_form_filings"
     __table_args__ = (
+        UniqueConstraint(
+            "filing_evidence_document_id",
+            name="uq_rjsc_form_filing_evidence_document",
+        ),
         CheckConstraint(
             "filing_status IN ('PENDING', 'REPORTED_FILED', 'VERIFIED_FILED', 'OVERDUE')",
             name="ck_rjsc_form_filing_status",
