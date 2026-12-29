@@ -197,7 +197,7 @@ def test_deadline_table_hash_binds_direction_and_holiday_payload():
 def test_enabled_deadline_requires_explicit_trigger_day_and_holiday_policy():
     with pytest.raises(ValueError, match="calendar counting and holiday policy"):
         replace(row(), adjustment="NEXT_BUSINESS_DAY")
-    with pytest.raises(ValueError, match="calendar/holiday"):
+    with pytest.raises(ValueError, match="calendar counting and holiday policy"):
         replace(row(), exclude_trigger_day=False)
 
 
