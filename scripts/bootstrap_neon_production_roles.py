@@ -45,74 +45,68 @@ def main() -> int:
             await connection.close()
 
     asyncio.run(verify_branch())
-    # SQL-created roles deliberately avoid Neon API-created role membership.
-    # Build direct URIs from the passwords returned by the bootstrap routine;
-    # the Neon connection_uri endpoint cannot be assumed to know SQL-set secrets.
-    async def _roles_already_provisioned() -> bool:
-        """True iff all three runtime roles exist and already have a password."""
-        from app.db_url import prepare_asyncpg_connection
-        from sqlalchemy.engine import make_url
-        import asyncpg
-
+    # Never rotate a password that may already be in use by Render or
+    # repository secrets. Any existing role password requires an explicit,
+    # coordinated credential migration outside this bootstrap operation.
+    async def _existing_password_count() -> int:
         normalized, args = prepare_asyncpg_connection(owner_url, require_tls=True)
         dsn = make_url(normalized).set(drivername="postgresql").render_as_string(
             hide_password=False
         )
         conn = await asyncpg.connect(dsn, **args)
         try:
-            row = await conn.fetchrow(
+            return int(await conn.fetchval(
                 """
-                SELECT count(*) AS total,
-                       count(*) FILTER (WHERE a.rolpassword IS NOT NULL) AS with_password
+                SELECT count(*)
                   FROM pg_roles r
-                  LEFT JOIN pg_authid a ON a.oid = r.oid
+                  JOIN pg_authid a ON a.oid = r.oid
                  WHERE r.rolname IN (
                      'nlc_migration_user', 'nlc_app_role', 'nlc_ci_audit_role'
                  )
+                   AND a.rolpassword IS NOT NULL
                 """
-            )
-            return int(row["total"]) == 3 and int(row["with_password"]) == 3
+            ))
         finally:
             await conn.close()
 
-    if (
-        asyncio.run(_roles_already_provisioned())
-        and os.environ.get("NLC_FORCE_PASSWORD_ROTATION") != "true"
-    ):
+    existing_password_count = asyncio.run(_existing_password_count())
+    if existing_password_count:
         raise RuntimeError(
-            "All three NLC roles already exist with passwords. "
-            "Refusing to rotate them silently: Render's runtime env and the "
-            "repository migration secret would keep the old, now-invalid passwords. "
-            "Set NLC_FORCE_PASSWORD_ROTATION=true to rotate anyway and update "
-            "every consumer in the same change."
+            "At least one NLC runtime role already has a password. "
+            "Refusing to rotate any role because Render and repository secrets "
+            "are not updated atomically by this script."
         )
 
-    migration_password, audit_password, app_password = asyncio.run(
-        _bootstrap_roles(owner_url)
-    )
-    from sqlalchemy.engine import make_url
-
-    owner_parts = make_url(owner_url)
-    audit_url = owner_parts.set(
-        username="nlc_ci_audit_role", password=audit_password
-    ).render_as_string(hide_password=False)
-    role_urls = {
-        "MIGRATION_DATABASE_URL": owner_parts.set(
-            username="nlc_migration_user", password=migration_password
-        ).render_as_string(hide_password=False),
-        "APP_DATABASE_URL": owner_parts.set(
-            username="nlc_app_role", password=app_password
-        ).render_as_string(hide_password=False),
-        "NLC_AUDIT_DATABASE_URL": audit_url,
-        "NLC_PRODUCTION_DATABASE_URL": audit_url,
-    }
     github_env = os.environ.get("GITHUB_ENV")
     if not github_env:
-        raise RuntimeError("GITHUB_ENV is required; refusing to discard generated role credentials.")
+        raise RuntimeError(
+            "GITHUB_ENV is required; refusing to mutate database roles without "
+            "an already-open credential export target."
+        )
+
+    # Open the export target before the first role mutation and keep it open
+    # until every newly generated URI has been written.
     with open(github_env, "a", encoding="utf-8") as stream:
+        migration_password, audit_password, app_password = asyncio.run(
+            _bootstrap_roles(owner_url)
+        )
+        owner_parts = make_url(owner_url)
+        audit_url = owner_parts.set(
+            username="nlc_ci_audit_role", password=audit_password
+        ).render_as_string(hide_password=False)
+        role_urls = {
+            "MIGRATION_DATABASE_URL": owner_parts.set(
+                username="nlc_migration_user", password=migration_password
+            ).render_as_string(hide_password=False),
+            "APP_DATABASE_URL": owner_parts.set(
+                username="nlc_app_role", password=app_password
+            ).render_as_string(hide_password=False),
+            "NLC_AUDIT_DATABASE_URL": audit_url,
+            "NLC_PRODUCTION_DATABASE_URL": audit_url,
+        }
         for key, value in role_urls.items():
             print(f"::add-mask::{value}")
-            stream.write(f"{key}={value}\n")
+            stream.write(f"{key}={value}\\n")
     print(
         "NLC least-privilege roles bootstrapped and direct role URIs exported "
         f"for selected production branch {expected_branch}."
