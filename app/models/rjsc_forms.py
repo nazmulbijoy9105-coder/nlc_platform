@@ -22,6 +22,10 @@ class RJSCFormFiling(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     __tablename__ = "rjsc_form_filings"
     __table_args__ = (
         CheckConstraint(
+            "filing_status IN ('PENDING', 'REPORTED_FILED', 'VERIFIED_FILED', 'OVERDUE')",
+            name="ck_rjsc_form_filing_status",
+        ),
+        CheckConstraint(
             "filing_status <> 'VERIFIED_FILED' OR ("
             "filed_date IS NOT NULL "
             "AND filing_evidence_document_id IS NOT NULL "
