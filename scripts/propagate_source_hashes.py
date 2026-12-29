@@ -167,6 +167,10 @@ def _populate_authority_rule(ar: dict, source_id: str | None, src: dict | None) 
         if isinstance(references, dict):
             for key in capture_fields:
                 references.pop(key, None)
+            # Preserve an explicit unresolved marker in the nested mirror too;
+            # never retain a previous digest or its capture metadata.
+            references["source_capture_sha256"] = None
+            references["source_capture_status"] = UNRESOLVED
         return
 
     ar["source_hash"] = src["sha256"]
