@@ -210,6 +210,15 @@ def _agm_profile_evidence(latest_agm, company_type=None) -> dict:
 
 
 
+def _agm_rows_as_of(active_agms, assessment_date: date) -> list:
+    """Exclude future AGM events from historical as-of evaluations."""
+    return [
+        row for row in active_agms
+        if getattr(row, "agm_date", None) is None
+        or row.agm_date <= assessment_date
+    ]
+
+
 def _agm_history_summary(active_agms, history_marker_verified: bool) -> dict:
     """Summarize verified annual AGM history; extraordinary meetings are excluded."""
     recognized_types = {"ANNUAL", "FIRST", "EXTRAORDINARY"}
@@ -997,7 +1006,9 @@ class CompanyService(BaseService[Company]):
         current_director_count = director_count_result.scalar_one()
 
         # ── AGM State ─────────────────────────────────────────────
-        active_agms = [row for row in company.agms if row.is_active]
+        active_agms = _agm_rows_as_of(
+            [row for row in company.agms if row.is_active], assessment_date
+        )
         history_marker_verified = (
             company.agm_history_verified is True
             and bool(company.agm_history_evidence_ref)
@@ -1031,7 +1042,10 @@ class CompanyService(BaseService[Company]):
         latest_agm = latest_year_rows[0] if len(latest_year_rows) == 1 else None
         current_year_rows = [
             row for row in annual_agms
-            if row.financial_year == date.today().year and row.agm_type == "ANNUAL"
+            if row.financial_year == assessment_date.year
+            and row.agm_type == "ANNUAL"
+            and row.agm_date is not None
+            and row.agm_date <= assessment_date
         ]
         current_cycle_agm = current_year_rows[0] if len(current_year_rows) == 1 else None
         current_cycle_verified = bool(
