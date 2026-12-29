@@ -50,6 +50,7 @@ def test_product_allowlisted_black_override_requires_explicit_override_authorisa
     )
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(engine_module, "persisted_scoring_approval_snapshot_complete", lambda _company: True)
     result = NLCRuleEngine(today=date(2026, 11, 5))._calculate_score(
         [_engine_flag()], CompanyProfile(company_id="x", company_name="Test")
     )
@@ -156,6 +157,7 @@ def test_product_release_scores_only_source_verified_product_findings(monkeypatc
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(engine_module, "persisted_scoring_approval_snapshot_complete", lambda _company: True)
     result = NLCRuleEngine(today=date(2026, 11, 5))._calculate_score(
         [_engine_flag(severity=Severity.RED, black=False)],
         CompanyProfile(company_id="x", company_name="Test"),
