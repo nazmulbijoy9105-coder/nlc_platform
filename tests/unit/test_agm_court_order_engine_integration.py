@@ -291,11 +291,13 @@ def test_verified_order_does_not_skip_independent_agm_notice_check():
     profile.agm_scheduled_date = date(2026, 12, 1)
     profile.notice_sent_date = date(2026, 11, 20)
     engine = _run_agm(profile)
-    assert any(
-        item.rule_id == "AGM-003"
-        and item.flag_code == "AGM_SHORT_NOTICE_CONSENT_UNVERIFIED"
-        for item in engine._flags
-    )
+    notice_findings = [item for item in engine._flags if item.rule_id == "AGM-003"]
+    assert len(notice_findings) == 1
+    # The court-order hold must not suppress the independent notice review,
+    # but unresolved notice provenance/applicability cannot become a defect.
+    assert notice_findings[0].state.value == "UNKNOWN"
+    assert notice_findings[0].eval_state == "UNKNOWN"
+    assert notice_findings[0].score_impact == 0
 
 
 def test_stale_previously_verified_order_still_withholds_numeric_score(monkeypatch):
