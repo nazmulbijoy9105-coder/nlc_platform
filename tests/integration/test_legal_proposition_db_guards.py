@@ -5,6 +5,7 @@ import uuid
 
 import pytest
 from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
 
 
 @pytest.mark.asyncio
@@ -54,7 +55,7 @@ async def test_database_rejects_validated_proposition_without_qualified_reviewer
         "rationale": "Test-only invalid approval; reviewer is intentionally unqualified.",
     }
 
-    with pytest.raises(Exception, match="independently verified active qualification"):
+    with pytest.raises(DBAPIError, match="independently verified active qualification"):
         await db.execute(
             text(
                 "INSERT INTO public.legal_proposition_versions ("
