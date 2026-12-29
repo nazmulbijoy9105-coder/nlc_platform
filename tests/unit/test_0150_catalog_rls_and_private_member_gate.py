@@ -1,0 +1,43 @@
+"""Migration 0150 closes signed catalogue-read and classification-null gaps."""
+
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+MIGRATION = (
+    ROOT / "alembic" / "versions"
+    / "0150_catalog_rls_and_private_member_gate.py"
+)
+
+
+def test_signed_catalog_principal_can_read_only_the_public_legal_catalogue():
+    source = MIGRATION.read_text(encoding="utf-8")
+    for table in (
+        "legal_sources",
+        "legal_rule_source_mappings",
+        "legal_deadline_definitions",
+        "legal_rule_release_events",
+    ):
+        assert f"ALTER POLICY {table}_read_policy" in source
+    assert "public.nlc_current_user_context_valid()" in source
+    assert "public.nlc_current_user_id() IS NOT NULL" in source
+    assert "public.nlc_current_user_principal() = 'CATALOG'" in source
+    # The migration must not widen INSERT/UPDATE/DELETE policies for CATALOG.
+    assert "nlc_current_user_is_super_admin()" not in source
+
+
+def test_verified_private_company_classification_requires_member_count():
+    source = MIGRATION.read_text(encoding="utf-8")
+    required = "private_company_member_count IS NOT NULL"
+    range_check = "private_company_member_count BETWEEN 1 AND 50"
+    assert required in source
+    assert range_check in source
+    assert source.index(required) < source.index(range_check)
+    assert "private_company_member_limit_evidence_ref IS NOT NULL" in source
+
+
+def test_migration_is_forward_only_and_follows_canonical_rule_sync():
+    source = MIGRATION.read_text(encoding="utf-8")
+    assert 'revision = "0150_catalog_rls_and_private_member_gate"' in source
+    assert 'down_revision = "0149_sync_canonical_rule_definitions"' in source
+    assert "def downgrade()" in source
+    assert "0150 is forward-only" in source
