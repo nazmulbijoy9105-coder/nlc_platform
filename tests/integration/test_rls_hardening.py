@@ -1379,6 +1379,22 @@ async def test_verified_rjsc_filing_and_receipt_are_immutable_through_runtime_ro
         auto_sent_blocked=True,
         is_active=True,
     )
+    draft_document_id = uuid.uuid4()
+    draft_receipt = Document(
+        id=draft_document_id,
+        company_id=db_company.id,
+        document_type=DocumentType.STATUTORY_NOTICE,
+        title="Unapproved RJSC receipt",
+        s3_key=f"test/receipts/{draft_document_id}.pdf",
+        file_size_bytes=128,
+        checksum_sha256="d" * 64,
+        ai_generated=False,
+        human_approved=False,
+        approved_by=None,
+        approved_at=None,
+        auto_sent_blocked=True,
+        is_active=True,
+    )
     filing = RJSCFormFiling(
         id=filing_id,
         company_id=db_company.id,
@@ -1396,6 +1412,7 @@ async def test_verified_rjsc_filing_and_receipt_are_immutable_through_runtime_ro
         filing_verified_by=db_super_admin.id,
     )
     db.add(receipt)
+    db.add(draft_receipt)
     await db.flush()
     db.add(filing)
     reported_filing = RJSCFormFiling(
@@ -1413,9 +1430,25 @@ async def test_verified_rjsc_filing_and_receipt_are_immutable_through_runtime_ro
     db.add(reported_filing)
     await db.flush()
 
-    # The client is an authorized editor of this company. Direct SQL must not
-    # allow that client to nominate a different staff member as verifier.
+    # The client is an authorized editor of this company, but cannot forge
+    # an unrelated staff member's document approval via direct SQL.
     await set_rls_context(db, str(db_client_user.id))
+    with pytest.raises(DBAPIError, match="signed runtime actor"):
+        async with db.begin_nested():
+            await db.execute(
+                text(
+                    "UPDATE public.documents SET human_approved = TRUE, "
+                    "approved_by = :approver_id, approved_at = :approved_at "
+                    "WHERE id = :document_id"
+                ),
+                {
+                    "approver_id": db_super_admin.id,
+                    "approved_at": now,
+                    "document_id": draft_document_id,
+                },
+            )
+
+    # The client cannot nominate a different staff member as filing verifier.
     with pytest.raises(DBAPIError, match="signed runtime actor"):
         async with db.begin_nested():
             await db.execute(
