@@ -385,5 +385,7 @@ class TestRJSCForms:
         assert "company_type::text IS DISTINCT FROM 'PRIVATE_LIMITED'" in migration
         assert "ck_rjsc_form_filing_status" in migration
         assert "ck_rjsc_form_verified_filing_provenance" in migration
+        assert "trg_rjsc_form_report_provenance_immutable" in migration
+        assert "prevent_rjsc_filing_report_rewrite" in migration
         assert "legacy_unverified_due_date = due_date" in migration
         assert "filing_status = 'REPORTED_FILED'" in migration
