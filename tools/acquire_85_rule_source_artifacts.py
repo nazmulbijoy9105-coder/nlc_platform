@@ -154,6 +154,54 @@ def acquire(item: dict, out: Path) -> dict:
     return {**item, "status": "DOWNLOAD_FAILED", "error": last_error}
 
 
+
+
+def diagnose_host_transport(host: str) -> dict:
+    """Probe issuer-host reachability without retrieving or substituting legal text.
+
+    A HEAD request to the host root follows the same urllib proxy/TLS path as
+    acquisition, but it is diagnostic only: its response bytes are never
+    archived, hashed, or used to satisfy a source requirement.
+    """
+    proxies = urllib.request.getproxies()
+    https_proxy = proxies.get("https") or proxies.get("all")
+    proxy_host = None
+    if https_proxy:
+        parsed_proxy = urlparse(https_proxy if "://" in https_proxy else "//" + https_proxy)
+        proxy_host = parsed_proxy.hostname
+
+    diagnostic = {
+        "host": host,
+        "https_proxy_configured": bool(https_proxy),
+        "https_proxy_host": proxy_host,
+    }
+    try:
+        addresses = sorted({row[4][0] for row in __import__("socket").getaddrinfo(host, 443, type=__import__("socket").SOCK_STREAM)})
+        diagnostic["dns_addresses"] = addresses
+    except OSError as exc:
+        diagnostic["dns_error"] = str(exc)
+        return diagnostic
+
+    request = urllib.request.Request(
+        f"https://{host}/",
+        headers={"User-Agent": "Mozilla/5.0 NLC-source-transport-diagnostic"},
+        method="HEAD",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=8, context=ssl.create_default_context()) as response:
+            diagnostic.update({
+                "http_status": response.status,
+                "final_host": (urlparse(response.geturl()).hostname or "").lower(),
+                "tls_reachable": True,
+            })
+    except urllib.error.HTTPError as exc:
+        # An HTTP response, including 403/404/405, proves DNS/TCP/TLS reached
+        # the issuer. It does not prove the legal source URL was acquired.
+        diagnostic.update({"http_status": exc.code, "tls_reachable": True})
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+        diagnostic.update({"tls_reachable": False, "transport_error": str(exc)})
+    return diagnostic
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--register", required=True, type=Path)
@@ -209,6 +257,15 @@ def main() -> int:
     }
     product_required_records = [r for r in records if r.get("product_scope_required")]
     product_failed_records = [r for r in product_required_records if not r.get("sha256")]
+    failed_hosts = sorted({
+        (urlparse(row["url"]).hostname or "").lower()
+        for row in records if not row.get("sha256")
+    })
+    # Diagnose each failed issuer host once. This never supplies source bytes,
+    # changes the declared URL, or relaxes the 85/85 acquisition gate.
+    transport_diagnostics = {
+        host: diagnose_host_transport(host) for host in failed_hosts
+    }
     product_missing_url_rules = [
         rid for rid in product_rule_ids if missing_url_by_rule.get(rid)
     ]
@@ -228,7 +285,9 @@ def main() -> int:
         "missing_source_url_candidates": missing_url_by_rule,
         "per_rule_candidate_capture": per_rule,
         "records": records,
+        "failed_host_transport_diagnostics": transport_diagnostics,
         "limitations": [
+            "Host transport diagnostics use a non-content HEAD request and are never accepted as source artifacts or hashes.",
             "A SHA-256 proves byte integrity only; it does not prove issuer authenticity or legal validity.",
             "A consolidated issuer webpage is not represented as an original Gazette unless the artifact itself is the Gazette.",
             "The register's candidate source inventory may be incomplete; missing amendment or commencement sources are not discovered by this acquisition pass.",
