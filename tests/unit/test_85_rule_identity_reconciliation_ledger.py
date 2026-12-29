@@ -95,6 +95,19 @@ def test_follow_up_preserves_each_definition_and_leaves_identity_unresolved():
                 **expected_main_definition,
                 "statutory_basis": "Section 89(1), Companies Act 1994 (Bangladesh)",
             }
+        if rule_id == "REG-001":
+            # The follow-up snapshot predates the current REG-001 wording.
+            # Preserve its distinct internal-register/Form-XII separation.
+            expected_main_definition = {
+                **expected_main_definition,
+                "description": (
+                    "Non-core statutory register inventory is incomplete. The internal "
+                    "register of directors and managers under Section 115(1) is assessed "
+                    "separately as a core record by REG-002; the Form XII return/notification "
+                    "under Section 115(2) is evaluated separately by DIR-001. This aggregate "
+                    "inventory does not establish an individual statutory default."
+                ),
+            }
         if rule_id == "REG-002":
             # The reconciliation ledger is a preserved historical snapshot.
             # Its pre-reconciliation description intentionally excludes the
