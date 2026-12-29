@@ -78,6 +78,7 @@ async def test_generate_rescue_plan_passes_engagement_id_to_create(monkeypatch):
     from app.services.rescue_service import RescueService
 
     db = MagicMock()
+    db.scalar = AsyncMock(return_value=True)
     from app.rule_engine import engine as engine_module
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AUD-003"}))
@@ -105,7 +106,7 @@ async def test_generate_rescue_plan_passes_engagement_id_to_create(monkeypatch):
     # scalar_one() so the test still validates the create-contract.
     db.execute = AsyncMock(
         side_effect=[
-            _db_result(company_id),  # company row lock
+            _db_result((company_id, "PRIVATE_LIMITED")),  # company row lock
             _db_result(None),        # no active plan
             _db_result(None),        # deactivate any stale active plan
             _db_result(created_plan),  # eager reload
@@ -170,11 +171,12 @@ async def test_generate_rescue_plan_persists_score_independently_when_product_sc
     created_plan = MagicMock()
     created_plan.id = uuid.uuid4()
     db = MagicMock()
+    db.scalar = AsyncMock(return_value=True)
     db.flush = AsyncMock()
     db.refresh = AsyncMock()
     db.execute = AsyncMock(
         side_effect=[
-            _db_result(company_id),  # company row lock
+            _db_result((company_id, "PRIVATE_LIMITED")),  # company row lock
             _db_result(None),        # no active plan
             _db_result(None),        # deactivate any stale active plan
             _db_result(created_plan),  # eager reload
@@ -247,11 +249,12 @@ async def test_generate_rescue_plan_stores_score_only_when_evaluation_released_i
     created_plan = MagicMock()
     created_plan.id = uuid.uuid4()
     db = MagicMock()
+    db.scalar = AsyncMock(return_value=True)
     db.flush = AsyncMock()
     db.refresh = AsyncMock()
     db.execute = AsyncMock(
         side_effect=[
-            _db_result(company_id),  # company row lock
+            _db_result((company_id, "PRIVATE_LIMITED")),  # company row lock
             _db_result(None),        # no active plan
             _db_result(None),        # deactivate any stale active plan
             _db_result(created_plan),  # eager reload
