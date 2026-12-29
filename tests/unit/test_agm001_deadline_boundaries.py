@@ -9,6 +9,28 @@ from datetime import date, timedelta
 
 import pytest
 
+from app.rule_engine.deadlines import DeadlineDefinition, use_deadline_registry
+
+
+def _first_agm_definition():
+    # Test-only runtime definition: this exercises date arithmetic without
+    # claiming that the source is legally authenticated or product-approved.
+    return DeadlineDefinition(
+        rule_id="AGM-001",
+        form="AGM",
+        anchor_event="incorporation_date",
+        deadline_days=None,
+        statutory_section="Section 81(1), Companies Act 1994 (Bangladesh)",
+        source_url="https://example.invalid/test-only/companies-act-1994",
+        scope="RJSC_PRIVATE_LTD",
+        definition_version="TEST_ONLY_AGM001_18_MONTHS",
+        enabled=True,
+        source_sha256="a" * 64,
+        deadline_unit="MONTHS",
+        deadline_value=18,
+        event_type="FIRST_AGM",
+    )
+
 
 def _first_agm_default(output):
     return [
@@ -38,7 +60,8 @@ def _evaluate(rule_engine, build_profile, incorporation, today, **overrides):
         agm_held_this_cycle=False,
         **overrides,
     )
-    return rule_engine.evaluate(profile, today=today)
+    with use_deadline_registry((_first_agm_definition(),)):
+        return rule_engine.evaluate(profile, today=today)
 
 
 # (incorporation, expected deadline)

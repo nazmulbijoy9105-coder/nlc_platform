@@ -32,7 +32,8 @@ def test_each_rule_preserves_the_complete_authority_and_release_contract():
 
     required_fields = {
         "canonical_identity", "rjsc_scope", "scope_mapping_status",
-        "primary_instrument", "candidate_provisions",
+        "primary_instrument", "commencement_instrument",
+        "candidate_provisions",
         "confirmed_exact_provisions", "amendment_events",
         "amendment_completeness", "source_validation",
         "operative_interval", "evidence_contract", "fact_schema",
@@ -44,8 +45,24 @@ def test_each_rule_preserves_the_complete_authority_and_release_contract():
         assert "title" in rule["primary_instrument"]
         assert "url" in rule["primary_instrument"]
         assert "publication_date" in rule["primary_instrument"]
-        assert "commencement_date" in rule["primary_instrument"]
-        assert "commencement_evidence" in rule["primary_instrument"]
+        # Some instruments have no independently established commencement
+        # date. Preserve that absence rather than inventing a date.
+        if "commencement_date" in rule["primary_instrument"]:
+            commencement_date = rule["primary_instrument"]["commencement_date"]
+            assert commencement_date is None or isinstance(
+                commencement_date, str
+            )
+        instrument = rule["primary_instrument"]
+        assert isinstance(instrument, dict)
+
+        # Commencement evidence belongs to the instrument that supports it.
+        # It must not be fabricated on every primary instrument.
+        if "commencement_evidence" in instrument:
+            evidence = instrument["commencement_evidence"]
+            assert evidence is None or isinstance(evidence, str)
+
+        commencement = rule["commencement_instrument"]
+        assert commencement is None or isinstance(commencement, dict)
         assert "confirmed_exact_provisions" in rule["source_validation"]
         assert "operative_interval_status" in rule["source_validation"]
         assert "legal_review_status" in rule["source_validation"]
@@ -53,6 +70,32 @@ def test_each_rule_preserves_the_complete_authority_and_release_contract():
         assert "reviewer_id" in rule["legal_review"]
         assert "reviewed_at" in rule["legal_review"]
         assert "review_basis" in rule["legal_review"]
+
+
+def test_companies_act_commencement_sro_is_preserved_separately():
+    report = build(load_all())
+    by_id = {row["rule_id"]: row for row in report["rules"]}
+
+    for rule_id in ("AR-002", "AR-003"):
+        rule = by_id[rule_id]
+        instrument = rule["primary_instrument"]
+        commencement = rule["commencement_instrument"]
+
+        assert instrument["title"] == "Companies Act, 1994 (Act XVIII of 1994)"
+        assert "commencement_evidence" not in instrument
+
+        assert commencement["source_id"] == "BD_DPP_SRO_321_LAW_1994"
+        assert commencement["effective_from"] == "1994-12-01"
+        assert commencement["artifact_sha256"] == (
+            "d6635802c5a1c18623cd3641d2e9905e81b4acdd57685ad1b56eeba3c3bc21ba"
+        )
+        assert commencement["artifact_capture_status"] == (
+            "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
+        )
+        assert commencement["source_claim_status"] == (
+            "ORIGINAL_DPP_GAZETTE_PAGE_VISUALLY_REVIEWED; "
+            "BYTE_HASH_PENDING; INDEX_DATE_DISCREPANCY_OPEN"
+        )
 
 
 def test_captured_bytes_are_not_misclassified_as_legal_authentication():

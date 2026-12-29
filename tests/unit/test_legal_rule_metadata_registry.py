@@ -74,10 +74,19 @@ def test_information_capture_never_requires_document_attachments() -> None:
             assert item.expected_issuer_class
 
 
-def test_missing_required_information_is_not_evaluated_and_never_releases_score() -> None:
+def test_unapproved_candidate_inputs_remain_conditional_and_never_release_score() -> None:
+    metadata = LEGAL_RULE_METADATA_REGISTRY["AGM-001"]
     result = validate_information_submission("AGM-001", {})
     assert result["status"] == "NOT_EVALUATED"
-    assert result["missing_required_inputs"]
+    # Candidate inputs are not mandatory until rule-specific requiredness is
+    # approved; an empty submission must not invent a statutory requirement.
+    assert result["missing_required_inputs"] == []
+    assert all(
+        not item.required_for_assessment and item.conditional_for_assessment
+        for item in metadata.fact_inputs
+    )
+    assert result["pending_evidence_role_mappings"]
+    assert result["pending_legal_authority"]
     assert result["file_upload_required"] is False
     assert result["scoring_release_eligible"] is False
     assert result["legal_compliance_conclusion"] is None

@@ -17,16 +17,6 @@ from datetime import date, timedelta
 from enum import Enum
 from typing import Any, Dict, List, Mapping, Optional
 
-from app.compliance.fact_provenance import business_date_today
-from app.models.enums import CalendarEventType
-from app.rule_engine.deadlines import (
-    add_calendar_months,
-    DeadlineStatus,
-    deadline_due_date_for_rule,
-    evaluate as evaluate_deadline,
-    get_deadline_definition,
-)
-
 from canonical_architecture.rjsc_scope import (
     RJSC_IN_SCOPE_RULE_IDS,
     RJSC_PARTIAL_RULE_IDS,
@@ -36,12 +26,21 @@ from canonical_architecture.rjsc_scope import (
     is_rjsc_rule_in_scope,
     rjsc_scope_identity,
 )
-
 from canonical_architecture.scoring_spec import (
     CATEGORY_CAPS,
     SCORING_SPEC_VERSION,
     category_deductions_from_flags,
     score_from_category_deductions,
+)
+
+from app.compliance.fact_provenance import business_date_today
+from app.models.enums import CalendarEventType
+from app.rule_engine.deadlines import (
+    DeadlineStatus,
+    add_calendar_months,
+    deadline_due_date_for_rule,
+    evaluate as evaluate_deadline,
+    get_deadline_definition,
 )
 
 # Legacy F3 constants retained for source/test compatibility only.
@@ -1567,32 +1566,89 @@ class NLCRuleEngine:
             ))
 
 
+        # INC-003 is evaluated only from independently verified classification
+        # and director-count facts. An empty local collection is not evidence
+        # that RJSC records zero directors.
         verified = set(getattr(c, "verified_fact_keys", ()) or ())
-        if c.company_type in ("PRIVATE_LIMITED", "PUBLIC_LIMITED") and "company_type" in verified and "current_director_count" in verified and c.directors_verified is True and bool(c.directors_verification_evidence_ref) and c.directors_verified_at is not None and bool(c.directors_verified_by) and c.current_director_count is not None:
-            count = c.current_director_count
-            if (c.company_type == "PRIVATE_LIMITED" and count == 2
-                    and ("is_private_subsidiary_of_public_company" not in verified
-                         or c.subsidiary_status_verified is not True
-                         or not c.subsidiary_status_evidence_ref
-                         or c.subsidiary_status_verified_at is None
-                         or not c.subsidiary_status_verified_by)):
+        count = c.current_director_count
+        company_type_verified = "company_type" in verified
+        director_count_verified = (
+            "current_director_count" in verified
+            and c.directors_verified is True
+            and bool(c.directors_verification_evidence_ref)
+            and c.directors_verified_at is not None
+            and bool(c.directors_verified_by)
+        )
+        # A zero derived from no local director rows is absence of evidence,
+        # not a verified zero-director finding. Do not emit INC-003 in that case.
+        if count == 0 and not director_count_verified:
+            pass
+        elif not company_type_verified or c.company_type not in ("PRIVATE_LIMITED", "PUBLIC_LIMITED"):
+            self._add_flag(ComplianceFlag(
+                rule_id="INC-003",
+                flag_code="DIRECTOR_MINIMUM_COMPANY_TYPE_UNKNOWN",
+                severity=Severity.NOT_EVALUATED,
+                score_impact=0,
+                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                description="Company classification is not independently verified as a type governed by the applicable Section 90 director minimum; no threshold or breach is inferred.",
+                statutory_basis="Sections 90(1) and 90(2), Companies Act 1994 (Bangladesh)",
+                state=RuleState.UNKNOWN,
+                eval_state="UNKNOWN",
+                detail={"current_count": count, "company_type": c.company_type},
+            ))
+        elif count is None or not director_count_verified:
+            # Preserve an explicit UNKNOWN when there is a non-zero or missing
+            # count, but never convert local records into a statutory breach.
+            self._add_flag(ComplianceFlag(
+                rule_id="INC-003",
+                flag_code="DIRECTOR_COUNT_UNAVAILABLE" if count is None else "DIRECTOR_COUNT_NOT_VERIFIED",
+                severity=Severity.NOT_EVALUATED,
+                score_impact=0,
+                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                description="The current director count is unavailable or lacks independently verified RJSC/company-record provenance; no breach is inferred.",
+                statutory_basis="Sections 90(1) and 90(2), Companies Act 1994 (Bangladesh)",
+                state=RuleState.UNKNOWN,
+                eval_state="UNKNOWN",
+                detail={"current_count": count, "verification_status": "MISSING" if count is None else "PENDING"},
+            ))
+        elif c.company_type == "PUBLIC_LIMITED":
+            required = 3
+            if count < required:
+                self._add_flag(ComplianceFlag(
+                    rule_id="INC-003",
+                    flag_code="MINIMUM_DIRECTORS_NOT_MET",
+                    severity=Severity.BLACK,
+                    score_impact=15,
+                    is_black_override=True,
+                    revenue_tier=RevenueTier.STRUCTURED_REGULARIZATION,
+                    description=f"Verified public limited company has {count} director(s); Section 90(1) requires at least {required}.",
+                    statutory_basis="Sections 90(1) and 90(2), Companies Act 1994 (Bangladesh)",
+                    detail={"current_count": count, "required": required, "company_type": c.company_type},
+                ))
+        elif c.company_type == "PRIVATE_LIMITED":
+            subsidiary_status_verified = (
+                "is_private_subsidiary_of_public_company" in verified
+                and c.subsidiary_status_verified is True
+                and bool(c.subsidiary_status_evidence_ref)
+                and c.subsidiary_status_verified_at is not None
+                and bool(c.subsidiary_status_verified_by)
+                and c.is_private_subsidiary_of_public_company is not None
+            )
+            if count == 2 and not subsidiary_status_verified:
                 self._add_flag(ComplianceFlag(
                     rule_id="INC-003",
                     flag_code="DIRECTOR_MINIMUM_APPLICABILITY_UNKNOWN",
                     severity=Severity.NOT_EVALUATED,
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description="Two directors are verified, but private-subsidiary status is unknown; the applicable minimum under Sections 90(1) and 90(2) cannot yet be determined.",
+                    description="Two directors are verified, but private-subsidiary status is not; the applicable Section 90 threshold cannot be selected and no breach is inferred.",
                     statutory_basis="Sections 90(1) and 90(2), Companies Act 1994 (Bangladesh)",
                     state=RuleState.UNKNOWN,
                     eval_state="UNKNOWN",
                     detail={"current_count": count, "subsidiary_status": "UNKNOWN"},
                 ))
             else:
-                required = 3 if (
-                    c.company_type == "PUBLIC_LIMITED"
-                    or (c.company_type == "PRIVATE_LIMITED" and c.is_private_subsidiary_of_public_company is True)
-                ) else 2
+                required = 3 if count == 2 and c.is_private_subsidiary_of_public_company is True else 2
                 if count < required:
                     self._add_flag(ComplianceFlag(
                         rule_id="INC-003",
@@ -1601,34 +1657,11 @@ class NLCRuleEngine:
                         score_impact=15,
                         is_black_override=True,
                         revenue_tier=RevenueTier.STRUCTURED_REGULARIZATION,
-                        description=f"RJSC-verified {c.company_type.lower().replace('_', ' ')} has {count} director(s); Section 90 requires at least {required}.",
+                        description=f"Verified private limited company has {count} director(s); the applicable Section 90 minimum is {required}.",
                         statutory_basis="Sections 90(1) and 90(2), Companies Act 1994 (Bangladesh)",
                         detail={"current_count": count, "required": required,
                                 "private_subsidiary_of_public_company": c.is_private_subsidiary_of_public_company},
                     ))
-        if (
-            c.current_director_count is not None
-            and c.directors_verified is True
-            and bool(c.directors_verification_evidence_ref)
-            and c.directors_verified_at is not None
-            and bool(c.directors_verified_by)
-            and (
-                "company_type" not in verified
-                or c.company_type not in ("PRIVATE_LIMITED", "PUBLIC_LIMITED")
-            )
-        ):
-            self._add_flag(ComplianceFlag(
-                rule_id="INC-003",
-                flag_code="DIRECTOR_MINIMUM_COMPANY_TYPE_UNKNOWN",
-                severity=Severity.NOT_EVALUATED,
-                score_impact=0,
-                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                description="Director count is verified, but the company type needed to select the Section 90 minimum is not verified as private limited or public limited; no threshold is inferred.",
-                statutory_basis="Section 90, Companies Act 1994 (Bangladesh)",
-                state=RuleState.UNKNOWN,
-                eval_state="UNKNOWN",
-                detail={"current_count": c.current_director_count, "company_type": c.company_type},
-            ))
 
         if c.paid_up_capital_bdt > c.authorized_capital_bdt:
             self._add_flag(ComplianceFlag(
@@ -2085,6 +2118,22 @@ class NLCRuleEngine:
     # ───────────────────────────────────────────────────────────────────
     # MODULE 2: AGM
     # ───────────────────────────────────────────────────────────────────
+    def _fact_has_evidence_context(
+        self, c: CompanyProfile, fact_key: str
+    ) -> bool:
+        """Require a fact-specific persisted evidence reference."""
+        context = getattr(c, "verified_fact_context", None)
+        if not isinstance(context, dict):
+            return False
+        fact_context = context.get(fact_key)
+        if not isinstance(fact_context, dict):
+            return False
+        return any(
+            isinstance(fact_context.get(key), str)
+            and bool(fact_context[key].strip())
+            for key in ("source_reference", "evidence_ref", "document_id")
+        )
+
     def _agm_history_is_verified(self, c: CompanyProfile) -> bool:
         return (
             c.agm_history_verified is True
@@ -2135,9 +2184,13 @@ class NLCRuleEngine:
             return None
         first_agm_deadline = (
             deadline_due_date_for_rule(
-                "AGM-001", c.incorporation_date, event_type=CalendarEventType.FIRST_AGM
+                "AGM-001",
+                c.incorporation_date,
+                event_type=CalendarEventType.FIRST_AGM,
             )
-            if c.incorporation_date is not None else None
+            if c.incorporation_date is not None
+            and "incorporation_date" in verified_keys
+            else None
         )
         first_agm_within_statutory_window = (
             c.agm_count == 1
@@ -2527,16 +2580,7 @@ class NLCRuleEngine:
                             statutory_basis="Section 81(1), Companies Act 1994 (Bangladesh)",
                             state=RuleState.UNKNOWN, eval_state="UNKNOWN",
                         ))
-                    elif deadline_definition is None:
-                        self._add_flag(ComplianceFlag(
-                            rule_id="AGM-001", flag_code="FIRST_AGM_DEFINITION_UNAVAILABLE",
-                            severity=Severity.NOT_EVALUATED, score_impact=0,
-                            revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                            description="The deadline date was returned without its governing definition; the rule remains unevaluated.",
-                            statutory_basis="Section 81(1), Companies Act 1994 (Bangladesh)",
-                            state=RuleState.UNKNOWN, eval_state="UNKNOWN",
-                        ))
-                    elif self.today > deadline:
+                    elif deadline_definition is not None and self.today > deadline:
                         delay = (self.today - deadline).days
                         severity = Severity.BLACK if delay > 365 else Severity.RED
                         period_value = (
@@ -2548,11 +2592,6 @@ class NLCRuleEngine:
                             "calendar months"
                             if deadline_definition.deadline_unit in {"MONTH", "MONTHS"}
                             else "calendar days"
-                        )
-                        deadline_basis = (
-                            f"{period_value}_CALENDAR_MONTHS_FROM_INCORPORATION"
-                            if deadline_definition.deadline_unit in {"MONTH", "MONTHS"}
-                            else f"{period_value}_CALENDAR_DAYS_FROM_INCORPORATION"
                         )
                         self._add_flag(ComplianceFlag(
                             rule_id="AGM-001", flag_code="FIRST_AGM_DEFAULT",
@@ -2569,14 +2608,25 @@ class NLCRuleEngine:
                                 "delay_days": delay,
                                 "deadline": deadline.isoformat(),
                                 "deadline_anchor_event": deadline_definition.anchor_event,
-                                "deadline_period_value": deadline_definition.deadline_value or deadline_definition.deadline_days,
+                                "deadline_period_value": period_value,
                                 "deadline_period_unit": deadline_definition.deadline_unit,
+                                "deadline_basis": (
+                                    f"{period_value}_CALENDAR_MONTHS_FROM_INCORPORATION"
+                                    if (
+                                        deadline_definition.deadline_unit in {"MONTH", "MONTHS"}
+                                        and deadline_definition.anchor_event == "incorporation_date"
+                                    )
+                                    else (
+                                        f"{period_value}_{deadline_definition.deadline_unit}_FROM_"
+                                        f"{deadline_definition.anchor_event.upper()}"
+                                    )
+                                ),
                                 "statutory_period_months": (
                                     period_value
                                     if deadline_definition.deadline_unit in {"MONTH", "MONTHS"}
                                     else None
                                 ),
-                                "deadline_basis": deadline_basis,
+
                                 "incorporation_date": c.incorporation_date.isoformat(),
                             },
                         ))
@@ -3481,8 +3531,7 @@ class NLCRuleEngine:
                 event_type_resolved = True
             else:
                 # An unclassified but evidenced director event remains a
-                # non-scoring DIR-001 candidate; it must never be treated as
-                # an appointment or cessation breach.
+                # non-scoring candidate; it is not treated as an appointment.
                 rule_id = "DIR-001" if change.event_date is not None else None
                 event_type_resolved = False
             if (
@@ -3490,7 +3539,7 @@ class NLCRuleEngine:
                 or not change.event_date_verified
                 or not change.event_date_evidence_ref
             ):
-                if rule_id is not None:
+                if change.event_type in ("appointment", "resignation", "removal", "death") and rule_id is not None:
                     self._add_flag(ComplianceFlag(
                         rule_id=rule_id,
                         flag_code="DIRECTOR_EVENT_DATE_INSUFFICIENT_DATA",
@@ -3586,7 +3635,8 @@ class NLCRuleEngine:
                 ))
 
             if (
-                change.form_filed is False
+                rule_id is not None
+                and change.form_filed is False
                 and change.form_filed_verified
                 and bool(change.form_filed_evidence_ref)
                 and event_type_resolved
