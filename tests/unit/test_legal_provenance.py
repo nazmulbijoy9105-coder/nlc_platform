@@ -513,6 +513,10 @@ def test_legal_proposition_approval_writer_takes_exclusive_barrier_first():
     latest_revision_read = source.index("FROM public.legal_proposition_versions")
     assert exclusive_lock < latest_revision_read
     assert "nlc_lock_runtime_legal_propositions()" not in source
+    assert "str(primary_source_ref) not in {str(item) for item in source_refs}" in source
+    assert "candidate_author_id = payload.get(\"created_by\")" in source
+    assert '"created_by": str(candidate_author_id)' in source
+    assert '"approved_by": str(body.reviewer_id)' in source
 
 
 def test_deadline_registration_persists_normalized_source_bound_fields():
