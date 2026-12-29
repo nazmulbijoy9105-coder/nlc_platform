@@ -14,7 +14,7 @@ async def test_catalog_principal_can_load_deadline_registry_under_forced_rls(db)
 
     definitions = await load_deadline_registry(
         db,
-        as_of=date(2026, 12, 29),
+        as_of=date.today(),
         install_globally=False,
     )
 
