@@ -498,7 +498,19 @@ jobs:
           # First clean PostgreSQL database: historical bootstrap uses
           # per-revision commits, then only 0144–0148 is atomic, then all
           # later revisions use normal per-migration transactions.
+          # Atomic mode must refuse the wrong starting head and any other target.
+          if NLC_ATOMIC_MIGRATION_CHAIN=1 alembic upgrade 0148_director_event_date_provenance >/tmp/nlc-atomic-baseline.log 2>&1; then
+            echo "Atomic migration unexpectedly accepted an empty database"
+            exit 1
+          fi
+          grep -F "Atomic release mode requires exact database baseline" /tmp/nlc-atomic-baseline.log
           alembic upgrade 0144_revoke_audit_role_rls_helpers
+          if NLC_ATOMIC_MIGRATION_CHAIN=1 alembic upgrade head >/tmp/nlc-atomic-target.log 2>&1; then
+            echo "Atomic migration unexpectedly accepted a target beyond 0148"
+            exit 1
+          fi
+          grep -F "Atomic release mode requires target" /tmp/nlc-atomic-target.log
+          test "$(psql -h localhost -U nlc_test -d nlc_test -Atc 'SELECT version_num FROM public.alembic_version')" = "0144_revoke_audit_role_rls_helpers"
           NLC_ATOMIC_MIGRATION_CHAIN=1 alembic upgrade 0148_director_event_date_provenance
           env -u NLC_ATOMIC_MIGRATION_CHAIN alembic upgrade head
           env -u NLC_ATOMIC_MIGRATION_CHAIN alembic upgrade head
