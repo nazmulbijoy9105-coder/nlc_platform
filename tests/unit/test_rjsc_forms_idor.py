@@ -116,7 +116,7 @@ class TestMarkFormFiledBasics:
 
     @pytest.mark.asyncio
     async def test_filed_by_audit_trail_is_recorded(
-        self, api_client, db_filing, admin_headers, super_admin_headers, super_admin_token, db
+        self, api_client, db_filing, admin_headers, admin_token, db
     ):
         from app.core.security import decode_token
         payload = decode_token(admin_token)
@@ -163,7 +163,7 @@ class TestMarkFormFiledIDOR:
 
     @pytest.mark.asyncio
     async def test_verified_filing_requires_approved_same_company_receipt(
-        self, api_client, db_filing, admin_headers, admin_token, db
+        self, api_client, db_filing, admin_headers, admin_token, super_admin_headers, super_admin_token, db
     ):
         from app.core.security import decode_token
         from app.models.documents import Document
