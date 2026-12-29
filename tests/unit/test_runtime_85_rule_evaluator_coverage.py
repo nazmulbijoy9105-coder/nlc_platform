@@ -1,9 +1,8 @@
 """Exercise every registered rule through the real NLCRuleEngine.evaluate path.
 
 The seed/registry parser proves only that rule IDs are declared. This test
-requires every rule that can run for NLC's private-limited assessment path to be
-emitted by at least one deterministic CompanyProfile scenario. INC-007 is a
-public-company-only partial rule and is excluded by the product's scope guard.
+requires every IN_SCOPE_RJSC rule to be emitted by a deterministic profile.
+PARTIAL rules remain inactive/informational and OUT_OF_SCOPE rules are excluded.
 """
 from __future__ import annotations
 
@@ -11,7 +10,7 @@ import pytest
 
 import app.rule_engine.engine as engine_module
 from app.rule_engine.engine import NLCRuleEngine
-from scripts.seed_rules import ILRMF_RULES
+from canonical_architecture.rjsc_scope import RJSC_IN_SCOPE_RULE_IDS
 from tools.engine_introspection import profiles, today
 
 
@@ -22,7 +21,7 @@ def test_all_private_limited_rules_are_emitted_by_runtime_evaluator() -> None:
     # Keep the production legal-score release gate closed. This test exercises
     # evaluator visibility only; it does not synthesize legal approvals.
     assert engine_module.legal_score_is_released() is False
-    expected = {rule["rule_id"] for rule in ILRMF_RULES} - {"INC-007"}
+    expected = set(RJSC_IN_SCOPE_RULE_IDS)
     emitted_by: dict[str, set[str]] = {}
 
     for profile_name, profile in profiles.items():
