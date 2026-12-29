@@ -56,8 +56,13 @@ def test_85_rule_catalogue_matches_source_review_register_and_engine_allowlist()
         for rule_id, _status, score_eligible in register_rows
         if score_eligible == "true"
     }
-    assert set(engine_module.PRODUCT_SCORING_RULE_IDS) == score_eligible_ids
-    assert set(engine_module.VERIFIED_RULE_IDS) == approved_ids
+    # Product evaluation candidates are not legal approvals or released
+    # scoring eligibility. No rule is score-eligible until every persisted
+    # per-rule approval and the global release gate are present.
+    assert not score_eligible_ids
+    assert not approved_ids
+    assert not engine_module.LEGAL_SCORE_RELEASED
+    assert not engine_module.VERIFIED_RULE_IDS
 
     for rule_id, status, score_eligible in register_rows:
         if rule_id in approved_ids:
