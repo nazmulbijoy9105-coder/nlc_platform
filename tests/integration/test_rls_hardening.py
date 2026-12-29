@@ -1356,9 +1356,9 @@ async def test_verified_rjsc_filing_and_receipt_are_immutable_through_runtime_ro
     from app.models.enums import DocumentType
     from app.models.rjsc_forms import RJSCFormFiling
 
-    # Seed as the authenticated SUPER_ADMIN actor so the trigger's signed
-    # runtime-identity binding is exercised even on the initial VERIFIED insert.
-    await set_rls_context(db, str(db_super_admin.id))
+    # Seed the receipt approval as its actual ADMIN_STAFF approver. The
+    # approval trigger binds the approver to this signed runtime principal.
+    await set_rls_context(db, str(db_user.id))
     document_id = uuid.uuid4()
     filing_id = uuid.uuid4()
     checksum = "a" * 64
@@ -1414,6 +1414,9 @@ async def test_verified_rjsc_filing_and_receipt_are_immutable_through_runtime_ro
     db.add(receipt)
     db.add(draft_receipt)
     await db.flush()
+
+    # The filing verifier is a distinct SUPER_ADMIN actor.
+    await set_rls_context(db, str(db_super_admin.id))
     db.add(filing)
     reported_filing = RJSCFormFiling(
         id=uuid.uuid4(),
