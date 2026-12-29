@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   rehearse:
-    # This job receives NEON_API_KEY. Run only on a trusted branch push
+    # Only the isolated Neon runner step receives credentials. Run on trusted branch events.
     # or a manual dispatch explicitly targeting that same branch; never on PRs.
     if: >-
       (github.event_name == 'workflow_dispatch' &&
@@ -48,6 +48,11 @@ jobs:
       - name: Validate the isolated fresh-install rehearsal
         run: python -m py_compile scripts/rehearse_neon_staging_fresh_install.py scripts/rehearse_neon_staging_upgrade.py alembic/env.py
       - name: Create disposable child, migrate to current head, and audit with read-only role
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NLC_MIGRATION_ROLE_PASSWORD: ${{ secrets.NLC_MIGRATION_ROLE_PASSWORD }}
+          NLC_AUDIT_ROLE_PASSWORD: ${{ secrets.NLC_AUDIT_ROLE_PASSWORD }}
+          NLC_APP_ROLE_PASSWORD: ${{ secrets.NLC_APP_ROLE_PASSWORD }}
         run: python scripts/rehearse_neon_staging_fresh_install.py
       - name: Run isolated 0144-to-0149 upgrade rehearsal
         env:
