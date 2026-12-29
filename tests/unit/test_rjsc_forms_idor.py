@@ -172,9 +172,6 @@ class TestMarkFormFiledIDOR:
 
         payload = decode_token(super_admin_token)
         reviewer_id = uuid.UUID(payload.get("user_id") or payload.get("sub"))
-        # The DB-side approval trigger binds approved_by to the signed actor.
-        await set_rls_context(db, str(reviewer_id))
-
         reported = await api_client.patch(
             f"/api/v1/rjsc-forms/{db_filing.id}/filed",
             json={"filed_date": "2026-12-01", "rjsc_receipt_number": "RJSC-2026-001"},
@@ -182,6 +179,11 @@ class TestMarkFormFiledIDOR:
         )
         assert reported.status_code == 200
         assert reported.json()["filing_status"] == "REPORTED_FILED"
+
+        # The PATCH request uses the shared test session and resets its signed
+        # actor context. Re-establish the reviewer identity after that request,
+        # on the exact transaction that inserts the approved receipt.
+        await set_rls_context(db, str(reviewer_id))
 
         receipt = Document(
             company_id=uuid.UUID(str(db_filing.company_id)),
