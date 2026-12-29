@@ -8,7 +8,7 @@ AI Constitution Article 2: NID/passport data encrypted at application layer.
 """
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import TYPE_CHECKING
 
 from sqlalchemy import select, update
@@ -69,18 +69,26 @@ class DirectorService(BaseService[Director]):
         is_chairman: bool = False,
         shares_held: int = 0,
         appointment_filed_date: date | None = None,
+        appointment_date_verified: bool = False,
+        appointment_date_evidence_ref: str | None = None,
+        appointment_date_verified_by: uuid.UUID | None = None,
     ) -> Director:
         """
         Record a director appointment.
         Auto-calculates filing delay (Section 115 CA 1994: file within 14 days).
         """
+        if appointment_date_verified and (
+            not appointment_date_evidence_ref
+            or not appointment_date_evidence_ref.strip()
+            or appointment_date_verified_by is None
+        ):
+            raise ValueError(
+                "verified appointment dates require a fact-evidence reference and reviewer"
+            )
+        # Filing timeliness is evaluated only by the source-linked deadline
+        # engine. Do not calculate a fixed 14-day period in this CRUD service.
         delay_days = 0
         filing_delayed = False
-        if appointment_filed_date:
-            deadline = appointment_date + timedelta(days=14)
-            if appointment_filed_date > deadline:
-                delay_days = (appointment_filed_date - deadline).days
-                filing_delayed = True
 
         director = await self.create(
             company_id=company_id,
@@ -91,6 +99,10 @@ class DirectorService(BaseService[Director]):
             nationality=nationality,
             address=address,
             appointment_date=appointment_date,
+            appointment_date_verified=appointment_date_verified,
+            appointment_date_evidence_ref=appointment_date_evidence_ref,
+            appointment_date_verified_at=(datetime.now(UTC) if appointment_date_verified else None),
+            appointment_date_verified_by=appointment_date_verified_by,
             appointment_filed_date=appointment_filed_date,
             appointment_filing_delayed=filing_delayed,
             appointment_delay_days=delay_days,
@@ -118,6 +130,9 @@ class DirectorService(BaseService[Director]):
         departure_type: DirectorStatus,  # RESIGNED | REMOVED | DECEASED
         departure_date: date,
         departure_filed_date: date | None = None,
+        departure_date_verified: bool = False,
+        departure_date_evidence_ref: str | None = None,
+        departure_date_verified_by: uuid.UUID | None = None,
     ) -> Director | None:
         """
         Record a director's departure.
@@ -127,21 +142,28 @@ class DirectorService(BaseService[Director]):
         if not director:
             return None
 
+        if departure_date_verified and (
+            not departure_date_evidence_ref
+            or not departure_date_evidence_ref.strip()
+            or departure_date_verified_by is None
+        ):
+            raise ValueError(
+                "verified departure dates require a fact-evidence reference and reviewer"
+            )
+        # The deadline engine owns source-linked filing periods. A missing
+        # filing date is not verified absence and cannot establish liability.
         delay_days = 0
         filing_delayed = False
-        if departure_filed_date:
-            deadline = departure_date + timedelta(days=14)  # Section 115: 14 days
-            if departure_filed_date > deadline:
-                delay_days = (departure_filed_date - deadline).days
-                filing_delayed = True
-
-        # Still liable if departure not filed with RJSC
-        still_liable = departure_filed_date is None
+        still_liable = False
 
         updated = await self.update_instance(
             director,
             director_status=departure_type,
             departure_date=departure_date,
+            departure_date_verified=departure_date_verified,
+            departure_date_evidence_ref=departure_date_evidence_ref,
+            departure_date_verified_at=(datetime.now(UTC) if departure_date_verified else None),
+            departure_date_verified_by=departure_date_verified_by,
             departure_filed_date=departure_filed_date,
             departure_filing_delayed=filing_delayed,
             departure_delay_days=delay_days,
