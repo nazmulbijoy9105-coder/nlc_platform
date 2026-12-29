@@ -1926,7 +1926,7 @@ class TestUntestedRules:
         with open("app/rule_engine/engine.py", encoding="utf-8") as f:
             engine_content = f.read()
         engine_rules = set(re.findall(r'rule_id="([^"]+)"', engine_content))
-        tested_rules = set(re.findall(r'assert_flag_triggered\([^)]+, "([^"]+)"\)', test_content))
+        tested_rules = set(re.findall(r'(?:assert_flag_triggered|assert_flag_not_triggered)\([^)]+, "([^"]+)"\)', test_content))
         untested = engine_rules - tested_rules
         print(f"\n  Engine: {len(engine_rules)} rules, Tests: {len(tested_rules)} rules")
         if untested:
