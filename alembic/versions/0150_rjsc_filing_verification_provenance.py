@@ -110,6 +110,12 @@ def upgrade() -> None:
         )
     )
     op.create_check_constraint(
+        "ck_rjsc_form_filing_status",
+        "rjsc_form_filings",
+        "filing_status IN ('PENDING', 'REPORTED_FILED', 'VERIFIED_FILED', 'OVERDUE')",
+        schema="public",
+    )
+    op.create_check_constraint(
         "ck_rjsc_form_verified_filing_provenance",
         "rjsc_form_filings",
         "filing_status <> 'VERIFIED_FILED' OR ("
