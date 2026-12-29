@@ -83,7 +83,10 @@ def test_authority_capture_metadata_is_cleared_when_mapping_is_removed():
     assert authority["source_hash_status"] == "SOURCE_NOT_ARCHIVED"
     for field in CAPTURE_FIELDS:
         assert field not in authority
-        assert field not in authority["source_references"]
+        if field == "source_capture_status":
+            assert authority["source_references"][field] == "SOURCE_NOT_ARCHIVED"
+        else:
+            assert field not in authority["source_references"]
 
 
 def test_workpack_capture_artifact_and_workflow_metadata_refresh_and_clear():
