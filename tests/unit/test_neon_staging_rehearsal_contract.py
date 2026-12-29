@@ -39,8 +39,11 @@ def test_0144_to_0150_upgrade_rehearsal_uses_one_atomic_migration_transaction():
     )
     assert 'NLC_ATOMIC_MIGRATION_CHAIN' in env
     assert 'transaction_per_migration=not _atomic_release_migration_chain(connection)' in env
+    assert 'revisions != ["0144_revoke_audit_role_rls_helpers"]' in env
+    assert "Atomic release migration is permitted only from the exact 0144 baseline" in env
     assert 'os.environ["NLC_ATOMIC_MIGRATION_CHAIN"] = "1"' in upgrade
     assert '"NLC_ATOMIC_MIGRATION_CHAIN"' in upgrade
+    assert 'EXPECTED_HEAD = "0150_catalog_rls_and_private_member_gate"' in upgrade
 
 
 def test_neon_fresh_install_and_upgrade_reject_nonempty_parent_children():
