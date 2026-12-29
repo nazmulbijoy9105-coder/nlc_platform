@@ -318,9 +318,8 @@ class TestAGMRules:
             auditor_reappointment_evidence_ref="AGM-MINUTES-TEST",
         )
         output = rule_engine.evaluate(profile)
-        flag = next(f for f in output.flags if f.rule_id == "AUD-004")
-        assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
-        assert flag.score_impact == 0
+        assert_flag_not_triggered(output, "AUD-004")
+        assert "AUD-004" not in engine_module.RJSC_IN_SCOPE_RULE_IDS
 
 
     def test_AGM006_no_trigger_when_auditor_reappointed(self, rule_engine, build_profile):
@@ -366,7 +365,6 @@ class TestAuditRules:
 
     def test_AUD001_late_appointment_is_detected_even_when_appointed(self, rule_engine, build_profile):
         registration_date = date(2025, 1, 31)
-        deadline = date(2025, 2, 28)
         profile = build_profile(
             incorporation_date=registration_date,
             first_auditor_appointed=True,
