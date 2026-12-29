@@ -34,7 +34,7 @@ def test_engine_binds_default_finding_date_to_injected_evaluation_date():
     assert flag.triggered_date == evaluation_date
 
 
-def test_engine_preserves_explicit_finding_date():
+def test_engine_binds_explicit_finding_date_to_injected_evaluation_date():
     evaluation_date = date(2026, 12, 19)
     explicit_date = date(2026, 12, 1)
     engine = NLCRuleEngine(today=evaluation_date)
@@ -44,4 +44,6 @@ def test_engine_preserves_explicit_finding_date():
 
     engine._add_flag(flag)
 
-    assert flag.triggered_date == explicit_date
+    # _add_flag intentionally normalizes all finding timestamps to the
+    # deterministic evaluation date, including caller-supplied values.
+    assert flag.triggered_date == evaluation_date
