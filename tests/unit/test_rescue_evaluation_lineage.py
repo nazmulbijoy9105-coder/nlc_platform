@@ -11,8 +11,20 @@ from app.services.rescue_service import RescueService
 
 def _fixture_lineage():
     outcomes = [{"rule_id": "AGM-001", "findings": [{"outcome_state": "VIOLATION"}]}]
-    evidence = [{"fact_key": "incorporation_date", "value": "2020-01-01"}]
-    proposition_hash = "a" * 64
+    proposition_trace = {
+        "record_type": "LEGAL_TEMPORAL_SELECTION_AUDIT",
+        "rule_id": "AGM-001",
+        "status": "SELECTED",
+        "event_date": "2020-01-01",
+    }
+    evidence = [
+        {"fact_key": "incorporation_date", "value": "2020-01-01"},
+        proposition_trace,
+    ]
+    proposition_hash = hashlib.sha256(json.dumps(
+        [proposition_trace], sort_keys=True, separators=(",", ":"),
+        ensure_ascii=False, default=str,
+    ).encode("utf-8")).hexdigest()
     evidence_hash = hashlib.sha256(
         json.dumps(evidence, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
     ).hexdigest()
