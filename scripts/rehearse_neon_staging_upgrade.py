@@ -51,12 +51,30 @@ def _request(method: str, url: str, payload: dict | None = None) -> dict:
             "Content-Type": "application/json",
         },
     )
-    try:
-        with urlopen(request, timeout=45) as response:
-            raw = response.read()
-    except (HTTPError, URLError, TimeoutError) as exc:
-        raise RuntimeError(f"Neon API {method} request failed: {type(exc).__name__}") from exc
-    return json.loads(raw.decode("utf-8")) if raw else {}
+    retryable_method = method.upper() in {"GET", "DELETE"}
+    last_error: Exception | None = None
+    for attempt in range(3 if retryable_method else 1):
+        try:
+            with urlopen(request, timeout=45) as response:
+                raw = response.read()
+            return json.loads(raw.decode("utf-8")) if raw else {}
+        except HTTPError as exc:
+            if method.upper() == "DELETE" and exc.code == 404:
+                return {}
+            last_error = exc
+            if not retryable_method or exc.code not in {408, 429, 500, 502, 503, 504}:
+                break
+        except (URLError, TimeoutError) as exc:
+            last_error = exc
+            if not retryable_method:
+                break
+        if attempt < 2:
+            time.sleep(min(2 ** attempt, 4))
+    assert last_error is not None
+    raise RuntimeError(
+        f"Neon API {method} request failed after bounded retry: "
+        f"{type(last_error).__name__}"
+    ) from last_error
 
 
 def _connection_uri(branch_id: str, endpoint_id: str, role_name: str) -> str:
