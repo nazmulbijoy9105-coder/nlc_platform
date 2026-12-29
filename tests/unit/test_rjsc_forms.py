@@ -244,6 +244,135 @@ class TestRJSCForms:
             ))
         db.execute.assert_not_called()
 
+    def test_reported_filing_cannot_be_re_reported_or_replace_reporter(self):
+        from types import SimpleNamespace
+        from app.services.rjsc_form_service import RJSCFormService
+
+        original_reporter = str(uuid.uuid4())
+        filing = SimpleNamespace(
+            company_id=str(uuid.uuid4()),
+            filing_status="REPORTED_FILED",
+            filed_date=date(2026, 12, 1),
+            filed_by=original_reporter,
+            rjsc_receipt_number="ORIGINAL-RECEIPT",
+            notes=None,
+        )
+        service = RJSCFormService(Mock())
+        service.get_by_id = AsyncMock(return_value=filing)
+        service.require_private_limited_company = AsyncMock(return_value=Mock())
+
+        with pytest.raises(ValueError, match="reported filing is immutable"):
+            asyncio.run(service.mark_filed(
+                form_id=str(uuid.uuid4()),
+                filed_date=date(2026, 12, 2),
+                rjsc_receipt_number="REPLACEMENT-RECEIPT",
+                filed_by=str(uuid.uuid4()),
+            ))
+        assert filing.filed_by == original_reporter
+        assert filing.rjsc_receipt_number == "ORIGINAL-RECEIPT"
+
+    def test_reporter_cannot_approve_receipt_used_for_filing_verification(self):
+        from types import SimpleNamespace
+        from datetime import datetime, timezone
+        from app.services.rjsc_form_service import RJSCFormService
+
+        reporter = uuid.uuid4()
+        reviewer = uuid.uuid4()
+        filing = SimpleNamespace(
+            company_id=str(uuid.uuid4()),
+            filing_status="REPORTED_FILED",
+            filed_by=str(reporter),
+            filed_date=date(2026, 12, 1),
+        )
+        document = SimpleNamespace(
+            document_type="STATUTORY_NOTICE",
+            checksum_sha256="a" * 64,
+            s3_key="receipts/one.pdf",
+            file_size_bytes=100,
+            ai_generated=False,
+            human_approved=True,
+            approved_by=reporter,
+            approved_at=datetime(2026, 12, 1, tzinfo=timezone.utc),
+        )
+        db = Mock()
+        db.execute = AsyncMock(return_value=Mock(
+            scalar_one_or_none=Mock(return_value=document)
+        ))
+        service = RJSCFormService(db)
+        service.get_by_id = AsyncMock(return_value=filing)
+        service.require_private_limited_company = AsyncMock(return_value=Mock())
+
+        with pytest.raises(ValueError, match="reporter cannot approve"):
+            asyncio.run(service.verify_filed(
+                form_id=str(uuid.uuid4()),
+                evidence_document_id=str(uuid.uuid4()),
+                verified_by=str(reviewer),
+            ))
+
+    def test_receipt_approver_cannot_also_verify_and_approval_must_not_precede_filing(self):
+        from types import SimpleNamespace
+        from datetime import datetime, timezone
+        from app.services.rjsc_form_service import RJSCFormService
+
+        reviewer = uuid.uuid4()
+        filing = SimpleNamespace(
+            company_id=str(uuid.uuid4()),
+            filing_status="REPORTED_FILED",
+            filed_by=str(uuid.uuid4()),
+            filed_date=date(2026, 12, 2),
+        )
+        document = SimpleNamespace(
+            document_type="STATUTORY_NOTICE",
+            checksum_sha256="b" * 64,
+            s3_key="receipts/two.pdf",
+            file_size_bytes=100,
+            ai_generated=False,
+            human_approved=True,
+            approved_by=reviewer,
+            approved_at=datetime(2026, 12, 3, tzinfo=timezone.utc),
+        )
+        db = Mock()
+        db.execute = AsyncMock(return_value=Mock(
+            scalar_one_or_none=Mock(return_value=document)
+        ))
+        service = RJSCFormService(db)
+        service.get_by_id = AsyncMock(return_value=filing)
+        service.require_private_limited_company = AsyncMock(return_value=Mock())
+
+        with pytest.raises(ValueError, match="approver cannot independently verify"):
+            asyncio.run(service.verify_filed(
+                form_id=str(uuid.uuid4()),
+                evidence_document_id=str(uuid.uuid4()),
+                verified_by=str(reviewer),
+            ))
+
+        document.approved_by = uuid.uuid4()
+        document.approved_at = datetime(2026, 12, 1, tzinfo=timezone.utc)
+        with pytest.raises(ValueError, match="approved on or after"):
+            asyncio.run(service.verify_filed(
+                form_id=str(uuid.uuid4()),
+                evidence_document_id=str(uuid.uuid4()),
+                verified_by=str(uuid.uuid4()),
+            ))
+
+    def test_receipt_document_is_unique_to_one_filing_in_model_and_migration(self):
+        from app.models.rjsc_forms import RJSCFormFiling
+
+        constraints = {
+            constraint.name
+            for constraint in RJSCFormFiling.__table__.constraints
+        }
+        assert "uq_rjsc_form_filing_evidence_document" in constraints
+
+        migration = (
+            Path(__file__).resolve().parents[2]
+            / "alembic"
+            / "versions"
+            / "0150_rjsc_filing_verification_provenance.py"
+        ).read_text(encoding="utf-8")
+        assert "op.create_unique_constraint(" in migration
+        assert '"uq_rjsc_form_filing_evidence_document"' in migration
+
     def test_database_migration_enforces_private_limited_scope_and_status_provenance(self):
         migration = (
             Path(__file__).resolve().parents[2]
