@@ -3,6 +3,7 @@
 import asyncio
 import uuid
 from datetime import date
+from pathlib import Path
 from unittest.mock import AsyncMock, Mock
 
 import pytest
@@ -242,3 +243,18 @@ class TestRJSCForms:
                 verified_by=actor,
             ))
         db.execute.assert_not_called()
+
+    def test_database_migration_enforces_private_limited_scope_and_status_provenance(self):
+        migration = (
+            Path(__file__).resolve().parents[2]
+            / "alembic"
+            / "versions"
+            / "0150_rjsc_filing_verification_provenance.py"
+        ).read_text(encoding="utf-8")
+        assert "trg_rjsc_form_private_limited_company" in migration
+        assert "trg_company_type_rjsc_filing_boundary" in migration
+        assert "company_type::text IS DISTINCT FROM 'PRIVATE_LIMITED'" in migration
+        assert "ck_rjsc_form_filing_status" in migration
+        assert "ck_rjsc_form_verified_filing_provenance" in migration
+        assert "legacy_unverified_due_date = due_date" in migration
+        assert "filing_status = 'REPORTED_FILED'" in migration
