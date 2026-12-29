@@ -1132,6 +1132,7 @@ class TestEscalationRules:
         monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
         monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", controlled_ids)
         monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", controlled_ids)
+        monkeypatch.setattr(engine_module, "persisted_scoring_approval_snapshot_complete", lambda _company: False)
         output = rule_engine.evaluate(black_band_profile)
         # ESC-002 or ESC-003 should force BLACK
         has_black_override = any(
@@ -1197,6 +1198,7 @@ class TestEscalationRules:
         monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
         monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", controlled_ids)
         monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", controlled_ids)
+        monkeypatch.setattr(engine_module, "persisted_scoring_approval_snapshot_complete", lambda _company: False)
         output = rule_engine.evaluate(profile)
 
         # ESC-003 is an escalation marker, not a score-bearing finding.
@@ -1255,8 +1257,9 @@ class TestScoreBanding:
         assert output.score_breakdown.final_score <= 100
 
     def test_score_is_withheld_without_persisted_legal_authority(
-        self, rule_engine, black_band_profile
+        self, monkeypatch, rule_engine, black_band_profile
     ):
+        monkeypatch.setattr(engine_module, "persisted_scoring_approval_snapshot_complete", lambda _company: False)
         output = rule_engine.evaluate(black_band_profile)
         assert output.score_breakdown.final_score is None
         assert output.score_breakdown.risk_band != Severity.BLACK
