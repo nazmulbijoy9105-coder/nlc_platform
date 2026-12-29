@@ -854,9 +854,16 @@ async def record_legal_proposition_approval(
         "approved_at": now.isoformat(),
         "expires_at": body.expires_at.astimezone(timezone.utc).isoformat(),
     })
+    candidate_author_id = payload.get("created_by")
+    if not candidate_author_id:
+        raise HTTPException(
+            409,
+            "The proposition candidate has no preserved author identity; independent approval is unavailable.",
+        )
     auth_payload = {
         **payload,
-        "created_by": str(current_user.id),
+        # Keep the original proposition author distinct from the approval recorder.
+        "created_by": str(candidate_author_id),
         "authority": authority,
         "temporal_versions": temporal_versions,
         "adjudication": adjudication,
