@@ -2848,6 +2848,57 @@ class NLCRuleEngine:
         # ordinary general meeting in the calendar year. last_agm_date is not
         # a safe substitute: it may be a later meeting or a prior-year event.
         verified = set(getattr(c, "verified_fact_keys", ()) or ())
+        # Reported backlog is a non-scoring review signal and is independent
+        # of the Section 36 applicability determination used by AR-001. Keep it
+        # visible even when share-capital evidence is unresolved; never infer a
+        # statutory default or strike-off consequence from the count alone.
+        if c.unfiled_returns_count is not None and c.unfiled_returns_count >= 2:
+            self._add_flag(ComplianceFlag(
+                rule_id="AR-002",
+                flag_code="ANNUAL_RETURN_BACKLOG_REVIEW_REQUIRED",
+                severity=Severity.NOT_EVALUATED,
+                score_impact=0,
+                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                description=(
+                    f"{c.unfiled_returns_count} annual returns are reported outstanding. "
+                    "This is an internal review signal only; backlog alone does not "
+                    "establish Registrar strike-off, dissolution or director liability."
+                ),
+                statutory_basis=(
+                    "Section 36 and Schedule X (annual-return duty); Section 346 "
+                    "governs a separate Registrar strike-off procedure."
+                ),
+                state=RuleState.REQUIRES_LAWYER_JUDGMENT,
+                eval_state="UNKNOWN",
+                is_black_override=False,
+                escalation_pending=True,
+                detail={"unfiled_count": c.unfiled_returns_count},
+            ))
+
+        if c.unfiled_returns_count is not None and c.unfiled_returns_count >= 3:
+            self._add_flag(ComplianceFlag(
+                rule_id="AR-003",
+                flag_code="ANNUAL_RETURN_BACKLOG_REVIEW_REQUIRED",
+                severity=Severity.NOT_EVALUATED,
+                score_impact=0,
+                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                description=(
+                    f"{c.unfiled_returns_count} annual returns are reported outstanding. "
+                    "A three-year backlog does not itself prove that RJSC has begun "
+                    "Section 346 proceedings, that the company is dissolved, or that "
+                    "a director has incurred a separate penalty."
+                ),
+                statutory_basis=(
+                    "Section 36 and Schedule X (annual-return duty); Section 346 "
+                    "requires separate Registrar grounds and statutory notice steps."
+                ),
+                state=RuleState.REQUIRES_LAWYER_JUDGMENT,
+                eval_state="UNKNOWN",
+                is_black_override=False,
+                escalation_pending=True,
+                detail={"unfiled_count": c.unfiled_returns_count},
+            ))
+
         share_capital_verified = (
             "has_share_capital" in verified
             and self._fact_has_evidence_context(c, "has_share_capital")
@@ -3190,53 +3241,6 @@ class NLCRuleEngine:
                     state=RuleState.CONTRADICTORY,
                     eval_state="UNKNOWN",
                 ))
-
-        if c.unfiled_returns_count is not None and c.unfiled_returns_count >= 2:
-            self._add_flag(ComplianceFlag(
-                rule_id="AR-002",
-                flag_code="ANNUAL_RETURN_BACKLOG_REVIEW_REQUIRED",
-                severity=Severity.NOT_EVALUATED,
-                score_impact=0,
-                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                description=(
-                    f"{c.unfiled_returns_count} annual returns are reported outstanding. "
-                    "This is an internal review signal only; backlog alone does not "
-                    "establish Registrar strike-off, dissolution or director liability."
-                ),
-                statutory_basis=(
-                    "Section 36 and Schedule X (annual-return duty); Section 346 "
-                    "governs a separate Registrar strike-off procedure."
-                ),
-                state=RuleState.REQUIRES_LAWYER_JUDGMENT,
-                eval_state="UNKNOWN",
-                is_black_override=False,
-                escalation_pending=True,
-                detail={"unfiled_count": c.unfiled_returns_count},
-            ))
-
-        if c.unfiled_returns_count is not None and c.unfiled_returns_count >= 3:
-            self._add_flag(ComplianceFlag(
-                rule_id="AR-003",
-                flag_code="ANNUAL_RETURN_BACKLOG_REVIEW_REQUIRED",
-                severity=Severity.NOT_EVALUATED,
-                score_impact=0,
-                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                description=(
-                    f"{c.unfiled_returns_count} annual returns are reported outstanding. "
-                    "A three-year backlog does not itself prove that RJSC has begun "
-                    "Section 346 proceedings, that the company is dissolved, or that "
-                    "a director has incurred a separate penalty."
-                ),
-                statutory_basis=(
-                    "Section 36 and Schedule X (annual-return duty); Section 346 "
-                    "requires separate Registrar grounds and statutory notice steps."
-                ),
-                state=RuleState.REQUIRES_LAWYER_JUDGMENT,
-                eval_state="UNKNOWN",
-                is_black_override=False,
-                escalation_pending=True,
-                detail={"unfiled_count": c.unfiled_returns_count},
-            ))
 
         if c.annual_return_filed and c.annual_return_content_complete is False:
             verified = set(getattr(c, "verified_fact_keys", ()) or ())
