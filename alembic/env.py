@@ -406,6 +406,7 @@ def preflight_historical_evidence_schema(connection: Connection) -> None:
 
 def do_run_migrations(connection: Connection) -> None:
     """Configure and run migrations using live connection."""
+    connection.execute(text("SET ROLE nlc_migration_owner"))
     context.configure(
         connection=connection,
         target_metadata=target_metadata,
