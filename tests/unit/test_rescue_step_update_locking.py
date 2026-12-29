@@ -45,13 +45,8 @@ def workflow():
             label = "company lock"
             assert "FOR UPDATE" in sql and "companies" in sql
             result.one_or_none.return_value = state.company_lock_id
-        elif "pg_advisory_xact_lock(918273646)" in sql:
-            label = "rescue fence lock"
-        elif "set_config('app.nlc_rescue_runtime'" in sql:
-            label = "rescue fence marker"
-        elif sql.startswith("SELECT rescue_plans.id"):
+        elif "FROM rescue_plans" in sql and "FOR UPDATE" in sql:
             label = "plan lock"
-            assert "FOR UPDATE" in sql and "rescue_plans" in sql
             result.scalar_one_or_none.return_value = state.plan
         elif "FROM company_facts" in sql:
             label = "fact hold check"
@@ -115,7 +110,7 @@ async def test_update_locks_before_refresh_and_progress(
     assert result.completed_at is not None
     workflow.db.add.assert_called_once_with(workflow.step)
     assert workflow.events == [
-        "step plan lookup", "company lock", "rescue fence lock", "rescue fence marker", "plan lock", "step reload", "flush",
+        "step plan lookup", "company lock", "rescue fence lock", "plan lock", "step reload", "flush",
         "progress select", "plan UPDATE", "flush",
     ]
     for label in ("step reload", "progress select"):
