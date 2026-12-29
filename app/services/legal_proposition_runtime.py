@@ -17,8 +17,8 @@ from canonical_architecture.legal_proposition import (
     EvidenceLink,
     QualifiedLegalProposition,
     TemporalQualification,
-    QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
 )
+from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
 
 
 def _as_date(value: Any) -> date | None:
@@ -68,10 +68,14 @@ def _build_proposition(
         official_uri=authority_data.get("official_uri"),
         source_record_ids=tuple(str(x) for x in authority_data.get("source_record_ids", [])),
         source_sha256=authority_data.get("source_sha256"),
-        authentication_status=(
-            "VERIFIED_PRIMARY_SOURCE" if source_verified
-            else str(authority_data.get("authentication_status") or "UNVERIFIED")
+        # A matching SHA-256 and source-record join prove byte integrity and
+        # provenance only. They do not authenticate the instrument or its legal
+        # authority; that status must come from the separately adjudicated record.
+        authentication_status=str(
+            authority_data.get("authentication_status") or "UNVERIFIED"
         ),
+        mapping_id=(str(authority_data.get("mapping_id")) if authority_data.get("mapping_id") else None),
+        provision_citation=(str(authority_data.get("provision_citation")) if authority_data.get("provision_citation") else None),
     )
     temporal = TemporalQualification(
         publication_date=_as_date(temporal_data.get("publication_date")),
@@ -112,8 +116,81 @@ def _build_proposition(
     )
 
 
+async def acquire_runtime_legal_proposition_snapshot(session: AsyncSession) -> bool:
+    """Acquire the transaction-wide barrier or return a fail-closed timeout.
+
+    The database function returns False only after rolling back its partial
+    lock attempt and setting a marker that permits scoreless NOT_RELEASED
+    persistence. Preserve the caller's configured timeout in either case.
+    """
+    # The SECURITY DEFINER database function owns the bounded lock attempt,
+    # catches PostgreSQL lock_not_available inside a subtransaction, records
+    # the transaction-bound timeout marker, and restores the caller's timeout.
+    # Do not impose a second client-side timeout: it can cancel the function
+    # before its fail-closed marker is written.
+    result = await session.execute(
+        text("SELECT public.nlc_lock_runtime_legal_propositions()")
+    )
+    return result.scalar_one() is True
+
+
+async def _source_authentication_is_current(
+    session: AsyncSession, payload: dict[str, Any]
+) -> bool:
+    """Require separately recorded, current source authentication for every artifact.
+
+    Proposition JSON labels and byte hashes are not trusted as authentication.
+    A latest append-only database record must authenticate the exact source/hash,
+    and its authenticator must differ from the source creator, legal reviewer
+    and reviewer-qualification verifier.
+    """
+    authority = payload.get("authority") or {}
+    adjudication = payload.get("adjudication") or {}
+    pairs: set[tuple[str, str]] = set()
+    authority_hash = str(authority.get("source_sha256") or "").lower()
+    for source_ref in authority.get("source_record_ids") or []:
+        if source_ref and authority_hash:
+            pairs.add((str(source_ref), authority_hash))
+    for version in payload.get("temporal_versions") or []:
+        if not isinstance(version, dict):
+            return False
+        source_ref = str(version.get("source_record_id") or "")
+        digest = str(version.get("source_sha256") or "").lower()
+        if not source_ref or not digest:
+            return False
+        pairs.add((source_ref, digest))
+    if not pairs:
+        return False
+
+    blocked_actor_ids = {
+        "source_creator_id": str(payload.get("created_by") or ""),
+        "legal_reviewer_id": str(adjudication.get("reviewer_id") or ""),
+        "qualification_verifier_id": str(
+            adjudication.get("reviewer_qualification_verified_by") or ""
+        ),
+    }
+    for source_ref, digest in sorted(pairs):
+        result = await session.execute(
+            text(
+                "SELECT public.nlc_is_legal_source_artifact_authenticated("
+                ":source_ref, :digest, :source_creator_id, "
+                ":legal_reviewer_id, :qualification_verifier_id)"
+            ),
+            {
+                "source_ref": source_ref,
+                "digest": digest,
+                **blocked_actor_ids,
+            },
+        )
+        if result.scalar_one() is not True:
+            return False
+    return True
+
+
 async def load_runtime_legal_propositions(
     session: AsyncSession,
+    *,
+    lock_acquired: bool = False,
 ) -> tuple[dict[str, QualifiedLegalProposition], frozenset[str]]:
     """Return latest DB revisions over candidate defaults and verified reviewers.
 
@@ -121,8 +198,19 @@ async def load_runtime_legal_propositions(
     it is a candidate/review-required revision. Thus a later unapproved revision
     blocks an older approved revision instead of silently falling back to it.
     """
-    registry = dict(QUALIFIED_LEGAL_PROPOSITION_REGISTRY)
+    # Persisted rows are the only runtime propositions. The Python catalogue
+    # supplies identities for rejecting unknown database rows; it must never
+    # fill missing or malformed persisted revisions.
+    registry: dict[str, QualifiedLegalProposition] = {}
+    known_rule_ids = frozenset(STATUTORY_RULE_REGISTRY)
     reviewer_ids: set[str] = set()
+    # Compliance evaluation acquires this barrier before entering its
+    # SAVEPOINT so a failed proposition SELECT cannot release the compatibility
+    # marker or permit a stale pre-upgrade writer to commit.
+    if not lock_acquired:
+        lock_acquired = await acquire_runtime_legal_proposition_snapshot(session)
+        if not lock_acquired:
+            return {}, frozenset()
     result = await session.execute(
         text(
             "SELECT proposition, reviewer_qualification_verified, "
@@ -135,10 +223,13 @@ async def load_runtime_legal_propositions(
         if not isinstance(payload, dict):
             continue
         rule_id = str(payload.get("rule_id") or "")
-        if rule_id not in registry:
+        if rule_id not in known_rule_ids:
             continue
         reviewer_verified = row["reviewer_qualification_verified"] is True
-        source_verified = row["source_artifacts_verified"] is True
+        source_verified = (
+            row["source_artifacts_verified"] is True
+            and await _source_authentication_is_current(session, payload)
+        )
         try:
             proposition = _build_proposition(
                 payload,

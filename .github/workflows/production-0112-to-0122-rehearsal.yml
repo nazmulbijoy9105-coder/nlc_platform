@@ -12,7 +12,9 @@ concurrency:
 
 jobs:
   rehearse:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    # Archived: this script is pinned to the retired rapid-bonus project and
+    # its November 2026 backup. Use the winter-river 0146 rehearsal workflows.
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:

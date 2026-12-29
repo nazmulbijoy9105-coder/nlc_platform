@@ -94,13 +94,13 @@ class TestDirectorDisqualification:
         result = NLCRuleEngine().evaluate(c)
         flag = _flag_by_id(result, "DEF-001")
         assert flag is not None, "DEF-001 should fire with verified ground"
-        assert flag.severity == Severity.RED
-        assert flag.state == RuleState.NON_COMPLIANT
-        assert flag.eval_state == "VIOLATION"
+        assert flag.severity == Severity.NOT_EVALUATED
+        assert flag.state == RuleState.UNKNOWN
+        assert flag.eval_state == "UNKNOWN"
         assert flag.detail["candidate_severity"] == Severity.RED.value
         assert flag.detail["legal_validation_status"] == "PENDING_SOURCE_VERIFICATION_AND_OWNER_DISPOSITION"
         assert flag.is_black_override is False
-        assert flag.score_impact > 0
+        assert flag.score_impact == 0
         # P0 FIX: No "5 years" claim
         assert "5 years" not in (flag.description or "").lower()
         assert "Section 94" in (flag.statutory_basis or "")
@@ -193,8 +193,9 @@ class TestScoringEngine:
         result = NLCRuleEngine().evaluate(c)
         # Raw score reflects product-allowlisted findings; legal verification status
         # remains a separate audit field and does not control product scoring.
-        assert result.score_breakdown.raw_total <= 100
-        assert result.score_breakdown.raw_total >= 0
+        assert result.score_breakdown.raw_total is None
+        assert result.score_breakdown.final_score is None
+        assert result.score_breakdown.risk_band == Severity.NOT_EVALUATED
 
     def test_SCORE_002_unverified_black_no_override(self):
         """SCORE-002: Unverified BLACK rule does NOT trigger BLACK override from DEF-001."""
@@ -224,8 +225,9 @@ class TestScoringEngine:
         )
         result = NLCRuleEngine().evaluate(c)
         # Check that total deduction doesn't exceed category cap
-        assert result.score_breakdown.raw_total >= 0
-        assert result.score_breakdown.raw_total <= 100
+        assert result.score_breakdown.raw_total is None
+        assert result.score_breakdown.final_score is None
+        assert result.score_breakdown.risk_band == Severity.NOT_EVALUATED
 
     def test_SCORE_004_score_never_negative(self):
         """SCORE-004: Score reaches zero but never goes negative."""
@@ -245,9 +247,9 @@ class TestScoringEngine:
             }],
         )
         result = NLCRuleEngine().evaluate(c)
-        assert result.score_breakdown.final_score >= 0, \
-            "Score must never be negative"
-        assert result.score_breakdown.raw_total >= 0
+        assert result.score_breakdown.final_score is None
+        assert result.score_breakdown.raw_total is None
+        assert result.score_breakdown.risk_band == Severity.NOT_EVALUATED
 
 
 # ═══════════════════════════════════════════════════════════════════════

@@ -73,16 +73,19 @@ def test_partial_score_eligibility_is_rejected_even_when_one_rule_is_complete():
     assert any("partial score eligibility is forbidden" in error for error in errors)
 
 
-def test_scope_register_contains_26_out_of_scope_rules_and_adversarial_test():
-    from canonical_architecture.rjsc_scope import RJSC_OUT_OF_SCOPE_RULE_IDS
+def test_scope_register_contains_28_core_41_conditional_and_16_excluded_rules():
+    from canonical_architecture.rjsc_scope import RJSC_IN_SCOPE_RULE_IDS, RJSC_PARTIAL_RULE_IDS, RJSC_OUT_OF_SCOPE_RULE_IDS
 
     register = load("85_rule_consolidated_authority_register_v1.json")
-    assert len(RJSC_OUT_OF_SCOPE_RULE_IDS) == 26
-    assert register["scope_boundary"]["expected_out_of_scope_rule_count"] == 26
-    assert register["scope_boundary"]["expected_in_scope_rule_count"] == 59
-    assert register["scope_boundary"]["out_of_scope_rule_ids"] == sorted(
-        RJSC_OUT_OF_SCOPE_RULE_IDS
-    )
+    assert len(RJSC_IN_SCOPE_RULE_IDS) == 28
+    assert len(RJSC_PARTIAL_RULE_IDS) == 41
+    assert len(RJSC_OUT_OF_SCOPE_RULE_IDS) == 16
+    assert register["scope_boundary"]["expected_out_of_scope_rule_count"] == 16
+    assert register["scope_boundary"]["expected_in_scope_rule_count"] == 28
+    assert register["scope_boundary"]["expected_conditional_rule_count"] == 41
+    assert register["scope_boundary"]["out_of_scope_rule_ids"] == sorted(RJSC_OUT_OF_SCOPE_RULE_IDS)
+    assert register["scope_boundary"]["conditional_rule_ids"] == sorted(RJSC_PARTIAL_RULE_IDS)
+    assert register["scope_boundary"]["in_scope_rule_ids"] == sorted(RJSC_IN_SCOPE_RULE_IDS)
     test_file = ROOT / "tests/unit/test_rjsc_scope_registry.py"
     assert register["scope_boundary"]["runtime_invariance_test_name"] in (
         test_file.read_text(encoding="utf-8")
@@ -95,3 +98,21 @@ def test_source_snapshot_discrepancy_prevents_legal_completeness():
     assert register["source_reconciliation"]["discrepancy_resolved"] is False
     assert register["legal_release_authorized"] is False
     assert register["scoring_release_authorized"] is False
+
+
+def test_scope_source_completeness_does_not_require_individual_legal_approval_records():
+    from scripts.validate_85_rule_authority_register import assess_scope_source_completeness
+
+    register = load("85_rule_consolidated_authority_register_v1.json")
+    workpack = load("85_rule_source_and_evidence_workpack_v1.json")
+    hashes = load("85_rule_source_hash_register_v1.json")
+    for row in register["rules"]:
+        row["legal_review"] = {"status": "REVIEW_REQUIRED", "reviewer_id": None}
+        row["product_decision"] = {"status": "NOT_REVIEWED", "decision_owner": None}
+    result = assess_scope_source_completeness(register, workpack, hashes)
+    assert result["expected_rule_count"] == 28
+    assert result["complete"] is True
+    assert result["legal_approval_records_required"] is False
+    assert result["provision_text_locator_checks_required"] is True
+    assert result["legal_authenticity_established"] is False
+    assert result["scoring_release_authorized"] is False

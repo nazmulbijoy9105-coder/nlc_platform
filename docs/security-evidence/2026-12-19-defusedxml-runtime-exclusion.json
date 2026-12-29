@@ -1,0 +1,30 @@
+{
+  "finding": "Defusedxml 0.7.1 production licence-scope exclusion",
+  "recorded_at_utc": "2026-12-19",
+  "license": "PSFL",
+  "project_owner_approval": "NOT_GRANTED_FOR_PRODUCTION_RUNTIME",
+  "production_runtime": {
+    "manifest": "requirements-runtime.txt",
+    "defusedxml_present": false,
+    "py_serializable_present": false,
+    "cyclonedx_python_lib_present": false,
+    "boolean_py_present": false,
+    "dockerfile_install_source": "requirements-runtime.txt",
+    "dockerfile_install_mode": "--no-deps",
+    "build_assertion": "Dockerfile fails the production image build if defusedxml, serializable, cyclonedx, or boolean import modules are present."
+  },
+  "repository_use": {
+    "application_import_search": "No application imports of defusedxml or py_serializable were found in the repository search.",
+    "ci_tooling_dependency_chain": "pip-audit -> cyclonedx-python-lib -> py-serializable -> defusedxml",
+    "ci_tooling_manifest": "requirements.txt",
+    "ci_tooling_included_in_production_image": false,
+    "ci_tooling_distributed_with_product": false
+  },
+  "disposition": "CLOSED_FOR_PRODUCTION_ARTIFACT_SCOPE_ONLY",
+  "conditions": [
+    "No PSFL approval is granted or inferred.",
+    "Defusedxml must not be reintroduced into requirements-runtime.txt or the customer-facing image.",
+    "Any future runtime inclusion requires a new explicit written licence decision.",
+    "The CI-only audit toolchain remains separate and must not be copied into the production image."
+  ]
+}

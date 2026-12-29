@@ -94,13 +94,26 @@ def _engine_rule_data():
             errors.append(f"line {node.lineno}: invalid rule_id {rule_id!r}")
             continue
 
-        if not isinstance(basis_node, ast.Constant) or not isinstance(basis_node.value, str):
+        if (
+            rule_id == "AUD-001"
+            and isinstance(basis_node, ast.Attribute)
+            and basis_node.attr == "statutory_section"
+            and isinstance(basis_node.value, ast.Name)
+            and basis_node.value.id == "deadline_definition"
+        ):
+            # AUD-001's event-specific statutory section is supplied by the
+            # selected, source-linked deadline definition at runtime.
+            basis = "__DEADLINE_DEFINITION_STATUTORY_SECTION__"
+        elif isinstance(basis_node, ast.Constant) and isinstance(
+            basis_node.value, str
+        ):
+            basis = basis_node.value.strip()
+        else:
             errors.append(
-                f"line {node.lineno}: {rule_id} statutory_basis must be a string literal"
+                f"line {node.lineno}: {rule_id} statutory_basis must be a "
+                "string literal or the selected AUD-001 deadline definition."
             )
             continue
-
-        basis = basis_node.value.strip()
         if not basis:
             errors.append(f"line {node.lineno}: {rule_id} statutory_basis is empty")
             continue
@@ -400,6 +413,19 @@ def test_seed_statutory_basis_matches_engine_call_for_same_rule():
         engine_bases = {
             _normalise_basis(value) for value in engine_data.get(rule_id, set())
         }
+
+        if rule_id == "AUD-001":
+            from app.models.enums import CalendarEventType
+            from app.rule_engine.deadlines import get_deadline_definition
+
+            definition = get_deadline_definition(
+                "AUD-001",
+                event_type=CalendarEventType.AUDITOR_APPOINTMENT,
+            )
+            assert "__deadline_definition_statutory_section__" in engine_bases
+            assert definition is not None
+            assert seed_basis == _normalise_basis(definition.statutory_section)
+            continue
 
         # Keep the existing compatibility rule (exact or contained basis), but
         # compare values attached to the same AST call rather than nearby text.

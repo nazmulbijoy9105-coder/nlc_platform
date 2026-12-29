@@ -52,7 +52,8 @@ def test_sh001_uses_verified_allotment_and_form_xv_trigger(rule_engine, build_pr
     assert_flag_triggered(output, "SH-001")
     flag = next(item for item in output.flags if item.rule_id == "SH-001")
     assert flag.detail["event_reference"] == "ALLOT-2026-01"
-    assert flag.detail["delay_days"] == 61
+    assert flag.detail["delay_days"] == 1
+    assert flag.detail["elapsed_days"] == 61
 
 
 def test_sh001_does_not_fail_at_day_60_or_on_unverified_filing(rule_engine, build_profile):
@@ -105,7 +106,8 @@ def test_sh003_uses_capital_increase_resolution_date_and_form_iv(rule_engine, bu
     assert_flag_triggered(output, "SH-003")
     flag = next(item for item in output.flags if item.rule_id == "SH-003")
     assert flag.detail["event_reference"] == "SR-2026-04"
-    assert flag.detail["delay_days"] == 16
+    assert flag.detail["delay_days"] == 1
+    assert flag.detail["elapsed_days"] == 16
 
 
 def test_unverified_event_never_becomes_a_share_breach(rule_engine, build_profile):
