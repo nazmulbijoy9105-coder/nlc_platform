@@ -745,6 +745,18 @@ def rule_engine(monkeypatch):
     return engine_module.NLCRuleEngine()
 
 
+@pytest.fixture
+def without_persisted_legal_snapshot():
+    """Remove the synthetic approval snapshot from a profile for fail-closed tests."""
+    def _clear(profile):
+        profile.legal_proposition_registry = None
+        profile.qualified_legal_reviewer_ids = frozenset()
+        profile.legal_proposition_load_failed = False
+        return profile
+
+    return _clear
+
+
 # ---------------------------------------------------------------------------
 # CompanyProfile builder (test factory)
 # ---------------------------------------------------------------------------

@@ -2,7 +2,7 @@
   "schema_version": "1.1.0",
   "register_type": "85_RULE_PROVISION_LEVEL_AMENDMENT_AND_OPERATIVE_INTERVAL_REGISTER",
   "jurisdiction": "BD",
-  "as_of_date": "2026-12-09",
+  "as_of_date": "2026-12-19",
   "source_workpack_revision": "research/85-rule-source-evidence-contracts-20261118",
   "canonical_rule_count": 85,
   "status_policy": "FAIL_CLOSED_NO_INFERRED_OPERATIVE_INTERVALS",
@@ -832,14 +832,16 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "ACC-002",
       "rule_name": "Financial Statements Not Filed with Registrar",
       "recorded_basis": "Section 190, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "190"
+        "190(1)",
+        "190(1A)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -920,14 +922,19 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "ACC-003",
       "rule_name": "Books of Account Not Kept",
       "recorded_basis": "Section 181, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "181"
+        "181(1)",
+        "181(2)",
+        "181(3)",
+        "181(4)",
+        "181(5)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -960,7 +967,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "AGM-001",
@@ -1025,7 +1033,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "AGM-002",
@@ -1097,7 +1106,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "AGM-003",
@@ -1225,7 +1235,8 @@
           "status": "AMENDMENT_TEXT_LOCATED_NOT_LEGALLY_AUTHENTICATED",
           "note": "Companies (Amendment) Act 2020 (Act 7 of 2020), section 8, alters section 85(2)(ch) seal wording and is not treated as changing the section 85(1)(a) notice period."
         }
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "AGM-004",
@@ -1353,7 +1364,8 @@
           "status": "AMENDMENT_TEXT_LOCATED_NOT_LEGALLY_AUTHENTICATED",
           "note": "Companies (Amendment) Act 2020 (Act 7 of 2020), section 8, alters section 85(2)(ch) seal wording and is not treated as changing the section 85(1)(a) notice period."
         }
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "AGM-005",
@@ -1394,7 +1406,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "AGM-006",
@@ -1434,7 +1447,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "AGM-007",
@@ -1475,7 +1489,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "AR-001",
@@ -1537,7 +1552,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "AR-002",
@@ -1672,7 +1688,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "AR-003",
@@ -1807,7 +1824,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "AR-004",
@@ -1869,7 +1887,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "AUD-001",
@@ -1933,7 +1952,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "AUD-002",
@@ -1973,7 +1993,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "AUD-003",
@@ -2015,7 +2036,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "AUD-004",
@@ -2056,7 +2078,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "AUD-005",
@@ -2096,7 +2119,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "BNK-001",
@@ -2137,7 +2161,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "BNK-002",
@@ -2202,7 +2227,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "BNK-003",
@@ -2243,14 +2269,16 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "BOD-001",
       "rule_name": "Board Meeting Not Held Within Quarter",
       "recorded_basis": "Section 96, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "96"
+        "96",
+        "392চ"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -2273,7 +2301,7 @@
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -2282,8 +2310,10 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "BOD-002",
@@ -2313,7 +2343,7 @@
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -2322,15 +2352,18 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "BOD-003",
       "rule_name": "Board Meeting Minutes Not Prepared",
       "recorded_basis": "Section 89, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "89"
+        "89(1)",
+        "89(2)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -2353,7 +2386,7 @@
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -2362,8 +2395,10 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "BSEC-001",
@@ -2448,7 +2483,8 @@
           "status": "PUBLIC_ANNOUNCEMENT_ONLY_NOT_LEGAL_AMENDMENT",
           "note": "BSEC Chairman publicly announced an intention to replace quarterly reporting with half-yearly reporting; until a formal notification/rule changes Condition 4, do not treat the announcement as repealing the quarterly duty."
         }
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "BSEC-002",
@@ -2593,7 +2629,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "BSEC-003",
@@ -2769,7 +2806,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "BSEC-004",
@@ -2915,7 +2953,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "CAP-001",
@@ -2947,7 +2986,7 @@
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -2956,15 +2995,20 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "CAP-002",
       "rule_name": "Charge Not Registered With RJSC Within 21 Days",
       "recorded_basis": "Section 159(1), Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "159(1)"
+        "159(1)",
+        "160(1)",
+        "167(1)",
+        "171(1)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -2987,7 +3031,7 @@
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -2996,7 +3040,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ],
       "captured_text_locator_verification": {
         "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
@@ -3021,7 +3066,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "CAP-003",
@@ -3052,7 +3098,7 @@
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -3061,15 +3107,16 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "CAP-004",
       "rule_name": "Special Resolution Not Filed With RJSC",
       "recorded_basis": "Section 88, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "88",
         "88(1)"
       ],
       "primary_instrument": {
@@ -3093,7 +3140,7 @@
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -3102,7 +3149,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ],
       "captured_text_locator_verification": {
         "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
@@ -3134,7 +3182,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "CHG-001",
@@ -3165,7 +3214,7 @@
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -3174,7 +3223,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ],
       "captured_text_locator_verification": {
         "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
@@ -3206,7 +3256,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "DEF-001",
@@ -3247,7 +3298,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "DEF-002",
@@ -3287,14 +3339,14 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "DIR-001",
       "rule_name": "Director Appointment Not Filed Within 14 Days",
       "recorded_basis": "Section 90, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "90",
         "115(2)"
       ],
       "primary_instrument": {
@@ -3318,7 +3370,7 @@
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -3327,7 +3379,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ],
       "captured_text_locator_verification": {
         "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
@@ -3359,14 +3412,14 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "DIR-002",
       "rule_name": "Director Departure Not Filed Within 14 Days",
       "recorded_basis": "Section 93, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "93",
         "115(2)"
       ],
       "primary_instrument": {
@@ -3390,7 +3443,7 @@
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -3399,7 +3452,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ],
       "captured_text_locator_verification": {
         "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
@@ -3431,7 +3485,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "DIR-003",
@@ -3461,7 +3516,7 @@
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -3470,7 +3525,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ],
       "captured_text_locator_verification": {
         "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
@@ -3495,7 +3551,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "DIR-004",
@@ -3503,7 +3560,8 @@
       "recorded_basis": "Section 109, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
         "109",
-        "115"
+        "115(1)",
+        "115(2)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -3526,7 +3584,7 @@
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -3535,7 +3593,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ],
       "captured_text_locator_verification": {
         "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
@@ -3565,14 +3624,17 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "DIR-005",
       "rule_name": "Register of Directors Interests Missing",
       "recorded_basis": "Section 130, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "130"
+        "130(1)",
+        "130(3)",
+        "130(4)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -3595,7 +3657,7 @@
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -3604,15 +3666,19 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "DIR-006",
       "rule_name": "Register of Contracts Missing",
       "recorded_basis": "Section 130, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "130"
+        "130(1)",
+        "130(3)",
+        "130(4)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -3635,7 +3701,7 @@
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -3644,16 +3710,18 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "DIR-007",
       "rule_name": "Director Consent Not Filed Within 30 Days",
       "recorded_basis": "Section 93(2), Companies Act 1994 (Bangladesh); section 92/Form IX mapping requires review",
       "candidate_provisions": [
-        "93(2)",
-        "92"
+        "92",
+        "93(2)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -3676,7 +3744,7 @@
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -3685,7 +3753,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ],
       "captured_text_locator_verification": {
         "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
@@ -3717,16 +3786,14 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "DIR-008",
       "rule_name": "Director Holding Office of Profit Without Consent",
       "recorded_basis": "Sections 195 and 197; section 199 where related entities are included, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "195",
-        "197",
-        "199",
         "104"
       ],
       "primary_instrument": {
@@ -3750,7 +3817,7 @@
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -3759,8 +3826,10 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "DIR-010",
@@ -3790,7 +3859,7 @@
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -3799,15 +3868,20 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "ESC-001",
       "rule_name": "Strike-Off Process Status Requires Verification",
       "recorded_basis": "Section 346, Companies Act 1994 (Bangladesh); Registrar process and case-specific evidence required",
       "candidate_provisions": [
-        "346"
+        "346(1)",
+        "346(2)",
+        "346(3)",
+        "346(4)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -3830,7 +3904,7 @@
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -3839,15 +3913,20 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "ESC-002",
       "rule_name": "Strike-Off Status Requires Verification",
       "recorded_basis": "Section 346, Companies Act 1994 (Bangladesh); Registrar process and case-specific evidence required",
       "candidate_provisions": [
-        "346"
+        "346(1)",
+        "346(2)",
+        "346(3)",
+        "346(4)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -3870,7 +3949,7 @@
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -3879,19 +3958,16 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "ESC-003",
       "rule_name": "Corporate Rescue Mandatory — Systemic Failure",
       "recorded_basis": "Sections 81, 115, 36, 346 (aggregate), Companies Act 1994 (Bangladesh)",
-      "candidate_provisions": [
-        "81",
-        "115",
-        "36",
-        "346"
-      ],
+      "candidate_provisions": [],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
         "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
@@ -3913,7 +3989,7 @@
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -3922,16 +3998,23 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "ESC-004",
       "rule_name": "Voluntary Winding Up",
       "recorded_basis": "Section 130, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "130",
-        "286"
+        "286",
+        "287",
+        "288",
+        "289",
+        "290",
+        "291",
+        "292"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -3954,7 +4037,7 @@
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -3963,8 +4046,10 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "ESC-005",
@@ -3996,7 +4081,7 @@
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -4005,8 +4090,10 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "FX-001",
@@ -4160,7 +4247,8 @@
           "status": "PARENT_ACT_LEAD_NOT_RULE_SPECIFIC_MAPPING"
         }
       ],
-      "provision_mapping_status": "BROAD_PARENT_ACT_CANDIDATE_LEADS_ONLY_RULE_SCOPE_UNRESOLVED"
+      "provision_mapping_status": "BROAD_PARENT_ACT_CANDIDATE_LEADS_ONLY_RULE_SCOPE_UNRESOLVED",
+      "amendment_screening": []
     },
     {
       "rule_id": "INC-001",
@@ -4222,7 +4310,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "INC-003",
@@ -4296,7 +4385,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "INC-004",
@@ -4337,7 +4427,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "INC-005",
@@ -4543,7 +4634,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "INC-006",
@@ -4652,7 +4744,8 @@
           "status": "CAPTURED_BUT_NOT_RELEVANT_TO_INC_006; DO_NOT_USE_AS_BIDA_PROCEDURE_2023",
           "note": "The downloaded PDF title page identifies a 2018 Economic Zones visa/work-permit guideline. It is not the 29 May 2023 BIDA Procedure."
         }
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "INC-007",
@@ -4692,7 +4785,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "LBR-001",
@@ -4783,7 +4877,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "LBR-002",
@@ -4874,7 +4969,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "LBR-003",
@@ -4961,7 +5057,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "MEM-001",
@@ -5023,14 +5120,16 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "OFF-001",
       "rule_name": "Change of Registered Office Not Filed Within 28 Days",
       "recorded_basis": "Section 77, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "77"
+        "77(1)",
+        "77(2)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -5053,7 +5152,7 @@
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -5062,7 +5161,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ],
       "captured_text_locator_verification": {
         "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
@@ -5085,56 +5185,19 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "REG-001",
       "rule_name": "Statutory Registers Incomplete",
       "recorded_basis": "Section 34, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "34"
-      ],
-      "primary_instrument": {
-        "title": "Companies Act, 1994 (Act XVIII of 1994)",
-        "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "publication_date": "1994-09-12",
-        "commencement_date": "1994-12-01",
-        "commencement_evidence": "SRO No. 321-Law/1994 dated 1994-11-10, footnoted in official section 1 text",
-        "artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
-        "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
-        "artifact_bytes": 2030544,
-        "artifact_content_type": "text/html;charset=UTF-8",
-        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
-        "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-        "artifact_source_id": "SRC-618b6f0bce839c6c"
-      },
-      "amendment_candidates": [],
-      "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
-      "operative_interval": {
-        "from": null,
-        "to_exclusive": null,
-        "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
-        "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
-      },
-      "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
-      "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
-      "missing_provision_candidate": false,
-      "unresolved_items": [
-        "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
-        "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
-        "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
-    },
-    {
-      "rule_id": "REG-002",
-      "rule_name": "Core Statutory Registers Missing",
-      "recorded_basis": "Sections 34, 89, 115, 174, Companies Act 1994 (Bangladesh)",
-      "candidate_provisions": [
         "34",
+        "41",
         "89",
-        "115",
+        "115(1)",
+        "130(3)",
         "174"
       ],
       "primary_instrument": {
@@ -5158,7 +5221,7 @@
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -5167,15 +5230,62 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
+      ],
+      "amendment_screening": []
+    },
+    {
+      "rule_id": "REG-002",
+      "rule_name": "Core Statutory Registers Missing",
+      "recorded_basis": "Sections 34, 89, 115, 174, Companies Act 1994 (Bangladesh)",
+      "candidate_provisions": [
+        "34(1)",
+        "89(1)",
+        "174(1)"
+      ],
+      "primary_instrument": {
+        "title": "Companies Act, 1994 (Act XVIII of 1994)",
+        "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "publication_date": "1994-09-12",
+        "commencement_date": "1994-12-01",
+        "commencement_evidence": "SRO No. 321-Law/1994 dated 1994-11-10, footnoted in official section 1 text",
+        "artifact_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "artifact_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "artifact_bytes": 2030544,
+        "artifact_content_type": "text/html;charset=UTF-8",
+        "artifact_retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+        "artifact_final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "artifact_source_id": "SRC-618b6f0bce839c6c"
+      },
+      "amendment_candidates": [],
+      "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
+      "operative_interval": {
+        "from": null,
+        "to_exclusive": null,
+        "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
+        "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
+      },
+      "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
+      "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
+      "missing_provision_candidate": false,
+      "unresolved_items": [
+        "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
+        "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
+        "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "REG-003",
       "rule_name": "Registers Not Kept at Registered Office",
       "recorded_basis": "Section 34(2), Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "34(2)"
+        "34",
+        "41"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -5198,7 +5308,7 @@
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -5207,15 +5317,17 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "SH-001",
       "rule_name": "Share Allotment Not Filed — Form XV",
       "recorded_basis": "Section 151, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "151"
+        "151(1)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -5238,7 +5350,7 @@
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -5247,7 +5359,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ],
       "captured_text_locator_verification": {
         "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
@@ -5270,14 +5383,15 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "SH-002",
       "rule_name": "Share Certificates Not Issued Within 60 Days",
       "recorded_basis": "Section 158, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "158"
+        "158(1)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -5300,7 +5414,7 @@
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -5309,15 +5423,17 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "SH-003",
       "rule_name": "Capital Increase Not Filed — Form IV",
       "recorded_basis": "Section 56, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "56"
+        "56(1)"
       ],
       "primary_instrument": {
         "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -5340,7 +5456,7 @@
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -5349,7 +5465,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ],
       "captured_text_locator_verification": {
         "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
@@ -5372,14 +5489,14 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "STR-001",
       "rule_name": "Name Change Not Filed",
       "recorded_basis": "Section 20, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "20",
         "11",
         "88(1)"
       ],
@@ -5404,7 +5521,7 @@
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -5413,7 +5530,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ],
       "captured_text_locator_verification": {
         "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
@@ -5452,14 +5570,14 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "STR-002",
       "rule_name": "Object Clause Change Not Filed",
       "recorded_basis": "Section 17, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "17",
         "12",
         "15",
         "16",
@@ -5486,7 +5604,7 @@
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -5495,7 +5613,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ],
       "captured_text_locator_verification": {
         "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
@@ -5548,14 +5667,14 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "STR-003",
       "rule_name": "AoA Alteration Not Filed",
       "recorded_basis": "Section 18, Companies Act 1994 (Bangladesh)",
       "candidate_provisions": [
-        "18",
         "20",
         "88(1)"
       ],
@@ -5580,7 +5699,7 @@
         "to_exclusive": null,
         "date_convention": "ISO-8601 calendar dates; from inclusive; to_exclusive exclusive",
         "status": "UNRESOLVED_RULE_SPECIFIC_INTERVAL",
-        "reason": "Full amendment, commencement, savings, transitional, repeal, corrigendum and rule-scope analysis not complete."
+        "reason": "Limited 2020 instrument screen recorded; full amendment history and rule-specific operative interval not verified."
       },
       "issuer_document_authentication_status": "NOT_INDEPENDENTLY_VERIFIED",
       "legal_effect_status": "REQUIRES_QUALIFIED_BANGLADESH_LEGAL_REVIEW",
@@ -5589,7 +5708,8 @@
         "Check authentic Bangla Gazette wording and any corrigendum/erratum.",
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
-        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
+        "Determine entity scope, exceptions and the exact date on which the obligation applies to the company.",
+        "Limited 2020 amendment screen is not exhaustive; authenticate all historical amending Acts, Gazette text, commencement and savings."
       ],
       "captured_text_locator_verification": {
         "status": "LOCATOR_FOUND_IN_CAPTURED_TEXT",
@@ -5628,7 +5748,8 @@
         "operative_interval": "NOT_ESTABLISHED",
         "legal_authenticity": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
         "checked_on": "2026-12-19"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "TAX-001",
@@ -5696,7 +5817,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "TAX-002",
@@ -5852,7 +5974,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "TAX-003",
@@ -5920,7 +6043,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "TAX-004",
@@ -5990,7 +6114,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "TL-001",
@@ -6167,7 +6292,8 @@
           "Current local authority adoption/order, fee schedule and amendments",
           "Renewal demand/receipt and any surcharge notice"
         ]
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "TL-002",
@@ -6344,7 +6470,8 @@
           "Current local authority adoption/order, fee schedule and amendments",
           "Renewal demand/receipt and any surcharge notice"
         ]
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "TR-001",
@@ -6409,7 +6536,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "TR-002",
@@ -6540,7 +6668,8 @@
           "required_disposition": "Qualified Bangladesh counsel must determine the correct cross-reference and operative schedule item for the relevant execution date, including the effect of the 2022 substitution, any later amendments, and the listed-company exemption.",
           "disposition": null
         }
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "TR-003",
@@ -6605,7 +6734,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "TR-004",
@@ -6670,7 +6800,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "TR-005",
@@ -6735,7 +6866,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "TR-006",
@@ -6776,7 +6908,8 @@
         "Check each amendment instrument, commencement clause, retrospective provision, savings and transitional provision.",
         "Check repeals, substitutions, delegated rules, SROs, circulars, regulator directions and court orders relevant to the proposition.",
         "Determine entity scope, exceptions and the exact date on which the obligation applies to the company."
-      ]
+      ],
+      "amendment_screening": []
     },
     {
       "rule_id": "VAT-002",
@@ -6957,7 +7090,8 @@
           "NBR extension order/reference and revised due date where applicable"
         ],
         "review_status": "CANDIDATE_SOURCE_MAPPING_NOT_LEGAL_APPROVAL"
-      }
+      },
+      "amendment_screening": []
     },
     {
       "rule_id": "VAT-003",
@@ -7118,7 +7252,8 @@
           "Any Board order extending filing deadline under s.64",
           "Taxpayer class for 15-day versus 20-day rule"
         ]
-      }
+      },
+      "amendment_screening": []
     }
   ],
   "unresolved_instrument_candidates": [

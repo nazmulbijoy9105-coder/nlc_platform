@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rehearse the 0144-to-0149 upgrade on a disposable child of pinned NLC staging.
+"""Rehearse the 0144-to-0150 upgrade on a disposable child of pinned NLC staging.
 
 The parent branch is read-only. All role bootstrap, extensions, migrations and
 parity checks run on a temporary child that is deleted in the finally block.
@@ -30,7 +30,7 @@ from tools import audit_rule_parity
 PROJECT_ID = "winter-river-11333171"
 PARENT_BRANCH_ID = "br-sweet-grass-bi0r2b5e"
 PARENT_BRANCH_NAME = "nlc-staging"
-EXPECTED_HEAD = "0149_sync_canonical_rule_definitions"
+EXPECTED_HEAD = "0150_reconcile_sh002_readiness_contract"
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "artifacts" / "neon-staging-upgrade-rehearsal.json"
 API_ROOT = f"https://console.neon.tech/api/v2/projects/{PROJECT_ID}"

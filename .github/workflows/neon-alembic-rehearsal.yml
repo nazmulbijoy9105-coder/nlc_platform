@@ -50,7 +50,7 @@ jobs:
         run: python -m py_compile scripts/rehearse_neon_staging_fresh_install.py scripts/rehearse_neon_staging_upgrade.py alembic/env.py
       - name: Create disposable child, migrate to current head, and audit with read-only role
         run: python scripts/rehearse_neon_staging_fresh_install.py
-      - name: Run isolated 0144-to-0149 upgrade rehearsal
+      - name: Run isolated 0144-to-0150 upgrade rehearsal
         run: python scripts/rehearse_neon_staging_upgrade.py
       - name: Upload Neon staging fresh-install report
         if: always() && hashFiles('artifacts/neon-staging-fresh-install-rehearsal.json') != ''
