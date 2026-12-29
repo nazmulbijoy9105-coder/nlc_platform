@@ -22,7 +22,11 @@ def test_all_private_limited_rules_are_emitted_by_runtime_evaluator() -> None:
     # Keep the production legal-score release gate closed. This test exercises
     # evaluator visibility only; it does not synthesize legal approvals.
     assert engine_module.legal_score_is_released() is False
-    expected = {rule["rule_id"] for rule in ILRMF_RULES} - {"INC-007"}
+    # INC-007 is a public-company-only partial rule; ESC-003 is an
+    # internal escalation marker, not a statutory source finding. Both remain
+    # represented in the 85-rule catalogue but are not emitted as private-
+    # limited statutory findings.
+    expected = {rule["rule_id"] for rule in ILRMF_RULES} - {"INC-007", "ESC-003"}
     emitted_by: dict[str, set[str]] = {}
 
     for profile_name, profile in profiles.items():

@@ -17,7 +17,6 @@ from app.models import (
     LegalSource,
     LegalSourceAuthentication,
 )
-from app.models.enums import RuleType
 from canonical_architecture.rjsc_scope import (
     RJSC_DEADLINE_RULE_IDS,
     RJSC_IN_SCOPE_RULE_IDS,
@@ -86,6 +85,8 @@ def _deadline_definition_has_current_approval(
     if event_date is None or authentication_date is None:
         return False
     metadata = event.event_metadata or {}
+    event_date = _dhaka_date(event.created_at)
+    authentication_date = _dhaka_date(authentication.authenticated_at)
     return bool(
         event.event_type == "PRODUCT_OWNER_APPROVED"
         and event.decision == "APPROVED"
@@ -94,6 +95,9 @@ def _deadline_definition_has_current_approval(
         and event.rule_id == definition.rule_id
         and event.source_id == definition.source_id
         and event.mapping_id == definition.mapping_id
+        and event_date is not None
+        and event_date <= as_of
+        and authentication_date is not None
         and event_date <= as_of
         and authentication_date <= as_of
         and authentication.authentication_status == "VERIFIED_PRIMARY_SOURCE"
@@ -135,13 +139,20 @@ async def load_deadline_registry(
     """
     # Missing/inactive catalogue entries remain unavailable to evaluation;
     # they must not prevent API or worker startup.
-    rule_result = await session.execute(
-        select(LegalRule.rule_id).where(
-            LegalRule.rule_type == RuleType.DEADLINE,
-            LegalRule.is_active.is_(True),
+    # Derive deadline candidates from the persisted deadline-definition
+    # table rather than comparing the PostgreSQL RuleType enum. This also
+    # supports legacy installations where the enum type is not yet present;
+    # active status and RJSC scope are still checked against LegalRule.
+    active_result = await session.execute(
+        select(LegalRule.rule_id).where(LegalRule.is_active.is_(True))
+    )
+    active_scope_ids = set(active_result.scalars().all()) & set(RJSC_IN_SCOPE_RULE_IDS)
+    definition_result = await session.execute(
+        select(LegalDeadlineDefinition.rule_id).where(
+            LegalDeadlineDefinition.rule_id.in_(sorted(active_scope_ids))
         )
     )
-    active_deadline_type_ids = set(rule_result.scalars().all()) & set(RJSC_IN_SCOPE_RULE_IDS)
+    active_deadline_type_ids = set(definition_result.scalars().all())
     unexpected_deadline_types = active_deadline_type_ids - set(RJSC_DEADLINE_RULE_IDS)
     invalid_deadline_ids = active_deadline_type_ids & set(RJSC_NO_DEADLINE_RULE_IDS)
     if unexpected_deadline_types or invalid_deadline_ids:
