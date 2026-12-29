@@ -149,24 +149,53 @@ def main() -> int:
     args = parser.parse_args()
     register = json.loads(args.register.read_text(encoding="utf-8"))
     scope_registry = json.loads(args.scope_registry.read_text(encoding="utf-8"))
+    register_rows = register.get("rules")
+    scope_rows = scope_registry.get("rules")
+    if not isinstance(register_rows, list) or not isinstance(scope_rows, list):
+        raise SystemExit("85-rule and scope registries must each contain a rules array")
+    register_ids = [
+        row.get("rule_id") for row in register_rows
+        if isinstance(row, dict)
+    ]
+    scope_ids = [
+        row.get("rule_id") for row in scope_rows
+        if isinstance(row, dict)
+    ]
+    if (
+        len(register_ids) != 85
+        or any(not isinstance(rule_id, str) or not rule_id.strip() for rule_id in register_ids)
+        or len(set(register_ids)) != 85
+    ):
+        raise SystemExit("Canonical 85-rule register has malformed or duplicate rule IDs")
+    if (
+        len(scope_ids) != 85
+        or any(not isinstance(rule_id, str) or not rule_id.strip() for rule_id in scope_ids)
+        or len(set(scope_ids)) != 85
+    ):
+        raise SystemExit("Scope registry must contain exactly 85 unique canonical rule IDs")
+    register_rule_ids = set(register_ids)
+    scope_rule_ids = set(scope_ids)
+    if scope_rule_ids != register_rule_ids:
+        raise SystemExit(
+            "Scope/register rule-ID parity failure: "
+            f"missing_scope={sorted(register_rule_ids - scope_rule_ids)}, "
+            f"unknown_scope={sorted(scope_rule_ids - register_rule_ids)}"
+        )
+    allowed_scope_classes = {"IN_SCOPE_RJSC", "PARTIAL", "OUT_OF_SCOPE"}
+    invalid_scope_rows = [
+        row.get("rule_id") for row in scope_rows
+        if row.get("scope_class") not in allowed_scope_classes
+    ]
+    if invalid_scope_rows:
+        raise SystemExit(
+            f"Scope registry contains unsupported scope classes for: {sorted(invalid_scope_rows)}"
+        )
     product_rule_ids = {
-        row["rule_id"] for row in scope_registry.get("rules", [])
-        if row.get("scope_class") == "IN_SCOPE_RJSC"
+        row["rule_id"] for row in scope_rows
+        if row["scope_class"] == "IN_SCOPE_RJSC"
     }
     if not product_rule_ids:
         raise SystemExit("RJSC scope registry has no IN_SCOPE_RJSC rules; refusing source gate")
-    register_rule_ids = {
-        row.get("rule_id") for row in register.get("rules", [])
-        if isinstance(row, dict) and row.get("rule_id")
-    }
-    if not register_rule_ids:
-        raise SystemExit("85-rule register contains no rule_ids; refusing source gate")
-    unknown_scope_ids = product_rule_ids - register_rule_ids
-    if unknown_scope_ids:
-        raise SystemExit(
-            f"RJSC scope registry references rule_ids absent from the 85-rule register: "
-            f"{sorted(unknown_scope_ids)}"
-        )
     args.out.mkdir(parents=True, exist_ok=True)
     candidates = source_candidates(register)
     for item in candidates:
