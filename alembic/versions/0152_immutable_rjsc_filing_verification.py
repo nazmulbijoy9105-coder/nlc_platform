@@ -32,8 +32,34 @@ def upgrade() -> None:
             approver_role text;
             approver_active boolean;
         BEGIN
+            IF TG_OP = 'DELETE' THEN
+                IF OLD.filing_status IN ('REPORTED_FILED', 'VERIFIED_FILED') THEN
+                    RAISE EXCEPTION 'Reported or verified RJSC filing records cannot be deleted'
+                        USING ERRCODE = '55000';
+                END IF;
+                RETURN OLD;
+            END IF;
+
+            IF TG_OP = 'UPDATE'
+               AND OLD.filing_status IN ('REPORTED_FILED', 'VERIFIED_FILED')
+               AND (
+                   NEW.company_id IS DISTINCT FROM OLD.company_id
+                   OR NEW.form_code IS DISTINCT FROM OLD.form_code
+                   OR NEW.form_number IS DISTINCT FROM OLD.form_number
+                   OR NEW.form_name IS DISTINCT FROM OLD.form_name
+                   OR NEW.section_reference IS DISTINCT FROM OLD.section_reference
+               ) THEN
+                RAISE EXCEPTION 'Reported RJSC filing identity is immutable'
+                    USING ERRCODE = '55000';
+            END IF;
+
             IF TG_OP = 'UPDATE' AND OLD.filing_status = 'VERIFIED_FILED' THEN
                 IF NEW.filing_status IS DISTINCT FROM OLD.filing_status
+                   OR NEW.company_id IS DISTINCT FROM OLD.company_id
+                   OR NEW.form_code IS DISTINCT FROM OLD.form_code
+                   OR NEW.form_number IS DISTINCT FROM OLD.form_number
+                   OR NEW.form_name IS DISTINCT FROM OLD.form_name
+                   OR NEW.section_reference IS DISTINCT FROM OLD.section_reference
                    OR NEW.filed_by IS DISTINCT FROM OLD.filed_by
                    OR NEW.filed_date IS DISTINCT FROM OLD.filed_date
                    OR NEW.rjsc_receipt_number IS DISTINCT FROM OLD.rjsc_receipt_number
@@ -156,10 +182,18 @@ def upgrade() -> None:
     op.execute("""
         CREATE TRIGGER trg_rjsc_filing_verification_integrity
         BEFORE INSERT OR UPDATE OF
+            company_id, form_code, form_number, form_name, section_reference,
             filing_status, filed_by, filed_date, rjsc_receipt_number,
             filing_evidence_document_id, filing_evidence_sha256,
             filing_verified_at, filing_verified_by
         ON public.rjsc_form_filings
+        FOR EACH ROW
+        EXECUTE FUNCTION public.enforce_rjsc_filing_verification();
+    """)
+
+    op.execute("""
+        CREATE TRIGGER trg_prevent_reported_rjsc_filing_delete
+        BEFORE DELETE ON public.rjsc_form_filings
         FOR EACH ROW
         EXECUTE FUNCTION public.enforce_rjsc_filing_verification();
     """)
