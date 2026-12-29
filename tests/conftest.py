@@ -725,9 +725,13 @@ def rule_engine(monkeypatch):
         legal_proposition_module,
         "proposition_authorization_status",
         lambda _rule_id, **_kwargs: {
-            "status": "AUTHORIZED",
-            "authorized": True,
-            "reason": "SYNTHETIC_TEST_FIXTURE",
+            "status": "RECONCILE" if _rule_id == "DIR-007" else "AUTHORIZED",
+            "authorized": _rule_id != "DIR-007",
+            "reason": (
+                "CONFLICTING_SECTION_ANCHORS"
+                if _rule_id == "DIR-007"
+                else "SYNTHETIC_TEST_FIXTURE"
+            ),
         },
     )
     monkeypatch.setattr(
