@@ -154,27 +154,44 @@ class RJSCFormService(BaseService[RJSCFormFiling]):
             filing_uuid = uuid.UUID(str(form_id))
         except (TypeError, ValueError, AttributeError) as exc:
             raise ValueError("A valid filing ID is required.") from exc
-        filing = await self.get_by_id(filing_uuid)
+        try:
+            document_uuid = uuid.UUID(str(evidence_document_id))
+            reviewer_uuid = uuid.UUID(str(verified_by))
+        except (TypeError, ValueError, AttributeError) as exc:
+            raise ValueError("Valid evidence document and reviewer IDs are required.") from exc
+
+        # Serialize competing verification attempts. populate_existing ensures
+        # a waiter re-reads the committed row after acquiring the lock rather
+        # than reusing an earlier identity-map snapshot.
+        result = await self.db.execute(
+            select(RJSCFormFiling)
+            .where(RJSCFormFiling.id == filing_uuid)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        filing = result.scalar_one_or_none()
         if filing is None:
             return None
         await self.require_private_limited_company(str(filing.company_id))
         if filing.filing_status != "REPORTED_FILED":
             raise ValueError("Only REPORTED_FILED records can be verified.")
-        if filing.filed_by is not None and str(filing.filed_by) == str(verified_by):
-            raise ValueError("The filing reporter cannot independently verify the same filing.")
+
+        if filing.filed_by is None:
+            raise ValueError("A recorded reporter identity is required before independent verification.")
         try:
-            document_uuid = uuid.UUID(str(evidence_document_id))
-            reviewer_uuid = uuid.UUID(str(verified_by))
+            reporter_uuid = uuid.UUID(str(filing.filed_by))
             company_uuid = uuid.UUID(str(filing.company_id))
         except (TypeError, ValueError, AttributeError) as exc:
-            raise ValueError("Valid evidence document and reviewer IDs are required.") from exc
+            raise ValueError("The filing reporter and company identities must be valid UUIDs.") from exc
+        if reporter_uuid == reviewer_uuid:
+            raise ValueError("The filing reporter cannot independently verify the same filing.")
 
         result = await self.db.execute(
             select(Document).where(
                 Document.id == document_uuid,
                 Document.company_id == company_uuid,
                 Document.is_active.is_(True),
-            ).limit(1)
+            ).with_for_update(read=True).limit(1)
         )
         document = result.scalar_one_or_none()
         if document is None:
@@ -197,9 +214,9 @@ class RJSCFormService(BaseService[RJSCFormFiling]):
                 "with stored bytes and a valid SHA-256 checksum."
             )
 
-        if str(document.approved_by) == str(filing.filed_by):
+        if uuid.UUID(str(document.approved_by)) == reporter_uuid:
             raise ValueError("The filing reporter cannot approve the evidence used to verify the filing.")
-        if str(document.approved_by) == str(reviewer_uuid):
+        if uuid.UUID(str(document.approved_by)) == reviewer_uuid:
             raise ValueError("The evidence approver cannot independently verify the same filing.")
         if filing.filed_date is not None and document.approved_at.date() < filing.filed_date:
             raise ValueError("Filing evidence must be approved on or after the reported filing date.")
