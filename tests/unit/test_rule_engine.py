@@ -318,8 +318,11 @@ class TestAGMRules:
             auditor_reappointment_evidence_ref="AGM-MINUTES-TEST",
         )
         output = rule_engine.evaluate(profile)
-        assert_flag_not_triggered(output, "AUD-004")
-        assert "AUD-004" not in engine_module.RJSC_IN_SCOPE_RULE_IDS
+        flag = next(f for f in output.flags if f.rule_id == "AUD-004")
+        assert flag.state == RuleState.UNKNOWN
+        assert flag.eval_state == "UNKNOWN"
+        assert flag.score_impact == 0
+        assert flag.detail["scope_class"] == "PARTIAL"
 
 
     def test_AGM006_no_trigger_when_auditor_reappointed(self, rule_engine, build_profile):
@@ -424,8 +427,7 @@ class TestAuditRules:
             agm_held_without_audit=True,
         )
         output = rule_engine.evaluate(profile)
-        assert_flag_not_triggered(output, "AUD-003")
-        assert "AUD-003" not in engine_module.RJSC_IN_SCOPE_RULE_IDS
+        assert_flag_triggered(output, "AUD-003")
 
     @pytest.mark.black
     def test_AUD003_requires_lawyer_review_and_never_forces_black(self, rule_engine, build_profile):
@@ -1915,9 +1917,11 @@ class TestUntestedRules:
         output = rule_engine.evaluate(build_profile(company_type="PUBLIC_LIMITED", bsec_listed=True, audit_committee_established=False))
         assert_flag_not_triggered(output, "BSEC-004")
 
-    def test_FX001_is_excluded_from_private_limited_rjsc_output(self, rule_engine, build_profile):
+    def test_FX001_remains_in_full_evaluator_output_but_is_out_of_rjsc_scope(self, rule_engine, build_profile):
         output = rule_engine.evaluate(build_profile(foreign_exchange_violation=True))
-        assert_flag_not_triggered(output, "FX-001")
+        flag = next(f for f in output.flags if f.rule_id == "FX-001")
+        assert flag.score_impact == 0
+        assert "FX-001" not in engine_module.RJSC_IN_SCOPE_RULE_IDS
 
     def test_all_rules_have_tests(self, rule_engine, build_profile):
         import re
