@@ -698,8 +698,9 @@ CORE_REGISTERS = ["members", "charges", "minutes_agm", "minutes_board"]
 # the rule must also be in the product scoring allowlist and the finding must be
 # active, applicable, evidence-supported and a violation.
 # INC-003 is the only engine rule currently emitted with is_black_override=True
-# as a company-law finding. ESC-003 is an internal escalation surcharge, not a
-# source finding, and is intentionally excluded from PRODUCT_SCORING_RULE_IDS.
+# as a company-law finding. ESC-003 is catalogued in PRODUCT_SCORING_RULE_IDS
+# as an internal escalation surcharge, not a statutory source finding. Catalogue
+# membership grants neither legal approval nor BLACK override authorization.
 AUTHORIZED_BLACK_OVERRIDE_RULE_IDS: frozenset[str] = frozenset({"INC-003"})
 
 # Backward-compatible alias; never use this set to grant authorization.

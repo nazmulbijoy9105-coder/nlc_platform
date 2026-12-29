@@ -1067,11 +1067,11 @@ class TestCapitalRules:
 
 
 # =============================================================================
-# MODULE: ESCALATION (3 rules — 2 BLACK overrides)
+# MODULE: ESCALATION
 # =============================================================================
 
 class TestEscalationRules:
-    """ESC-001 RED, ESC-002 BLACK override, ESC-003 BLACK override."""
+    """Candidate escalation findings and fail-closed BLACK override behavior."""
 
     def test_ESC001_triggers_elevated_strike_off_risk(self, rule_engine, build_profile):
         """Multiple RED flags + 2+ year backlog → ESC-001 elevated risk."""
@@ -1107,7 +1107,7 @@ class TestEscalationRules:
         monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", controlled_ids)
         monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", controlled_ids)
         output = rule_engine.evaluate(black_band_profile)
-        # ESC-002 or ESC-003 should force BLACK
+        # These findings must not carry BLACK override authorization.
         has_black_override = any(
             f.rule_id in ("ESC-002", "ESC-003", "AUD-003", "TR-005")
             and f.is_black_override
@@ -1122,13 +1122,13 @@ class TestEscalationRules:
         assert output.score_breakdown.override_applied is False
 
     @pytest.mark.black
-    def test_ESC003_triggers_rescue_mandatory(self, rule_engine, black_band_profile):
-        """Maximally non-compliant company → ESC-003 rescue mandatory."""
+    def test_ESC003_is_not_emitted_for_high_risk_profile(self, rule_engine, black_band_profile):
+        """A high-risk profile does not emit an unapproved ESC-003 finding."""
         output = rule_engine.evaluate(black_band_profile)
         assert "ESC-003" not in {f.rule_id for f in output.flags}
 
     @pytest.mark.black
-    def test_ESC003_is_black_override(self, rule_engine, black_band_profile):
+    def test_ESC003_emits_no_override_finding(self, rule_engine, black_band_profile):
         """No unapproved ESC-003 flag is generated."""
         output = rule_engine.evaluate(black_band_profile)
         esc003_flags = [f for f in output.flags if f.rule_id == "ESC-003"]
@@ -1140,20 +1140,15 @@ class TestEscalationRules:
 # =============================================================================
 
 
-    def test_ESC003_counts_only_active_black_flags(self, monkeypatch, rule_engine, build_profile):
+    def test_ESC003_remains_absent_without_persisted_approval(self, monkeypatch, rule_engine, build_profile):
+        """Legacy scoring switches cannot replace persisted legal approval."""
         import app.rule_engine.engine as engine_module
-        """ESC-003 uses same filter as _calculate_score for counting BLACK flags.
 
-        _run_escalation_rules must filter on not resolved and conditional_applies,
-        matching _calculate_score's active flag filter. This prevents ESC-003
-        from counting flags that would be filtered out in score calculation.
-        """
-        # This regression isolates the no-override policy while checking the
-        # escalation counter's active-finding filter.
+        # Disable all BLACK override authorization for this regression.
         monkeypatch.setattr(
             "app.rule_engine.engine.AUTHORIZED_BLACK_OVERRIDE_RULE_IDS", frozenset()
         )
-        # Create 2 genuine BLACK override conditions
+        # Set up a profile with severe compliance deficiencies.
         profile = build_profile(
             agm_held_this_cycle=True,
             audit_complete=False,
