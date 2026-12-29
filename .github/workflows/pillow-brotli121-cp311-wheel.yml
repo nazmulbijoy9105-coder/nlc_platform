@@ -48,7 +48,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: pillow-13.0.1-nlc1-brotli1.2.1-cp311-wheel0480-manylinux-x86_64
-          path: dist/pillow-brotli121/*
+          path: dist/pillow-nlc-cvefix/*
           if-no-files-found: error
           retention-days: 30
 
@@ -62,8 +62,8 @@ jobs:
       - name: Download tested wheel and provenance
         uses: actions/download-artifact@v4
         with:
-          name: pillow-13.0.0-brotli1.2.1-cp311-wheel0480-manylinux-x86_64
-          path: dist/pillow-brotli121
+          name: pillow-13.0.1-nlc1-brotli1.2.1-cp311-wheel0480-manylinux-x86_64
+          path: dist/pillow-nlc-cvefix
 
       - name: Publish immutable prerelease asset
         env:
@@ -81,14 +81,14 @@ jobs:
             echo "Refusing to replace existing Pillow wheel release $tag" >&2
             exit 1
           fi
-          mapfile -t wheels < <(find dist/pillow-brotli121 -maxdepth 1 -type f -name '*.whl' -print)
+          mapfile -t wheels < <(find dist/pillow-nlc-cvefix -maxdepth 1 -type f -name '*.whl' -print)
           test "${#wheels[@]}" -eq 1
-          test -s dist/pillow-brotli121/SHA256SUMS
-          test -s dist/pillow-brotli121/BUILD_PROVENANCE.txt
+          test -s dist/pillow-nlc-cvefix/SHA256SUMS
+          test -s dist/pillow-nlc-cvefix/BUILD_PROVENANCE.txt
           gh release create "$tag" \
             "${wheels[0]}" \
-            dist/pillow-brotli121/SHA256SUMS \
-            dist/pillow-brotli121/BUILD_PROVENANCE.txt \
+            dist/pillow-nlc-cvefix/SHA256SUMS \
+            dist/pillow-nlc-cvefix/BUILD_PROVENANCE.txt \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "Pillow 13.0.1+nlc.1: upstream CVE-2026-137940 fix + Brotli 1.2.1 (CPython 3.11)" \
