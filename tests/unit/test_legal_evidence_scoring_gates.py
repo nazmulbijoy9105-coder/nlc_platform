@@ -522,8 +522,8 @@ def test_agm_quorum_requires_verified_attendance_and_quorum_basis():
         today=date(2026, 11, 3),
     )
     flag = _flag(result, "AGM-005")
-    assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
-    assert flag.eval_state == "REQUIRES_LAWYER_JUDGMENT"
+    assert flag.state == RuleState.UNKNOWN
+    assert flag.eval_state == "UNKNOWN"
     assert flag.severity == Severity.NOT_EVALUATED
     assert flag.score_impact == 0
     assert flag.detail["candidate_state"] == RuleState.UNKNOWN.value
@@ -578,7 +578,9 @@ def test_verified_audit_missing_at_agm_requires_lawyer_judgment_not_black():
         today=date(2026, 11, 3),
     )
     flag = _flag(result, "AUD-003")
-    assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
+    assert flag.state == RuleState.UNKNOWN
+    assert flag.eval_state == "UNKNOWN"
+    assert flag.detail["scope_class"] == "PARTIAL"
     assert flag.is_black_override is False
     assert flag.score_impact == 0
 
@@ -636,7 +638,9 @@ def test_section_94_verified_disqualification_is_not_automatic_black():
         today=date(2026, 11, 3),
     )
     flag = _flag(result, "DEF-001")
-    assert flag.state == RuleState.DISPUTED
+    assert flag.state == RuleState.UNKNOWN
+    assert flag.eval_state == "UNKNOWN"
+    assert flag.detail["scope_class"] == "PARTIAL"
     assert flag.severity == Severity.NOT_EVALUATED
     assert flag.is_black_override is False
     # A verified factual allegation does not establish rule-specific source verification and product-owner legal disposition.
