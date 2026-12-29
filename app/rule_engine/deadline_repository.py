@@ -166,8 +166,10 @@ async def load_deadline_registry(
             LegalDeadlineDefinition.effective_from <= as_of,
             or_(
                 LegalDeadlineDefinition.effective_to.is_(None),
-                LegalDeadlineDefinition.effective_to > as_of,
+                LegalDeadlineDefinition.effective_to >= as_of,
             ),
+            or_(LegalSource.effective_from.is_(None), LegalSource.effective_from <= as_of),
+            or_(LegalSource.effective_to.is_(None), LegalSource.effective_to >= as_of),
         )
         .order_by(
             LegalDeadlineDefinition.rule_id,
