@@ -21,8 +21,9 @@ def test_signed_catalog_principal_can_read_only_the_public_legal_catalogue():
     assert "public.nlc_current_user_context_valid()" in source
     assert "public.nlc_current_user_id() IS NOT NULL" in source
     assert "public.nlc_current_user_principal() = 'CATALOG'" in source
-    # The migration must not widen INSERT/UPDATE/DELETE policies for CATALOG.
-    assert "nlc_current_user_is_super_admin()" not in source
+    assert "ALTER POLICY legal_source_authentication_staff_read" in source
+    # CATALOG gets SELECT only; authentication INSERT remains staff-bound.
+    assert "legal_source_authentication_staff_insert" not in source
 
 
 def test_verified_private_company_classification_requires_member_count():
