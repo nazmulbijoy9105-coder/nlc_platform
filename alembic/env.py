@@ -406,7 +406,13 @@ def preflight_historical_evidence_schema(connection: Connection) -> None:
 
 def do_run_migrations(connection: Connection) -> None:
     """Configure and run migrations using live connection."""
+    # SET ROLE is session-scoped in PostgreSQL, but SQLAlchemy 2.x starts an
+    # implicit transaction for this statement. Commit that setup transaction
+    # before Alembic opens its per-revision (or explicitly atomic) transaction.
+    # The role remains active across COMMIT; run_async_migrations resets it
+    # after the migration connection is finished.
     connection.execute(text("SET ROLE nlc_migration_owner"))
+    connection.commit()
     context.configure(
         connection=connection,
         target_metadata=target_metadata,
