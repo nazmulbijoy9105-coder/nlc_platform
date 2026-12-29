@@ -750,6 +750,14 @@ def test_short_agm_notice_with_verified_all_member_consent_is_not_defective():
             short_notice_consent_obtained=True,
             short_notice_consent_verified=True,
             short_notice_consent_evidence_ref="AGM-CONSENTS-001",
+            verified_fact_keys=frozenset({
+                "agm_scheduled_date", "notice_sent_date", "short_notice_consent_obtained"
+            }),
+            verified_fact_context={
+                "agm_scheduled_date": {"document_id": "AGM-NOTICE-001"},
+                "notice_sent_date": {"document_id": "AGM-NOTICE-001"},
+                "short_notice_consent_obtained": {"document_id": "AGM-CONSENTS-001"},
+            },
         ),
         today=date(2026, 11, 3),
     )
@@ -779,6 +787,14 @@ def test_short_agm_notice_with_verified_absence_of_consent_is_defective():
             short_notice_consent_obtained=False,
             short_notice_consent_verified=True,
             short_notice_consent_evidence_ref="AGM-CONSENT-REVIEW-002",
+            verified_fact_keys=frozenset({
+                "agm_scheduled_date", "notice_sent_date", "short_notice_consent_obtained"
+            }),
+            verified_fact_context={
+                "agm_scheduled_date": {"document_id": "AGM-NOTICE-002"},
+                "notice_sent_date": {"document_id": "AGM-NOTICE-002"},
+                "short_notice_consent_obtained": {"document_id": "AGM-CONSENT-REVIEW-002"},
+            },
         ),
         today=date(2026, 11, 3),
     )
