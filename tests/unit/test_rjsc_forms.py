@@ -355,6 +355,53 @@ class TestRJSCForms:
                 verified_by=str(uuid.uuid4()),
             ))
 
+    def test_independent_approved_receipt_can_verify_the_reported_filing(self):
+        from types import SimpleNamespace
+        from datetime import datetime, timezone
+        from app.services.rjsc_form_service import RJSCFormService
+
+        reporter = uuid.uuid4()
+        approver = uuid.uuid4()
+        reviewer = uuid.uuid4()
+        filing = SimpleNamespace(
+            company_id=str(uuid.uuid4()),
+            filing_status="REPORTED_FILED",
+            filed_by=str(reporter),
+            filed_date=date(2026, 12, 1),
+            filing_evidence_document_id=None,
+        )
+        document_id = uuid.uuid4()
+        document = SimpleNamespace(
+            document_type="STATUTORY_NOTICE",
+            checksum_sha256="c" * 64,
+            s3_key="receipts/independent.pdf",
+            file_size_bytes=100,
+            ai_generated=False,
+            human_approved=True,
+            approved_by=approver,
+            approved_at=datetime(2026, 12, 2, tzinfo=timezone.utc),
+        )
+        db = Mock()
+        db.execute = AsyncMock(return_value=Mock(
+            scalar_one_or_none=Mock(return_value=document)
+        ))
+        db.flush = AsyncMock()
+        service = RJSCFormService(db)
+        service.get_by_id = AsyncMock(return_value=filing)
+        service.require_private_limited_company = AsyncMock(return_value=Mock())
+
+        result = asyncio.run(service.verify_filed(
+            form_id=str(uuid.uuid4()),
+            evidence_document_id=str(document_id),
+            verified_by=str(reviewer),
+        ))
+
+        assert result is filing
+        assert filing.filing_status == "VERIFIED_FILED"
+        assert filing.filing_evidence_document_id == document_id
+        assert filing.filing_verified_by == reviewer
+        db.flush.assert_awaited_once()
+
     def test_receipt_document_is_unique_to_one_filing_in_model_and_migration(self):
         from app.models.rjsc_forms import RJSCFormFiling
 
