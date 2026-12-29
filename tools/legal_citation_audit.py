@@ -24,6 +24,8 @@ EXPECTED = {
     "AGM-005": ["Section 85(2)(b)"],
     "AGM-006": ["Section 89"],
     "AR-001": ["Section 36"],
+    # Inventory candidate only; runtime AUD-001 citations are audited below.
+    "AUD-001": ["Section 210(6)"],
     "AUD-002": ["Section 183"],
     "AUD-005": ["Section 210(3)"],
     "ACC-002": ["Section 190"],
