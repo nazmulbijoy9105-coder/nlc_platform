@@ -244,9 +244,63 @@ def upgrade() -> None:
         EXECUTE FUNCTION public.prevent_verified_rjsc_evidence_mutation();
     """)
 
+    # The human_approved flag is itself an authorization assertion. Bind
+    # runtime approval writes to the signed actor so a tenant editor cannot
+    # forge an unrelated staff member's approval metadata.
+    op.execute("""
+        CREATE OR REPLACE FUNCTION public.enforce_document_human_approval_actor()
+        RETURNS trigger
+        LANGUAGE plpgsql
+        SECURITY DEFINER
+        SET search_path = pg_catalog, public
+        AS $nlc$
+        DECLARE
+            approver_role text;
+            approver_active boolean;
+            approval_changed boolean;
+        BEGIN
+            approval_changed := TG_OP = 'INSERT'
+                OR NEW.human_approved IS DISTINCT FROM OLD.human_approved
+                OR NEW.approved_by IS DISTINCT FROM OLD.approved_by
+                OR NEW.approved_at IS DISTINCT FROM OLD.approved_at;
+
+            IF approval_changed AND NEW.human_approved IS TRUE THEN
+                IF NEW.approved_by IS NULL OR NEW.approved_at IS NULL THEN
+                    RAISE EXCEPTION 'Human document approval requires approver identity and timestamp'
+                        USING ERRCODE = '23514';
+                END IF;
+                SELECT u.role::text, u.is_active
+                  INTO approver_role, approver_active
+                  FROM public.users AS u
+                 WHERE u.id = NEW.approved_by;
+                IF NOT FOUND OR approver_active IS NOT TRUE
+                   OR approver_role NOT IN ('SUPER_ADMIN', 'ADMIN_STAFF', 'LEGAL_STAFF') THEN
+                    RAISE EXCEPTION 'Document approver must be an active authorized staff user'
+                        USING ERRCODE = '23514';
+                END IF;
+                IF session_user = 'nlc_app_role'
+                   AND NEW.approved_by IS DISTINCT FROM public.nlc_current_user_id() THEN
+                    RAISE EXCEPTION 'Document approver must match the signed runtime actor'
+                        USING ERRCODE = '42501';
+                END IF;
+            END IF;
+            RETURN NEW;
+        END;
+        $nlc$;
+    """)
+
+    op.execute("""
+        CREATE TRIGGER trg_enforce_document_human_approval_actor
+        BEFORE INSERT OR UPDATE OF human_approved, approved_by, approved_at
+        ON public.documents
+        FOR EACH ROW
+        EXECUTE FUNCTION public.enforce_document_human_approval_actor();
+    """)
+
     op.execute("""
         REVOKE ALL ON FUNCTION public.enforce_rjsc_filing_verification() FROM PUBLIC;
         REVOKE ALL ON FUNCTION public.prevent_verified_rjsc_evidence_mutation() FROM PUBLIC;
+        REVOKE ALL ON FUNCTION public.enforce_document_human_approval_actor() FROM PUBLIC;
     """)
 
 
