@@ -22,6 +22,7 @@ def _result(value):
     result = MagicMock()
     result.scalar_one_or_none.return_value = value
     result.one_or_none.return_value = value
+    result.scalars.return_value.all.return_value = []
     return result
 
 
@@ -55,6 +56,10 @@ async def test_service_locks_company_before_check_and_create(monkeypatch):
         return _result((company_id, "PRIVATE_LIMITED") if len(statements) == 1 else None)
 
     db.execute = AsyncMock(side_effect=execute)
+    async def scalar(statement):
+        assert "nlc_acquire_rescue_write_fence" in str(statement)
+        return True
+    db.scalar = AsyncMock(side_effect=scalar)
     db.begin_nested.return_value = _Savepoint()
     service = RescueService(db)
     service._generate_rescue_plan = AsyncMock(return_value=plan)
@@ -64,7 +69,8 @@ async def test_service_locks_company_before_check_and_create(monkeypatch):
     )
 
     assert result is plan
-    assert len(statements) == 5
+    assert len(statements) == 3
+    assert db.scalar.await_count == 1
     lock_sql = str(statements[0].compile(dialect=postgresql.dialect()))
     assert "FROM companies" in lock_sql
     assert "FOR UPDATE" in lock_sql
@@ -88,6 +94,10 @@ async def test_service_rejects_second_active_plan_after_company_lock(monkeypatch
         return _result(None)
 
     db.execute = AsyncMock(side_effect=execute)
+    async def scalar(statement):
+        assert "nlc_acquire_rescue_write_fence" in str(statement)
+        return True
+    db.scalar = AsyncMock(side_effect=scalar)
     service = RescueService(db)
     service._generate_rescue_plan = AsyncMock()
 
@@ -96,10 +106,11 @@ async def test_service_rejects_second_active_plan_after_company_lock(monkeypatch
             company_id, engine_output=SimpleNamespace(), score_withheld=True
         )
 
-    assert len(statements) == 5
+    assert len(statements) == 3
+    assert db.scalar.await_count == 1
     assert "FOR UPDATE" in str(statements[0].compile(dialect=postgresql.dialect()))
-    assert "pg_advisory_xact_lock(918273646)" in str(statements[1])
-    assert "set_config('app.nlc_rescue_runtime'" in str(statements[2])
+    active_plan_sql = str(statements[2].compile(dialect=postgresql.dialect()))
+    assert "FROM rescue_plans" in active_plan_sql
     service._generate_rescue_plan.assert_not_awaited()
 
 
@@ -120,6 +131,10 @@ async def test_evaluation_can_replace_only_after_its_locked_stale_plan_decision(
         return _result(None)
 
     db.execute = AsyncMock(side_effect=execute)
+    async def scalar(statement):
+        assert "nlc_acquire_rescue_write_fence" in str(statement)
+        return True
+    db.scalar = AsyncMock(side_effect=scalar)
     db.begin_nested.return_value = _Savepoint()
     service = RescueService(db)
     service._generate_rescue_plan = AsyncMock(return_value=plan)
@@ -130,6 +145,8 @@ async def test_evaluation_can_replace_only_after_its_locked_stale_plan_decision(
     )
 
     assert result is plan
+    assert len(statements) == 3
+    assert db.scalar.await_count == 1
     service._generate_rescue_plan.assert_awaited_once()
 
 
