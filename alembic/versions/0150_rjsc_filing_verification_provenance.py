@@ -145,6 +145,8 @@ def upgrade() -> None:
             RETURN NEW;
         END;
         $nlc$;
+    """))
+    op.execute(sa.text("""
         CREATE TRIGGER trg_rjsc_form_private_limited_company
         BEFORE INSERT OR UPDATE OF company_id ON public.rjsc_form_filings
         FOR EACH ROW EXECUTE FUNCTION public.enforce_rjsc_form_private_limited_company();
@@ -163,6 +165,8 @@ def upgrade() -> None:
             RETURN NEW;
         END;
         $nlc$;
+    """))
+    op.execute(sa.text("""
         CREATE TRIGGER trg_company_type_rjsc_filing_boundary
         BEFORE UPDATE OF company_type ON public.companies
         FOR EACH ROW EXECUTE FUNCTION public.prevent_company_type_change_with_rjsc_filings();
