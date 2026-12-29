@@ -3344,8 +3344,7 @@ class NLCRuleEngine:
                         "authenticated operative text and persisted legal approval."
                     ),
                     statutory_basis=(
-                        "UNRESOLVED — Companies Act 1994 (Bangladesh); "
-                        "Form IX statutory anchor requires source reconciliation"
+                        "Companies Act 1994 (Bangladesh) — unresolved Section 92 / Section 93(2) proposition"
                     ),
                     detail={
                         "director_id": change.director_id,
