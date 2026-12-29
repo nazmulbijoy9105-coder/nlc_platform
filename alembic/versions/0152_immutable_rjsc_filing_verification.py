@@ -299,11 +299,18 @@ def upgrade() -> None:
         EXECUTE FUNCTION public.enforce_document_human_approval_actor();
     """)
 
-    op.execute("""
-        REVOKE ALL ON FUNCTION public.enforce_rjsc_filing_verification() FROM PUBLIC;
-        REVOKE ALL ON FUNCTION public.prevent_verified_rjsc_evidence_mutation() FROM PUBLIC;
-        REVOKE ALL ON FUNCTION public.enforce_document_human_approval_actor() FROM PUBLIC;
-    """)
+    # asyncpg prepared statements accept one SQL command per execution.
+    # Keep each revocation explicit; none of the trigger functions is callable
+    # by PUBLIC directly.
+    op.execute(
+        "REVOKE ALL ON FUNCTION public.enforce_rjsc_filing_verification() FROM PUBLIC"
+    )
+    op.execute(
+        "REVOKE ALL ON FUNCTION public.prevent_verified_rjsc_evidence_mutation() FROM PUBLIC"
+    )
+    op.execute(
+        "REVOKE ALL ON FUNCTION public.enforce_document_human_approval_actor() FROM PUBLIC"
+    )
 
 
 def downgrade() -> None:
