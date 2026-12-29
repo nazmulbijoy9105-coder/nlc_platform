@@ -336,7 +336,8 @@ async def test_get_rule_traceability_returns_provision_amendment_and_source_evid
 
 
 def test_identity_guard_function_uses_valid_postgresql_dollar_quoting():
-    migration = Path("alembic/versions/0129_legal_rule_traceability.py").read_text(
+    root = Path(__file__).resolve().parents[2]
+    migration = (root / "alembic/versions/0129_legal_rule_traceability.py").read_text(
         encoding="utf-8"
     )
     assert "AS $function$" in migration
@@ -344,11 +345,14 @@ def test_identity_guard_function_uses_valid_postgresql_dollar_quoting():
 
 
 def test_legal_rule_version_guard_accepts_controlled_pair_or_direct_database_owner():
-    migration = Path("alembic/versions/0084_install_legal_rule_version_guard.py").read_text(
+    root = Path(__file__).resolve().parents[2]
+    migration = (root / "alembic/versions/0084_install_legal_rule_version_guard.py").read_text(
         encoding="utf-8"
     )
     assert "session_user = 'nlc_migration_user'" in migration
     assert "current_user = 'nlc_migration_owner'" in migration
     assert "pg_has_role(session_user, 'nlc_migration_owner', 'SET')" in migration
     assert "migration_principal_is_trusted" in migration
+    assert "if not migration_principal_is_trusted:" in migration
+    assert "migration_role_is_controlled" not in migration
     assert "pg_has_role(session_user, 'pg_database_owner', 'USAGE')" in migration
