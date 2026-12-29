@@ -53,7 +53,9 @@ def test_85_rule_source_evidence_workpack_is_complete_as_an_inventory_and_fail_c
         assert source["reviewer_decision_reference"] is None
         capture_hash = source.get("source_capture_sha256")
         if capture_hash is None:
-            assert source["source_capture_status"] == "UNRESOLVED"
+            assert source["source_capture_status"] in {"UNRESOLVED", "SOURCE_NOT_ARCHIVED"}
+            if rule["rule_id"] == "INC-006":
+                assert source["source_capture_status"] == "SOURCE_NOT_ARCHIVED"
             missing_capture_ids.append(rule["rule_id"])
         else:
             assert isinstance(capture_hash, str) and len(capture_hash) == 64
