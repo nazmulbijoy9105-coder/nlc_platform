@@ -423,6 +423,10 @@ class TestVerifiedAGMStatutoryDeadlines:
             agm_count=0,
             last_agm_date=None,
             agm_held_this_cycle=False,
+            verified_fact_keys=frozenset({"incorporation_date"}),
+            verified_fact_context={
+                "incorporation_date": {"document_id": "TEST-INCORPORATION-CERTIFICATE"}
+            },
             **self._verified_history(),
         )
         from app.rule_engine.deadlines import DeadlineDefinition, use_deadline_registry
