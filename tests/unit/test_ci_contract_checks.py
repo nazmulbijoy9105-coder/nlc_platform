@@ -137,8 +137,8 @@ def test_dependency_license_expression_parser_preserves_fail_closed_policy():
     assert not is_approved("MIT OR GPL-3.0-only")
     assert not is_approved("Apache-2.0 OR (MIT AND GPL-3.0-only)")
     assert not is_approved("(MIT OR GPL-3.0-only) AND BSD-3-Clause")
-    assert is_approved("MIT AND Python-2.0")
-    assert is_approved("Python License, Version 2")
+    assert not is_approved("MIT AND Python-2.0")
+    assert not is_approved("Python License, Version 2")
     assert is_approved("MIT-CMU")
     assert is_approved("BSD-3-Clause AND TCL")
     assert not is_approved("UNKNOWN")
@@ -171,6 +171,21 @@ def test_legacy_bsd_metadata_requires_exact_package_version_and_label():
         "Name": "weasyprint",
         "Version": "70.0",
         "License": "BSD License",
+    })
+    assert is_row_approved({
+        "Name": "greenlet",
+        "Version": "3.3.1",
+        "License": "MIT AND Python-2.0",
+    })
+    assert not is_row_approved({
+        "Name": "greenlet",
+        "Version": "3.3.2",
+        "License": "MIT AND Python-2.0",
+    })
+    assert not is_row_approved({
+        "Name": "unreviewed-package",
+        "Version": "3.3.1",
+        "License": "MIT AND Python-2.0",
     })
     assert not is_row_approved({
         "Name": "amqp",
