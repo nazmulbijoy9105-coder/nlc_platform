@@ -33,6 +33,17 @@ def upgrade() -> None:
             "public.nlc_current_user_principal() = 'CATALOG'))"
         )
 
+    # Deadline approval is authenticated through this append-only ledger;
+    # CATALOG may read it to validate current deadline definitions, but cannot
+    # insert or mutate authentication records.
+    op.execute(
+        "ALTER POLICY legal_source_authentication_staff_read "
+        "ON public.legal_source_authentications "
+        "USING (public.nlc_current_user_is_staff() OR "
+        "(public.nlc_current_user_context_valid() AND "
+        "public.nlc_current_user_principal() = 'CATALOG'))"
+    )
+
     # PostgreSQL CHECK constraints accept NULL expressions. Explicitly require
     # the member count so a verified private-company classification cannot
     # pass with a missing count.
