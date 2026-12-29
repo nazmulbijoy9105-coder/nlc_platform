@@ -64,9 +64,11 @@ def test_cap_adjustment_row_rendered(monkeypatch):
 
 def test_reconciliation_line_matches_score(monkeypatch):
     _enable_authorized_score_for_report_test(monkeypatch, {"REG-002", "AUD-001", "TL-001"})
-    page = build_compliance_report_html(_company(score=80), FLAGS, WHEN)
-    assert "effective deductions -20 pts" in page
-    assert "indicated score 80/100" in page
+    # REG is capped from 12 to 10; AUD and TL contribute 10 and 5.
+    # The displayed score must therefore reconcile to 100 - (10 + 10 + 5).
+    page = build_compliance_report_html(_company(score=75), FLAGS, WHEN)
+    assert "effective deductions -25 pts" in page
+    assert "indicated score 75/100" in page
 
 
 def test_no_caps_no_adjustment_rows(monkeypatch):
