@@ -1256,6 +1256,12 @@ class NLCRuleEngine:
                     "candidate_state",
                     getattr(flag.state, "value", str(flag.state)),
                 )
+                detail.setdefault(
+                    "candidate_severity",
+                    getattr(flag.severity, "value", str(flag.severity)),
+                )
+                detail.setdefault("candidate_score_impact", flag.score_impact)
+                detail.setdefault("candidate_is_black_override", flag.is_black_override)
                 detail.update(
                     {
                         "scope_class": "PARTIAL",
