@@ -792,6 +792,11 @@ async def record_legal_proposition_approval(
     primary_source_ref = authority.get("primary_source_record_id") or (source_refs[0] if len(source_refs) == 1 else None)
     if not primary_source_ref:
         raise HTTPException(409, "A unique primary source record must be identified before legal approval.")
+    if str(primary_source_ref) not in {str(item) for item in source_refs}:
+        raise HTTPException(
+            409,
+            "The primary source record must be included in the candidate's authenticated source-record set.",
+        )
     mapping_result = await db.execute(
         text(
             "SELECT m.id, m.source_id, m.mapping_kind, m.provision_citation "
