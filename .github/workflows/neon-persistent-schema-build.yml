@@ -67,6 +67,9 @@ jobs:
       - name: Apply current migration head 0149 to the dedicated non-production child and verify inventory, roles, RLS and direct app-role login connectivity
         env:
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NLC_MIGRATION_ROLE_PASSWORD: ${{ secrets.NLC_MIGRATION_ROLE_PASSWORD }}
+          NLC_AUDIT_ROLE_PASSWORD: ${{ secrets.NLC_AUDIT_ROLE_PASSWORD }}
+          NLC_APP_ROLE_PASSWORD: ${{ secrets.NLC_APP_ROLE_PASSWORD }}
         run: python scripts/rehearse_neon_staging_fresh_install.py
       - name: Upload persistent schema build report
         if: always() && hashFiles('artifacts/neon-staging-fresh-install-rehearsal.json') != ''
