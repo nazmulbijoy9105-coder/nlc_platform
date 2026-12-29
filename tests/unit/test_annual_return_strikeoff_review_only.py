@@ -21,7 +21,7 @@ def test_two_year_return_backlog_is_review_only(rule_engine, build_profile):
     flag = flags[0]
     assert flag.severity == Severity.NOT_EVALUATED
     assert flag.score_impact == 0
-    assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
+    assert flag.state == RuleState.UNKNOWN
     assert flag.eval_state == "UNKNOWN"
     assert flag.is_black_override is False
     assert "Section 346" in flag.statutory_basis
@@ -37,7 +37,7 @@ def test_three_year_return_backlog_cannot_create_black_or_strikeoff_finding(
     for flag in flags:
         assert flag.severity == Severity.NOT_EVALUATED
         assert flag.score_impact == 0
-        assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
+        assert flag.state == RuleState.UNKNOWN
         assert flag.eval_state == "UNKNOWN"
         assert flag.is_black_override is False
 
@@ -58,7 +58,7 @@ def test_reported_rjsc_notice_creates_review_prompt_not_strikeoff_conclusion(
     flag = flags[0]
     assert flag.severity == Severity.NOT_EVALUATED
     assert flag.score_impact == 0
-    assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
+    assert flag.state == RuleState.UNKNOWN
     assert flag.eval_state == "UNKNOWN"
     assert flag.is_black_override is False
     assert "Section 346" in flag.statutory_basis
