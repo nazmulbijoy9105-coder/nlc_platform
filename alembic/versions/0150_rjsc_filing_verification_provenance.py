@@ -135,6 +135,24 @@ def upgrade() -> None:
         BEFORE INSERT OR UPDATE OF company_id ON public.rjsc_form_filings
         FOR EACH ROW EXECUTE FUNCTION public.enforce_rjsc_form_private_limited_company();
     """))
+    op.execute(sa.text("""
+        CREATE OR REPLACE FUNCTION public.prevent_company_type_change_with_rjsc_filings()
+        RETURNS trigger
+        LANGUAGE plpgsql
+        AS $
+        BEGIN
+            IF NEW.company_type::text <> 'PRIVATE_LIMITED'
+               AND EXISTS (SELECT 1 FROM public.rjsc_form_filings f WHERE f.company_id = NEW.id) THEN
+                RAISE EXCEPTION 'Company type cannot leave PRIVATE_LIMITED while RJSC filing records exist'
+                    USING ERRCODE = '23514';
+            END IF;
+            RETURN NEW;
+        END;
+        $;
+        CREATE TRIGGER trg_company_type_rjsc_filing_boundary
+        BEFORE UPDATE OF company_type ON public.companies
+        FOR EACH ROW EXECUTE FUNCTION public.prevent_company_type_change_with_rjsc_filings();
+    """))
     op.create_check_constraint(
         "ck_rjsc_form_verified_filing_provenance",
         "rjsc_form_filings",
