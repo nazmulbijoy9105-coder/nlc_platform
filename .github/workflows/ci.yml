@@ -876,7 +876,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install --no-cache-dir -r requirements.txt
-      - name: Verify isolated fresh install through 0144 and upgrade through 0149
+      - name: Verify isolated fresh install through 0144 and upgrade through 0150
         env:
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
           NLC_MIGRATION_ROLE_PASSWORD: ${{ secrets.NLC_MIGRATION_ROLE_PASSWORD }}
