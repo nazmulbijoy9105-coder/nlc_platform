@@ -193,6 +193,37 @@ def upgrade() -> None:
         "AND filing_verified_by IS NOT NULL)",
         schema="public",
     )
+    # Reporter/date/receipt provenance is immutable after the first report.
+    # Verification may add evidence metadata and change only the status.
+    op.execute(sa.text("""
+        CREATE OR REPLACE FUNCTION public.prevent_rjsc_filing_report_rewrite()
+        RETURNS trigger
+        LANGUAGE plpgsql
+        AS $nlc$
+        BEGIN
+            IF OLD.filing_status IN ('REPORTED_FILED', 'VERIFIED_FILED')
+               AND (
+                   NEW.filed_by IS DISTINCT FROM OLD.filed_by
+                   OR NEW.filed_date IS DISTINCT FROM OLD.filed_date
+                   OR NEW.rjsc_receipt_number IS DISTINCT FROM OLD.rjsc_receipt_number
+               ) THEN
+                RAISE EXCEPTION 'RJSC filing report provenance is immutable once reported'
+                    USING ERRCODE = '55000';
+            END IF;
+            IF OLD.filing_status = 'VERIFIED_FILED'
+               AND NEW.filing_status IS DISTINCT FROM 'VERIFIED_FILED' THEN
+                RAISE EXCEPTION 'Verified RJSC filing status cannot be downgraded'
+                    USING ERRCODE = '55000';
+            END IF;
+            RETURN NEW;
+        END;
+        $nlc$;
+    """))
+    op.execute(sa.text("""
+        CREATE TRIGGER trg_rjsc_form_report_provenance_immutable
+        BEFORE UPDATE ON public.rjsc_form_filings
+        FOR EACH ROW EXECUTE FUNCTION public.prevent_rjsc_filing_report_rewrite();
+    """))
 
 
 def downgrade() -> None:
