@@ -116,7 +116,7 @@ class TestMarkFormFiledBasics:
 
     @pytest.mark.asyncio
     async def test_filed_by_audit_trail_is_recorded(
-        self, api_client, db_filing, admin_headers, admin_token, db
+        self, api_client, db_filing, admin_headers, super_admin_headers, super_admin_token, db
     ):
         from app.core.security import decode_token
         payload = decode_token(admin_token)
@@ -169,7 +169,7 @@ class TestMarkFormFiledIDOR:
         from app.models.documents import Document
         from app.models.enums import DocumentType
 
-        payload = decode_token(admin_token)
+        payload = decode_token(super_admin_token)
         reviewer_id = uuid.UUID(payload.get("user_id") or payload.get("sub"))
 
         reported = await api_client.patch(
@@ -204,7 +204,7 @@ class TestMarkFormFiledIDOR:
         verified = await api_client.patch(
             f"/api/v1/rjsc-forms/{db_filing.id}/verify",
             json={"evidence_document_id": str(receipt.id)},
-            headers=admin_headers,
+            headers=super_admin_headers,
         )
         assert verified.status_code == 200, verified.text
         body = verified.json()
