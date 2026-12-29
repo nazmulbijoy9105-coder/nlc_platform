@@ -23,6 +23,14 @@ def _db_result(value):
     return result
 
 
+class _Savepoint:
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, exc_type, exc_value, traceback):
+        return False
+
+
 def _authorized_proposition_detail():
     """Rescue authorization requires an adjudicated, proposition-authorized finding."""
     return {
@@ -85,6 +93,8 @@ async def test_generate_rescue_plan_passes_engagement_id_to_create(monkeypatch):
 
     db.refresh = AsyncMock()
     db.flush = AsyncMock()
+    db.scalar = AsyncMock(return_value=True)
+    db.begin_nested.return_value = _Savepoint()
 
     svc = RescueService(db=db)
     test_engagement_id = uuid.uuid4()
@@ -172,6 +182,8 @@ async def test_generate_rescue_plan_persists_score_independently_when_product_sc
     db = MagicMock()
     db.flush = AsyncMock()
     db.refresh = AsyncMock()
+    db.scalar = AsyncMock(return_value=True)
+    db.begin_nested.return_value = _Savepoint()
     db.execute = AsyncMock(
         side_effect=[
             _db_result(company_id),  # company row lock
