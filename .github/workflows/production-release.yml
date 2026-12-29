@@ -118,7 +118,7 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$CONFIRM_PRODUCTION_RELEASE" != "APPLY_0152_AND_DEPLOY" ]]; then
-            echo "::error::Type APPLY_0148_AND_DEPLOY exactly to authorize this production operation."
+            echo "::error::Type APPLY_0152_AND_DEPLOY exactly to authorize this production operation."
             exit 1
           fi
           for key in NEON_API_KEY RENDER_API_KEY; do
