@@ -163,13 +163,13 @@ class RJSCFormService(BaseService[RJSCFormFiling]):
         # Serialize competing verification attempts. populate_existing ensures
         # a waiter re-reads the committed row after acquiring the lock rather
         # than reusing an earlier identity-map snapshot.
-        result = await self.db.execute(
+        filing_result = await self.db.execute(
             select(RJSCFormFiling)
             .where(RJSCFormFiling.id == filing_uuid)
             .with_for_update()
             .execution_options(populate_existing=True)
         )
-        filing = result.scalar_one_or_none()
+        filing = filing_result.scalar_one_or_none()
         if filing is None:
             return None
         await self.require_private_limited_company(str(filing.company_id))
@@ -186,14 +186,14 @@ class RJSCFormService(BaseService[RJSCFormFiling]):
         if reporter_uuid == reviewer_uuid:
             raise ValueError("The filing reporter cannot independently verify the same filing.")
 
-        result = await self.db.execute(
+        document_result = await self.db.execute(
             select(Document).where(
                 Document.id == document_uuid,
                 Document.company_id == company_uuid,
                 Document.is_active.is_(True),
             ).with_for_update(read=True).limit(1)
         )
-        document = result.scalar_one_or_none()
+        document = document_result.scalar_one_or_none()
         if document is None:
             raise ValueError("Filing evidence document was not found for this company.")
         document_type = getattr(document.document_type, "value", document.document_type)
