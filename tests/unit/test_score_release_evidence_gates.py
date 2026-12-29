@@ -95,6 +95,22 @@ def test_unknown_never_enters_scoring_even_if_impact_was_supplied(monkeypatch):
     assert NLCRuleEngine(today=TODAY)._eligible_scoring_flags([unknown]) == []
 
 
+
+def test_partial_and_out_of_scope_rules_never_enter_scoring_even_with_candidate_authorization(monkeypatch):
+    from canonical_architecture.rjsc_scope import (
+        RJSC_PARTIAL_RULE_IDS,
+        RJSC_OUT_OF_SCOPE_RULE_IDS,
+    )
+
+    company = CompanyProfile(company_id="scope-score", company_name="Scope Score Ltd.")
+    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda candidate: candidate is company)
+    engine = NLCRuleEngine(today=TODAY)
+
+    for rule_id in sorted(RJSC_PARTIAL_RULE_IDS | RJSC_OUT_OF_SCOPE_RULE_IDS):
+        flag = _finding(rule_id=rule_id)
+        flag.detail["statutory_finding_authorized"] = True
+        assert engine._eligible_scoring_flags([flag], company) == [], rule_id
+
 def test_product_allowlist_without_persisted_approval_keeps_score_withheld(monkeypatch):
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001", "AUD-001"}))
@@ -102,11 +118,12 @@ def test_product_allowlist_without_persisted_approval_keeps_score_withheld(monke
     flag = _finding(rule_id="AUD-001")
     engine = NLCRuleEngine(today=TODAY)
 
-    # Environment switches and source hashes do not replace persisted approvals.
-    assert engine._eligible_scoring_flags([flag]) == [flag]
-    score = engine._calculate_score([flag], CompanyProfile(
-        company_id="fixture-score", company_name="Score Fixture Ltd."
-    ))
+    # A rule finding is eligible only in the context of a released company;
+    # score publication still requires the persisted per-rule approval snapshot.
+    company = CompanyProfile(company_id="fixture-score", company_name="Score Fixture Ltd.")
+    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda candidate: candidate is company)
+    assert engine._eligible_scoring_flags([flag], company) == [flag]
+    score = engine._calculate_score([flag], company)
     assert score.category_deductions["AUD"] == 0
     assert score.final_score is None
     assert score.risk_band == Severity.NOT_EVALUATED
@@ -119,11 +136,11 @@ def test_product_allowlisted_rule_can_score_in_controlled_release_fixture(monkey
     flag = _finding()
     engine = NLCRuleEngine(today=TODAY)
 
-    eligible = engine._eligible_scoring_flags([flag])
+    company = CompanyProfile(company_id="unapproved-agm", company_name="Unapproved Ltd.")
+    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda candidate: candidate is company)
+    eligible = engine._eligible_scoring_flags([flag], company)
     assert eligible == [flag]
-    score = engine._calculate_score(
-        [flag], CompanyProfile(company_id="unapproved-agm", company_name="Unapproved Ltd.")
-    )
+    score = engine._calculate_score([flag], company)
     assert score.category_deductions["AGM"] == 0
     assert score.final_score is None
     assert score.risk_band == Severity.NOT_EVALUATED
@@ -133,7 +150,7 @@ def test_product_allowlisted_black_fact_can_activate_authorized_override(monkeyp
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001", "INC-003"}))
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001", "INC-003"}))
-    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda: True)
+    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda *_args: True)
     black = _finding(
         rule_id="INC-003",
         severity=Severity.BLACK,
@@ -174,11 +191,9 @@ def test_explicit_product_release_pause_still_withholds_score(monkeypatch):
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset())
     flag = _finding()
     engine = NLCRuleEngine(today=TODAY)
-    assert engine._eligible_scoring_flags([flag]) == []
-    result = engine._calculate_score(
-        [flag],
-        CompanyProfile(company_id="paused-score", company_name="Paused Score Ltd."),
-    )
+    company = CompanyProfile(company_id="paused-score", company_name="Paused Score Ltd.")
+    assert engine._eligible_scoring_flags([flag], company) == []
+    result = engine._calculate_score([flag], company)
     assert result.category_deductions["AGM"] == 0
     assert result.final_score is None  # closed release gate publishes no arithmetic placeholder
     assert result.risk_band == Severity.NOT_EVALUATED
@@ -186,13 +201,42 @@ def test_explicit_product_release_pause_still_withholds_score(monkeypatch):
 
 
 def test_product_release_requires_complete_rjsc_source_verification(monkeypatch):
+    from types import SimpleNamespace
+    import canonical_architecture.legal_proposition as legal_proposition_module
+
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASE_FORCE_OFF", False)
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(
         engine_module, "PRODUCT_SCORING_RULE_IDS",
         frozenset({"AGM-001", "AUD-001"}),
     )
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
-    assert engine_module.legal_score_is_released() is False
+    monkeypatch.setattr(
+        legal_proposition_module,
+        "proposition_authorization_status",
+        lambda rule_id, **_kwargs: {"authorized": rule_id in engine_module.VERIFIED_RULE_IDS},
+    )
+    company = CompanyProfile(
+        company_id="persisted-release-gate",
+        company_name="Persisted Release Gate Ltd.",
+        legal_release_authorized=True,
+        scoring_release_authorized=True,
+        legal_proposition_registry={
+            "AGM-001": SimpleNamespace(),
+            "AUD-001": SimpleNamespace(),
+        },
+        qualified_legal_reviewer_ids=frozenset({"reviewer-1"}),
+    )
+    assert engine_module.legal_score_is_released(company) is False
+
+    monkeypatch.setattr(
+        engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001", "AUD-001"})
+    )
+    assert engine_module.legal_score_is_released(company) is True
+
+    # Empty product allowlist still fails closed even when the switch is on.
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset())
+    assert engine_module.legal_score_is_released(company) is False
 
     monkeypatch.setattr(
         engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001", "AUD-001"})

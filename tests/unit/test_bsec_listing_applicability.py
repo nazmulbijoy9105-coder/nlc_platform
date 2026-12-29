@@ -20,7 +20,7 @@ def test_private_company_does_not_receive_bsec_code_findings_when_unlisted():
     assert not any(flag.rule_id.startswith("BSEC-") for flag in output.flags)
 
 
-def test_private_company_positive_listing_flag_is_an_unknown_scope_conflict():
+def test_private_company_listing_assertion_never_enters_out_of_scope_bsec_rules():
     profile = CompanyProfile(
         company_id="BSEC-PRIVATE-2",
         company_name="Private Test Ltd",
@@ -29,16 +29,10 @@ def test_private_company_positive_listing_flag_is_an_unknown_scope_conflict():
         bsec_listed=True,
     )
     output = NLCRuleEngine(today=date(2026, 11, 15)).evaluate(profile)
-    flags = [flag for flag in output.flags if flag.rule_id.startswith("BSEC-")]
-    assert {flag.rule_id for flag in flags} == {
-        "BSEC-001", "BSEC-002", "BSEC-003", "BSEC-004"
-    }
-    assert all(flag.state == RuleState.UNKNOWN for flag in flags)
-    assert all(flag.severity == Severity.NOT_EVALUATED for flag in flags)
-    assert all(flag.score_impact == 0 for flag in flags)
+    assert not any(flag.rule_id.startswith("BSEC-") for flag in output.flags)
 
 
-def test_public_company_unknown_listing_status_stays_unknown():
+def test_public_company_is_rejected_from_private_limited_product_evaluation():
     profile = CompanyProfile(
         company_id="BSEC-PUBLIC-1",
         company_name="Public Test Ltd",
@@ -47,6 +41,5 @@ def test_public_company_unknown_listing_status_stays_unknown():
         bsec_listed=None,
     )
     output = NLCRuleEngine(today=date(2026, 11, 15)).evaluate(profile)
-    flags = [flag for flag in output.flags if flag.rule_id.startswith("BSEC-")]
-    assert len(flags) == 4
-    assert all(flag.state == RuleState.UNKNOWN for flag in flags)
+    assert output.flags == []
+    assert output.score_breakdown.final_score is None

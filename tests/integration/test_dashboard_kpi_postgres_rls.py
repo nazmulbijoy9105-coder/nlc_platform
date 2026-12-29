@@ -43,7 +43,7 @@ async def test_released_risk_kpis_have_deterministic_empty_buckets(
 ):
     # Exercise the released aggregate SQL branch while PostgreSQL RLS remains
     # active; this is a scope regression test, not a production release toggle.
-    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda: True)
+    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda *_args: True)
     await set_rls_context(db, str(db_super_admin.id))
 
     result = await ComplianceService(db).get_dashboard_kpis()

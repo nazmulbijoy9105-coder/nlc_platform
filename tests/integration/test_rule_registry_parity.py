@@ -23,7 +23,9 @@ async def test_rule_registry_matches_engine_seed_database_and_super_admin_api(
     assert response.status_code == 200, response.text
     api_ids = {item["rule_id"] for item in response.json()}
 
-    assert engine_ids == seed_ids
+    deferred_ids = {"INC-006", "VAT-003"}  # registered; deliberately no RJSC runtime finding
+    assert engine_ids.isdisjoint(deferred_ids)
+    assert engine_ids | deferred_ids == seed_ids
     assert len(database_ids) == 85
     assert database_ids == seed_ids
     assert api_ids == database_ids

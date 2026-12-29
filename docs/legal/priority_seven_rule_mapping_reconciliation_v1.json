@@ -1,0 +1,319 @@
+{
+  "schema_version": "1.0.0",
+  "jurisdiction": "BD",
+  "instrument": "Companies Act, 1994 (Act XVIII of 1994)",
+  "purpose": "Reconcile seven user-prioritised proposed obligations against the existing canonical 85-rule catalogue without changing canonical IDs or promoting unreviewed legal claims.",
+  "status": "ENGINEERING_RECONCILIATION_CANDIDATE_NOT_LEGAL_APPROVAL",
+  "release_effect": "NONE",
+  "source_policy": {
+    "primary_text": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+    "rjsc_faq": "https://ebrs.roc.gov.bd/public/faqs",
+    "secondary_reference": "https://www.icab.org.bd/icabadmin/uploads/ckeditor/6665Corporate%20Laws%20Manual%20Final%202021.pdf",
+    "hash_policy": "Do not treat a URL, recorded digest, extracted text or this reconciliation as proof that source bytes are currently stored or legally authenticated.",
+    "unknown_policy": "NOT_EVALUATED; no adverse score, risk escalation, rescue action or release effect."
+  },
+  "items": [
+    {
+      "proposed_id": "INC-001",
+      "proposed_name": "Incorporation and memorandum",
+      "proposed_provisions": ["5", "6", "9", "11"],
+      "canonical_collision": {
+        "rule_id": "INC-001",
+        "current_name": "MoA/AoA Registration Status Requires Verification",
+        "current_basis": "Section 23, Companies Act 1994 (Bangladesh)",
+        "disposition": "DO_NOT_REPURPOSE_CANONICAL_ID"
+      },
+      "provision_effect": {
+        "5": "Formation: two or more persons may form a private company by subscribing to the memorandum.",
+        "6": "Matters required in the memorandum of a company limited by shares.",
+        "9": "Memorandum printing, sequential paragraph numbering, subscriber signatures and attestation by at least two witnesses.",
+        "11": "Company name restrictions, including identical or deceptively similar names likely to deceive; verify the complete current wording and exceptions."
+      },
+      "candidate_evidence_types": [
+        "RJSC_NAME_CLEARANCE_OR_NAME_APPROVAL",
+        "CERTIFICATE_OF_INCORPORATION",
+        "REGISTERED_MEMORANDUM_OF_ASSOCIATION",
+        "REGISTERED_ARTICLES_OF_ASSOCIATION",
+        "SUBSCRIBER_IDENTITY_AND_SIGNATURE_RECORDS",
+        "WITNESS_ATTESTATION_RECORDS",
+        "RJSC_FILING_ACKNOWLEDGEMENT",
+        "CERTIFIED_RJSC_COMPANY_EXTRACT"
+      ],
+      "required_fact_keys_candidate": [
+        "incorporation_date",
+        "company_type",
+        "company_registration_number",
+        "name_clearance_reference",
+        "registered_moa_version",
+        "registered_aoa_version",
+        "subscriber_count",
+        "subscriber_signatures_verified",
+        "two_witness_attestations_verified",
+        "rjsc_registration_status"
+      ],
+      "mapping_status": "PRIMARY_TEXT_LOCATORS_IDENTIFIED_IDENTITY_CONFLICT_REQUIRES_CANONICAL_DESIGN_AND_LEGAL_REVIEW"
+    },
+    {
+      "proposed_id": "ANN-001",
+      "proposed_name": "Annual return and Schedule X",
+      "proposed_provisions": ["36(1)", "36(4)", "Schedule X"],
+      "canonical_matches": [
+        {"rule_id": "AR-001", "name": "Annual Return Default — Single Year"},
+        {"rule_id": "AR-004", "name": "Annual Return Filed But Incomplete"}
+      ],
+      "provision_effect": {
+        "36(1)": "Annual return/list and summary filing obligation; Schedule X supplies the prescribed annual list and summary content. Filing timing is 21 days after the AGM under the statutory return framework.",
+        "36(4)": "Private-company certificate requirement concerning whether an invitation to the public to subscribe for shares or debentures has been issued; preserve the exact statutory period and signatory wording from the current primary text.",
+        "81(1)": "The 18-month first-AGM rule belongs to the AGM clock, not the annual-return filing deadline."
+      },
+      "candidate_evidence_types": [
+        "SCHEDULE_X_ANNUAL_LIST_AND_SUMMARY",
+        "REGISTER_OF_MEMBERS_AS_AT_AGM_DATE",
+        "SHARE_CAPITAL_REGISTER",
+        "SHARE_ALLOTMENT_AND_TRANSFER_RECORDS",
+        "AGM_MINUTES_AND_AGM_DATE_EVIDENCE",
+        "PRIVATE_COMPANY_NO_PUBLIC_INVITATION_CERTIFICATE",
+        "DIRECTOR_OR_OFFICER_SIGNATORY_AUTHORITY",
+        "RJSC_ANNUAL_RETURN_FILING_RECEIPT",
+        "RJSC_CERTIFIED_RETURN_COPY"
+      ],
+      "required_fact_keys_candidate": [
+        "incorporation_date",
+        "company_type",
+        "agm_date",
+        "last_annual_return_period",
+        "register_of_members_snapshot",
+        "share_capital_snapshot",
+        "schedule_x_prepared",
+        "private_company_certificate_present",
+        "certificate_signatory_authorised",
+        "annual_return_filed_date",
+        "rjsc_filing_receipt_verified"
+      ],
+      "mapping_status": "CANDIDATE_PROVISION_MAPPING_REQUIRES_PRIMARY_TEXT_SUBSECTION_AND_SCHEDULE_REVIEW"
+    },
+    {
+      "proposed_id": "AGM-001",
+      "proposed_name": "Annual general meeting",
+      "proposed_provisions": ["81", "85"],
+      "canonical_matches": [
+        {"rule_id": "AGM-001", "name": "First AGM Default"},
+        {"rule_id": "AGM-002", "name": "Subsequent AGM Default"},
+        {"rule_id": "AGM-003", "name": "AGM Notice Defective — Insufficient Days"},
+        {"rule_id": "AGM-004", "name": "AGM Notice Missing"},
+        {"rule_id": "AGM-005", "name": "AGM Quorum Not Met"},
+        {"rule_id": "AGM-006", "name": "AGM Minutes Not Prepared"}
+      ],
+      "provision_effect": {
+        "81": "First AGM within 18 months of incorporation; subsequent AGM timing requires both calendar-year and maximum-interval tests, subject to the statutory extension rules and exceptions.",
+        "85(1)": "Meeting notice period and meeting procedure provisions apply notwithstanding contrary articles, subject to the section's full text, exceptions and amendments. The current official text states at least 21 days' written notice for an AGM.",
+        "89": "Minutes are separately addressed; do not fold every meeting-record obligation into section 85."
+      },
+      "candidate_evidence_types": [
+        "CERTIFICATE_OF_INCORPORATION",
+        "AGM_NOTICE",
+        "NOTICE_SERVICE_AND_DELIVERY_PROOF",
+        "REGISTER_OF_MEMBERS_AT_NOTICE_DATE",
+        "AGM_ATTENDANCE_REGISTER",
+        "PROXY_FORMS_AND_AUTHORITY",
+        "AGM_MINUTES",
+        "ARTICLES_VERSION_EFFECTIVE_ON_MEETING_DATE",
+        "REGISTRAR_AGM_EXTENSION_ORDER",
+        "ADJOURNMENT_NOTICE_AND_MINUTES"
+      ],
+      "required_fact_keys_candidate": [
+        "incorporation_date",
+        "prior_agm_dates",
+        "current_agm_date",
+        "agm_notice_date",
+        "notice_service_method",
+        "notice_recipients",
+        "member_entitlement_snapshot",
+        "attendance_and_proxy_count",
+        "articles_version",
+        "quorum_met",
+        "registrar_extension_order",
+        "adjournment_status"
+      ],
+      "mapping_status": "EXISTING_RULES_ARE_SPLIT_BY_DISTINCT_STATUTORY_TESTS; DO_NOT_COLLAPSE"
+    },
+    {
+      "proposed_id": "ACC-001",
+      "proposed_name": "Books of account",
+      "proposed_provisions": ["181(1)", "181(5)", "181(6)"],
+      "canonical_matches": [
+        {"rule_id": "ACC-003", "name": "Books of Account Not Kept"}
+      ],
+      "provision_effect": {
+        "181(1)": "Every company must keep proper books for money received/expended and their matters, purchases and sales of goods, assets and liabilities, and specified production/operational cost particulars where applicable.",
+        "181(5)": "Retain books and related vouchers for at least the preceding 12 years, or the entire period since incorporation where the company is younger.",
+        "181(6)": "Provides consequences for responsible persons in the circumstances stated in the subsection; penalty application requires proof of the statutory elements and responsible-person status."
+      },
+      "candidate_evidence_types": [
+        "GENERAL_LEDGER",
+        "CASHBOOK_AND_BANK_BOOK",
+        "BANK_STATEMENTS_AND_RECONCILIATIONS",
+        "SALES_AND_PURCHASES_LEDGER",
+        "INVOICES_AND_RECEIPTS",
+        "ASSET_REGISTER",
+        "LIABILITY_REGISTER",
+        "INVENTORY_AND_STOCK_RECORDS",
+        "PAYROLL_AND_COST_RECORDS_WHERE_APPLICABLE",
+        "VOUCHER_ARCHIVE",
+        "ACCOUNTING_SYSTEM_AUDIT_LOG",
+        "REGISTERED_OFFICE_OR_APPROVED_BOOKS_LOCATION_RECORD"
+      ],
+      "required_fact_keys_candidate": [
+        "financial_year",
+        "books_kept",
+        "books_coverage_period",
+        "transactions_completely_recorded",
+        "true_and_fair_explanation_available",
+        "assets_and_liabilities_recorded",
+        "sales_and_purchases_recorded",
+        "vouchers_retained",
+        "retention_start_date",
+        "books_location",
+        "board_resolution_for_alternate_location",
+        "registrar_notice_of_alternate_location"
+      ],
+      "mapping_status": "CANDIDATE_PROVISION_MAPPING_REQUIRES_SCOPE_AND_EXCEPTION_REVIEW"
+    },
+    {
+      "proposed_id": "AUD-001",
+      "proposed_name": "Appointment of auditor",
+      "proposed_provisions": ["210(1)", "210(10)", "212"],
+      "canonical_matches": [
+        {"rule_id": "AUD-001", "name": "First Auditor Not Appointed Within One Calendar Month"},
+        {"rule_id": "AUD-004", "name": "Auditor Not Reappointed at AGM"},
+        {"rule_id": "AUD-005", "name": "Subsequent Auditor Not Appointed"}
+      ],
+      "provision_effect": {
+        "210(1)": "Each company appoints one or more auditors at each AGM for the period ending at the conclusion of the next AGM; written consent is required before appointment/reappointment, and appointment notification is due within seven days.",
+        "210(10)": "Auditor remuneration is determined by the board or Government for appointments made by them, and otherwise by the company in general meeting or the method determined there.",
+        "212": "Auditor qualification/disqualification provisions include company officers/employees and partners/employees of company officers/employees, plus other statutory disqualifications. Check all subsections and statutory amendments."
+      },
+      "candidate_evidence_types": [
+        "AGM_NOTICE_AND_MINUTES",
+        "SHAREHOLDER_RESOLUTION_APPOINTING_AUDITOR",
+        "AUDITOR_WRITTEN_CONSENT",
+        "AUDITOR_QUALIFICATION_CERTIFICATE_AND_ICAB_STATUS",
+        "AUDITOR_INDEPENDENCE_AND_CONFLICT_DECLARATION",
+        "COMPANY_OFFICER_AND_EMPLOYEE_REGISTER",
+        "AUDITOR_PARTNERSHIP_AND_EMPLOYMENT_DECLARATION",
+        "AUDITOR_APPOINTMENT_NOTIFICATION_TO_AUDITOR",
+        "RJSC_AUDITOR_ACCEPTANCE_OR_REFUSAL_NOTICE",
+        "REMUNERATION_RESOLUTION_OR_BOARD_DECISION"
+      ],
+      "required_fact_keys_candidate": [
+        "agm_date",
+        "auditor_identity",
+        "auditor_written_consent_date",
+        "appointment_resolution_date",
+        "appointment_authority",
+        "auditor_notification_date",
+        "auditor_acceptance_or_refusal_date",
+        "auditor_chartered_status",
+        "auditor_is_company_officer_or_employee",
+        "auditor_relationship_to_officer_or_employee",
+        "other_section_212_disqualification_facts",
+        "remuneration_approval_authority",
+        "remuneration_amount_or_method"
+      ],
+      "mapping_status": "EXISTING_RULES_SPLIT_FIRST_APPOINTMENT_REAPPOINTMENT_AND_SUBSEQUENT_APPOINTMENT; REQUIRE_COUNSEL_REVIEW"
+    },
+    {
+      "proposed_id": "RET-001",
+      "proposed_name": "Filing of audited accounts",
+      "proposed_provisions": ["183", "190"],
+      "canonical_matches": [
+        {"rule_id": "ACC-001", "name": "Financial Statements Not Presented at AGM"},
+        {"rule_id": "ACC-002", "name": "Financial Statements Not Filed with Registrar"}
+      ],
+      "provision_effect": {
+        "183": "Board lays the balance sheet and profit-and-loss account (or income-and-expenditure account where applicable) before the AGM. This is presentation, not the Registrar filing duty.",
+        "190(1)": "Copies of the balance sheet, profit-and-loss/income-and-expenditure account and required accompanying documents are filed with the Registrar within 30 days after presentation at AGM; where no AGM was held, the statutory alternative date applies.",
+        "190(1)_private_company_proviso": "A private company must file the balance sheet and profit-and-loss account separately. The Act also contains a restriction on inspection/copying of the profit-and-loss account for certain private companies not subsidiaries of public companies."
+      },
+      "candidate_evidence_types": [
+        "BOARD_APPROVED_FINANCIAL_STATEMENTS",
+        "SIGNED_BALANCE_SHEET",
+        "PROFIT_AND_LOSS_ACCOUNT",
+        "AUDIT_REPORT",
+        "AGM_MINUTES_RECORDING_PRESENTATION",
+        "RJSC_BALANCE_SHEET_FILING_RECEIPT",
+        "RJSC_SEPARATE_PROFIT_AND_LOSS_FILING_RECEIPT",
+        "STATUTORY_ACCOMPANYING_DOCUMENTS",
+        "NO_AGM_STATUTORY_DUE_DATE_CALCULATION_EVIDENCE"
+      ],
+      "required_fact_keys_candidate": [
+        "financial_year_end",
+        "board_approval_date",
+        "audit_report_date",
+        "agm_date",
+        "financial_statements_presented_date",
+        "no_agm_in_year",
+        "statutory_last_agm_date",
+        "balance_sheet_filed_date",
+        "profit_and_loss_filed_separately",
+        "rjsc_receipt_ids",
+        "company_is_private_limited",
+        "company_is_subsidiary_of_public_company"
+      ],
+      "mapping_status": "CANDIDATE_PROVISION_MAPPING_REQUIRES_DISTINCT_PRESENTATION_AND_FILING_CONTRACTS"
+    },
+    {
+      "proposed_id": "CHG-001",
+      "proposed_name": "Registration of charges and resolutions",
+      "proposed_provisions": ["88", "151", "159", "172"],
+      "canonical_matches": [
+        {"rule_id": "CAP-002", "name": "Charge Not Registered With RJSC Within 21 Days"},
+        {"rule_id": "SH-001", "name": "Share Allotment Not Filed — Form XV"},
+        {"rule_id": "CHG-001", "name": "Charge Satisfaction — Evidence Review Required"}
+      ],
+      "separate_obligations": [
+        {
+          "provision": "88(1)",
+          "event": "special_or_extraordinary_resolution_passed",
+          "filing": "Form VIII",
+          "deadline": "15 days after the resolution/meeting",
+          "evidence_types": ["SIGNED_SPECIAL_OR_EXTRAORDINARY_RESOLUTION", "GENERAL_MEETING_MINUTES", "FORM_VIII", "RJSC_FORM_VIII_FILING_RECEIPT"],
+          "source": "RJSC official FAQ"
+        },
+        {
+          "provision": "151",
+          "event": "share_allotment_made",
+          "filing": "Form XV",
+          "deadline": "60 days after allotment",
+          "evidence_types": ["BOARD_ALLOTMENT_RESOLUTION", "ALLOTMENT_REGISTER", "ALLOTTEE_DETAILS", "CONSIDERATION_AND_PAYMENT_RECORDS", "FORM_XV", "RJSC_FORM_XV_FILING_RECEIPT"],
+          "source": "RJSC official FAQ"
+        },
+        {
+          "provision": "159",
+          "event": "registrable_charge_created",
+          "filing": "Form XVIII",
+          "deadline": "21 days after creation",
+          "evidence_types": ["EXECUTED_CHARGE_INSTRUMENT", "LOAN_OR_DEBENTURE_AGREEMENT", "ASSET_AND_SECURITY_DESCRIPTION", "BOARD_RESOLUTION", "FORM_XVIII", "RJSC_FORM_XVIII_FILING_RECEIPT"],
+          "source": "RJSC official FAQ"
+        },
+        {
+          "provision": "172",
+          "event": "registrable_charge_satisfied_or_paid",
+          "filing": "Form XXVIII",
+          "deadline": "21 days after satisfaction/payment",
+          "evidence_types": ["LENDER_DISCHARGE_OR_SATISFACTION_LETTER", "PAYMENT_EVIDENCE", "CHARGE_REGISTER_EXTRACT", "FORM_XXVIII", "RJSC_FORM_XXVIII_FILING_RECEIPT", "REGISTRAR_MEMORANDUM_OR_OBJECTION"],
+          "source": "Companies Act primary text; RJSC FAQ form reference requires cross-check"
+        }
+      ],
+      "mapping_status": "MUST_BE_SPLIT_INTO_DISTINCT_RULE_EVENTS; DO_NOT_STORE_AS_ONE_COMPOUND_TRIGGER"
+    }
+  ],
+  "engineering_invariants": [
+    "Do not repurpose an existing canonical rule_id because a proposed label differs.",
+    "Every obligation must have one explicit statutory event, deadline start event, deadline computation, exception set and evidence contract.",
+    "Separate annual return (s.36/Schedule X), AGM (s.81/s.85), accounts presentation (s.183), accounts filing (s.190), auditor appointment (s.210), auditor qualification (s.212), allotment return (s.151), charge creation (s.159), charge satisfaction (s.172), and resolution filing (s.88).",
+    "A candidate evidence type is not evidence that a particular company complied or breached.",
+    "Missing, disputed or unauthenticated evidence remains NOT_EVALUATED and cannot create a negative score.",
+    "This file does not authenticate source bytes, establish operative intervals, confirm amendment completeness, approve legal propositions, or authorize scoring/release."
+  ]
+}
