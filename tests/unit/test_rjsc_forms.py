@@ -405,6 +405,47 @@ class TestRJSCForms:
         assert filing.filing_verified_by == reviewer
         db.flush.assert_awaited_once()
 
+
+    def test_verification_requires_a_recorded_reporter_before_document_lookup(self):
+        from types import SimpleNamespace
+        from app.services.rjsc_form_service import RJSCFormService
+
+        filing = SimpleNamespace(
+            company_id=str(uuid.uuid4()),
+            filing_status="REPORTED_FILED",
+            filed_by=None,
+            filed_date=date(2026, 12, 1),
+        )
+        db = Mock()
+        db.execute = AsyncMock(return_value=Mock(
+            scalar_one_or_none=Mock(return_value=filing)
+        ))
+        service = RJSCFormService(db)
+        service.require_private_limited_company = AsyncMock(return_value=Mock())
+
+        with pytest.raises(ValueError, match="reporter identity is required"):
+            asyncio.run(service.verify_filed(
+                form_id=str(uuid.uuid4()),
+                evidence_document_id=str(uuid.uuid4()),
+                verified_by=str(uuid.uuid4()),
+            ))
+        db.execute.assert_awaited_once()
+
+    def test_database_migration_binds_and_freezes_verified_receipt_evidence(self):
+        migration = (
+            Path(__file__).resolve().parents[2]
+            / "alembic"
+            / "versions"
+            / "0152_immutable_rjsc_filing_verification.py"
+        ).read_text(encoding="utf-8")
+        assert "trg_rjsc_filing_verification_integrity" in migration
+        assert "trg_prevent_verified_rjsc_evidence_mutation" in migration
+        assert "FOR SHARE" in migration
+        assert "evidence.company_id IS DISTINCT FROM NEW.company_id" in migration
+        assert "NEW.filing_evidence_sha256" in migration
+        assert "NEW.filed_by IS NULL" in migration
+        assert "Verified RJSC filing evidence and provenance are immutable" in migration
+
     def test_receipt_document_is_unique_to_one_filing_in_model_and_migration(self):
         from app.models.rjsc_forms import RJSCFormFiling
 
