@@ -417,7 +417,7 @@ class TestAuditRules:
 
     @pytest.mark.black
     def test_AUD003_triggers_AGM_held_without_audit(self, rule_engine, build_profile):
-        """AGM held without completing audit → AUD-003 BLACK override."""
+        """AUD-003 remains partial and is excluded from RJSC scoring output."""
         profile = build_profile(
             agm_held_this_cycle=True,
             audit_complete=False,
@@ -467,7 +467,7 @@ class TestAnnualReturnRules:
         assert_flag_triggered(output, "AR-001")
 
     def test_AR002_triggers_two_year_backlog(self, rule_engine, build_profile):
-        """2+ years unfiled → AR-002 RED."""
+        """2+ reported years unfiled → AR-002 zero-impact review prompt."""
         profile = build_profile(
             unfiled_returns_count=2,
             annual_return_filed=False,
@@ -477,7 +477,7 @@ class TestAnnualReturnRules:
 
     @pytest.mark.black
     def test_AR003_triggers_three_year_backlog(self, rule_engine, build_profile):
-        """3+ years unfiled → AR-003 BLACK (strike-off risk)."""
+        """3+ reported years unfiled → AR-003 zero-impact review prompt."""
         profile = build_profile(
             unfiled_returns_count=3,
             annual_return_filed=False,
@@ -634,7 +634,7 @@ class TestDirectorRules:
         assert_flag_triggered(output, "DIR-002")
 
     def test_DIR003_triggers_over_one_year_unfiled(self, rule_engine, build_profile, make_director_change):
-        """Director change unfiled for > 1 year → DIR-003 RED."""
+        """Verified Form XII absence beyond one year → DIR-003 internal review only."""
         change = make_director_change(event_type="appointment", days_ago=400, form_filed=False)
         change.event_date_verified = True
         change.event_date_evidence_ref = "RJSC-APPOINTMENT-EVENT-003"
@@ -649,7 +649,7 @@ class TestDirectorRules:
         assert_flag_not_triggered(output, "DIR-003")
 
     def test_DIR004_triggers_departed_still_active(self, rule_engine, build_profile, make_director_change):
-        """Director resigned but still listed as active → DIR-004."""
+        """Verified cessation filing absence → DIR-004 legal-effect review only."""
         change = make_director_change(event_type="resignation", days_ago=90, form_filed=False)
         change.event_date_verified = True
         change.event_date_evidence_ref = "RJSC-RESIGNATION-EVENT-004"
