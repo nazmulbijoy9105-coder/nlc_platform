@@ -1013,6 +1013,11 @@ class CompanyService(BaseService[Company]):
         annual_list_anchor_row = agm_history[
             "annual_list_meetings_by_calendar_year"
         ].get(assessment_date.year)
+        if (
+            annual_list_anchor_row is not None
+            and annual_list_anchor_row.agm_date > assessment_date
+        ):
+            annual_list_anchor_row = None
         first_agm_date = agm_history["first_agm_date"]
         first_agm_date_verified = agm_history["first_agm_date_verified"]
         first_agm_date_evidence_ref = agm_history["first_agm_date_evidence_ref"]
