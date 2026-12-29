@@ -65,10 +65,13 @@ async def test_service_locks_company_before_check_and_create(monkeypatch):
     )
 
     assert result is plan
-    assert len(statements) == 5
+    assert len(statements) == 3  # company lock, legal-hold read, active-plan check
     lock_sql = str(statements[0].compile(dialect=postgresql.dialect()))
     assert "FROM companies" in lock_sql
     assert "FOR UPDATE" in lock_sql
+    db.scalar.assert_awaited_once()  # protected write fence is a scalar function call
+    active_sql = str(statements[2].compile(dialect=postgresql.dialect()))
+    assert "FROM rescue_plans" in active_sql
     service._generate_rescue_plan.assert_awaited_once()
     assert service._generate_rescue_plan.await_args.args[0] == company_id
 
@@ -85,7 +88,7 @@ async def test_service_rejects_second_active_plan_after_company_lock(monkeypatch
         statements.append(statement)
         if len(statements) == 1:
             return _result((company_id, "PRIVATE_LIMITED"))
-        if len(statements) == 5:
+        if len(statements) == 3:
             return _result(active_plan_id)
         return _result(None)
 
@@ -98,10 +101,11 @@ async def test_service_rejects_second_active_plan_after_company_lock(monkeypatch
             company_id, engine_output=SimpleNamespace(), score_withheld=True
         )
 
-    assert len(statements) == 5
+    assert len(statements) == 3
     assert "FOR UPDATE" in str(statements[0].compile(dialect=postgresql.dialect()))
-    assert "pg_advisory_xact_lock(918273646)" in str(statements[1])
-    assert "set_config('app.nlc_rescue_runtime'" in str(statements[2])
+    db.scalar.assert_awaited_once()
+    active_sql = str(statements[2].compile(dialect=postgresql.dialect()))
+    assert "FROM rescue_plans" in active_sql
     service._generate_rescue_plan.assert_not_awaited()
 
 
