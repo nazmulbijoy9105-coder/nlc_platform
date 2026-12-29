@@ -114,6 +114,7 @@ def upgrade() -> None:
                 -- authenticated database principal. A client cannot nominate a
                 -- different staff UUID in a direct SQL UPDATE.
                 IF session_user = 'nlc_app_role'
+                   AND public.nlc_current_user_principal() IS DISTINCT FROM 'ADMIN'
                    AND NEW.filing_verified_by IS DISTINCT FROM public.nlc_current_user_id() THEN
                     RAISE EXCEPTION 'RJSC filing verifier must match the signed runtime actor'
                         USING ERRCODE = '42501';
@@ -279,6 +280,7 @@ def upgrade() -> None:
                         USING ERRCODE = '23514';
                 END IF;
                 IF session_user = 'nlc_app_role'
+                   AND public.nlc_current_user_principal() IS DISTINCT FROM 'ADMIN'
                    AND NEW.approved_by IS DISTINCT FROM public.nlc_current_user_id() THEN
                     RAISE EXCEPTION 'Document approver must match the signed runtime actor'
                         USING ERRCODE = '42501';
