@@ -115,6 +115,9 @@ jobs:
       - name: Run current winter-river isolated Neon upgrade rehearsal when configured
         env:
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NLC_MIGRATION_ROLE_PASSWORD: ${{ secrets.NLC_MIGRATION_ROLE_PASSWORD }}
+          NLC_AUDIT_ROLE_PASSWORD: ${{ secrets.NLC_AUDIT_ROLE_PASSWORD }}
+          NLC_APP_ROLE_PASSWORD: ${{ secrets.NLC_APP_ROLE_PASSWORD }}
         run: |
           set -euo pipefail
           if [[ -z "${NEON_API_KEY:-}" ]]; then
