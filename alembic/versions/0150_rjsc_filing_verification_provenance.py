@@ -115,6 +115,26 @@ def upgrade() -> None:
         "filing_status IN ('PENDING', 'REPORTED_FILED', 'VERIFIED_FILED', 'OVERDUE')",
         schema="public",
     )
+    op.execute(sa.text("""
+        CREATE OR REPLACE FUNCTION public.enforce_rjsc_form_private_limited_company()
+        RETURNS trigger
+        LANGUAGE plpgsql
+        AS $
+        DECLARE company_kind text;
+        BEGIN
+            SELECT company_type::text INTO company_kind
+            FROM public.companies WHERE id = NEW.company_id;
+            IF company_kind IS DISTINCT FROM 'PRIVATE_LIMITED' THEN
+                RAISE EXCEPTION 'RJSC form filings are restricted to PRIVATE_LIMITED companies'
+                    USING ERRCODE = '23514';
+            END IF;
+            RETURN NEW;
+        END;
+        $;
+        CREATE TRIGGER trg_rjsc_form_private_limited_company
+        BEFORE INSERT OR UPDATE OF company_id ON public.rjsc_form_filings
+        FOR EACH ROW EXECUTE FUNCTION public.enforce_rjsc_form_private_limited_company();
+    """))
     op.create_check_constraint(
         "ck_rjsc_form_verified_filing_provenance",
         "rjsc_form_filings",
