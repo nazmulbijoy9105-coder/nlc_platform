@@ -52,6 +52,13 @@ def _add_hash_columns(table_name: str, prefix: str) -> None:
 
 
 def upgrade() -> None:
+    # PostgreSQL enum values are forward-only. Add the event type before
+    # application code can persist first annual-list calendar events.
+    op.execute(
+        "ALTER TYPE calendar_event_type "
+        "ADD VALUE IF NOT EXISTS 'FIRST_ANNUAL_LIST'"
+    )
+
     # Extend, rather than duplicate, the existing source-linked deadline ledger.
     op.add_column("legal_deadline_definitions", sa.Column("form", sa.String(40), nullable=True), schema="public")
     op.add_column("legal_deadline_definitions", sa.Column("anchor_event", sa.String(100), nullable=True), schema="public")
