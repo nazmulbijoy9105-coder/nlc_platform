@@ -155,7 +155,9 @@ def test_dependency_license_metadata_aliases_do_not_expand_approved_families():
     assert is_approved("Apache License, Version 2.0")
     assert is_approved("New BSD")
     assert is_approved("BSD; BSD License")
-    assert is_approved("Apache Software License; BSD License; Dual License")
+    assert not is_approved("Apache Software License; BSD License; Dual License")
+    assert not is_approved("MIT; Dual License")
+    assert not is_approved("MIT;")
     assert not is_approved("BSD")
     assert not is_approved("Dual License")
 def test_legacy_bsd_metadata_requires_exact_package_version_and_label():
