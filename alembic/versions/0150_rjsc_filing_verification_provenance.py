@@ -155,7 +155,7 @@ def upgrade() -> None:
         LANGUAGE plpgsql
         AS $nlc$
         BEGIN
-            IF NEW.company_type::text <> 'PRIVATE_LIMITED'
+            IF NEW.company_type::text IS DISTINCT FROM 'PRIVATE_LIMITED'
                AND EXISTS (SELECT 1 FROM public.rjsc_form_filings f WHERE f.company_id = NEW.id) THEN
                 RAISE EXCEPTION 'Company type cannot leave PRIVATE_LIMITED while RJSC filing records exist'
                     USING ERRCODE = '23514';
