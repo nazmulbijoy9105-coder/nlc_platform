@@ -2629,6 +2629,7 @@ class NLCRuleEngine:
             c.short_notice_consent_verified is True
             and bool(c.short_notice_consent_evidence_ref)
             and "short_notice_consent_obtained" in verified_keys
+            and self._fact_has_evidence_context(c, "short_notice_consent_obtained")
         )
         if c.agm_scheduled_date and c.notice_sent_date:
             notice_days = (c.agm_scheduled_date - c.notice_sent_date).days
@@ -2652,6 +2653,12 @@ class NLCRuleEngine:
                     state=RuleState.UNKNOWN,
                     eval_state="UNKNOWN",
                 ))
+            elif consent_verified and c.short_notice_consent_obtained is True:
+                # Verified unanimous consent from every member entitled to
+                # attend and vote permits shorter notice; no statutory notice
+                # defect is inferred merely because the ordinary deadline
+                # definition is unavailable.
+                pass
             elif notice_deadline is None:
                 self._add_flag(ComplianceFlag(
                     rule_id="AGM-003",
