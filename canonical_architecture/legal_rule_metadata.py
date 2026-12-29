@@ -28,7 +28,7 @@ from canonical_architecture.legal_source_catalogue import (
 )
 
 EXPECTED_RULE_COUNT = 85
-METADATA_SCHEMA_VERSION = "1.2.0"
+METADATA_SCHEMA_VERSION = "1.3.0"
 PROVENANCE_REQUIRED_FIELDS = (
     "source_type", "source_reference", "source_date", "source_issuer",
 )
@@ -88,6 +88,8 @@ class FactInformationInput:
     label: str
     value_type: Literal["BOOLEAN", "DATE", "INTEGER", "DECIMAL", "STRING", "JSON"]
     required_for_assessment: bool
+    conditional_for_assessment: bool
+    requiredness_status: str
     collection_prompt: str
     validation_contract: str
     source_mapping_status: str
@@ -307,7 +309,23 @@ def _fact_input(rule_id: str, fact: dict[str, Any]) -> FactInformationInput:
         key=key,
         label=label,
         value_type=data_type,  # type: ignore[arg-type]
-        required_for_assessment=True,
+        # Workpack inventory and seed/applicability candidates are not
+        # mandatory merely because they are listed under required_facts.
+        # Mandatory status requires an explicit, rule-specific approved record.
+        required_for_assessment=(
+            fact.get("required_for_assessment") is True
+            and fact.get("requiredness_approval_status") == "APPROVED"
+        ),
+        conditional_for_assessment=not (
+            fact.get("required_for_assessment") is True
+            and fact.get("requiredness_approval_status") == "APPROVED"
+        ),
+        requiredness_status=(
+            "APPROVED_RULE_SPECIFIC_MANDATORY_INPUT"
+            if fact.get("required_for_assessment") is True
+            and fact.get("requiredness_approval_status") == "APPROVED"
+            else "CANDIDATE_OR_CONDITIONAL_INPUT_NOT_MANDATORY"
+        ),
         collection_prompt=(
             f"Enter {label.lower()} for {rule_id} through the "
             + ("existing typed company-record workflow" if data_type == "JSON" else "company fact information form")
@@ -415,9 +433,14 @@ def _evidence_requirement(
     approval_rationale = None
     if approval_status == "APPROVED":
         raw_keys = approval.get("fact_keys")
-        if not isinstance(raw_keys, list) or not raw_keys:
-            raise RuntimeError(f"Approved evidence mapping has no fact keys: {rule_id}/{evidence_type}")
-        approved_fact_keys = tuple(sorted({str(key) for key in raw_keys}))
+        if (
+            not isinstance(raw_keys, list)
+            or not raw_keys
+            or not all(isinstance(key, str) and key.strip() for key in raw_keys)
+            or len(raw_keys) != len(set(raw_keys))
+        ):
+            raise RuntimeError(f"Approved evidence mapping requires an exact, unique fact-key list: {rule_id}/{evidence_type}")
+        approved_fact_keys = tuple(sorted(raw_keys))
         available_keys = {str(fact["fact_key"]) for fact in facts}
         if not set(approved_fact_keys) <= available_keys:
             raise RuntimeError(f"Approved evidence mapping references unknown fact keys: {rule_id}/{evidence_type}")
@@ -595,9 +618,19 @@ def _source_metadata(rule_id: str, rule: Any) -> LegalSourceMetadata:
             or not source_verification_rationale
         ):
             raise RuntimeError(f"Invalid primary-source verification record for {rule_id}")
-        approved_provisions = tuple(sorted(str(item) for item in source_approval.get("candidate_provisions", [])))
-        if approved_provisions and approved_provisions != tuple(sorted(str(item) for item in candidate_provisions)):
-            raise RuntimeError(f"Verified source provisions do not match the current candidate list for {rule_id}")
+        raw_approved_provisions = source_approval.get("candidate_provisions")
+        if (
+            not isinstance(raw_approved_provisions, list)
+            or not raw_approved_provisions
+            or not all(isinstance(item, str) and item.strip() for item in raw_approved_provisions)
+            or len(raw_approved_provisions) != len(set(raw_approved_provisions))
+            or not candidate_provisions
+        ):
+            raise RuntimeError(f"Verified source approval must contain the exact non-empty provision list for {rule_id}")
+        approved_provisions = tuple(sorted(raw_approved_provisions))
+        current_provisions = tuple(sorted(str(item) for item in candidate_provisions))
+        if approved_provisions != current_provisions:
+            raise RuntimeError(f"Verified source provisions do not exactly match the current candidate list for {rule_id}")
         source_status = "VERIFIED_PRIMARY_SOURCE"
         source_text_sha256 = approved_hash
         capture_status = "SOURCE_TEXT_HASH_LEGALLY_AUTHENTICATED"
@@ -796,7 +829,11 @@ def _validate_provenance(field_key: str, provenance: Any) -> tuple[list[str], li
             "field": f"{field_key}.provenance",
             "error": "Verification and audit actor fields are server-managed, not user inputs.",
         })
-    return missing, [], errors
+    # User-entered source metadata is an assertion, not staff verification.
+    # This pure submission validator has no trusted verification-event context,
+    # so it must never promote the assertion to verified.
+    unverified = [f"{field_key}.source_verification"]
+    return missing, unverified, errors
 
 
 def validate_information_submission(rule_id: str, supplied: dict[str, Any]) -> dict[str, Any]:

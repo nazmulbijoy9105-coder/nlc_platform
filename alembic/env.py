@@ -71,6 +71,7 @@ class NLCPostgresqlImpl(PostgresqlImpl):
 # Alembic 1.20.0 resolves implementations through this module-level registry.
 # This affects only this Alembic process; it does not alter the database.
 _registered_postgresql_impl = alembic_ddl_impl._impls.get("postgresql")
+
 if _registered_postgresql_impl is PostgresqlImpl:
     alembic_ddl_impl._impls["postgresql"] = NLCPostgresqlImpl
 elif not (

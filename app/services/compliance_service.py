@@ -1151,6 +1151,8 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 if score_is_released
                 else "NOT_EVALUATED_LEGAL_APPROVAL_SNAPSHOT_INCOMPLETE"
                 if output.score_breakdown.override_reason == "LEGAL_APPROVAL_SNAPSHOT_INCOMPLETE"
+                else "NOT_EVALUATED_PRODUCT_SCORING_DISABLED"
+                if output.score_breakdown.override_reason == "LEGAL_SCORE_RELEASE_GATE_CLOSED"
                 else "NOT_EVALUATED_APPLICABILITY_UNRESOLVED"
                 if applicability_unresolved_rule_ids
                 else "NOT_EVALUATED_PRODUCT_SCORING_DISABLED"

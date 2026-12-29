@@ -61,3 +61,23 @@ def test_rule_information_api_rejects_unknown_rule_id() -> None:
     with pytest.raises(HTTPException) as exc:
         asyncio.run(get_rule_information_schema("UNKNOWN-999"))
     assert exc.value.status_code == 404
+
+def test_candidate_and_conditional_fact_inputs_are_not_mandatory_without_approval() -> None:
+    from canonical_architecture.legal_rule_metadata import _fact_input
+
+    candidate = _fact_input("AGM-001", {
+        "fact_key": "agm_held",
+        "mapping_status": "RULE_SPECIFIC_CANDIDATE_EVIDENCE_LINK_REQUIRES_REVIEW",
+    })
+    assert candidate.required_for_assessment is False
+    assert candidate.conditional_for_assessment is True
+    assert candidate.requiredness_status == "CANDIDATE_OR_CONDITIONAL_INPUT_NOT_MANDATORY"
+
+    approved = _fact_input("AGM-001", {
+        "fact_key": "agm_held",
+        "required_for_assessment": True,
+        "requiredness_approval_status": "APPROVED",
+    })
+    assert approved.required_for_assessment is True
+    assert approved.conditional_for_assessment is False
+    assert approved.requiredness_status == "APPROVED_RULE_SPECIFIC_MANDATORY_INPUT"
