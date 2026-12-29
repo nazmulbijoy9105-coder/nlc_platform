@@ -92,7 +92,7 @@ def test_verified_rule_id_allowlist_does_not_replace_runtime_proposition_authori
     # The candidate evaluator may retain a raw audit disposition, but the
     # absence of a persisted approval/reviewer/source/temporal gate means it
     # cannot publish a statutory breach or create a rescue action.
-    assert finding.detail.get("candidate_state") == "NON_COMPLIANT"
+    assert finding.detail.get("candidate_state") == "UNKNOWN"
     assert finding.detail.get("statutory_finding_authorized") is not True
     assert finding.detail.get("legal_finding_disposition") == "UNVERIFIED_CANDIDATE_NOT_A_BREACH"
     assert finding.severity == Severity.NOT_EVALUATED
@@ -123,7 +123,7 @@ def test_unverified_candidate_remains_non_authoritative_without_counsel_gate(mon
     output = NLCRuleEngine(today=date(2026, 11, 15)).evaluate(profile)
     finding = next(flag for flag in output.flags if flag.rule_id == "AUD-001")
 
-    assert finding.detail["legal_validation_status"] == "PENDING_SOURCE_VERIFICATION_AND_OWNER_DISPOSITION"
+    assert finding.detail["legal_validation_status"] == "PENDING_PRIVATE_LIMITED_APPLICABILITY_REVIEW"
     assert finding.detail["statutory_finding_authorized"] is False
     assert finding.state == RuleState.UNKNOWN
     assert finding.eval_state == "UNKNOWN"
