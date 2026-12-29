@@ -47,8 +47,6 @@ def workflow():
             result.one_or_none.return_value = state.company_lock_id
         elif "pg_advisory_xact_lock(918273646)" in sql:
             label = "rescue fence lock"
-        elif "set_config('app.nlc_rescue_runtime'" in sql:
-            label = "rescue fence marker"
         elif "FROM rescue_plans" in sql and "FOR UPDATE" in sql:
             label = "plan lock"
             assert "FOR UPDATE" in sql and "rescue_plans" in sql
@@ -58,7 +56,7 @@ def workflow():
             result.scalars.return_value.all.return_value = state.facts
         elif sql.startswith("UPDATE rescue_plans"):
             label = "plan UPDATE"
-        elif "WHERE rescue_steps.id =" in sql:
+        elif "FROM rescue_steps" in sql and "rescue_steps.id =" in sql:
             label = "step reload"
             result.scalar_one_or_none.return_value = step
         elif "WHERE rescue_steps.rescue_plan_id =" in sql:
@@ -115,7 +113,7 @@ async def test_update_locks_before_refresh_and_progress(
     assert result.completed_at is not None
     workflow.db.add.assert_called_once_with(workflow.step)
     assert workflow.events == [
-        "step plan lookup", "company lock", "rescue fence lock", "rescue fence marker", "plan lock", "step reload", "flush",
+        "step plan lookup", "company lock", "rescue fence lock", "plan lock", "step reload", "flush",
         "progress select", "plan UPDATE", "flush",
     ]
     for label in ("step reload", "progress select"):
@@ -199,7 +197,7 @@ async def test_agm_court_order_and_counsel_facts_block_rescue_step_updates(
         )
 
     assert workflow.events == [
-        "step plan lookup", "company lock", "rescue fence lock", "rescue fence marker", "plan lock", "fact hold check",
+        "step plan lookup", "company lock", "rescue fence lock", "plan lock", "fact hold check",
     ]
     assert workflow.step.step_status == RescueStepStatus.PENDING
     workflow.db.add.assert_not_called()
@@ -236,7 +234,7 @@ async def test_missing_or_malformed_plan_lineage_blocks_rescue_step_update(
             workflow.step.id, status=RescueStepStatus.COMPLETE,
         )
     assert workflow.events == [
-        "step plan lookup", "company lock", "rescue fence lock", "rescue fence marker", "plan lock",
+        "step plan lookup", "company lock", "rescue fence lock", "plan lock",
     ]
     workflow.db.add.assert_not_called()
     workflow.db.flush.assert_not_awaited()
@@ -263,7 +261,7 @@ async def test_inactive_plan_blocks_step_mutation_after_plan_lock(workflow):
             workflow.step.id, status=RescueStepStatus.COMPLETE,
         )
 
-    assert workflow.events == ["step plan lookup", "company lock", "plan lock"]
+    assert workflow.events == ["step plan lookup", "company lock", "rescue fence lock", "plan lock"]
     assert workflow.step.step_status == RescueStepStatus.PENDING
     workflow.db.add.assert_not_called()
     workflow.db.flush.assert_not_awaited()
