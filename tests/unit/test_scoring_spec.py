@@ -1,11 +1,14 @@
 """Tests for the single versioned customer-facing scoring specification."""
 
+import random
+
 from canonical_architecture.scoring_spec import (
     CATEGORY_CAPS,
     CATEGORY_ORDER,
     SCORING_BASE,
     SCORING_SPEC_VERSION,
     allocate_flag_deductions,
+    category_for_rule,
     category_deductions_from_flags,
     duplicate_event_indices,
     score_from_category_deductions,
@@ -85,3 +88,73 @@ def test_explicit_shared_scoring_event_key_prevents_duplicate_penalty():
     assert deductions["DIR"] == 0
     assert deductions["AGM"] == 30
     assert score_from_category_deductions(deductions) == 70
+
+
+# Deterministic generated-input invariants. A fixed seed keeps CI reproducible
+# without adding an unreviewed test dependency/license to the project.
+
+
+_RULE_PREFIXES = tuple(
+    prefix
+    for _, prefixes in CATEGORY_CAPS.values()
+    for prefix in prefixes
+)
+
+
+def _generated_rows(seed: int, count: int, *, include_unknown: bool = False):
+    rng = random.Random(seed)
+    prefixes = _RULE_PREFIXES + (("UNMAPPED-",) if include_unknown else ())
+    event_keys = (None, "event-a", "event-b", "event-c")
+    return [
+        (rng.choice(prefixes) + "001", rng.randint(-1000, 1000), rng.choice(event_keys))
+        for _ in range(count)
+    ]
+
+
+def test_generated_allocations_are_nonnegative_bounded_and_category_capped():
+    for seed in range(25):
+        findings = [(rule_id, impact) for rule_id, impact, _ in _generated_rows(seed, 120)]
+        applied = allocate_flag_deductions(findings)
+        totals = category_deductions_from_flags(findings)
+
+        assert len(applied) == len(findings)
+        assert all(isinstance(value, int) and value >= 0 for value in applied)
+        assert sum(applied) <= SCORING_BASE
+        for category, (cap, _) in CATEGORY_CAPS.items():
+            assert 0 <= totals[category] <= cap
+        assert sum(totals.values()) == sum(applied)
+
+
+def test_generated_explicit_event_keys_keep_exactly_one_eligible_finding():
+    for seed in range(25):
+        findings = _generated_rows(seed, 120)
+        suppressed = duplicate_event_indices(findings)
+        keys = {event_key for rule_id, _, event_key in findings
+                if event_key is not None and category_for_rule(rule_id) is not None}
+
+        for event_key in keys:
+            survivors = sum(
+                index not in suppressed
+                and row[2] == event_key
+                and category_for_rule(row[0]) is not None
+                for index, row in enumerate(findings)
+            )
+            assert survivors == 1
+
+
+def test_generated_scoring_is_deterministic_and_reconciles_to_final_score():
+    for seed in range(25):
+        findings = _generated_rows(seed, 120, include_unknown=True)
+        first = allocate_flag_deductions(findings)
+        second = allocate_flag_deductions(findings)
+        categories = category_deductions_from_flags(findings)
+        score = score_from_category_deductions(categories)
+
+        assert first == second
+        assert 0 <= score <= SCORING_BASE
+        assert score == SCORING_BASE - sum(categories.values())
+        assert all(
+            amount == 0
+            for (rule_id, _, _), amount in zip(findings, first)
+            if category_for_rule(rule_id) is None
+        )

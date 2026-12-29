@@ -48,6 +48,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     shared-mime-info fonts-liberation fonts-noto curl tzdata \
     && apt-get clean && rm -rf /var/lib/apt/lists/* && fc-cache -fv
 
+# The runtime base is a fresh image, so removing setuptools from the
+# builder venv alone does not remove a globally installed copy here.
+RUN python -m pip uninstall -y setuptools || true
+
 COPY --from=builder /opt/venv /opt/venv
 
 # Fail the production image build unless the exact Pillow payload contains the
@@ -55,10 +59,14 @@ COPY --from=builder /opt/venv /opt/venv
 # so the decoder's private dependency resolves from pillow.libs.
 RUN python - <<'PY'
 import ctypes
+import importlib.util
 import re
 from pathlib import Path
 import PIL
 
+assert importlib.util.find_spec("setuptools") is None, (
+    "setuptools must not be present in the final runtime image"
+)
 assert PIL.__version__ == "13.0.0", f"Unexpected Pillow version: {PIL.__version__}"
 libdir = Path(PIL.__file__).resolve().parent.parent / "pillow.libs"
 libraries = sorted(

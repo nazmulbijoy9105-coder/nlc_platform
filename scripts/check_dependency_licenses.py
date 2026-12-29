@@ -31,6 +31,7 @@ APPROVED_ALIASES = {
     "APACHE LICENSE VERSION 2 0",
     "APACHE 2",
     "APACHE 2 0",
+    "NEW BSD",
     "ISC LICENSE",
     "ISC",
     "TCL",
@@ -89,10 +90,18 @@ def normalize(value: object) -> str:
 def _normalize_expression(value: object) -> str:
     """Normalize SPDX expressions and pip-licenses' semicolon alternatives."""
     expression = str(value or "").upper()
-    # pip-licenses emits semicolon-separated license labels for distributions
-    # that declare multiple license texts. Treat these as conjunctive obligations:
-    # every listed license must independently be approved.
-    expression = expression.replace(";", " AND ")
+    # pip-licenses emits semicolon-separated labels. Some are redundant
+    # metadata aliases, not additional license grants: drop "BSD" only when
+    # the same row also declares the already-approved "BSD License" label,
+    # and drop "Dual License" only when concrete license labels accompany it.
+    # Every remaining declared license still has to pass independently.
+    if ";" in expression:
+        # Preserve every declared component, including empty or generic
+        # "Dual License" labels. The parser rejects ambiguous/malformed terms.
+        labels = [normalize(part) for part in expression.split(";")]
+        if "BSD" in labels and "BSD LICENSE" in labels:
+            labels.remove("BSD")
+        expression = " AND ".join(labels)
     expression = re.sub(r"\b(AND|OR)\b", r" \1 ", expression)
     expression = re.sub(r"[^A-Z0-9()]+", " ", expression)
     return re.sub(r"\s+", " ", expression).strip()

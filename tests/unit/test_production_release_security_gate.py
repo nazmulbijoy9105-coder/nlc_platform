@@ -34,6 +34,7 @@ def test_controlled_production_release_checks_security_closure_before_operations
     for production_step in (
         "Verify production branch, preserved backup and Render target",
         "Obtain direct migration, runtime, audit and backup connection URIs",
+        "Apply and verify production migrations 0112 through 0129",
         "Rehearse fresh install and 0144-to-0148 upgrade; then migrate production",
         "Deploy exact main SHA and verify Render deployment",
     ):
@@ -84,6 +85,23 @@ def test_ci_triggered_render_deploy_checks_security_closure_before_migrations():
     )
 
 
+def test_manual_release_confirmation_and_artifact_are_enforced():
+    steps = _workflow_steps(".github/workflows/production-release.yml", "release")
+    confirmation = next(
+        step for step in steps
+        if step.get("name") == "Require explicit release confirmation and credentials"
+    )
+    run = confirmation.get("run", "")
+    assert 'CONFIRM_PRODUCTION_RELEASE" != "APPLY_0148_AND_DEPLOY"' in run
+    assert "exit 1" in run
+
+    uploads = [
+        step for step in steps
+        if step.get("uses") == "actions/upload-artifact@v4"
+        and step.get("with", {}).get("name") == "nlc-production-release-0148-evidence"
+    ]
+    assert len(uploads) == 1
+    assert uploads[0]["with"]["path"] == "artifacts/*.json"
 def test_main_security_closure_workflow_retains_audit_report_after_gate():
     steps = _workflow_steps(
         ".github/workflows/security-closure-release-reminder.yml", "full-closure"
