@@ -667,14 +667,46 @@ class RescueService(BaseService[RescuePlan]):
         if confirmed_fee_bdt <= 0:
             raise ValueError("The engagement fee must be greater than zero.")
 
+        # Match the global rescue lock order: company row, database fence,
+        # then the current rescue-plan row. The caller's ORM object may have
+        # been loaded before another request created the engagement.
+        company_result = await self.db.execute(
+            select(Company.id, Company.company_type)
+            .where(Company.id == rescue_plan.company_id)
+            .with_for_update()
+        )
+        company_row = company_result.one_or_none()
+        if company_row is None:
+            raise ValueError("The rescue plan company no longer exists.")
+        _company_id, company_type = company_row
+        if str(getattr(company_type, "value", company_type)).upper() != "PRIVATE_LIMITED":
+            raise PermissionError("Commercial rescue engagement is restricted to private limited companies.")
+
         await self._acquire_database_write_fence()
 
-        # Make the endpoint idempotent if the plan is already linked.
-        if rescue_plan.engagement_id is not None:
+        locked_result = await self.db.execute(
+            select(RescuePlan)
+            .where(
+                RescuePlan.id == rescue_plan.id,
+                RescuePlan.company_id == rescue_plan.company_id,
+            )
+            .execution_options(populate_existing=True)
+            .with_for_update()
+        )
+        locked_plan = locked_result.scalar_one_or_none()
+        if locked_plan is None:
+            raise ValueError("The rescue plan no longer exists.")
+        if locked_plan.is_active is not True:
+            raise PermissionError("An inactive rescue plan cannot create a commercial engagement.")
+        await _assert_rescue_legal_holds_clear(self.db, locked_plan)
+
+        # Make the endpoint idempotent using the freshly locked database row,
+        # never the potentially stale ORM instance supplied by the caller.
+        if locked_plan.engagement_id is not None:
             existing = await self.db.execute(
                 select(EngagementModel).where(
-                    EngagementModel.id == rescue_plan.engagement_id,
-                    EngagementModel.company_id == rescue_plan.company_id,
+                    EngagementModel.id == locked_plan.engagement_id,
+                    EngagementModel.company_id == locked_plan.company_id,
                     EngagementModel.is_active.is_(True),
                 )
             )
@@ -686,21 +718,21 @@ class RescueService(BaseService[RescuePlan]):
         fee = Decimal(str(confirmed_fee_bdt)).quantize(Decimal("0.01"))
         eng_svc = EngagementService(self.db)
         engagement = await eng_svc.create(
-            company_id=rescue_plan.company_id,
-            engagement_title=rescue_plan.plan_name,
+            company_id=locked_plan.company_id,
+            engagement_title=locked_plan.plan_name,
             engagement_type="CORPORATE_RESCUE",
             engagement_status=EngagementStatus.IDENTIFIED,
             revenue_tier=RevenueTier.CORPORATE_RESCUE,
             complexity=ComplexityLevel.CRITICAL,
-            triggered_by_risk_band=rescue_plan.initial_risk_band,
-            rescue_plan_id=rescue_plan.id,
+            triggered_by_risk_band=locked_plan.initial_risk_band,
+            rescue_plan_id=locked_plan.id,
             identified_date=date.today(),
-            assigned_staff_id=rescue_plan.assigned_staff_id,
+            assigned_staff_id=locked_plan.assigned_staff_id,
             estimated_fee_bdt=fee,
             notes=(f"Payment terms: {payment_terms}" if payment_terms else None),
         )
-        rescue_plan.engagement_id = engagement.id
-        rescue_plan.confirmed_fee_bdt = fee
-        self.db.add(rescue_plan)
+        locked_plan.engagement_id = engagement.id
+        locked_plan.confirmed_fee_bdt = fee
+        self.db.add(locked_plan)
         await self.db.flush()
         return engagement
