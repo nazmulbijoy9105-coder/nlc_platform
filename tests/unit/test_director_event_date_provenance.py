@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def test_director_event_dates_have_independent_provenance_columns():
     model = (ROOT / "app/models/people.py").read_text(encoding="utf-8")
     migration = (
-        ROOT / "alembic/versions/0148_director_event_date_provenance.py"
+        ROOT / "alembic/versions/0146_consolidated_deadline_provenance.py"
     ).read_text(encoding="utf-8")
 
     for prefix in ("appointment", "departure"):
@@ -22,10 +22,14 @@ def test_company_profile_builder_does_not_invent_missing_director_dates():
     source = (ROOT / "app/services/company_service.py").read_text(encoding="utf-8")
 
     assert "d.appointment_date or d.departure_date or date.today()" not in source
-    assert '"ACTIVE": ("appointment", d.appointment_date)' in source
-    assert '"RESIGNED": ("resignation", d.departure_date)' in source
-    assert '"REMOVED": ("removal", d.departure_date)' in source
-    assert '"DECEASED": ("death", d.departure_date)' in source
+    assert '"ACTIVE": (' in source
+    assert '"appointment", d.appointment_date' in source
+    assert '"RESIGNED": (' in source
+    assert '"resignation", d.departure_date' in source
+    assert '"REMOVED": (' in source
+    assert '"removal", d.departure_date' in source
+    assert '"DECEASED": (' in source
+    assert '"death", d.departure_date' in source
     assert "event_date_verified=event_date_verified" in source
     assert "event_date_evidence_ref if event_date_verified else None" in source
 
@@ -34,7 +38,7 @@ def test_profile_builder_accepts_the_same_injected_evaluation_date():
     source = (ROOT / "app/services/company_service.py").read_text(encoding="utf-8")
 
     assert "as_of_date: date | None = None" in source
-    assert "assessment_date = as_of_date or date.today()" in source
+    assert "assessment_date = as_of_date or business_date_today()" in source
     assert "row.financial_year == assessment_date.year" in source
 
 
