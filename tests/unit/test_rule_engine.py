@@ -56,7 +56,13 @@ def _synthetic_complete_legal_release_for_engine_mechanics(monkeypatch):
         legal_proposition,
         "proposition_authorization_status",
         lambda _rule_id, **_kwargs: {
-            "status": "AUTHORIZED", "authorized": True, "reason": "SYNTHETIC_TEST_FIXTURE"
+            "status": "RECONCILE" if _rule_id == "DIR-007" else "AUTHORIZED",
+            "authorized": _rule_id != "DIR-007",
+            "reason": (
+                "CONFLICTING_SECTION_ANCHORS"
+                if _rule_id == "DIR-007"
+                else "SYNTHETIC_TEST_FIXTURE"
+            ),
         },
     )
     monkeypatch.setattr(
@@ -364,7 +370,7 @@ class TestAuditRules:
         flag = next(f for f in output.flags if f.rule_id == "AUD-001")
         assert flag.state == RuleState.UNKNOWN
         assert flag.score_impact == 0
-        assert flag.flag_code == "AUDITOR_DEADLINE_UNRESOLVED"
+        assert flag.flag_code == "AUDITOR_DEADLINE_INSUFFICIENT_DATA"
 
     def test_AUD001_late_appointment_is_detected_even_when_appointed(self, rule_engine, build_profile):
         registration_date = date(2025, 1, 31)
@@ -378,7 +384,7 @@ class TestAuditRules:
         assert flag.state == RuleState.UNKNOWN
         assert flag.eval_state == "UNKNOWN"
         assert flag.score_impact == 0
-        assert flag.flag_code == "AUDITOR_DEADLINE_UNRESOLVED"
+        assert flag.flag_code == "AUDITOR_DEADLINE_INSUFFICIENT_DATA"
 
     def test_AUD001_appointed_without_date_is_not_evaluated(self, rule_engine, build_profile):
         profile = build_profile(
@@ -400,7 +406,7 @@ class TestAuditRules:
         assert flag.state == RuleState.UNKNOWN
         assert flag.eval_state == "UNKNOWN"
         assert flag.score_impact == 0
-        assert flag.flag_code == "AUDITOR_DEADLINE_UNRESOLVED"
+        assert flag.flag_code == "AUDITOR_DEADLINE_INSUFFICIENT_DATA"
 
     def test_AUD002_triggers_when_audit_not_complete_before_agm(self, rule_engine, build_profile):
         """Audit not complete before scheduled AGM → AUD-002."""
@@ -608,10 +614,7 @@ class TestDirectorRules:
         change.event_date_evidence_ref = "RJSC-APPOINTMENT-EVENT-001"
         profile = build_profile(director_changes=[change])
         output = rule_engine.evaluate(profile)
-        flag = next(f for f in output.flags if f.rule_id == "DIR-001")
-        assert flag.state == RuleState.UNKNOWN
-        assert flag.score_impact == 0
-        assert flag.flag_code == "DIRECTOR_FORM_XII_DEADLINE_NOT_EVALUATED"
+        assert "DIR-001" not in {flag.rule_id for flag in output.flags}
 
     def test_DIR001_scores_verified_overdue_form_xii_appointment(self, rule_engine, build_profile, make_director_change):
         change = make_director_change(
@@ -626,7 +629,7 @@ class TestDirectorRules:
         assert flag.state == RuleState.UNKNOWN
         assert flag.eval_state == "UNKNOWN"
         assert flag.score_impact == 0
-        assert flag.flag_code == "DIRECTOR_FORM_XII_DEADLINE_NOT_EVALUATED"
+        assert flag.flag_code == "DIRECTOR_EVENT_DATE_INSUFFICIENT_DATA"
         assert flag.detail["deadline_status"] == "INSUFFICIENT_DATA"
         assert flag.detail["filing_status_verified"] is True
 
