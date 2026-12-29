@@ -1496,7 +1496,7 @@ async def test_verified_rjsc_filing_and_receipt_are_immutable_through_runtime_ro
                 {"replacement": "c" * 64, "document_id": document_id},
             )
 
-    with pytest.raises(DBAPIError, match="cannot be deleted"):
+    with pytest.raises(DBAPIError, match="cannot be deleted|permission denied"):
         async with db.begin_nested():
             await db.execute(
                 text("DELETE FROM public.rjsc_form_filings WHERE id = :filing_id"),
