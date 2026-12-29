@@ -96,11 +96,11 @@ def _normalize_expression(value: object) -> str:
     # and drop "Dual License" only when concrete license labels accompany it.
     # Every remaining declared license still has to pass independently.
     if ";" in expression:
-        labels = [normalize(part) for part in expression.split(";") if part.strip()]
+        # Preserve every declared component, including empty or generic
+        # "Dual License" labels. The parser rejects ambiguous/malformed terms.
+        labels = [normalize(part) for part in expression.split(";")]
         if "BSD" in labels and "BSD LICENSE" in labels:
             labels.remove("BSD")
-        if "DUAL LICENSE" in labels and len(labels) > 1:
-            labels.remove("DUAL LICENSE")
         expression = " AND ".join(labels)
     expression = re.sub(r"\b(AND|OR)\b", r" \1 ", expression)
     expression = re.sub(r"[^A-Z0-9()]+", " ", expression)
