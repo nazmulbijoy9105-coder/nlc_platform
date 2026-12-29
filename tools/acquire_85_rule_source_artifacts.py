@@ -10,6 +10,7 @@ import argparse
 import hashlib
 import json
 import re
+import socket
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -176,7 +177,10 @@ def diagnose_host_transport(host: str) -> dict:
         "https_proxy_host": proxy_host,
     }
     try:
-        addresses = sorted({row[4][0] for row in __import__("socket").getaddrinfo(host, 443, type=__import__("socket").SOCK_STREAM)})
+        addresses = sorted({
+            row[4][0]
+            for row in socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
+        })
         diagnostic["dns_addresses"] = addresses
     except OSError as exc:
         diagnostic["dns_error"] = str(exc)
