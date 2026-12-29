@@ -163,10 +163,10 @@ def test_real_evaluation_snapshot_reconciles_nominal_and_applied_impacts(monkeyp
         ),
     ]
 
-    page = build_compliance_report_html(_company(score=80), snapshot_flags, WHEN)
+    page = build_compliance_report_html(_company(score=75), snapshot_flags, WHEN)
     assert "raw deduction 12 pts capped to 10 pts" in page
-    assert "effective deductions -20 pts" in page
-    assert "indicated score 80/100" in page
+    assert "effective deductions -25 pts" in page
+    assert "indicated score 75/100" in page
 
 
 
