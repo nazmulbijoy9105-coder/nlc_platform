@@ -21,10 +21,6 @@ def upgrade() -> None:
     # A missing Form XII filing record is not proof of personal liability.
     # Existing values were historically derived from absence of a filing date;
     # clear that unverified inference and make the public state explicitly nullable.
-    op.execute(
-        "UPDATE public.directors SET departed_still_liable = NULL "
-        "WHERE departed_still_liable IS NOT NULL"
-    )
     op.alter_column(
         "directors",
         "departed_still_liable",
@@ -32,6 +28,10 @@ def upgrade() -> None:
         nullable=True,
         server_default=None,
         schema="public",
+    )
+    op.execute(
+        "UPDATE public.directors SET departed_still_liable = NULL "
+        "WHERE departed_still_liable IS NOT NULL"
     )
 
     # The signed CATALOG principal has a valid signed identity but deliberately
