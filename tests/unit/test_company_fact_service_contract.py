@@ -364,3 +364,33 @@ def test_deadline_release_locks_company_and_fact_and_checks_freshness() -> None:
     calendar_write = source.index("db.add(existing)")
     assert company_lock < company_lock_for_update < fact_read < fact_lock < freshness_check < calendar_write
     assert '"TRIGGER_FACT_STALE"' in source
+
+def test_unverified_lawyer_decision_successor_does_not_erase_verified_hold():
+    from datetime import datetime, timezone
+    from types import SimpleNamespace
+
+    from app.compliance.fact_provenance import resolve_current_fact_versions
+
+    verified = SimpleNamespace(
+        id="decision-v1",
+        fact_key="agm_court_order_lawyer_decision",
+        supersedes_fact_id=None,
+        verification_status="SUPERSEDED",
+        trust_level="AUTHORIZED_REFERENCE_BACKED",
+        verified_by="independent-reviewer",
+        verified_at=datetime(2026, 12, 1, tzinfo=timezone.utc),
+    )
+    successor = SimpleNamespace(
+        id="decision-v2",
+        fact_key="agm_court_order_lawyer_decision",
+        supersedes_fact_id="decision-v1",
+        verification_status="UNVERIFIED",
+        trust_level="AUTHORIZED_REFERENCE_BACKED",
+        verified_by=None,
+        verified_at=None,
+    )
+
+    current, pending = resolve_current_fact_versions([verified, successor])
+
+    assert current == [verified]
+    assert pending == [successor]
