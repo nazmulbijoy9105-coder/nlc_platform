@@ -630,8 +630,9 @@ class TestDirectorRules:
         assert flag.eval_state == "UNKNOWN"
         assert flag.score_impact == 0
         assert flag.flag_code == "DIRECTOR_EVENT_DATE_INSUFFICIENT_DATA"
-        assert flag.detail["deadline_status"] == "INSUFFICIENT_DATA"
-        assert flag.detail["filing_status_verified"] is True
+        assert flag.detail["event_type"] == "appointment"
+        # No deadline status is emitted when event-date provenance is missing.
+        assert "deadline_status" not in flag.detail
 
 
     def test_DIR002_triggers_resignation_not_filed(self, rule_engine, build_profile, make_director_change):
