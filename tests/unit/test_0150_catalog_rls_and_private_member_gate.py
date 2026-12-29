@@ -34,7 +34,9 @@ def test_first_annual_list_is_allowed_by_the_deadline_ledger():
 
 def test_verified_private_company_classification_requires_member_count():
     source = MIGRATION.read_text(encoding="utf-8")
+    model = (ROOT / "app" / "models" / "company.py").read_text(encoding="utf-8")
     required = "private_company_member_count IS NOT NULL"
+    assert required in model
     range_check = "private_company_member_count BETWEEN 1 AND 50"
     assert required in source
     assert range_check in source
