@@ -71,7 +71,7 @@ def test_missing_mapping_clears_every_derived_workpack_capture_field():
     assert rule["source_document_hash"] is None
     assert rule["source_hash_source_id"] is None
     assert rule["source_hash_status"] == UNRESOLVED
-    assert rule["source_validation"]["source_capture_sha256"] is None
+    assert "source_capture_sha256" not in rule["source_validation"]
     assert rule["source_validation"]["source_capture_status"] == UNRESOLVED
     assert rule["source_validation"]["source_url_mismatch"] is False
     for key in (
