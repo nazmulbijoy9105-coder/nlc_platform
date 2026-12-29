@@ -131,13 +131,6 @@ def build(data: dict) -> dict:
         # Keep commencement unknown explicit; do not infer an effective date
         # from publication, a consolidated footnote, or captured bytes.
         primary_instrument.setdefault("commencement_date", None)
-        primary_instrument.setdefault(
-            "commencement_evidence",
-            {
-                "status": "NOT_ESTABLISHED",
-                "source_reference": None,
-            },
-        )
         source_validation = authority_block.get("source_validation") or {}
         legal_review = rule.get("legal_review") or {}
         product_decision = rule.get("product_decision") or {}
