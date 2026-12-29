@@ -9,7 +9,6 @@ from __future__ import annotations
 import asyncio
 import json
 import os
-import secrets
 import sys
 import time
 from datetime import datetime, timezone
@@ -107,37 +106,30 @@ def _connect_args(raw: str) -> tuple[str, dict]:
 
 
 async def _bootstrap_roles(owner_url: str) -> tuple[str, str, str]:
-    # SQL-created roles do not inherit Neon’s neon_superuser membership. API-
-    # created roles do, so do not use the Neon role-creation endpoint here.
-    migration_password = secrets.token_hex(32)
-    audit_password = secrets.token_hex(32)
-    app_password = secrets.token_hex(32)
+    # Stable role passwords are supplied as repository/environment secrets.
+    # Existing roles are authenticated before DDL and are never rotated here.
+    passwords = {
+        "nlc_migration_user": os.environ.get("NLC_MIGRATION_ROLE_PASSWORD", "").strip(),
+        "nlc_ci_audit_role": os.environ.get("NLC_AUDIT_ROLE_PASSWORD", "").strip(),
+        "nlc_app_role": os.environ.get("NLC_APP_ROLE_PASSWORD", "").strip(),
+    }
+    if any(not password for password in passwords.values()):
+        raise RuntimeError(
+            "Persistent NLC_MIGRATION_ROLE_PASSWORD, NLC_AUDIT_ROLE_PASSWORD and "
+            "NLC_APP_ROLE_PASSWORD secrets are required; refusing to create or rotate roles."
+        )
     dsn, args = _connect_args(owner_url)
     connection = await asyncpg.connect(dsn, **args)
     try:
-        await connection.execute(
+        existing_rows = await connection.fetch(
             """
-            DO $roles$
-            BEGIN
-                IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'nlc_migration_owner') THEN
-                    CREATE ROLE nlc_migration_owner NOLOGIN;
-                END IF;
-                IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'nlc_app_role') THEN
-                    CREATE ROLE nlc_app_role LOGIN;
-                END IF;
-                IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'nlc_migration_user') THEN
-                    CREATE ROLE nlc_migration_user LOGIN;
-                END IF;
-                IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'nlc_ci_audit_role') THEN
-                    CREATE ROLE nlc_ci_audit_role LOGIN;
-                END IF;
-            END
-            $roles$;
+            SELECT rolname FROM pg_roles
+             WHERE rolname IN (
+                 'nlc_migration_user', 'nlc_ci_audit_role', 'nlc_app_role'
+             )
             """
         )
-        # Neon does not permit a managed non-superuser to change a role's
-        # SUPERUSER attribute. New SQL-created roles default to NOSUPERUSER;
-        # existing privileged roles must fail closed before any role mutation.
+        existing_names = {str(row["rolname"]) for row in existing_rows}
         privileged_roles = await connection.fetch(
             """
             SELECT rolname
@@ -155,8 +147,6 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str, str]:
                 "Refusing Neon role bootstrap: pre-existing SUPERUSER roles "
                 f"cannot be safely demoted by this managed connection: {names!r}"
             )
-        # Managed Neon roles cannot be revoked by a non-superuser. New SQL-
-        # created roles are not members; pre-existing membership must fail closed.
         managed_memberships = await connection.fetch(
             """
             SELECT member.rolname
@@ -177,8 +167,36 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str, str]:
                 "Refusing Neon role bootstrap: existing application roles inherit "
                 f"managed neon_superuser membership and cannot be safely revoked: {names!r}"
             )
+        for role_name in sorted(existing_names):
+            role_url = make_url(owner_url).set(
+                username=role_name, password=passwords[role_name]
+            ).render_as_string(hide_password=False)
+            role_dsn, role_args = _connect_args(role_url)
+            role_connection = await asyncpg.connect(role_dsn, **role_args)
+            await role_connection.close()
+
         await connection.execute(
-            f"""
+            """
+            DO $roles$
+            BEGIN
+                IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'nlc_migration_owner') THEN
+                    CREATE ROLE nlc_migration_owner NOLOGIN;
+                END IF;
+                IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'nlc_app_role') THEN
+                    CREATE ROLE nlc_app_role LOGIN;
+                END IF;
+                IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'nlc_migration_user') THEN
+                    CREATE ROLE nlc_migration_user LOGIN;
+                END IF;
+                IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'nlc_ci_audit_role') THEN
+                    CREATE ROLE nlc_ci_audit_role LOGIN;
+                END IF;
+            END
+            $roles$;
+            """
+        )
+        await connection.execute(
+            """
             ALTER ROLE nlc_migration_owner
                 NOLOGIN NOCREATEDB NOCREATEROLE
                 NOINHERIT NOREPLICATION BYPASSRLS;
@@ -187,12 +205,10 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str, str]:
                 NOINHERIT NOREPLICATION NOBYPASSRLS;
             ALTER ROLE nlc_migration_user
                 LOGIN NOCREATEDB NOCREATEROLE
-                NOINHERIT NOREPLICATION NOBYPASSRLS
-                PASSWORD '{migration_password}';
+                NOINHERIT NOREPLICATION NOBYPASSRLS;
             ALTER ROLE nlc_ci_audit_role
                 LOGIN NOCREATEDB NOCREATEROLE
-                NOINHERIT NOREPLICATION NOBYPASSRLS
-                PASSWORD '{audit_password}';
+                NOINHERIT NOREPLICATION NOBYPASSRLS;
             REVOKE nlc_migration_owner FROM nlc_migration_user;
             GRANT nlc_migration_owner TO nlc_migration_user
                 WITH ADMIN FALSE, INHERIT FALSE, SET TRUE;
@@ -202,12 +218,15 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str, str]:
             CREATE EXTENSION IF NOT EXISTS "pgcrypto";
             """
         )
-        app_password_statement = await connection.fetchval(
-            "SELECT format('ALTER ROLE %I PASSWORD %L', $1::text, $2::text)",
-            "nlc_app_role",
-            app_password,
-        )
-        await connection.execute(app_password_statement)
+        for role_name, password in passwords.items():
+            if role_name in existing_names:
+                continue
+            password_statement = await connection.fetchval(
+                "SELECT format('ALTER ROLE %I PASSWORD %L', $1::text, $2::text)",
+                role_name,
+                password,
+            )
+            await connection.execute(password_statement)
         identity = await connection.fetchrow(
             """
             SELECT
