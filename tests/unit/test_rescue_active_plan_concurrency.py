@@ -48,6 +48,7 @@ async def test_service_locks_company_before_check_and_create(monkeypatch):
     company_id = uuid.uuid4()
     plan = SimpleNamespace(id=uuid.uuid4())
     db = MagicMock()
+    db.scalar = AsyncMock(return_value=True)
     statements = []
 
     async def execute(statement):
@@ -78,6 +79,7 @@ async def test_service_rejects_second_active_plan_after_company_lock(monkeypatch
     company_id = uuid.uuid4()
     active_plan_id = uuid.uuid4()
     db = MagicMock()
+    db.scalar = AsyncMock(return_value=True)
     statements = []
     async def execute(statement):
         statements.append(statement)
@@ -110,6 +112,7 @@ async def test_evaluation_can_replace_only_after_its_locked_stale_plan_decision(
     active_plan_id = uuid.uuid4()
     plan = SimpleNamespace(id=uuid.uuid4())
     db = MagicMock()
+    db.scalar = AsyncMock(return_value=True)
     statements = []
     async def execute(statement):
         statements.append(statement)
@@ -225,6 +228,7 @@ def test_migration_creates_index_after_clean_preflight(monkeypatch):
 async def test_service_rejects_rescue_creation_for_non_private_company():
     company_id = uuid.uuid4()
     db = MagicMock()
+    db.scalar = AsyncMock(return_value=True)
     statements = []
 
     async def execute(statement):
