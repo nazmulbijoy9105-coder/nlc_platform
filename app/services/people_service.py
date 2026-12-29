@@ -74,8 +74,8 @@ class DirectorService(BaseService[Director]):
         appointment_date_verified_by: uuid.UUID | None = None,
     ) -> Director:
         """
-        Record a director appointment.
-        Auto-calculates filing delay (Section 115 CA 1994: file within 14 days).
+        Record a director appointment and optional evidence-backed event-date verification.
+        Filing timeliness is evaluated by the source-linked deadline engine.
         """
         if appointment_date_verified and (
             not appointment_date_evidence_ref
@@ -135,8 +135,8 @@ class DirectorService(BaseService[Director]):
         departure_date_verified_by: uuid.UUID | None = None,
     ) -> Director | None:
         """
-        Record a director's departure.
-        Auto-calculates departed_still_liable if filing is missing/late.
+        Record a director's departure and optional evidence-backed event-date verification.
+        A missing filing date alone does not establish non-filing or liability.
         """
         director = await self.get_by_id(director_id)
         if not director:
