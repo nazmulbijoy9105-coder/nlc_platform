@@ -3473,6 +3473,48 @@ class NLCRuleEngine:
                     eval_state="UNKNOWN",
                 ))
 
+            # Internal follow-up and cessation review do not depend on a
+            # legally approved Form XII deadline. They require a verified event
+            # date and verified filing absence, and remain zero-impact review items.
+            # >365 days is an NLC internal escalation threshold, not a
+            # separate statutory deadline or a continuing-offence rule.
+            if delay > 365:
+                self._add_flag(ComplianceFlag(
+                    rule_id="DIR-003",
+                    flag_code="DIRECTOR_FILING_LONG_DELAY_INTERNAL_ESCALATION",
+                    severity=Severity.NOT_EVALUATED,
+                    score_impact=0,
+                    revenue_tier=RevenueTier.STRUCTURED_REGULARIZATION,
+                    description=(
+                        f"NLC internal follow-up threshold exceeded ({delay} days). "
+                        "This is a commercial escalation policy, not an additional "
+                        "statutory offence or daily penalty. The underlying filing "
+                        "duty and any consequence require separate legal review."
+                    ),
+                    statutory_basis="Section 115(2), Companies Act 1994 (Bangladesh); 365-day threshold is NLC policy only",
+                    detail={"director_id": change.director_id, "delay": delay, "policy_threshold_days": 365},
+                    state=RuleState.REQUIRES_LAWYER_JUDGMENT,
+                    eval_state="UNKNOWN",
+                ))
+
+            if change.event_type in ("resignation", "removal", "death"):
+                self._add_flag(ComplianceFlag(
+                    rule_id="DIR-004",
+                    flag_code="DIRECTOR_CESSATION_LEGAL_EFFECT_REVIEW",
+                    severity=Severity.NOT_EVALUATED,
+                    score_impact=0,
+                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                    description=(
+                        "Cessation particulars are reported late or unfiled. The "
+                        "effect on third-party reliance and any continuing liability "
+                        "requires case-specific legal review; non-filing alone does "
+                        "not automatically establish continuing director liability."
+                    ),
+                    statutory_basis="Section 115, Companies Act 1994 (Bangladesh)",
+                    detail={"director_id": change.director_id, "legal_review_required": True},
+                    state=RuleState.REQUIRES_LAWYER_JUDGMENT,
+                    eval_state="UNKNOWN",
+                ))
             if (
                 rule_id is not None
                 and change.form_filed is False
@@ -3540,45 +3582,7 @@ class NLCRuleEngine:
                     eval_state="VIOLATION",
                 ))
 
-                # >365 days is an NLC internal escalation threshold, not a
-                # separate statutory deadline or a continuing-offence rule.
-                if delay > 365:
-                    self._add_flag(ComplianceFlag(
-                        rule_id="DIR-003",
-                        flag_code="DIRECTOR_FILING_LONG_DELAY_INTERNAL_ESCALATION",
-                        severity=Severity.NOT_EVALUATED,
-                        score_impact=0,
-                        revenue_tier=RevenueTier.STRUCTURED_REGULARIZATION,
-                        description=(
-                            f"NLC internal follow-up threshold exceeded ({delay} days). "
-                            "This is a commercial escalation policy, not an additional "
-                            "statutory offence or daily penalty. The underlying filing "
-                            "duty and any consequence require separate legal review."
-                        ),
-                        statutory_basis="Section 115(2), Companies Act 1994 (Bangladesh); 365-day threshold is NLC policy only",
-                        detail={"director_id": change.director_id, "delay": delay, "policy_threshold_days": 365},
-                        state=RuleState.REQUIRES_LAWYER_JUDGMENT,
-                        eval_state="UNKNOWN",
-                    ))
 
-                if change.event_type in ("resignation", "removal", "death"):
-                    self._add_flag(ComplianceFlag(
-                        rule_id="DIR-004",
-                        flag_code="DIRECTOR_CESSATION_LEGAL_EFFECT_REVIEW",
-                        severity=Severity.NOT_EVALUATED,
-                        score_impact=0,
-                        revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                        description=(
-                            "Cessation particulars are reported late or unfiled. The "
-                            "effect on third-party reliance and any continuing liability "
-                            "requires case-specific legal review; non-filing alone does "
-                            "not automatically establish continuing director liability."
-                        ),
-                        statutory_basis="Section 115, Companies Act 1994 (Bangladesh)",
-                        detail={"director_id": change.director_id, "legal_review_required": True},
-                        state=RuleState.REQUIRES_LAWYER_JUDGMENT,
-                        eval_state="UNKNOWN",
-                    ))
 
 
     # ───────────────────────────────────────────────────────────────────
