@@ -171,17 +171,47 @@ INTERNAL_PROFILE_FACT_KEYS = frozenset({
 def is_internal_profile_fact_key(fact_key: str) -> bool:
     """Identify reviewer/system trust metadata that is never a user company fact."""
     key = fact_key.strip()
-    return (
-        key in INTERNAL_PROFILE_FACT_KEYS
-        or key.startswith("catalogue_")
-        or key.endswith((
-            "_verified",
-            "_verified_at",
-            "_verified_by",
-            "_evidence_ref",
-            "_evidence_reference",
-        ))
-    )
+    if key in INTERNAL_PROFILE_FACT_KEYS or key.startswith("catalogue_"):
+        return True
+    # Reviewer identity/timestamp fields are always server-managed, even if an
+    # old workpack accidentally lists them as candidate inputs.
+    if key.endswith(("_verified_at", "_verified_by", "_evidence_reference")):
+        return True
+    # These legacy/profile-wide flags are server trust controls, not
+    # independently assertable company facts. Keep them blocked even where an
+    # older candidate workpack happens to list them as inputs.
+    if key in {
+        "moa_aoa_verified",
+        "moa_aoa_evidence_ref",
+        "first_auditor_appointment_verified",
+        "agm_history_verified",
+        "annual_return_filing_status_verified",
+        "directors_verified",
+        "subsidiary_status_verified",
+        "section150_applicability_verified",
+        "labour_license_status_verified",
+        "event_verified",
+        "filing_status_verified",
+    }:
+        return True
+    # Form XII status/evidence are typed, rule-specific company assertions.
+    # They remain USER_ASSERTED/UNVERIFIED in the fact ledger and cannot
+    # establish independent verification or scoring eligibility by themselves.
+    if key in {"form_xii_status_verified", "form_xii_evidence_ref"}:
+        return False
+    if key.endswith(("_verified", "_evidence_ref")):
+        # Other rule-specific status/evidence assertions may be recorded only
+        # when explicitly declared as canonical rule inputs. CompanyFactService
+        # stores them as USER_ASSERTED/UNVERIFIED; this does not confer trust.
+        try:
+            from canonical_architecture.legal_rule_metadata import LEGAL_RULE_METADATA_REGISTRY
+            return not any(
+                key in {item.key for item in rule.fact_inputs}
+                for rule in LEGAL_RULE_METADATA_REGISTRY.values()
+            )
+        except (ImportError, RuntimeError):
+            return True
+    return False
 
 
 FACT_NO_EXPIRY_KEYS = frozenset({

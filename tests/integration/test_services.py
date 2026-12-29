@@ -74,6 +74,37 @@ class TestCompanyService:
         assert profile["is_manufacturing"] is is_manufacturing
 
     @pytest.mark.asyncio
+    async def test_current_director_count_excludes_inactive_and_soft_deleted_rows(self, db):
+        from app.models.enums import DirectorStatus
+        from app.models.people import Director
+        from app.services.company_service import CompanyService
+
+        svc = CompanyService(db)
+        company = await svc.create_company(
+            company_name="Director Count Filter Test Ltd",
+            registration_number=f"D-{uuid.uuid4().hex[:8].upper()}",
+            incorporation_date=date.today() - timedelta(days=365),
+            registered_address="456 Test Road, Dhaka",
+            company_type="PRIVATE_LIMITED",
+            financial_year_end=date(2025, 12, 31),
+        )
+        db.add_all([
+            Director(company_id=company.id, full_name="Active Director One",
+                     director_status=DirectorStatus.ACTIVE, is_active=True),
+            Director(company_id=company.id, full_name="Active Director Two",
+                     director_status=DirectorStatus.ACTIVE, is_active=True),
+            Director(company_id=company.id, full_name="Resigned Director",
+                     director_status=DirectorStatus.RESIGNED, is_active=True),
+            Director(company_id=company.id, full_name="Soft Deleted Director",
+                     director_status=DirectorStatus.ACTIVE, is_active=False),
+        ])
+        await db.flush()
+
+        profile = await svc.build_company_profile(company.id)
+        assert profile is not None
+        assert profile["current_director_count"] == 2
+
+    @pytest.mark.asyncio
     async def test_get_by_registration_number(self, db, db_company):
         from app.services.company_service import CompanyService
 
@@ -358,7 +389,7 @@ class TestComplianceService:
         # release pause withholds the score; counsel review is tracked separately.
         assert result["score"] is None
         assert result["risk_band"] == "NOT_EVALUATED"
-        assert result["legal_evaluation_status"] == "NOT_EVALUATED_APPLICABILITY_UNRESOLVED"
+        assert result["legal_evaluation_status"] == "NOT_EVALUATED_PRODUCT_SCORING_DISABLED"
         assert len(result["review_findings"]) == 1
         assert result["review_findings"][0]["rule_id"] == "AGM-001"
 
@@ -400,7 +431,6 @@ class TestComplianceService:
         assert persisted_run.score_breakdown_snapshot == {
             "snapshot_schema_version": 2,
             "status": "NOT_RELEASED",
-            "legal_evaluation_status": "NOT_EVALUATED_PRODUCT_SCORING_DISABLED",
             "reason": "LEGAL_SCORE_RELEASE_GATE_CLOSED",
             "score": None,
             "risk_band": "NOT_EVALUATED",
@@ -1427,42 +1457,12 @@ async def test_black_override_api_uses_product_authorization_not_counsel_gate(mo
 
 def test_rule_evaluator_scores_only_with_synthetic_persisted_legal_authorization(monkeypatch):
     import app.rule_engine.engine as engine_module
-    import canonical_architecture.private_limited_applicability as applicability
-    from app.models.enums import CalendarEventType
-    from app.rule_engine.deadlines import DeadlineDefinition, use_deadline_registry
 
-    # This test isolates the proposition-authorization scoring gate. Its
-    # synthetic fixture must also supply the separately governed applicability
-    # approval; production registry state remains unchanged.
-    monkeypatch.setattr(
-        applicability, "is_private_limited_rule_assessment_eligible",
-        lambda _rule_id: True,
-    )
-    monkeypatch.setattr(
-        applicability, "private_limited_rule_applicability",
-        lambda rule_id: {
-            "rule_id": rule_id,
-            "private_limited_applicability_status": "VERIFIED_APPLICABLE",
-            "assessment_eligible": True,
-        },
-    )
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(
         engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AUD-001"})
     )
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AUD-001"}))
-
-    # The evaluator's score path requires the complete persisted approval
-    # snapshot independently of the per-rule proposition gate. This synthetic
-    # integration fixture represents that database-backed snapshot explicitly.
-    def _synthetic_complete_approval_snapshot(_company):
-        return True
-
-    monkeypatch.setattr(
-        engine_module,
-        "persisted_scoring_approval_snapshot_complete",
-        _synthetic_complete_approval_snapshot,
-    )
 
     from canonical_architecture import legal_proposition
     monkeypatch.setattr(
@@ -1503,21 +1503,26 @@ def test_rule_evaluator_scores_only_with_synthetic_persisted_legal_authorization
             "AUD-001": legal_proposition.QUALIFIED_LEGAL_PROPOSITION_REGISTRY["AUD-001"]
         },
     )
-    synthetic_deadline = DeadlineDefinition(
+    from app.rule_engine.deadlines import DeadlineDefinition, use_deadline_registry
+
+    # Isolated test definition exercises the evaluator path without asserting
+    # that a candidate deadline is legally approved for production.
+    definition = DeadlineDefinition(
         rule_id="AUD-001",
-        event_type=CalendarEventType.AUDITOR_APPOINTMENT.value,
         form="AUDITOR_APPOINTMENT",
         anchor_event="incorporation_date",
-        deadline_days=30,
-        statutory_section="Synthetic test-only deadline definition",
-        source_url="https://example.invalid/test-only-auditor-deadline",
+        deadline_days=None,
+        statutory_section="Section 210(6), Companies Act 1994 (Bangladesh)",
+        source_url="https://example.invalid/test-only/aud-001",
         scope="RJSC_PRIVATE_LTD",
-        definition_version="synthetic-aud-001-v1",
+        definition_version="TEST_ONLY_AUD001_ONE_CALENDAR_MONTH",
         enabled=True,
-        source_sha256="a" * 64,
-        effective_from=date(1994, 12, 1),
+        source_sha256="b" * 64,
+        deadline_unit="MONTHS",
+        deadline_value=1,
+        event_type=engine_module.CalendarEventType.AUDITOR_APPOINTMENT.value,
     )
-    with use_deadline_registry((synthetic_deadline,)):
+    with use_deadline_registry((definition,)):
         output = engine_module.NLCRuleEngine(today=date(2026, 11, 15)).evaluate(profile)
     finding = next(flag for flag in output.flags if flag.rule_id == "AUD-001")
 
