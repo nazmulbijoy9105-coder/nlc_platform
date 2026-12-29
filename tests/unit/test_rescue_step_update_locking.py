@@ -49,7 +49,7 @@ def workflow():
             label = "rescue fence lock"
         elif "set_config('app.nlc_rescue_runtime'" in sql:
             label = "rescue fence marker"
-        elif sql.startswith("SELECT rescue_plans.id"):
+        elif "FROM rescue_plans" in sql and "FOR UPDATE" in sql:
             label = "plan lock"
             assert "FOR UPDATE" in sql and "rescue_plans" in sql
             result.scalar_one_or_none.return_value = state.plan
