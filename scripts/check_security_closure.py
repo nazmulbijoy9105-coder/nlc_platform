@@ -127,13 +127,31 @@ def audit_current_dependencies() -> tuple[bool, str]:
     if not REQUIREMENTS_PATH.is_file():
         return False, f"production requirements file is missing: {REQUIREMENTS_PATH}"
     requirements_text = REQUIREMENTS_PATH.read_text(encoding="utf-8")
-    reviewed_pillow_wheel_is_pinned = (
-        PILLOW_REVIEWED_WHEEL_NAME in requirements_text
-        and f"#sha256={PILLOW_REVIEWED_WHEEL_SHA256}" in requirements_text
-        and 'sys_platform == "linux"' in requirements_text
-        and 'python_version == "3.11"' in requirements_text
-        and 'platform_machine == "x86_64"' in requirements_text
-    )
+    # Bind the exception to one parsed Pillow requirement, not unrelated text
+    # elsewhere in the file (including comments).
+    pillow_lines = [
+        line.strip()
+        for line in requirements_text.splitlines()
+        if re.match(r"^\\s*pillow(?:\\s|[<>=!~@;\\[]|$)", line, re.IGNORECASE)
+    ]
+    reviewed_pillow_wheel_is_pinned = False
+    if len(pillow_lines) == 1:
+        try:
+            from packaging.requirements import Requirement
+
+            pillow_requirement = Requirement(pillow_lines[0])
+            reviewed_pillow_wheel_is_pinned = (
+                pillow_requirement.name.casefold() == "pillow"
+                and pillow_requirement.url is not None
+                and pillow_requirement.url.endswith(
+                    f"{PILLOW_REVIEWED_WHEEL_NAME}#sha256={PILLOW_REVIEWED_WHEEL_SHA256}"
+                )
+                and str(pillow_requirement.marker)
+                == 'sys_platform == "linux" and python_version == "3.11" and platform_machine == "x86_64"'
+            )
+        except (ImportError, ValueError):
+            # A malformed or unparseable pin must never activate the exception.
+            reviewed_pillow_wheel_is_pinned = False
     CURRENT_AUDIT_REPORT.parent.mkdir(parents=True, exist_ok=True)
     CURRENT_AUDIT_REPORT.unlink(missing_ok=True)
     try:
