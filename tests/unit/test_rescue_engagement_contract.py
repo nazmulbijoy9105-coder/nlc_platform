@@ -180,7 +180,7 @@ async def test_generate_rescue_plan_persists_score_independently_when_product_sc
 
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"REG-002"}))
-    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"REG-002"}))
 
     company_id = uuid.uuid4()
     created_plan = MagicMock()
@@ -240,7 +240,7 @@ async def test_generate_rescue_plan_persists_score_independently_when_product_sc
     assert create_kwargs["initial_score"] is None
     assert create_kwargs["initial_risk_band"] == "NOT_EVALUATED"
     assert create_kwargs["workflow_mode"] == "STATUTORY_ACTION_AUTHORIZED"
-    assert create_kwargs["source_rule_ids"] == ["AGM-001"]
+    assert create_kwargs["source_rule_ids"] == ["REG-002"]
     svc._create_step.assert_awaited_once()
 
 
@@ -257,8 +257,8 @@ async def test_generate_rescue_plan_stores_score_only_when_evaluation_released_i
     from app.services.rescue_service import RescueService
 
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
-    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
-    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"REG-002"}))
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"REG-002"}))
     assert engine_module.legal_score_is_released() is True
 
     company_id = uuid.uuid4()
@@ -282,7 +282,7 @@ async def test_generate_rescue_plan_stores_score_only_when_evaluation_released_i
     svc._create_tasks_from_steps = AsyncMock()
 
     flag = MagicMock()
-    flag.rule_id = "AGM-001"
+    flag.rule_id = "REG-002"
     flag.resolved = False
     flag.conditional_applies = True
     flag.state = "NON_COMPLIANT"
@@ -303,7 +303,7 @@ async def test_generate_rescue_plan_stores_score_only_when_evaluation_released_i
     engine_output.company_id = company_id
     engine_output.flags = [flag]
     engine_output.rescue_sequence = [
-        {"title": "Hold the overdue AGM", "related_rules": ["AGM-001"]}
+        {"title": "Hold the overdue AGM", "related_rules": ["REG-002"]}
     ]
     engine_output.score_breakdown = MagicMock(final_score=50, risk_band="RED")
 
@@ -319,7 +319,7 @@ async def test_generate_rescue_plan_stores_score_only_when_evaluation_released_i
     assert create_kwargs["initial_score"] == expected_score
     assert create_kwargs["initial_risk_band"] == expected_band
     assert create_kwargs["workflow_mode"] == "STATUTORY_ACTION_AUTHORIZED"
-    assert create_kwargs["source_rule_ids"] == ["AGM-001"]
+    assert create_kwargs["source_rule_ids"] == ["REG-002"]
 
 
 def test_rescue_engagement_service_contract_matches_admin_endpoint():
