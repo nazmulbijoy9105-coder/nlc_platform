@@ -132,7 +132,7 @@ def audit_current_dependencies() -> tuple[bool, str]:
     pillow_lines = [
         line.strip()
         for line in requirements_text.splitlines()
-        if re.match(r"^\\s*pillow(?:\\s|[<>=!~@;\\[]|$)", line, re.IGNORECASE)
+        if re.match(r"^\s*pillow(?:\s|[<>=!~@;\[]|$)", line, re.IGNORECASE)
     ]
     reviewed_pillow_wheel_is_pinned = False
     if len(pillow_lines) == 1:
