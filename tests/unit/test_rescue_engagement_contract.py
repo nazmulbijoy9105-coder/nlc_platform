@@ -261,12 +261,13 @@ async def test_generate_rescue_plan_stores_score_only_when_evaluation_released_i
     db = MagicMock()
     db.flush = AsyncMock()
     db.refresh = AsyncMock()
+    db.scalar = AsyncMock(return_value=True)
+    db.begin_nested.return_value = _Savepoint()
     db.execute = AsyncMock(
         side_effect=[
             _db_result(company_id),  # company row lock
+            _db_result([]),          # legal-hold fact snapshot
             _db_result(None),        # no active plan
-            _db_result(None),        # deactivate any stale active plan
-            _db_result(created_plan),  # eager reload
         ]
     )
     svc = RescueService(db=db)
