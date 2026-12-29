@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import time
 import secrets
 import sys
 import time
@@ -41,22 +42,40 @@ def _request(method: str, url: str, payload: dict | None = None) -> dict:
     if not token:
         raise RuntimeError("NEON_API_KEY is required; no Neon request was made.")
     body = json.dumps(payload).encode() if payload is not None else None
-    request = Request(
-        url,
-        data=body,
-        method=method,
-        headers={
-            "Authorization": f"Bearer {token}",
-            "Accept": "application/json",
-            "Content-Type": "application/json",
-        },
-    )
-    try:
-        with urlopen(request, timeout=45) as response:
-            raw = response.read()
-    except (HTTPError, URLError, TimeoutError) as exc:
-        raise RuntimeError(f"Neon API {method} request failed: {type(exc).__name__}") from exc
-    return json.loads(raw.decode("utf-8")) if raw else {}
+    retryable_method = method.upper() in {"GET", "DELETE"}
+    attempts = 3 if retryable_method else 1
+    for attempt in range(attempts):
+        request = Request(
+            url,
+            data=body,
+            method=method,
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Accept": "application/json",
+                "Content-Type": "application/json",
+            },
+        )
+        try:
+            with urlopen(request, timeout=45) as response:
+                raw = response.read()
+            return json.loads(raw.decode("utf-8")) if raw else {}
+        except HTTPError as exc:
+            if method.upper() == "DELETE" and exc.code == 404:
+                return {}
+            retryable = retryable_method and (
+                exc.code == 429 or 500 <= exc.code < 600
+            )
+            if not retryable or attempt + 1 == attempts:
+                raise RuntimeError(
+                    f"Neon API {method} request failed: HTTP {exc.code}"
+                ) from exc
+        except (URLError, TimeoutError) as exc:
+            if not retryable_method or attempt + 1 == attempts:
+                raise RuntimeError(
+                    f"Neon API {method} request failed: {type(exc).__name__}"
+                ) from exc
+        time.sleep(2 ** attempt)
+    raise RuntimeError(f"Neon API {method} request exhausted bounded retries.")
 
 
 def _connection_uri(branch_id: str, endpoint_id: str, role_name: str) -> str:
