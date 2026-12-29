@@ -66,9 +66,10 @@ def test_archived_production_rehearsal_upload_matches_its_report_path():
 
 def test_disposable_branch_cleanup_uses_bounded_retry_helper_for_delete():
     source = (
-        ROOT / "scripts" / "rehearse_neon_staging_upgrade.py"
+        ROOT / ".github" / "workflows" / "production-0112-to-0122-rehearsal.yml"
     ).read_text(encoding="utf-8")
-    assert 'method="DELETE"' in source or "DELETE" in source
+    assert 'neon_request DELETE "${API}/branches/${BRANCH_ID}"' in source
+    assert '--request "${method}"' in source
     assert "cleanup failed after bounded 423 retries" in source
     assert "300-second retry deadline" in source
     assert "while (( SECONDS < deadline && attempt < 8 ))" in source
