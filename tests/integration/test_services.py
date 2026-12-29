@@ -1474,6 +1474,7 @@ def test_rule_evaluator_scores_only_with_synthetic_persisted_legal_authorization
         first_auditor_appointment_verified_at=date(2026, 11, 1),
         first_auditor_appointment_verified_by="integration-reviewer",
         verified_fact_keys=frozenset({"incorporation_date", "first_auditor_appointed"}),
+        qualified_legal_reviewer_ids=frozenset({"integration-reviewer"}),
         # This test's patched gate represents a synthetic persisted revision;
         # supply its proposition object explicitly rather than relying on the
         # in-process candidate fallback.
