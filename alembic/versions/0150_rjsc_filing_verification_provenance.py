@@ -69,6 +69,15 @@ def upgrade() -> None:
         referent_schema="public",
         ondelete="RESTRICT",
     )
+    # A receipt document is evidence for at most one filing. The column is
+    # newly added and NULL for legacy rows, so the unique constraint is safe
+    # on upgrade and also closes concurrent reuse at the database boundary.
+    op.create_unique_constraint(
+        "uq_rjsc_form_filing_evidence_document",
+        "rjsc_form_filings",
+        ["filing_evidence_document_id"],
+        schema="public",
+    )
 
     # Preserve the previous status labels and due dates as non-operative history.
     # Neither the old FILED nor OVERDUE label has the evidence/trigger binding
