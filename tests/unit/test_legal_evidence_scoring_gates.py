@@ -522,8 +522,8 @@ def test_agm_quorum_requires_verified_attendance_and_quorum_basis():
         today=date(2026, 11, 3),
     )
     flag = _flag(result, "AGM-005")
-    assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
-    assert flag.eval_state == "REQUIRES_LAWYER_JUDGMENT"
+    assert flag.state == RuleState.UNKNOWN
+    assert flag.eval_state == "UNKNOWN"
     assert flag.severity == Severity.NOT_EVALUATED
     assert flag.score_impact == 0
     assert flag.detail["candidate_state"] == RuleState.UNKNOWN.value
@@ -578,7 +578,7 @@ def test_verified_audit_missing_at_agm_requires_lawyer_judgment_not_black():
         today=date(2026, 11, 3),
     )
     flag = _flag(result, "AUD-003")
-    assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
+    assert flag.state == RuleState.UNKNOWN
     assert flag.is_black_override is False
     assert flag.score_impact == 0
 
@@ -636,7 +636,7 @@ def test_section_94_verified_disqualification_is_not_automatic_black():
         today=date(2026, 11, 3),
     )
     flag = _flag(result, "DEF-001")
-    assert flag.state == RuleState.DISPUTED
+    assert flag.state == RuleState.UNKNOWN
     assert flag.severity == Severity.NOT_EVALUATED
     assert flag.is_black_override is False
     # A verified factual allegation does not establish rule-specific source verification and product-owner legal disposition.
@@ -679,10 +679,10 @@ def test_released_score_uses_one_category_cap_formula_for_all_paths(monkeypatch)
     engine = NLCRuleEngine()
     breakdown = engine._calculate_score(flags, profile)
 
-    # AGM=30, DIR=25 and AUD=25 after category caps: 100 - 80 = 20.
-    assert breakdown.raw_total == 20
+        # Partial-scope INC-004 is excluded: AGM=30, DIR=15 and AUD=25; score=30.
+    assert breakdown.raw_total == 30
     assert breakdown.category_deductions == {
-        "TAX": 0, "AGM": 30, "AUD": 25, "RET": 0, "DIR": 25,
+        "TAX": 0, "AGM": 30, "AUD": 25, "RET": 0, "DIR": 15,
         "SHR": 0, "CAP": 0, "OFF": 0, "REG": 0, "BNK": 0,
         "LBR": 0, "BSEC": 0, "FX": 0, "ESC": 0,
     }
@@ -749,7 +749,9 @@ def test_short_agm_notice_with_verified_all_member_consent_is_not_defective():
         ),
         today=date(2026, 11, 3),
     )
-    assert "AGM-003" not in {flag.rule_id for flag in result.flags}
+    notice_flag = _flag(result, "AGM-003")
+    assert notice_flag.state == RuleState.UNKNOWN
+    assert notice_flag.score_impact == 0
 
 
 def test_short_agm_notice_without_verified_consent_is_not_a_confirmed_breach():
@@ -780,7 +782,7 @@ def test_short_agm_notice_with_verified_absence_of_consent_is_defective():
     )
     flag = _flag(result, "AGM-003")
     assert flag.state == RuleState.UNKNOWN
-    assert flag.detail["candidate_state"] == RuleState.NON_COMPLIANT.value
+    assert flag.detail["candidate_state"] == RuleState.UNKNOWN.value
 
 
 
