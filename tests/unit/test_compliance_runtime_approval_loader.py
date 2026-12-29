@@ -20,4 +20,7 @@ def test_failed_persisted_approval_query_uses_savepoint_and_preserves_outer_lock
     assert "profile.legal_proposition_registry = {}" in block
     assert "QUALIFIED_LEGAL_PROPOSITION_REGISTRY" not in block
     assert "profile.legal_proposition_load_failed = True" in block
-    assert "outer transaction retains tenant RLS context" in source[savepoint:handler]
+    # The savepoint keeps the caller's transaction and signed tenant context
+    # intact when the optional persisted-proposition read fails.
+    assert "async with self.db.begin_nested()" in source[savepoint:loader]
+    assert "await self.db.rollback()" not in block
