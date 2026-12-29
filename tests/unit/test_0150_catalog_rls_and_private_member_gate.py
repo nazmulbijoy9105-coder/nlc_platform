@@ -36,6 +36,9 @@ def test_unverified_departed_director_liability_is_nullable_unknown():
     source = MIGRATION.read_text(encoding="utf-8")
     model = (ROOT / "app" / "models" / "people.py").read_text(encoding="utf-8")
     assert "UPDATE public.directors SET departed_still_liable = NULL" in source
+    assert source.index("op.alter_column(") < source.index(
+        "UPDATE public.directors SET departed_still_liable = NULL"
+    )
     assert '"departed_still_liable",\n        existing_type=sa.Boolean(),\n        nullable=True' in source
     assert "departed_still_liable: Mapped[bool | None]" in model
     assert "Boolean, nullable=True, default=None" in model
