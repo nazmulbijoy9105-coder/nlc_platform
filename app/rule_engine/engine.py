@@ -1968,7 +1968,7 @@ class NLCRuleEngine:
                 and bool(c.audit_completion_verified_by)
             )
             warning = c.agm_scheduled_date
-            if self.today >= warning:
+            if self.today <= warning:
                 days_to = (c.agm_scheduled_date - self.today).days
                 if not audit_status_verified:
                     self._add_flag(ComplianceFlag(
