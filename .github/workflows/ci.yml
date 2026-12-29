@@ -866,8 +866,9 @@ jobs:
               try:
                   from packaging.markers import Marker
                   return Marker(marker).evaluate()
-              except Exception:
-                  return True
+              except Exception as exc:
+                  print(f"::error::Invalid requirement marker {marker!r}: {exc}")
+                  sys.exit(1)
 
           def parse_requirements(paths, seen=None):
               if seen is None:
@@ -918,8 +919,9 @@ jobs:
               for name, pin_version in pins.items()
               if resolved.get(name) != pin_version
           ]
-          if mismatches:
-              print(f"::error::Resolved versions drifted from pins: {mismatches}")
+          unexpected = sorted(set(resolved) - set(pins))
+          if mismatches or unexpected:
+              print(f"::error::Resolved inventory does not exactly match active pins: mismatches={mismatches}; unexpected={unexpected}")
               sys.exit(1)
 
           findings = [
