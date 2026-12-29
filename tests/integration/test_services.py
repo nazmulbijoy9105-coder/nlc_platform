@@ -1531,6 +1531,7 @@ def test_rule_evaluator_scores_only_with_synthetic_persisted_legal_authorization
         legal_proposition_registry={
             "AUD-001": legal_proposition.QUALIFIED_LEGAL_PROPOSITION_REGISTRY["AUD-001"]
         },
+        qualified_legal_reviewer_ids=frozenset({"integration-reviewer"}),
     )
     from app.rule_engine.deadlines import DeadlineDefinition, use_deadline_registry
 
