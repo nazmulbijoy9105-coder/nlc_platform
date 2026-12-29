@@ -126,7 +126,7 @@ async def test_evaluation_can_replace_only_after_its_locked_stale_plan_decision(
         statements.append(statement)
         if len(statements) == 1:
             return _result((company_id, "PRIVATE_LIMITED"))
-        if len(statements) == 5:
+        if len(statements) == 3:
             return _result(active_plan_id)
         return _result(None)
 
