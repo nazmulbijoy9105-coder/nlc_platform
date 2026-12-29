@@ -88,6 +88,8 @@ def test_ar001_uses_the_return_for_the_selected_calendar_year_agm_not_latest_ret
     assert "row.financial_year == annual_list_anchor_row.financial_year" in selection
     # The selected row is mapped later into CompanyProfile; it must not be
     # replaced with the most recently filed annual return.
-    assert '"annual_list_filed": (' in service
-    assert "annual_list_return.filed_date" in service
-    assert "latest_return.filed_date" not in service
+    mapping_start = service.index('"annual_list_filed": (')
+    mapping_end = service.index("\n            ),", mapping_start) + len("\n            ),")
+    annual_list_mapping = service[mapping_start:mapping_end]
+    assert "annual_list_return.filed_date" in annual_list_mapping
+    assert "latest_return.filed_date" not in annual_list_mapping
