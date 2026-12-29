@@ -73,7 +73,7 @@ def main() -> int:
         }
         for key, value in role_urls.items():
             print(f"::add-mask::{value}")
-            stream.write(f"{key}={value}\\n")
+            stream.write(f"{key}={value}\n")
         stream.flush()
     print(
         "NLC least-privilege roles bootstrapped and direct role URIs exported "
