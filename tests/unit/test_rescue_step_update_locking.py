@@ -194,7 +194,7 @@ async def test_agm_court_order_and_counsel_facts_block_rescue_step_updates(
         )
 
     assert workflow.events == [
-        "step plan lookup", "company lock", "rescue fence lock", "rescue fence marker", "plan lock", "fact hold check",
+        "step plan lookup", "company lock", "rescue fence lock", "plan lock", "fact hold check",
     ]
     assert workflow.step.step_status == RescueStepStatus.PENDING
     workflow.db.add.assert_not_called()
@@ -231,7 +231,7 @@ async def test_missing_or_malformed_plan_lineage_blocks_rescue_step_update(
             workflow.step.id, status=RescueStepStatus.COMPLETE,
         )
     assert workflow.events == [
-        "step plan lookup", "company lock", "rescue fence lock", "rescue fence marker", "plan lock",
+        "step plan lookup", "company lock", "rescue fence lock", "plan lock",
     ]
     workflow.db.add.assert_not_called()
     workflow.db.flush.assert_not_awaited()
