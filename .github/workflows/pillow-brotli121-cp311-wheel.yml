@@ -71,10 +71,12 @@ jobs:
         run: |
           set -euo pipefail
           tag="nlc-pillow-13.0.1-nlc1-cvefix-brotli1.2.1-cp311-wheel0480"
-          branch_path="${GITHUB_REF_NAME//\//%2F}"
-          branch_head="$(gh api "repos/$GITHUB_REPOSITORY/branches/$branch_path" --jq '.commit.sha')"
-          if [[ "$branch_head" != "$GITHUB_SHA" ]]; then
-            echo "Build belongs to stale commit $GITHUB_SHA; current branch head is $branch_head. Refusing publication."
+          current_script_sha="$(gh api "repos/$GITHUB_REPOSITORY/contents/scripts/build_pillow_brotli121_cp311_wheel.sh" -f "ref=$GITHUB_REF_NAME" --jq '.sha')"
+          built_script_sha="$(git rev-parse "$GITHUB_SHA:scripts/build_pillow_brotli121_cp311_wheel.sh")"
+          current_workflow_sha="$(gh api "repos/$GITHUB_REPOSITORY/contents/.github/workflows/pillow-brotli121-cp311-wheel.yml" -f "ref=$GITHUB_REF_NAME" --jq '.sha')"
+          built_workflow_sha="$(git rev-parse "$GITHUB_SHA:.github/workflows/pillow-brotli121-cp311-wheel.yml")"
+          if [[ "$current_script_sha" != "$built_script_sha" || "$current_workflow_sha" != "$built_workflow_sha" ]]; then
+            echo "Pillow build recipe or publication workflow changed after this build; refusing publication."
             exit 1
           fi
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
