@@ -44,6 +44,24 @@ def upgrade() -> None:
         "public.nlc_current_user_principal() = 'CATALOG'))"
     )
 
+    # Section 36 first annual-list deadlines are valid ledger events; the
+    # Python/PostgreSQL enum value was added in 0146, and this separate
+    # source-ledger CHECK must accept the same canonical event identifier.
+    op.drop_constraint(
+        "ck_legal_deadline_event_type",
+        "legal_deadline_definitions",
+        schema="public",
+        type_="check",
+    )
+    op.create_check_constraint(
+        "ck_legal_deadline_event_type",
+        "legal_deadline_definitions",
+        "event_type IN ('FIRST_AGM','SUBSEQUENT_AGM','ANNUAL_RETURN',"
+        "'AUDITOR_APPOINTMENT','FORM_XII','BOARD_MEETING','FINANCIAL_STATEMENTS',"
+        "'TRADE_LICENSE','TAX_RETURN','OTHER','FIRST_ANNUAL_LIST')",
+        schema="public",
+    )
+
     # PostgreSQL CHECK constraints accept NULL expressions. Explicitly require
     # the member count so a verified private-company classification cannot
     # pass with a missing count.
