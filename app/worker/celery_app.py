@@ -321,10 +321,13 @@ def verify_worker_runtime_security(**kwargs: Any) -> dict[str, Any]:
                     session,
                     as_of=datetime.now(ZoneInfo("Asia/Dhaka")).date(),
                 )
+                active_definitions = tuple(
+                    definition for definition in definitions if definition.enabled is True
+                )
                 return {
-                    "activation_status": "ACTIVE" if definitions else "NO_ACTIVE_APPROVED_DEFINITIONS",
-                    "active_definition_count": len(definitions),
-                    "active_rule_ids": sorted({definition.rule_id for definition in definitions}),
+                    "activation_status": "ACTIVE" if active_definitions else "NO_ACTIVE_APPROVED_DEFINITIONS",
+                    "active_definition_count": len(active_definitions),
+                    "active_rule_ids": sorted({definition.rule_id for definition in active_definitions}),
                     "runtime_source": "PERSISTED_DATABASE_DEADLINE_REGISTRY",
                 }
         finally:
