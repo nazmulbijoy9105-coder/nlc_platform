@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT))
 REGISTER = ROOT / "docs/legal/85_rule_consolidated_authority_register_v1.json"
 WORKPACK = ROOT / "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
 MANIFEST = ROOT / "docs/legal/85_rule_provenance_manifest.json"
+HASH_REGISTER = ROOT / "docs/legal/85_rule_source_hash_register_v1.json"
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 
 def _load(path: Path) -> dict[str, Any]:
@@ -24,6 +25,54 @@ def _load(path: Path) -> dict[str, Any]:
 def _nonempty(value: Any) -> bool: return isinstance(value, str) and bool(value.strip())
 
 def _sha(value: Any) -> bool: return isinstance(value, str) and bool(SHA256_RE.fullmatch(value))
+
+def assess_scope_source_completeness(register: dict[str, Any], workpack: dict[str, Any], hash_register: dict[str, Any]) -> dict[str, Any]:
+    """Check core scope/source mapping without requiring individual legal approvals."""
+    boundary = register.get("scope_boundary") or {}
+    core_ids = set(boundary.get("in_scope_rule_ids") or ())
+    workpack_rows = {row.get("rule_id"): row for row in workpack.get("rules", [])}
+    rule_sources = {pair[0]: pair[1] for pair in hash_register.get("rules", []) if isinstance(pair, list) and len(pair) == 2}
+    sources = {row.get("source_id"): row for row in hash_register.get("sources", []) if isinstance(row, dict) and row.get("source_id")}
+    missing = []
+    integrity_status_counts: dict[str, int] = {}
+    for rule_id in sorted(core_ids):
+        row = workpack_rows.get(rule_id) or {}
+        source = row.get("source_validation") or {}
+        source_id = row.get("source_hash_source_id") or source.get("source_capture_source_id")
+        digest = source.get("source_capture_sha256")
+        candidate_provisions = source.get("candidate_exact_provisions") or []
+        locator_check = source.get("captured_text_locator_verification") or {}
+        locator_rows = locator_check.get("provision_locators") or []
+        locators_verified = (
+            locator_check.get("status") == "LOCATOR_FOUND_IN_CAPTURED_TEXT"
+            and bool(locator_rows)
+            and all(item.get("locator_found") is True for item in locator_rows)
+        )
+        source_url = source.get("primary_source_url")
+        mapped_source_id = rule_sources.get(rule_id)
+        captured = sources.get(mapped_source_id) if mapped_source_id else None
+        status = source.get("source_capture_status")
+        capture_present = bool(status) and status not in {"DOWNLOAD_FAILED", "NOT_CAPTURED", "MISSING", "REJECTED"}
+        if status:
+            integrity_status_counts[status] = integrity_status_counts.get(status, 0) + 1
+        if not (candidate_provisions and locators_verified and _nonempty(source_url) and _sha(digest)
+                and mapped_source_id == source_id and captured
+                and captured.get("sha256") == digest and capture_present):
+            missing.append(rule_id)
+    return {
+        "scope_class": "IN_SCOPE_RJSC",
+        "expected_rule_count": 28,
+        "checked_rule_count": len(core_ids),
+        "complete": len(core_ids) == 28 and not missing,
+        "missing_or_incomplete_rule_ids": missing,
+        "capture_integrity_status_counts": integrity_status_counts,
+        "provision_text_locator_checks_required": True,
+        "legal_approval_records_required": False,
+        "legal_authenticity_established": False,
+        "legal_effect_established": False,
+        "scoring_release_authorized": False,
+    }
+
 
 def _date(value: Any) -> bool:
     if not _nonempty(value): return False
@@ -122,19 +171,21 @@ def validate(register: dict[str, Any], workpack: dict[str, Any], manifest: dict[
     if register.get("legal_verification_status") == "COMPLETE" and not all_ready:
         errors.append("legal_verification_status cannot be COMPLETE while one or more rule gates are incomplete")
     boundary=register.get("scope_boundary",{})
-    if boundary.get("expected_out_of_scope_rule_count") != 26:
-        errors.append("scope boundary must declare the 26-rule out-of-scope invariance target")
+    if (boundary.get("expected_out_of_scope_rule_count") != 16 or boundary.get("expected_in_scope_rule_count") != 28 or boundary.get("expected_conditional_rule_count") != 41):
+        errors.append("scope boundary must declare 28 core, 41 conditional and 16 excluded rules")
     scope_test=ROOT / boundary.get("runtime_invariance_test_path","")
     if not scope_test.is_file() or boundary.get("runtime_invariance_test_name","") not in scope_test.read_text(encoding="utf-8"):
-        errors.append("26-rule RJSC out-of-scope injection invariance test is missing")
+        errors.append("conditional-rule inactivity / excluded-rule invariance test is missing")
     try:
-        from canonical_architecture.rjsc_scope import RJSC_IN_SCOPE_RULE_IDS, RJSC_OUT_OF_SCOPE_RULE_IDS
-        if len(RJSC_OUT_OF_SCOPE_RULE_IDS) != 26:
-            errors.append(f"RJSC scope registry has {len(RJSC_OUT_OF_SCOPE_RULE_IDS)} out-of-scope IDs; expected 26")
+        from canonical_architecture.rjsc_scope import RJSC_IN_SCOPE_RULE_IDS, RJSC_PARTIAL_RULE_IDS, RJSC_OUT_OF_SCOPE_RULE_IDS
+        if (len(RJSC_OUT_OF_SCOPE_RULE_IDS), len(RJSC_PARTIAL_RULE_IDS), len(RJSC_IN_SCOPE_RULE_IDS)) != (16, 41, 28):
+            errors.append("RJSC scope registry must contain exactly 28 core, 41 conditional and 16 excluded rules")
         if sorted(RJSC_OUT_OF_SCOPE_RULE_IDS) != boundary.get("out_of_scope_rule_ids"):
-            errors.append("consolidated register out-of-scope IDs do not match the versioned RJSC scope registry")
-        if len(RJSC_OUT_OF_SCOPE_RULE_IDS) != boundary.get("expected_out_of_scope_rule_count") or len(RJSC_IN_SCOPE_RULE_IDS) != boundary.get("expected_in_scope_rule_count"):
-            errors.append("RJSC in-scope/out-of-scope cardinalities do not match the consolidated register")
+            errors.append("consolidated register excluded IDs do not match the versioned RJSC scope registry")
+        if sorted(RJSC_PARTIAL_RULE_IDS) != boundary.get("conditional_rule_ids"):
+            errors.append("consolidated register conditional IDs do not match the versioned RJSC scope registry")
+        if sorted(RJSC_IN_SCOPE_RULE_IDS) != boundary.get("in_scope_rule_ids"):
+            errors.append("consolidated register core IDs do not match the versioned RJSC scope registry")
     except Exception as exc:
         errors.append(f"unable to load RJSC scope registry: {exc}")
     return errors,[assess_rule(row) for row in rules]
@@ -160,20 +211,30 @@ def main():
     parser.add_argument("--register",type=Path,default=REGISTER)
     parser.add_argument("--workpack",type=Path,default=WORKPACK)
     parser.add_argument("--manifest",type=Path,default=MANIFEST)
+    parser.add_argument("--hash-register",type=Path,default=HASH_REGISTER)
+    parser.add_argument("--scope-source-completeness-check",action="store_true",help="check 28 core source/provision mappings without individual legal-approval records")
     parser.add_argument("--report",type=Path)
     parser.add_argument("--legal-completeness-check",action="store_true",
         help="exit non-zero unless all 85 legal gates and source reconciliation are complete")
     parser.add_argument("--release-check",action="store_true",
         help="exit non-zero unless legal completeness and explicit legal/score release dispositions are complete")
     args=parser.parse_args()
-    register,workpack,manifest=_load(args.register),_load(args.workpack),_load(args.manifest)
+    register,workpack,manifest,hash_register=_load(args.register),_load(args.workpack),_load(args.manifest),_load(args.hash_register)
     errors,assessments=validate(register,workpack,manifest)
     report=build_report(register,assessments,errors)
+    scope_source=assess_scope_source_completeness(register,workpack,hash_register)
+    report["scope_source_completeness"]=scope_source
     if args.report:
         args.report.parent.mkdir(parents=True,exist_ok=True)
         args.report.write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(report,indent=2))
     if errors: return 2
+    if args.scope_source_completeness_check and not scope_source["complete"]:
+        print("SCOPE/SOURCE COMPLETENESS BLOCKED: core RJSC source mappings are incomplete.",file=sys.stderr)
+        return 1
+    if args.legal_completeness_check and report["legal_verification_status"]!="COMPLETE":
+        print("LEGAL COMPLETENESS BLOCKED: one or more legal verification gates remain incomplete.",file=sys.stderr)
+        return 1
     if args.release_check and report["legal_verification_status"]!="COMPLETE":
         print("LEGAL RELEASE BLOCKED: one or more of the 85 rule-specific gates remain incomplete.",file=sys.stderr)
         return 1

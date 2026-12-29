@@ -46,16 +46,19 @@ if str(REPO_ROOT) not in sys.path:
 
 ENGINE_PATH = REPO_ROOT / "app" / "rule_engine" / "engine.py"
 
-# 2026-11-19 verified inventory (9 sites, variable `f`):
+# Current verified inventory (11 textual guard sites, variable `f`):
 #   1. has_black_override           — ESC-003 trigger gate (F-29)
 #   2. black_count (ESC-003)        — F-29 gate + F-30 ESC-exclusion filter
-#   3. _calculate_score critical    — final-score BLACK override gate (F-29)
-#   4. band max_flag_severity loop  — 39b4b9d severity floor, positive form
-#   5-8. score-breakdown            — black/red/yellow/green_flag_count gates
-#   9. rescue actionable filter     — F-3 confirmed-violation rescue gate
+#   3. authorized_product_flags     — _calculate_score confirmed-finding filter
+#   4. _calculate_score critical    — final-score BLACK override gate (F-29)
+#   5. band max_flag_severity loop  — 39b4b9d severity floor, positive form
+#   6-9. score-breakdown            — black/red/yellow/green_flag_count gates
+#   10. rescue actionable filter   — F-3 confirmed-violation rescue gate
+#   11. lifecycle confirmed_flags   — lifecycle classification gate
 # The central eligibility filter (_eligible_scoring_flags) uses the variable
-# name `flag` and is pinned separately by PROTECTION_ANCHORS.
-EXPECTED_GUARD_SITES = 9
+# name `flag` and is pinned separately by PROTECTION_ANCHORS. These 11 source
+# occurrences are counted literally; each is independently reviewed above.
+EXPECTED_GUARD_SITES = 11
 EXPECTED_VERIFIED_COUNT = 0       # no completed source-backed legal reviews and owner dispositions recorded
 SPECIAL_ACTIVE_RULE_IDS = ("AR-001", "SH-002", "ESC-003")   # specifically retained in the 85-rule product scoring set
 LIFECYCLE_ALLOWED = 1             # one lifecycle site is un-gated by design
@@ -76,10 +79,14 @@ PROTECTION_ANCHORS: dict[str, tuple[str, int]] = {
     "eligible_scoring_flags_gate": (r"def _eligible_scoring_flags\(", 14),
     # F-29: ESC-003 trigger requires a confirmed violation.
     "esc003_trigger_gate": (r"has_black_override\s*=\s*any\(", 14),
+    # _calculate_score's local flag set is independently confirmed.
+    "calculate_score_authorized_flags_gate": (r"authorized_product_flags\s*=\s*\[", 14),
     # F-29: the final-score BLACK override requires a confirmed violation.
     "score_black_override_gate": (r"critical\s*=\s*\[", 14),
     # 39b4b9d severity floor: band elevation requires a confirmed violation.
     "band_severity_floor_gate": (r"max_flag_severity\s*=\s*Severity\.GREEN", 16),
+    # Lifecycle classification also requires confirmed violations.
+    "lifecycle_confirmed_flags_gate": (r"confirmed_flags\s*=\s*\[", 14),
     # F-3: rescue steps originate only from confirmed violations.
     "rescue_actionable_gate": (r"actionable\s*=\s*\[", 14),
 }

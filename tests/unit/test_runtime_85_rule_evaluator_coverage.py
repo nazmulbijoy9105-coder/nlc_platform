@@ -1,8 +1,9 @@
 """Exercise every registered rule through the real NLCRuleEngine.evaluate path.
 
 The seed/registry parser proves only that rule IDs are declared. This test
-requires each of the 85 IDs to be emitted by at least one deterministic
-CompanyProfile scenario, and reports the profile responsible for each ID.
+requires every rule that can run for NLC's private-limited assessment path to be
+emitted by at least one deterministic CompanyProfile scenario. INC-007 is a
+public-company-only partial rule and is excluded by the product's scope guard.
 """
 from __future__ import annotations
 
@@ -17,18 +18,11 @@ from tools.engine_introspection import profiles, today
 pytestmark = [pytest.mark.unit, pytest.mark.rule]
 
 
-def test_all_85_rules_are_emitted_by_runtime_evaluator(monkeypatch) -> None:
-    # Simulate a fully verified release by setting the inputs, while retaining
-    # the real predicate and RJSC scope-parity guard. No findings or flags are mocked.
-    required_ids = frozenset(
-        engine_module.PRODUCT_SCORING_RULE_IDS.intersection(
-            engine_module.RJSC_IN_SCOPE_RULE_IDS
-        )
-    )
-    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
-    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", required_ids)
-    assert engine_module.legal_score_is_released() is True
-    expected = {rule["rule_id"] for rule in ILRMF_RULES}
+def test_all_private_limited_rules_are_emitted_by_runtime_evaluator() -> None:
+    # Keep the production legal-score release gate closed. This test exercises
+    # evaluator visibility only; it does not synthesize legal approvals.
+    assert engine_module.legal_score_is_released() is False
+    expected = {rule["rule_id"] for rule in ILRMF_RULES} - {"INC-007"}
     emitted_by: dict[str, set[str]] = {}
 
     for profile_name, profile in profiles.items():
@@ -40,12 +34,14 @@ def test_all_85_rules_are_emitted_by_runtime_evaluator(monkeypatch) -> None:
     missing = sorted(expected - emitted)
     unexpected = sorted(emitted - expected)
 
-    assert not unexpected, f"Runtime emitted IDs outside the 85-rule catalogue: {unexpected}"
+    assert not unexpected, (
+        f"Runtime emitted IDs outside the canonical 85-rule catalogue: {unexpected}"
+    )
     assert not missing, (
-        "The runtime evaluator has no emitted finding for these registered IDs: "
+        "The private-limited runtime evaluator has no emitted finding for these IDs: "
         + ", ".join(missing)
         + ". Add a deterministic, rule-specific CompanyProfile scenario; do not "
         "satisfy this test with AST parsing, registry membership, or mocked flags."
     )
-    assert len(emitted_by) == 85
+    assert len(emitted_by) == len(expected)
     assert all(emitted_by[rule_id] for rule_id in expected)

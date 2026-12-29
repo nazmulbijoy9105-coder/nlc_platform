@@ -56,15 +56,18 @@ def _finding(
     )
 
 
-def test_source_verified_rule_with_applicable_evidence_produces_expected_agm_finding(monkeypatch):
+def test_source_hash_and_verified_facts_without_persisted_approval_remain_unknown(monkeypatch):
+    # Source integrity and fact evidence do not substitute for a current,
+    # persisted legal approval. The in-process candidate registry is not authority.
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
     result = NLCRuleEngine(today=TODAY).evaluate(_verified_agm_profile())
     finding = next(flag for flag in result.flags if flag.rule_id == "AGM-001")
 
-    assert finding.flag_code == "FIRST_AGM_DEFAULT"
-    assert finding.state == RuleState.NON_COMPLIANT
-    assert finding.eval_state == "VIOLATION"
-    assert finding.detail["deadline"] == "2025-07-01"
+    assert finding.state == RuleState.UNKNOWN
+    assert finding.eval_state == "UNKNOWN"
+    assert finding.severity == Severity.NOT_EVALUATED
+    assert finding.score_impact == 0
+    assert finding.detail["legal_finding_disposition"] == "UNVERIFIED_CANDIDATE_NOT_A_BREACH"
 
 
 def test_missing_agm_history_is_unknown_not_a_violation():
@@ -92,22 +95,21 @@ def test_unknown_never_enters_scoring_even_if_impact_was_supplied(monkeypatch):
     assert NLCRuleEngine(today=TODAY)._eligible_scoring_flags([unknown]) == []
 
 
-def test_product_allowlist_scores_confirmed_finding_after_source_verification(monkeypatch):
+def test_product_allowlist_without_persisted_approval_keeps_score_withheld(monkeypatch):
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001", "AUD-001"}))
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001", "AUD-001"}))
     flag = _finding(rule_id="AUD-001")
     engine = NLCRuleEngine(today=TODAY)
 
+    # Environment switches and source hashes do not replace persisted approvals.
     assert engine._eligible_scoring_flags([flag]) == [flag]
-    assert engine._category_deductions(engine._eligible_scoring_flags([flag]))["AUD"] == 10
-
     score = engine._calculate_score([flag], CompanyProfile(
         company_id="fixture-score", company_name="Score Fixture Ltd."
     ))
-    assert score.category_deductions["AUD"] == 10
-    assert score.final_score == 90
-    assert score.risk_band == Severity.RED
+    assert score.category_deductions["AUD"] == 0
+    assert score.final_score is None
+    assert score.risk_band == Severity.NOT_EVALUATED
 
 
 def test_product_allowlisted_rule_can_score_in_controlled_release_fixture(monkeypatch):
@@ -119,7 +121,12 @@ def test_product_allowlisted_rule_can_score_in_controlled_release_fixture(monkey
 
     eligible = engine._eligible_scoring_flags([flag])
     assert eligible == [flag]
-    assert engine._category_deductions(eligible)["AGM"] == 10
+    score = engine._calculate_score(
+        [flag], CompanyProfile(company_id="unapproved-agm", company_name="Unapproved Ltd.")
+    )
+    assert score.category_deductions["AGM"] == 0
+    assert score.final_score is None
+    assert score.risk_band == Severity.NOT_EVALUATED
 
 
 def test_product_allowlisted_black_fact_can_activate_authorized_override(monkeypatch):
@@ -137,9 +144,10 @@ def test_product_allowlisted_black_fact_can_activate_authorized_override(monkeyp
         CompanyProfile(company_id="fixture-black", company_name="Black Fixture Ltd."),
     )
 
-    assert score.override_applied is True
-    assert score.override_reason == "BLACK: INC-003"
-    assert score.final_score == 0
+    assert score.override_applied is False
+    assert score.override_reason == "LEGAL_APPROVAL_SNAPSHOT_INCOMPLETE"
+    assert score.final_score is None
+    assert score.risk_band == Severity.NOT_EVALUATED
 
 
 def test_identical_evidence_and_release_versions_produce_identical_score_hashes():
@@ -172,7 +180,7 @@ def test_explicit_product_release_pause_still_withholds_score(monkeypatch):
         CompanyProfile(company_id="paused-score", company_name="Paused Score Ltd."),
     )
     assert result.category_deductions["AGM"] == 0
-    assert result.final_score == 100  # internal arithmetic placeholder only
+    assert result.final_score is None  # closed release gate publishes no arithmetic placeholder
     assert result.risk_band == Severity.NOT_EVALUATED
     assert engine_module.legal_score_is_released() is False
 

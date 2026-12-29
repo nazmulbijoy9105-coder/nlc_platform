@@ -30,7 +30,7 @@ from tools import audit_rule_parity
 PROJECT_ID = "winter-river-11333171"
 PARENT_BRANCH_ID = "br-sweet-grass-bi0r2b5e"
 PARENT_BRANCH_NAME = "nlc-staging"
-EXPECTED_HEAD = "0144_revoke_audit_role_rls_helpers"
+EXPECTED_HEAD = "0149_sync_canonical_rule_definitions"
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "artifacts" / "neon-staging-fresh-install-rehearsal.json"
 API_ROOT = f"https://console.neon.tech/api/v2/projects/{PROJECT_ID}"
@@ -51,12 +51,36 @@ def _request(method: str, url: str, payload: dict | None = None) -> dict:
             "Content-Type": "application/json",
         },
     )
-    try:
-        with urlopen(request, timeout=45) as response:
-            raw = response.read()
-    except (HTTPError, URLError, TimeoutError) as exc:
-        raise RuntimeError(f"Neon API {method} request failed: {type(exc).__name__}") from exc
-    return json.loads(raw.decode("utf-8")) if raw else {}
+    # GET and DELETE are safe to retry. Branch-creation POST is deliberately
+    # single-attempt: retrying after a lost response could create duplicate
+    # disposable branches because Neon does not expose an idempotency key.
+    attempts = 5 if method in {"GET", "DELETE"} else 1
+    for attempt in range(attempts):
+        try:
+            with urlopen(request, timeout=45) as response:
+                raw = response.read()
+            return json.loads(raw.decode("utf-8")) if raw else {}
+        except HTTPError as exc:
+            if method == "DELETE" and exc.code == 404:
+                return {}
+            retryable = exc.code in {423, 429, 500, 502, 503, 504}
+            if not retryable or attempt + 1 >= attempts:
+                raise RuntimeError(
+                    f"Neon API {method} request failed: HTTP {exc.code}"
+                ) from exc
+            retry_after = exc.headers.get("Retry-After")
+            try:
+                delay = min(30.0, max(0.0, float(retry_after)))
+            except (TypeError, ValueError):
+                delay = min(8.0, float(2 ** attempt))
+        except (URLError, TimeoutError) as exc:
+            if attempt + 1 >= attempts:
+                raise RuntimeError(
+                    f"Neon API {method} request failed: {type(exc).__name__}"
+                ) from exc
+            delay = min(8.0, float(2 ** attempt))
+        time.sleep(delay)
+    raise RuntimeError(f"Neon API {method} request exhausted its retry budget.")
 
 
 def _connection_uri(branch_id: str, endpoint_id: str, role_name: str) -> str:
@@ -82,11 +106,12 @@ def _connect_args(raw: str) -> tuple[str, dict]:
     return dsn, args
 
 
-async def _bootstrap_roles(owner_url: str) -> tuple[str, str]:
+async def _bootstrap_roles(owner_url: str) -> tuple[str, str, str]:
     # SQL-created roles do not inherit Neon’s neon_superuser membership. API-
     # created roles do, so do not use the Neon role-creation endpoint here.
     migration_password = secrets.token_hex(32)
     audit_password = secrets.token_hex(32)
+    app_password = secrets.token_hex(32)
     dsn, args = _connect_args(owner_url)
     connection = await asyncpg.connect(dsn, **args)
     try:
@@ -98,7 +123,7 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str]:
                     CREATE ROLE nlc_migration_owner NOLOGIN;
                 END IF;
                 IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'nlc_app_role') THEN
-                    CREATE ROLE nlc_app_role NOLOGIN;
+                    CREATE ROLE nlc_app_role LOGIN;
                 END IF;
                 IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'nlc_migration_user') THEN
                     CREATE ROLE nlc_migration_user LOGIN;
@@ -110,26 +135,64 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str]:
             $roles$;
             """
         )
+        # Neon does not permit a managed non-superuser to change a role's
+        # SUPERUSER attribute. New SQL-created roles default to NOSUPERUSER;
+        # existing privileged roles must fail closed before any role mutation.
+        privileged_roles = await connection.fetch(
+            """
+            SELECT rolname
+              FROM pg_roles
+             WHERE rolname IN (
+                 'nlc_migration_owner', 'nlc_app_role',
+                 'nlc_migration_user', 'nlc_ci_audit_role'
+             ) AND rolsuper
+             ORDER BY rolname
+            """
+        )
+        if privileged_roles:
+            names = [str(row["rolname"]) for row in privileged_roles]
+            raise RuntimeError(
+                "Refusing Neon role bootstrap: pre-existing SUPERUSER roles "
+                f"cannot be safely demoted by this managed connection: {names!r}"
+            )
+        # Managed Neon roles cannot be revoked by a non-superuser. New SQL-
+        # created roles are not members; pre-existing membership must fail closed.
+        managed_memberships = await connection.fetch(
+            """
+            SELECT member.rolname
+              FROM pg_auth_members m
+              JOIN pg_roles parent ON parent.oid = m.roleid
+              JOIN pg_roles member ON member.oid = m.member
+             WHERE parent.rolname = 'neon_superuser'
+               AND member.rolname IN (
+                   'nlc_migration_owner', 'nlc_app_role',
+                   'nlc_migration_user', 'nlc_ci_audit_role'
+               )
+             ORDER BY member.rolname
+            """
+        )
+        if managed_memberships:
+            names = [str(row["rolname"]) for row in managed_memberships]
+            raise RuntimeError(
+                "Refusing Neon role bootstrap: existing application roles inherit "
+                f"managed neon_superuser membership and cannot be safely revoked: {names!r}"
+            )
         await connection.execute(
             f"""
             ALTER ROLE nlc_migration_owner
-                NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE
+                NOLOGIN NOCREATEDB NOCREATEROLE
                 NOINHERIT NOREPLICATION BYPASSRLS;
             ALTER ROLE nlc_app_role
-                NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE
+                LOGIN NOCREATEDB NOCREATEROLE
                 NOINHERIT NOREPLICATION NOBYPASSRLS;
             ALTER ROLE nlc_migration_user
-                LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE
+                LOGIN NOCREATEDB NOCREATEROLE
                 NOINHERIT NOREPLICATION NOBYPASSRLS
                 PASSWORD '{migration_password}';
             ALTER ROLE nlc_ci_audit_role
-                LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE
+                LOGIN NOCREATEDB NOCREATEROLE
                 NOINHERIT NOREPLICATION NOBYPASSRLS
                 PASSWORD '{audit_password}';
-            REVOKE neon_superuser FROM nlc_migration_owner;
-            REVOKE neon_superuser FROM nlc_migration_user;
-            REVOKE neon_superuser FROM nlc_ci_audit_role;
-            REVOKE neon_superuser FROM nlc_app_role;
             REVOKE nlc_migration_owner FROM nlc_migration_user;
             GRANT nlc_migration_owner TO nlc_migration_user
                 WITH ADMIN FALSE, INHERIT FALSE, SET TRUE;
@@ -139,6 +202,12 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str]:
             CREATE EXTENSION IF NOT EXISTS "pgcrypto";
             """
         )
+        app_password_statement = await connection.fetchval(
+            "SELECT format('ALTER ROLE %I PASSWORD %L', $1::text, $2::text)",
+            "nlc_app_role",
+            app_password,
+        )
+        await connection.execute(app_password_statement)
         identity = await connection.fetchrow(
             """
             SELECT
@@ -154,10 +223,16 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str]:
                     AS owner_has_neon_superuser,
                 (SELECT rolcanlogin FROM pg_roles
                   WHERE rolname = 'nlc_migration_owner') AS owner_can_login,
+                (SELECT rolsuper FROM pg_roles
+                  WHERE rolname = 'nlc_ci_audit_role') AS audit_is_superuser,
                 (SELECT rolbypassrls FROM pg_roles
                   WHERE rolname = 'nlc_ci_audit_role') AS audit_bypasses_rls,
                 pg_has_role('nlc_ci_audit_role', 'neon_superuser', 'MEMBER')
                     AS audit_has_neon_superuser,
+                (SELECT rolcanlogin FROM pg_roles
+                  WHERE rolname = 'nlc_app_role') AS app_can_login,
+                (SELECT rolsuper FROM pg_roles
+                  WHERE rolname = 'nlc_app_role') AS app_is_superuser,
                 (SELECT rolbypassrls FROM pg_roles
                   WHERE rolname = 'nlc_app_role') AS app_bypasses_rls,
                 pg_has_role('nlc_app_role', 'neon_superuser', 'MEMBER')
@@ -172,8 +247,11 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str]:
             "owner_is_superuser": False,
             "owner_has_neon_superuser": False,
             "owner_can_login": False,
+            "audit_is_superuser": False,
             "audit_bypasses_rls": False,
             "audit_has_neon_superuser": False,
+            "app_can_login": True,
+            "app_is_superuser": False,
             "app_bypasses_rls": False,
             "app_has_neon_superuser": False,
         }
@@ -191,7 +269,35 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str]:
             raise RuntimeError("Neon migration role membership is not SET-only.")
     finally:
         await connection.close()
-    return migration_password, audit_password
+    return migration_password, audit_password, app_password
+
+
+async def _assert_empty_public_schema(owner_url: str) -> None:
+    """Refuse to call a rehearsal fresh when its parent already has app objects."""
+    dsn, args = _connect_args(owner_url)
+    connection = await asyncpg.connect(dsn, **args)
+    try:
+        state = await connection.fetchrow(
+            """
+            SELECT
+                to_regclass('public.alembic_version') IS NOT NULL AS has_alembic_version,
+                (
+                    SELECT count(*)
+                      FROM pg_class c
+                      JOIN pg_namespace n ON n.oid = c.relnamespace
+                     WHERE n.nspname = 'public'
+                       AND c.relkind IN ('r', 'p', 'v', 'm', 'S', 'f')
+                ) AS public_relations
+            """
+        )
+        if state["has_alembic_version"] or int(state["public_relations"]) != 0:
+            raise RuntimeError(
+                "Fresh-install parent is not empty: "
+                f"alembic_version={state['has_alembic_version']}, "
+                f"public_relations={state['public_relations']}."
+            )
+    finally:
+        await connection.close()
 
 
 async def _current_alembic_heads(owner_url: str) -> list[str]:
@@ -219,6 +325,30 @@ async def _check_database(url: str) -> dict:
         await connection.close()
 
 
+async def _existing_rls_signing_secret(migration_url: str) -> str | None:
+    """Reuse the branch's persisted RLS key; never rotate it during a rehearsal."""
+    dsn, args = _connect_args(migration_url)
+    connection = await asyncpg.connect(dsn, **args)
+    try:
+        await connection.execute("SET ROLE nlc_migration_owner")
+        key_table_exists = await connection.fetchval(
+            "SELECT to_regclass('nlc_private.rls_signing_key') IS NOT NULL"
+        )
+        if not key_table_exists:
+            return None
+        secret = await connection.fetchval(
+            "SELECT secret FROM nlc_private.rls_signing_key WHERE singleton IS TRUE"
+        )
+        if not isinstance(secret, str) or len(secret) < 32:
+            raise RuntimeError(
+                "Existing Neon RLS signing-key row is missing or invalid; "
+                "refusing to generate a replacement key."
+            )
+        return secret
+    finally:
+        await connection.close()
+
+
 def _write_report(report: dict) -> None:
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     REPORT.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -238,32 +368,82 @@ def main() -> None:
     ):
         raise RuntimeError("Refusing rehearsal: Neon parent is not the pinned non-default nlc-staging branch.")
 
-    run_tag = os.environ.get("GITHUB_RUN_ID") or str(int(time.time()))
-    branch_name = f"nlc-fresh-install-{run_tag}-{secrets.token_hex(3)}"
-    created = _request(
-        "POST",
-        f"{API_ROOT}/branches",
-        {
-            "branch": {"name": branch_name, "parent_id": PARENT_BRANCH_ID},
-            "endpoints": [{"type": "read_write"}],
-        },
-    )
-    branch_id = str((created.get("branch") or {}).get("id") or "")
-    endpoints = created.get("endpoints") or []
-    endpoint_id = str(endpoints[0].get("id") or "") if endpoints else ""
+    target_branch_id = os.environ.get("NEON_TARGET_BRANCH_ID", "").strip()
+    persistent_target = bool(target_branch_id)
+    if persistent_target:
+        target = _request("GET", f"{API_ROOT}/branches/{target_branch_id}").get("branch", {})
+        expected_name = "nlc-application-schema-0146-20261219"
+        if (
+            target.get("id") != target_branch_id
+            or target.get("name") != expected_name
+            or target.get("parent_id") != PARENT_BRANCH_ID
+            or target.get("default") is not False
+        ):
+            raise RuntimeError(
+                "Refusing persistent schema build: target is not the pinned "
+                "non-default child of nlc-staging."
+            )
+        branch_id = target_branch_id
+        branch_name = expected_name
+        endpoint_id = os.environ.get("NEON_TARGET_ENDPOINT_ID", "").strip()
+        if not endpoint_id:
+            raise RuntimeError("NEON_TARGET_ENDPOINT_ID is required for persistent schema build.")
+    else:
+        run_tag = os.environ.get("GITHUB_RUN_ID") or str(int(time.time()))
+        branch_name = f"nlc-fresh-install-{run_tag}-{secrets.token_hex(3)}"
+        branch_id = ""
+        endpoint_id = ""
     report = {
         "status": "RUNNING",
         "project_id": PROJECT_ID,
         "parent_branch_id": PARENT_BRANCH_ID,
         "parent_branch_name": PARENT_BRANCH_NAME,
-        "temporary_branch_id": branch_id or None,
-        "temporary_branch_name": branch_name,
+        "temporary_branch_id": None if persistent_target else (branch_id or None),
+        "temporary_branch_name": None if persistent_target else branch_name,
+        "persistent_branch_id": branch_id if persistent_target else None,
+        "persistent_branch_name": branch_name if persistent_target else None,
         "expected_alembic_head": EXPECTED_HEAD,
         "legal_release_authorized": False,
         "scoring_release_authorized": False,
         "started_at_utc": datetime.now(timezone.utc).isoformat(),
     }
     try:
+        if not persistent_target:
+            try:
+                created = _request(
+                    "POST",
+                    f"{API_ROOT}/branches",
+                    {
+                        "branch": {"name": branch_name, "parent_id": PARENT_BRANCH_ID},
+                        "endpoints": [{"type": "read_write"}],
+                    },
+                )
+            except Exception:
+                # The branch may exist even when the POST response is lost.
+                # Recover its ID by unique name so the finally block can delete it.
+                for _ in range(5):
+                    try:
+                        branches = _request("GET", f"{API_ROOT}/branches?limit=100").get("branches", [])
+                        match = next(
+                            (
+                                item for item in branches
+                                if item.get("name") == branch_name
+                                and item.get("parent_id") == PARENT_BRANCH_ID
+                            ),
+                            None,
+                        )
+                        if match and match.get("id"):
+                            branch_id = str(match["id"])
+                            report["temporary_branch_id"] = branch_id
+                            break
+                    except Exception:
+                        pass
+                    time.sleep(2)
+                raise
+            branch_id = str((created.get("branch") or {}).get("id") or "")
+            report["temporary_branch_id"] = branch_id or None
+            endpoints = created.get("endpoints") or []
+            endpoint_id = str(endpoints[0].get("id") or "") if endpoints else ""
         if not branch_id or not endpoint_id:
             raise RuntimeError("Neon did not return a disposable branch and read-write endpoint.")
         ready = False
@@ -277,7 +457,9 @@ def main() -> None:
             raise RuntimeError("Disposable Neon child branch did not become ready.")
 
         owner_url = _connection_uri(branch_id, endpoint_id, "neondb_owner")
-        migration_password, audit_password = asyncio.run(_bootstrap_roles(owner_url))
+        if not persistent_target:
+            asyncio.run(_assert_empty_public_schema(owner_url))
+        migration_password, audit_password, app_password = asyncio.run(_bootstrap_roles(owner_url))
         owner_parts = make_url(owner_url)
         migration_url = owner_parts.set(
             username="nlc_migration_user",
@@ -287,24 +469,37 @@ def main() -> None:
             username="nlc_ci_audit_role",
             password=audit_password,
         ).render_as_string(hide_password=False)
+        app_url = owner_parts.set(
+            username="nlc_app_role",
+            password=app_password,
+        ).render_as_string(hide_password=False)
         report["migration_identity"] = asyncio.run(_check_database(migration_url))
         report["audit_identity"] = asyncio.run(_check_database(audit_url))
+        report["application_identity"] = asyncio.run(_check_database(app_url))
         if report["migration_identity"]["login_role"] != "nlc_migration_user":
             raise RuntimeError("Migration URI did not authenticate as nlc_migration_user.")
         if report["audit_identity"]["login_role"] != "nlc_ci_audit_role":
             raise RuntimeError("Audit URI did not authenticate as nlc_ci_audit_role.")
+        if report["application_identity"]["login_role"] != "nlc_app_role" or report["application_identity"]["current_role"] != "nlc_app_role":
+            raise RuntimeError("Application URI did not authenticate directly as nlc_app_role.")
 
         previous_env = {
             key: os.environ.get(key)
-            for key in ("DATABASE_URL", "APP_DATABASE_URL", "MIGRATION_DATABASE_URL", "ENVIRONMENT")
+            for key in ("DATABASE_URL", "APP_DATABASE_URL", "MIGRATION_DATABASE_URL", "ENVIRONMENT", "NLC_RLS_HMAC_SECRET")
         }
         previous_argv = sys.argv[:]
         previous_cwd = Path.cwd()
         try:
             os.environ.pop("DATABASE_URL", None)
-            os.environ.pop("APP_DATABASE_URL", None)
+            os.environ["APP_DATABASE_URL"] = app_url
             os.environ["MIGRATION_DATABASE_URL"] = migration_url
             os.environ["ENVIRONMENT"] = "production"
+            persisted_rls_secret = asyncio.run(
+                _existing_rls_signing_secret(migration_url)
+            )
+            os.environ["NLC_RLS_HMAC_SECRET"] = (
+                persisted_rls_secret or secrets.token_hex(32)
+            )
             os.chdir(ROOT)
             alembic_config = Config(str(ROOT / "alembic.ini"))
             alembic_command.upgrade(alembic_config, "head")
@@ -314,6 +509,110 @@ def main() -> None:
                 raise RuntimeError(
                     f"Fresh Neon install reached {current_heads!r}, expected only {EXPECTED_HEAD}."
                 )
+
+            async def _inventory_and_app_connectivity() -> dict:
+                dsn, args = _connect_args(owner_url)
+                conn = await asyncpg.connect(dsn, **args)
+                try:
+                    tables = await conn.fetch(
+                        """
+                        SELECT c.relname AS table_name,
+                               c.relrowsecurity AS rls_enabled,
+                               c.relforcerowsecurity AS rls_forced
+                          FROM pg_class c
+                          JOIN pg_namespace n ON n.oid = c.relnamespace
+                         WHERE n.nspname = 'public' AND c.relkind IN ('r','p')
+                         ORDER BY c.relname
+                        """
+                    )
+                    counts = await conn.fetchrow(
+                        """
+                        SELECT
+                          (SELECT count(*) FROM pg_constraint c
+                            JOIN pg_namespace n ON n.oid=c.connamespace
+                           WHERE n.nspname='public') AS constraints,
+                          (SELECT count(*) FROM pg_indexes WHERE schemaname='public') AS indexes,
+                          (SELECT count(*) FROM pg_policies WHERE schemaname='public') AS policies,
+                          (SELECT count(*) FROM pg_class c
+                            JOIN pg_namespace n ON n.oid=c.relnamespace
+                           WHERE n.nspname='public' AND c.relkind IN ('r','p')
+                             AND c.relrowsecurity) AS rls_tables
+                        """
+                    )
+                    roles = await conn.fetch(
+                        """
+                        SELECT rolname, rolcanlogin, rolsuper, rolbypassrls,
+                               rolcreatedb, rolcreaterole
+                          FROM pg_roles
+                         WHERE rolname IN ('nlc_migration_owner','nlc_migration_user',
+                                           'nlc_app_role','nlc_ci_audit_role')
+                         ORDER BY rolname
+                        """
+                    )
+                    app_dsn, app_args = _connect_args(app_url)
+                    app_conn = await asyncpg.connect(app_dsn, **app_args)
+                    try:
+                        app_identity = await app_conn.fetchrow(
+                            "SELECT current_user AS effective_role, session_user AS login_role, 1 AS connectivity"
+                        )
+                    finally:
+                        await app_conn.close()
+                    role_map = {r["rolname"]: dict(r) for r in roles}
+                    required_roles = {
+                        "nlc_migration_owner", "nlc_migration_user",
+                        "nlc_app_role", "nlc_ci_audit_role"
+                    }
+                    if set(role_map) != required_roles:
+                        raise RuntimeError(f"Required NLC roles missing: {sorted(required_roles-set(role_map))}")
+                    if (not role_map["nlc_app_role"]["rolcanlogin"]
+                            or role_map["nlc_app_role"]["rolbypassrls"]
+                            or role_map["nlc_app_role"]["rolsuper"]):
+                        raise RuntimeError("NLC application role must be LOGIN, NOSUPERUSER and NOBYPASSRLS.")
+                    if role_map["nlc_ci_audit_role"]["rolbypassrls"] or role_map["nlc_ci_audit_role"]["rolsuper"]:
+                        raise RuntimeError("NLC audit role is privileged; refusing schema acceptance.")
+                    if not role_map["nlc_migration_owner"]["rolbypassrls"] or role_map["nlc_migration_owner"]["rolcanlogin"]:
+                        raise RuntimeError("NLC migration owner role contract failed.")
+                    if role_map["nlc_migration_user"]["rolbypassrls"] or role_map["nlc_migration_user"]["rolsuper"]:
+                        raise RuntimeError("NLC migration login role contract failed.")
+                    if app_identity["effective_role"] != "nlc_app_role":
+                        raise RuntimeError("SET ROLE nlc_app_role connectivity check failed.")
+                    if not tables or int(counts["constraints"]) == 0 or int(counts["policies"]) == 0:
+                        raise RuntimeError("NLC public schema inventory is unexpectedly empty.")
+                    return {
+                        "table_count": len(tables),
+                        "tables": [dict(t) for t in tables],
+                        "constraint_count": int(counts["constraints"]),
+                        "index_count": int(counts["indexes"]),
+                        "policy_count": int(counts["policies"]),
+                        "rls_table_count": int(counts["rls_tables"]),
+                        "roles": role_map,
+                        "application_role_connectivity": dict(app_identity),
+                    }
+                finally:
+                    await conn.close()
+
+            report["database_inventory"] = asyncio.run(_inventory_and_app_connectivity())
+
+            from app.models.database import dispose_engine, verify_runtime_database_role
+
+            async def _verify_and_dispose_runtime_engine() -> None:
+                try:
+                    await verify_runtime_database_role()
+                finally:
+                    await dispose_engine()
+
+            asyncio.run(_verify_and_dispose_runtime_engine())
+            report["api_runtime_role_verified"] = True
+            from app.worker.celery_app import verify_worker_runtime_security
+            report["worker_runtime"] = verify_worker_runtime_security()
+            report["worker_runtime"]["database_login_role"] = report["application_identity"]["login_role"]
+            report["deadline_runtime_activation"] = {
+                "status": report["worker_runtime"]["activation_status"],
+                "active_definition_count": report["worker_runtime"]["active_definition_count"],
+                "active_rule_ids": report["worker_runtime"]["active_rule_ids"],
+                "database_runtime_loader_executed": True,
+                "no_approval_or_activation_inferred_from_source_capture": True,
+            }
 
             os.environ["DATABASE_URL"] = audit_url
             sys.argv = [
@@ -346,9 +645,11 @@ def main() -> None:
         report["finished_at_utc"] = datetime.now(timezone.utc).isoformat()
         cleanup_error = None
         try:
-            if branch_id:
+            if branch_id and not persistent_target:
                 _request("DELETE", f"{API_ROOT}/branches/{branch_id}")
                 report["temporary_branch_deleted"] = True
+            elif persistent_target:
+                report["persistent_branch_retained"] = True
         except Exception as cleanup_exc:
             report["temporary_branch_deleted"] = False
             report["cleanup_error"] = type(cleanup_exc).__name__

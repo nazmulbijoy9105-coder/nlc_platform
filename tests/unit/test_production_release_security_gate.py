@@ -35,9 +35,16 @@ def test_controlled_production_release_checks_security_closure_before_operations
         "Verify production branch, preserved backup and Render target",
         "Obtain direct migration, runtime, audit and backup connection URIs",
         "Apply and verify production migrations 0112 through 0129",
+        "Rehearse fresh install and 0144-to-0148 upgrade; then migrate production",
         "Deploy exact main SHA and verify Render deployment",
     ):
         assert gate_index < names.index(production_step), production_step
+
+    migration_step = next(
+        step for step in steps
+        if step.get("name") == "Rehearse fresh install and 0144-to-0148 upgrade; then migrate production"
+    )
+    assert "NLC_ATOMIC_MIGRATION_CHAIN=1 alembic upgrade head" in migration_step.get("run", "")
 
     gate = steps[gate_index]
     assert not gate.get("continue-on-error")
@@ -85,3 +92,49 @@ def test_manual_release_confirmation_names_the_current_0129_head():
     assert "APPLY_0129_AND_DEPLOY" in source
     assert "APPLY_0128_AND_DEPLOY" not in source
     assert "nlc-production-release-0129-evidence" in source
+def test_main_security_closure_workflow_retains_audit_report_after_gate():
+    steps = _workflow_steps(
+        ".github/workflows/security-closure-release-reminder.yml", "full-closure"
+    )
+    gate_index = _gate_index(steps)
+
+    retained = [
+        (index, step)
+        for index, step in enumerate(steps)
+        if step.get("uses") == "actions/upload-artifact@v4"
+        and step.get("with", {}).get("path") == "artifacts/security/pip-audit-current.json"
+    ]
+    assert len(retained) == 1
+    index, step = retained[0]
+    assert index > gate_index
+    assert step.get("if") == "always()"
+    assert step.get("with", {}).get("if-no-files-found") == "warn"
+
+
+def test_security_closure_audits_dependency_changes_on_pull_requests():
+    workflow = yaml.safe_load(
+        (ROOT / ".github/workflows/security-closure-release-reminder.yml").read_text(
+            encoding="utf-8"
+        )
+    )
+    triggers = workflow.get("on", workflow.get(True, {}))
+    assert "main" in triggers["push"]["branches"]
+    assert "pull_request" in triggers
+    paths = set(triggers["pull_request"]["paths"])
+    assert {
+        "requirements.txt",
+        "requirements-runtime.txt",
+        "scripts/check_security_closure.py",
+        "docs/SECURITY_RISK_ACCEPTANCE.md",
+        ".github/workflows/security-closure-release-reminder.yml",
+    } <= paths
+
+
+def test_automatic_render_migration_and_deploy_remain_disabled_until_release_gates_pass():
+    workflow = yaml.safe_load(
+        (ROOT / ".github/workflows/deploy-vercel-backend.yml").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert workflow["jobs"]["deploy-render"]["if"] is False
+    assert workflow["jobs"]["deploy-render"]["environment"] == "production"

@@ -17,8 +17,8 @@ A legal-review record must identify the reviewer and qualification, date, reason
 
 ## Commands
 
-    python scripts/validate_85_rule_authority_register.py --report artifacts/85-rule-authority-register-check.json
-    python scripts/validate_85_rule_authority_register.py --legal-completeness-check
+    python scripts/validate_85_rule_authority_register.py --report artifacts/85-rule-authority-register-check.json --scope-source-completeness-check
+    python scripts/validate_85_rule_authority_register.py --legal-completeness-check  # Full legal verification; distinct from product-scope/source completeness
     python scripts/validate_85_rule_authority_register.py --release-check
 
 The legal-completeness command remains blocked until all 85 rule records and the source-snapshot discrepancy are reconciled. The release command additionally requires explicit legal and score-release dispositions. Do not weaken it by treating candidate records as verified.

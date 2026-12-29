@@ -14,6 +14,11 @@ from app.models.database import set_admin_context, set_rls_context
 pytestmark = [pytest.mark.integration]
 
 
+async def _lock_legal_proposition_snapshot(session):
+    """Lock the persisted authority snapshot before inserting evaluation fixtures."""
+    await session.execute(text("SELECT public.nlc_lock_runtime_legal_propositions()"))
+
+
 @pytest.mark.asyncio
 async def test_signed_app_role_blocks_cross_tenant_select_insert_update_delete(
     db, db_client_user, db_company, db_other_company
@@ -194,6 +199,9 @@ async def test_authenticated_api_uses_database_membership_not_jwt_company_claims
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
     evaluation_at = datetime.now(timezone.utc)
+    await db_for_user.execute(
+        text("SELECT public.nlc_lock_runtime_legal_propositions()")
+    )
     db_for_user.add(
         ComplianceEvaluationRun(
             id=uuid.uuid4(),
@@ -232,6 +240,9 @@ async def test_authenticated_api_uses_database_membership_not_jwt_company_claims
     )
     # A legacy run without applicability_state must remain UNKNOWN. The API
     # must not infer applicability from its NOT_EVALUATED outcome.
+    await db_for_user.execute(
+        text("SELECT public.nlc_lock_runtime_legal_propositions()")
+    )
     db_for_user.add(
         ComplianceEvaluationRun(
             id=uuid.uuid4(),

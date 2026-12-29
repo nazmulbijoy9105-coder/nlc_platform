@@ -217,6 +217,7 @@ class CalendarEventType(enum.StrEnum):
     FIRST_AGM              = "FIRST_AGM"
     SUBSEQUENT_AGM         = "SUBSEQUENT_AGM"
     ANNUAL_RETURN          = "ANNUAL_RETURN"
+    FIRST_ANNUAL_LIST      = "FIRST_ANNUAL_LIST"
     AUDITOR_APPOINTMENT    = "AUDITOR_APPOINTMENT"
     FORM_XII               = "FORM_XII"
     BOARD_MEETING          = "BOARD_MEETING"

@@ -6,6 +6,7 @@ on:
     paths:
       - "docs/legal/85_rule_operating_interval_register_v1.json"
       - "tools/acquire_85_rule_source_artifacts.py"
+      - "canonical_architecture/rjsc_scope_registry_v1.json"
       - "tools/apply_85_rule_source_hashes.py"
       - ".github/workflows/85-rule-source-acquisition.yml"
 
@@ -27,6 +28,7 @@ jobs:
         run: |
           python tools/acquire_85_rule_source_artifacts.py \
             --register docs/legal/85_rule_operating_interval_register_v1.json \
+            --scope-registry canonical_architecture/rjsc_scope_registry_v1.json \
             --out artifacts/85-rule-source-capture
       - name: Apply captured hashes to all three legal registers without legal promotion
         id: apply
@@ -52,17 +54,17 @@ jobs:
           report = json.loads(Path("artifacts/85-rule-source-hash-register-updates/hash_application_report.json").read_text())
           problems = []
           if os.environ["ACQUISITION_OUTCOME"] != "success":
-              problems.append("one or more recorded source URLs failed acquisition")
-          if manifest.get("failed_or_rejected_source_urls") != 0:
-              problems.append(f"failed/rejected URLs={manifest.get('failed_or_rejected_source_urls')}")
-          if manifest.get("rules_with_missing_source_urls") != 0:
-              problems.append(f"rules with source URL gaps={manifest.get('rules_with_missing_source_urls')}")
+              problems.append("one or more RJSC in-scope source URLs failed acquisition")
+          if manifest.get("failed_or_rejected_product_scope_source_urls") != 0:
+              problems.append(f"failed/rejected RJSC source URLs={manifest.get('failed_or_rejected_product_scope_source_urls')}")
+          if manifest.get("product_scope_rules_with_missing_source_urls") != 0:
+              problems.append(f"RJSC rules with source URL gaps={manifest.get('product_scope_rules_with_missing_source_urls')}")
           if report.get("rules_with_primary_source_hash_count") != 85:
               problems.append(f"primary source hashes={report.get('rules_with_primary_source_hash_count')}/85")
           if problems:
               print("SOURCE HASH COMPLETENESS BLOCKED: " + "; ".join(problems))
               sys.exit(1)
-          print("All 85 rule rows have captured primary-source SHA-256 values; legal authenticity and interval gates remain separate.")
+          print("All 85 rule rows have primary-source SHA-256 mappings; every RJSC in-scope source candidate was captured. Out-of-scope/partial candidates remain recorded separately; hashes do not establish legal authenticity or effect.")
           PY
       - name: Retain original bytes, acquisition manifest, and hash-register updates
         if: always()

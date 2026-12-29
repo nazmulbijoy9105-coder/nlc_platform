@@ -19,18 +19,14 @@ def controlled_release(monkeypatch):
     # Explicitly opt these deterministic rescue-sequencing tests into a
     # controlled catalogue. This never changes the default-paused test state.
     rule_ids = frozenset({
-        "AGM-001", "AGM-002", "AUD-001", "AUD-002", "AUD-003",
-        "TR-005", "TR-006", "TR-001", "TR-004",
-        "AR-002", "AGM-003",
+        "AGM-001", "AGM-002", "AUD-001", "AR-002", "AGM-003",
     })
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(
         engine_module,
         "PRODUCT_SCORING_RULE_IDS",
         frozenset({
-            "AGM-001", "AGM-002", "AUD-001", "AUD-002", "AUD-003",
-            "TR-005", "TR-006", "TR-001", "TR-004",
-            "AR-002", "AGM-003",
+            "AGM-001", "AGM-002", "AUD-001", "AR-002", "AGM-003",
         }),
     )
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", engine_module.PRODUCT_SCORING_RULE_IDS)
@@ -58,7 +54,7 @@ def _flag(
         state=state,
         resolved=resolved,
         conditional_applies=applies,
-        detail=detail or {},
+        detail=detail if detail is not None else {"statutory_finding_authorized": True},
     )
 
 
@@ -77,14 +73,13 @@ def test_each_finding_gets_exactly_one_rescue_disposition(controlled_release):
         _flag("AGM-001"),
         _flag("AGM-002", state=RuleState.UNKNOWN),
         _flag("AUD-001", resolved=True),
-        _flag("AUD-002", applies=False),
         _flag("AGM-003", state=RuleState.COMPLIANT),
         _flag("AR-001", state=RuleState.NOT_APPLICABLE, applies=False),
     ]
 
     result = _dispositions(findings, steps=_seq([findings[0]]))
 
-    assert len(result) == len(findings)
+    assert len(result) == len(findings) == 5
     assert [item["rule_id"] for item in result] == [
         finding.rule_id for finding in findings
     ]
@@ -93,9 +88,8 @@ def test_each_finding_gets_exactly_one_rescue_disposition(controlled_release):
     assert result[1]["disposition"] == "WAITING_EVIDENCE"
     assert result[1]["reason"] == "FINDING_STATE_UNKNOWN"
     assert result[2]["reason"] == "FINDING_RESOLVED"
-    assert result[3]["reason"] == "RULE_NOT_APPLICABLE"
-    assert result[4]["reason"] == "FINDING_COMPLIANT"
-    assert result[5]["reason"] == "RULE_NOT_APPLICABLE"
+    assert result[3]["reason"] == "FINDING_COMPLIANT"
+    assert result[4]["reason"] == "RULE_NOT_APPLICABLE"
 
 
 def test_confirmed_finding_is_action_required_when_legal_score_release_is_closed(monkeypatch):
@@ -151,6 +145,16 @@ def test_red_finding_has_no_rescue_when_company_band_is_below_red(controlled_rel
     assert result[0]["reason"] == "RISK_BAND_BELOW_RESCUE_THRESHOLD"
 
 
+@pytest.mark.parametrize(
+    "rule_id",
+    ["AUD-002", "AUD-003", "TR-001", "TR-004", "TR-005", "TR-006"],
+)
+def test_partial_scope_findings_never_receive_rescue_actions(rule_id, controlled_release):
+    finding = _flag(rule_id, severity=Severity.BLACK)
+    assert _seq([finding], Severity.BLACK) == []
+    assert _dispositions([finding], Severity.BLACK, steps=[]) == []
+
+
 def test_out_of_scope_tax004_never_receives_rjsc_rescue_disposition(controlled_release):
     finding = _flag("TAX-004", detail={"quarters": ["Q1", "Q2"]})
     assert _seq([finding]) == []
@@ -190,9 +194,7 @@ def test_output_shape_and_metadata_come_from_canonical_registry(controlled_relea
 
 @pytest.mark.parametrize(
     "rule_id",
-    ["AGM-001", "AGM-002", "AUD-001", "AUD-002", "AUD-003",
-     "TR-005", "TR-006", "TR-001", "TR-004",
-     "AR-002", "AGM-003"],
+    ["AGM-001", "AGM-002", "AUD-001", "AR-002", "AGM-003"],
 )
 def test_registered_actionable_finding_yields_one_step(rule_id, controlled_release):
     steps = _seq([_flag(rule_id)])
@@ -250,13 +252,13 @@ def test_resolved_and_inapplicable_flags_are_ignored(controlled_release):
 
 def test_black_findings_sort_before_red_findings(controlled_release):
     steps = _seq([
-        _flag("AGM-001"),
-        _flag("TR-005", severity=Severity.BLACK),
+        _flag("AGM-001", severity=Severity.BLACK),
+        _flag("AGM-002"),
         _flag("AUD-001"),
     ], Severity.BLACK)
 
     assert [step["related_rules"] for step in steps] == [
-        ["TR-005"], ["AGM-001"], ["AUD-001"]
+        ["AGM-001"], ["AGM-002"], ["AUD-001"]
     ]
     assert steps[0]["priority"] == "CRITICAL"
     assert all(step["priority"] == "HIGH" for step in steps[1:])
