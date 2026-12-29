@@ -412,6 +412,13 @@ class TestRJSCForms:
         assert filing.filing_verified_by == reviewer
         db.flush.assert_awaited_once()
 
+        from sqlalchemy.dialects import postgresql
+        filing_lock = db.execute.await_args_list[0].args[0]
+        evidence_lock = db.execute.await_args_list[1].args[0]
+        assert "FOR UPDATE" in str(filing_lock.compile(dialect=postgresql.dialect()))
+        assert filing_lock.get_execution_options()["populate_existing"] is True
+        assert "FOR SHARE" in str(evidence_lock.compile(dialect=postgresql.dialect()))
+
 
     def test_verification_requires_a_recorded_reporter_before_document_lookup(self):
         from types import SimpleNamespace
