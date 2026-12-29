@@ -369,8 +369,8 @@ jobs:
                       await conn.execute("SET ROLE nlc_migration_owner")
                   rows=await conn.fetch("SELECT version_num FROM public.alembic_version ORDER BY version_num")
                   heads=[str(row['version_num']) for row in rows]
-                  if heads != ['0148_director_event_date_provenance']:
-                      raise RuntimeError(f'Production DB did not reach exact 0148 head: {heads!r}')
+                  if heads != ['0152_immutable_rjsc_filing_verification']:
+                      raise RuntimeError(f'Production DB did not reach exact 0152 head: {heads!r}')
               finally:
                   await conn.close()
           asyncio.run(main())
