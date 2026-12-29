@@ -149,12 +149,64 @@ def main() -> int:
     args = parser.parse_args()
     register = json.loads(args.register.read_text(encoding="utf-8"))
     scope_registry = json.loads(args.scope_registry.read_text(encoding="utf-8"))
-    product_rule_ids = {
-        row["rule_id"] for row in scope_registry.get("rules", [])
-        if row.get("scope_class") == "IN_SCOPE_RJSC"
+    if (
+        scope_registry.get("schema") != "nlc.rule-assessment-scope"
+        or scope_registry.get("assessment_scope") != "RJSC_ONLY"
+    ):
+        raise SystemExit("RJSC scope registry schema/scope mismatch; refusing source gate")
+    scope_rows = scope_registry.get("rules")
+    expected_count = scope_registry.get("expected_rule_count")
+    if (
+        not isinstance(scope_rows, list)
+        or not isinstance(expected_count, int)
+        or len(scope_rows) != expected_count
+    ):
+        raise SystemExit("RJSC scope registry count/shape mismatch; refusing source gate")
+    scope_ids = [
+        row.get("rule_id") if isinstance(row, dict) else None
+        for row in scope_rows
+    ]
+    if (
+        any(not isinstance(rule_id, str) or not rule_id.strip() for rule_id in scope_ids)
+        or len(scope_ids) != len(set(scope_ids))
+    ):
+        raise SystemExit("RJSC scope registry has malformed or duplicate rule IDs")
+    register_rows = register.get("rules")
+    if not isinstance(register_rows, list):
+        raise SystemExit("85-rule authority register has no rules list")
+    register_ids = [
+        row.get("rule_id") if isinstance(row, dict) else None
+        for row in register_rows
+    ]
+    if (
+        any(not isinstance(rule_id, str) or not rule_id.strip() for rule_id in register_ids)
+        or len(register_ids) != len(set(register_ids))
+        or set(register_ids) != set(scope_ids)
+    ):
+        raise SystemExit(
+            "RJSC scope IDs do not exactly match the canonical 85-rule authority register"
+        )
+    expected_scope = {
+        "IN_SCOPE_RJSC": "RJSC_PRIVATE_LTD",
+        "PARTIAL": "PARTIAL",
+        "OUT_OF_SCOPE": "DISABLED",
     }
-    if not product_rule_ids:
-        raise SystemExit("RJSC scope registry has no IN_SCOPE_RJSC rules; refusing source gate")
+    for row in scope_rows:
+        scope_class = row.get("scope_class")
+        if scope_class not in expected_scope or row.get("scope") != expected_scope[scope_class]:
+            raise SystemExit("RJSC scope class/scope pair is invalid")
+        expected_eligible = scope_class == "IN_SCOPE_RJSC"
+        if any(
+            row.get(gate) is not expected_eligible
+            for gate in ("score_eligible", "risk_eligible", "rescue_eligible", "release_eligible")
+        ):
+            raise SystemExit(f"RJSC scope eligibility mismatch for {row['rule_id']}")
+    product_rule_ids = {
+        row["rule_id"] for row in scope_rows
+        if row["scope_class"] == "IN_SCOPE_RJSC"
+    }
+    if not product_rule_ids or not product_rule_ids.issubset(set(register_ids)):
+        raise SystemExit("RJSC product rule IDs are not a valid subset of the 85-rule register")
     args.out.mkdir(parents=True, exist_ok=True)
     candidates = source_candidates(register)
     for item in candidates:
