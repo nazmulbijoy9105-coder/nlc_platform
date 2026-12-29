@@ -29,10 +29,10 @@ class DeadlineRule:
     effective_to: date | None
     offset: int
     unit: Unit
-    direction: Direction = "AFTER_EVENT"
     adjustment: Adjustment = "NONE"
     exclude_trigger_day: bool = False
     approved: bool = False
+    direction: Direction = "AFTER_EVENT"
 
     def __post_init__(self) -> None:
         if not self.rule_id.strip():
