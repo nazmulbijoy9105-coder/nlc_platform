@@ -58,12 +58,14 @@ def source_candidates(register: dict) -> list[dict]:
                     obj.get("source_id") or obj.get("primary_record_id")
                     or "SRC-" + hashlib.sha256(url.encode("utf-8")).hexdigest()[:16]
                 ),
-                "source_roles": [], "rule_ids": [], "metadata": [],
+                "source_roles": [], "rule_ids": [], "primary_rule_ids": [], "metadata": [],
             })
             if role not in item["source_roles"]:
                 item["source_roles"].append(role)
             if rule_id and rule_id not in item["rule_ids"]:
                 item["rule_ids"].append(rule_id)
+            if role == "RULE_PRIMARY_INSTRUMENT" and rule_id and rule_id not in item["primary_rule_ids"]:
+                item["primary_rule_ids"].append(rule_id)
             meta = {k: obj[k] for k in (
                 "publication_date", "claimed_effective_from", "claimed_effective_to",
                 "commencement_or_effect_note", "amended_provisions",
@@ -90,13 +92,49 @@ def safe_filename(source_id: str, url: str) -> str:
     if suffix not in {".pdf", ".html", ".htm", ".doc", ".docx", ".zip"}:
         suffix = ".bin"
     clean = re.sub(r"[^A-Za-z0-9_.-]+", "_", source_id)[:90]
-    return clean + suffix
+    # Distinct URLs may carry the same catalogue source ID. Never let one
+    # download overwrite the bytes or file reference of another.
+    url_key = hashlib.sha256(url.encode("utf-8")).hexdigest()[:24]
+    return f"{clean}-{url_key}{suffix}"
+
+
+def allowed_issuer_url(url: str) -> bool:
+    parsed = urlparse(url)
+    return (
+        parsed.scheme == "https"
+        and (parsed.hostname or "").lower() in ALLOWED_HOSTS
+        and parsed.username is None
+        and parsed.password is None
+    )
+
+
+class IssuerRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not allowed_issuer_url(newurl):
+            raise urllib.error.HTTPError(newurl, code, "Rejected issuer redirect", headers, fp)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def build_issuer_opener():
+    return urllib.request.build_opener(
+        IssuerRedirect(), urllib.request.HTTPSHandler(context=ssl.create_default_context())
+    )
+
+
+def response_rejection(data: bytes, requested_url: str, final_url: str, content_type: str | None) -> str | None:
+    if not data.strip():
+        return "REJECTED_EMPTY_RESPONSE"
+    media_type = (content_type or "").split(";", 1)[0].strip().lower()
+    if (media_type == "application/pdf" or any(
+        urlparse(url).path.lower().endswith(".pdf") for url in (requested_url, final_url)
+    )) and not data.startswith(b"%PDF-"):
+        return "REJECTED_NON_PDF_RESPONSE"
+    return None
 
 
 def acquire(item: dict, out: Path) -> dict:
     url = item["url"]
-    host = (urlparse(url).hostname or "").lower()
-    if urlparse(url).scheme != "https" or host not in ALLOWED_HOSTS:
+    if not allowed_issuer_url(url):
         return {**item, "status": "REJECTED_NON_ALLOWLISTED_ISSUER_HOST"}
     # Use a conventional browser User-Agent and explicit content negotiation.
     # Some official issuer sites reset requests carrying automation-specific
@@ -111,32 +149,29 @@ def acquire(item: dict, out: Path) -> dict:
         "Accept-Encoding": "identity",
         "Connection": "close",
         "Cache-Control": "no-cache",
-        "Referer": "https://bdlaws.minlaw.gov.bd/",
     }
     last_error = None
+    opener = build_issuer_opener()
     for attempt in range(1, MAX_ATTEMPTS + 1):
         try:
             request = urllib.request.Request(url, headers=headers)
             retrieved = datetime.now(timezone.utc).isoformat()
-            context = ssl.create_default_context()
-            if attempt > 1:
-                # Retry with an explicit TLS 1.2 context while keeping
-                # certificate verification enabled and never downgrading HTTP.
-                context.minimum_version = ssl.TLSVersion.TLSv1_2
-                context.maximum_version = ssl.TLSVersion.TLSv1_2
-            with urllib.request.urlopen(
-                request, timeout=TIMEOUT_SECONDS, context=context
-            ) as response:
+            with opener.open(request, timeout=TIMEOUT_SECONDS) as response:
                 final_url = response.geturl()
-                final_host = (urlparse(final_url).hostname or "").lower()
-                if final_host not in ALLOWED_HOSTS:
+                if not allowed_issuer_url(final_url):
                     return {**item, "status": "REJECTED_REDIRECT_HOST", "final_url": final_url}
+                if response.status != 200:
+                    return {**item, "status": "REJECTED_INCOMPLETE_RESPONSE", "http_status": response.status}
                 length = response.headers.get("Content-Length")
                 if length and int(length) > MAX_BYTES:
                     return {**item, "status": "REJECTED_SIZE", "content_length": int(length)}
                 data = response.read(MAX_BYTES + 1)
                 if len(data) > MAX_BYTES:
                     return {**item, "status": "REJECTED_SIZE", "bytes_read": len(data)}
+                content_type = response.headers.get("Content-Type")
+                rejection = response_rejection(data, url, final_url, content_type)
+                if rejection:
+                    return {**item, "status": rejection, "final_url": final_url}
                 path = out / "artifacts" / safe_filename(item["source_id"], url)
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(data)
@@ -192,7 +227,7 @@ def diagnose_host_transport(host: str) -> dict:
         method="HEAD",
     )
     try:
-        with urllib.request.urlopen(request, timeout=8, context=ssl.create_default_context()) as response:
+        with build_issuer_opener().open(request, timeout=8) as response:
             diagnostic.update({
                 "http_status": response.status,
                 "final_host": (urlparse(response.geturl()).hostname or "").lower(),
@@ -301,6 +336,13 @@ def main() -> int:
     path = args.out / "acquisition_manifest.json"
     path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"rules={len(rule_ids)} unique_urls={len(candidates)} captured={len(captured_urls)} failed={len(candidates)-len(captured_urls)}")
+    for record in records:
+        if not record.get("sha256"):
+            print(json.dumps({
+                "url": record["url"], "status": record["status"],
+                "required_for_rjsc": record.get("product_scope_required", False),
+                "error": record.get("error"),
+            }, ensure_ascii=False))
     print(path)
     return 0 if (
         candidates and len(rule_ids) == 85

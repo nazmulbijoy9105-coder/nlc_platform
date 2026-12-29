@@ -1,3 +1,4 @@
+import hashlib
 import json
 import runpy
 import sys
@@ -16,6 +17,11 @@ def _write(path: Path, value: object) -> None:
 
 def test_partial_capture_is_persisted_and_stale_hashes_are_not_current(tmp_path, monkeypatch):
     captured_url = "https://issuer.example/act.pdf"
+    artifact_path = "artifacts/NEW-SOURCE.pdf"
+    artifact = tmp_path / artifact_path
+    artifact.parent.mkdir()
+    artifact.write_bytes(b"%PDF-1.7\nunit-test artifact\n")
+    captured_digest = hashlib.sha256(artifact.read_bytes()).hexdigest()
     interval = {
         "located_primary_record_anchors": [],
         "rules": [
@@ -50,8 +56,18 @@ def test_partial_capture_is_persisted_and_stale_hashes_are_not_current(tmp_path,
     authority = {
         "legal_release_authorized": False,
         "scoring_release_authorized": False,
-        "rules": [],
+        "rules": [
+            {
+                "rule_id": row["rule_id"],
+                "authority": {"source_validation": {
+                    "primary_source_url": row["source_validation"]["primary_source_url"]
+                }},
+            }
+            for row in workpack["rules"]
+        ],
     }
+    # An otherwise captured URL must not override this discrepant declaration.
+    workpack["rules"][1]["source_validation"]["primary_source_url"] = captured_url
     hash_register = {
         "canonical_rule_count": 85,
         "hash_coverage": "85/85",
@@ -73,13 +89,15 @@ def test_partial_capture_is_persisted_and_stale_hashes_are_not_current(tmp_path,
             "url": captured_url,
             "title": "Synthetic issuer document",
             "source_id": "NEW-SOURCE",
-            "sha256": "c" * 64,
-            "bytes": 123,
+            "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+            "sha256": captured_digest,
+            "bytes": artifact.stat().st_size,
             "content_type": "application/pdf",
             "retrieved_at_utc": "2026-12-11T12:00:00+00:00",
             "final_url": captured_url,
-            "artifact_path": "artifacts/NEW-SOURCE.pdf",
+            "artifact_path": artifact_path,
             "source_roles": ["RULE_PRIMARY_INSTRUMENT"],
+            "primary_rule_ids": ["R-001"],
         }],
     }
 
@@ -123,7 +141,8 @@ def test_partial_capture_is_persisted_and_stale_hashes_are_not_current(tmp_path,
     )
     assert report["rules_with_primary_source_hash_count"] == 1
     assert report["rules_missing_primary_source_hash_count"] == 84
-    assert updated_workpack["rules"][0]["source_validation"]["source_capture_sha256"] == "c" * 64
+    assert report["primary_source_mapping_blockers"]["R-002"] == "PRIMARY_SOURCE_DECLARATIONS_DO_NOT_MATCH"
+    assert updated_workpack["rules"][0]["source_validation"]["source_capture_sha256"] == captured_digest
     assert updated_workpack["rules"][1]["source_validation"]["source_capture_sha256"] is None
     assert updated_workpack["rules"][1]["source_validation"]["historical_source_capture_sha256"] == "b" * 64
     assert updated_hashes["hash_coverage"] == "1/85"
@@ -131,3 +150,32 @@ def test_partial_capture_is_persisted_and_stale_hashes_are_not_current(tmp_path,
     assert len(updated_hashes["historical_rule_source_mappings"]) == 84
     assert updated_hashes["latest_capture"]["workflow_run_id"] == "12345"
     assert updated_hashes["latest_capture"]["status"] == "PRIMARY_SOURCE_HASH_CAPTURE_INCOMPLETE"
+
+
+def test_hash_application_rejects_mutated_capture_bytes(tmp_path):
+    records_by_url = runpy.run_path(str(SCRIPT))["records_by_url"]
+    path = tmp_path / "artifacts" / "source.pdf"
+    path.parent.mkdir()
+    path.write_bytes(b"%PDF-1.7\none")
+    manifest = {"records": [{
+        "url": "https://issuer.example/source.pdf",
+        "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "bytes": path.stat().st_size,
+        "artifact_path": "artifacts/source.pdf",
+    }]}
+    path.write_bytes(b"%PDF-1.7\ntwo")
+    with pytest.raises(ValueError, match="Capture checksum mismatch"):
+        records_by_url(manifest, tmp_path)
+
+
+def test_acquisition_keeps_distinct_artifacts_and_rejects_non_pdf_responses():
+    capture = runpy.run_path(str(ROOT / "tools/acquire_85_rule_source_artifacts.py"))
+    first = "https://www.dpp.gov.bd/source-a.pdf"
+    second = "https://www.dpp.gov.bd/source-b.pdf"
+    assert capture["safe_filename"]("SOURCE", first) != capture["safe_filename"]("SOURCE", second)
+    assert not capture["allowed_issuer_url"]("http://www.dpp.gov.bd/source-a.pdf")
+    assert not capture["allowed_issuer_url"]("https://www.dpp.gov.bd.example.invalid/source-a.pdf")
+    assert capture["response_rejection"](b"<html>Error</html>", first, first, "text/html") == "REJECTED_NON_PDF_RESPONSE"
+    assert capture["response_rejection"](b"", first, first, "application/pdf") == "REJECTED_EMPTY_RESPONSE"
+    assert capture["response_rejection"](b"%PDF-1.7\n", first, first, "application/pdf") is None

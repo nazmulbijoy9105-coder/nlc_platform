@@ -5,6 +5,9 @@ on:
   pull_request:
     paths:
       - "docs/legal/85_rule_operating_interval_register_v1.json"
+      - "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
+      - "docs/legal/85_rule_consolidated_authority_register_v1.json"
+      - "docs/legal/85_rule_source_hash_register_v1.json"
       - "tools/acquire_85_rule_source_artifacts.py"
       - "canonical_architecture/rjsc_scope_registry_v1.json"
       - "tools/apply_85_rule_source_hashes.py"
