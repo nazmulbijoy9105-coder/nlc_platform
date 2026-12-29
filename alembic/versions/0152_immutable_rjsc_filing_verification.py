@@ -26,6 +26,11 @@ def upgrade() -> None:
         AS $nlc$
         DECLARE
             evidence public.documents%ROWTYPE;
+            reporter_active boolean;
+            reviewer_role text;
+            reviewer_active boolean;
+            approver_role text;
+            approver_active boolean;
         BEGIN
             IF TG_OP = 'UPDATE' AND OLD.filing_status = 'VERIFIED_FILED' THEN
                 IF NEW.filing_status IS DISTINCT FROM OLD.filing_status
@@ -58,6 +63,34 @@ def upgrade() -> None:
                 IF NEW.filed_by = NEW.filing_verified_by THEN
                     RAISE EXCEPTION 'RJSC filing reporter and verifier must be different users'
                         USING ERRCODE = '23514';
+                END IF;
+
+                SELECT u.is_active
+                  INTO reporter_active
+                  FROM public.users AS u
+                 WHERE u.id = NEW.filed_by;
+                IF NOT FOUND OR reporter_active IS NOT TRUE THEN
+                    RAISE EXCEPTION 'RJSC filing reporter must be an active user'
+                        USING ERRCODE = '23514';
+                END IF;
+
+                SELECT u.role::text, u.is_active
+                  INTO reviewer_role, reviewer_active
+                  FROM public.users AS u
+                 WHERE u.id = NEW.filing_verified_by;
+                IF NOT FOUND OR reviewer_active IS NOT TRUE
+                   OR reviewer_role NOT IN ('SUPER_ADMIN', 'ADMIN_STAFF', 'LEGAL_STAFF') THEN
+                    RAISE EXCEPTION 'RJSC filing verifier must be an active authorized staff user'
+                        USING ERRCODE = '23514';
+                END IF;
+
+                -- Runtime writes must bind the verifier to the cryptographically
+                -- authenticated database principal. A client cannot nominate a
+                -- different staff UUID in a direct SQL UPDATE.
+                IF session_user = 'nlc_app_role'
+                   AND NEW.filing_verified_by IS DISTINCT FROM public.nlc_current_user_id() THEN
+                    RAISE EXCEPTION 'RJSC filing verifier must match the signed runtime actor'
+                        USING ERRCODE = '42501';
                 END IF;
 
                 SELECT d.*
@@ -93,6 +126,15 @@ def upgrade() -> None:
                     RAISE EXCEPTION 'RJSC filing evidence checksum does not match the stored document'
                         USING ERRCODE = '23514';
                 END IF;
+                SELECT u.role::text, u.is_active
+                  INTO approver_role, approver_active
+                  FROM public.users AS u
+                 WHERE u.id = evidence.approved_by;
+                IF NOT FOUND OR approver_active IS NOT TRUE
+                   OR approver_role NOT IN ('SUPER_ADMIN', 'ADMIN_STAFF', 'LEGAL_STAFF') THEN
+                    RAISE EXCEPTION 'Receipt approver must be an active authorized staff user'
+                        USING ERRCODE = '23514';
+                END IF;
                 IF evidence.approved_by = NEW.filed_by
                    OR evidence.approved_by = NEW.filing_verified_by THEN
                     RAISE EXCEPTION 'Receipt approver must be independent of reporter and verifier'
@@ -100,6 +142,7 @@ def upgrade() -> None:
                 END IF;
                 IF evidence.approved_at::date < NEW.filed_date
                    OR evidence.approved_at > clock_timestamp()
+                   OR NEW.filing_verified_at < evidence.approved_at
                    OR NEW.filing_verified_at > clock_timestamp() THEN
                     RAISE EXCEPTION 'RJSC filing evidence approval/verification dates are invalid'
                         USING ERRCODE = '23514';
