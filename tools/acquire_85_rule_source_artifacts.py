@@ -29,8 +29,8 @@ ALLOWED_HOSTS = {
     "bida.gov.bd", "www.bida.gov.bd", "scs.ssd.gov.bd",
 }
 MAX_BYTES = 50 * 1024 * 1024
-TIMEOUT_SECONDS = 60
-MAX_ATTEMPTS = 5
+TIMEOUT_SECONDS = 20
+MAX_ATTEMPTS = 3
 URL_FIELDS = (
     "gazette_pdf_url", "gazette_artifact_url", "official_document_url",
     "official_text_url", "primary_source_url", "source_url", "url",
@@ -174,7 +174,7 @@ def main() -> int:
         item["product_scope_required"] = (
             not item["rule_ids"] or bool(set(item["rule_ids"]) & product_rule_ids)
         )
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=3) as pool:
         records = list(pool.map(lambda item: acquire(item, args.out), candidates))
     rule_ids = sorted(row["rule_id"] for row in register.get("rules", []))
     missing_url_by_rule: dict[str, list[dict]] = {rid: [] for rid in rule_ids}
