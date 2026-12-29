@@ -59,6 +59,7 @@ def upgrade() -> None:
             f"actual={len(actual)}, missing={missing!r}, unexpected={unexpected!r}"
         )
 
+    bind.execute(sa.text("SET ROLE nlc_migration_owner"))
     if "INC-002" in unexpected:
         bind.execute(sa.text("""
             UPDATE public.legal_rules
