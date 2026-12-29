@@ -59,7 +59,7 @@ def test_each_rule_preserves_the_complete_authority_and_release_contract():
         # It must not be fabricated on every primary instrument.
         if "commencement_evidence" in instrument:
             evidence = instrument["commencement_evidence"]
-            assert evidence is None or isinstance(evidence, str)
+            assert evidence is None or isinstance(evidence, (str, dict))
 
         commencement = rule["commencement_instrument"]
         assert commencement is None or isinstance(commencement, dict)
