@@ -82,7 +82,10 @@ def assess_scope_source_completeness(register: dict[str, Any], workpack: dict[st
                 "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
                 "HISTORICAL_BYTES_CAPTURED_NOT_REVALIDATED_IN_LATEST_ARTIFACT",
             }
+            and mapped_source_id == source_id
             and isinstance(captured, dict)
+            and captured.get("source_id") == source_id
+            and captured.get("sha256") == digest
             and captured.get("capture_status") == status
         )
         if status:
