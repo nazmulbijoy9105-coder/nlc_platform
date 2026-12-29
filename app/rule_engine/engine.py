@@ -2629,7 +2629,7 @@ class NLCRuleEngine:
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description="AGM date and notice dispatch date are not both verified from the same documentary event, or the notice date is future-dated; no notice defect is determined.",
-                    statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
+                    statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
                     state=RuleState.UNKNOWN,
                     eval_state="UNKNOWN",
                 ))
@@ -2641,7 +2641,7 @@ class NLCRuleEngine:
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description="The effective-dated AGM notice deadline is unavailable or disabled; no notice defect is determined.",
-                    statutory_basis="Section 84, Companies Act 1994 (Bangladesh)",
+                    statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
                     state=RuleState.UNKNOWN,
                     eval_state="UNKNOWN",
                 ))
@@ -2671,7 +2671,7 @@ class NLCRuleEngine:
                             f"notice period is {required_days} {period_label}, but written "
                             "consent from all members entitled to attend and vote has not been verified."
                         ),
-                        statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
+                        statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
                         state=RuleState.UNKNOWN,
                         eval_state="UNKNOWN",
                         detail={
@@ -2695,7 +2695,7 @@ class NLCRuleEngine:
                             f"source-linked {required_days}-day notice requirement; "
                             "written short-notice consent is verified absent."
                         ),
-                        statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
+                        statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
                         detail={
                             "notice_days_elapsed": notice_days,
                             "counted_days": clear_days,
@@ -2722,7 +2722,7 @@ class NLCRuleEngine:
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description="The effective-dated pre-AGM notice warning deadline is unavailable or disabled; no notice failure is inferred.",
-                    statutory_basis="Section 84, Companies Act 1994 (Bangladesh)",
+                    statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
                     state=RuleState.UNKNOWN,
                     eval_state="UNKNOWN",
                 ))
@@ -2744,7 +2744,7 @@ class NLCRuleEngine:
                             f"{required_days}-day pre-AGM deadline; any written "
                             "short-notice consent has not been verified."
                         ),
-                        statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
+                        statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
                         state=RuleState.UNKNOWN,
                         eval_state="UNKNOWN",
                         detail={"days_to_agm": days_rem, "required_days": required_days, "deadline": warn.isoformat()},
@@ -2761,7 +2761,7 @@ class NLCRuleEngine:
                             f"{required_days}-day pre-AGM deadline; written short-notice "
                             "consent is verified absent."
                         ),
-                        statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
+                        statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
                         detail={"days_to_agm": days_rem, "required_days": required_days, "deadline": warn.isoformat(), "short_notice_consent": False},
                     ))
 
@@ -3517,7 +3517,7 @@ class NLCRuleEngine:
                             "requires case-specific legal review; non-filing alone does "
                             "not automatically establish continuing director liability."
                         ),
-                        statutory_basis="Section 115(2), Companies Act 1994 (Bangladesh)",
+                        statutory_basis="Section 115, Companies Act 1994 (Bangladesh)",
                         detail={"director_id": change.director_id, "legal_review_required": True},
                         state=RuleState.REQUIRES_LAWYER_JUDGMENT,
                         eval_state="UNKNOWN",

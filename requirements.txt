@@ -192,6 +192,8 @@ APScheduler==3.11.3
 # Exact pins for all resolved transitive audit dependencies; these remain
 # in the non-distributed security/developer environment unless runtime-pinned.
 hf-xet==1.8.2
+# Required transitively by the CI inventory toolchain; excluded from runtime.
+defusedxml==0.7.1
 py-serializable==2.2.0
 boolean-py==5.0
 fsspec==2026.9.0
