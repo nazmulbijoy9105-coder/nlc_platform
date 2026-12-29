@@ -56,7 +56,10 @@ def test_85_rule_catalogue_matches_source_review_register_and_engine_allowlist()
         for rule_id, _status, score_eligible in register_rows
         if score_eligible == "true"
     }
-    assert set(engine_module.PRODUCT_SCORING_RULE_IDS) == score_eligible_ids
+    # Product scope is an applicability inventory, not legal approval.
+    # Legal scoring eligibility remains empty until each proposition is approved.
+    assert set(engine_module.PRODUCT_SCORING_RULE_IDS) == set(engine_module.RJSC_IN_SCOPE_RULE_IDS)
+    assert score_eligible_ids == approved_ids
     assert set(engine_module.VERIFIED_RULE_IDS) == approved_ids
 
     for rule_id, status, score_eligible in register_rows:
