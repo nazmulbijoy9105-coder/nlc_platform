@@ -30,7 +30,7 @@ from tools import audit_rule_parity
 PROJECT_ID = "winter-river-11333171"
 PARENT_BRANCH_ID = "br-sweet-grass-bi0r2b5e"
 PARENT_BRANCH_NAME = "nlc-staging"
-EXPECTED_HEAD = "0149_sync_canonical_rule_definitions"
+EXPECTED_HEAD = "0149_authoritative_rule_registry"
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "artifacts" / "neon-staging-fresh-install-rehearsal.json"
 API_ROOT = f"https://console.neon.tech/api/v2/projects/{PROJECT_ID}"

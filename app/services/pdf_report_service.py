@@ -325,9 +325,9 @@ def _render_rescue_section(rescue_plan: Any) -> str:
     """
 
 
-def _legal_score_is_released() -> bool:
-    """Delegate to the canonical engine release predicate, including registry parity."""
-    return engine_legal_score_is_released()
+def _legal_score_is_released(company: Any = None) -> bool:
+    """Delegate to the company-scoped canonical release predicate."""
+    return engine_legal_score_is_released(company)
 
 
 def _is_active_confirmed_violation(flag: Any) -> bool:
@@ -367,9 +367,9 @@ def _is_active_confirmed_violation(flag: Any) -> bool:
     return True
 
 
-def _verified_flag_score(flags: Any) -> tuple[int, bool]:
+def _verified_flag_score(flags: Any, company: Any = None) -> tuple[int, bool]:
     """Mirror the engine's release, eligibility, category-cap and override gates."""
-    if not _legal_score_is_released():
+    if not _legal_score_is_released(company):
         return (0, False)
 
     remaining = {name: cap[0] for name, cap in CATEGORY_CAPS.items()}
@@ -416,7 +416,7 @@ def _verified_flag_score(flags: Any) -> tuple[int, bool]:
     return (0 if has_black_override else max(0, 100 - total_applied), has_black_override)
 
 
-def _render_score_reconciliation(flags: Any, score: int, band: str) -> str:
+def _render_score_reconciliation(flags: Any, score: int, band: str, company: Any = None) -> str:
     """Render and strictly reconcile persisted per-finding score allocations.
 
     A category cap alone is not enough to validate a snapshot: the global
@@ -424,7 +424,7 @@ def _render_score_reconciliation(flags: Any, score: int, band: str) -> str:
     individual finding. Recompute the exact allocation using the same
     versioned scoring specification used by the evaluation pipeline.
     """
-    if not _legal_score_is_released() or band in ("BLACK", "NOT_EVALUATED"):
+    if not _legal_score_is_released(company) or band in ("BLACK", "NOT_EVALUATED"):
         return ""
 
     cat_deductions: dict[str, dict] = {}
@@ -592,14 +592,14 @@ def _render_review_queue(flags: Any) -> str:
     )
 
 
-def _flag_impact_label(flag: Any) -> str:
+def _flag_impact_label(flag: Any, company: Any = None) -> str:
     rule_id = getattr(flag, "rule_id", "") or ""
     scope_row = RJSC_RULE_SCOPE.get(str(rule_id))
     if scope_row is None:
         return "Not classified in the RJSC scope registry"
     if not is_rjsc_rule_in_scope(str(rule_id)):
         return "Not included in the RJSC assessment scope"
-    if not _legal_score_is_released():
+    if not _legal_score_is_released(company):
         return "Not evaluated — product score release disabled"
     if rule_id not in SCORE_DEDUCTION_RULE_IDS:
         return "Not eligible for a product score deduction"
@@ -691,7 +691,7 @@ def build_compliance_report_html(
         getattr(company, "current_risk_band", None),
     )
     score_is_current = (
-        _legal_score_is_released()
+        _legal_score_is_released(company)
         and getattr(company, "current_compliance_score", None) is not None
         and current_band not in (None, "NOT_EVALUATED")
         and getattr(company, "last_evaluated_at", None) is not None
@@ -723,7 +723,7 @@ def build_compliance_report_html(
     if flags:
         rows = "".join(
             f"<tr><td>{esc(f.rule_id)}</td><td>{esc(f.severity)}</td>"
-            f"<td>{esc(f.description)}</td><td>{esc(_flag_impact_label(f))}</td></tr>"
+            f"<td>{esc(f.description)}</td><td>{esc(_flag_impact_label(f, company))}</td></tr>"
             for f in flags
         )
     else:
@@ -738,7 +738,7 @@ def build_compliance_report_html(
     legend_html = _render_band_legend(band)
     summary_html = _render_exec_summary(company, flags, band, score, rescue_plan)
     rescue_html = _render_rescue_section(rescue_plan)
-    reconciliation_html = _render_score_reconciliation(flags, score, band)
+    reconciliation_html = _render_score_reconciliation(flags, score, band, company)
     review_html = _render_review_queue(review_flags)
     rule_outcomes_html = _render_rule_outcome_ledger(rule_outcomes_snapshot)
 
@@ -829,12 +829,12 @@ class PDFReportService:
         self.db = db
 
     async def generate_company_compliance_pdf(self, company_id: str) -> Response:
-        if not _legal_score_is_released():
+        company = await CompanyService(self.db).get_by_id_or_404(UUID(company_id))
+        if not _legal_score_is_released(company):
             raise HTTPException(
                 status_code=409,
-                detail="PDF withheld: statutory score release is disabled; no score-bearing compliance report may be issued.",
+                detail="PDF withheld: statutory score release is disabled for this company; no score-bearing compliance report may be issued.",
             )
-        company = await CompanyService(self.db).get_by_id_or_404(UUID(company_id))
 
         # Fetch the active rescue plan (if any) so the PDF includes the
         # 8-step recovery roadmap. GREEN/YELLOW companies have no plan;

@@ -306,6 +306,51 @@ def test_all_85_rules_require_independent_private_company_applicability_review()
     assert private_limited_rule_applicability("UNKNOWN-999")["assessment_eligible"] is False
 
 
+def test_all_85_private_applicability_rows_link_candidate_facts_and_evidence_without_approval():
+    import json
+
+    root = Path(__file__).resolve().parents[2]
+    applicability = json.loads(
+        (root / "canonical_architecture/private_limited_applicability_v1.json")
+        .read_text(encoding="utf-8")
+    )
+    workpack = json.loads(
+        (root / "docs/legal/85_rule_source_and_evidence_workpack_v1.json")
+        .read_text(encoding="utf-8")
+    )
+    workpack_by_id = {row["rule_id"]: row for row in workpack["rules"]}
+    assert len(applicability["rules"]) == 85
+    assert set(row["rule_id"] for row in applicability["rules"]) == set(workpack_by_id)
+
+    for row in applicability["rules"]:
+        source = workpack_by_id[row["rule_id"]]
+        expected_facts = sorted({
+            item["fact_key"]
+            for item in source["applicability"]["required_facts"]
+            if item.get("fact_key")
+        })
+        contract = source["evidence_contract"]
+        expected_evidence = sorted(set(
+            contract.get("positive_evidence_candidates", [])
+            + contract.get("negative_evidence_candidates", [])
+            + [
+                item["evidence_type"]
+                for item in contract.get("evidence_roles", [])
+                if item.get("evidence_type")
+            ]
+        ))
+        assert row["applicability_conditions"] == expected_facts, row["rule_id"]
+        assert row["evidence_requirements"] == expected_evidence, row["rule_id"]
+        assert row["candidate_mapping_status"] == "CANDIDATE_ONLY_NOT_VERIFIED"
+        assert row["candidate_mapping_source"] == (
+            "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
+        )
+        assert row["assessment_eligible"] is False
+        assert row["private_limited_applicability_status"] in {
+            "UNASSESSED", "OUT_OF_RJSC_SCOPE"
+        }
+
+
 def test_private_company_classification_register_uses_statutory_criteria_not_label():
     from canonical_architecture.private_limited_applicability import _REGISTRY_PATH
     import json

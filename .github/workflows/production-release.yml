@@ -220,11 +220,9 @@ jobs:
             echo "::add-mask::${!key}"
           done
 
-          # SAFETY: the current workflow points the rehearsal script at production.
-          # Refuse to run it until a disposable child branch is provisioned and pinned.
-          echo "::error::Release is intentionally blocked: the rehearsal target has not yet been provisioned as an isolated child of the preserved 0112 backup. The script upgrades its target and must never run against production or the preserved backup."
-          exit 1
-
+          # The rehearsal script creates and deletes its own disposable child
+          # of the pinned non-default staging branch. It never receives either
+          # the production or preserved-backup connection URI.
       - name: Verify production and preserved backup share a safe pre-migration baseline
         shell: bash
         run: |

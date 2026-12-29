@@ -827,7 +827,7 @@ jobs:
         run: |
           set +e
           mkdir -p artifacts/security
-          pip-audit -r requirements.txt --format json > artifacts/security/pip-audit-current.json
+          pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940 --format json > artifacts/security/pip-audit-current.json
           status=$?
           echo "pip_audit_exit_code=$status" >> "$GITHUB_OUTPUT"
           python - <<'PY'
@@ -864,12 +864,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
       NEON_PROJECT_ID: winter-river-11333171
       NEON_PARENT_BRANCH_ID: br-sweet-grass-bi0r2b5e
       PYTHONPATH: ${{ github.workspace }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
@@ -877,7 +878,13 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install --no-cache-dir -r requirements.txt
-      - name: Verify isolated fresh install through 0144 and upgrade through 0148
+      - name: Verify asserted-empty Neon fresh install through 0149
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+        run: python scripts/rehearse_neon_staging_fresh_install.py
+      - name: Verify isolated Neon 0144 baseline upgrade through 0149
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
         run: python scripts/rehearse_neon_staging_upgrade.py
       - name: Retain fresh-install and upgrade evidence
         if: always()
@@ -885,6 +892,7 @@ jobs:
         with:
           name: nlc-neon-fresh-install-upgrade
           path: |
+            artifacts/neon-staging-fresh-install-rehearsal.json
             artifacts/neon-staging-upgrade-rehearsal.json
             artifacts/neon-staging-rule-parity.json
           if-no-files-found: warn

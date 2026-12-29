@@ -145,3 +145,87 @@ def test_company_type_scope_requires_verified_company_type():
         policy_registry=policy,
     )
     assert public_company["status"] == "NOT_APPLICABLE"
+def test_all_85_rule_ids_have_an_explicit_applicability_policy():
+    from canonical_architecture.applicability_model import APPLICABILITY_REGISTRY
+    from scripts.seed_rules import ILRMF_RULES
+
+    canonical_ids = {row["rule_id"] for row in ILRMF_RULES}
+    assert len(canonical_ids) == 85
+    assert set(APPLICABILITY_REGISTRY) == canonical_ids
+
+
+def test_unreconciled_rule_applicability_stays_unknown_even_with_verified_private_type():
+    from canonical_architecture.applicability_model import APPLICABILITY_REGISTRY
+    from canonical_architecture.rjsc_scope import RJSC_OUT_OF_SCOPE_RULE_IDS
+    from scripts.seed_rules import ILRMF_RULES
+
+    for row in ILRMF_RULES:
+        rule_id = row["rule_id"]
+        policy = APPLICABILITY_REGISTRY[rule_id]
+        result = evaluate_rule_applicability(
+            rule_id,
+            {"company_type": _Fact("company_type", "PRIVATE_LIMITED")},
+            policy_registry=APPLICABILITY_REGISTRY,
+        )
+        if rule_id in RJSC_OUT_OF_SCOPE_RULE_IDS:
+            assert result["status"] == "NOT_APPLICABLE", rule_id
+            assert result["reason"] == "RULE_OUT_OF_RJSC_PRODUCT_SCOPE", rule_id
+            assert policy.applicability_unresolved is False, rule_id
+            continue
+        if not policy.applicability_unresolved:
+            continue
+        assert result["status"] == "UNKNOWN", rule_id
+        assert result["reason"] == "RULE_SPECIFIC_APPLICABILITY_UNRESOLVED", rule_id
+        assert result["required_facts"] == list(policy.required_facts), rule_id
+        assert result["evidence_requirements"] == list(policy.evidence_requirements), rule_id
+        assert result["required_facts"], f"Missing rule-specific fact prerequisites: {rule_id}"
+        assert result["evidence_requirements"], f"Missing rule-specific evidence prerequisites: {rule_id}"
+
+
+def test_inc007_private_company_is_not_applicable_without_public_only_facts():
+    from canonical_architecture.applicability_model import APPLICABILITY_REGISTRY
+
+    result = evaluate_rule_applicability(
+        "INC-007",
+        {"company_type": _Fact("company_type", "PRIVATE_LIMITED")},
+        policy_registry=APPLICABILITY_REGISTRY,
+    )
+    assert result["status"] == "NOT_APPLICABLE"
+    assert result["reason"] == "VERIFIED_COMPANY_TYPE_OUT_OF_SCOPE"
+    assert {item["fact_key"] for item in result["fact_evidence"]} == {"company_type"}
+
+
+def test_inc007_public_company_requires_verified_section150_predicates():
+    from canonical_architecture.applicability_model import APPLICABILITY_REGISTRY
+
+    result = evaluate_rule_applicability(
+        "INC-007",
+        {"company_type": _Fact("company_type", "PUBLIC_LIMITED")},
+        policy_registry=APPLICABILITY_REGISTRY,
+    )
+    assert result["status"] == "UNKNOWN"
+    assert "section150_prospectus_issued" in result["reason"]
+    assert "section150_applicability_verified" in result["reason"]
+
+
+def test_all_85_applicability_policies_have_candidate_fact_and_evidence_prerequisites():
+    import json
+    from pathlib import Path
+    from canonical_architecture.applicability_model import APPLICABILITY_REGISTRY
+
+    root = Path(__file__).resolve().parents[2]
+    source = json.loads(
+        (root / "canonical_architecture/private_limited_applicability_v1.json")
+        .read_text(encoding="utf-8")
+    )
+    rows = {row["rule_id"]: row for row in source["rules"]}
+    assert set(APPLICABILITY_REGISTRY) == set(rows)
+    assert len(rows) == 85
+
+    for rule_id, policy in APPLICABILITY_REGISTRY.items():
+        expected = rows[rule_id]
+        assert list(policy.required_facts) == expected["applicability_conditions"], rule_id
+        assert list(policy.evidence_requirements) == expected["evidence_requirements"], rule_id
+        assert policy.required_facts, f"Missing fact prerequisites: {rule_id}"
+        assert policy.evidence_requirements, f"Missing evidence prerequisites: {rule_id}"
+
