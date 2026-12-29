@@ -647,16 +647,10 @@ def test_section_94_verified_disqualification_is_not_automatic_black():
     assert "DEF-001" not in VERIFIED_RULE_IDS
 
 def test_released_score_uses_one_category_cap_formula_for_all_paths(monkeypatch):
+    released_ids = frozenset({"AGM-001", "AGM-002", "INC-003", "INC-004", "AUD-001"})
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
-    monkeypatch.setattr(
-        engine_module,
-        "PRODUCT_SCORING_RULE_IDS",
-        frozenset({"AGM-001", "AGM-002", "INC-003", "INC-004", "AUD-001"}),
-    )
-    monkeypatch.setattr(
-        engine_module, "VERIFIED_RULE_IDS",
-        frozenset({"AGM-001", "AGM-002", "INC-003", "INC-004", "AUD-001"}),
-    )
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", released_ids)
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", released_ids)
     profile = _profile()
     flags = [
         ComplianceFlag(
