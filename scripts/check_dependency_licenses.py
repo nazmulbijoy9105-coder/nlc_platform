@@ -8,8 +8,9 @@ from pathlib import Path
 
 
 # Explicitly approved by docs/DEPENDENCY_LICENSE_POLICY.md: permissive
-# families plus the separately reviewed Python-2.0 expression. Unversioned
-# PSFL metadata, GPL/AGPL, LGPL, MPL, SSPL, BUSL, unknown and
+# families only. Python-2.0 is never a generic alias; its one documented
+# greenlet exception is bound to an exact package/version/metadata tuple below.
+# Unversioned PSFL metadata, GPL/AGPL, LGPL, MPL, SSPL, BUSL, unknown and
 # unclassified licenses remain blocked unless separately approved in writing.
 APPROVED_ALIASES = {
     "MIT",
