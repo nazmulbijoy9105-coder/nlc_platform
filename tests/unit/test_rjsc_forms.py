@@ -452,6 +452,8 @@ class TestRJSCForms:
         assert "NEW.filing_evidence_sha256" in migration
         assert "NEW.filed_by IS NULL" in migration
         assert "Verified RJSC filing evidence and provenance are immutable" in migration
+        assert "Reported or verified RJSC filing records cannot be deleted" in migration
+        assert "nlc_current_user_id()" in migration
 
     def test_receipt_document_is_unique_to_one_filing_in_model_and_migration(self):
         from app.models.rjsc_forms import RJSCFormFiling
