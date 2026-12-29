@@ -25,7 +25,7 @@ concurrency:
 jobs:
   release:
     # Fail closed: this controlled workflow targets the selected winter-river
-    # Neon project and migration head 0148. It remains disabled until the empty-or-0144
+    # Neon project and migration head 0152. It remains disabled until the empty-or-0144
     # production baseline, matching backup, fresh-install rehearsal, post-0148 migration rehearsal and live security gates pass.
     if: false
     runs-on: ubuntu-latest
@@ -117,7 +117,7 @@ jobs:
           CONFIRM_PRODUCTION_RELEASE: ${{ inputs.confirm_production_release }}
         run: |
           set -euo pipefail
-          if [[ "$CONFIRM_PRODUCTION_RELEASE" != "APPLY_0148_AND_DEPLOY" ]]; then
+          if [[ "$CONFIRM_PRODUCTION_RELEASE" != "APPLY_0152_AND_DEPLOY" ]]; then
             echo "::error::Type APPLY_0148_AND_DEPLOY exactly to authorize this production operation."
             exit 1
           fi
@@ -557,6 +557,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: nlc-production-release-0148-evidence
+          name: nlc-production-release-0152-evidence
           path: artifacts/*.json
           if-no-files-found: warn
