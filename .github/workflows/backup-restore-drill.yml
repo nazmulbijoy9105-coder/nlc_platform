@@ -115,6 +115,8 @@ jobs:
       - name: Run current winter-river isolated Neon upgrade rehearsal when configured
         env:
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NEON_PROJECT_ID: winter-river-11333171
+          NEON_PARENT_BRANCH_ID: br-sweet-grass-bi0r2b5e
           NLC_MIGRATION_ROLE_PASSWORD: ${{ secrets.NLC_MIGRATION_ROLE_PASSWORD }}
           NLC_AUDIT_ROLE_PASSWORD: ${{ secrets.NLC_AUDIT_ROLE_PASSWORD }}
           NLC_APP_ROLE_PASSWORD: ${{ secrets.NLC_APP_ROLE_PASSWORD }}
