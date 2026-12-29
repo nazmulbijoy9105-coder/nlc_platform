@@ -1741,9 +1741,11 @@ class TestUntestedRules:
             verified_fact_keys=frozenset({"register_location"}),
         ))
         flag = next(flag for flag in output.flags if flag.rule_id == "REG-003")
-        assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
+        assert flag.state == RuleState.UNKNOWN
         assert flag.eval_state == "UNKNOWN"
         assert flag.score_impact == 0
+        assert flag.detail["scope_class"] == "PARTIAL"
+        assert flag.detail["candidate_state"] == RuleState.REQUIRES_LAWYER_JUDGMENT.value
 
     def test_structural_change_dates_are_review_only_not_overdue_findings(self, rule_engine, build_profile):
         profile = build_profile(
