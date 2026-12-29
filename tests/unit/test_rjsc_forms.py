@@ -242,7 +242,7 @@ class TestRJSCForms:
                 evidence_document_id=str(uuid.uuid4()),
                 verified_by=actor,
             ))
-        db.execute.assert_not_called()
+        db.execute.assert_awaited_once()
 
     def test_reported_filing_cannot_be_re_reported_or_replace_reporter(self):
         from types import SimpleNamespace
@@ -295,9 +295,10 @@ class TestRJSCForms:
             approved_at=datetime(2026, 12, 1, tzinfo=timezone.utc),
         )
         db = Mock()
-        db.execute = AsyncMock(return_value=Mock(
-            scalar_one_or_none=Mock(return_value=document)
-        ))
+        db.execute = AsyncMock(side_effect=[
+            Mock(scalar_one_or_none=Mock(return_value=filing)),
+            Mock(scalar_one_or_none=Mock(return_value=document)),
+        ])
         service = RJSCFormService(db)
         service.get_by_id = AsyncMock(return_value=filing)
         service.require_private_limited_company = AsyncMock(return_value=Mock())
@@ -332,9 +333,10 @@ class TestRJSCForms:
             approved_at=datetime(2026, 12, 3, tzinfo=timezone.utc),
         )
         db = Mock()
-        db.execute = AsyncMock(return_value=Mock(
-            scalar_one_or_none=Mock(return_value=document)
-        ))
+        db.execute = AsyncMock(side_effect=[
+            Mock(scalar_one_or_none=Mock(return_value=filing)),
+            Mock(scalar_one_or_none=Mock(return_value=document)),
+        ])
         service = RJSCFormService(db)
         service.get_by_id = AsyncMock(return_value=filing)
         service.require_private_limited_company = AsyncMock(return_value=Mock())
@@ -382,9 +384,10 @@ class TestRJSCForms:
             approved_at=datetime(2026, 12, 2, tzinfo=timezone.utc),
         )
         db = Mock()
-        db.execute = AsyncMock(return_value=Mock(
-            scalar_one_or_none=Mock(return_value=document)
-        ))
+        db.execute = AsyncMock(side_effect=[
+            Mock(scalar_one_or_none=Mock(return_value=filing)),
+            Mock(scalar_one_or_none=Mock(return_value=document)),
+        ])
         db.flush = AsyncMock()
         service = RJSCFormService(db)
         service.get_by_id = AsyncMock(return_value=filing)
