@@ -2899,6 +2899,75 @@ class NLCRuleEngine:
                 detail={"unfiled_count": c.unfiled_returns_count},
             ))
 
+        # Content-completeness review is independent of the annual-list deadline
+        # anchor. Preserve verified same-filing evidence findings even when the
+        # company's Section 36 applicability or AGM deadline remains unresolved.
+        if c.annual_return_filed and c.annual_return_content_complete is False:
+            verified = set(getattr(c, "verified_fact_keys", ()) or ())
+            filing_status_verified = "annual_return_filed" in verified
+            content_verified = "annual_return_content_complete" in verified
+            missing = [
+                label
+                for field_name, label in (
+                    ("schedule_x_attached", "Schedule X"),
+                    ("balance_sheet_attached", "Balance Sheet"),
+                    ("profit_loss_attached", "P&L Account"),
+                    ("directors_list_attached", "Directors List"),
+                    ("shareholders_list_attached", "Shareholders List"),
+                )
+                if field_name in verified and getattr(c, field_name, None) is False
+            ]
+            same_filing_evidence = self._facts_share_evidence_context(
+                c, "annual_return_filed", "annual_return_content_complete"
+            )
+            if filing_status_verified and content_verified and same_filing_evidence:
+                self._add_flag(ComplianceFlag(
+                    rule_id="AR-004",
+                    flag_code="ANNUAL_RETURN_VERIFIED_INCOMPLETE",
+                    severity=Severity.YELLOW,
+                    score_impact=8,
+                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                    description=(
+                        "Authenticated RJSC filing evidence and a verified content "
+                        "fact establish that the annual list/return is incomplete "
+                        "under Section 36 and Schedule X."
+                    ),
+                    statutory_basis="Section 36, Schedule X, Companies Act 1994 (Bangladesh)",
+                    state=RuleState.NON_COMPLIANT,
+                    eval_state="VIOLATION",
+                    detail={
+                        "missing": missing,
+                        "verified_fact_keys": sorted(
+                            verified.intersection({
+                                "annual_return_content_complete",
+                                "schedule_x_attached",
+                                "balance_sheet_attached",
+                                "profit_loss_attached",
+                                "directors_list_attached",
+                                "shareholders_list_attached",
+                            })
+                        ),
+                        "filing_status_fact_verified": True,
+                    },
+                ))
+            else:
+                self._add_flag(ComplianceFlag(
+                    rule_id="AR-004",
+                    flag_code="ANNUAL_RETURN_CONTENT_REQUIRES_VERIFICATION",
+                    severity=Severity.NOT_EVALUATED,
+                    score_impact=0,
+                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                    description=(
+                        "The profile reports incomplete annual-return content, but "
+                        "the filing receipt and content checklist are not both "
+                        "verified. This is an evidence-review prompt, not a breach."
+                    ),
+                    statutory_basis="Section 36, Schedule X, Companies Act 1994 (Bangladesh)",
+                    state=RuleState.UNKNOWN,
+                    eval_state="UNKNOWN",
+                    detail={"reported_missing": missing},
+                ))
+
         share_capital_verified = (
             "has_share_capital" in verified
             and self._fact_has_evidence_context(c, "has_share_capital")
@@ -3242,71 +3311,6 @@ class NLCRuleEngine:
                     eval_state="UNKNOWN",
                 ))
 
-        if c.annual_return_filed and c.annual_return_content_complete is False:
-            verified = set(getattr(c, "verified_fact_keys", ()) or ())
-            filing_status_verified = "annual_return_filed" in verified
-            content_verified = "annual_return_content_complete" in verified
-            missing = [
-                label
-                for field_name, label in (
-                    ("schedule_x_attached", "Schedule X"),
-                    ("balance_sheet_attached", "Balance Sheet"),
-                    ("profit_loss_attached", "P&L Account"),
-                    ("directors_list_attached", "Directors List"),
-                    ("shareholders_list_attached", "Shareholders List"),
-                )
-                if field_name in verified and getattr(c, field_name, None) is False
-            ]
-            same_filing_evidence = self._facts_share_evidence_context(
-                c, "annual_return_filed", "annual_return_content_complete"
-            )
-            if filing_status_verified and content_verified and same_filing_evidence:
-                self._add_flag(ComplianceFlag(
-                    rule_id="AR-004",
-                    flag_code="ANNUAL_RETURN_VERIFIED_INCOMPLETE",
-                    severity=Severity.YELLOW,
-                    score_impact=8,
-                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description=(
-                        "Authenticated RJSC filing evidence and a verified content "
-                        "fact establish that the annual list/return is incomplete "
-                        "under Section 36 and Schedule X."
-                    ),
-                    statutory_basis="Section 36, Schedule X, Companies Act 1994 (Bangladesh)",
-                    state=RuleState.NON_COMPLIANT,
-                    eval_state="VIOLATION",
-                    detail={
-                        "missing": missing,
-                        "verified_fact_keys": sorted(
-                            verified.intersection({
-                                "annual_return_content_complete",
-                                "schedule_x_attached",
-                                "balance_sheet_attached",
-                                "profit_loss_attached",
-                                "directors_list_attached",
-                                "shareholders_list_attached",
-                            })
-                        ),
-                        "filing_status_fact_verified": True,
-                    },
-                ))
-            else:
-                self._add_flag(ComplianceFlag(
-                    rule_id="AR-004",
-                    flag_code="ANNUAL_RETURN_CONTENT_REQUIRES_VERIFICATION",
-                    severity=Severity.NOT_EVALUATED,
-                    score_impact=0,
-                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description=(
-                        "The profile reports incomplete annual-return content, but "
-                        "the filing receipt and content checklist are not both "
-                        "verified. This is an evidence-review prompt, not a breach."
-                    ),
-                    statutory_basis="Section 36, Schedule X, Companies Act 1994 (Bangladesh)",
-                    state=RuleState.UNKNOWN,
-                    eval_state="UNKNOWN",
-                    detail={"reported_missing": missing},
-                ))
 
 # ───────────────────────────────────────────────────────────────────
 # MODULE 4: DIRECTORS
