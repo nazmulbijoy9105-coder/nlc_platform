@@ -29,6 +29,14 @@ def canonical_hash(rule: Mapping[str, Any]) -> str:
         "effective_to",
         "sources",
         "legal_analysis",
+        "applicability",
+        "conditions",
+        "exceptions",
+        "dependencies",
+        "required_fact_keys",
+        "required_evidence_roles",
+        "event_date_mapping",
+        "selected_version_id",
     )
     content = {key: rule.get(key) for key in keys}
     encoded = json.dumps(
