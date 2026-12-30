@@ -146,6 +146,10 @@ class RescuePlanResponse(BaseModel):
     target_completion_date: str | None
     engagement_id: str | None
     source_rule_ids: list[str] = Field(default_factory=list)
+    evaluation_run_id: str | None = None
+    evaluation_outcome_hash: str | None = None
+    evidence_snapshot_hash: str | None = None
+    legal_proposition_release_version: str | None = None
     steps: list[RescueStepResponse]
     created_at: str
     updated_at: str
@@ -189,6 +193,10 @@ def _plan_to_response(plan, company=None) -> RescuePlanResponse:
         target_completion_date=str(plan.target_completion_date) if plan.target_completion_date else None,
         engagement_id=str(plan.engagement_id) if getattr(plan, "engagement_id", None) else None,
         source_rule_ids=list(getattr(plan, "source_rule_ids", None) or []),
+        evaluation_run_id=(str(plan.evaluation_run_id) if getattr(plan, "evaluation_run_id", None) else None),
+        evaluation_outcome_hash=getattr(plan, "evaluation_outcome_hash", None),
+        evidence_snapshot_hash=getattr(plan, "evidence_snapshot_hash", None),
+        legal_proposition_release_version=getattr(plan, "legal_proposition_release_version", None),
         steps=[_step_to_response(s) for s in (plan.steps or [])],
         created_at=plan.created_at.isoformat(),
         updated_at=plan.updated_at.isoformat(),
@@ -452,6 +460,15 @@ async def create_rescue_plan(
             detail="Rescue generation rejected: the evaluation is not authorized for this tenant or released rule set.",
         ) from exc
     except ValueError as exc:
+        if "exact persisted evaluation run" in str(exc):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=(
+                    "Rescue plan withheld: this endpoint's reconstructed evaluation has not been "
+                    "persisted as an immutable compliance_evaluation_run. Run the governed "
+                    "compliance evaluation workflow first; plans are never rebound to a newer run."
+                ),
+            ) from exc
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=f"Rescue generation rejected: {exc}",

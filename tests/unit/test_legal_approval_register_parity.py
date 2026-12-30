@@ -13,7 +13,7 @@ from app.rule_engine.engine import CompanyProfile, NLCRuleEngine, RuleState, Sev
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def test_85_rule_catalogue_matches_source_review_register_and_engine_allowlist():
+def test_85_rule_catalogue_matches_register_and_candidate_catalogue_not_approval():
     with (ROOT / "docs/legal/NLC_BD_COMPANIES_LAW_RULES_v1.0.csv").open(
         encoding="utf-8", newline=""
     ) as handle:
@@ -56,8 +56,13 @@ def test_85_rule_catalogue_matches_source_review_register_and_engine_allowlist()
         for rule_id, _status, score_eligible in register_rows
         if score_eligible == "true"
     }
-    assert set(engine_module.PRODUCT_SCORING_RULE_IDS) == score_eligible_ids
+    # This is the candidate catalogue, not the legal eligibility register.
+    # Candidates may remain visible for evaluation while every score gate is closed.
+    assert set(engine_module.PRODUCT_SCORING_RULE_IDS) == catalogue_ids
+    assert score_eligible_ids == set()
     assert set(engine_module.VERIFIED_RULE_IDS) == approved_ids
+    assert approved_ids == set()
+    assert engine_module.legal_score_is_released() is False
 
     for rule_id, status, score_eligible in register_rows:
         if rule_id in approved_ids:
@@ -89,10 +94,9 @@ def test_verified_rule_id_allowlist_does_not_replace_runtime_proposition_authori
     assert len(matches) == 1
 
     finding = matches[0]
-    # The candidate evaluator may retain a raw audit disposition, but the
-    # absence of a persisted approval/reviewer/source/temporal gate means it
-    # cannot publish a statutory breach or create a rescue action.
-    assert finding.detail.get("candidate_state") == "NON_COMPLIANT"
+    # Without persisted approval/reviewer/source/temporal authorization, even
+    # an adverse-looking candidate must remain unknown and non-actionable.
+    assert finding.detail.get("candidate_state") == "UNKNOWN"
     assert finding.detail.get("statutory_finding_authorized") is not True
     assert finding.detail.get("legal_finding_disposition") == "UNVERIFIED_CANDIDATE_NOT_A_BREACH"
     assert finding.severity == Severity.NOT_EVALUATED
@@ -104,7 +108,7 @@ def test_verified_rule_id_allowlist_does_not_replace_runtime_proposition_authori
     assert output.rescue_sequence == []
 
 
-def test_unverified_candidate_remains_non_authoritative_without_counsel_gate(monkeypatch):
+def test_unverified_candidate_remains_non_authoritative_pending_applicability_review(monkeypatch):
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AUD-001"}))
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset())
@@ -123,7 +127,7 @@ def test_unverified_candidate_remains_non_authoritative_without_counsel_gate(mon
     output = NLCRuleEngine(today=date(2026, 11, 15)).evaluate(profile)
     finding = next(flag for flag in output.flags if flag.rule_id == "AUD-001")
 
-    assert finding.detail["legal_validation_status"] == "PENDING_SOURCE_VERIFICATION_AND_OWNER_DISPOSITION"
+    assert finding.detail["legal_validation_status"] == "PENDING_PRIVATE_LIMITED_APPLICABILITY_REVIEW"
     assert finding.detail["statutory_finding_authorized"] is False
     assert finding.state == RuleState.UNKNOWN
     assert finding.eval_state == "UNKNOWN"
