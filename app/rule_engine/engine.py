@@ -958,7 +958,9 @@ def persisted_scoring_guard_complete(company) -> bool:
     The legal proposition registry is loaded from the persisted, locked database
     snapshot by ComplianceService. This adapter deliberately requires explicit
     guard approval hashes and CI-generated logic-test attestations in that
-    persisted adjudication; it never manufactures either value.
+    persisted adjudication; it never manufactures either value. Until the
+    trusted loader verifies and sets the two runtime markers below, release is
+    intentionally blocked even if the legacy legal-approval gate is open.
     """
     try:
         from app.rule_engine import nlc_scoring_guard
