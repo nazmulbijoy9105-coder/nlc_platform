@@ -19,6 +19,21 @@ REQUIRED_CASES = frozenset(
 _SHA256_LENGTH = 64
 
 
+def _canonical_value(value: Any) -> Any:
+    """Convert immutable/date-bearing evidence into deterministic JSON values."""
+    if isinstance(value, Mapping):
+        return {str(key): _canonical_value(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_canonical_value(item) for item in value]
+    if isinstance(value, (set, frozenset)):
+        return sorted((_canonical_value(item) for item in value), key=repr)
+    if isinstance(value, date):
+        return value.isoformat()
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    return str(value)
+
+
 def canonical_hash(rule: Mapping[str, Any]) -> str:
     """Bind approval to the legal proposition, executable logic and source chain."""
     keys = (
@@ -38,7 +53,7 @@ def canonical_hash(rule: Mapping[str, Any]) -> str:
         "event_date_mapping",
         "selected_version_id",
     )
-    content = {key: rule.get(key) for key in keys}
+    content = _canonical_value({key: rule.get(key) for key in keys})
     encoded = json.dumps(
         content,
         sort_keys=True,
