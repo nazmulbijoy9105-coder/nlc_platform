@@ -83,6 +83,12 @@ jobs:
           pip install -r requirements.txt
           pip install pytest pytest-asyncio pytest-cov==7.1.0
 
+      - name: Run standalone NLC fail-closed scoring guard tests
+        working-directory: tests/unit
+        env:
+          PYTHONPATH: ../..
+        run: python -m unittest -v test_nlc_scoring_guard.py
+
       - name: Compile check
         run: python -m compileall app/ canonical_architecture/
       - name: Application import smoke check
