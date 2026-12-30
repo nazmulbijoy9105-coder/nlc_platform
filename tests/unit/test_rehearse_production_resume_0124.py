@@ -109,7 +109,7 @@ def test_rehearsal_source_provenance_and_schema_inventory_are_in_report_contract
 def test_rehearsal_report_name_is_derived_from_the_rehearsed_head():
     # The release evidence must never appear to stop before the last
     # migrated revision, so the report name follows HEAD_REVISION.
-    assert rehearsal.REPORT == Path("artifacts/neon-production-0112-to-0151.json")
+    assert rehearsal.REPORT == Path("artifacts/neon-production-0112-to-0153.json")
     assert "0132.json" not in SCRIPT.read_text(encoding="utf-8")
 
 
