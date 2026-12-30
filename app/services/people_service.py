@@ -235,6 +235,7 @@ class DirectorService(BaseService[Director]):
         director.departure_date_evidence_ref = departure_date_evidence_ref
         director.departure_date_verified_at = departure_verified_at
         director.departure_date_verified_by = departure_date_verified_by
+        director.departure_filed_date = verified_filing_date
         director.form_xii_filed = form_xii_filed
         director.form_xii_filed_date = form_xii_filed_date if form_xii_verified else None
         director.form_xii_status_verified = form_xii_verified
