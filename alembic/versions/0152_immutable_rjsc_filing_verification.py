@@ -108,7 +108,8 @@ def upgrade() -> None:
                     RAISE EXCEPTION 'RJSC filing reporter must be an active user'
                         USING ERRCODE = '23514';
                 END IF;
-                IF session_user = 'nlc_app_role'
+                IF NEW.filing_status = 'REPORTED_FILED'
+                   AND session_user = 'nlc_app_role'
                    AND public.nlc_current_user_principal() IS DISTINCT FROM 'ADMIN'
                    AND NEW.filed_by::uuid IS DISTINCT FROM public.nlc_current_user_id() THEN
                     RAISE EXCEPTION 'RJSC filing reporter must match the signed runtime actor'
