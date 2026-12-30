@@ -1099,13 +1099,14 @@ class TestEscalationRules:
         assert_flag_triggered(output, "ESC-002")
 
     @pytest.mark.black
-    def test_ESC002_does_not_force_black_without_authorized_override(self, monkeypatch, rule_engine, black_band_profile):
+    def test_ESC002_does_not_force_black_without_authorized_override(self, monkeypatch, rule_engine, black_band_profile, without_persisted_legal_snapshot):
         import app.rule_engine.engine as engine_module
         candidate = rule_engine.evaluate(black_band_profile)
         controlled_ids = frozenset(flag.rule_id for flag in candidate.flags)
         monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
         monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", controlled_ids)
         monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", controlled_ids)
+        without_persisted_legal_snapshot(black_band_profile)
         output = rule_engine.evaluate(black_band_profile)
         # ESC-002 or ESC-003 should force BLACK
         has_black_override = any(
@@ -1140,7 +1141,7 @@ class TestEscalationRules:
 # =============================================================================
 
 
-    def test_ESC003_counts_only_active_black_flags(self, monkeypatch, rule_engine, build_profile):
+    def test_ESC003_counts_only_active_black_flags(self, monkeypatch, rule_engine, build_profile, without_persisted_legal_snapshot):
         import app.rule_engine.engine as engine_module
         """ESC-003 uses same filter as _calculate_score for counting BLACK flags.
 
@@ -1171,6 +1172,7 @@ class TestEscalationRules:
         monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
         monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", controlled_ids)
         monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", controlled_ids)
+        without_persisted_legal_snapshot(profile)
         output = rule_engine.evaluate(profile)
 
         # ESC-003 is an escalation marker, not a score-bearing finding.
@@ -1229,8 +1231,9 @@ class TestScoreBanding:
         assert output.score_breakdown.final_score <= 100
 
     def test_score_is_withheld_without_persisted_legal_authority(
-        self, rule_engine, black_band_profile
+        self, rule_engine, black_band_profile, without_persisted_legal_snapshot
     ):
+        without_persisted_legal_snapshot(black_band_profile)
         output = rule_engine.evaluate(black_band_profile)
         assert output.score_breakdown.final_score is None
         assert output.score_breakdown.risk_band != Severity.BLACK
@@ -1573,7 +1576,7 @@ class TestEngineIntegrity:
         assert output.score_breakdown.final_score == 100
         assert output.score_breakdown.risk_band == Severity.GREEN
 
-    def test_product_score_does_not_force_black_without_authorized_override(self, monkeypatch, rule_engine, build_profile):
+    def test_product_score_does_not_force_black_without_authorized_override(self, monkeypatch, rule_engine, build_profile, without_persisted_legal_snapshot):
         """Product deductions do not force BLACK without a separately authorised override."""
         import app.rule_engine.engine as engine_module
         monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
@@ -1589,6 +1592,7 @@ class TestEngineIntegrity:
             directors_verified_at=date.today(),
             directors_verified_by="reviewer-001",
         )
+        without_persisted_legal_snapshot(profile)
         output = rule_engine.evaluate(profile)
         assert output.score_breakdown.risk_band != "BLACK"
         # This isolated engine fixture has no persisted legal proposition snapshot.
@@ -1993,6 +1997,7 @@ def test_black_override_requires_separate_authorization(
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"INC-003"}))
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"INC-003"}))
+    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda: True)
     monkeypatch.setattr(
         engine_module, "AUTHORIZED_BLACK_OVERRIDE_RULE_IDS", frozenset()
     )
