@@ -118,9 +118,18 @@ def main():
     interval_by_rule, workpack_by_rule, authority_by_rule = map(by_rule, (interval, workpack, authority))
     if len(workpack_by_rule) != 85 or workpack_by_rule.keys() != interval_by_rule.keys() or workpack_by_rule.keys() != authority_by_rule.keys():
         raise ValueError("The three source registers must contain the same 85 unique rule IDs")
+    reconciliation = hash_register.get("current_rule_mapping_reconciliation") or {}
+    held_rule_ids = reconciliation.get("unmapped_rule_ids", [])
+    if not isinstance(held_rule_ids, list) or any(
+        not isinstance(rid, str) or rid not in workpack_by_rule for rid in held_rule_ids
+    ):
+        raise ValueError("Invalid rule IDs in the explicit source-mapping reconciliation hold")
     primary_urls = {}
     mapping_blocks = {}
     for rid, row in workpack_by_rule.items():
+        if rid in held_rule_ids:
+            mapping_blocks[rid] = "SOURCE_MAPPING_REQUIRES_DOCUMENT_RECONCILIATION"
+            continue
         url, reason = primary_capture_url(rid, interval_by_rule[rid], row, authority_by_rule[rid], urls)
         if reason:
             mapping_blocks[rid] = reason

@@ -66,11 +66,15 @@ def test_partial_capture_is_persisted_and_stale_hashes_are_not_current(tmp_path,
             for row in workpack["rules"]
         ],
     }
-    # An otherwise captured URL must not override this discrepant declaration.
+    # An otherwise captured URL must not override a discrepancy or a hold.
     workpack["rules"][1]["source_validation"]["primary_source_url"] = captured_url
+    interval["rules"][2]["primary_instrument"]["url"] = captured_url
+    workpack["rules"][2]["source_validation"]["primary_source_url"] = captured_url
+    authority["rules"][2]["authority"]["source_validation"]["primary_source_url"] = captured_url
     hash_register = {
         "canonical_rule_count": 85,
         "hash_coverage": "85/85",
+        "current_rule_mapping_reconciliation": {"unmapped_rule_ids": ["R-003"]},
         "sources": [{
             "source_id": "OLD-SOURCE",
             "sha256": "b" * 64,
@@ -97,7 +101,7 @@ def test_partial_capture_is_persisted_and_stale_hashes_are_not_current(tmp_path,
             "final_url": captured_url,
             "artifact_path": artifact_path,
             "source_roles": ["RULE_PRIMARY_INSTRUMENT"],
-            "primary_rule_ids": ["R-001"],
+            "primary_rule_ids": ["R-001", "R-003"],
         }],
     }
 
@@ -142,6 +146,8 @@ def test_partial_capture_is_persisted_and_stale_hashes_are_not_current(tmp_path,
     assert report["rules_with_primary_source_hash_count"] == 1
     assert report["rules_missing_primary_source_hash_count"] == 84
     assert report["primary_source_mapping_blockers"]["R-002"] == "PRIMARY_SOURCE_DECLARATIONS_DO_NOT_MATCH"
+    assert report["primary_source_mapping_blockers"]["R-003"] == "SOURCE_MAPPING_REQUIRES_DOCUMENT_RECONCILIATION"
+    assert updated_workpack["rules"][2]["source_validation"]["source_capture_sha256"] is None
     assert updated_workpack["rules"][0]["source_validation"]["source_capture_sha256"] == captured_digest
     assert updated_workpack["rules"][1]["source_validation"]["source_capture_sha256"] is None
     assert updated_workpack["rules"][1]["source_validation"]["historical_source_capture_sha256"] == "b" * 64
