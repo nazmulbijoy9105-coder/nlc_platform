@@ -137,7 +137,7 @@ class ScoringGuardTests(unittest.TestCase):
         rule["sources"][0].pop("source_sha256")
         rehash(rule)
         self.assertEqual(
-            score_rules([rule], "2025-02-01", lambda r, d: "PASS")["status"],
+            guarded_score([rule], "2025-02-01", lambda r, d: "PASS")["status"],
             "UNDETERMINED",
         )
 
