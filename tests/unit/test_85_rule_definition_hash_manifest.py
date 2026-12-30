@@ -139,3 +139,45 @@ def test_verify_artifacts_fails_closed_on_byte_mismatch(tmp_path):
     assert checked["artifact_verification"]["recomputed_sha256"] == hashlib.sha256(
         b"not the captured gazette bytes"
     ).hexdigest()
+
+
+def test_full_hash_ledger_keeps_private_limited_scope_and_capture_gaps_separate():
+    manifest, by_rule = _manifest_with_rules()
+    scope = json.loads(
+        (ROOT / "canonical_architecture/private_limited_applicability_v1.json")
+        .read_text(encoding="utf-8")
+    )
+    scope_by_id = {row["rule_id"]: row for row in scope["rules"]}
+
+    assert manifest["product_scope"] == "RJSC_ONLY_PRIVATE_LIMITED"
+    assert manifest["canonical_rule_count"] == 85
+    assert len(by_rule) == 85
+    assert set(by_rule) == set(scope_by_id)
+
+    for rule_id, entry in by_rule.items():
+        scope_row = scope_by_id[rule_id]
+        assert entry["rjsc_scope_class"] == scope_row["rjsc_scope_class"]
+        assert (
+            entry["private_limited_applicability_status"]
+            == scope_row["private_limited_applicability_status"]
+        )
+        assert entry["assessment_eligible"] is scope_row["assessment_eligible"]
+        # Hash coverage is an engineering inventory, not product eligibility.
+        assert SHA256_PATTERN.fullmatch(entry["definition_sha256"])
+        assert SHA256_PATTERN.fullmatch(entry["source_sha256"])
+
+    inc006 = by_rule["INC-006"]
+    assert inc006["source_sha256"] == (
+        "42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c"
+    )
+    assert inc006["primary_source_capture_status"] == (
+        "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
+    )
+    assert inc006["source_capture_completeness"] == "KNOWN_GAP"
+    assert len(inc006["source_capture_gaps"]) == 1
+    gap = inc006["source_capture_gaps"][0]
+    assert gap["source_id"] == "BD_BB_FEID_CIRCULAR_LETTER_06_2023"
+    assert gap["url"] == (
+        "https://www.bida.gov.bd/storage/app/media/pdf/Guideline2023.pdf"
+    )
+    assert gap["status"] == "DOWNLOAD_FAILED"
