@@ -1075,6 +1075,14 @@ def persisted_scoring_guard_complete(company) -> bool:
                         }
                     ],
                     "legal_analysis": adjudication.get("rationale"),
+                    "applicability": dict(proposition.applicability),
+                    "conditions": list(proposition.conditions),
+                    "exceptions": list(proposition.exceptions),
+                    "dependencies": list(proposition.dependencies),
+                    "required_fact_keys": list(proposition.required_fact_keys),
+                    "required_evidence_roles": list(proposition.required_evidence_roles),
+                    "event_date_mapping": dict(proposition.event_date_mapping or {}),
+                    "selected_version_id": selected_version.get("version_id"),
                     "approval": {
                         "status": adjudication.get("status"),
                         "reviewer": reviewer_id,
