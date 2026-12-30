@@ -222,21 +222,28 @@ def score_rules(
                 "reason": "Duplicate rule IDs",
                 "results": [],
             }
-        if expected_rule_ids is not None and set(ids) != set(expected_rule_ids):
+        if (
+            expected_rule_ids is None
+            or expected_inventory_ids is None
+            or inventory_rule_ids is None
+        ):
+            return {
+                "status": "UNDETERMINED",
+                "reason": "Missing mandatory inventory reconciliation contract",
+                "results": [],
+            }
+        if set(ids) != set(expected_rule_ids):
             return {
                 "status": "UNDETERMINED",
                 "reason": "Scoring rule inventory mismatch",
                 "results": [],
             }
-        if expected_inventory_ids is not None:
-            if inventory_rule_ids is None or set(inventory_rule_ids) != set(
-                expected_inventory_ids
-            ):
-                return {
-                    "status": "UNDETERMINED",
-                    "reason": "Canonical catalogue inventory mismatch",
-                    "results": [],
-                }
+        if set(inventory_rule_ids) != set(expected_inventory_ids):
+            return {
+                "status": "UNDETERMINED",
+                "reason": "Canonical catalogue inventory mismatch",
+                "results": [],
+            }
 
         results = []
         for rule in rules:
