@@ -37,6 +37,13 @@ def sample():
     return rule
 
 
+def rehash(rule):
+    digest = canonical_hash(rule)
+    rule["approval"]["hash"] = digest
+    for case in rule["logic_tests"]:
+        case["hash"] = digest
+
+
 class ScoringGuardTests(unittest.TestCase):
     def test_green_with_complete_synthetic_evidence(self):
         self.assertEqual(
@@ -83,6 +90,7 @@ class ScoringGuardTests(unittest.TestCase):
     def test_source_not_supported_blocks(self):
         rule = sample()
         rule["sources"][0]["supports_conclusion"] = False
+        rehash(rule)
         self.assertEqual(
             score_rules([rule], "2025-02-01", lambda r, d: "PASS")["status"],
             "UNDETERMINED",
@@ -91,6 +99,7 @@ class ScoringGuardTests(unittest.TestCase):
     def test_missing_source_hash_blocks(self):
         rule = sample()
         rule["sources"][0].pop("source_sha256")
+        rehash(rule)
         self.assertEqual(
             score_rules([rule], "2025-02-01", lambda r, d: "PASS")["status"],
             "UNDETERMINED",
@@ -147,6 +156,24 @@ class ScoringGuardTests(unittest.TestCase):
                 expected_inventory_ids=expected,
                 inventory_rule_ids=supplied,
             )["status"],
+            "UNDETERMINED",
+        )
+
+
+    def test_ci_provenance_is_required_for_logic_attestations(self):
+        rule = sample()
+        rule["logic_tests"][0].pop("ci_run_id")
+        self.assertEqual(
+            score_rules([rule], "2025-02-01", lambda r, d: "PASS")["status"],
+            "UNDETERMINED",
+        )
+
+    def test_duplicate_logic_test_case_blocks(self):
+        rule = sample()
+        rule["logic_tests"].append(dict(rule["logic_tests"][0]))
+        rehash(rule)
+        self.assertEqual(
+            score_rules([rule], "2025-02-01", lambda r, d: "PASS")["status"],
             "UNDETERMINED",
         )
 
