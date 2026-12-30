@@ -9,7 +9,6 @@ from pathlib import Path
 
 import pytest
 
-
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "rehearse_production_0112_to_0128.py"
 SPEC = importlib.util.spec_from_file_location("rehearsal_0112_to_0128_contract_tests", SCRIPT)
