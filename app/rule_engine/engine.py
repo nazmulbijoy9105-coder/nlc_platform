@@ -925,13 +925,18 @@ def persisted_scoring_approval_snapshot_complete(company) -> bool:
     reviewer_ids = getattr(company, "qualified_legal_reviewer_ids", None)
     if not isinstance(registry, Mapping) or not registry or not reviewer_ids:
         return False
-    from canonical_architecture.legal_proposition import proposition_authorization_status
+    from canonical_architecture.legal_proposition import (
+        nlc_rule_has_source,
+        proposition_authorization_status,
+    )
 
     required_rule_ids = PRODUCT_SCORING_RULE_IDS.intersection(RJSC_IN_SCOPE_RULE_IDS)
     if not required_rule_ids:
         return False
     for rule_id in sorted(required_rule_ids):
         try:
+            if not nlc_rule_has_source(rule_id, registry.get(rule_id)):
+                return False
             approval = proposition_authorization_status(
                 rule_id,
                 qualified_legal_reviewer_ids=frozenset(reviewer_ids),

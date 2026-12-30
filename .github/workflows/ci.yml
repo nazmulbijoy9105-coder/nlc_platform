@@ -518,6 +518,10 @@ jobs:
           EXPECTED_HEAD="0152_immutable_rjsc_filing_verification"
           ACTUAL_HEAD="$(psql -h localhost -U nlc_test -d nlc_test -Atc "SELECT version_num FROM public.alembic_version")"
           test "$ACTUAL_HEAD" = "$EXPECTED_HEAD"
+          # Both enums are independently used for withheld scores and findings.
+          test "$(psql -h localhost -U nlc_test -d nlc_test -Atc \
+            "SELECT 'NOT_EVALUATED'::public.risk_band, 'NOT_EVALUATED'::public.severity_level")" \
+            = "NOT_EVALUATED|NOT_EVALUATED"
 
           # Ensure the runtime role can log in. The app pool must connect as
           # nlc_app_role itself, not as the migration owner; CI uses local trust auth.
@@ -665,6 +669,9 @@ jobs:
              WHERE a.attrelid = 'public.alembic_version'::regclass \
                AND a.attname = 'version_num' AND NOT a.attisdropped")"
           test "$VERSION_COLUMN_TYPE" = "character varying(255)"
+          test "$(psql -h localhost -U nlc_test -d nlc_test_baseline_0042 -Atc \
+            "SELECT 'NOT_EVALUATED'::public.risk_band, 'NOT_EVALUATED'::public.severity_level")" \
+            = "NOT_EVALUATED|NOT_EVALUATED"
           CURRENT="$(DATABASE_URL="$BASELINE_DATABASE_URL" MIGRATION_DATABASE_URL="$BASELINE_MIGRATION_URL" alembic current)"
           printf '%s\n' "$CURRENT"
           HEADS="$(alembic heads)"
