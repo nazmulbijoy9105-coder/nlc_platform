@@ -32,4 +32,4 @@ def test_current_upgrade_rehearsal_targets_single_0152_head():
 
     assert 'PROJECT_ID = "winter-river-11333171"' in script
     assert 'PARENT_BRANCH_ID = "br-sweet-grass-bi0r2b5e"' in script
-    assert 'EXPECTED_HEAD = "0152_immutable_rjsc_filing_verification"' in script
+    assert 'EXPECTED_HEAD = "0153_merge_traceability_and_rjsc_filing_heads"' in script

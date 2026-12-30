@@ -47,7 +47,7 @@ def test_controlled_production_release_checks_security_closure_before_operations
     assert "NLC_ATOMIC_MIGRATION_CHAIN=0 alembic upgrade 0144_revoke_audit_role_rls_helpers" in migration_run
     assert "NLC_ATOMIC_MIGRATION_CHAIN=1 alembic upgrade 0148_director_event_date_provenance" in migration_run
     assert "env -u NLC_ATOMIC_MIGRATION_CHAIN alembic upgrade head" in migration_run
-    assert "0152_immutable_rjsc_filing_verification" in migration_run
+    assert "0153_merge_traceability_and_rjsc_filing_heads" in migration_run
 
     gate = steps[gate_index]
     assert not gate.get("continue-on-error")
