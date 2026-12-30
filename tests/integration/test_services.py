@@ -1473,6 +1473,14 @@ def test_rule_evaluator_scores_only_with_synthetic_persisted_legal_authorization
             "status": "AUTHORIZED", "authorized": True, "reason": "SYNTHETIC_TEST_FIXTURE"
         },
     )
+    # The evaluator's score test uses a synthetic persisted-source snapshot.
+    # Keep the production source-verification predicate fail-closed; this
+    # narrowly scoped mock supplies the test-only database loader result.
+    monkeypatch.setattr(
+        legal_proposition,
+        "nlc_rule_has_source",
+        lambda rule_id, proposition: rule_id == "AUD-001" and proposition is not None,
+    )
     monkeypatch.setattr(
         legal_proposition,
         "temporal_resolution_for_company_evaluation",
