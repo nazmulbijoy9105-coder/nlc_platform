@@ -978,9 +978,8 @@ def persisted_scoring_guard_complete(company) -> bool:
 
         assert_rjsc_scope_parity(STATUTORY_RULE_REGISTRY)
         expected_inventory = frozenset(RJSC_RULE_SCOPE)
-        catalogue_ids = frozenset(
-            getattr(company, "catalogue_rule_versions", {}).keys()
-        )
+        catalogue_versions = getattr(company, "catalogue_rule_versions", {}) or {}
+        catalogue_ids = frozenset(catalogue_versions)
         active_catalogue_ids = frozenset(
             rule_id
             for rule_id, active in (
@@ -992,6 +991,12 @@ def persisted_scoring_guard_complete(company) -> bool:
         # snapshot. Unknown active IDs are not silently ignored; inactive legacy
         # rows may remain only as non-operative history.
         if not expected_inventory.issubset(catalogue_ids):
+            return False
+        if any(
+            not isinstance(catalogue_versions.get(rule_id), str)
+            or not catalogue_versions[rule_id].strip()
+            for rule_id in expected_inventory
+        ):
             return False
         if active_catalogue_ids - expected_inventory:
             return False
@@ -1085,6 +1090,7 @@ def persisted_scoring_guard_complete(company) -> bool:
                     "required_evidence_roles": list(proposition.required_evidence_roles),
                     "event_date_mapping": dict(proposition.event_date_mapping or {}),
                     "selected_version_id": selected_version.get("version_id"),
+                    "catalogue_rule_version": catalogue_versions.get(rule_id),
                     "approval": {
                         "status": adjudication.get("status"),
                         "reviewer": reviewer_id,
