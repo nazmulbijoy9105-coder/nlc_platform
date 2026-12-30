@@ -9,9 +9,11 @@ on:
       - "docs/legal/85_rule_consolidated_authority_register_v1.json"
       - "docs/legal/85_rule_source_hash_register_v1.json"
       - "tools/acquire_85_rule_source_artifacts.py"
-      - "tests/unit/test_85_rule_source_acquisition.py"
-      - "canonical_architecture/rjsc_scope_registry_v1.json"
       - "tools/apply_85_rule_source_hashes.py"
+      - "tools/validate_85_rule_source_scope_gate.py"
+      - "tests/unit/test_85_rule_source_acquisition.py"
+      - "tests/unit/test_85_rule_source_scope_gate.py"
+      - "canonical_architecture/rjsc_scope_registry_v1.json"
       - ".github/workflows/85-rule-source-acquisition.yml"
 
 permissions:
@@ -48,35 +50,16 @@ jobs:
             --hash-register docs/legal/85_rule_source_hash_register_v1.json \
             --workflow-run-id "$GITHUB_RUN_ID" \
             --out artifacts/85-rule-source-hash-register-updates
-      - name: Require 85 of 85 primary source hashes and complete recorded-source capture
+      - name: Require complete RJSC core coverage; retain conditional INC-006 gap
         if: always()
         env:
           ACQUISITION_OUTCOME: ${{ steps.acquire.outcome }}
         run: |
-          python - <<'PY'
-          import json, os, sys
-          from pathlib import Path
-          manifest = json.loads(Path("artifacts/85-rule-source-capture/acquisition_manifest.json").read_text())
-          report = json.loads(Path("artifacts/85-rule-source-hash-register-updates/hash_application_report.json").read_text())
-          scope = json.loads(Path("canonical_architecture/rjsc_scope_registry_v1.json").read_text())
-          scoped_rules = {row["rule_id"] for row in scope["rules"] if row["scope_class"] == "IN_SCOPE_RJSC"}
-          mapped_rules = set(report["rules_with_primary_source_hash"])
-          print(f"Fresh private-limited RJSC primary hashes: {len(scoped_rules & mapped_rules)}/{len(scoped_rules)}")
-          print(f"Fresh total primary hashes: {len(mapped_rules)}/85")
-          problems = []
-          if os.environ["ACQUISITION_OUTCOME"] != "success":
-              problems.append("one or more RJSC in-scope source URLs failed acquisition")
-          if manifest.get("failed_or_rejected_product_scope_source_urls") != 0:
-              problems.append(f"failed/rejected RJSC source URLs={manifest.get('failed_or_rejected_product_scope_source_urls')}")
-          if manifest.get("product_scope_rules_with_missing_source_urls") != 0:
-              problems.append(f"RJSC rules with source URL gaps={manifest.get('product_scope_rules_with_missing_source_urls')}")
-          if report.get("rules_with_primary_source_hash_count") != 85:
-              problems.append(f"primary source hashes={report.get('rules_with_primary_source_hash_count')}/85")
-          if problems:
-              print("SOURCE HASH COMPLETENESS BLOCKED: " + "; ".join(problems))
-              sys.exit(1)
-          print("All 85 rule rows have primary-source SHA-256 mappings; every RJSC in-scope source candidate was captured. Out-of-scope/partial candidates remain recorded separately; hashes do not establish legal authenticity or effect.")
-          PY
+          python tools/validate_85_rule_source_scope_gate.py \
+            --manifest artifacts/85-rule-source-capture/acquisition_manifest.json \
+            --report artifacts/85-rule-source-hash-register-updates/hash_application_report.json \
+            --scope-registry canonical_architecture/rjsc_scope_registry_v1.json \
+            --acquisition-outcome "$ACQUISITION_OUTCOME"
       - name: Retain original bytes, acquisition manifest, and hash-register updates
         if: always()
         uses: actions/upload-artifact@v4
