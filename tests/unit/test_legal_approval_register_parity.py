@@ -9,7 +9,11 @@ from pathlib import Path
 
 import app.rule_engine.engine as engine_module
 from app.rule_engine.engine import CompanyProfile, NLCRuleEngine, RuleState, Severity
-from canonical_architecture.rjsc_scope import RJSC_IN_SCOPE_RULE_IDS
+from canonical_architecture.rjsc_scope import (
+    RJSC_IN_SCOPE_RULE_IDS,
+    RJSC_OUT_OF_SCOPE_RULE_IDS,
+    RJSC_PARTIAL_RULE_IDS,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -139,3 +143,29 @@ def test_unverified_candidate_remains_non_authoritative_without_counsel_gate(mon
     assert output.score_breakdown.category_deductions.get("AUD", 0) == 0
     assert output.score_breakdown.final_score is None
     assert output.rescue_sequence == []
+
+
+def test_customer_output_is_limited_to_private_limited_rjsc_scope():
+    private_profile = CompanyProfile(
+        company_id="rjsc-private-scope-output",
+        company_name="RJSC Private Scope Ltd",
+        company_type="PRIVATE_LIMITED",
+    )
+    private_output = NLCRuleEngine(today=date(2026, 12, 1)).evaluate(private_profile)
+    visible_ids = {flag.rule_id for flag in private_output.flags}
+
+    assert visible_ids.isdisjoint(RJSC_OUT_OF_SCOPE_RULE_IDS)
+    assert visible_ids.issubset(
+        RJSC_IN_SCOPE_RULE_IDS | RJSC_PARTIAL_RULE_IDS
+    )
+    assert private_output.fdi_module_active is False
+    assert private_output.tax_module_active is False
+
+    public_profile = CompanyProfile(
+        company_id="rjsc-public-scope-output",
+        company_name="Public Company Outside Product Ltd",
+        company_type="PUBLIC_LIMITED",
+    )
+    public_output = NLCRuleEngine(today=date(2026, 12, 1)).evaluate(public_profile)
+    assert public_output.flags == []
+    assert public_output.score_breakdown.final_score is None
