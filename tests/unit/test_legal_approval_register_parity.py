@@ -9,6 +9,7 @@ from pathlib import Path
 
 import app.rule_engine.engine as engine_module
 from app.rule_engine.engine import CompanyProfile, NLCRuleEngine, RuleState, Severity
+from canonical_architecture.rjsc_scope import RJSC_IN_SCOPE_RULE_IDS
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -56,7 +57,13 @@ def test_85_rule_catalogue_matches_source_review_register_and_engine_allowlist()
         for rule_id, _status, score_eligible in register_rows
         if score_eligible == "true"
     }
-    assert set(engine_module.PRODUCT_SCORING_RULE_IDS) == score_eligible_ids
+    # The product allowlist is the immutable 28-rule RJSC core scope, not
+    # the legal-approval register's score_eligible field. That field remains
+    # false until each rule has persisted legal approval and owner disposition.
+    assert score_eligible_ids == approved_ids == set()
+    assert set(engine_module.PRODUCT_SCORING_RULE_IDS) == set(RJSC_IN_SCOPE_RULE_IDS)
+    assert set(engine_module.SCORE_DEDUCTION_RULE_IDS) == set(RJSC_IN_SCOPE_RULE_IDS)
+    assert set(engine_module.PRODUCT_SCORING_RULE_IDS).issubset(catalogue_ids)
     assert set(engine_module.VERIFIED_RULE_IDS) == approved_ids
 
     for rule_id, status, score_eligible in register_rows:
