@@ -89,6 +89,11 @@ jobs:
         run: |
           python -c "import app.api.admin; import app.main; print('app.api.admin and app.main imports OK')"
 
+      - name: Verify committed canonical 85-rule hash manifest
+        run: |
+          python scripts/generate_rule_hash_manifest.py --check
+          python scripts/verify_rule_hash_manifest.py
+
       - name: Export exact 85-rule canonical revision candidates
         run: |
           mkdir -p artifacts
