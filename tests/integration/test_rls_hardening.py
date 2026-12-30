@@ -1430,6 +1430,9 @@ async def test_verified_rjsc_filing_and_receipt_are_immutable_through_runtime_ro
         filed_by=str(db_client_user.id),
         rjsc_receipt_number="TEST-REPORTED-0152",
     )
+    # The reporter's own signed identity must be the actor that records
+    # the report; seed this row under that actor rather than an unrelated admin.
+    await set_rls_context(db, str(db_client_user.id))
     db.add(reported_filing)
     await db.flush()
 
@@ -1494,6 +1497,32 @@ async def test_verified_rjsc_filing_and_receipt_are_immutable_through_runtime_ro
                     "WHERE id = :document_id"
                 ),
                 {"replacement": "c" * 64, "document_id": document_id},
+            )
+
+    # A reported filing is frozen except for the one-way verification
+    # transition; even direct SQL cannot rewrite its reporter or notes.
+    with pytest.raises(DBAPIError, match="immutable"):
+        async with db.begin_nested():
+            await db.execute(
+                text(
+                    "UPDATE public.rjsc_form_filings SET filed_by = :replacement "
+                    "WHERE id = :filing_id"
+                ),
+                {"replacement": str(db_super_admin.id), "filing_id": reported_filing.id},
+            )
+
+    with pytest.raises(DBAPIError, match="cannot be deleted|permission denied"):
+        async with db.begin_nested():
+            await db.execute(
+                text("DELETE FROM public.rjsc_form_filings WHERE id = :filing_id"),
+                {"filing_id": reported_filing.id},
+            )
+
+    with pytest.raises(DBAPIError, match="cannot be deleted|permission denied"):
+        async with db.begin_nested():
+            await db.execute(
+                text("DELETE FROM public.documents WHERE id = :document_id"),
+                {"document_id": document_id},
             )
 
     with pytest.raises(DBAPIError, match="cannot be deleted|permission denied"):
