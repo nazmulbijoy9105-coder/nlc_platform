@@ -1039,11 +1039,10 @@ class NLCRuleEngine:
         self._run_office_rules(company)
         self._run_capital_rules(company)
         self._run_insolvency_rules(company)
-        self._run_labour_rules(company)
+        # Non-RJSC product families (labour, BSEC, FX and tax) are not
+        # evaluated for this RJSC/private-limited product. Their definitions
+        # remain in the 85-rule hash inventory but never enter customer output.
         self._run_companies_act_extended_rules(company)
-        self._run_bsec_rules(company)
-        self._run_fx_rules(company)
-        self._run_tax_rules(company)
         self._run_board_meeting_rules(company)
         self._run_accounts_rules(company)
         self._run_structural_change_rules(company)
