@@ -22,6 +22,7 @@ from canonical_architecture.rjsc_scope import (
     RJSC_RULE_SCOPE,
     assert_rjsc_scope_parity,
     filter_rjsc_items,
+    filter_rjsc_informational_items,
     is_rjsc_rule_in_scope,
     rjsc_scope_identity,
 )
@@ -1245,20 +1246,25 @@ class NLCRuleEngine:
             rjsc_flags, score, rescue
         )
 
-        fdi_active = company.has_foreign_shareholder or company.is_fdi_registered
-        tax_active = not company.tin_obtained or not company.vat_registered
+        # The customer-facing product is RJSC/private-limited only. Keep
+        # PARTIAL rules as informational prompts, but never expose BSEC, FX,
+        # tax, labour or other OUT_OF_SCOPE findings in this product result.
+        visible_rjsc_flags = [
+            *rjsc_flags,
+            *filter_rjsc_informational_items(self._flags),
+        ]
 
         return EngineOutput(
             company_id=company.company_id,
             evaluation_date=self.today,
             engine_version=RULE_ENGINE_VERSION,
             ilrmf_version=ILRMF_VERSION,
-            flags=list(self._flags),
+            flags=list(visible_rjsc_flags),
             score_breakdown=score,
             lifecycle_stage=stage,
             rescue_sequence=rescue,
-            fdi_module_active=fdi_active,
-            tax_module_active=tax_active,
+            fdi_module_active=False,
+            tax_module_active=False,
             rescue_dispositions=rescue_dispositions,
         )
 
