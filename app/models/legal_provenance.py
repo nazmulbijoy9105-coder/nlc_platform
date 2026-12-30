@@ -211,7 +211,6 @@ class LegalRuleReleaseEvent(Base):
 
 
 
-
 class LegalRuleProvision(Base):
     """Structured many-to-many link from a canonical rule to an exact legal provision."""
 
