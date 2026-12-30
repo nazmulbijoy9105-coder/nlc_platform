@@ -36,8 +36,20 @@ def validate_source_scope_gate(
         rule_id for rule_id, row in scope_by_id.items()
         if row.get("scope_class") == "IN_SCOPE_RJSC"
     }
-    if len(core_ids) != 28:
-        raise ValueError(f"Expected 28 core RJSC rules; found {len(core_ids)}")
+    partial_ids = {
+        rule_id for rule_id, row in scope_by_id.items()
+        if row.get("scope_class") == "PARTIAL"
+    }
+    out_of_scope_ids = {
+        rule_id for rule_id, row in scope_by_id.items()
+        if row.get("scope_class") == "OUT_OF_SCOPE"
+    }
+    if (len(core_ids), len(partial_ids), len(out_of_scope_ids)) != (28, 41, 16):
+        raise ValueError(
+            "RJSC scope registry must retain 28 core, 41 conditional and 16 excluded rules"
+        )
+    if scope_by_id["INC-006"].get("scope_class") != "PARTIAL":
+        raise ValueError("INC-006 must remain conditional PARTIAL, not universal RJSC scope")
 
     mapped_list = report.get("rules_with_primary_source_hash", [])
     missing_list = report.get("rules_missing_primary_source_hash", [])
