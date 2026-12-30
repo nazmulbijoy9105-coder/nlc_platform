@@ -12,6 +12,7 @@ import hashlib
 import json
 import logging
 import os
+from pathlib import Path
 from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from enum import Enum
@@ -950,6 +951,155 @@ def persisted_scoring_approval_snapshot_complete(company) -> bool:
         if not isinstance(approval, dict) or approval.get("authorized") is not True:
             return False
     return True
+
+
+def persisted_scoring_guard_complete(company) -> bool:
+    """Require guard-specific approval and CI evidence before any GREEN release.
+
+    The legal proposition registry is loaded from the persisted, locked database
+    snapshot by ComplianceService. This adapter deliberately requires explicit
+    guard approval hashes and CI-generated logic-test attestations in that
+    persisted adjudication; it never manufactures either value.
+    """
+    try:
+        from app.rule_engine import nlc_scoring_guard
+        from canonical_architecture.legal_proposition import (
+            nlc_rule_has_source,
+            proposition_authorization_status,
+            temporal_resolution_for_company_evaluation,
+        )
+        from canonical_architecture.rjsc_scope import (
+            RJSC_IN_SCOPE_RULE_IDS,
+            RJSC_RULE_SCOPE,
+            assert_rjsc_scope_parity,
+        )
+        from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
+
+        assert_rjsc_scope_parity(STATUTORY_RULE_REGISTRY)
+        expected_inventory = frozenset(RJSC_RULE_SCOPE)
+        catalogue_ids = frozenset(
+            getattr(company, "catalogue_rule_versions", {}).keys()
+        )
+        active_catalogue_ids = frozenset(
+            rule_id
+            for rule_id, active in (
+                getattr(company, "catalogue_rule_active", {}) or {}
+            ).items()
+            if active is True
+        )
+        # Require every canonical 85-rule identity in the actual catalogue
+        # snapshot. Unknown active IDs are not silently ignored; inactive legacy
+        # rows may remain only as non-operative history.
+        if not expected_inventory.issubset(catalogue_ids):
+            return False
+        if active_catalogue_ids - expected_inventory:
+            return False
+
+        required_rule_ids = frozenset(
+            PRODUCT_SCORING_RULE_IDS.intersection(RJSC_IN_SCOPE_RULE_IDS)
+        )
+        if not required_rule_ids:
+            return False
+
+        registry = getattr(company, "legal_proposition_registry", None)
+        reviewer_ids = frozenset(
+            getattr(company, "qualified_legal_reviewer_ids", ()) or ()
+        )
+        if not isinstance(registry, Mapping) or not reviewer_ids:
+            return False
+
+        logic_digest = nlc_scoring_guard.runtime_logic_digest(
+            __file__, nlc_scoring_guard.__file__
+        )
+        guard_rules = []
+        facts_dates = {}
+        for rule_id in sorted(required_rule_ids):
+            proposition = registry.get(rule_id)
+            if proposition is None or not nlc_rule_has_source(rule_id, proposition):
+                return False
+            authorization = proposition_authorization_status(
+                rule_id,
+                qualified_legal_reviewer_ids=reviewer_ids,
+                proposition_registry=registry,
+                require_persisted=True,
+            )
+            if not isinstance(authorization, dict) or authorization.get("authorized") is not True:
+                return False
+
+            temporal = temporal_resolution_for_company_evaluation(
+                proposition, company
+            )
+            selected_versions = temporal.get("selected_versions")
+            if (
+                temporal.get("status") != "SELECTED"
+                or not isinstance(selected_versions, list)
+                or len(selected_versions) != 1
+                or temporal.get("event_date_verification_status") != "VERIFIED"
+            ):
+                return False
+            selected_version = selected_versions[0]
+            event_date = temporal.get("event_date")
+            if not isinstance(event_date, str) or not event_date:
+                return False
+
+            authority = proposition.authority
+            adjudication = proposition.adjudication
+            reviewer_id = adjudication.get("reviewer_id")
+            source_support_attested = (
+                adjudication.get("source_support_attested") is True
+            )
+            guard_rules.append(
+                {
+                    "rule_id": rule_id,
+                    "rule_text": proposition.proposition_text,
+                    "logic": logic_digest,
+                    "effective_from": selected_version.get("effective_from"),
+                    "effective_to": selected_version.get("effective_to_exclusive"),
+                    "sources": [
+                        {
+                            "type": authority.instrument_title,
+                            "pinpoint": authority.citation,
+                            "reviewer": reviewer_id,
+                            "supports_conclusion": source_support_attested,
+                            "source_sha256": selected_version.get("source_sha256"),
+                            "version": selected_version.get("version_id"),
+                            "applicability": dict(proposition.applicability),
+                        }
+                    ],
+                    "legal_analysis": adjudication.get("rationale"),
+                    "approval": {
+                        "status": adjudication.get("status"),
+                        "reviewer": reviewer_id,
+                        "hash": adjudication.get("scoring_guard_approval_hash"),
+                    },
+                    # These values must be persisted from trusted CI output.
+                    # Missing/untrusted client-supplied attestations fail closed.
+                    "logic_tests": adjudication.get(
+                        "scoring_guard_logic_test_attestations"
+                    ),
+                }
+            )
+            facts_dates[rule_id] = event_date
+
+        # NLCRuleEngine.evaluate has already run the domain evaluators. This
+        # callback validates the release evidence only; it does not replace or
+        # reinterpret the substantive compliance result.
+        def _already_evaluated(_rule, _event_date):
+            return "PASS"
+
+        result = nlc_scoring_guard.score_rules(
+            guard_rules,
+            facts_dates,
+            _already_evaluated,
+            expected_rule_ids=required_rule_ids,
+            inventory_rule_ids=expected_inventory,
+            expected_inventory_ids=expected_inventory,
+        )
+        return result.get("status") == "GREEN"
+    except Exception:
+        # Any missing selector, malformed proposition, digest error or runtime
+        # failure must prevent publication.
+        return False
 
 
 def legal_score_is_released() -> bool:
@@ -5720,8 +5870,13 @@ class NLCRuleEngine:
         # Every in-scope product scoring rule needs a current persisted
         # approval before even internal score deductions are calculated.
         # This gate is independent of whether a rule emitted an adverse finding.
-        approval_snapshot_complete = persisted_scoring_approval_snapshot_complete(
-            company
+        release_switch_open = legal_score_is_released()
+        approval_snapshot_complete = (
+            persisted_scoring_approval_snapshot_complete(company)
+            and (
+                not release_switch_open
+                or persisted_scoring_guard_complete(company)
+            )
         )
         # One eligibility filter and one category-cap implementation are
         # shared with the pre-escalation score to prevent calculation drift.
