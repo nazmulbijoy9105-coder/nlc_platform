@@ -435,7 +435,9 @@ class TestComplianceService:
             "score": None,
             "risk_band": "NOT_EVALUATED",
             "scoring_data": "WITHHELD",
-            "legal_evaluation_status": "NOT_EVALUATED_PRODUCT_SCORING_DISABLED",
+            # Applicability is unresolved in this fixture; score publication
+            # remains disabled independently of that earlier gate.
+            "legal_evaluation_status": "NOT_EVALUATED_APPLICABILITY_UNRESOLVED",
             "engine_version": "test-engine-v1",
             "rjsc_scope_version": RJSC_SCOPE_VERSION,
             "scoring_spec_version": SCORING_SPEC_VERSION,
@@ -1513,6 +1515,7 @@ def test_rule_evaluator_scores_only_with_synthetic_persisted_legal_authorization
         first_auditor_appointment_evidence_ref="AUDITOR-SEARCH-INT-001",
         first_auditor_appointment_verified_at=date(2026, 11, 1),
         first_auditor_appointment_verified_by="integration-reviewer",
+        qualified_legal_reviewer_ids=frozenset({"integration-reviewer"}),
         verified_fact_keys=frozenset({"incorporation_date", "first_auditor_appointed"}),
         # This test's patched gate represents a synthetic persisted revision;
         # supply its proposition object explicitly rather than relying on the
