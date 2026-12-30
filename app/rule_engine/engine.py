@@ -698,9 +698,9 @@ REQUIRED_REGISTERS = [
 # Form XII separately when a director appointment/change event exists.
 CORE_REGISTERS = ["members", "charges", "minutes_agm", "minutes_board"]
 
-# Product-owner-authorized BLACK override allowlist. A BLACK label alone is
-# never sufficient: the rule must also be in the product scoring allowlist and
-# the finding must be active, applicable, evidence-supported and a violation.
+# Configured BLACK override candidates. A BLACK label alone is never sufficient:
+# the rule must also be in the product scoring allowlist and the finding must be
+# active, applicable, evidence-supported and a violation.
 # INC-003 is the only engine rule currently emitted with is_black_override=True
 # as a company-law finding. ESC-003 is an internal escalation surcharge, not a
 # source finding, and is intentionally excluded from PRODUCT_SCORING_RULE_IDS.
@@ -714,8 +714,9 @@ BLACK_OVERRIDE_RULES: set[str] = set()
 # ═══════════════════════════════════════════════════════════════════════
 # PRODUCT SCORING RELEASE AND LEGAL VERIFICATION STATUS
 # ═══════════════════════════════════════════════════════════════════════
-# Product scoring eligibility is controlled separately by PRODUCT_SCORING_RULE_IDS
-# and LEGAL_SCORE_RELEASED. That product configuration is not legal approval.
+# PRODUCT_SCORING_RULE_IDS defines the product candidate catalogue, not legal
+# eligibility or approval. Customer-facing scoring additionally requires the
+# release switch and rule-specific legal verification/authorization below.
 #
 # VERIFIED_RULE_IDS is the rule-specific primary-source verification, qualified
 # Bangladesh legal-practitioner review, and authorised product-owner disposition
@@ -726,9 +727,10 @@ BLACK_OVERRIDE_RULES: set[str] = set()
 # Keep empty until those records exist.
 VERIFIED_RULE_IDS: frozenset[str] = frozenset()
 
-# Product catalogue: all 85 owner-approved rules remain available for deterministic
-# evaluation and visibility. Customer-facing scoring remains withheld until the explicit
-# release switch is enabled AND every RJSC-scoped product rule is source-verified.
+# Product candidate catalogue: all 85 rules remain available for deterministic
+# evaluation and visibility. This is not a statement that any rule has legal approval
+# or score eligibility. Customer-facing scoring remains withheld until the explicit
+# release switch is enabled AND every RJSC-scoped product rule is verified.
 PRODUCT_SCORING_RULE_IDS: frozenset[str] = frozenset({
     "ACC-001",
     "ACC-002",

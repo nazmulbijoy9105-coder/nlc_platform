@@ -48,6 +48,7 @@ def calculate_evaluation_score_hash(
     evaluation_status: str | None = None,
     rule_registry_hash: str | None = None,
     deadline_table_hash: str | None = None,
+    legal_proposition_release_version: str | None = None,
 ) -> str:
     """Reproduce the exact canonical SHA-256 material persisted by the evaluator."""
     risk_band_value = getattr(risk_band, "value", risk_band)
@@ -69,6 +70,8 @@ def calculate_evaluation_score_hash(
         hash_payload["rule_registry_hash"] = rule_registry_hash
     if deadline_table_hash is not None:
         hash_payload["deadline_table_hash"] = deadline_table_hash
+    if legal_proposition_release_version is not None:
+        hash_payload["legal_proposition_release_version"] = legal_proposition_release_version
     # Versioned snapshots opt into status-bound hashing. Historical snapshots
     # retain their original hash material so this validator can read old rows.
     if isinstance(score_breakdown_snapshot, dict) and "snapshot_schema_version" in score_breakdown_snapshot:
@@ -433,6 +436,9 @@ def evaluation_run_integrity_problems(run: Any) -> list[str]:
             evaluation_status=evaluation_status,
             rule_registry_hash=getattr(run, "rule_registry_hash", None),
             deadline_table_hash=getattr(run, "deadline_table_hash", None),
+            legal_proposition_release_version=getattr(
+                run, "legal_proposition_release_version", None
+            ),
         )
         if expected_score_hash != score_hash:
             problems.append("SCORE_HASH_MISMATCH")

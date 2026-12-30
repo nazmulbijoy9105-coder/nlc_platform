@@ -1297,6 +1297,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
         *,
         score_withheld: bool,
         score_blocking_conflicts: set[str],
+        evaluation_run: ComplianceEvaluationRun | None = None,
     ) -> RescueWorkflowOutcome:
         """Create the evaluation's rescue plan for a company entitled to it.
 
@@ -1381,6 +1382,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 await rescue_svc.generate_rescue_plan(
                     company_id=company_id,
                     engine_output=output,
+                    **({"evaluation_run": evaluation_run} if evaluation_run is not None else {}),
                     assigned_staff_id=assigned_staff_id,
                     created_by=getattr(self, '_current_user_id', None),
                     engagement_id=None,  # RES-010: explicit linkage, populated by service
@@ -1911,6 +1913,25 @@ class ComplianceService(BaseService[ComplianceFlag]):
         )
         rule_outcomes_hash = hash_rule_outcomes_snapshot(rule_outcomes_snapshot)
 
+        proposition_selection_snapshot = [
+            item for item in fact_provenance_snapshot
+            if isinstance(item, dict)
+            and item.get("record_type") == "LEGAL_TEMPORAL_SELECTION_AUDIT"
+        ]
+        if len(proposition_selection_snapshot) != 1:
+            raise ValueError(
+                "Evaluation is missing its exact persisted legal-proposition selection trace."
+            )
+        legal_proposition_release_version = hashlib.sha256(
+            json.dumps(
+                proposition_selection_snapshot,
+                sort_keys=True,
+                separators=(",", ":"),
+                ensure_ascii=False,
+                default=str,
+            ).encode("utf-8")
+        ).hexdigest()
+
         evaluation_hash = calculate_evaluation_score_hash(
             previous_hash=previous_hash,
             company_id=company_id,
@@ -1926,6 +1947,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
             rule_outcomes_snapshot=rule_outcomes_snapshot,
             rule_registry_hash=rule_registry_hash,
             deadline_table_hash=deadline_table_hash,
+            legal_proposition_release_version=legal_proposition_release_version,
             evaluation_status=(
                 "COMPLETED" if score_for_current is not None else "NOT_RELEASED"
             ),
@@ -1943,6 +1965,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
             engine_version=engine_version,
             rule_registry_hash=rule_registry_hash,
             deadline_table_hash=deadline_table_hash,
+            legal_proposition_release_version=legal_proposition_release_version,
             score_hash=evaluation_hash,
             previous_hash=previous_hash,
             evaluation_status=("COMPLETED" if score_for_current is not None else "NOT_RELEASED"),
@@ -1983,6 +2006,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
             rescue_workflow = await self._start_rescue_workflow(
                 company_id,
                 output,
+                evaluation_run=evaluation_run,
                 score_withheld=score_for_current is None,
                 score_blocking_conflicts=score_blocking_identity_conflicts,
             )

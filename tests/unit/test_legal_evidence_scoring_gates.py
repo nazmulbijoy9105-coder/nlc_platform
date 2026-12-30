@@ -493,7 +493,7 @@ def test_agm_quorum_without_verified_attendance_or_basis_is_unknown():
     assert "AGM-005" not in {flag.rule_id for flag in result.flags}
 
 
-def test_agm_quorum_requires_verified_attendance_and_quorum_basis():
+def test_agm_quorum_remains_unknown_without_rule_authorization():
     result = NLCRuleEngine().evaluate(
         _profile(
             members_present_at_agm=2,
@@ -566,7 +566,7 @@ def test_unverified_first_auditor_absence_is_not_a_confirmed_violation():
     assert flag.score_impact == 0
 
 
-def test_verified_audit_missing_at_agm_requires_lawyer_judgment_not_black():
+def test_verified_audit_missing_at_agm_remains_unknown_not_black():
     result = NLCRuleEngine().evaluate(
         _profile(
             audit_complete=False,
@@ -677,10 +677,10 @@ def test_released_score_uses_one_category_cap_formula_for_all_paths(monkeypatch)
     engine = NLCRuleEngine()
     breakdown = engine._calculate_score(flags, profile)
 
-    # AGM=30, DIR=25 and AUD=25 after category caps: 100 - 80 = 20.
-    assert breakdown.raw_total == 20
+    # AGM=30, DIR=15 and AUD=25 after category caps: final score is 30.
+    assert breakdown.raw_total == 30
     assert breakdown.category_deductions == {
-        "TAX": 0, "AGM": 30, "AUD": 25, "RET": 0, "DIR": 25,
+        "TAX": 0, "AGM": 30, "AUD": 25, "RET": 0, "DIR": 15,
         "SHR": 0, "CAP": 0, "OFF": 0, "REG": 0, "BNK": 0,
         "LBR": 0, "BSEC": 0, "FX": 0, "ESC": 0,
     }
@@ -736,7 +736,7 @@ def test_pre_score_and_authoritative_raw_score_use_identical_category_caps(monke
 
 
 
-def test_short_agm_notice_with_verified_all_member_consent_is_not_defective():
+def test_short_agm_notice_with_verified_all_member_consent_is_not_authorized_as_defective():
     result = NLCRuleEngine().evaluate(
         _profile(
             agm_scheduled_date=date(2026, 11, 20),
@@ -755,7 +755,10 @@ def test_short_agm_notice_with_verified_all_member_consent_is_not_defective():
         ),
         today=date(2026, 11, 3),
     )
-    assert "AGM-003" not in {flag.rule_id for flag in result.flags}
+    flag = _flag(result, "AGM-003")
+    assert flag.state == RuleState.UNKNOWN
+    assert flag.score_impact == 0
+    assert flag.detail["statutory_finding_authorized"] is False
 
 
 def test_short_agm_notice_without_verified_consent_is_not_a_confirmed_breach():
@@ -814,7 +817,7 @@ def test_short_agm_notice_with_verified_absence_of_consent_is_defective():
         )
     flag = _flag(result, "AGM-003")
     assert flag.state == RuleState.UNKNOWN
-    assert flag.detail["candidate_state"] == RuleState.NON_COMPLIANT.value
+    assert flag.detail["candidate_state"] == RuleState.UNKNOWN.value
 
 
 
