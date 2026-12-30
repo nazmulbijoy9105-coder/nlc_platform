@@ -28,7 +28,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "IN_SCOPE_RJSC",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "ACC-002",
@@ -38,7 +44,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "IN_SCOPE_RJSC",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "ACC-003",
@@ -48,7 +60,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "AGM-001",
@@ -58,7 +76,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "IN_SCOPE_RJSC",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "AGM-002",
@@ -68,7 +92,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "IN_SCOPE_RJSC",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "AGM-003",
@@ -78,7 +108,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "IN_SCOPE_RJSC",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "AGM-004",
@@ -88,7 +124,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "IN_SCOPE_RJSC",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "AGM-005",
@@ -98,7 +140,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "AGM-006",
@@ -108,7 +156,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "AGM-007",
@@ -118,7 +172,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "AR-001",
@@ -128,7 +188,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "IN_SCOPE_RJSC",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "AR-002",
@@ -138,7 +204,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "IN_SCOPE_RJSC",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "AR-003",
@@ -148,7 +220,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "IN_SCOPE_RJSC",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "AR-004",
@@ -158,7 +236,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "IN_SCOPE_RJSC",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "AUD-001",
@@ -168,7 +252,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "IN_SCOPE_RJSC",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "AUD-002",
@@ -178,7 +268,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "AUD-003",
@@ -188,7 +284,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "AUD-004",
@@ -198,7 +300,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "AUD-005",
@@ -208,7 +316,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "BNK-001",
@@ -218,7 +332,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "BNK-002",
@@ -228,7 +348,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "BNK-003",
@@ -238,7 +364,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "BOD-001",
@@ -248,7 +380,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "BOD-002",
@@ -258,7 +396,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "BOD-003",
@@ -268,7 +412,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "BSEC-001",
@@ -278,7 +428,13 @@
       "source_sha256": "72ae5382fa965d5515a880727f56c9f06811bce8bebc30669cb8794abdf96ab9",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "OUT_OF_SCOPE",
+      "private_limited_applicability_status": "OUT_OF_RJSC_SCOPE",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "BSEC-002",
@@ -288,7 +444,13 @@
       "source_sha256": "d57cc282ab771c1caa34883a8ebe737ac98ff66c06608fd44a03c766a2ed5ed4",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "OUT_OF_SCOPE",
+      "private_limited_applicability_status": "OUT_OF_RJSC_SCOPE",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "BSEC-003",
@@ -298,7 +460,13 @@
       "source_sha256": "d57cc282ab771c1caa34883a8ebe737ac98ff66c06608fd44a03c766a2ed5ed4",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "OUT_OF_SCOPE",
+      "private_limited_applicability_status": "OUT_OF_RJSC_SCOPE",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "BSEC-004",
@@ -308,7 +476,13 @@
       "source_sha256": "d57cc282ab771c1caa34883a8ebe737ac98ff66c06608fd44a03c766a2ed5ed4",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "OUT_OF_SCOPE",
+      "private_limited_applicability_status": "OUT_OF_RJSC_SCOPE",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "CAP-001",
@@ -318,7 +492,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "CAP-002",
@@ -328,7 +508,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "IN_SCOPE_RJSC",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "CAP-003",
@@ -338,7 +524,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "CAP-004",
@@ -348,7 +540,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "IN_SCOPE_RJSC",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "CHG-001",
@@ -358,7 +556,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "IN_SCOPE_RJSC",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "DEF-001",
@@ -368,7 +572,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "DEF-002",
@@ -378,7 +588,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "DIR-001",
@@ -388,7 +604,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "IN_SCOPE_RJSC",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "DIR-002",
@@ -398,7 +620,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "IN_SCOPE_RJSC",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "DIR-003",
@@ -408,7 +636,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "IN_SCOPE_RJSC",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "DIR-004",
@@ -418,7 +652,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "IN_SCOPE_RJSC",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "DIR-005",
@@ -428,7 +668,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "DIR-006",
@@ -438,7 +684,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "DIR-007",
@@ -448,7 +700,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "IN_SCOPE_RJSC",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "DIR-008",
@@ -458,7 +716,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "DIR-010",
@@ -468,7 +732,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "ESC-001",
@@ -478,7 +748,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "ESC-002",
@@ -488,7 +764,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "ESC-003",
@@ -498,7 +780,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "ESC-004",
@@ -508,7 +796,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "ESC-005",
@@ -518,7 +812,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "FX-001",
@@ -528,7 +828,13 @@
       "source_sha256": "9f46f7b4e8786611b3a1fcfeaffd4dbc443e40b64e00b4b993790d139934de54",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "OUT_OF_SCOPE",
+      "private_limited_applicability_status": "OUT_OF_RJSC_SCOPE",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "INC-001",
@@ -538,7 +844,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "IN_SCOPE_RJSC",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "INC-003",
@@ -548,7 +860,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "IN_SCOPE_RJSC",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "INC-004",
@@ -558,7 +876,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "INC-005",
@@ -568,7 +892,13 @@
       "source_sha256": "23dd3f50cfe1ea67747fc933e890f55f0230d8b104dc3e8db63a000ae5eee59f",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "INC-006",
@@ -578,7 +908,21 @@
       "source_sha256": "42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "KNOWN_GAP",
+      "source_capture_gaps": [
+        {
+          "source_id": "BD_BB_FEID_CIRCULAR_LETTER_06_2023",
+          "url": "https://www.bida.gov.bd/storage/app/media/pdf/Guideline2023.pdf",
+          "status": "DOWNLOAD_FAILED",
+          "error": "SSL/TLS handshake failure (SSLV3_ALERT_HANDSHAKE_FAILURE)",
+          "note": "Bangladesh Bank FEID Circular Letter No. 06 dated 2023-10-17 identifies this BIDA-hosted URL and the 2023-05-29 notification. The retained artifact contains no bytes from this URL. The separately captured DPP Gazette BIDA Procedure record is not substituted for this distinct URL."
+        }
+      ]
     },
     {
       "rule_id": "INC-007",
@@ -588,7 +932,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "LBR-001",
@@ -598,7 +948,13 @@
       "source_sha256": "b22fa1b57681ff79e11b6efb9edfd8b000c15db23aafd512a92d7179ed5cee07",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "OUT_OF_SCOPE",
+      "private_limited_applicability_status": "OUT_OF_RJSC_SCOPE",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "LBR-002",
@@ -608,7 +964,13 @@
       "source_sha256": "b22fa1b57681ff79e11b6efb9edfd8b000c15db23aafd512a92d7179ed5cee07",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "OUT_OF_SCOPE",
+      "private_limited_applicability_status": "OUT_OF_RJSC_SCOPE",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "LBR-003",
@@ -618,7 +980,13 @@
       "source_sha256": "b22fa1b57681ff79e11b6efb9edfd8b000c15db23aafd512a92d7179ed5cee07",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "OUT_OF_SCOPE",
+      "private_limited_applicability_status": "OUT_OF_RJSC_SCOPE",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "MEM-001",
@@ -628,7 +996,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "IN_SCOPE_RJSC",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "OFF-001",
@@ -638,7 +1012,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "IN_SCOPE_RJSC",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "REG-001",
@@ -648,7 +1028,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "REG-002",
@@ -658,7 +1044,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "REG-003",
@@ -668,7 +1060,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "SH-001",
@@ -678,7 +1076,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "IN_SCOPE_RJSC",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "SH-002",
@@ -688,7 +1092,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "SH-003",
@@ -698,7 +1108,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "IN_SCOPE_RJSC",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "STR-001",
@@ -708,7 +1124,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "IN_SCOPE_RJSC",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "STR-002",
@@ -718,7 +1140,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "IN_SCOPE_RJSC",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "STR-003",
@@ -728,7 +1156,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "IN_SCOPE_RJSC",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "TAX-001",
@@ -738,7 +1172,13 @@
       "source_sha256": "c32439e8ba7def011bb5bb0f6e3aaf7e62d2e533862cd720eef40341390b2612",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "OUT_OF_SCOPE",
+      "private_limited_applicability_status": "OUT_OF_RJSC_SCOPE",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "TAX-002",
@@ -748,7 +1188,13 @@
       "source_sha256": "ed52b161e172f630ad48f168457cc8e208377cb40b034603f3c517604db345ee",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "OUT_OF_SCOPE",
+      "private_limited_applicability_status": "OUT_OF_RJSC_SCOPE",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "TAX-003",
@@ -758,7 +1204,13 @@
       "source_sha256": "c32439e8ba7def011bb5bb0f6e3aaf7e62d2e533862cd720eef40341390b2612",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "OUT_OF_SCOPE",
+      "private_limited_applicability_status": "OUT_OF_RJSC_SCOPE",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "TAX-004",
@@ -768,7 +1220,13 @@
       "source_sha256": "c32439e8ba7def011bb5bb0f6e3aaf7e62d2e533862cd720eef40341390b2612",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "OUT_OF_SCOPE",
+      "private_limited_applicability_status": "OUT_OF_RJSC_SCOPE",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "TL-001",
@@ -778,7 +1236,13 @@
       "source_sha256": "e268a2d84222ee969c56899e4a6cef451641849dd36fdaeba344e1572a44633b",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "OUT_OF_SCOPE",
+      "private_limited_applicability_status": "OUT_OF_RJSC_SCOPE",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "TL-002",
@@ -788,7 +1252,13 @@
       "source_sha256": "e268a2d84222ee969c56899e4a6cef451641849dd36fdaeba344e1572a44633b",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "OUT_OF_SCOPE",
+      "private_limited_applicability_status": "OUT_OF_RJSC_SCOPE",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "TR-001",
@@ -798,7 +1268,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "TR-002",
@@ -808,7 +1284,13 @@
       "source_sha256": "76fb0baa2122930c66d054da5a9d18c4e1b0a5cf47ff8f281c2618959b1a21eb",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "TR-003",
@@ -818,7 +1300,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "TR-004",
@@ -828,7 +1316,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "TR-005",
@@ -838,7 +1332,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "TR-006",
@@ -848,7 +1348,13 @@
       "source_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "PARTIAL",
+      "private_limited_applicability_status": "UNASSESSED",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "VAT-002",
@@ -858,7 +1364,13 @@
       "source_sha256": "ed52b161e172f630ad48f168457cc8e208377cb40b034603f3c517604db345ee",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "OUT_OF_SCOPE",
+      "private_limited_applicability_status": "OUT_OF_RJSC_SCOPE",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     },
     {
       "rule_id": "VAT-003",
@@ -868,7 +1380,13 @@
       "source_sha256": "ed52b161e172f630ad48f168457cc8e208377cb40b034603f3c517604db345ee",
       "artifact_verification": {
         "status": "NOT_VERIFIED_IN_THIS_RUN"
-      }
+      },
+      "rjsc_scope_class": "OUT_OF_SCOPE",
+      "private_limited_applicability_status": "OUT_OF_RJSC_SCOPE",
+      "assessment_eligible": false,
+      "primary_source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "source_capture_completeness": "NO_KNOWN_GAP_IN_LATEST_CAPTURE",
+      "source_capture_gaps": []
     }
   ],
   "sources": [
@@ -1211,5 +1729,12 @@
     "The official BDLaws Foreign Exchange Regulation Act 1947 page is mapped to FX-001. This establishes byte identity only; exact provision mapping, amendment completeness, legal applicability and operative interval remain unvalidated.",
     "TR-002 currently maps to the captured Finance Act 2022 Gazette Schedule I replacement, not a captured consolidated Stamp Act text; source-chain completeness and operative effect remain unverified.",
     "The preserved source_capture_integrity_review is dated 2026-12-14 and predates the 2026-12-18 capture. It is not a review or authentication of that later capture."
-  ]
+  ],
+  "product_scope": "RJSC_ONLY_PRIVATE_LIMITED",
+  "scope_rule_counts": {
+    "in_scope_rjsc": 28,
+    "partial": 41,
+    "out_of_scope": 16,
+    "assessment_eligible": 0
+  }
 }
