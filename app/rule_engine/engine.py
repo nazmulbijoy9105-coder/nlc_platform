@@ -1057,7 +1057,7 @@ def persisted_scoring_guard_complete(company) -> bool:
                     "effective_to": selected_version.get("effective_to_exclusive"),
                     "sources": [
                         {
-                            "type": authority.instrument_title,
+                            "type": adjudication.get("source_type"),
                             "pinpoint": authority.citation,
                             "reviewer": reviewer_id,
                             "supports_conclusion": source_support_attested,
