@@ -117,6 +117,11 @@ jobs:
           path: artifacts/canonical-revision-candidates.json
           if-no-files-found: warn
 
+      - name: Verify committed canonical 85-rule hash manifest
+        run: |
+          python scripts/generate_rule_hash_manifest.py --check
+          python scripts/verify_rule_hash_manifest.py
+
       - name: Validate backup tooling syntax
         run: |
           bash -n scripts/backup_to_s3.sh
@@ -827,6 +832,7 @@ jobs:
         run: |
           set +e
           mkdir -p artifacts/security
+          pip-audit --ignore-vuln CVE-2026-137940 -r requirements.txt --format json > artifacts/security/pip-audit-current.json
           pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940 --format json > artifacts/security/pip-audit-current.json
           status=$?
           echo "pip_audit_exit_code=$status" >> "$GITHUB_OUTPUT"

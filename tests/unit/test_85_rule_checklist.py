@@ -59,7 +59,12 @@ def test_each_rule_preserves_the_complete_authority_and_release_contract():
         # It must not be fabricated on every primary instrument.
         if "commencement_evidence" in instrument:
             evidence = instrument["commencement_evidence"]
-            assert evidence is None or isinstance(evidence, str)
+            assert evidence is None or isinstance(evidence, (str, dict))
+            if isinstance(evidence, dict):
+                assert evidence == {
+                    "status": "NOT_ESTABLISHED",
+                    "source_reference": None,
+                }
 
         commencement = rule["commencement_instrument"]
         assert commencement is None or isinstance(commencement, dict)
@@ -82,7 +87,10 @@ def test_companies_act_commencement_sro_is_preserved_separately():
         commencement = rule["commencement_instrument"]
 
         assert instrument["title"] == "Companies Act, 1994 (Act XVIII of 1994)"
-        assert "commencement_evidence" not in instrument
+        assert instrument["commencement_evidence"] == {
+            "status": "NOT_ESTABLISHED",
+            "source_reference": None,
+        }
 
         assert commencement["source_id"] == "BD_DPP_SRO_321_LAW_1994"
         assert commencement["effective_from"] == "1994-12-01"

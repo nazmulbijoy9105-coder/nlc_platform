@@ -115,7 +115,7 @@ def test_production_image_and_license_sbom_use_runtime_requirements():
     assert "pip_audit==" in development_requirements
     assert "defusedxml==" not in development_requirements
     assert "py-serializable==" not in development_requirements
-    assert "boolean.py==" not in development_requirements
+    assert "boolean-py==" not in development_requirements
 
 def test_dependency_license_expression_parser_preserves_fail_closed_policy():
     from scripts.check_dependency_licenses import is_approved

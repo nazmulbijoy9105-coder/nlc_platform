@@ -39,7 +39,7 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-          cache-dependency-path: requirements.txt
+          cache-dependency-path: requirements-runtime.txt
 
       - name: Install pinned audit tool
         run: |
@@ -63,7 +63,7 @@ jobs:
               "machine": platform.machine(),
               "pip_audit": getattr(pip_audit, "__version__", "unknown"),
               "requirements_sha256": __import__("hashlib").sha256(
-                  Path("requirements.txt").read_bytes()
+                  Path("requirements-runtime.txt").read_bytes()
               ).hexdigest(),
               "git_sha": __import__("os").environ.get("GITHUB_SHA"),
           }
@@ -80,6 +80,7 @@ jobs:
           set -uo pipefail
           set +e
           pip-audit --strict --progress-spinner off --ignore-vuln CVE-2026-137940 --format=json \
+            --requirement requirements-runtime.txt \
             --requirement requirements.txt \
             > artifacts/security-audit/pip-audit-pypi.json \
             2> artifacts/security-audit/pip-audit-pypi.stderr.log
@@ -96,6 +97,7 @@ jobs:
           set -uo pipefail
           set +e
           pip-audit --strict --progress-spinner off --ignore-vuln CVE-2026-137940 --vulnerability-service osv \
+            --format=json --requirement requirements-runtime.txt \
             --format=json --requirement requirements.txt \
             > artifacts/security-audit/pip-audit-osv.json \
             2> artifacts/security-audit/pip-audit-osv.stderr.log
@@ -123,14 +125,14 @@ jobs:
           # exact == pin, or a direct wheel URL protected by a SHA-256 fragment.
           pinned_requirements = []
           environment = default_environment()
-          for line_number, raw in enumerate(Path("requirements.txt").read_text(encoding="utf-8").splitlines(), 1):
+          for line_number, raw in enumerate(Path("requirements-runtime.txt").read_text(encoding="utf-8").splitlines(), 1):
               line = raw.strip()
               if not line or line.startswith("#"):
                   continue
               try:
                   requirement = Requirement(line)
               except Exception as exc:
-                  summary["errors"].append(f"requirements.txt:{line_number}: invalid requirement: {exc}")
+                  summary["errors"].append(f"requirements-runtime.txt:{line_number}: invalid requirement: {exc}")
                   continue
               if requirement.marker and not requirement.marker.evaluate(environment):
                   continue

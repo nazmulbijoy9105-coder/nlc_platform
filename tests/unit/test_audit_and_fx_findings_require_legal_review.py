@@ -55,7 +55,9 @@ def test_aud003_incomplete_audit_at_agm_remains_lawyer_review_not_red_finding():
     )
     finding = _one_flag(output, "AUD-003")
     assert finding.severity == Severity.NOT_EVALUATED
-    assert finding.state == RuleState.REQUIRES_LAWYER_JUDGMENT
+    # AUD-003 is PARTIAL scope: retain the legal-review candidate internally,
+    # but expose UNKNOWN to the RJSC assessment and never score it.
+    assert finding.state == RuleState.UNKNOWN
     assert finding.detail["candidate_state"] == RuleState.REQUIRES_LAWYER_JUDGMENT.value
     assert finding.eval_state == "UNKNOWN"
     assert finding.score_impact == 0
