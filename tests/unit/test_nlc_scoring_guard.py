@@ -26,6 +26,14 @@ def sample():
             "applicability": {"company_type": "PRIVATE_LIMITED"},
         }],
         "legal_analysis": "Synthetic test only; not a legal conclusion",
+        "applicability": {"company_type": "PRIVATE_LIMITED"},
+        "conditions": [],
+        "exceptions": [],
+        "dependencies": [],
+        "required_fact_keys": [],
+        "required_evidence_roles": [],
+        "event_date_mapping": {"status": "RESOLVED"},
+        "selected_version_id": "synthetic-v1",
         "approval": {"status": "APPROVED", "reviewer": "Counsel"},
     }
     digest = canonical_hash(rule)
@@ -68,6 +76,15 @@ class ScoringGuardTests(unittest.TestCase):
     def test_stale_on_logic_change(self):
         rule = sample()
         rule["logic"] = "changed-build-digest"
+        self.assertEqual(
+            assess_rule(rule, "2025-02-01", lambda r, d: "PASS")["status"],
+            "STALE",
+        )
+
+
+    def test_applicability_change_invalidates_approval(self):
+        rule = sample()
+        rule["applicability"]["company_type"] = "PUBLIC_LIMITED"
         self.assertEqual(
             assess_rule(rule, "2025-02-01", lambda r, d: "PASS")["status"],
             "STALE",
