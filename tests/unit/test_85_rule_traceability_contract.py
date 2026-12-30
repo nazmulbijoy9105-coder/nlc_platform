@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import re
+import uuid
 from pathlib import Path
 
 REGISTER = (
@@ -44,6 +45,9 @@ def test_all_85_rules_have_complete_traceability_sections_and_stable_uuids():
         assert trace["identity"]["canonical_rule_id"] == row["rule_id"]
         canonical_uuid = trace["identity"]["canonical_rule_uuid"]
         assert UUID_RE.fullmatch(canonical_uuid), row["rule_id"]
+        assert canonical_uuid == str(
+            uuid.uuid5(uuid.NAMESPACE_DNS, "nlc.bd.rule.v1:" + row["rule_id"])
+        )
         uuids.append(canonical_uuid)
         assert trace["statutory_mapping"]["candidate_provisions"] is not None
         assert trace["primary_source"]["official_source_url"]
