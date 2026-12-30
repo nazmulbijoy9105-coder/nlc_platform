@@ -46,7 +46,8 @@ def upgrade() -> None:
                         USING ERRCODE = '55000';
                 END IF;
                 IF (
-                    NEW.company_id IS DISTINCT FROM OLD.company_id
+                    NEW.id IS DISTINCT FROM OLD.id
+                    OR NEW.company_id IS DISTINCT FROM OLD.company_id
                     OR NEW.form_code IS DISTINCT FROM OLD.form_code
                     OR NEW.form_number IS DISTINCT FROM OLD.form_number
                     OR NEW.form_name IS DISTINCT FROM OLD.form_name
@@ -70,6 +71,7 @@ def upgrade() -> None:
 
             IF TG_OP = 'UPDATE' AND OLD.filing_status = 'VERIFIED_FILED' THEN
                 IF NEW.filing_status IS DISTINCT FROM OLD.filing_status
+                   OR NEW.id IS DISTINCT FROM OLD.id
                    OR NEW.company_id IS DISTINCT FROM OLD.company_id
                    OR NEW.form_code IS DISTINCT FROM OLD.form_code
                    OR NEW.form_number IS DISTINCT FROM OLD.form_number
@@ -261,7 +263,8 @@ def upgrade() -> None:
                  WHERE f.filing_status = 'VERIFIED_FILED'
                    AND f.filing_evidence_document_id = OLD.id
             ) AND (
-                NEW.company_id IS DISTINCT FROM OLD.company_id
+                NEW.id IS DISTINCT FROM OLD.id
+                OR NEW.company_id IS DISTINCT FROM OLD.company_id
                 OR NEW.document_type IS DISTINCT FROM OLD.document_type
                 OR NEW.is_active IS DISTINCT FROM OLD.is_active
                 OR NEW.s3_key IS DISTINCT FROM OLD.s3_key
