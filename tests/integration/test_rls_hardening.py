@@ -1518,6 +1518,13 @@ async def test_verified_rjsc_filing_and_receipt_are_immutable_through_runtime_ro
                 {"filing_id": reported_filing.id},
             )
 
+    with pytest.raises(DBAPIError, match="immutable"):
+        async with db.begin_nested():
+            await db.execute(
+                text("UPDATE public.documents SET title = :title WHERE id = :document_id"),
+                {"title": "Altered receipt metadata", "document_id": document_id},
+            )
+
     with pytest.raises(DBAPIError, match="cannot be deleted|permission denied"):
         async with db.begin_nested():
             await db.execute(
