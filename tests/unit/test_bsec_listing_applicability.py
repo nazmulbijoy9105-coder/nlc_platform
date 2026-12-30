@@ -3,8 +3,6 @@ from datetime import date
 from app.rule_engine.engine import (
     CompanyProfile,
     NLCRuleEngine,
-    RuleState,
-    Severity,
 )
 
 
