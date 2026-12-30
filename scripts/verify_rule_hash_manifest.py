@@ -131,5 +131,5 @@ check("source hashes equal mapped source-register digests",
 check("source URIs equal mapped source-register URLs",
       not bad_uris, f"bad={bad_uris[:5]}")
 
-print("\\nFAILURES:", FAIL)
+print("\nFAILURES:", FAIL)
 sys.exit(1 if FAIL else 0)
