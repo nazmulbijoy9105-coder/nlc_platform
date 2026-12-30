@@ -1045,6 +1045,15 @@ def persisted_scoring_guard_complete(company) -> bool:
             authority = proposition.authority
             adjudication = proposition.adjudication
             reviewer_id = adjudication.get("reviewer_id")
+            # These runtime markers may only be set by the trusted persisted
+            # approval/CI-evidence loader after verifying reviewer approval and
+            # the CI-origin logic-test record. JSON supplied by a client is not
+            # a trusted attestation.
+            if (
+                adjudication.get("_runtime_scoring_guard_approval_verified") is not True
+                or adjudication.get("_runtime_ci_logic_tests_verified") is not True
+            ):
+                return False
             source_support_attested = (
                 adjudication.get("source_support_attested") is True
             )
