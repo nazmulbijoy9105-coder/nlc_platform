@@ -13,7 +13,7 @@ def sample():
     rule = {
         "rule_id": "R001",
         "rule_text": "Synthetic test proposition only",
-        "logic": "synthetic-build-sha256",
+        "logic": "b" * 64,
         "effective_from": "2025-01-01",
         "effective_to": "2026-01-01",
         "sources": [{
@@ -22,6 +22,8 @@ def sample():
             "reviewer": "Counsel",
             "supports_conclusion": True,
             "source_sha256": "a" * 64,
+            "version": "synthetic-v1",
+            "applicability": {"company_type": "PRIVATE_LIMITED"},
         }],
         "legal_analysis": "Synthetic test only; not a legal conclusion",
         "approval": {"status": "APPROVED", "reviewer": "Counsel"},
@@ -29,7 +31,7 @@ def sample():
     digest = canonical_hash(rule)
     rule["approval"]["hash"] = digest
     rule["logic_tests"] = [
-        {"type": case_type, "passed": True, "hash": digest}
+        {"type": case_type, "passed": True, "hash": digest, "ci_run_id": "12345", "ci_commit_sha": "c" * 40, "logic_build_sha256": rule["logic"]}
         for case_type in sorted(REQUIRED_CASES)
     ]
     return rule
