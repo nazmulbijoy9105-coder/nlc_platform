@@ -34,6 +34,7 @@ def sample():
         "required_evidence_roles": [],
         "event_date_mapping": {"status": "RESOLVED"},
         "selected_version_id": "synthetic-v1",
+        "catalogue_rule_version": "test-catalogue-v1",
         "approval": {"status": "APPROVED", "reviewer": "Counsel"},
     }
     digest = canonical_hash(rule)
