@@ -40,17 +40,31 @@ def upgrade() -> None:
                 RETURN OLD;
             END IF;
 
-            IF TG_OP = 'UPDATE'
-               AND OLD.filing_status IN ('REPORTED_FILED', 'VERIFIED_FILED')
-               AND (
-                   NEW.company_id IS DISTINCT FROM OLD.company_id
-                   OR NEW.form_code IS DISTINCT FROM OLD.form_code
-                   OR NEW.form_number IS DISTINCT FROM OLD.form_number
-                   OR NEW.form_name IS DISTINCT FROM OLD.form_name
-                   OR NEW.section_reference IS DISTINCT FROM OLD.section_reference
-               ) THEN
-                RAISE EXCEPTION 'Reported RJSC filing identity is immutable'
-                    USING ERRCODE = '55000';
+            IF TG_OP = 'UPDATE' AND OLD.filing_status = 'REPORTED_FILED' THEN
+                IF NEW.filing_status NOT IN ('REPORTED_FILED', 'VERIFIED_FILED') THEN
+                    RAISE EXCEPTION 'A reported RJSC filing can only transition to verified'
+                        USING ERRCODE = '55000';
+                END IF;
+                IF (
+                    NEW.company_id IS DISTINCT FROM OLD.company_id
+                    OR NEW.form_code IS DISTINCT FROM OLD.form_code
+                    OR NEW.form_number IS DISTINCT FROM OLD.form_number
+                    OR NEW.form_name IS DISTINCT FROM OLD.form_name
+                    OR NEW.section_reference IS DISTINCT FROM OLD.section_reference
+                    OR NEW.related_rule_id IS DISTINCT FROM OLD.related_rule_id
+                    OR NEW.due_date IS DISTINCT FROM OLD.due_date
+                    OR NEW.legacy_unverified_due_date IS DISTINCT FROM OLD.legacy_unverified_due_date
+                    OR NEW.legacy_unverified_filing_status IS DISTINCT FROM OLD.legacy_unverified_filing_status
+                    OR NEW.filed_date IS DISTINCT FROM OLD.filed_date
+                    OR NEW.rjsc_receipt_number IS DISTINCT FROM OLD.rjsc_receipt_number
+                    OR NEW.rjsc_acknowledgment_number IS DISTINCT FROM OLD.rjsc_acknowledgment_number
+                    OR NEW.filed_by IS DISTINCT FROM OLD.filed_by
+                    OR NEW.notes IS DISTINCT FROM OLD.notes
+                    OR NEW.financial_year IS DISTINCT FROM OLD.financial_year
+                ) THEN
+                    RAISE EXCEPTION 'Reported RJSC filing data and reporter provenance are immutable'
+                        USING ERRCODE = '55000';
+                END IF;
             END IF;
 
             IF TG_OP = 'UPDATE' AND OLD.filing_status = 'VERIFIED_FILED' THEN
@@ -73,6 +87,27 @@ def upgrade() -> None:
                 RETURN NEW;
             END IF;
 
+            IF NEW.filing_status IN ('REPORTED_FILED', 'VERIFIED_FILED') THEN
+                IF NEW.filed_by IS NULL THEN
+                    RAISE EXCEPTION 'A reported RJSC filing requires a recorded reporter identity'
+                        USING ERRCODE = '23514';
+                END IF;
+                SELECT u.is_active
+                  INTO reporter_active
+                  FROM public.users AS u
+                 WHERE u.id = NEW.filed_by;
+                IF NOT FOUND OR reporter_active IS NOT TRUE THEN
+                    RAISE EXCEPTION 'RJSC filing reporter must be an active user'
+                        USING ERRCODE = '23514';
+                END IF;
+                IF session_user = 'nlc_app_role'
+                   AND public.nlc_current_user_principal() IS DISTINCT FROM 'ADMIN'
+                   AND NEW.filed_by::uuid IS DISTINCT FROM public.nlc_current_user_id() THEN
+                    RAISE EXCEPTION 'RJSC filing reporter must match the signed runtime actor'
+                        USING ERRCODE = '42501';
+                END IF;
+            END IF;
+
             IF NEW.filing_status = 'VERIFIED_FILED' THEN
                 IF NEW.filed_by IS NULL THEN
                     RAISE EXCEPTION 'A verified RJSC filing requires a recorded reporter identity'
@@ -88,15 +123,6 @@ def upgrade() -> None:
                 END IF;
                 IF NEW.filed_by = NEW.filing_verified_by THEN
                     RAISE EXCEPTION 'RJSC filing reporter and verifier must be different users'
-                        USING ERRCODE = '23514';
-                END IF;
-
-                SELECT u.is_active
-                  INTO reporter_active
-                  FROM public.users AS u
-                 WHERE u.id = NEW.filed_by;
-                IF NOT FOUND OR reporter_active IS NOT TRUE THEN
-                    RAISE EXCEPTION 'RJSC filing reporter must be an active user'
                         USING ERRCODE = '23514';
                 END IF;
 
@@ -182,11 +208,7 @@ def upgrade() -> None:
 
     op.execute("""
         CREATE TRIGGER trg_rjsc_filing_verification_integrity
-        BEFORE INSERT OR UPDATE OF
-            company_id, form_code, form_number, form_name, section_reference,
-            filing_status, filed_by, filed_date, rjsc_receipt_number,
-            filing_evidence_document_id, filing_evidence_sha256,
-            filing_verified_at, filing_verified_by
+        BEFORE INSERT OR UPDATE
         ON public.rjsc_form_filings
         FOR EACH ROW
         EXECUTE FUNCTION public.enforce_rjsc_filing_verification();
@@ -210,6 +232,19 @@ def upgrade() -> None:
         SET search_path = pg_catalog, public
         AS $nlc$
         BEGIN
+            IF TG_OP = 'DELETE' THEN
+                IF EXISTS (
+                    SELECT 1
+                      FROM public.rjsc_form_filings AS f
+                     WHERE f.filing_status = 'VERIFIED_FILED'
+                       AND f.filing_evidence_document_id = OLD.id
+                ) THEN
+                    RAISE EXCEPTION 'A receipt document bound to a verified RJSC filing cannot be deleted'
+                        USING ERRCODE = '55000';
+                END IF;
+                RETURN OLD;
+            END IF;
+
             IF EXISTS (
                 SELECT 1
                   FROM public.rjsc_form_filings AS f
@@ -241,6 +276,13 @@ def upgrade() -> None:
             company_id, document_type, is_active, s3_key, file_size_bytes,
             checksum_sha256, ai_generated, human_approved, approved_by, approved_at
         ON public.documents
+        FOR EACH ROW
+        EXECUTE FUNCTION public.prevent_verified_rjsc_evidence_mutation();
+    """)
+
+    op.execute("""
+        CREATE TRIGGER trg_prevent_verified_rjsc_evidence_delete
+        BEFORE DELETE ON public.documents
         FOR EACH ROW
         EXECUTE FUNCTION public.prevent_verified_rjsc_evidence_mutation();
     """)
