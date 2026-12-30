@@ -1303,11 +1303,9 @@ class TestSection150Applicability:
             }),
         )
         output = rule_engine.evaluate(profile)
-        assert_flag_triggered(output, "INC-007")
-        flag = next(f for f in output.flags if f.rule_id == "INC-007")
-        assert flag.severity == Severity.NOT_EVALUATED
-        assert flag.score_impact == 0
-        assert not flag.is_black_override
+        # Public-company Section 150 matters are outside the RJSC private-
+        # limited product and must not appear in its customer-facing result.
+        assert_flag_not_triggered(output, "INC-007")
 
 
 class TestInsolvencyRules:
@@ -1881,17 +1879,21 @@ class TestUntestedRules:
     def test_ESC005_triggers(self, rule_engine, build_profile):
         assert_flag_triggered(rule_engine.evaluate(build_profile(investigation_order=True)), "ESC-005")
 
-    def test_BSEC001_triggers(self, rule_engine, build_profile):
-        assert_flag_triggered(rule_engine.evaluate(build_profile(company_type="PUBLIC_LIMITED", bsec_listed=True, bsec_quarterly_report_filed=False)), "BSEC-001")
+    def test_BSEC001_excluded_from_rjsc_private_limited_output(self, rule_engine, build_profile):
+        output = rule_engine.evaluate(build_profile(company_type="PUBLIC_LIMITED", bsec_listed=True, bsec_quarterly_report_filed=False))
+        assert not any(flag.rule_id == "BSEC-001" for flag in output.flags)
 
-    def test_BSEC002_triggers(self, rule_engine, build_profile):
-        assert_flag_triggered(rule_engine.evaluate(build_profile(company_type="PUBLIC_LIMITED", bsec_listed=True, cg_certificate_obtained=False)), "BSEC-002")
+    def test_BSEC002_excluded_from_rjsc_private_limited_output(self, rule_engine, build_profile):
+        output = rule_engine.evaluate(build_profile(company_type="PUBLIC_LIMITED", bsec_listed=True, cg_certificate_obtained=False))
+        assert not any(flag.rule_id == "BSEC-002" for flag in output.flags)
 
-    def test_BSEC003_triggers(self, rule_engine, build_profile):
-        assert_flag_triggered(rule_engine.evaluate(build_profile(company_type="PUBLIC_LIMITED", bsec_listed=True, board_independent_director=False)), "BSEC-003")
+    def test_BSEC003_excluded_from_rjsc_private_limited_output(self, rule_engine, build_profile):
+        output = rule_engine.evaluate(build_profile(company_type="PUBLIC_LIMITED", bsec_listed=True, board_independent_director=False))
+        assert not any(flag.rule_id == "BSEC-003" for flag in output.flags)
 
-    def test_BSEC004_triggers(self, rule_engine, build_profile):
-        assert_flag_triggered(rule_engine.evaluate(build_profile(company_type="PUBLIC_LIMITED", bsec_listed=True, audit_committee_established=False)), "BSEC-004")
+    def test_BSEC004_excluded_from_rjsc_private_limited_output(self, rule_engine, build_profile):
+        output = rule_engine.evaluate(build_profile(company_type="PUBLIC_LIMITED", bsec_listed=True, audit_committee_established=False))
+        assert not any(flag.rule_id == "BSEC-004" for flag in output.flags)
 
     def test_FX001_triggers(self, rule_engine, build_profile):
         assert_flag_triggered(rule_engine.evaluate(build_profile(foreign_exchange_violation=True)), "FX-001")
