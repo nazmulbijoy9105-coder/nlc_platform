@@ -122,6 +122,12 @@ def assess_rule(
             if isinstance(case, Mapping)
             and case.get("passed") is True
             and case.get("hash") == current_hash
+            and isinstance(case.get("ci_run_id"), str)
+            and case["ci_run_id"].strip()
+            and isinstance(case.get("ci_commit_sha"), str)
+            and len(case["ci_commit_sha"]) == 40
+            and all(char in "0123456789abcdefABCDEF" for char in case["ci_commit_sha"])
+            and case.get("logic_build_sha256") == rule.get("logic")
         }
         if not REQUIRED_CASES.issubset(passed):
             return _blocked(rule_id, "Missing passing hash-bound logic tests")
@@ -144,6 +150,10 @@ def assess_rule(
                 and isinstance(source_digest, str)
                 and len(source_digest) == _SHA256_LENGTH
                 and all(char in "0123456789abcdefABCDEF" for char in source_digest)
+                and isinstance(source.get("version"), str)
+                and source["version"].strip()
+                and isinstance(source.get("applicability"), Mapping)
+                and bool(source.get("applicability"))
             ):
                 return _blocked(rule_id, "Unreconciled or unauthenticated source evidence")
 
