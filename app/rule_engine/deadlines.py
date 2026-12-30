@@ -382,8 +382,17 @@ def deadline_due_date_for_rule(
     return deadline_due_date(definition, event_date, timezone=timezone)
 
 
-def active_deadline_table_hash() -> str:
-    """Hash the exact immutable deadline snapshot currently used by evaluation."""
+def active_deadline_table_hash(
+    definitions: Iterable[DeadlineDefinition] | None = None,
+) -> str:
+    """Hash the exact immutable deadline snapshot currently used by evaluation.
+
+    When `definitions` is explicitly provided, hashes those directly. This is
+    used by request-local callers to hash the exact snapshot they evaluated,
+    without reading process-wide state that a concurrent request could swap.
+    """
+    if definitions is not None:
+        return deadline_table_hash(definitions)
     return deadline_table_hash(_current_deadline_definitions())
 
 

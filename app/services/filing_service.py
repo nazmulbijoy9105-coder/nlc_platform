@@ -94,13 +94,13 @@ class AGMService(BaseService[AGM]):
             is_default = True
             delay_days = (date.today() - agm_deadline).days
 
-        # Notice check
-        if agm_held and notice_sent_date and agm_date:
-            days_notice = (agm_date - notice_sent_date).days
-            if days_notice < 21:
-                notice_defective = True
-            if days_notice < 0:
-                notice_missing = True
+        # Record the raw interval only. A date difference by itself does not
+        # establish a legal notice defect: section 85(1)(a) permits shorter
+        # notice with the required written consent. The legacy booleans are
+        # not evidence and are deliberately reset; AGM-003/004 consume the
+        # independently verified consent facts and the dated notice record.
+        notice_defective = False
+        notice_missing = False
 
         # Quorum is UNKNOWN unless both attendance and the applicable
         # Articles/statutory basis have been established. Never infer a

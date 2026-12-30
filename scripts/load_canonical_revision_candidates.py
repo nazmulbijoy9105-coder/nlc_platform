@@ -36,7 +36,7 @@ PROJECT_ID = "winter-river-11333171"
 PRODUCTION_BRANCH_ID = "br-shy-dew-biwey3yz"
 REHEARSAL_PARENT_BRANCH_ID = "br-sweet-grass-bi0r2b5e"
 EXPECTED_CONFIRMATION = "LOAD_85_CANDIDATE_RECORDS"
-EXPECTED_REVISION = "0148_director_event_date_provenance"
+EXPECTED_REVISION = "0151_deadline_provenance_catalog_read"
 EXPECTED_NAMESPACE = "NLC_STATIC_STATUTORY_REGISTRY"
 SOURCE_PATH = "canonical_architecture/statutory_rules.py"
 

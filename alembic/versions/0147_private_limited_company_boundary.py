@@ -142,6 +142,7 @@ def upgrade() -> None:
         "AND private_company_formation_minimum_verified "
         "AND private_company_opc_exclusion_evidence_ref IS NOT NULL "
         "AND btrim(private_company_opc_exclusion_evidence_ref) <> '' "
+        "AND private_company_member_count IS NOT NULL "
         "AND private_company_member_count BETWEEN 1 AND 50 "
         "AND private_company_member_limit_evidence_ref IS NOT NULL "
         "AND btrim(private_company_member_limit_evidence_ref) <> '' "

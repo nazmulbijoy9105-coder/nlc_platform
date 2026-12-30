@@ -18,18 +18,25 @@ _TABLES = (
 @pytest.mark.asyncio
 async def test_legal_provenance_tables_are_append_only_and_least_privilege(db):
     expected_policies = {
-        "legal_sources": {"legal_sources_read_policy", "legal_sources_insert_policy"},
+        "legal_sources": {
+            "legal_sources_read_policy",
+            "legal_sources_insert_policy",
+            "legal_sources_catalog_read_policy",
+        },
         "legal_rule_source_mappings": {
             "legal_rule_source_mappings_read_policy",
             "legal_rule_source_mappings_insert_policy",
+            "legal_rule_source_mappings_catalog_read_policy",
         },
         "legal_deadline_definitions": {
             "legal_deadline_definitions_read_policy",
             "legal_deadline_definitions_insert_policy",
+            "legal_deadline_definitions_catalog_read_policy",
         },
         "legal_rule_release_events": {
             "legal_rule_release_events_read_policy",
             "legal_rule_release_events_insert_policy",
+            "legal_rule_release_events_catalog_read_policy",
         },
     }
     for table in _TABLES:
@@ -57,6 +64,13 @@ async def test_legal_provenance_tables_are_append_only_and_least_privilege(db):
         assert policies[f"{table}_read_policy"][1] == "SELECT"
         assert "nlc_current_user_context_valid" in (
             policies[f"{table}_read_policy"][2] or ""
+        )
+        assert policies[f"{table}_catalog_read_policy"][1] == "SELECT"
+        assert "nlc_current_user_context_valid" in (
+            policies[f"{table}_catalog_read_policy"][2] or ""
+        )
+        assert "CATALOG" in (
+            policies[f"{table}_catalog_read_policy"][2] or ""
         )
         assert policies[f"{table}_insert_policy"][1] == "INSERT"
         assert "nlc_current_user_is_super_admin" in (

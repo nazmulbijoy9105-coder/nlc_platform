@@ -155,6 +155,18 @@ def main() -> int:
     }
     if not product_rule_ids:
         raise SystemExit("RJSC scope registry has no IN_SCOPE_RJSC rules; refusing source gate")
+    register_rule_ids = {
+        row.get("rule_id") for row in register.get("rules", [])
+        if isinstance(row, dict) and row.get("rule_id")
+    }
+    if not register_rule_ids:
+        raise SystemExit("85-rule register contains no rule_ids; refusing source gate")
+    unknown_scope_ids = product_rule_ids - register_rule_ids
+    if unknown_scope_ids:
+        raise SystemExit(
+            f"RJSC scope registry references rule_ids absent from the 85-rule register: "
+            f"{sorted(unknown_scope_ids)}"
+        )
     args.out.mkdir(parents=True, exist_ok=True)
     candidates = source_candidates(register)
     for item in candidates:

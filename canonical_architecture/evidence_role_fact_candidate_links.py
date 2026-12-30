@@ -47,6 +47,17 @@ EVIDENCE_ROLE_FACT_CANDIDATE_LINKS: dict[tuple[str, str], dict[str, Any]] = {
         "fact_keys": ["agm_scheduled", "agm_scheduled_date", "notice_sent_date", "short_notice_consent_obtained", "short_notice_consent_verified", "short_notice_consent_evidence_ref"],
         "rationale": "Notice existence and timing are represented by meeting schedule, notice service date and any verified short-notice consent.",
     },
+    ("AR-004", "SCHEDULE_X_FILED_COPY"): {
+        "fact_keys": [
+            "annual_return_filed",
+            "annual_return_content_complete",
+            "annual_return_signatory_certification_present",
+            "private_company_public_invitation_certificate_attached",
+            "annual_return_disclosed_member_count",
+            "private_company_excess_members_exclusion_certificate_attached",
+        ],
+        "rationale": "All Schedule X content assertions must be extracted from the same filed-return copy and tied to the same RJSC filing reference. The excess-member certificate is required only where the return discloses more than fifty members. These are candidate fact links, not legal approval.",
+    },
     ("AUD-001", "RULE_SPECIFIC_PRIMARY_EVIDENCE_REQUIRED"): {
         "fact_keys": ["first_auditor_appointed", "incorporation_date"],
         "rationale": "First auditor appointment status and incorporation date establish the event and one-calendar-month timing inputs; appointment date must be captured in the typed workflow where applicable.",

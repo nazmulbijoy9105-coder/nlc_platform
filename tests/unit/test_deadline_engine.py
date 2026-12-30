@@ -155,7 +155,7 @@ def test_calendar_month_deadline_handles_month_end_without_day_approximation():
 def test_pre_event_deadline_uses_negative_measurement_direction():
     definition = DeadlineDefinition(
         rule_id="AGM-003", form="NOTICE", anchor_event="agm_date",
-        deadline_days=21, statutory_section="Section 84",
+        deadline_days=21, statutory_section="Section 85(1)(a)",
         source_url="https://bdlaws.minlaw.gov.bd/act-788.html",
         scope="RJSC_PRIVATE_LTD", definition_version="candidate-before-event",
         enabled=True, source_sha256="c" * 64,

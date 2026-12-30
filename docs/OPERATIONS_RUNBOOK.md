@@ -17,7 +17,7 @@
 
 The selected Neon project is `winter-river-11333171`. Its default `production` branch is `br-shy-dew-biwey3yz`. A read-only inspection found nine tables only in `neon_auth`, with no `public.alembic_version` and no public NLC application tables. The designated staging parent is `br-sweet-grass-bi0r2b5e`; the isolated rehearsal branch is `br-bitter-snow-biwv3hzg`.
 
-**Do not point Render at the selected production branch or run production migrations yet.** Complete the fresh-install and 0144-to-0148 upgrade rehearsals, verify RLS and application/migration/audit role privileges, confirm deadline runtime activation, and establish a verified backup before any production cutover. The current integration CI and Neon rehearsals are pending; no production migration or deployment has been performed by this work.
+**Do not point Render at the selected production branch or run production migrations yet.** Complete the fresh-install and 0144-to-0151 upgrade rehearsals, verify RLS and application/migration/audit role privileges, confirm deadline runtime activation, and establish a verified backup before any production cutover. The current integration CI and Neon rehearsals are pending; no production migration or deployment has been performed by this work.
 
 ## Incident Response
 

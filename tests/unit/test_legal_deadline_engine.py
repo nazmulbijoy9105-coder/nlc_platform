@@ -69,6 +69,22 @@ def test_clear_days_always_excludes_trigger_day_once():
     ) == date(2026, 1, 12)
 
 
+def test_before_event_deadlines_support_calendar_and_clear_day_counting():
+    event = date(2026, 5, 31)
+    assert calculate_deadline(
+        rule(unit="DAYS", offset=21, deadline_direction="BEFORE_EVENT"),
+        trigger_date=event,
+        applicable=True,
+        trigger_evidence_verified=True,
+    ) == date(2026, 5, 10)
+    assert calculate_deadline(
+        rule(unit="CLEAR_DAYS", offset=21, deadline_direction="BEFORE_EVENT"),
+        trigger_date=event,
+        applicable=True,
+        trigger_evidence_verified=True,
+    ) == date(2026, 5, 9)
+
+
 def test_calendar_month_clamps_end_of_month():
     assert calculate_deadline(
         rule(unit="MONTHS", offset=1),
@@ -115,6 +131,7 @@ def test_rule_effective_interval_is_enforced():
         {"offset": -1},
         {"unit": "FORTNIGHTS"},
         {"adjustment": "AUTOMATIC"},
+        {"deadline_direction": "SIDEWAYS"},
         {"effective_from": date(2026, 1, 1), "effective_to": date(2025, 12, 31)},
     ],
 )

@@ -103,6 +103,51 @@ def test_agm003_overlapping_historical_versions_are_not_guessed():
         assert deadline_due_date_for_rule("AGM-003", date(2021, 1, 1)) is None
 
 
+def test_agm_notice_defect_is_review_only_until_counsel_approval():
+    definition = _notice_version(
+        effective_from=date(2020, 11, 26),
+        effective_to=None,
+        days=21,
+        source_url="https://example.invalid/test-only-notice",
+    )
+    engine = NLCRuleEngine(today=date(2026, 5, 15))
+    engine._catalogue_binding_required = False
+    company = CompanyProfile(
+        company_id="agm-short-notice-review",
+        company_name="AGM short notice review test",
+        agm_scheduled_date=date(2026, 5, 31),
+        notice_sent_date=date(2026, 5, 14),
+        short_notice_consent_obtained=False,
+        short_notice_consent_verified=True,
+        short_notice_consent_evidence_ref="evidence://test/verified-no-consent",
+        verified_fact_keys=frozenset({
+            "agm_scheduled_date",
+            "notice_sent_date",
+            "short_notice_consent_obtained",
+        }),
+        verified_fact_context={
+            key: {
+                "document_id": "agm-notice-pack-2026",
+                "source_reference": "RJSC-AGM-2026-01",
+            }
+            for key in (
+                "agm_scheduled_date",
+                "notice_sent_date",
+                "short_notice_consent_obtained",
+            )
+        },
+    )
+    with use_deadline_registry((definition,)):
+        engine._run_agm_rules(company)
+
+    flag = next(flag for flag in engine._flags if flag.rule_id == "AGM-003")
+    assert flag.flag_code == "AGM_NOTICE_DEFECTIVE"
+    assert flag.state.value == "REQUIRES_LAWYER_JUDGMENT"
+    assert flag.eval_state == "REQUIRES_LAWYER_JUDGMENT"
+    assert flag.severity.value == "NOT_EVALUATED"
+    assert flag.score_impact == 0
+
+
 def test_agm_notice_checks_verified_facts_without_court_order():
     definition = _notice_version(
         effective_from=date(2020, 11, 26),
