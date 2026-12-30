@@ -48,3 +48,55 @@ def test_hash_manifest_generator_check_and_verifier_are_read_only_gates():
         check=False,
     )
     assert verified.returncode == 0, verified.stdout + verified.stderr
+
+
+def test_source_artifact_verifier_uses_registered_shared_paths(tmp_path):
+    import hashlib
+
+    from scripts.verify_instrument_hashes import verify_sources
+
+    payload = b"captured source bytes"
+    artifact = tmp_path / "artifacts" / "companies-act.html"
+    artifact.parent.mkdir(parents=True)
+    artifact.write_bytes(payload)
+    register = {
+        "sources": [{
+            "source_id": "COMPANIES_ACT",
+            "sha256": hashlib.sha256(payload).hexdigest(),
+            "bytes": len(payload),
+            "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+            "artifact_path": "artifacts/companies-act.html",
+        }],
+        "latest_capture": {"failed_source_records": []},
+    }
+
+    verified, errors, unresolved = verify_sources(register, tmp_path)
+    assert verified == 1
+    assert not errors
+    assert not unresolved
+
+
+def test_source_artifact_verifier_rejects_path_escape_and_keeps_capture_gap(tmp_path):
+    from scripts.verify_instrument_hashes import verify_sources
+
+    register = {
+        "sources": [{
+            "source_id": "BAD_PATH",
+            "sha256": "a" * 64,
+            "bytes": 1,
+            "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+            "artifact_path": "../outside.pdf",
+        }],
+        "latest_capture": {
+            "failed_source_records": [{
+                "source_id": "INC006_GUIDELINE",
+                "status": "DOWNLOAD_FAILED",
+                "url": "https://www.bida.gov.bd/storage/app/media/pdf/Guideline2023.pdf",
+            }]
+        },
+    }
+
+    verified, errors, unresolved = verify_sources(register, tmp_path)
+    assert verified == 0
+    assert any("unsafe artifact_path" in error for error in errors)
+    assert any("DOWNLOAD_FAILED" in gap for gap in unresolved)
