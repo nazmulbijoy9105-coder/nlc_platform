@@ -49,6 +49,7 @@ def test_product_allowlisted_black_override_requires_explicit_override_authorisa
         engine_module, "AUTHORIZED_BLACK_OVERRIDE_RULE_IDS", frozenset({"AGM-001"})
     )
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda: True)
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
     result = NLCRuleEngine(today=date(2026, 11, 5))._calculate_score(
         [_engine_flag()], CompanyProfile(company_id="x", company_name="Test")
@@ -83,6 +84,7 @@ def test_service_score_reconciliation_withholds_unverified_product_rule(monkeypa
 
 def test_pdf_score_reconciliation_ignores_rule_outside_product_allowlist(monkeypatch):
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda: True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(report_module, "SCORE_DEDUCTION_RULE_IDS", frozenset({"AGM-001"}))
@@ -130,6 +132,7 @@ def test_release_switch_without_product_rules_does_not_release_a_score(monkeypat
 
 def test_pdf_requires_explicit_authorisation_for_black_override(monkeypatch):
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda: True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(report_module, "AUTHORIZED_BLACK_OVERRIDE_RULE_IDS", frozenset())
@@ -154,6 +157,7 @@ def test_pdf_requires_explicit_authorisation_for_black_override(monkeypatch):
 
 def test_product_release_scores_only_source_verified_product_findings(monkeypatch):
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda: True)
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
     result = NLCRuleEngine(today=date(2026, 11, 5))._calculate_score(
@@ -221,6 +225,7 @@ def test_product_owner_black_override_is_withheld_without_source_verification(mo
 
 def test_pdf_html_is_unsigned_and_discloses_optional_lawyer_review_when_scoring_is_released(monkeypatch):
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda: True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
     company = SimpleNamespace(
@@ -268,6 +273,7 @@ def test_pdf_reconciliation_requires_active_explicit_violation(monkeypatch):
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(report_module, "SCORE_DEDUCTION_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda: True)
     confirmed = SimpleNamespace(
         rule_id="AGM-001",
         evaluation_state="VIOLATION",

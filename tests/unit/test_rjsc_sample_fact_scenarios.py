@@ -65,6 +65,14 @@ def test_sample_b_unanimous_verified_short_notice_consent_is_not_defective():
         short_notice_consent_obtained=True,
         short_notice_consent_verified=True,
         short_notice_consent_evidence_ref="fixture://all-member-consents",
+        verified_fact_keys=frozenset({
+            "agm_scheduled_date", "notice_sent_date", "short_notice_consent_obtained"
+        }),
+        verified_fact_context={
+            "agm_scheduled_date": {"document_id": "fixture://agm-notice"},
+            "notice_sent_date": {"document_id": "fixture://agm-notice"},
+            "short_notice_consent_obtained": {"document_id": "fixture://all-member-consents"},
+        },
     )
     assert _by_rule(_flags(profile), "AGM-003") == []
 

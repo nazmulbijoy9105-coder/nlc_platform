@@ -181,9 +181,12 @@ def evaluation_run_integrity_problems(run: Any) -> list[str]:
                             item.get("scope_class") != "PARTIAL"
                             or item.get("outcome_state") not in {"NOT_EVALUATED", "REQUIRES_LEGAL_REVIEW"}
                             or item.get("applicability_status") != "UNKNOWN"
-                            or item.get("identity_conflicts")
+                            or item.get("identity_conflicts") != []
                             or any(
-                                finding.get("scope") != "PARTIAL"
+                                set(finding) != {
+                                    "scope", "evaluation_state", "reason", "description"
+                                }
+                                or finding.get("scope") != "PARTIAL"
                                 or finding.get("evaluation_state") != "REQUIRES_LEGAL_REVIEW"
                                 or finding.get("reason") != "PARTIAL_SCOPE_NON_SCORING"
                                 for finding in findings

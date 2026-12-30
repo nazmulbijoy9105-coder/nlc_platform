@@ -20,15 +20,10 @@ def _flags(output, rule_id):
     return [flag for flag in output.flags if flag.rule_id == rule_id]
 
 
-def test_public_company_with_unknown_listing_status_does_not_silently_skip_bsec():
+def test_public_company_is_rejected_by_the_private_limited_rjsc_product():
     output = _evaluate(company_type="PUBLIC_LIMITED", bsec_listed=None)
-    for rule_id in ("BSEC-001", "BSEC-002", "BSEC-003", "BSEC-004"):
-        findings = _flags(output, rule_id)
-        assert len(findings) == 1
-        assert findings[0].flag_code == "BSEC_LISTED_ISSUER_APPLICABILITY_UNKNOWN"
-        assert findings[0].severity == Severity.NOT_EVALUATED
-        assert findings[0].eval_state == "UNKNOWN"
-        assert findings[0].score_impact == 0
+    assert not any(flag.rule_id.startswith("BSEC-") for flag in output.flags)
+    assert output.score_breakdown.final_score is None
 
 
 def test_private_company_is_not_given_listed_issuer_bsec_findings():
@@ -41,7 +36,7 @@ def test_public_company_confirmed_unlisted_is_not_subject_to_listed_issuer_code(
     assert not any(flag.rule_id.startswith("BSEC-") for flag in output.flags)
 
 
-def test_listed_public_company_with_missing_condition_status_gets_review_not_breach():
+def test_listed_public_company_is_outside_the_private_limited_rjsc_product():
     output = _evaluate(
         company_type="PUBLIC_LIMITED",
         bsec_listed=True,
@@ -50,12 +45,8 @@ def test_listed_public_company_with_missing_condition_status_gets_review_not_bre
         board_independent_director=None,
         audit_committee_established=None,
     )
-    for rule_id in ("BSEC-001", "BSEC-002", "BSEC-003", "BSEC-004"):
-        findings = _flags(output, rule_id)
-        assert len(findings) == 1
-        assert findings[0].severity == Severity.NOT_EVALUATED
-        assert findings[0].eval_state == "UNKNOWN"
-        assert findings[0].score_impact == 0
+    assert not any(flag.rule_id.startswith("BSEC-") for flag in output.flags)
+    assert output.score_breakdown.final_score is None
 
 
 def test_labour_licence_scope_is_unknown_regardless_of_manufacturing_status():

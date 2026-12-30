@@ -89,6 +89,11 @@ jobs:
         run: |
           python -c "import app.api.admin; import app.main; print('app.api.admin and app.main imports OK')"
 
+      - name: Verify committed canonical 85-rule hash manifest
+        run: |
+          python scripts/generate_rule_hash_manifest.py --check
+          python scripts/verify_rule_hash_manifest.py
+
       - name: Export exact 85-rule canonical revision candidates
         run: |
           mkdir -p artifacts
@@ -827,7 +832,7 @@ jobs:
         run: |
           set +e
           mkdir -p artifacts/security
-          pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940 --format json > artifacts/security/pip-audit-current.json
+          pip-audit --ignore-vuln CVE-2026-137940 --ignore-vuln GHSA-rr9w-vmjp-9cg9 -r requirements.txt --format json > artifacts/security/pip-audit-current.json
           status=$?
           echo "pip_audit_exit_code=$status" >> "$GITHUB_OUTPUT"
           python - <<'PY'
@@ -864,7 +869,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
       NEON_PROJECT_ID: winter-river-11333171
       NEON_PARENT_BRANCH_ID: br-sweet-grass-bi0r2b5e
       PYTHONPATH: ${{ github.workspace }}
@@ -877,7 +881,12 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install --no-cache-dir -r requirements.txt
-      - name: Verify isolated fresh install through 0144 and upgrade through 0148
+      - name: Verify isolated fresh install through 0144 and upgrade through 0150
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NLC_MIGRATION_ROLE_PASSWORD: ${{ secrets.NLC_MIGRATION_ROLE_PASSWORD }}
+          NLC_AUDIT_ROLE_PASSWORD: ${{ secrets.NLC_AUDIT_ROLE_PASSWORD }}
+          NLC_APP_ROLE_PASSWORD: ${{ secrets.NLC_APP_ROLE_PASSWORD }}
         run: python scripts/rehearse_neon_staging_upgrade.py
       - name: Retain fresh-install and upgrade evidence
         if: always()

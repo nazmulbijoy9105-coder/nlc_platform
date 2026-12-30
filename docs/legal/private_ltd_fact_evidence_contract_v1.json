@@ -1,0 +1,85 @@
+{
+  "contract_version": "v1",
+  "entity_type": "PRIVATE_LIMITED",
+  "jurisdiction": "BD",
+  "statute": "Companies Act 1994 (Act XVIII of 1994)",
+  "missing_fact_policy": "NOT_EVALUATED",
+  "domains": {
+    "2.1_incorporation_and_constitutional": {
+      "rules": ["INC-001"],
+      "facts": [
+        {"fact_key": "incorporation_certificate_present",        "required_for": "INC-001", "evidence_type": "RJSC certificate PDF",              "verification_source": "RJSC register",          "missing_outcome": "NOT_EVALUATED"},
+        {"fact_key": "memorandum_subscribers_count",             "required_for": "INC-001", "evidence_type": "Memorandum scan",                  "verification_source": "Subscriber signatures",  "missing_outcome": "NOT_EVALUATED"},
+        {"fact_key": "memorandum_witnessed_by_two",              "required_for": "INC-001", "evidence_type": "Memorandum attestation page",      "verification_source": "Witness signatures",     "missing_outcome": "NOT_EVALUATED"},
+        {"fact_key": "name_not_deceptively_similar",             "required_for": "INC-001", "evidence_type": "RJSC name clearance / search report", "verification_source": "RJSC name search",    "missing_outcome": "NOT_EVALUATED"},
+        {"fact_key": "articles_adopted",                         "required_for": "INC-001", "evidence_type": "Articles of Association",          "verification_source": "Board/shareholder resolution", "missing_outcome": "NOT_EVALUATED"},
+        {"fact_key": "registered_office_address",                "required_for": "INC-001", "evidence_type": "RJSC Form I / address proof",      "verification_source": "RJSC filing",            "missing_outcome": "NOT_EVALUATED"}
+      ]
+    },
+    "2.2_directors_and_officers": {
+      "rules": ["DIR-001", "DIR-002", "DIR-003"],
+      "facts": [
+        {"fact_key": "director_count_minimum",       "required_for": "DIR-001", "evidence_type": "Form XII / register of directors",           "verification_source": "RJSC filing",         "missing_outcome": "NOT_EVALUATED"},
+        {"fact_key": "director_consent_obtained",    "required_for": "DIR-001", "evidence_type": "Form IX / consent letter",                   "verification_source": "Signed consent",      "missing_outcome": "NOT_EVALUATED"},
+        {"fact_key": "director_disqualification_check", "required_for": "DIR-001", "evidence_type": "Declaration of non-disqualification",     "verification_source": "Signed declaration",  "missing_outcome": "NOT_EVALUATED"},
+        {"fact_key": "managing_director_appointed",  "required_for": "DIR-002", "evidence_type": "Board resolution",                           "verification_source": "Minutes",             "missing_outcome": "NOT_EVALUATED"},
+        {"fact_key": "director_shareholding_disclosed", "required_for": "DIR-003", "evidence_type": "Register of directors' shareholdings",     "verification_source": "Statutory register",  "missing_outcome": "NOT_EVALUATED"}
+      ]
+    },
+    "2.3_share_capital_and_members": {
+      "rules": ["CAP-001", "CAP-002", "MEM-001", "ANN-001"],
+      "facts": [
+        {"fact_key": "authorised_capital_declared",           "required_for": "CAP-001", "evidence_type": "Memorandum / Form II",             "verification_source": "RJSC filing",              "missing_outcome": "NOT_EVALUATED"},
+        {"fact_key": "paid_up_capital_recorded",              "required_for": "CAP-001", "evidence_type": "Share allotment register",         "verification_source": "Bank statement / receipt", "missing_outcome": "NOT_EVALUATED"},
+        {"fact_key": "share_allotment_return_filed",          "required_for": "CAP-002", "evidence_type": "Form XVI",                          "verification_source": "RJSC filing within 60 days","missing_outcome": "NOT_EVALUATED"},
+        {"fact_key": "register_of_members_maintained",        "required_for": "MEM-001", "evidence_type": "Register of members",              "verification_source": "Statutory register",       "missing_outcome": "NOT_EVALUATED"},
+        {"fact_key": "annual_summary_schedule_x_filed",       "required_for": "ANN-001", "evidence_type": "Schedule X",                       "verification_source": "RJSC filing within 21 days of AGM", "missing_outcome": "NOT_EVALUATED"},
+        {"fact_key": "private_company_certificate_attached",  "required_for": "ANN-001", "evidence_type": "Director/officer certificate",     "verification_source": "Signed certificate",       "missing_outcome": "NOT_EVALUATED"},
+        {"fact_key": "no_public_invitation_declared",         "required_for": "ANN-001", "evidence_type": "S.36(4) certificate",              "verification_source": "Signed certificate",       "missing_outcome": "NOT_EVALUATED"}
+      ]
+    },
+    "2.4_meetings_and_resolutions": {
+      "rules": ["AGM-001", "MTG-001", "RES-001", "MTG-002"],
+      "facts": [
+        {"fact_key": "agm_held_within_statutory_period", "required_for": "AGM-001", "evidence_type": "AGM minutes / Form VII",       "verification_source": "Minutes + attendance",   "missing_outcome": "NOT_EVALUATED"},
+        {"fact_key": "agm_notice_14_days",               "required_for": "AGM-001", "evidence_type": "Notice copy",                  "verification_source": "Dispatch proof",         "missing_outcome": "NOT_EVALUATED"},
+        {"fact_key": "quorum_present_at_agm",             "required_for": "AGM-001", "evidence_type": "Attendance register",          "verification_source": "Signed register",        "missing_outcome": "NOT_EVALUATED"},
+        {"fact_key": "statutory_meeting_held",            "required_for": "MTG-001", "evidence_type": "Form VII / statutory report",  "verification_source": "RJSC filing",            "missing_outcome": "NOT_EVALUATED"},
+        {"fact_key": "special_resolution_filed_15_days",  "required_for": "RES-001", "evidence_type": "Form VIII",                    "verification_source": "RJSC filing",            "missing_outcome": "NOT_EVALUATED"},
+        {"fact_key": "minutes_signed_by_chairman",        "required_for": "MTG-002", "evidence_type": "Minute book",                  "verification_source": "Chairman signature",     "missing_outcome": "NOT_EVALUATED"}
+      ]
+    },
+    "2.5_accounts_and_audit": {
+      "rules": ["ACC-001", "ACC-002", "AUD-001", "RET-001"],
+      "facts": [
+        {"fact_key": "books_of_account_maintained",     "required_for": "ACC-001", "evidence_type": "Ledger / trial balance",       "verification_source": "Accounting system",   "missing_outcome": "NOT_EVALUATED"},
+        {"fact_key": "books_retained_12_years",         "required_for": "ACC-001", "evidence_type": "Retention policy / archive",   "verification_source": "System audit",        "missing_outcome": "NOT_EVALUATED"},
+        {"fact_key": "balance_sheet_prepared",          "required_for": "ACC-002", "evidence_type": "Signed balance sheet",         "verification_source": "Board approval",      "missing_outcome": "NOT_EVALUATED"},
+        {"fact_key": "profit_loss_prepared",            "required_for": "ACC-002", "evidence_type": "Signed P&L",                   "verification_source": "Board approval",      "missing_outcome": "NOT_EVALUATED"},
+        {"fact_key": "auditor_appointed_in_agm",        "required_for": "AUD-001", "evidence_type": "AGM resolution",               "verification_source": "Minutes",             "missing_outcome": "NOT_EVALUATED"},
+        {"fact_key": "auditor_remuneration_fixed",      "required_for": "AUD-001", "evidence_type": "AGM resolution",               "verification_source": "Minutes",             "missing_outcome": "NOT_EVALUATED"},
+        {"fact_key": "auditor_not_disqualified",        "required_for": "AUD-001", "evidence_type": "Declaration / ICAB check",     "verification_source": "ICAB register",       "missing_outcome": "NOT_EVALUATED"},
+        {"fact_key": "audited_accounts_filed_30_days",  "required_for": "RET-001", "evidence_type": "Form with RJSC receipt",       "verification_source": "RJSC filing",         "missing_outcome": "NOT_EVALUATED"},
+        {"fact_key": "board_report_attached",           "required_for": "ACC-002", "evidence_type": "Board report",                 "verification_source": "Signed report",       "missing_outcome": "NOT_EVALUATED"}
+      ]
+    },
+    "2.6_charges_borrowings_and_statutory_filings": {
+      "rules": ["CHG-001", "ANN-001"],
+      "facts": [
+        {"fact_key": "charge_created",                    "required_for": "CHG-001", "evidence_type": "Form XVIII",          "verification_source": "RJSC filing within 21 days", "missing_outcome": "NOT_EVALUATED"},
+        {"fact_key": "charge_registered_21_days",         "required_for": "CHG-001", "evidence_type": "RJSC acknowledgment", "verification_source": "RJSC register",              "missing_outcome": "NOT_EVALUATED"},
+        {"fact_key": "register_of_charges_maintained",    "required_for": "CHG-001", "evidence_type": "Statutory register",  "verification_source": "Company records",            "missing_outcome": "NOT_EVALUATED"},
+        {"fact_key": "annual_return_filed_21_days",       "required_for": "ANN-001", "evidence_type": "Schedule X",          "verification_source": "RJSC filing",                "missing_outcome": "NOT_EVALUATED"},
+        {"fact_key": "late_filing_fee_paid",              "required_for": "ANN-001", "evidence_type": "RJSC receipt",        "verification_source": "RJSC portal",                "missing_outcome": "NOT_EVALUATED"}
+      ]
+    },
+    "2.7_penalties_and_default_exposure": {
+      "rules": ["PEN-001"],
+      "facts": [
+        {"fact_key": "default_notice_received",     "required_for": "PEN-001", "evidence_type": "RJSC notice",        "verification_source": "RJSC correspondence", "missing_outcome": "NOT_EVALUATED"},
+        {"fact_key": "fine_paid",                    "required_for": "PEN-001", "evidence_type": "Treasury challan",   "verification_source": "Bank receipt",        "missing_outcome": "NOT_EVALUATED"},
+        {"fact_key": "officer_liability_exposure",   "required_for": "PEN-001", "evidence_type": "Board assessment",   "verification_source": "Legal memo",          "missing_outcome": "NOT_EVALUATED"}
+      ]
+    }
+  }
+}

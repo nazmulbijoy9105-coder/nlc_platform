@@ -8,8 +8,9 @@ from pathlib import Path
 
 
 # Explicitly approved by docs/DEPENDENCY_LICENSE_POLICY.md: permissive
-# families plus the separately reviewed Python-2.0 expression. Unversioned
-# PSFL metadata, GPL/AGPL, LGPL, MPL, SSPL, BUSL, unknown and
+# families only. Python-2.0 is never a generic alias; its one documented
+# greenlet exception is bound to an exact package/version/metadata tuple below.
+# Unversioned PSFL metadata, GPL/AGPL, LGPL, MPL, SSPL, BUSL, unknown and
 # unclassified licenses remain blocked unless separately approved in writing.
 APPROVED_ALIASES = {
     "MIT",
@@ -36,11 +37,6 @@ APPROVED_ALIASES = {
     "TCL",
     "TCL LICENSE",
     "TCL TK LICENSE",
-    "PYTHON SOFTWARE FOUNDATION LICENSE VERSION 2",
-    "PYTHON LICENSE VERSION 2",
-    "PYTHON 2 0",
-    "PYTHON SOFTWARE FOUNDATION LICENSE 2 0",
-    "PSF 2 0",
     "UNLICENSE",
     "THE UNLICENSE UNLICENSE",
     "3 CLAUSE BSD LICENSE",
@@ -59,6 +55,8 @@ VERIFIED_PACKAGE_LICENSES = {
     ("click-plugins", "1.1.1.2", "BSD License; New BSD"): "BSD-3-Clause",
     ("pyasn1-modules", "0.4.2", "BSD; BSD License"): "BSD-2-Clause",
     ("vine", "5.1.0", "BSD; BSD License"): "BSD-3-Clause",
+    # Python-2.0 is accepted only for this documented package/version/metadata tuple.
+    ("greenlet", "3.3.1", "MIT AND Python-2.0"): "MIT",
     ("webencodings", "0.5.1", "BSD; BSD License"): "BSD-3-Clause",
     ("jinja2", "3.1.6", "BSD License"): "BSD-3-Clause",
     ("markupsafe", "2.1.5", "BSD License; BSD-3-Clause"): "BSD-3-Clause",

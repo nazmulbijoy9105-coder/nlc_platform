@@ -64,6 +64,8 @@ def test_0146_preserves_deadline_first_annual_list_and_director_provenance():
         encoding="utf-8"
     )
     required = (
+        "ALTER TYPE calendar_event_type",
+        "ADD VALUE IF NOT EXISTS 'FIRST_ANNUAL_LIST'",
         "legal_deadline_definitions",
         "rule_registry_hash",
         "deadline_table_hash",

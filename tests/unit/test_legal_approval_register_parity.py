@@ -56,6 +56,12 @@ def test_85_rule_catalogue_matches_register_and_candidate_catalogue_not_approval
         for rule_id, _status, score_eligible in register_rows
         if score_eligible == "true"
     }
+    # The engine catalogue exposes the full product rule set, while the
+    # legal register separately controls the released score set.
+    assert set(engine_module.PRODUCT_SCORING_RULE_IDS) == catalogue_ids
+    assert score_eligible_ids == approved_ids
+    assert set(engine_module.VERIFIED_RULE_IDS) == approved_ids
+    assert not engine_module.LEGAL_SCORE_RELEASED
     # This is the candidate catalogue, not the legal eligibility register.
     # Candidates may remain visible for evaluation while every score gate is closed.
     assert set(engine_module.PRODUCT_SCORING_RULE_IDS) == catalogue_ids
@@ -94,6 +100,19 @@ def test_verified_rule_id_allowlist_does_not_replace_runtime_proposition_authori
     assert len(matches) == 1
 
     finding = matches[0]
+    # The candidate evaluator retains a raw audit disposition only when a
+    # persisted, source-linked deadline definition establishes the candidate
+    # state. With no deadline registry loaded the evaluator fail-closes the
+    # candidate to UNKNOWN (flag AUDITOR_DEADLINE_UNRESOLVED): no default
+    # period or anchor is inferred. Either way, the absence of a persisted
+    # approval/reviewer/source/temporal gate means the finding cannot publish
+    # a statutory breach or create a rescue action.
+    assert finding.detail.get("candidate_state") in {"NON_COMPLIANT", "UNKNOWN"}
+    # Fail-closed deadline registry: with no persisted, source-linked deadline
+    # basis the evaluator emits an AUDITOR_DEADLINE_* reason (UNRESOLVED when
+    # no definition is loaded, INSUFFICIENT_DATA when the verified event-date
+    # basis is incomplete) instead of inferring a default period.
+    assert finding.flag_code.startswith("AUDITOR_DEADLINE_")
     # Without persisted approval/reviewer/source/temporal authorization, even
     # an adverse-looking candidate must remain unknown and non-actionable.
     assert finding.detail.get("candidate_state") == "UNKNOWN"
@@ -127,6 +146,14 @@ def test_unverified_candidate_remains_non_authoritative_pending_applicability_re
     output = NLCRuleEngine(today=date(2026, 11, 15)).evaluate(profile)
     finding = next(flag for flag in output.flags if flag.rule_id == "AUD-001")
 
+    # The applicability gate runs before the source-verification gate: with
+    # the private-limited applicability assessment not approved for AUD-001,
+    # the designed pending state is the applicability-review state. The rule
+    # remains non-authoritative either way (assertions below).
+    assert finding.detail["legal_validation_status"] in {
+        "PENDING_SOURCE_VERIFICATION_AND_OWNER_DISPOSITION",
+        "PENDING_PRIVATE_LIMITED_APPLICABILITY_REVIEW",
+    }
     assert finding.detail["legal_validation_status"] == "PENDING_PRIVATE_LIMITED_APPLICABILITY_REVIEW"
     assert finding.detail["statutory_finding_authorized"] is False
     assert finding.state == RuleState.UNKNOWN

@@ -792,6 +792,11 @@ async def record_legal_proposition_approval(
     primary_source_ref = authority.get("primary_source_record_id") or (source_refs[0] if len(source_refs) == 1 else None)
     if not primary_source_ref:
         raise HTTPException(409, "A unique primary source record must be identified before legal approval.")
+    if str(primary_source_ref) not in {str(item) for item in source_refs}:
+        raise HTTPException(
+            409,
+            "The primary source record must be included in the candidate's authenticated source-record set.",
+        )
     mapping_result = await db.execute(
         text(
             "SELECT m.id, m.source_id, m.mapping_kind, m.provision_citation "
@@ -854,9 +859,16 @@ async def record_legal_proposition_approval(
         "approved_at": now.isoformat(),
         "expires_at": body.expires_at.astimezone(timezone.utc).isoformat(),
     })
+    candidate_author_id = payload.get("created_by")
+    if not candidate_author_id:
+        raise HTTPException(
+            409,
+            "The proposition candidate has no preserved author identity; independent approval is unavailable.",
+        )
     auth_payload = {
         **payload,
-        "created_by": str(current_user.id),
+        # Keep the original proposition author distinct from the approval recorder.
+        "created_by": str(candidate_author_id),
         "authority": authority,
         "temporal_versions": temporal_versions,
         "adjudication": adjudication,
@@ -1938,6 +1950,10 @@ async def preview_or_release_deadline(
         effective_to=effective_to,
         offset=definition.offset,
         unit=cast(Literal["DAYS", "CLEAR_DAYS", "MONTHS", "YEARS"], definition.unit),
+        direction=cast(
+            Literal["AFTER_EVENT", "BEFORE_EVENT"],
+            definition.deadline_direction or "AFTER_EVENT",
+        ),
         adjustment=cast(Literal["NONE", "FOLLOWING", "PRECEDING"], definition.adjustment),
         exclude_trigger_day=definition.exclude_trigger_day,
         approved=is_owner_approved,
@@ -2033,6 +2049,8 @@ async def preview_or_release_deadline(
         "due_date": candidate.isoformat(),
         "unit": definition.unit,
         "offset": definition.offset,
+        "deadline_direction": definition.deadline_direction or "AFTER_EVENT",
+        "counting_convention": definition.counting_convention or "CALENDAR_DAYS",
         "adjustment": definition.adjustment,
         "holidays": sorted(item.isoformat() for item in holidays),
         "product_owner_approval": True,

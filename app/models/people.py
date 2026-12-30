@@ -118,9 +118,9 @@ class Director(FullMixin, Base):
     departure_filed_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     departure_filing_delayed: Mapped[bool] = mapped_column(Boolean, default=False)
     departure_delay_days: Mapped[int] = mapped_column(Integer, default=0)
-    departed_still_liable: Mapped[bool] = mapped_column(
-        Boolean, default=False, index=True,
-        comment="DIR-004: departed director shown as active — personal liability risk"
+    departed_still_liable: Mapped[bool | None] = mapped_column(
+        Boolean, nullable=True, default=None, index=True,
+        comment="DIR-004: unknown unless separately verified from current Form XII evidence"
     )
 
     # ── Shareholding ──────────────────────────────────────────────

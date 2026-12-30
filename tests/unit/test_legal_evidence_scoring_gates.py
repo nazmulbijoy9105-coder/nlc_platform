@@ -579,6 +579,8 @@ def test_verified_audit_missing_at_agm_remains_unknown_not_black():
     )
     flag = _flag(result, "AUD-003")
     assert flag.state == RuleState.UNKNOWN
+    assert flag.eval_state == "UNKNOWN"
+    assert flag.detail["scope_class"] == "PARTIAL"
     assert flag.is_black_override is False
     assert flag.score_impact == 0
 
@@ -637,22 +639,18 @@ def test_section_94_verified_disqualification_is_not_automatic_black():
     )
     flag = _flag(result, "DEF-001")
     assert flag.state == RuleState.UNKNOWN
+    assert flag.eval_state == "UNKNOWN"
+    assert flag.detail["scope_class"] == "PARTIAL"
     assert flag.severity == Severity.NOT_EVALUATED
     assert flag.is_black_override is False
     # A verified factual allegation does not establish rule-specific source verification and product-owner legal disposition.
     assert "DEF-001" not in VERIFIED_RULE_IDS
 
 def test_released_score_uses_one_category_cap_formula_for_all_paths(monkeypatch):
+    released_ids = frozenset({"AGM-001", "AGM-002", "INC-003", "INC-004", "AUD-001"})
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
-    monkeypatch.setattr(
-        engine_module,
-        "PRODUCT_SCORING_RULE_IDS",
-        frozenset({"AGM-001", "AGM-002", "INC-003", "INC-004", "AUD-001"}),
-    )
-    monkeypatch.setattr(
-        engine_module, "VERIFIED_RULE_IDS",
-        frozenset({"AGM-001", "AGM-002", "INC-003", "INC-004", "AUD-001"}),
-    )
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", released_ids)
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", released_ids)
     profile = _profile()
     flags = [
         ComplianceFlag(
@@ -746,6 +744,14 @@ def test_short_agm_notice_with_verified_all_member_consent_is_not_authorized_as_
             short_notice_consent_obtained=True,
             short_notice_consent_verified=True,
             short_notice_consent_evidence_ref="AGM-CONSENTS-001",
+            verified_fact_keys=frozenset({
+                "agm_scheduled_date", "notice_sent_date", "short_notice_consent_obtained"
+            }),
+            verified_fact_context={
+                "agm_scheduled_date": {"document_id": "AGM-NOTICE-001"},
+                "notice_sent_date": {"document_id": "AGM-NOTICE-001"},
+                "short_notice_consent_obtained": {"document_id": "AGM-CONSENTS-001"},
+            },
         ),
         today=date(2026, 11, 3),
     )
@@ -771,16 +777,44 @@ def test_short_agm_notice_without_verified_consent_is_not_a_confirmed_breach():
 
 
 def test_short_agm_notice_with_verified_absence_of_consent_is_defective():
-    result = NLCRuleEngine().evaluate(
-        _profile(
-            agm_scheduled_date=date(2026, 11, 20),
-            notice_sent_date=date(2026, 11, 10),
-            short_notice_consent_obtained=False,
-            short_notice_consent_verified=True,
-            short_notice_consent_evidence_ref="AGM-CONSENT-REVIEW-002",
-        ),
-        today=date(2026, 11, 3),
+    from app.rule_engine.deadlines import DeadlineDefinition, use_deadline_registry
+
+    definition = DeadlineDefinition(
+        rule_id="AGM-003",
+        form="AGM_NOTICE",
+        anchor_event="agm_scheduled_date",
+        deadline_days=None,
+        statutory_section="Section 84, Companies Act 1994 (Bangladesh)",
+        source_url="https://example.invalid/test-only/agm-003",
+        scope="RJSC_PRIVATE_LTD",
+        definition_version="TEST_ONLY_14_CLEAR_DAYS_BEFORE_AGM",
+        enabled=True,
+        deadline_unit="DAY",
+        deadline_value=14,
+        deadline_direction="BEFORE_EVENT",
+        counting_convention="CLEAR_DAYS",
+        adjustment="NONE",
+        exclude_trigger_day=True,
     )
+    with use_deadline_registry((definition,)):
+        result = NLCRuleEngine().evaluate(
+            _profile(
+                agm_scheduled_date=date(2026, 11, 20),
+                notice_sent_date=date(2026, 11, 10),
+                short_notice_consent_obtained=False,
+                short_notice_consent_verified=True,
+                short_notice_consent_evidence_ref="AGM-CONSENT-REVIEW-002",
+                verified_fact_keys=frozenset({
+                    "agm_scheduled_date", "notice_sent_date", "short_notice_consent_obtained"
+                }),
+                verified_fact_context={
+                    "agm_scheduled_date": {"document_id": "AGM-NOTICE-002"},
+                    "notice_sent_date": {"document_id": "AGM-NOTICE-002"},
+                    "short_notice_consent_obtained": {"document_id": "AGM-CONSENT-REVIEW-002"},
+                },
+            ),
+            today=date(2026, 11, 3),
+        )
     flag = _flag(result, "AGM-003")
     assert flag.state == RuleState.UNKNOWN
     assert flag.detail["candidate_state"] == RuleState.UNKNOWN.value

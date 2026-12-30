@@ -245,11 +245,31 @@ def compare_type(context, inspected_column, metadata_column, inspected_type, met
     return None  # Use Alembic default comparison
 
 
-def _atomic_release_migration_chain() -> bool:
-    """Use one transaction only for the reviewed 0144-to-0148 release chain."""
-    return os.environ.get("NLC_ATOMIC_MIGRATION_CHAIN", "").strip().lower() in {
+def _atomic_release_migration_chain(connection: Connection | None = None) -> bool:
+    """Use one transaction only for the verified 0144-to-current-head chain."""
+    requested = os.environ.get("NLC_ATOMIC_MIGRATION_CHAIN", "").strip().lower() in {
         "1", "true", "yes"
     }
+    if not requested:
+        return False
+    if connection is None:
+        raise RuntimeError(
+            "NLC_ATOMIC_MIGRATION_CHAIN requires an online connection and an exact 0144 baseline."
+        )
+    if not inspect(connection).has_table("alembic_version"):
+        raise RuntimeError(
+            "Atomic release migration requires an existing Alembic 0144 baseline; "
+            "fresh and historical installs must retain per-revision transactions."
+        )
+    revisions = connection.execute(
+        text("SELECT version_num FROM public.alembic_version ORDER BY version_num")
+    ).scalars().all()
+    if revisions != ["0144_revoke_audit_role_rls_helpers"]:
+        raise RuntimeError(
+            "Atomic release migration is permitted only from the exact 0144 baseline; "
+            f"observed revisions={revisions!r}."
+        )
+    return True
 
 
 # ── OFFLINE MODE ──────────────────────────────────────────────────────
@@ -412,7 +432,7 @@ def do_run_migrations(connection: Connection) -> None:
         include_object=include_object,
         compare_type=True,
         compare_server_default=True,
-        transaction_per_migration=not _atomic_release_migration_chain(),
+        transaction_per_migration=not _atomic_release_migration_chain(connection),
         # Alembic will create/drop enums correctly
         include_schemas=True,
     )

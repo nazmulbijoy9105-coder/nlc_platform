@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rehearse the 0144-to-0149 upgrade on a disposable child of pinned NLC staging.
+"""Rehearse the 0144-to-0150 upgrade on a disposable child of pinned NLC staging.
 
 The parent branch is read-only. All role bootstrap, extensions, migrations and
 parity checks run on a temporary child that is deleted in the finally block.
@@ -9,7 +9,6 @@ from __future__ import annotations
 import asyncio
 import json
 import os
-import secrets
 import sys
 import time
 from datetime import datetime, timezone
@@ -30,7 +29,7 @@ from tools import audit_rule_parity
 PROJECT_ID = "winter-river-11333171"
 PARENT_BRANCH_ID = "br-sweet-grass-bi0r2b5e"
 PARENT_BRANCH_NAME = "nlc-staging"
-EXPECTED_HEAD = "0149_sync_canonical_rule_definitions"
+EXPECTED_HEAD = "0150_catalog_rls_and_private_member_gate"
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "artifacts" / "neon-staging-upgrade-rehearsal.json"
 API_ROOT = f"https://console.neon.tech/api/v2/projects/{PROJECT_ID}"
@@ -41,22 +40,40 @@ def _request(method: str, url: str, payload: dict | None = None) -> dict:
     if not token:
         raise RuntimeError("NEON_API_KEY is required; no Neon request was made.")
     body = json.dumps(payload).encode() if payload is not None else None
-    request = Request(
-        url,
-        data=body,
-        method=method,
-        headers={
-            "Authorization": f"Bearer {token}",
-            "Accept": "application/json",
-            "Content-Type": "application/json",
-        },
-    )
-    try:
-        with urlopen(request, timeout=45) as response:
-            raw = response.read()
-    except (HTTPError, URLError, TimeoutError) as exc:
-        raise RuntimeError(f"Neon API {method} request failed: {type(exc).__name__}") from exc
-    return json.loads(raw.decode("utf-8")) if raw else {}
+    retryable_method = method.upper() in {"GET", "DELETE"}
+    attempts = 3 if retryable_method else 1
+    for attempt in range(attempts):
+        request = Request(
+            url,
+            data=body,
+            method=method,
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Accept": "application/json",
+                "Content-Type": "application/json",
+            },
+        )
+        try:
+            with urlopen(request, timeout=45) as response:
+                raw = response.read()
+            return json.loads(raw.decode("utf-8")) if raw else {}
+        except HTTPError as exc:
+            if method.upper() == "DELETE" and exc.code == 404:
+                return {}
+            retryable = retryable_method and (
+                exc.code == 429 or 500 <= exc.code < 600
+            )
+            if not retryable or attempt + 1 == attempts:
+                raise RuntimeError(
+                    f"Neon API {method} request failed: HTTP {exc.code}"
+                ) from exc
+        except (URLError, TimeoutError) as exc:
+            if not retryable_method or attempt + 1 == attempts:
+                raise RuntimeError(
+                    f"Neon API {method} request failed: {type(exc).__name__}"
+                ) from exc
+        time.sleep(2 ** attempt)
+    raise RuntimeError(f"Neon API {method} request exhausted bounded retries.")
 
 
 def _connection_uri(branch_id: str, endpoint_id: str, role_name: str) -> str:
@@ -85,12 +102,39 @@ def _connect_args(raw: str) -> tuple[str, dict]:
 async def _bootstrap_roles(owner_url: str) -> tuple[str, str, str]:
     # SQL-created roles do not inherit Neon’s neon_superuser membership. API-
     # created roles do, so do not use the Neon role-creation endpoint here.
-    migration_password = secrets.token_hex(32)
-    audit_password = secrets.token_hex(32)
-    app_password = secrets.token_hex(32)
+    migration_password = os.environ.get("NLC_MIGRATION_ROLE_PASSWORD", "").strip()
+    audit_password = os.environ.get("NLC_AUDIT_ROLE_PASSWORD", "").strip()
+    app_password = os.environ.get("NLC_APP_ROLE_PASSWORD", "").strip()
+    if not all((migration_password, audit_password, app_password)):
+        raise RuntimeError(
+            "Persistent NLC_MIGRATION_ROLE_PASSWORD, NLC_AUDIT_ROLE_PASSWORD and "
+            "NLC_APP_ROLE_PASSWORD secrets are required; refusing to create or rotate roles."
+        )
     dsn, args = _connect_args(owner_url)
     connection = await asyncpg.connect(dsn, **args)
     try:
+        existing_rows = await connection.fetch(
+            """
+            SELECT rolname FROM pg_roles
+             WHERE rolname IN (
+                 'nlc_migration_user', 'nlc_ci_audit_role', 'nlc_app_role'
+             )
+            """
+        )
+        existing_names = {str(row["rolname"]) for row in existing_rows}
+        for role_name, password in (
+            ("nlc_migration_user", migration_password),
+            ("nlc_ci_audit_role", audit_password),
+            ("nlc_app_role", app_password),
+        ):
+            if role_name not in existing_names:
+                continue
+            role_url = make_url(owner_url).set(
+                username=role_name, password=password
+            ).render_as_string(hide_password=False)
+            role_dsn, role_args = _connect_args(role_url)
+            role_connection = await asyncpg.connect(role_dsn, **role_args)
+            await role_connection.close()
         await connection.execute(
             """
             DO $roles$
@@ -166,6 +210,8 @@ async def _bootstrap_roles(owner_url: str) -> tuple[str, str, str]:
             ("nlc_ci_audit_role", audit_password),
             ("nlc_app_role", app_password),
         ):
+            if role_name in existing_names:
+                continue
             password_statement = await connection.fetchval(
                 "SELECT format('ALTER ROLE %I PASSWORD %L', $1::text, $2::text)",
                 role_name,
@@ -339,7 +385,7 @@ def main() -> None:
     endpoint_id = ""
     report = {
         "status": "RUNNING",
-        "rehearsal_type": "0144_to_0149_upgrade",
+        "rehearsal_type": "0144_to_0150_upgrade",
         "project_id": PROJECT_ID,
         "parent_branch_id": PARENT_BRANCH_ID,
         "parent_branch_name": PARENT_BRANCH_NAME,

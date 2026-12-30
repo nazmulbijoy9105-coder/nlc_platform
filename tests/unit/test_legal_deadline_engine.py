@@ -2,7 +2,11 @@ from datetime import date
 
 import pytest
 
-from app.services.legal_deadline_engine import DeadlineRule, calculate_deadline
+from app.services.legal_deadline_engine import (
+    DeadlineRule,
+    calculate_deadline,
+    calculate_deadline_candidate,
+)
 
 
 def rule(**overrides):
@@ -95,6 +99,42 @@ def test_explicit_holiday_and_weekend_adjustment():
         trigger_evidence_verified=True,
         holidays=frozenset({date(2026, 1, 5)}),
     ) == date(2026, 1, 6)
+
+
+def test_before_event_clear_days_calculate_backwards_for_preview_and_release():
+    candidate_rule = rule(
+        unit="CLEAR_DAYS",
+        offset=14,
+        direction="BEFORE_EVENT",
+        exclude_trigger_day=True,
+    )
+    event_date = date(2026, 1, 20)
+    assert calculate_deadline(
+        candidate_rule,
+        trigger_date=event_date,
+        applicable=True,
+        trigger_evidence_verified=True,
+    ) == date(2026, 1, 6)
+    assert calculate_deadline_candidate(
+        candidate_rule,
+        trigger_date=event_date,
+        applicable=True,
+    ) == date(2026, 1, 6)
+
+
+def test_before_event_calendar_months_calculate_before_anchor():
+    candidate_rule = rule(
+        unit="MONTHS",
+        offset=18,
+        direction="BEFORE_EVENT",
+        exclude_trigger_day=True,
+    )
+    assert calculate_deadline(
+        candidate_rule,
+        trigger_date=date(2026, 7, 31),
+        applicable=True,
+        trigger_evidence_verified=True,
+    ) == date(2025, 1, 31)
 
 
 def test_rule_effective_interval_is_enforced():

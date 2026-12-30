@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import inspect
 import uuid
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -20,7 +21,16 @@ def _db_result(value):
     result = MagicMock()
     result.scalar_one_or_none.return_value = value
     result.scalar_one.return_value = value
+    result.scalars.return_value.all.return_value = value if isinstance(value, list) else []
     return result
+
+
+class _Savepoint:
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, exc_type, exc_value, traceback):
+        return False
 
 
 def _authorized_proposition_detail():
@@ -85,6 +95,8 @@ async def test_generate_rescue_plan_passes_engagement_id_to_create(monkeypatch):
 
     db.refresh = AsyncMock()
     db.flush = AsyncMock()
+    db.scalar = AsyncMock(return_value=True)
+    db.begin_nested.return_value = _Savepoint()
 
     svc = RescueService(db=db)
     test_engagement_id = uuid.uuid4()
@@ -172,6 +184,8 @@ async def test_generate_rescue_plan_persists_score_independently_when_product_sc
     db = MagicMock()
     db.flush = AsyncMock()
     db.refresh = AsyncMock()
+    db.scalar = AsyncMock(return_value=True)
+    db.begin_nested.return_value = _Savepoint()
     db.execute = AsyncMock(
         side_effect=[
             _db_result(company_id),  # company row lock
@@ -249,12 +263,13 @@ async def test_generate_rescue_plan_stores_score_only_when_evaluation_released_i
     db = MagicMock()
     db.flush = AsyncMock()
     db.refresh = AsyncMock()
+    db.scalar = AsyncMock(return_value=True)
+    db.begin_nested.return_value = _Savepoint()
     db.execute = AsyncMock(
         side_effect=[
             _db_result(company_id),  # company row lock
+            _db_result([]),          # legal-hold fact snapshot
             _db_result(None),        # no active plan
-            _db_result(None),        # deactivate any stale active plan
-            _db_result(created_plan),  # eager reload
         ]
     )
     svc = RescueService(db=db)
@@ -311,6 +326,62 @@ def test_rescue_engagement_service_contract_matches_admin_endpoint():
     assert "rescue_plan" in params
     assert "confirmed_fee_bdt" in params
     assert "payment_terms" in params
+
+
+
+@pytest.mark.asyncio
+async def test_engagement_creation_reloads_locked_plan_before_idempotency_check(monkeypatch):
+    from app.services.rescue_service import RescueService
+
+    company_id = uuid.uuid4()
+    plan_id = uuid.uuid4()
+    existing_engagement_id = uuid.uuid4()
+    stale_caller_plan = SimpleNamespace(
+        id=plan_id, company_id=company_id, engagement_id=None
+    )
+    locked_plan = SimpleNamespace(
+        id=plan_id,
+        company_id=company_id,
+        engagement_id=existing_engagement_id,
+        is_active=True,
+        source_rule_ids=["BOD-001"],
+        plan_name="Rescue plan",
+        initial_risk_band="YELLOW",
+        assigned_staff_id=None,
+    )
+    existing_engagement = SimpleNamespace(id=existing_engagement_id)
+
+    def result(value):
+        row = MagicMock()
+        row.one_or_none.return_value = value
+        row.scalar_one_or_none.return_value = value
+        row.scalars.return_value.all.return_value = []
+        return row
+
+    db = MagicMock()
+    db.scalar = AsyncMock(return_value=True)
+    db.execute = AsyncMock(side_effect=[
+        result((company_id, "PRIVATE_LIMITED")),
+        result(locked_plan),
+        result(existing_engagement),
+    ])
+    service = RescueService(db)
+
+    class ForbiddenEngagementService:
+        def __init__(self, _db):
+            raise AssertionError("idempotent retry must not create a second engagement")
+
+    import app.services.commercial_service as commercial_service
+    monkeypatch.setattr(commercial_service, "EngagementService", ForbiddenEngagementService)
+
+    returned = await service.create_engagement_from_rescue(
+        rescue_plan=stale_caller_plan,
+        confirmed_fee_bdt=1000,
+    )
+
+    assert returned is existing_engagement
+    assert db.execute.await_count == 3
+    assert db.scalar.await_count == 1
 
 
 def test_rescue_step_status_contract_uses_database_enum_values():
