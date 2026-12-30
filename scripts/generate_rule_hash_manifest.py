@@ -77,6 +77,9 @@ SOURCE_HASH_REGISTER_PATH = Path("docs/legal/85_rule_source_hash_register_v1.jso
 PRIVATE_LIMITED_SCOPE_PATH = Path(
     "canonical_architecture/private_limited_applicability_v1.json"
 )
+RJSC_SCOPE_REGISTRY_PATH = Path(
+    "canonical_architecture/rjsc_scope_registry_v1.json"
+)
 DEFAULT_OUTPUT_PATH = Path("docs/legal/85_rule_definition_hash_manifest_v1.json")
 DEFINITION_HASH_CONTRACT = "canonical-json-v1"
 SHA256_PATTERN = re.compile(r"^[0-9a-f]{64}$")
@@ -220,17 +223,48 @@ def load_private_limited_scope_registry() -> dict[str, dict[str, Any]]:
         raise RuntimeError(
             "Private-limited scope registry must contain exactly 85 rules"
         )
+
+    # The canonical RJSC scope registry is authoritative for IN_SCOPE/PARTIAL/
+    # OUT_OF_SCOPE and score eligibility. The applicability register is a
+    # separate legal gate; require exact rule and scope-class parity.
+    scope_payload = json.loads(
+        (ROOT / RJSC_SCOPE_REGISTRY_PATH).read_text(encoding="utf-8")
+    )
+    if (
+        scope_payload.get("schema") != "nlc.rule-assessment-scope"
+        or scope_payload.get("assessment_scope") != "RJSC_ONLY"
+        or scope_payload.get("expected_rule_count") != EXPECTED_RULE_COUNT
+    ):
+        raise RuntimeError("Canonical RJSC scope registry identity mismatch")
+    canonical_rows = scope_payload.get("rules")
+    if not isinstance(canonical_rows, list) or len(canonical_rows) != EXPECTED_RULE_COUNT:
+        raise RuntimeError("Canonical RJSC scope registry must contain exactly 85 rules")
+    canonical_scope = {
+        row["rule_id"]: row for row in canonical_rows
+        if isinstance(row, dict) and isinstance(row.get("rule_id"), str)
+    }
+    if len(canonical_scope) != EXPECTED_RULE_COUNT:
+        raise RuntimeError("Canonical RJSC scope registry has duplicate/invalid rule IDs")
+
     result: dict[str, dict[str, Any]] = {}
     for row in rows:
         rule_id = row.get("rule_id")
         scope_class = row.get("rjsc_scope_class")
         if not isinstance(rule_id, str) or not rule_id or rule_id in result:
             raise RuntimeError("Private-limited scope registry has invalid rule IDs")
+        canonical = canonical_scope.get(rule_id)
+        if canonical is None or scope_class != canonical.get("scope_class"):
+            raise RuntimeError(f"{rule_id}: private-limited and canonical RJSC scope differ")
         if scope_class not in {"IN_SCOPE_RJSC", "PARTIAL", "OUT_OF_SCOPE"}:
             raise RuntimeError(f"{rule_id}: invalid RJSC scope class")
         if not isinstance(row.get("assessment_eligible"), bool):
             raise RuntimeError(f"{rule_id}: assessment_eligible must be boolean")
-        result[rule_id] = row
+        result[rule_id] = {
+            **row,
+            "rjsc_scope_score_eligible": canonical.get("score_eligible") is True,
+        }
+    if set(result) != set(canonical_scope):
+        raise RuntimeError("Private-limited and canonical RJSC rule IDs differ")
     return result
 
 
@@ -358,6 +392,7 @@ def build_manifest(
                 # partial and out-of-scope rule definitions. Scope is
                 # explicit and is never inferred from the presence of a hash.
                 "rjsc_scope_class": scope["rjsc_scope_class"],
+                "rjsc_scope_score_eligible": scope["rjsc_scope_score_eligible"],
                 "private_limited_applicability_status": scope[
                     "private_limited_applicability_status"
                 ],
