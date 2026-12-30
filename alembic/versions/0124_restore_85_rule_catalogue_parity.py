@@ -59,6 +59,7 @@ def upgrade() -> None:
             f"actual={len(actual)}, missing={missing!r}, unexpected={unexpected!r}"
         )
 
+    bind.execute(sa.text("SET ROLE nlc_migration_owner"))
     if "INC-002" in unexpected:
         bind.execute(sa.text("""
             UPDATE public.legal_rules
@@ -71,7 +72,7 @@ def upgrade() -> None:
              WHERE rule_id = 'INC-002'
         """))
 
-    op.execute("""
+    bind.execute(sa.text("""
         UPDATE public.legal_rules
            SET is_active = TRUE,
                updated_at = now()
@@ -97,9 +98,9 @@ def upgrade() -> None:
             'TR-001','TR-002','TR-003','TR-004','TR-005','TR-006',
             'VAT-002','VAT-003'
          )
-    """)
+    """))
 
-    op.execute("""
+    bind.execute(sa.text("""
         DO $validate$
         DECLARE
             active_count bigint;
@@ -112,7 +113,7 @@ def upgrade() -> None:
             END IF;
         END
         $validate$
-    """)
+    """))
 
 
 def downgrade() -> None:

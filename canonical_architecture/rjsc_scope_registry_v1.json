@@ -1,7 +1,7 @@
 {
   "schema": "nlc.rule-assessment-scope",
   "schema_version": "1.0.0",
-  "scope_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.1",
+  "scope_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
   "effective_date": "2026-12-19",
   "assessment_scope": "RJSC_ONLY",
   "jurisdiction": "Bangladesh",
@@ -1056,7 +1056,6 @@
       "DIR-002",
       "DIR-003",
       "DIR-004",
-      "DIR-007",
       "INC-001",
       "INC-003",
       "OFF-001",
@@ -1072,6 +1071,7 @@
       "REG-001",
       "REG-002",
       "REG-003",
+      "DIR-007",
       "BOD-001",
       "BOD-002",
       "BOD-003"

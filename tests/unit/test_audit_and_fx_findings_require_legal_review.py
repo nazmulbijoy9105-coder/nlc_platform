@@ -55,8 +55,9 @@ def test_aud003_incomplete_audit_at_agm_remains_lawyer_review_not_red_finding():
     )
     finding = _one_flag(output, "AUD-003")
     assert finding.severity == Severity.NOT_EVALUATED
-    assert finding.state == RuleState.REQUIRES_LAWYER_JUDGMENT
-    assert finding.detail["candidate_state"] == RuleState.REQUIRES_LAWYER_JUDGMENT.value
+    assert finding.state == RuleState.UNKNOWN
+    assert finding.detail["legal_review_required"] is True
+    assert finding.detail["override_to_black"] is False
     assert finding.eval_state == "UNKNOWN"
     assert finding.score_impact == 0
 

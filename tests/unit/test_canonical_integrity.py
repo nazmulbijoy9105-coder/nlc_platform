@@ -414,17 +414,21 @@ def test_seed_statutory_basis_matches_engine_call_for_same_rule():
             _normalise_basis(value) for value in engine_data.get(rule_id, set())
         }
 
-        if rule_id == "AUD-001":
-            from app.models.enums import CalendarEventType
-            from app.rule_engine.deadlines import get_deadline_definition
+        if rule_id in {"AGM-003", "AGM-004"}:
+            # Runtime catalogue binding compares the exact statutory basis,
+            # not just its normalized section or a citation prefix.
+            assert engine_data.get(rule_id) == {row["statutory_basis"]}
+            continue
 
-            definition = get_deadline_definition(
-                "AUD-001",
-                event_type=CalendarEventType.AUDITOR_APPOINTMENT,
-            )
-            assert "__deadline_definition_statutory_section__" in engine_bases
-            assert definition is not None
-            assert seed_basis == _normalise_basis(definition.statutory_section)
+        if rule_id == "AUD-001":
+            # The catalogue names a candidate subsection. The unresolved branch
+            # cites the parent section; the deadline branch must use the citation
+            # of the selected source-linked definition, not the candidate text.
+            assert seed_basis == _normalise_basis("Section 210(6), Companies Act 1994 (Bangladesh)")
+            assert engine_bases == {
+                _normalise_basis("Section 210, Companies Act 1994 (Bangladesh)"),
+                "deadline definition statutory section",
+            }
             continue
 
         # Keep the existing compatibility rule (exact or contained basis), but
@@ -530,7 +534,10 @@ def test_every_provision_is_explicitly_unverified_until_counsel_signoff():
     unsafe = []
     for rule_id, rule in STATUTORY_RULE_REGISTRY.items():
         if (
-            not rule.provision.startswith("UNVERIFIED CANDIDATE — ")
+            not (
+                rule.provision.startswith("UNVERIFIED CANDIDATE — ")
+                or (rule_id == "DIR-007" and rule.provision.startswith("UNRESOLVED CANDIDATE — "))
+            )
             or "TBD" in rule.provision.upper()
             or rule.provision_status.value != "RECONCILE"
             or rule.severity.value != "NOT_EVALUATED"
@@ -598,8 +605,10 @@ def test_counsel_docket_covers_all_85_rules_and_matches_unverified_candidates():
         assert anchor_suffix in allowed_anchor_suffixes, (
             match.group(1), anchor_suffix, catalogue_anchor
         )
+        candidate_label = (
+            "unresolved" if rule.provision.startswith("UNRESOLVED CANDIDATE — ") else "unverified"
+        )
         assert (
-            "- **Current canonical provision candidate (unverified):** "
-            f"{rule.provision}"
-        ) in block
+            f"- **Current canonical provision candidate ({candidate_label}):** {rule.provision}"
+        ) in block.splitlines()
         assert "- **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required." in block

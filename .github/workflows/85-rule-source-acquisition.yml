@@ -5,7 +5,11 @@ on:
   pull_request:
     paths:
       - "docs/legal/85_rule_operating_interval_register_v1.json"
+      - "docs/legal/85_rule_source_and_evidence_workpack_v1.json"
+      - "docs/legal/85_rule_consolidated_authority_register_v1.json"
+      - "docs/legal/85_rule_source_hash_register_v1.json"
       - "tools/acquire_85_rule_source_artifacts.py"
+      - "tests/unit/test_85_rule_source_acquisition.py"
       - "canonical_architecture/rjsc_scope_registry_v1.json"
       - "tools/apply_85_rule_source_hashes.py"
       - ".github/workflows/85-rule-source-acquisition.yml"
@@ -22,6 +26,8 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
+      - name: Verify source acquisition integrity checks
+        run: python -m unittest discover -s tests/unit -p test_85_rule_source_acquisition.py -v
       - name: Acquire all recorded 85-rule source candidates and calculate SHA-256
         id: acquire
         continue-on-error: true
@@ -52,6 +58,11 @@ jobs:
           from pathlib import Path
           manifest = json.loads(Path("artifacts/85-rule-source-capture/acquisition_manifest.json").read_text())
           report = json.loads(Path("artifacts/85-rule-source-hash-register-updates/hash_application_report.json").read_text())
+          scope = json.loads(Path("canonical_architecture/rjsc_scope_registry_v1.json").read_text())
+          scoped_rules = {row["rule_id"] for row in scope["rules"] if row["scope_class"] == "IN_SCOPE_RJSC"}
+          mapped_rules = set(report["rules_with_primary_source_hash"])
+          print(f"Fresh private-limited RJSC primary hashes: {len(scoped_rules & mapped_rules)}/{len(scoped_rules)}")
+          print(f"Fresh total primary hashes: {len(mapped_rules)}/85")
           problems = []
           if os.environ["ACQUISITION_OUTCOME"] != "success":
               problems.append("one or more RJSC in-scope source URLs failed acquisition")

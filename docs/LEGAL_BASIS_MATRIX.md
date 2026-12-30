@@ -58,7 +58,7 @@ This matrix is a technical inventory of candidate legal anchors and internal rul
 | DIR-004 | Departed Director Still Active on RJSC Register | Section 109, Companies Act 1994 (Bangladesh) | NOT_EVALUATED | 0 | no | INTERNAL TRIAGE — NOT LEGALLY VERIFIED |
 | DIR-005 | Director Interest Disclosure/Register Requires Review | Section 130, Companies Act 1994 (Bangladesh) — disclosure of interest in contracts/arrangements, not a generic register duty | NOT_EVALUATED | 0 | no | REVIEW ONLY — rule title/trigger and any separate register duty require legal reconciliation |
 | DIR-006 | Register of Contracts Requires Review | Companies Act 1994 and applicable Articles — exact provision not established | NOT_EVALUATED | 0 | no | REVIEW ONLY — no universal register duty assumed |
-| DIR-007 | Director Consent Not Filed Within 30 Days | Section 93(2), Companies Act 1994 (Bangladesh) | NOT_EVALUATED | 0 | no | INTERNAL TRIAGE — NOT LEGALLY VERIFIED |
+| DIR-007 | Director Consent Filing Legal Basis Unresolved | Companies Act 1994 (Bangladesh) — unresolved Sections 92 / 93(2) proposition | NOT_EVALUATED | 0 | no | RECONCILE — no deadline or breach until authenticated source and persisted approval |
 | DIR-008 | Office of Profit Status Requires Verification | Section 104, Companies Act 1994 (Bangladesh) | NOT_EVALUATED | 0 | no | REVIEW ONLY — statutory exclusions and general-meeting consent must be checked |
 | DIR-010 | Managing Director Term Requires Verification | Section 110, Companies Act 1994 (Bangladesh) | NOT_EVALUATED | 0 | no | REVIEW ONLY — verify current appointment term, reappointment and continuity |
 | ESC-001 | Strike-Off Process Status Requires Verification | Section 346, Companies Act 1994 (Bangladesh); Registrar process and case-specific evidence required | NOT_EVALUATED | 0 | no | REVIEW ONLY — backlog is not proof of Registrar strike-off action |
@@ -79,7 +79,7 @@ This matrix is a technical inventory of candidate legal anchors and internal rul
 | MEM-001 | Company Operating with Fewer than Minimum Members | Section 222, Companies Act 1994 (Bangladesh) | NOT_EVALUATED | 0 | no | INTERNAL TRIAGE — NOT LEGALLY VERIFIED |
 | OFF-001 | Change of Registered Office Not Filed Within 28 Days | Section 77, Companies Act 1994 (Bangladesh) | NOT_EVALUATED | 0 | no | INTERNAL TRIAGE — NOT LEGALLY VERIFIED |
 | REG-001 | Statutory Registers Incomplete | Companies Act 1994 (Bangladesh) and applicable Articles; register-specific provision must be identified | NOT_EVALUATED | 0 | no | REVIEW ONLY — no universal register provision assumed |
-| REG-002 | Core Statutory Registers Missing | Sections 34, 89, 115, 174, Companies Act 1994 (Bangladesh) | NOT_EVALUATED | 0 | no | INTERNAL TRIAGE — NOT LEGALLY VERIFIED |
+| REG-002 | Core Statutory Registers Missing | Sections 34, 89, 115(1), 174, Companies Act 1994 (Bangladesh) | NOT_EVALUATED | 0 | no | RECONCILE — internal directors register s.115(1); Form XII filing s.115(2) is separate |
 | REG-003 | Registered-Office Location Proposition | Unresolved location proposition; Section 34(2) is a penalty provision, not a location authority | NOT_EVALUATED | 0 | no | REVIEW ONLY — no breach inferred pending primary-source verification and qualified legal review |
 | SH-001 | Share Allotment Not Filed — Form XV | Section 151, Companies Act 1994 (Bangladesh) | NOT_EVALUATED | 0 | no | INTERNAL TRIAGE — NOT LEGALLY VERIFIED |
 | SH-002 | Share Certificates Not Issued Within 90 Days | Section 158, Companies Act 1994 (Bangladesh) | NOT_EVALUATED | 0 | no | INTERNAL TRIAGE — NOT LEGALLY VERIFIED |
@@ -157,7 +157,7 @@ These are primary/official source entry points used for this limited correction 
 | 2026-11-02 | Full rebuild from engine + seed for v2.2.0 / 85-rule corpus |
 | 2026-11-02 | AUD-001: Section 210(6), one calendar month (was 210(1) / 30 days) |
 | 2026-11-02 | DEF-001: Section 94 evidence-required (was Section 297) |
-| 2026-11-02 | REG-002: Sec 34/89/174 internal vs Sec 115 RJSC filing |
+| 2026-11-02 | Historical REG-002 mapping was incomplete: internal directors register s.115(1) is distinct from Form XII filing under s.115(2); current mapping remains candidate/unapproved |
 | 2026-11-02 | Historical reconciliation notes; not a current legal approval record. See legal_approval_register.yaml. |
 
 ## Explicit non-claims
