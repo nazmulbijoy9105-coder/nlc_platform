@@ -1,0 +1,163 @@
+import unittest
+from copy import deepcopy
+
+from app.rule_engine.nlc_scoring_guard import (
+    REQUIRED_CASES,
+    assess_rule,
+    canonical_hash,
+    score_rules,
+)
+
+
+def sample():
+    rule = {
+        "rule_id": "R001",
+        "rule_text": "Synthetic test proposition only",
+        "logic": "synthetic-build-sha256",
+        "effective_from": "2025-01-01",
+        "effective_to": "2026-01-01",
+        "sources": [{
+            "type": "Act",
+            "pinpoint": "s. 1",
+            "reviewer": "Counsel",
+            "supports_conclusion": True,
+            "source_sha256": "a" * 64,
+        }],
+        "legal_analysis": "Synthetic test only; not a legal conclusion",
+        "approval": {"status": "APPROVED", "reviewer": "Counsel"},
+    }
+    digest = canonical_hash(rule)
+    rule["approval"]["hash"] = digest
+    rule["logic_tests"] = [
+        {"type": case_type, "passed": True, "hash": digest}
+        for case_type in sorted(REQUIRED_CASES)
+    ]
+    return rule
+
+
+class ScoringGuardTests(unittest.TestCase):
+    def test_green_with_complete_synthetic_evidence(self):
+        self.assertEqual(
+            score_rules([sample()], "2025-02-01", lambda rule, day: "PASS")["status"],
+            "GREEN",
+        )
+
+    def test_empty_ruleset_never_green(self):
+        self.assertEqual(
+            score_rules([], "2025-02-01", lambda rule, day: "PASS")["status"],
+            "UNDETERMINED",
+        )
+
+    def test_blocked_not_green(self):
+        rule = sample()
+        rule["blocked"] = True
+        self.assertEqual(
+            score_rules([rule], "2025-02-01", lambda r, d: "PASS")["status"],
+            "UNDETERMINED",
+        )
+
+    def test_stale_on_logic_change(self):
+        rule = sample()
+        rule["logic"] = "changed-build-digest"
+        self.assertEqual(
+            assess_rule(rule, "2025-02-01", lambda r, d: "PASS")["status"],
+            "STALE",
+        )
+
+    def test_boundary_end_is_exclusive(self):
+        self.assertEqual(
+            score_rules([sample()], "2026-01-01", lambda r, d: "PASS")["status"],
+            "UNDETERMINED",
+        )
+
+    def test_missing_logic_case_blocks(self):
+        rule = sample()
+        rule["logic_tests"].pop()
+        self.assertEqual(
+            score_rules([rule], "2025-02-01", lambda r, d: "PASS")["status"],
+            "UNDETERMINED",
+        )
+
+    def test_source_not_supported_blocks(self):
+        rule = sample()
+        rule["sources"][0]["supports_conclusion"] = False
+        self.assertEqual(
+            score_rules([rule], "2025-02-01", lambda r, d: "PASS")["status"],
+            "UNDETERMINED",
+        )
+
+    def test_missing_source_hash_blocks(self):
+        rule = sample()
+        rule["sources"][0].pop("source_sha256")
+        self.assertEqual(
+            score_rules([rule], "2025-02-01", lambda r, d: "PASS")["status"],
+            "UNDETERMINED",
+        )
+
+    def test_evaluator_exception_blocks(self):
+        def boom(rule, day):
+            raise RuntimeError("failure")
+
+        self.assertEqual(
+            score_rules([sample()], "2025-02-01", boom)["status"],
+            "UNDETERMINED",
+        )
+
+    def test_unknown_evaluator_result_blocks(self):
+        self.assertEqual(
+            score_rules([sample()], "2025-02-01", lambda r, d: "MAYBE")["status"],
+            "UNDETERMINED",
+        )
+
+    def test_red_when_verified_evaluator_finds_failure(self):
+        self.assertEqual(
+            score_rules([sample()], "2025-02-01", lambda r, d: "FAIL")["status"],
+            "RED",
+        )
+
+    def test_duplicate_rule_id_blocks(self):
+        rule = sample()
+        self.assertEqual(
+            score_rules([rule, deepcopy(rule)], "2025-02-01", lambda r, d: "PASS")["status"],
+            "UNDETERMINED",
+        )
+
+    def test_missing_expected_rule_blocks(self):
+        self.assertEqual(
+            score_rules(
+                [sample()],
+                "2025-02-01",
+                lambda r, d: "PASS",
+                expected_rule_ids={"R001", "R002"},
+            )["status"],
+            "UNDETERMINED",
+        )
+
+    def test_85_rule_inventory_mismatch_blocks(self):
+        expected = {f"R{i:03d}" for i in range(1, 86)}
+        supplied = set(expected)
+        supplied.remove("R085")
+        self.assertEqual(
+            score_rules(
+                [sample()],
+                "2025-02-01",
+                lambda r, d: "PASS",
+                expected_inventory_ids=expected,
+                inventory_rule_ids=supplied,
+            )["status"],
+            "UNDETERMINED",
+        )
+
+    def test_rule_specific_event_date_is_required(self):
+        self.assertEqual(
+            score_rules(
+                [sample()],
+                {"R001": None},
+                lambda r, d: "PASS",
+            )["status"],
+            "UNDETERMINED",
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
