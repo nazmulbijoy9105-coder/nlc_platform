@@ -621,46 +621,46 @@ async def _postflight(
     )
     missing = [name for name in required_tables if not await conn.fetchval("SELECT to_regclass($1) IS NOT NULL", f"public.{name}")]
     if missing:
-        raise RuntimeError(f"Identity/evidence tables missing after migration: {missing!r}")
+        raise RuntimeError(f"Canonical identity/evidence migration tables missing: {missing!r}")
 
-    identity_counts = {}
-    for table, expected in (
-        ("legal_rule_identities", 85),
-        ("legal_rule_aliases", 85),
-    ):
-        count = await conn.fetchval(f'SELECT count(*) FROM public."{table}"')
-        identity_counts[table] = count
-        if count != expected:
-            raise RuntimeError(
-                f"Canonical engine identities/aliases are incomplete: "
-                f"{table}={count}, expected={expected}"
-            )
+    identity_counts = await conn.fetchrow("""
+        SELECT
+            (SELECT count(*) FROM public.legal_rule_identities) AS identities,
+            (SELECT count(*) FROM public.legal_rule_identities
+              WHERE identity_status = 'ACTIVE') AS active_identities,
+            (SELECT count(*) FROM public.legal_rule_aliases) AS aliases,
+            (SELECT count(*) FROM public.legal_rule_aliases
+              WHERE resolution_status = 'UNRESOLVED') AS unresolved_aliases,
+            (SELECT count(*) FROM public.legal_rule_aliases
+              WHERE resolution_status = 'RESOLVED') AS resolved_aliases,
+            (SELECT count(*) FROM public.legal_rule_aliases
+              WHERE source_namespace = 'NLC_ENGINE_REGISTRY_V2') AS engine_aliases,
+            (SELECT count(*) FROM public.legal_rule_aliases
+              WHERE source_namespace <> 'NLC_ENGINE_REGISTRY_V2') AS other_source_aliases,
+            (SELECT count(*) FROM public.legal_rule_aliases
+              WHERE historical_rule_id = '') AS empty_alias_ids,
+            (SELECT count(*) FROM public.legal_rule_aliases
+              WHERE source_namespace = 'NLC_ENGINE_REGISTRY_V2'
+                AND historical_rule_id = 'INC-001') AS inc001_engine_aliases,
+            (SELECT count(*) FROM public.legal_rule_aliases
+              WHERE source_namespace = 'NLC_ENGINE_REGISTRY_V2'
+                AND historical_rule_id = 'INC-002') AS inc002_engine_aliases,
+            (SELECT count(*) FROM public.legal_rule_revisions) AS revisions
+    """)
     expected_identity_counts = {
-        "canonical_identity_rows": 85,
-        "canonical_alias_rows": 85,
-        "unresolved_alias_rows": 85,
-        "resolved_alias_rows": 0,
+        "identities": 170,
+        "active_identities": 85,
+        "aliases": 169,
+        "unresolved_aliases": 169,
+        "resolved_aliases": 0,
+        "engine_aliases": 85,
+        "other_source_aliases": 84,
+        "empty_alias_ids": 0,
+        "inc001_engine_aliases": 1,
+        "inc002_engine_aliases": 0,
+        "revisions": 0,
     }
-    actual_identity_counts = {
-        key: await conn.fetchval(f"SELECT count(*) FROM public.{table} WHERE {where}")
-        for table, where in (
-            ("legal_rule_identities", "identity_status = 'ACTIVE'"),
-            ("legal_rule_aliases", "resolution_status = 'UNRESOLVED'"),
-            ("legal_rule_aliases", "resolution_status = 'RESOLVED'"),
-        )
-    }
-    # Map to the audit-view naming convention for direct comparison.
-    actual_identity_counts = {
-        "canonical_identity_rows": identity_counts["legal_rule_identities"],
-        "canonical_alias_rows": identity_counts["legal_rule_aliases"],
-        "unresolved_alias_rows": actual_identity_counts[
-            "legal_rule_aliases|resolution_status = 'UNRESOLVED'"
-        ],
-        "resolved_alias_rows": actual_identity_counts[
-            "legal_rule_aliases|resolution_status = 'RESOLVED'"
-        ],
-    }
-    if actual_identity_counts != expected_identity_counts:
+    if dict(identity_counts) != expected_identity_counts:
         raise RuntimeError(
             "Canonical engine identities/aliases are incomplete or incorrectly resolved: "
             f"actual={dict(identity_counts)!r} expected={expected_identity_counts!r}"
@@ -984,6 +984,7 @@ async def _audit_view_parity() -> dict[str, Any]:
     if make_url(raw).username != "nlc_ci_audit_role":
         raise RuntimeError("Audit-view verification must use nlc_ci_audit_role.")
     url, args = prepare_asyncpg_connection(raw, require_tls=True)
+    dsn = make_url(url).set(drivername="postgresql").render_as_string(hide_password=False)
     audit_conn = await asyncpg.connect(dsn, **args)
     try:
         expected_branch_id = (
