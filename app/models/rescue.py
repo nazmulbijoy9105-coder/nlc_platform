@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     Boolean,
+    CheckConstraint,
     Date,
     DateTime,
     Enum,
@@ -47,6 +48,15 @@ class RescuePlan(FullMixin, Base):
     """
     __tablename__ = "rescue_plans"
     __table_args__ = (
+        CheckConstraint(
+            "(evaluation_run_id IS NULL AND evaluation_outcome_hash IS NULL AND "
+            "evidence_snapshot_hash IS NULL AND legal_proposition_release_version IS NULL) OR "
+            "(evaluation_run_id IS NOT NULL AND length(evaluation_outcome_hash) = 64 "
+            "AND length(evidence_snapshot_hash) = 64 "
+            "AND legal_proposition_release_version IS NOT NULL "
+            "AND trim(legal_proposition_release_version) <> '')",
+            name="ck_rescue_plan_evaluation_lineage_complete",
+        ),
         Index(
             "uq_rescue_plans_one_active_per_company",
             "company_id",
@@ -87,6 +97,27 @@ class RescuePlan(FullMixin, Base):
     source_rule_ids: Mapped[list[str]] = mapped_column(
         JSONB, nullable=False, default=list,
         comment="Eligible RJSC rule IDs linked to active evidence-supported findings",
+    )
+    # Immutable provenance for the exact evaluation that authorized this plan.
+    # Nullable only for historical plans created before snapshot binding existed;
+    # all new plan creation paths must provide the complete tuple.
+    evaluation_run_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("compliance_evaluation_runs.id", ondelete="RESTRICT"),
+        nullable=True,
+        comment="Originating immutable evaluation run; NULL only on legacy plans",
+    )
+    evaluation_outcome_hash: Mapped[str | None] = mapped_column(
+        String(64), nullable=True,
+        comment="Exact score_hash of the originating compliance evaluation run",
+    )
+    evidence_snapshot_hash: Mapped[str | None] = mapped_column(
+        String(64), nullable=True,
+        comment="SHA-256 of canonical fact_provenance_snapshot from the originating run",
+    )
+    legal_proposition_release_version: Mapped[str | None] = mapped_column(
+        String(200), nullable=True,
+        comment="Version token for the originating run's exact legal-proposition selection trace; not legal approval",
     )
     years_in_default: Mapped[int] = mapped_column(Integer, default=0)
 

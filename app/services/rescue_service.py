@@ -12,6 +12,8 @@ and persisted here. Step completion triggers compliance re-evaluation.
 from __future__ import annotations
 
 import logging
+import hashlib
+import json
 import uuid
 from typing import TYPE_CHECKING
 
@@ -30,6 +32,7 @@ from app.models.enums import (
     TaskStatus,
 )
 from app.models.company import Company
+from app.models.compliance import ComplianceEvaluationRun
 from app.models.rescue import RescuePlan, RescueStep
 from app.services.base import BaseService
 
@@ -227,6 +230,67 @@ async def _assert_rescue_legal_holds_clear(
 class RescueService(BaseService[RescuePlan]):
     model = RescuePlan
 
+    async def assert_plan_evaluation_lineage(self, plan: RescuePlan) -> None:
+        """Fail closed if plan provenance is absent, changed, or mismatched."""
+        if not all((
+            getattr(plan, "evaluation_run_id", None),
+            getattr(plan, "evaluation_outcome_hash", None),
+            getattr(plan, "evidence_snapshot_hash", None),
+            getattr(plan, "legal_proposition_release_version", None),
+        )):
+            raise PermissionError("Rescue action blocked: evaluation lineage is unavailable.")
+        run = await self.db.get(ComplianceEvaluationRun, plan.evaluation_run_id)
+        if run is None or run.company_id != plan.company_id:
+            raise PermissionError("Rescue action blocked: originating evaluation cannot be verified.")
+        evidence_canonical = json.dumps(
+            run.fact_provenance_snapshot, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+        )
+        expected_evidence_hash = hashlib.sha256(evidence_canonical.encode("utf-8")).hexdigest()
+        expected_registry_version = (
+            f"proposition-trace-sha256:{run.legal_proposition_release_version}"
+            if run.legal_proposition_release_version else None
+        )
+        from app.compliance.evaluation_integrity import evaluation_run_integrity_problems
+        from app.compliance.rule_outcome_ledger import hash_rule_outcomes_snapshot
+        proposition_records = [
+            item for item in (run.fact_provenance_snapshot or [])
+            if isinstance(item, dict)
+            and item.get("record_type") == "LEGAL_TEMPORAL_SELECTION_AUDIT"
+        ]
+        expected_proposition_hash = (
+            hashlib.sha256(json.dumps(
+                proposition_records,
+                sort_keys=True,
+                separators=(",", ":"),
+                ensure_ascii=False,
+                default=str,
+            ).encode("utf-8")).hexdigest()
+            if len(proposition_records) == 1 else None
+        )
+        outcome_rows = run.rule_outcomes_snapshot
+        outcome_ids = {
+            row.get("rule_id") for row in outcome_rows
+            if isinstance(row, dict) and isinstance(row.get("rule_id"), str)
+        } if isinstance(outcome_rows, list) else set()
+        findings_by_rule = {
+            row.get("rule_id"): row.get("findings")
+            for row in outcome_rows
+            if isinstance(row, dict) and isinstance(row.get("rule_id"), str)
+        } if isinstance(outcome_rows, list) else {}
+        if (
+            run.score_hash != plan.evaluation_outcome_hash
+            or expected_evidence_hash != plan.evidence_snapshot_hash
+            or expected_registry_version != plan.legal_proposition_release_version
+            or expected_proposition_hash != run.legal_proposition_release_version
+            or bool(evaluation_run_integrity_problems(run))
+            or not isinstance(outcome_rows, list)
+            or hash_rule_outcomes_snapshot(outcome_rows) != run.rule_outcomes_hash
+            or not isinstance(plan.source_rule_ids, list)
+            or not set(plan.source_rule_ids).issubset(outcome_ids)
+            or any(not findings_by_rule.get(rule_id) for rule_id in plan.source_rule_ids)
+        ):
+            raise PermissionError("Rescue action blocked: immutable evaluation lineage validation failed.")
+
     async def _acquire_database_write_fence(self) -> None:
         """Acquire the protected transaction guard required by rescue triggers.
 
@@ -247,6 +311,7 @@ class RescueService(BaseService[RescuePlan]):
         company_id: uuid.UUID,
         *,
         engine_output,
+        evaluation_run=None,
         assigned_staff_id: uuid.UUID | None = None,
         created_by: uuid.UUID | None = None,
         estimated_fee_bdt: float | None = None,
@@ -262,6 +327,33 @@ class RescueService(BaseService[RescuePlan]):
         application-level or database error occurs during generation, all
         writes made by this attempt are rolled back before the error escapes.
         """
+        if evaluation_run is None:
+            raise ValueError(
+                "A rescue plan requires the exact persisted evaluation run that produced its findings."
+            )
+        if getattr(evaluation_run, "company_id", None) != company_id:
+            raise PermissionError("Rescue evaluation belongs to a different company.")
+        outcome_hash = getattr(evaluation_run, "score_hash", None)
+        evidence_snapshot = getattr(evaluation_run, "fact_provenance_snapshot", None)
+        proposition_version_hash = getattr(
+            evaluation_run, "legal_proposition_release_version", None
+        )
+        if not isinstance(outcome_hash, str) or len(outcome_hash) != 64:
+            raise ValueError("Rescue evaluation outcome hash is missing or invalid.")
+        if not isinstance(evidence_snapshot, list):
+            raise ValueError("Rescue evaluation evidence snapshot is missing or invalid.")
+        if not isinstance(proposition_version_hash, str) or len(proposition_version_hash) != 64:
+            raise ValueError("Rescue evaluation legal-proposition selection version is missing or invalid.")
+        evidence_canonical = json.dumps(
+            evidence_snapshot, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+        )
+        evidence_hash = hashlib.sha256(evidence_canonical.encode("utf-8")).hexdigest()
+        lineage = {
+            "evaluation_run_id": evaluation_run.id,
+            "evaluation_outcome_hash": outcome_hash,
+            "evidence_snapshot_hash": evidence_hash,
+            "legal_proposition_release_version": f"proposition-trace-sha256:{proposition_version_hash}",
+        }
         # Every creation path locks the parent company row before checking
         # active plans. PostgreSQL serializes competing requests on this row;
         # the partial unique index remains the database-level backstop.
@@ -304,6 +396,7 @@ class RescueService(BaseService[RescuePlan]):
             return await self._generate_rescue_plan(
                 company_id,
                 engine_output=engine_output,
+                **lineage,
                 assigned_staff_id=assigned_staff_id,
                 created_by=created_by,
                 estimated_fee_bdt=estimated_fee_bdt,
@@ -318,6 +411,10 @@ class RescueService(BaseService[RescuePlan]):
         company_id: uuid.UUID,
         *,
         engine_output,          # EngineOutput from C_rule_engine.py
+        evaluation_run_id: uuid.UUID,
+        evaluation_outcome_hash: str,
+        evidence_snapshot_hash: str,
+        legal_proposition_release_version: str,
         assigned_staff_id: uuid.UUID | None = None,
         created_by: uuid.UUID | None = None,
         estimated_fee_bdt: float | None = None,
@@ -390,6 +487,10 @@ class RescueService(BaseService[RescuePlan]):
             created_by=created_by,
             engagement_id=engagement_id,
             source_rule_ids=sorted(source_rule_ids),
+            evaluation_run_id=evaluation_run_id,
+            evaluation_outcome_hash=evaluation_outcome_hash,
+            evidence_snapshot_hash=evidence_snapshot_hash,
+            legal_proposition_release_version=legal_proposition_release_version,
             quoted_fee_bdt=estimated_fee_bdt,
             target_completion_date=target_completion_date,
         )
@@ -585,6 +686,7 @@ class RescueService(BaseService[RescuePlan]):
             raise PermissionError(
                 "Rescue action blocked because the plan is no longer active."
             )
+        await self.assert_plan_evaluation_lineage(plan)
         await _assert_rescue_legal_holds_clear(self.db, plan)
 
         result = await self.db.execute(
@@ -666,6 +768,8 @@ class RescueService(BaseService[RescuePlan]):
 
         if confirmed_fee_bdt <= 0:
             raise ValueError("The engagement fee must be greater than zero.")
+
+        await self.assert_plan_evaluation_lineage(rescue_plan)
 
         await self._acquire_database_write_fence()
 

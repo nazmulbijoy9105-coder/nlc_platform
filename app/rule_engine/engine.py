@@ -695,9 +695,9 @@ REQUIRED_REGISTERS = [
 # Form XII separately when a director appointment/change event exists.
 CORE_REGISTERS = ["members", "charges", "minutes_agm", "minutes_board"]
 
-# Product-owner-authorized BLACK override allowlist. A BLACK label alone is
-# never sufficient: the rule must also be in the product scoring allowlist and
-# the finding must be active, applicable, evidence-supported and a violation.
+# Configured BLACK override candidates. A BLACK label alone is never sufficient:
+# the rule must also be in the product scoring allowlist and the finding must be
+# active, applicable, evidence-supported and a violation.
 # INC-003 is the only engine rule currently emitted with is_black_override=True
 # as a company-law finding. ESC-003 is an internal escalation surcharge, not a
 # source finding, and is intentionally excluded from PRODUCT_SCORING_RULE_IDS.
@@ -711,8 +711,9 @@ BLACK_OVERRIDE_RULES: set[str] = set()
 # ═══════════════════════════════════════════════════════════════════════
 # PRODUCT SCORING RELEASE AND LEGAL VERIFICATION STATUS
 # ═══════════════════════════════════════════════════════════════════════
-# Product scoring eligibility is controlled separately by PRODUCT_SCORING_RULE_IDS
-# and LEGAL_SCORE_RELEASED. That product configuration is not legal approval.
+# PRODUCT_SCORING_RULE_IDS defines the product candidate catalogue, not legal
+# eligibility or approval. Customer-facing scoring additionally requires the
+# release switch and rule-specific legal verification/authorization below.
 #
 # VERIFIED_RULE_IDS is the rule-specific primary-source verification, qualified
 # Bangladesh legal-practitioner review, and authorised product-owner disposition
@@ -731,6 +732,97 @@ VERIFIED_RULE_IDS: frozenset[str] = frozenset()
 # The remaining 41 PARTIAL rules are informational/conditional only; the 16
 # OUT_OF_SCOPE rules are excluded. All 85 definitions remain in the hash ledger.
 PRODUCT_SCORING_RULE_IDS: frozenset[str] = frozenset(RJSC_IN_SCOPE_RULE_IDS)
+# Product candidate catalogue: all 85 rules remain available for deterministic
+# evaluation and visibility. This is not a statement that any rule has legal approval
+# or score eligibility. Customer-facing scoring remains withheld until the explicit
+# release switch is enabled AND every RJSC-scoped product rule is verified.
+PRODUCT_SCORING_RULE_IDS: frozenset[str] = frozenset({
+    "ACC-001",
+    "ACC-002",
+    "ACC-003",
+    "AGM-001",
+    "AGM-002",
+    "AGM-003",
+    "AGM-004",
+    "AGM-005",
+    "AGM-006",
+    "AGM-007",
+    "AR-001",
+    "AR-002",
+    "AR-003",
+    "AR-004",
+    "AUD-001",
+    "AUD-002",
+    "AUD-003",
+    "AUD-004",
+    "AUD-005",
+    "BNK-001",
+    "BNK-002",
+    "BNK-003",
+    "BOD-001",
+    "BOD-002",
+    "BOD-003",
+    "BSEC-001",
+    "BSEC-002",
+    "BSEC-003",
+    "BSEC-004",
+    "CAP-001",
+    "CAP-002",
+    "CAP-003",
+    "CAP-004",
+    "CHG-001",
+    "DEF-001",
+    "DEF-002",
+    "DIR-001",
+    "DIR-002",
+    "DIR-003",
+    "DIR-004",
+    "DIR-005",
+    "DIR-006",
+    "DIR-007",
+    "DIR-008",
+    "DIR-010",
+    "ESC-001",
+    "ESC-002",
+    "ESC-003",
+    "ESC-004",
+    "ESC-005",
+    "FX-001",
+    "INC-001",
+    "INC-003",
+    "INC-004",
+    "INC-005",
+    "INC-006",
+    "INC-007",
+    "LBR-001",
+    "LBR-002",
+    "LBR-003",
+    "MEM-001",
+    "OFF-001",
+    "REG-001",
+    "REG-002",
+    "REG-003",
+    "SH-001",
+    "SH-002",
+    "SH-003",
+    "STR-001",
+    "STR-002",
+    "STR-003",
+    "TAX-001",
+    "TAX-002",
+    "TAX-003",
+    "TAX-004",
+    "TL-001",
+    "TL-002",
+    "TR-001",
+    "TR-002",
+    "TR-003",
+    "TR-004",
+    "TR-005",
+    "TR-006",
+    "VAT-002",
+    "VAT-003",
+})
 
 # The same 85 product-approved rules may contribute configured deductions,
 # but only for evidence-supported, applicable, confirmed violations. This
