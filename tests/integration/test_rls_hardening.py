@@ -1436,6 +1436,36 @@ async def test_verified_rjsc_filing_and_receipt_are_immutable_through_runtime_ro
     db.add(reported_filing)
     await db.flush()
 
+    # A client editor cannot submit a report while attributing it to a
+    # different active user through direct SQL.
+    pending_report = RJSCFormFiling(
+        id=uuid.uuid4(),
+        company_id=db_company.id,
+        form_code="FORM_XVIII",
+        form_number="XVIII",
+        form_name="Mortgage particulars",
+        section_reference="test-only reporter binding fixture",
+        filing_status="PENDING",
+    )
+    await set_admin_context(db)
+    db.add(pending_report)
+    await db.flush()
+    await set_rls_context(db, str(db_client_user.id))
+    with pytest.raises(DBAPIError, match="signed runtime actor"):
+        async with db.begin_nested():
+            await db.execute(
+                text(
+                    "UPDATE public.rjsc_form_filings SET "
+                    "filing_status = 'REPORTED_FILED', filed_by = :spoofed_reporter, "
+                    "filed_date = :filed_date WHERE id = :filing_id"
+                ),
+                {
+                    "spoofed_reporter": str(db_super_admin.id),
+                    "filed_date": date.today(),
+                    "filing_id": pending_report.id,
+                },
+            )
+
     # The client is an authorized editor of this company, but cannot forge
     # an unrelated staff member's document approval via direct SQL.
     await set_rls_context(db, str(db_client_user.id))
