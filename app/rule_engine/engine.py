@@ -999,7 +999,7 @@ def persisted_scoring_guard_complete(company) -> bool:
         required_rule_ids = frozenset(
             PRODUCT_SCORING_RULE_IDS.intersection(RJSC_IN_SCOPE_RULE_IDS)
         )
-        if not required_rule_ids:
+        if not required_rule_ids or not required_rule_ids.issubset(active_catalogue_ids):
             return False
 
         registry = getattr(company, "legal_proposition_registry", None)
