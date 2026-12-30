@@ -1,8 +1,15 @@
 #!/usr/bin/env python3
 """Apply acquired byte hashes to NLC legal source records without legal promotion."""
 from __future__ import annotations
-import argparse, hashlib, json, re
+import argparse, hashlib, json, re, sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from scripts.propagate_source_hashes import (  # noqa: E402
+    _populate_authority_rule,
+    _populate_workpack_rule,
+)
 
 def load(path):
     return json.loads(path.read_text(encoding="utf-8"))
@@ -244,7 +251,7 @@ def main():
     hash_register["historical_rule_source_mappings"] = [
         [rule_id, source_id]
         for rule_id, source_id in sorted(previous_rule_mappings.items())
-        if rule_id not in captured_primary_by_rule
+        if source_id and rule_id not in captured_primary_by_rule
     ]
     previous_related = {
         row.get("source_id"): row
@@ -267,10 +274,19 @@ def main():
     hash_register["related_sources"] = sorted(
         previous_related.values(), key=lambda row: row["source_id"]
     )
+    # One row per canonical rule. None means unmapped, never a dropped rule.
     hash_register["rules"] = [
-        [rule_id, captured_primary_by_rule[rule_id]]
-        for rule_id in sorted(captured_primary_by_rule)
+        [rule_id, captured_primary_by_rule.get(rule_id)]
+        for rule_id in sorted(workpack_by_rule)
     ]
+    # Refresh rule-level and nested capture fields from this run's mapping so
+    # that no digest from an earlier run survives at either level.
+    authority_rows = by_rule(authority)
+    for rule_id, row in workpack_by_rule.items():
+        source_id = captured_primary_by_rule.get(rule_id)
+        source_record = captured_primary_sources.get(source_id)
+        _populate_workpack_rule(row, source_id, source_record)
+        _populate_authority_rule(authority_rows[rule_id], source_id, source_record)
     hash_register["canonical_rule_count"] = 85
     hash_register["unique_primary_source_count"] = len(captured_primary_sources)
     hash_register["hash_coverage"] = (
