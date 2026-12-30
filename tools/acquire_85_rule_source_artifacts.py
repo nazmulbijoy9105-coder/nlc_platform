@@ -8,10 +8,12 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import json
 import re
 import socket
 import sys
+import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 import urllib.error
@@ -40,6 +42,20 @@ URL_FIELDS = (
 
 def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def write_atomically(path: Path, data: bytes) -> None:
+    """Publish a complete file with a same-directory rename."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=path.parent, prefix=".source-", delete=False) as stream:
+            temporary = Path(stream.name)
+            stream.write(data)
+        temporary.replace(path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
 
 
 def source_candidates(register: dict) -> list[dict]:
@@ -108,10 +124,14 @@ def allowed_issuer_url(url: str) -> bool:
     )
 
 
+class RejectedIssuerRedirect(urllib.error.HTTPError):
+    """A redirect target outside the registered HTTPS issuer hosts."""
+
+
 class IssuerRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         if not allowed_issuer_url(newurl):
-            raise urllib.error.HTTPError(newurl, code, "Rejected issuer redirect", headers, fp)
+            raise RejectedIssuerRedirect(newurl, code, "Rejected issuer redirect", headers, fp)
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
@@ -150,7 +170,7 @@ def acquire(item: dict, out: Path) -> dict:
         "Connection": "close",
         "Cache-Control": "no-cache",
     }
-    last_error = None
+    failure = {"status": "DOWNLOAD_FAILED"}
     opener = build_issuer_opener()
     for attempt in range(1, MAX_ATTEMPTS + 1):
         try:
@@ -162,32 +182,54 @@ def acquire(item: dict, out: Path) -> dict:
                     return {**item, "status": "REJECTED_REDIRECT_HOST", "final_url": final_url}
                 if response.status != 200:
                     return {**item, "status": "REJECTED_INCOMPLETE_RESPONSE", "http_status": response.status}
-                length = response.headers.get("Content-Length")
-                if length and int(length) > MAX_BYTES:
-                    return {**item, "status": "REJECTED_SIZE", "content_length": int(length)}
+                if response.headers.get("Content-Range") is not None:
+                    return {**item, "status": "REJECTED_INCOMPLETE_RESPONSE", "http_status": 200}
+                lengths = response.headers.get_all("Content-Length", [])
+                if lengths and (
+                    len(lengths) != 1 or not re.fullmatch(r"[0-9]{1,20}", lengths[0].strip())
+                    or response.headers.get("Transfer-Encoding") is not None
+                ):
+                    return {**item, "status": "REJECTED_INVALID_CONTENT_LENGTH"}
+                length = int(lengths[0]) if lengths else None
+                if length is not None and length > MAX_BYTES:
+                    return {**item, "status": "REJECTED_SIZE", "content_length": length}
                 data = response.read(MAX_BYTES + 1)
                 if len(data) > MAX_BYTES:
                     return {**item, "status": "REJECTED_SIZE", "bytes_read": len(data)}
+                if length is not None and len(data) != length:
+                    raise http.client.IncompleteRead(data, length - len(data))
                 content_type = response.headers.get("Content-Type")
                 rejection = response_rejection(data, url, final_url, content_type)
                 if rejection:
                     return {**item, "status": rejection, "final_url": final_url}
                 path = out / "artifacts" / safe_filename(item["source_id"], url)
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes(data)
+                try:
+                    write_atomically(path, data)
+                except OSError as exc:
+                    return {**item, "status": "ARTIFACT_WRITE_FAILED", "error": str(exc)}
                 return {
                     **item, "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
                     "retrieved_at_utc": retrieved, "http_status": response.status,
                     "final_url": final_url, "content_type": response.headers.get("Content-Type"),
-                    "bytes": len(data), "sha256": sha256_bytes(data),
+                    "bytes": len(data), "sha256": sha256_bytes(data), "attempts": attempt,
                     "artifact_path": str(path.relative_to(out)),
                 }
-        except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
-            last_error = str(exc)
-            if attempt < MAX_ATTEMPTS:
-                # Exponential backoff plus jitter-free deterministic delay.
-                time.sleep(min(2 ** attempt, 16))
-    return {**item, "status": "DOWNLOAD_FAILED", "error": last_error}
+        except http.client.IncompleteRead as exc:
+            failure = {"status": "REJECTED_INCOMPLETE_RESPONSE", "error": str(exc)}
+        except RejectedIssuerRedirect as exc:
+            exc.close()
+            return {**item, "status": "REJECTED_REDIRECT_HOST", "http_status": exc.code,
+                    "final_url": exc.geturl(), "attempts": attempt}
+        except urllib.error.HTTPError as exc:
+            failure = {"status": "HTTP_REQUEST_FAILED", "error": str(exc), "http_status": exc.code}
+            exc.close()
+            if 400 <= exc.code < 500 and exc.code not in {408, 429}:
+                return {**item, **failure, "attempts": attempt}
+        except (http.client.HTTPException, urllib.error.URLError, OSError, ValueError) as exc:
+            failure = {"status": "DOWNLOAD_FAILED", "error": str(exc)}
+        if attempt < MAX_ATTEMPTS:
+            time.sleep(min(2 ** attempt, 16))
+    return {**item, **failure, "attempts": MAX_ATTEMPTS}
 
 
 
@@ -247,8 +289,10 @@ def main() -> int:
     parser.add_argument("--scope-registry", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
-    register = json.loads(args.register.read_text(encoding="utf-8"))
-    scope_registry = json.loads(args.scope_registry.read_text(encoding="utf-8"))
+    register_bytes = args.register.read_bytes()
+    scope_registry_bytes = args.scope_registry.read_bytes()
+    register = json.loads(register_bytes)
+    scope_registry = json.loads(scope_registry_bytes)
     product_rule_ids = {
         row["rule_id"] for row in scope_registry.get("rules", [])
         if row.get("scope_class") == "IN_SCOPE_RJSC"
@@ -305,13 +349,15 @@ def main() -> int:
     transport_diagnostics = {
         host: diagnose_host_transport(host) for host in failed_hosts
     }
-    product_missing_url_rules = [
+    product_missing_url_rules = sorted(
         rid for rid in product_rule_ids if missing_url_by_rule.get(rid)
-    ]
+    )
     manifest = {
         "manifest_type": "NLC_85_RULE_ISSUER_SOURCE_BYTE_ACQUISITION",
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "register_as_of": register.get("as_of_date"),
+        "interval_register_sha256": sha256_bytes(register_bytes),
+        "scope_registry_sha256": sha256_bytes(scope_registry_bytes),
         "canonical_rule_count": len(rule_ids),
         "unique_recorded_source_urls": len(candidates),
         "captured_source_urls": len(captured_urls),
@@ -334,7 +380,7 @@ def main() -> int:
         ],
     }
     path = args.out / "acquisition_manifest.json"
-    path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    write_atomically(path, (json.dumps(manifest, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
     print(f"rules={len(rule_ids)} unique_urls={len(candidates)} captured={len(captured_urls)} failed={len(candidates)-len(captured_urls)}")
     for record in records:
         if not record.get("sha256"):
@@ -342,6 +388,8 @@ def main() -> int:
                 "url": record["url"], "status": record["status"],
                 "required_for_rjsc": record.get("product_scope_required", False),
                 "error": record.get("error"),
+                "http_status": record.get("http_status"),
+                "attempts": record.get("attempts"),
             }, ensure_ascii=False))
     print(path)
     return 0 if (
