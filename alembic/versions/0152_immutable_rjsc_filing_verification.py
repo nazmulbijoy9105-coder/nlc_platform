@@ -77,6 +77,14 @@ def upgrade() -> None:
                    OR NEW.filed_by IS DISTINCT FROM OLD.filed_by
                    OR NEW.filed_date IS DISTINCT FROM OLD.filed_date
                    OR NEW.rjsc_receipt_number IS DISTINCT FROM OLD.rjsc_receipt_number
+                   OR NEW.related_rule_id IS DISTINCT FROM OLD.related_rule_id
+                   OR NEW.due_date IS DISTINCT FROM OLD.due_date
+                   OR NEW.legacy_unverified_due_date IS DISTINCT FROM OLD.legacy_unverified_due_date
+                   OR NEW.legacy_unverified_filing_status IS DISTINCT FROM OLD.legacy_unverified_filing_status
+                   OR NEW.rjsc_acknowledgment_number IS DISTINCT FROM OLD.rjsc_acknowledgment_number
+                   OR NEW.notes IS DISTINCT FROM OLD.notes
+                   OR NEW.financial_year IS DISTINCT FROM OLD.financial_year
+                   OR NEW.created_at IS DISTINCT FROM OLD.created_at
                    OR NEW.filing_evidence_document_id IS DISTINCT FROM OLD.filing_evidence_document_id
                    OR NEW.filing_evidence_sha256 IS DISTINCT FROM OLD.filing_evidence_sha256
                    OR NEW.filing_verified_at IS DISTINCT FROM OLD.filing_verified_at
@@ -261,6 +269,19 @@ def upgrade() -> None:
                 OR NEW.human_approved IS DISTINCT FROM OLD.human_approved
                 OR NEW.approved_by IS DISTINCT FROM OLD.approved_by
                 OR NEW.approved_at IS DISTINCT FROM OLD.approved_at
+                OR NEW.title IS DISTINCT FROM OLD.title
+                OR NEW.financial_year IS DISTINCT FROM OLD.financial_year
+                OR NEW.version IS DISTINCT FROM OLD.version
+                OR NEW.mime_type IS DISTINCT FROM OLD.mime_type
+                OR NEW.ai_model_used IS DISTINCT FROM OLD.ai_model_used
+                OR NEW.ai_output_log_id IS DISTINCT FROM OLD.ai_output_log_id
+                OR NEW.in_review_queue IS DISTINCT FROM OLD.in_review_queue
+                OR NEW.auto_sent_blocked IS DISTINCT FROM OLD.auto_sent_blocked
+                OR NEW.is_client_visible IS DISTINCT FROM OLD.is_client_visible
+                OR NEW.client_released_at IS DISTINCT FROM OLD.client_released_at
+                OR NEW.created_by IS DISTINCT FROM OLD.created_by
+                OR NEW.notes IS DISTINCT FROM OLD.notes
+                OR NEW.created_at IS DISTINCT FROM OLD.created_at
             ) THEN
                 RAISE EXCEPTION 'A receipt document bound to a verified RJSC filing is immutable'
                     USING ERRCODE = '55000';
@@ -272,9 +293,7 @@ def upgrade() -> None:
 
     op.execute("""
         CREATE TRIGGER trg_prevent_verified_rjsc_evidence_mutation
-        BEFORE UPDATE OF
-            company_id, document_type, is_active, s3_key, file_size_bytes,
-            checksum_sha256, ai_generated, human_approved, approved_by, approved_at
+        BEFORE UPDATE
         ON public.documents
         FOR EACH ROW
         EXECUTE FUNCTION public.prevent_verified_rjsc_evidence_mutation();
