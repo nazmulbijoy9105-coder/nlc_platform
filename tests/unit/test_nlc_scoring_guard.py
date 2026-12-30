@@ -212,7 +212,7 @@ class ScoringGuardTests(unittest.TestCase):
         rule["logic_tests"].append(dict(rule["logic_tests"][0]))
         rehash(rule)
         self.assertEqual(
-            score_rules([rule], "2025-02-01", lambda r, d: "PASS")["status"],
+            guarded_score([rule], "2025-02-01", lambda r, d: "PASS")["status"],
             "UNDETERMINED",
         )
 
