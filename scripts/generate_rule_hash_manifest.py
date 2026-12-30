@@ -23,7 +23,7 @@ legal effect, or scoring authorisation.
 """
 from __future__ import annotations
 
-import hashlib
+import argparse
 import importlib.util
 import json
 import pathlib
@@ -71,6 +71,14 @@ def _normalise(value):  # mirrors build_canonical_revision_candidates._normalise
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="compare the committed manifest with regenerated canonical values without writing",
+    )
+    args = parser.parse_args()
+
     seed = _load_module("rule_seed_for_manifest", SEED)
     registry_mod = _load_module("statutory_rules_for_manifest", REGISTRY)
     contract = _load_module("canonical_identity_for_manifest", CONTRACT)
@@ -98,14 +106,32 @@ def main() -> int:
 
     reg = json.loads(REG.read_text(encoding="utf-8"))
     pairs = reg.get("rules") or []
-    sources = {s.get("source_id"): s for s in reg.get("sources", [])}
-    if len(pairs) != 85:
-        print(f"ERROR: hash register maps {len(pairs)} rules, expected 85")
+    source_rows = reg.get("sources") or []
+    if not isinstance(pairs, list) or len(pairs) != 85:
+        print(f"ERROR: hash register maps {len(pairs) if isinstance(pairs, list) else 'invalid'} rules, expected 85")
         return 1
+    sources = {}
+    for source in source_rows:
+        if not isinstance(source, dict) or not source.get("source_id"):
+            print("ERROR: malformed source record")
+            return 1
+        source_id = str(source["source_id"])
+        if source_id in sources:
+            print(f"ERROR: duplicate source ID {source_id}")
+            return 1
+        sources[source_id] = source
 
     manifest: dict[str, dict[str, object]] = {}
-    for rid, source_id in pairs:
-        rid, source_id = str(rid), str(source_id)
+    seen_rules = set()
+    for pair in pairs:
+        if not isinstance(pair, (list, tuple)) or len(pair) != 2:
+            print(f"ERROR: malformed rule/source pair {pair!r}")
+            return 1
+        rid, source_id = map(str, pair)
+        if rid in seen_rules:
+            print(f"ERROR: duplicate rule mapping {rid}")
+            return 1
+        seen_rules.add(rid)
         if rid not in ids:
             print(f"ERROR: register maps unknown rule id {rid}")
             return 1
@@ -114,25 +140,40 @@ def main() -> int:
             print(f"ERROR: {rid} maps to missing source {source_id}")
             return 1
         sha = source.get("sha256")
-        if not isinstance(sha, str) or not HEX64.match(sha):
+        if not isinstance(sha, str) or not HEX64.fullmatch(sha):
             print(f"ERROR: {rid} source {source_id} lacks a 64-hex sha256")
+            return 1
+        if not str(source.get("capture_status", "")).startswith("BYTES_CAPTURED"):
+            print(f"ERROR: {source_id} is not recorded as byte-captured")
             return 1
         definition = _normalise(registry[rid])
         if definition.get("rule_id") != rid:
             print(f"ERROR: {rid} registry key and definition rule_id differ")
             return 1
+        url = source.get("url")
+        if not isinstance(url, str) or not url.strip():
+            print(f"ERROR: {source_id} has no source URL")
+            return 1
         manifest[rid] = {
             "definition_sha256": contract.canonical_definition_hash(definition),
-            "source_uri": source.get("url"),
+            "source_uri": url,
             "source_sha256": sha,
         }
 
-    if len(manifest) != 85:
-        print(f"ERROR: produced {len(manifest)} entries, expected 85")
+    if len(manifest) != 85 or seen_rules != set(ids):
+        print(f"ERROR: produced {len(manifest)} entries, expected exact 85-rule parity")
         return 1
 
-    OUT.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n",
-                   encoding="utf-8")
+    expected = json.dumps(manifest, indent=2, sort_keys=True) + "\\n"
+    if args.check:
+        actual = OUT.read_text(encoding="utf-8") if OUT.exists() else None
+        if actual != expected:
+            print(f"CHECK FAILED: {OUT.name} differs from canonical registry/source register")
+            return 1
+        print(f"CHECK OK: {OUT.name} is byte-for-byte reproducible")
+        return 0
+
+    OUT.write_text(expected, encoding="utf-8")
     print(f"wrote {OUT.name} for {len(manifest)} rules "
           f"({reg.get('unique_primary_source_count')} unique primary sources)")
     print("  definition_sha256: 85/85 (canonical-json-v1)")
