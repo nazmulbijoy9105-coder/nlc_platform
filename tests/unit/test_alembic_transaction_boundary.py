@@ -56,3 +56,23 @@ def test_atomic_release_chain_is_explicitly_bounded_by_workflow_and_rehearsals()
     assert 'os.environ["NLC_ATOMIC_MIGRATION_CHAIN"] = "0"' in fresh
     assert "repeated_upgrade_heads" in upgrade
     assert "repeated_upgrade_heads" in fresh
+
+
+def test_migration_graph_has_one_head_and_merges_both_0150_branches():
+    from alembic.config import Config
+    from alembic.script import ScriptDirectory
+
+    config = Config(str(ROOT / "alembic.ini"))
+    script = ScriptDirectory.from_config(config)
+
+    assert script.get_heads() == ["0152_immutable_rjsc_filing_verification"]
+
+    merge = script.get_revision("0150_merge_rescue_and_rjsc_filing_heads")
+    assert set(merge.down_revision) == {
+        "0150_rescue_evaluation_lineage",
+        "0150_rjsc_filing_verification_provenance",
+    }
+    assert (
+        script.get_revision("0151_sync_register_and_director_rule_metadata").down_revision
+        == "0150_merge_rescue_and_rjsc_filing_heads"
+    )
