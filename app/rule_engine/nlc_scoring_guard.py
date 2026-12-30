@@ -52,6 +52,7 @@ def canonical_hash(rule: Mapping[str, Any]) -> str:
         "required_evidence_roles",
         "event_date_mapping",
         "selected_version_id",
+        "catalogue_rule_version",
     )
     content = _canonical_value({key: rule.get(key) for key in keys})
     encoded = json.dumps(
@@ -114,9 +115,17 @@ def assess_rule(
 
         if not all(
             isinstance(rule.get(key), str) and rule[key].strip()
-            for key in ("rule_text", "logic", "legal_analysis")
+            for key in (
+                "rule_text",
+                "logic",
+                "legal_analysis",
+                "catalogue_rule_version",
+                "selected_version_id",
+            )
         ):
-            return _blocked(rule_id, "Missing legal proposition or executable logic")
+            return _blocked(
+                rule_id, "Missing legal proposition, executable logic or selected version"
+            )
 
         approval = rule.get("approval")
         if not isinstance(approval, Mapping):
