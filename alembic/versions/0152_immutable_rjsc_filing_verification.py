@@ -61,6 +61,7 @@ def upgrade() -> None:
                     OR NEW.filed_by IS DISTINCT FROM OLD.filed_by
                     OR NEW.notes IS DISTINCT FROM OLD.notes
                     OR NEW.financial_year IS DISTINCT FROM OLD.financial_year
+                    OR NEW.created_at IS DISTINCT FROM OLD.created_at
                 ) THEN
                     RAISE EXCEPTION 'Reported RJSC filing data and reporter provenance are immutable'
                         USING ERRCODE = '55000';
