@@ -52,16 +52,34 @@ def rehash(rule):
         case["hash"] = digest
 
 
+def guarded_score(rules, facts_date, evaluator):
+    rule_ids = {rule["rule_id"] for rule in rules}
+    return score_rules(
+        rules,
+        facts_date,
+        evaluator,
+        expected_rule_ids=rule_ids,
+        inventory_rule_ids=rule_ids,
+        expected_inventory_ids=rule_ids,
+    )
+
+
 class ScoringGuardTests(unittest.TestCase):
     def test_green_with_complete_synthetic_evidence(self):
         self.assertEqual(
-            score_rules([sample()], "2025-02-01", lambda rule, day: "PASS")["status"],
+            guarded_score([sample()], "2025-02-01", lambda rule, day: "PASS")["status"],
             "GREEN",
         )
 
-    def test_empty_ruleset_never_green(self):
+
+    def test_missing_inventory_contract_never_green(self):
         self.assertEqual(
-            score_rules([], "2025-02-01", lambda rule, day: "PASS")["status"],
+            score_rules([sample()], "2025-02-01", lambda r, d: "PASS")["status"],
+            "UNDETERMINED",
+        )
+\n    def test_empty_ruleset_never_green(self):
+        self.assertEqual(
+            guarded_score([], "2025-02-01", lambda rule, day: "PASS")["status"],
             "UNDETERMINED",
         )
 
@@ -69,7 +87,7 @@ class ScoringGuardTests(unittest.TestCase):
         rule = sample()
         rule["blocked"] = True
         self.assertEqual(
-            score_rules([rule], "2025-02-01", lambda r, d: "PASS")["status"],
+            guarded_score([rule], "2025-02-01", lambda r, d: "PASS")["status"],
             "UNDETERMINED",
         )
 
@@ -92,7 +110,7 @@ class ScoringGuardTests(unittest.TestCase):
 
     def test_boundary_end_is_exclusive(self):
         self.assertEqual(
-            score_rules([sample()], "2026-01-01", lambda r, d: "PASS")["status"],
+            guarded_score([sample()], "2026-01-01", lambda r, d: "PASS")["status"],
             "UNDETERMINED",
         )
 
@@ -100,7 +118,7 @@ class ScoringGuardTests(unittest.TestCase):
         rule = sample()
         rule["logic_tests"].pop()
         self.assertEqual(
-            score_rules([rule], "2025-02-01", lambda r, d: "PASS")["status"],
+            guarded_score([rule], "2025-02-01", lambda r, d: "PASS")["status"],
             "UNDETERMINED",
         )
 
@@ -133,20 +151,20 @@ class ScoringGuardTests(unittest.TestCase):
 
     def test_unknown_evaluator_result_blocks(self):
         self.assertEqual(
-            score_rules([sample()], "2025-02-01", lambda r, d: "MAYBE")["status"],
+            guarded_score([sample()], "2025-02-01", lambda r, d: "MAYBE")["status"],
             "UNDETERMINED",
         )
 
     def test_red_when_verified_evaluator_finds_failure(self):
         self.assertEqual(
-            score_rules([sample()], "2025-02-01", lambda r, d: "FAIL")["status"],
+            guarded_score([sample()], "2025-02-01", lambda r, d: "FAIL")["status"],
             "RED",
         )
 
     def test_duplicate_rule_id_blocks(self):
         rule = sample()
         self.assertEqual(
-            score_rules([rule, deepcopy(rule)], "2025-02-01", lambda r, d: "PASS")["status"],
+            guarded_score([rule, deepcopy(rule)], "2025-02-01", lambda r, d: "PASS")["status"],
             "UNDETERMINED",
         )
 
@@ -157,6 +175,8 @@ class ScoringGuardTests(unittest.TestCase):
                 "2025-02-01",
                 lambda r, d: "PASS",
                 expected_rule_ids={"R001", "R002"},
+                inventory_rule_ids={"R001"},
+                expected_inventory_ids={"R001"},
             )["status"],
             "UNDETERMINED",
         )
@@ -170,6 +190,7 @@ class ScoringGuardTests(unittest.TestCase):
                 [sample()],
                 "2025-02-01",
                 lambda r, d: "PASS",
+                expected_rule_ids={"R001"},
                 expected_inventory_ids=expected,
                 inventory_rule_ids=supplied,
             )["status"],
@@ -196,7 +217,7 @@ class ScoringGuardTests(unittest.TestCase):
 
     def test_rule_specific_event_date_is_required(self):
         self.assertEqual(
-            score_rules(
+            guarded_score(
                 [sample()],
                 {"R001": None},
                 lambda r, d: "PASS",
