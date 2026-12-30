@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 
+
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "rehearse_production_0112_to_0128.py"
 SPEC = importlib.util.spec_from_file_location("rehearsal_0112_to_0128_contract_tests", SCRIPT)
@@ -25,7 +26,7 @@ def test_0112_to_0128_script_exists_parses_and_imports():
 
 def test_rehearsal_revision_constants_are_pinned_to_the_full_path():
     assert rehearsal.START_REVISION == "0112_runtime_acl_and_alembic_rls"
-    assert rehearsal.HEAD_REVISION == "0132_merge_legal_traceability_and_candidate_ledger"
+    assert rehearsal.HEAD_REVISION == "0151_legal_traceability_hardening"
     assert rehearsal.AGM_PRE_0125_REVISION == "0124_restore_85_rule_catalogue_parity"
     assert rehearsal.AGM_POST_0125_REVISION == "0125_reconcile_agm001_statutory_basis"
     assert rehearsal.AGM_POST_0126_REVISION == "0126_score_independent_rescue_workflow"
@@ -104,3 +105,30 @@ def test_rehearsal_source_provenance_and_schema_inventory_are_in_report_contract
     assert '"schema_inventory_after": schema_after' in source
     assert "async def _application_role_parity()" in source
     assert "async def _audit_view_parity()" in source
+
+
+def test_rehearsal_report_name_is_derived_from_the_rehearsed_head():
+    # The release evidence must never appear to stop before the last
+    # migrated revision, so the report name follows HEAD_REVISION.
+    assert rehearsal.REPORT == Path("artifacts/neon-production-0112-to-0151.json")
+    assert "0132.json" not in SCRIPT.read_text(encoding="utf-8")
+
+
+def test_rehearsal_fail_closes_on_legal_traceability_hardening():
+    source = SCRIPT.read_text(encoding="utf-8")
+    assert "async def _legal_traceability_hardening_parity(" in source
+    assert '"legal_traceability_hardening": traceability_hardening' in source
+    for table in ("legal_rule_provisions", "legal_provision_amendments"):
+        assert table in source
+    for guard in (
+        "BEFORE UPDATE OR DELETE",
+        "BEFORE TRUNCATE",
+        "nlc_compute_legal_provision_text_hash",
+        "nlc_compute_legal_amendment_text_hash",
+        "ck_legal_provision_amendment_text_hash_pair",
+        "ck_legal_rule_provision_applicability_jsonb_array",
+        "ck_legal_provision_amendment_savings_jsonb_array",
+        "RULE_PROVISION_MAPPED",
+        "PROVISION_AMENDMENT_RECORDED",
+    ):
+        assert guard in source, f"rehearsal lost its {guard} fail-closed check"

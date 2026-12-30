@@ -59,7 +59,9 @@ def _annual_return():
 
 
 def test_agm_serializer_hides_unreleased_deadline_and_default(monkeypatch):
-    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
+    # Only the engine release flag is patched; the real
+    # legal_score_is_released() predicate runs and withholds the score-side
+    # fields while the release switch is off.
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", False)
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset())
     monkeypatch.setattr(filings_api, "LEGAL_CALENDAR_RELEASED", False)
