@@ -203,7 +203,7 @@ class ScoringGuardTests(unittest.TestCase):
         rule = sample()
         rule["logic_tests"][0].pop("ci_run_id")
         self.assertEqual(
-            score_rules([rule], "2025-02-01", lambda r, d: "PASS")["status"],
+            guarded_score([rule], "2025-02-01", lambda r, d: "PASS")["status"],
             "UNDETERMINED",
         )
 
