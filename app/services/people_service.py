@@ -8,7 +8,7 @@ AI Constitution Article 2: NID/passport data encrypted at application layer.
 """
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import TYPE_CHECKING
 
 from sqlalchemy import select, update
@@ -69,31 +69,83 @@ class DirectorService(BaseService[Director]):
         is_chairman: bool = False,
         shares_held: int = 0,
         appointment_filed_date: date | None = None,
+        appointment_date_verified: bool = False,
+        appointment_date_evidence_ref: str | None = None,
+        appointment_date_verified_by: uuid.UUID | None = None,
+        form_xii_filed: bool | None = None,
+        form_xii_filed_date: date | None = None,
+        form_xii_verified: bool = False,
+        form_xii_evidence_ref: str | None = None,
+        form_xii_verified_by: uuid.UUID | None = None,
     ) -> Director:
+        """Record an appointment without inventing date or Form XII verification.
+
+        Verified facts must be bound to evidence and the authenticated actor.
+        Filing-delay calculations remain in the versioned deadline engine;
+        this write path does not hard-code a statutory period.
         """
-        Record a director appointment.
-        Auto-calculates filing delay (Section 115 CA 1994: file within 14 days).
-        """
-        delay_days = 0
-        filing_delayed = False
-        if appointment_filed_date:
-            deadline = appointment_date + timedelta(days=14)
-            if appointment_filed_date > deadline:
-                delay_days = (appointment_filed_date - deadline).days
-                filing_delayed = True
+        actor_id = self._current_user_id
+        if appointment_date_verified:
+            if not appointment_date_evidence_ref or not appointment_date_evidence_ref.strip():
+                raise ValueError("verified appointment dates require a fact-evidence reference")
+            if actor_id is None or appointment_date_verified_by != actor_id:
+                raise ValueError("verified appointment dates require the authenticated reviewer")
+            appointment_verified_at = datetime.now(UTC)
+        else:
+            appointment_date_evidence_ref = None
+            appointment_date_verified_by = None
+            appointment_verified_at = None
+
+        if form_xii_verified:
+            if form_xii_filed is None:
+                raise ValueError("verified Form XII status requires an explicit filed/not-filed result")
+            if not form_xii_evidence_ref or not form_xii_evidence_ref.strip():
+                raise ValueError("verified Form XII status requires an evidence reference")
+            if actor_id is None or form_xii_verified_by != actor_id:
+                raise ValueError("verified Form XII status requires the authenticated reviewer")
+            if form_xii_filed and form_xii_filed_date is None:
+                raise ValueError("a verified filed Form XII requires its filing date")
+            if not form_xii_filed and form_xii_filed_date is not None:
+                raise ValueError("a verified unfiled Form XII cannot have a filing date")
+            form_xii_verified_at = datetime.now(UTC)
+        else:
+            form_xii_filed = None
+            form_xii_filed_date = None
+            form_xii_evidence_ref = None
+            form_xii_verified_by = None
+            form_xii_verified_at = None
+
+        # A raw filing date is not promoted to verified evidence.
+        verified_filing_date = (
+            form_xii_filed_date if form_xii_verified and form_xii_filed else None
+        )
+        if appointment_filed_date is not None and (
+            verified_filing_date is None or appointment_filed_date != verified_filing_date
+        ):
+            raise ValueError("appointment filing date must match verified Form XII evidence")
 
         director = await self.create(
             company_id=company_id,
             full_name=full_name,
             father_name=father_name,
-            nid_number=nid_number,        # Encrypted at model layer
+            nid_number=nid_number,
             passport_number=passport_number,
             nationality=nationality,
             address=address,
             appointment_date=appointment_date,
-            appointment_filed_date=appointment_filed_date,
-            appointment_filing_delayed=filing_delayed,
-            appointment_delay_days=delay_days,
+            appointment_date_verified=appointment_date_verified,
+            appointment_date_evidence_ref=appointment_date_evidence_ref,
+            appointment_date_verified_at=appointment_verified_at,
+            appointment_date_verified_by=appointment_date_verified_by,
+            appointment_filed_date=verified_filing_date,
+            appointment_filing_delayed=False,
+            appointment_delay_days=0,
+            form_xii_filed=form_xii_filed,
+            form_xii_filed_date=form_xii_filed_date if form_xii_verified else None,
+            form_xii_status_verified=form_xii_verified,
+            form_xii_evidence_ref=form_xii_evidence_ref,
+            form_xii_verified_at=form_xii_verified_at,
+            form_xii_verified_by=form_xii_verified_by,
             director_status=DirectorStatus.ACTIVE,
             shares_held=shares_held,
             is_managing_director=is_managing_director,
@@ -102,12 +154,18 @@ class DirectorService(BaseService[Director]):
         await self.db.flush()
         await invalidate_company_score(self.db, company_id)
         await publish_domain_event(
-            self.db, company_id=company_id,
+            self.db,
+            company_id=company_id,
             event_type=DomainEventType.DIRECTOR_CHANGED,
-            aggregate_type="director", aggregate_id=director.id,
-            payload={"change": "appointed", "director_status": "ACTIVE",
-                     "appointment_date": appointment_date.isoformat(),
-                     "appointment_filing_recorded": appointment_filed_date is not None},
+            aggregate_type="director",
+            aggregate_id=director.id,
+            payload={
+                "change": "appointed",
+                "director_status": "ACTIVE",
+                "appointment_date": appointment_date.isoformat(),
+                "appointment_date_verified": appointment_date_verified,
+                "form_xii_status_verified": form_xii_verified,
+            },
         )
         return director
 
@@ -115,47 +173,101 @@ class DirectorService(BaseService[Director]):
         self,
         director_id: uuid.UUID,
         *,
-        departure_type: DirectorStatus,  # RESIGNED | REMOVED | DECEASED
+        departure_type: DirectorStatus,
         departure_date: date,
         departure_filed_date: date | None = None,
+        departure_date_verified: bool = False,
+        departure_date_evidence_ref: str | None = None,
+        departure_date_verified_by: uuid.UUID | None = None,
+        form_xii_filed: bool | None = None,
+        form_xii_filed_date: date | None = None,
+        form_xii_verified: bool = False,
+        form_xii_evidence_ref: str | None = None,
+        form_xii_verified_by: uuid.UUID | None = None,
     ) -> Director | None:
-        """
-        Record a director's departure.
-        Auto-calculates departed_still_liable if filing is missing/late.
-        """
+        """Record a departure; absence of filing evidence remains UNKNOWN."""
         director = await self.get_by_id(director_id)
         if not director:
             return None
 
-        delay_days = 0
-        filing_delayed = False
-        if departure_filed_date:
-            deadline = departure_date + timedelta(days=14)  # Section 115: 14 days
-            if departure_filed_date > deadline:
-                delay_days = (departure_filed_date - deadline).days
-                filing_delayed = True
+        actor_id = self._current_user_id
+        if departure_date_verified:
+            if not departure_date_evidence_ref or not departure_date_evidence_ref.strip():
+                raise ValueError("verified departure dates require a fact-evidence reference")
+            if actor_id is None or departure_date_verified_by != actor_id:
+                raise ValueError("verified departure dates require the authenticated reviewer")
+            departure_verified_at = datetime.now(UTC)
+        else:
+            departure_date_evidence_ref = None
+            departure_date_verified_by = None
+            departure_verified_at = None
 
-        # Still liable if departure not filed with RJSC
-        still_liable = departure_filed_date is None
+        if form_xii_verified:
+            if form_xii_filed is None:
+                raise ValueError("verified Form XII status requires an explicit filed/not-filed result")
+            if not form_xii_evidence_ref or not form_xii_evidence_ref.strip():
+                raise ValueError("verified Form XII status requires an evidence reference")
+            if actor_id is None or form_xii_verified_by != actor_id:
+                raise ValueError("verified Form XII status requires the authenticated reviewer")
+            if form_xii_filed and form_xii_filed_date is None:
+                raise ValueError("a verified filed Form XII requires its filing date")
+            if not form_xii_filed and form_xii_filed_date is not None:
+                raise ValueError("a verified unfiled Form XII cannot have a filing date")
+            form_xii_verified_at = datetime.now(UTC)
+        else:
+            form_xii_filed = None
+            form_xii_filed_date = None
+            form_xii_evidence_ref = None
+            form_xii_verified_by = None
+            form_xii_verified_at = None
+
+        verified_filing_date = (
+            form_xii_filed_date if form_xii_verified and form_xii_filed else None
+        )
+        if departure_filed_date is not None and (
+            verified_filing_date is None or departure_filed_date != verified_filing_date
+        ):
+            raise ValueError("departure filing date must match verified Form XII evidence")
+
+        # Assign nullable provenance fields explicitly so a later unverified
+        # update can clear stale verification metadata on an existing director.
+        director.departure_date_verified = departure_date_verified
+        director.departure_date_evidence_ref = departure_date_evidence_ref
+        director.departure_date_verified_at = departure_verified_at
+        director.departure_date_verified_by = departure_date_verified_by
+        director.form_xii_filed = form_xii_filed
+        director.form_xii_filed_date = form_xii_filed_date if form_xii_verified else None
+        director.form_xii_status_verified = form_xii_verified
+        director.form_xii_evidence_ref = form_xii_evidence_ref
+        director.form_xii_verified_at = form_xii_verified_at
+        director.form_xii_verified_by = form_xii_verified_by
 
         updated = await self.update_instance(
             director,
             director_status=departure_type,
             departure_date=departure_date,
-            departure_filed_date=departure_filed_date,
-            departure_filing_delayed=filing_delayed,
-            departure_delay_days=delay_days,
-            departed_still_liable=still_liable,
+            departure_filed_date=verified_filing_date,
+            departure_filing_delayed=False,
+            departure_delay_days=0,
+            departed_still_liable=bool(
+                form_xii_verified and form_xii_filed is False
+            ),
         )
         await self.db.flush()
         await invalidate_company_score(self.db, updated.company_id)
         await publish_domain_event(
-            self.db, company_id=updated.company_id,
+            self.db,
+            company_id=updated.company_id,
             event_type=DomainEventType.DIRECTOR_CHANGED,
-            aggregate_type="director", aggregate_id=updated.id,
-            payload={"change": "departed", "director_status": departure_type.value,
-                     "departure_date": departure_date.isoformat(),
-                     "departure_filing_recorded": departure_filed_date is not None},
+            aggregate_type="director",
+            aggregate_id=updated.id,
+            payload={
+                "change": "departed",
+                "director_status": departure_type.value,
+                "departure_date": departure_date.isoformat(),
+                "departure_date_verified": departure_date_verified,
+                "form_xii_status_verified": form_xii_verified,
+            },
         )
         return updated
 
