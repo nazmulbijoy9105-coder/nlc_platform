@@ -14,6 +14,7 @@ import re
 import socket
 import sys
 import tempfile
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 import urllib.error
@@ -33,7 +34,11 @@ ALLOWED_HOSTS = {
 }
 MAX_BYTES = 50 * 1024 * 1024
 TIMEOUT_SECONDS = 20
-MAX_ATTEMPTS = 3
+MAX_ATTEMPTS = 5
+# Serialize requests per issuer host: several official hosts rate-limit or reset
+# simultaneous connections from hosted CI runners. The lock covers the full
+# response read, not merely TCP connection establishment.
+_HOST_REQUEST_LOCKS: dict[str, threading.Lock] = {}
 URL_FIELDS = (
     "gazette_pdf_url", "gazette_artifact_url", "official_document_url",
     "official_text_url", "primary_source_url", "source_url", "url",
@@ -172,11 +177,13 @@ def acquire(item: dict, out: Path) -> dict:
     }
     failure = {"status": "DOWNLOAD_FAILED"}
     opener = build_issuer_opener()
+    host = (urlparse(url).hostname or "").lower()
+    host_lock = _HOST_REQUEST_LOCKS.setdefault(host, threading.Lock())
     for attempt in range(1, MAX_ATTEMPTS + 1):
         try:
             request = urllib.request.Request(url, headers=headers)
             retrieved = datetime.now(timezone.utc).isoformat()
-            with opener.open(request, timeout=TIMEOUT_SECONDS) as response:
+            with host_lock, opener.open(request, timeout=TIMEOUT_SECONDS) as response:
                 final_url = response.geturl()
                 if not allowed_issuer_url(final_url):
                     return {**item, "status": "REJECTED_REDIRECT_HOST", "final_url": final_url}
@@ -391,6 +398,8 @@ def main() -> int:
                 "http_status": record.get("http_status"),
                 "attempts": record.get("attempts"),
             }, ensure_ascii=False))
+    for host, diagnostic in transport_diagnostics.items():
+        print(json.dumps({"transport_diagnostic": diagnostic}, ensure_ascii=False))
     print(path)
     return 0 if (
         candidates and len(rule_ids) == 85
