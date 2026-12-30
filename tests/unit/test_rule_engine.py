@@ -1226,6 +1226,11 @@ class TestScoreBanding:
         rule_ids = frozenset({"AGM-001"})
         monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", rule_ids)
         monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", rule_ids)
+        # Isolate score arithmetic; this fixture has no persisted approvals.
+        monkeypatch.setattr(
+            engine_module, "persisted_scoring_approval_snapshot_complete",
+            lambda _company: True,
+        )
         profile = build_profile()
         flag = ComplianceFlag(
             rule_id="AGM-001",
@@ -1603,6 +1608,11 @@ class TestEngineIntegrity:
         monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
         monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
         monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
+        # Isolate score arithmetic; this fixture has no persisted approvals.
+        monkeypatch.setattr(
+            engine_module, "persisted_scoring_approval_snapshot_complete",
+            lambda _company: True,
+        )
         profile = build_profile()
         output = rule_engine.evaluate(profile)
         assert output.score_breakdown.final_score == 100

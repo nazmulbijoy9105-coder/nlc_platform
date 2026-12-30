@@ -17,6 +17,74 @@ from app.rule_engine.engine import (
 from app.services.compliance_service import _applied_score_impacts
 from canonical_architecture.scoring_spec import CATEGORY_ORDER, category_for_rule
 from app.services.pdf_report_service import _render_score_reconciliation
+from canonical_architecture.legal_proposition import (
+    AuthorityReference,
+    QualifiedLegalProposition,
+    TemporalQualification,
+)
+
+
+def _source_backed_proposition(rule_id: str) -> QualifiedLegalProposition:
+    """A persisted, independently source-verified proposition per product rule.
+
+    ``_calculate_score`` runs the real ``nlc_rule_has_source`` predicate via
+    ``persisted_scoring_approval_snapshot_complete``, so a synthetic release
+    fixture must still supply genuinely source-backed propositions: locked
+    snapshot adjudication markers, a BD primary source with a digest and an
+    http(s) URI, and a sourced temporal version.
+    """
+    return QualifiedLegalProposition(
+        rule_id=rule_id,
+        revision=1,
+        schema_version="2026-12",
+        proposition_text="Synthetic source-backed proposition for scoring mechanics.",
+        validation_state="VALIDATED",
+        authority=AuthorityReference(
+            jurisdiction="BD",
+            instrument_title="Synthetic test instrument",
+            citation="Synthetic test citation",
+            official_uri="https://example.test/instrument",
+            source_record_ids=("source-record-001",),
+            source_sha256="a" * 64,
+            authentication_status="VERIFIED_PRIMARY_SOURCE",
+        ),
+        applicability={"mapping_status": "RESOLVED"},
+        conditions=(),
+        dependencies=(),
+        dependency_mapping_status="RESOLVED",
+        temporal=TemporalQualification(
+            publication_date=None,
+            commencement_date=None,
+            effective_from=None,
+            effective_to_exclusive=None,
+            interval_status="CURRENT",
+            rationale="Synthetic test fixture.",
+        ),
+        exceptions=(),
+        interpretive_uncertainty=(),
+        uncertainty_assessment_status="ASSESSED",
+        evidence_links=(),
+        contradictory_evidence=(),
+        contradiction_assessment_status="ASSESSED",
+        adjudication={
+            "_runtime_persisted": True,
+            "_runtime_latest_revision": True,
+            "_runtime_source_artifacts_verified": True,
+        },
+        temporal_versions=(
+            {
+                "version_id": "v1",
+                "source_record_id": "source-record-001",
+                "official_uri": "https://example.test/instrument",
+                "source_sha256": "a" * 64,
+                "transitional_status": "RESOLVED",
+                "legal_effect_status": "CONFIRMED_APPLIES",
+                "source_authentication_status": "VERIFIED_PRIMARY_SOURCE",
+                "effective_from": "2020-01-01",
+                "effective_to_exclusive": None,
+            },
+        ),
+    )
 
 
 @pytest.fixture(autouse=True)
@@ -78,10 +146,7 @@ def _profile(**overrides):
         "company_name": "Legal Gate Test Ltd",
         "company_type": "PRIVATE_LIMITED",
         "legal_proposition_registry": {
-            rule_id: SimpleNamespace(
-                rule_id=rule_id,
-                required_fact_keys=frozenset(),
-            )
+            rule_id: _source_backed_proposition(rule_id)
             for rule_id in engine_module.RJSC_IN_SCOPE_RULE_IDS
         },
         "qualified_legal_reviewer_ids": frozenset({"synthetic-reviewer"}),
