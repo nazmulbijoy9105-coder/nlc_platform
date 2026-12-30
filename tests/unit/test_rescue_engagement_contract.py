@@ -49,6 +49,25 @@ def _allow_test_lineage(monkeypatch, rule_id="REG-002"):
     )
 
 
+def _persisted_evaluation_run(company_id):
+    """Minimal persisted evaluation run that satisfies the lineage contract.
+
+    ``generate_rescue_plan`` refuses to persist a plan without the exact
+    persisted run that produced its findings: same company, a 64-character
+    outcome hash, a fact-provenance snapshot and a 64-character legal
+    proposition release version.
+    """
+    from types import SimpleNamespace
+
+    return SimpleNamespace(
+        id=uuid.uuid4(),
+        company_id=company_id,
+        score_hash="b" * 64,
+        fact_provenance_snapshot=[{"fact_key": "incorporation_date", "value": "2020-01-01"}],
+        legal_proposition_release_version="c" * 64,
+    )
+
+
 def test_generate_rescue_plan_accepts_engagement_id_parameter():
     """RES-011: generate_rescue_plan must accept engagement_id as a parameter."""
     from app.services.rescue_service import RescueService
@@ -159,6 +178,7 @@ async def test_generate_rescue_plan_passes_engagement_id_to_create(monkeypatch):
     result = await svc.generate_rescue_plan(
         company_id=company_id,
         engine_output=engine_output,
+        evaluation_run=_persisted_evaluation_run(company_id),
         engagement_id=test_engagement_id,
     )
 
@@ -233,6 +253,7 @@ async def test_generate_rescue_plan_persists_score_independently_when_product_sc
     result = await svc.generate_rescue_plan(
         company_id=company_id,
         engine_output=engine_output,
+        evaluation_run=_persisted_evaluation_run(company_id),
     )
 
     assert result is created_plan
@@ -314,6 +335,7 @@ async def test_generate_rescue_plan_stores_score_only_when_evaluation_released_i
     result = await svc.generate_rescue_plan(
         company_id=company_id,
         engine_output=engine_output,
+        evaluation_run=_persisted_evaluation_run(company_id),
         score_withheld=score_withheld,
     )
 

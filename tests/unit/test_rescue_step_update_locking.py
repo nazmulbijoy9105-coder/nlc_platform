@@ -1,7 +1,9 @@
 """Rescue step updates lock the plan before refreshing steps and calculating progress."""
 
 import ast
+import hashlib
 import inspect
+import json
 import textwrap
 import uuid
 from types import SimpleNamespace
@@ -10,12 +12,55 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from sqlalchemy.dialects import postgresql
 
+from app.compliance.rule_outcome_ledger import hash_rule_outcomes_snapshot
 from app.models.enums import RescueStepStatus
 from app.services.rescue_service import RescueService
 
 
+def _fixture_lineage(company_id):
+    """A plan bound to the exact persisted evaluation run that created it.
+
+    Mirrors the immutable-lineage contract enforced by
+    ``assert_plan_evaluation_lineage``: the plan's four lineage fields must
+    match the originating run's hashes, the run's rule-outcome snapshot must
+    be self-consistent, and the plan's rule ids must be covered by that
+    snapshot's findings.
+    """
+    outcomes = [
+        {"rule_id": rule_id, "findings": [{"outcome_state": "VIOLATION"}]}
+        for rule_id in ("BOD-001", "AGM-001", "AGM-002")
+    ]
+    proposition_trace = {
+        "record_type": "LEGAL_TEMPORAL_SELECTION_AUDIT",
+        "rule_id": "AGM-001",
+        "status": "SELECTED",
+        "event_date": "2020-01-01",
+    }
+    evidence = [
+        {"fact_key": "incorporation_date", "value": "2020-01-01"},
+        proposition_trace,
+    ]
+    proposition_hash = hashlib.sha256(json.dumps(
+        [proposition_trace], sort_keys=True, separators=(",", ":"),
+        ensure_ascii=False, default=str,
+    ).encode("utf-8")).hexdigest()
+    evidence_hash = hashlib.sha256(
+        json.dumps(evidence, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+    ).hexdigest()
+    run = SimpleNamespace(
+        id=uuid.uuid4(),
+        company_id=company_id,
+        score_hash="b" * 64,
+        fact_provenance_snapshot=evidence,
+        legal_proposition_release_version=proposition_hash,
+        rule_outcomes_snapshot=outcomes,
+        rule_outcomes_hash=hash_rule_outcomes_snapshot(outcomes),
+    )
+    return run, evidence_hash, proposition_hash
+
+
 @pytest.fixture
-def workflow():
+def workflow(monkeypatch):
     events = []
     statements = {}
     plan_id = uuid.uuid4()
@@ -25,12 +70,23 @@ def workflow():
         completed_at=None, completion_notes=None,
     )
     company_id = step.company_id
+    run, evidence_hash, proposition_hash = _fixture_lineage(company_id)
     plan = SimpleNamespace(
         id=plan_id, company_id=company_id, source_rule_ids=["BOD-001"],
         is_active=True,
+        evaluation_run_id=run.id,
+        evaluation_outcome_hash=run.score_hash,
+        evidence_snapshot_hash=evidence_hash,
+        legal_proposition_release_version=f"proposition-trace-sha256:{proposition_hash}",
+    )
+    # The persisted-run integrity check is a DB/production concern; this
+    # fixture supplies a run that satisfies it by construction.
+    monkeypatch.setattr(
+        "app.compliance.evaluation_integrity.evaluation_run_integrity_problems",
+        lambda _run: [],
     )
     state = SimpleNamespace(
-        plan_id=plan_id, company_id=company_id, plan=plan,
+        plan_id=plan_id, company_id=company_id, plan=plan, run=run,
         company_lock_id=(company_id, "PRIVATE_LIMITED"), step_identity=(plan_id, company_id),
         step=step, steps=[step], facts=[], events=events, statements=statements,
     )
@@ -82,6 +138,8 @@ def workflow():
     state.db.execute = AsyncMock(side_effect=execute)
     state.db.scalar = AsyncMock(side_effect=scalar)
     state.db.flush = AsyncMock(side_effect=flush)
+    # assert_plan_evaluation_lineage verifies the originating run via db.get.
+    state.db.get = AsyncMock(return_value=state.run)
     state.service = RescueService(state.db)
     return state
 
@@ -228,8 +286,16 @@ async def test_ambiguous_fact_chain_blocks_agm_rescue_step_update(workflow, monk
 async def test_missing_or_malformed_plan_lineage_blocks_rescue_step_update(
     workflow, source_rule_ids,
 ):
+    """A missing/malformed statutory rule lineage now blocks even earlier.
+
+    ``assert_plan_evaluation_lineage`` rejects lineage that is not a list of
+    rule ids covered by the originating run's outcome snapshot; an empty list
+    is additionally rejected by the statutory-lineage hold check. All three
+    malformed shapes must fail closed after the plan lock, before any step
+    mutation.
+    """
     workflow.plan.source_rule_ids = source_rule_ids
-    with pytest.raises(PermissionError, match="valid statutory rule lineage"):
+    with pytest.raises(PermissionError, match="Rescue action blocked"):
         await workflow.service.update_step(
             workflow.step.id, status=RescueStepStatus.COMPLETE,
         )
