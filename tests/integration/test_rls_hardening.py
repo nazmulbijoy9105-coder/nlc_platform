@@ -1402,22 +1402,28 @@ async def test_verified_rjsc_filing_and_receipt_are_immutable_through_runtime_ro
         form_number="XII",
         form_name="Director particulars",
         section_reference="test-only evidence integrity fixture",
-        filing_status="VERIFIED_FILED",
+        filing_status="REPORTED_FILED",
         filed_date=date.today(),
         filed_by=str(db_client_user.id),
         rjsc_receipt_number="TEST-RECEIPT-0152",
-        filing_evidence_document_id=document_id,
-        filing_evidence_sha256=checksum,
-        filing_verified_at=now,
-        filing_verified_by=db_super_admin.id,
     )
     db.add(receipt)
     db.add(draft_receipt)
     await db.flush()
 
-    # The filing verifier is a distinct SUPER_ADMIN actor.
-    await set_rls_context(db, str(db_super_admin.id))
+    # Record the report as the signed reporter, then promote it as a
+    # distinct SUPER_ADMIN verifier with the approved receipt evidence.
+    await set_rls_context(db, str(db_client_user.id))
     db.add(filing)
+    await db.flush()
+    await set_rls_context(db, str(db_super_admin.id))
+    filing.filing_status = "VERIFIED_FILED"
+    filing.filing_evidence_document_id = document_id
+    filing.filing_evidence_sha256 = checksum
+    filing.filing_verified_at = now
+    filing.filing_verified_by = db_super_admin.id
+    await db.flush()
+
     reported_filing = RJSCFormFiling(
         id=uuid.uuid4(),
         company_id=db_company.id,
