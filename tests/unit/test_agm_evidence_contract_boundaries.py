@@ -241,8 +241,9 @@ def test_verified_minute_book_inspection_routes_section_89_to_review():
 @pytest.mark.parametrize(
     "company_type,member_count,expected",
     [
-        ("PRIVATE_LIMITED", 6, 2),
-        ("PRIVATE_LIMITED", 7, 3),
+        ("PRIVATE_LIMITED", 6, 1),
+        ("PRIVATE_LIMITED", 7, 1),
+        ("PRIVATE_LIMITED", 8, 2),
         ("PUBLIC_LIMITED", None, 5),
     ],
 )

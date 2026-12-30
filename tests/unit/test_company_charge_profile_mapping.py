@@ -32,6 +32,16 @@ def _charge(**overrides):
         "registrability_evidence_ref": None,
         "registrability_verified_at": None,
         "registrability_verified_by": None,
+        "created_outside_bangladesh": None,
+        "foreign_creation_status_verified": False,
+        "foreign_creation_evidence_ref": None,
+        "foreign_creation_verified_at": None,
+        "foreign_creation_verified_by": None,
+        "constructive_receipt_date": None,
+        "constructive_receipt_date_verified": False,
+        "constructive_receipt_evidence_ref": None,
+        "constructive_receipt_verified_at": None,
+        "constructive_receipt_verified_by": None,
         "satisfaction_verified": False,
         "satisfaction_evidence_ref": None,
         "satisfaction_verified_at": None,
@@ -112,3 +122,40 @@ def test_incomplete_verifier_metadata_keeps_reported_status_unknown():
     assert event.form_xviii_filing_status_verified is False
     assert event.form_xviii_filed is None
     assert event.form_xviii_filing_evidence_ref is None
+
+
+def test_foreign_charge_deadline_facts_require_complete_provenance():
+    now = datetime(2026, 11, 8, tzinfo=timezone.utc)
+    reviewer = uuid4()
+    unverified = _charge_event_from_record(_charge(
+        created_outside_bangladesh=True,
+        foreign_creation_status_verified=True,
+        foreign_creation_evidence_ref="doc://charge-location",
+        # Missing reviewer timestamp and identity: do not promote the location.
+        constructive_receipt_date=date(2025, 2, 3),
+        constructive_receipt_date_verified=True,
+        constructive_receipt_evidence_ref="doc://postal-receipt",
+        constructive_receipt_verified_at=now,
+        constructive_receipt_verified_by=reviewer,
+    ))
+    assert unverified.created_outside_bangladesh is None
+    assert unverified.foreign_creation_status_verified is False
+    assert unverified.constructive_receipt_date == date(2025, 2, 3)
+    assert unverified.constructive_receipt_date_verified is True
+
+    verified = _charge_event_from_record(_charge(
+        created_outside_bangladesh=True,
+        foreign_creation_status_verified=True,
+        foreign_creation_evidence_ref="doc://charge-location",
+        foreign_creation_verified_at=now,
+        foreign_creation_verified_by=reviewer,
+        constructive_receipt_date=date(2025, 2, 3),
+        constructive_receipt_date_verified=True,
+        constructive_receipt_evidence_ref="doc://postal-receipt",
+        constructive_receipt_verified_at=now,
+        constructive_receipt_verified_by=reviewer,
+    ))
+    assert verified.created_outside_bangladesh is True
+    assert verified.foreign_creation_status_verified is True
+    assert verified.constructive_receipt_date == date(2025, 2, 3)
+    assert verified.constructive_receipt_date_verified is True

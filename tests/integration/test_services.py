@@ -389,7 +389,7 @@ class TestComplianceService:
         # release pause withholds the score; counsel review is tracked separately.
         assert result["score"] is None
         assert result["risk_band"] == "NOT_EVALUATED"
-        assert result["legal_evaluation_status"] == "NOT_EVALUATED_PRODUCT_SCORING_DISABLED"
+        assert result["legal_evaluation_status"] == "NOT_EVALUATED_APPLICABILITY_UNRESOLVED"
         assert len(result["review_findings"]) == 1
         assert result["review_findings"][0]["rule_id"] == "AGM-001"
 
@@ -431,6 +431,7 @@ class TestComplianceService:
         assert persisted_run.score_breakdown_snapshot == {
             "snapshot_schema_version": 2,
             "status": "NOT_RELEASED",
+            "legal_evaluation_status": "NOT_EVALUATED_PRODUCT_SCORING_DISABLED",
             "reason": "LEGAL_SCORE_RELEASE_GATE_CLOSED",
             "score": None,
             "risk_band": "NOT_EVALUATED",
@@ -1018,7 +1019,7 @@ def test_score_allocation_uses_product_allowlist_and_excludes_unknown_findings(m
         detail={},
     )
 
-    allocations = _applied_score_impacts([confirmed, unknown])
+    allocations = _applied_score_impacts([confirmed, unknown], score_is_released=True)
 
     assert allocations[0] == {"applied": 15, "status": "APPLIED"}
     assert allocations[1] == {"applied": 0, "status": "NOT_A_CONFIRMED_VIOLATION"}
@@ -1029,9 +1030,7 @@ def test_score_allocation_applies_only_with_explicit_legal_authorization(monkeyp
     from app.rule_engine.engine import RuleState
     from app.services.compliance_service import _applied_score_impacts
 
-    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
-    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
-    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(engine_module, "SCORE_DEDUCTION_RULE_IDS", frozenset({"AGM-001"}))
     finding = SimpleNamespace(
         rule_id="AGM-001",
         state=RuleState.NON_COMPLIANT,
@@ -1043,7 +1042,7 @@ def test_score_allocation_applies_only_with_explicit_legal_authorization(monkeyp
         detail={"statutory_finding_authorized": True},
     )
 
-    assert _applied_score_impacts([finding]) == [
+    assert _applied_score_impacts([finding], score_is_released=True) == [
         {"applied": 10, "status": "APPLIED"}
     ]
 
@@ -1106,9 +1105,9 @@ def test_pdf_report_scores_product_allowlisted_rules_and_lists_counsel_review_it
     import app.rule_engine.engine as engine_module
     from app.services import pdf_report_service as report_module
 
-    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
-    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(engine_module, "SCORE_DEDUCTION_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(report_module, "_legal_score_is_released", lambda: True)
     verified = SimpleNamespace(
         rule_id="AGM-001", severity="RED", description="Verified finding",
         score_impact=10, score_impact_applied=10, scoring_status="APPLIED",
@@ -1276,7 +1275,7 @@ def test_score_allocation_covers_inactive_excluded_black_and_duplicate_paths(mon
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", product_ids)
     monkeypatch.setattr(engine_module, "SCORE_DEDUCTION_RULE_IDS", product_ids)
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", product_ids)
-    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda: True)
+    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda *_args: True)
 
     def finding(rule_id, *, resolved=False, state=RuleState.NON_COMPLIANT,
                 eval_state="VIOLATION", severity="RED", impact=5,
@@ -1300,7 +1299,7 @@ def test_score_allocation_covers_inactive_excluded_black_and_duplicate_paths(mon
         finding("AUD-001", event_key="shared-event"),
         finding("AGM-001", event_key="shared-event"),
     ]
-    results = _applied_score_impacts(rows)
+    results = _applied_score_impacts(rows, score_is_released=True)
 
     assert results[0]["status"] == "INACTIVE"
     assert results[1]["status"] == "NOT_A_CONFIRMED_VIOLATION"
@@ -1395,15 +1394,15 @@ def test_company_flag_api_exposes_source_verified_product_signal(monkeypatch):
 
     response = companies_api._flag_to_response(flag)
 
-    assert response.severity == "RED"
-    assert response.score_impact == 15
-    assert response.legal_review_status == "LEGALLY_VERIFIED"
+    assert response.severity == "NOT_EVALUATED"
+    assert response.score_impact == 0
+    assert response.legal_review_status == "NOT_LEGALLY_VERIFIED"
     assert response.is_black_override is False  # AGM-001 is not product-authorised for BLACK override
-    assert response.rule_name == "Candidate AGM finding"
+    assert response.rule_name.startswith("Candidate product-risk signal — pending source verification")
 
 
 @pytest.mark.asyncio
-async def test_black_override_api_uses_product_authorization_not_counsel_gate(monkeypatch):
+async def test_black_override_api_requires_enabled_release_and_verified_rule(monkeypatch):
     import app.api.rules as rules_api
     import app.rule_engine.engine as engine_module
 
@@ -1442,14 +1441,14 @@ async def test_black_override_api_uses_product_authorization_not_counsel_gate(mo
                 )
             ]
 
+    monkeypatch.setattr(rules_api, "legal_score_is_released", lambda: True)
     monkeypatch.setattr(rules_api, "RulesService", FakeRulesService)
     result = await rules_api.get_black_overrides(current_user=None, db=object())
 
     assert len(result) == 1
     assert result[0].rule_id == "INC-003"
     assert result[0].is_black_override is True
-    # Source verification and product-owner override authorization are the
-    # release controls; no separate independent-counsel sign-off is required.
+    # This test simulates an already-enabled release and a counsel-verified rule.
     assert result[0].default_severity == "RED"
     assert result[0].score_impact == 20
     assert result[0].verification_status == "VERIFIED"
@@ -1457,12 +1456,43 @@ async def test_black_override_api_uses_product_authorization_not_counsel_gate(mo
 
 def test_rule_evaluator_scores_only_with_synthetic_persisted_legal_authorization(monkeypatch):
     import app.rule_engine.engine as engine_module
+    import canonical_architecture.private_limited_applicability as applicability
+    from app.models.enums import CalendarEventType
+    from app.rule_engine.deadlines import DeadlineDefinition, use_deadline_registry
 
+    # This test isolates the proposition-authorization scoring gate. Its
+    # synthetic fixture must also supply the separately governed applicability
+    # approval; production registry state remains unchanged.
+    monkeypatch.setattr(
+        applicability, "is_private_limited_rule_assessment_eligible",
+        lambda _rule_id: True,
+    )
+    monkeypatch.setattr(
+        applicability, "private_limited_rule_applicability",
+        lambda rule_id: {
+            "rule_id": rule_id,
+            "private_limited_applicability_status": "VERIFIED_APPLICABLE",
+            "assessment_eligible": True,
+        },
+    )
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASE_FORCE_OFF", False)
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(
         engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AUD-001"})
     )
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AUD-001"}))
+
+    # The evaluator's score path requires the complete persisted approval
+    # snapshot independently of the per-rule proposition gate. This synthetic
+    # integration fixture represents that database-backed snapshot explicitly.
+    def _synthetic_complete_approval_snapshot(_company):
+        return True
+
+    monkeypatch.setattr(
+        engine_module,
+        "persisted_scoring_approval_snapshot_complete",
+        _synthetic_complete_approval_snapshot,
+    )
 
     from canonical_architecture import legal_proposition
     monkeypatch.setattr(
@@ -1502,27 +1532,25 @@ def test_rule_evaluator_scores_only_with_synthetic_persisted_legal_authorization
         legal_proposition_registry={
             "AUD-001": legal_proposition.QUALIFIED_LEGAL_PROPOSITION_REGISTRY["AUD-001"]
         },
+        legal_release_authorized=True,
+        scoring_release_authorized=True,
+        qualified_legal_reviewer_ids=frozenset({"integration-reviewer"}),
     )
-    from app.rule_engine.deadlines import DeadlineDefinition, use_deadline_registry
-
-    # Isolated test definition exercises the evaluator path without asserting
-    # that a candidate deadline is legally approved for production.
-    definition = DeadlineDefinition(
+    synthetic_deadline = DeadlineDefinition(
         rule_id="AUD-001",
+        event_type=CalendarEventType.AUDITOR_APPOINTMENT.value,
         form="AUDITOR_APPOINTMENT",
         anchor_event="incorporation_date",
-        deadline_days=None,
-        statutory_section="Section 210(6), Companies Act 1994 (Bangladesh)",
-        source_url="https://example.invalid/test-only/aud-001",
+        deadline_days=30,
+        statutory_section="Synthetic test-only deadline definition",
+        source_url="https://example.invalid/test-only-auditor-deadline",
         scope="RJSC_PRIVATE_LTD",
-        definition_version="TEST_ONLY_AUD001_ONE_CALENDAR_MONTH",
+        definition_version="synthetic-aud-001-v1",
         enabled=True,
-        source_sha256="b" * 64,
-        deadline_unit="MONTHS",
-        deadline_value=1,
-        event_type=engine_module.CalendarEventType.AUDITOR_APPOINTMENT.value,
+        source_sha256="a" * 64,
+        effective_from=date(1994, 12, 1),
     )
-    with use_deadline_registry((definition,)):
+    with use_deadline_registry((synthetic_deadline,)):
         output = engine_module.NLCRuleEngine(today=date(2026, 11, 15)).evaluate(profile)
     finding = next(flag for flag in output.flags if flag.rule_id == "AUD-001")
 
@@ -1530,7 +1558,7 @@ def test_rule_evaluator_scores_only_with_synthetic_persisted_legal_authorization
     assert finding.state is engine_module.RuleState.NON_COMPLIANT
     assert finding.eval_state == "VIOLATION"
     assert finding.score_impact > 0
-    assert engine_module.legal_score_is_released() is True
+    assert engine_module.legal_score_is_released(profile) is True
     assert output.score_breakdown.category_deductions["AUD"] > 0
 
 
@@ -1552,7 +1580,7 @@ def test_compliance_score_impact_uses_product_allowlist_and_global_release(monke
         detail={"statutory_finding_authorized": True},
     )
 
-    result = compliance_module._applied_score_impacts([flag])
+    result = compliance_module._applied_score_impacts([flag], score_is_released=True)
 
     assert result == [{"applied": 10, "status": "APPLIED"}]
 

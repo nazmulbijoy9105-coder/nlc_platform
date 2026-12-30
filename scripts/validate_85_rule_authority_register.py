@@ -171,14 +171,14 @@ def validate(register: dict[str, Any], workpack: dict[str, Any], manifest: dict[
     if register.get("legal_verification_status") == "COMPLETE" and not all_ready:
         errors.append("legal_verification_status cannot be COMPLETE while one or more rule gates are incomplete")
     boundary=register.get("scope_boundary",{})
-    if (boundary.get("expected_out_of_scope_rule_count") != 16 or boundary.get("expected_in_scope_rule_count") != 28 or boundary.get("expected_conditional_rule_count") != 41):
-        errors.append("scope boundary must declare 28 core, 41 conditional and 16 excluded rules")
+    if (boundary.get("expected_out_of_scope_rule_count") != 18 or boundary.get("expected_in_scope_rule_count") != 28 or boundary.get("expected_conditional_rule_count") != 39):
+        errors.append("scope boundary must declare 28 core, 39 conditional and 18 excluded rules")
     scope_test=ROOT / boundary.get("runtime_invariance_test_path","")
     if not scope_test.is_file() or boundary.get("runtime_invariance_test_name","") not in scope_test.read_text(encoding="utf-8"):
         errors.append("conditional-rule inactivity / excluded-rule invariance test is missing")
     try:
         from canonical_architecture.rjsc_scope import RJSC_IN_SCOPE_RULE_IDS, RJSC_PARTIAL_RULE_IDS, RJSC_OUT_OF_SCOPE_RULE_IDS
-        if (len(RJSC_OUT_OF_SCOPE_RULE_IDS), len(RJSC_PARTIAL_RULE_IDS), len(RJSC_IN_SCOPE_RULE_IDS)) != (16, 41, 28):
+        if (len(RJSC_OUT_OF_SCOPE_RULE_IDS), len(RJSC_PARTIAL_RULE_IDS), len(RJSC_IN_SCOPE_RULE_IDS)) != (18, 39, 28):
             errors.append("RJSC scope registry must contain exactly 28 core, 41 conditional and 16 excluded rules")
         if sorted(RJSC_OUT_OF_SCOPE_RULE_IDS) != boundary.get("out_of_scope_rule_ids"):
             errors.append("consolidated register excluded IDs do not match the versioned RJSC scope registry")

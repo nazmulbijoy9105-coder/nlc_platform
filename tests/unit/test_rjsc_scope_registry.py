@@ -21,7 +21,7 @@ def test_every_canonical_rule_has_exactly_one_versioned_rjsc_scope_classificatio
     assert RJSC_IN_SCOPE_RULE_IDS.isdisjoint(RJSC_OUT_OF_SCOPE_RULE_IDS)
     assert RJSC_PARTIAL_RULE_IDS.isdisjoint(RJSC_OUT_OF_SCOPE_RULE_IDS)
     assert RJSC_IN_SCOPE_RULE_IDS | RJSC_PARTIAL_RULE_IDS | RJSC_OUT_OF_SCOPE_RULE_IDS == set(STATUTORY_RULE_REGISTRY)
-    assert (len(RJSC_IN_SCOPE_RULE_IDS), len(RJSC_PARTIAL_RULE_IDS), len(RJSC_OUT_OF_SCOPE_RULE_IDS)) == (28, 41, 16)
+    assert (len(RJSC_IN_SCOPE_RULE_IDS), len(RJSC_PARTIAL_RULE_IDS), len(RJSC_OUT_OF_SCOPE_RULE_IDS)) == (28, 39, 18)
 
 
 def test_out_of_scope_rules_are_not_eligible_for_any_rjsc_decision_gate():
@@ -108,7 +108,7 @@ def test_injecting_any_out_of_scope_rule_cannot_change_any_engine_rjsc_decision(
 
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     # Isolate scope filtering from the independent 85-rule publication gate.
-    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda: True)
+    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda *_args: True)
 
     # SCOPE_ISOLATION_PROPOSITION_STUB_IN_FAILING_TEST
     # The proposition gate has its own dedicated test suite. This test asserts
@@ -294,7 +294,7 @@ def test_rjsc_release_gate_requires_scope_registry_parity_and_scope_is_not_legal
     from app.rule_engine.engine import legal_score_is_released
 
     assert_rjsc_scope_parity(STATUTORY_RULE_REGISTRY)
-    assert len(RJSC_OUT_OF_SCOPE_RULE_IDS) == 16
+    assert len(RJSC_OUT_OF_SCOPE_RULE_IDS) == 18
     assert all(
         RJSC_RULE_SCOPE[rule_id]["release_eligible"] is False
         for rule_id in RJSC_OUT_OF_SCOPE_RULE_IDS

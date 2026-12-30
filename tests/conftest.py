@@ -718,14 +718,30 @@ def rule_engine(monkeypatch):
     # their defining module, not the engine module (which no longer exports
     # incidental aliases). This fixture is test-only; production still uses
     # persisted legal-proposition snapshots and the real approval gate.
-    monkeypatch.setattr(
-        legal_proposition_module,
-        "proposition_authorization_status",
-        lambda _rule_id, **_kwargs: {
+    def _synthetic_proposition_authorization_status(rule_id, **kwargs):
+        # The synthetic fixture may authorize only propositions explicitly
+        # present in the profile's test registry. Tests that remove the
+        # persisted snapshot must exercise the real fail-closed boundary.
+        registry = kwargs.get("proposition_registry")
+        require_persisted = kwargs.get("require_persisted", False)
+        if require_persisted and (
+            not isinstance(registry, dict) or rule_id not in registry
+        ):
+            return {
+                "status": "NOT_FOUND",
+                "authorized": False,
+                "reason": "PERSISTED_PROPOSITION_NOT_FOUND",
+            }
+        return {
             "status": "AUTHORIZED",
             "authorized": True,
             "reason": "SYNTHETIC_TEST_FIXTURE",
-        },
+        }
+
+    monkeypatch.setattr(
+        legal_proposition_module,
+        "proposition_authorization_status",
+        _synthetic_proposition_authorization_status,
     )
     monkeypatch.setattr(
         legal_proposition_module,
@@ -742,7 +758,39 @@ def rule_engine(monkeypatch):
         "assess_proposition_application",
         lambda *_args, **_kwargs: {"status": "READY_FOR_RULE_EVALUATION"},
     )
+    # These focused evaluator tests intentionally model a reviewed
+    # private-company applicability record. Production still reads the
+    # immutable applicability registry and does not inherit this fixture.
+    import canonical_architecture.private_limited_applicability as applicability_module
+    monkeypatch.setattr(
+        applicability_module,
+        "is_private_limited_rule_assessment_eligible",
+        lambda rule_id: rule_id in catalogue,
+    )
+    monkeypatch.setattr(
+        applicability_module,
+        "private_limited_rule_applicability",
+        lambda rule_id: {
+            "rule_id": rule_id,
+            "private_limited_applicability_status": "SYNTHETIC_TEST_APPROVED",
+            "assessment_eligible": rule_id in catalogue,
+            "applicability_conditions": [],
+            "evidence_requirements": [],
+        },
+    )
     return engine_module.NLCRuleEngine()
+
+
+@pytest.fixture
+def without_persisted_legal_snapshot():
+    """Remove the synthetic approval snapshot from a profile for fail-closed tests."""
+    def _clear(profile):
+        profile.legal_proposition_registry = None
+        profile.qualified_legal_reviewer_ids = frozenset()
+        profile.legal_proposition_load_failed = False
+        return profile
+
+    return _clear
 
 
 # ---------------------------------------------------------------------------
@@ -999,6 +1047,8 @@ def make_director_change():
             director_id=str(uuid.uuid4()),
             event_type=event_type,
             event_date=today - timedelta(days=days_ago),
+            event_date_verified=True,
+            event_date_evidence_ref="evidence://test/director-event",
             form_filed=form_filed,
             form_filed_date=filed_date,
             form_filed_verified=form_filed_verified,
