@@ -5871,12 +5871,18 @@ class NLCRuleEngine:
         # approval before even internal score deductions are calculated.
         # This gate is independent of whether a rule emitted an adverse finding.
         release_switch_open = legal_score_is_released()
-        approval_snapshot_complete = (
-            persisted_scoring_approval_snapshot_complete(company)
-            and (
-                not release_switch_open
-                or persisted_scoring_guard_complete(company)
+        persisted_approval_complete = persisted_scoring_approval_snapshot_complete(
+            company
+        )
+        scoring_guard_complete = (
+            not release_switch_open
+            or (
+                persisted_approval_complete
+                and persisted_scoring_guard_complete(company)
             )
+        )
+        approval_snapshot_complete = (
+            persisted_approval_complete and scoring_guard_complete
         )
         # One eligibility filter and one category-cap implementation are
         # shared with the pre-escalation score to prevent calculation drift.
@@ -5916,7 +5922,9 @@ class NLCRuleEngine:
             None
             if release_authorized
             else "LEGAL_APPROVAL_SNAPSHOT_INCOMPLETE"
-            if legal_score_is_released()
+            if not persisted_approval_complete
+            else "SCORING_GUARD_INCOMPLETE"
+            if release_switch_open and not scoring_guard_complete
             else "LEGAL_SCORE_RELEASE_GATE_CLOSED"
         )
         final: int | None = raw if release_authorized else None
