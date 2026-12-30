@@ -211,6 +211,7 @@ class LegalRuleReleaseEvent(Base):
 
 
 
+
 class LegalRuleProvision(Base):
     """Structured many-to-many link from a canonical rule to an exact legal provision."""
 
@@ -221,7 +222,10 @@ class LegalRuleProvision(Base):
             name="ck_legal_rule_provision_role",
         ),
         CheckConstraint(
-            "legal_status IN ('UNRESOLVED','SUPPORTED','DISPUTED','REJECTED')",
+            # Provisions are created UNRESOLVED only; any later status
+            # transition belongs to a separately governed workflow, never to
+            # this append-only evidence table.
+            "legal_status = 'UNRESOLVED'",
             name="ck_legal_rule_provision_legal_status",
         ),
         CheckConstraint(
@@ -241,13 +245,25 @@ class LegalRuleProvision(Base):
             name="ck_legal_rule_provision_text_hash",
         ),
         CheckConstraint(
-            "section_number IS NOT NULL OR rule_number IS NOT NULL "
-            "OR schedule_name IS NOT NULL OR paragraph_number IS NOT NULL",
+            # Each alternative locator must carry non-whitespace text.
+            "(section_number IS NOT NULL AND length(btrim(section_number)) > 0) "
+            "OR (rule_number IS NOT NULL AND length(btrim(rule_number)) > 0) "
+            "OR (schedule_name IS NOT NULL AND length(btrim(schedule_name)) > 0) "
+            "OR (paragraph_number IS NOT NULL AND length(btrim(paragraph_number)) > 0)",
             name="ck_legal_rule_provision_exact_locator",
         ),
         CheckConstraint(
-            "effective_to IS NULL OR effective_from IS NULL OR effective_to > effective_from",
+            "effective_to IS NULL OR (effective_from IS NOT NULL "
+            "AND effective_to > effective_from)",
             name="ck_legal_rule_provision_effective_interval",
+        ),
+        CheckConstraint(
+            "jsonb_typeof(applicability_conditions) = 'array'",
+            name="ck_legal_rule_provision_applicability_jsonb_array",
+        ),
+        CheckConstraint(
+            "jsonb_typeof(exceptions) = 'array'",
+            name="ck_legal_rule_provision_exceptions_jsonb_array",
         ),
         Index("ix_legal_rule_provisions_rule", "rule_id"),
         Index("ix_legal_rule_provisions_identity", "canonical_rule_identity_id"),
@@ -255,6 +271,11 @@ class LegalRuleProvision(Base):
         Index(
             "ix_legal_rule_provisions_effective",
             "rule_id", "effective_from", "effective_to",
+        ),
+        Index("ix_legal_rule_provisions_sequence", "sequence_no", unique=True),
+        Index(
+            "ix_legal_rule_provisions_idempotency",
+            "idempotency_key_sha256", unique=True,
         ),
     )
 
@@ -284,6 +305,11 @@ class LegalRuleProvision(Base):
     language: Mapped[str] = mapped_column(String(12), nullable=False)
     source_locator: Mapped[str | None] = mapped_column(String(500), nullable=True)
     exact_text_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    # Stable insert-order chronology key for deterministic traceability reads.
+    sequence_no: Mapped[int] = mapped_column(BigInteger, Identity(), nullable=False)
+    # Content-derived replay key; a retried identical request must not
+    # duplicate append-only evidence.
+    idempotency_key_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
     effective_from: Mapped[date | None] = mapped_column(Date, nullable=True)
     effective_to: Mapped[date | None] = mapped_column(Date, nullable=True)
     applicability_conditions: Mapped[list[Any]] = mapped_column(
@@ -319,17 +345,36 @@ class LegalProvisionAmendment(Base):
             name="ck_legal_provision_amendment_type",
         ),
         CheckConstraint(
-            "effective_to IS NULL OR effective_from IS NULL OR effective_to > effective_from",
+            "effective_to IS NULL OR (effective_from IS NOT NULL "
+            "AND effective_to > effective_from)",
             name="ck_legal_provision_amendment_interval",
         ),
         CheckConstraint(
             "amended_text_sha256 IS NULL OR amended_text_sha256 ~ '^[0-9a-f]{64}$'",
             name="ck_legal_provision_amended_text_hash",
         ),
+        CheckConstraint(
+            # The amendment text and its digest are supplied as a pair.
+            "(amended_text IS NULL) = (amended_text_sha256 IS NULL)",
+            name="ck_legal_provision_amendment_text_hash_pair",
+        ),
+        CheckConstraint(
+            "jsonb_typeof(transitional_provisions) = 'array'",
+            name="ck_legal_provision_amendment_transitional_jsonb_array",
+        ),
+        CheckConstraint(
+            "jsonb_typeof(savings_provisions) = 'array'",
+            name="ck_legal_provision_amendment_savings_jsonb_array",
+        ),
         Index("ix_legal_provision_amendments_provision", "provision_id"),
         Index(
             "ix_legal_provision_amendments_effective",
             "effective_from", "effective_to",
+        ),
+        Index("ix_legal_provision_amendments_sequence", "sequence_no", unique=True),
+        Index(
+            "ix_legal_provision_amendments_idempotency",
+            "idempotency_key_sha256", unique=True,
         ),
     )
 
@@ -362,6 +407,11 @@ class LegalProvisionAmendment(Base):
     )
     source_locator: Mapped[str | None] = mapped_column(String(500), nullable=True)
     amended_text_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    # Stable insert-order chronology key for deterministic traceability reads.
+    sequence_no: Mapped[int] = mapped_column(BigInteger, Identity(), nullable=False)
+    # Content-derived replay key; a retried identical request must not
+    # duplicate append-only evidence.
+    idempotency_key_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
     created_by: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("users.id", ondelete="RESTRICT"), nullable=False
     )
