@@ -74,6 +74,9 @@ from canonical_architecture.statutory_rules import (  # noqa: E402
 )
 
 SOURCE_HASH_REGISTER_PATH = Path("docs/legal/85_rule_source_hash_register_v1.json")
+PRIVATE_LIMITED_SCOPE_PATH = Path(
+    "canonical_architecture/private_limited_applicability_v1.json"
+)
 DEFAULT_OUTPUT_PATH = Path("docs/legal/85_rule_definition_hash_manifest_v1.json")
 DEFINITION_HASH_CONTRACT = "canonical-json-v1"
 SHA256_PATTERN = re.compile(r"^[0-9a-f]{64}$")
@@ -198,6 +201,56 @@ def _carry_source(source: Mapping[str, Any]) -> dict[str, Any]:
     return carried
 
 
+def load_private_limited_scope_registry() -> dict[str, dict[str, Any]]:
+    """Load the authoritative 85-row RJSC/private-limited scope register.
+
+    Scope metadata is carried beside hashes; it never removes a rule from the
+    85/85 engineering hash inventory and never grants legal approval.
+    """
+    payload = json.loads(
+        (ROOT / PRIVATE_LIMITED_SCOPE_PATH).read_text(encoding="utf-8")
+    )
+    if (
+        payload.get("schema") != "nlc.private-limited-rule-applicability"
+        or payload.get("product_scope") != "RJSC_ONLY_PRIVATE_LIMITED"
+    ):
+        raise RuntimeError("Private-limited scope registry identity mismatch")
+    rows = payload.get("rules")
+    if not isinstance(rows, list) or len(rows) != EXPECTED_RULE_COUNT:
+        raise RuntimeError(
+            "Private-limited scope registry must contain exactly 85 rules"
+        )
+    result: dict[str, dict[str, Any]] = {}
+    for row in rows:
+        rule_id = row.get("rule_id")
+        scope_class = row.get("rjsc_scope_class")
+        if not isinstance(rule_id, str) or not rule_id or rule_id in result:
+            raise RuntimeError("Private-limited scope registry has invalid rule IDs")
+        if scope_class not in {"IN_SCOPE_RJSC", "PARTIAL", "OUT_OF_SCOPE"}:
+            raise RuntimeError(f"{rule_id}: invalid RJSC scope class")
+        if not isinstance(row.get("assessment_eligible"), bool):
+            raise RuntimeError(f"{rule_id}: assessment_eligible must be boolean")
+        result[rule_id] = row
+    return result
+
+
+def _failed_source_capture_gaps(
+    register: Mapping[str, Any],
+) -> dict[str, list[dict[str, Any]]]:
+    """Return recorded failed URL captures by affected rule without substituting sources."""
+    gaps: dict[str, list[dict[str, Any]]] = {}
+    latest = register.get("latest_capture") or {}
+    for failed in latest.get("failed_source_records", []) or []:
+        record = {
+            key: failed.get(key)
+            for key in ("source_id", "url", "status", "error", "note")
+            if failed.get(key) is not None
+        }
+        for rule_id in failed.get("rule_ids", []) or []:
+            gaps.setdefault(rule_id, []).append(record)
+    return gaps
+
+
 def verify_artifacts(
     entries: list[dict[str, Any]],
     sources_by_id: Mapping[str, Mapping[str, Any]],
@@ -250,7 +303,14 @@ def build_manifest(
 ) -> dict[str, Any]:
     sources = _source_records(register)
     rule_source_map = _rule_source_map(register)
+    scope_registry = load_private_limited_scope_registry()
+    capture_gaps = _failed_source_capture_gaps(register)
 
+    if set(rule_definitions) != set(scope_registry):
+        raise RuntimeError(
+            "Rule-ID sets differ between STATUTORY_RULE_REGISTRY and the "
+            "RJSC/private-limited scope register."
+        )
     if set(rule_definitions) != set(rule_source_map):
         missing_in_register = sorted(set(rule_definitions) - set(rule_source_map))
         missing_in_registry = sorted(set(rule_source_map) - set(rule_definitions))
@@ -285,6 +345,8 @@ def build_manifest(
             raise RuntimeError(
                 f"{rule_id}: mapped source {source_id} has no source record"
             )
+        scope = scope_registry[rule_id]
+        gaps = capture_gaps.get(rule_id, [])
         entries.append(
             {
                 "rule_id": rule_id,
@@ -292,6 +354,22 @@ def build_manifest(
                 "definition_hash_contract": DEFINITION_HASH_CONTRACT,
                 "source_id": source_id,
                 "source_sha256": _carry_source(source)["sha256"],
+                # The full hash inventory includes in-scope, conditional,
+                # partial and out-of-scope rule definitions. Scope is
+                # explicit and is never inferred from the presence of a hash.
+                "rjsc_scope_class": scope["rjsc_scope_class"],
+                "private_limited_applicability_status": scope[
+                    "private_limited_applicability_status"
+                ],
+                "assessment_eligible": scope["assessment_eligible"],
+                # Primary-source bytes and additional/failed source URLs are
+                # separate evidence facts. In particular, an available DPP
+                # Gazette copy must not erase a failed BIDA-hosted URL.
+                "primary_source_capture_status": source.get("capture_status"),
+                "source_capture_completeness": (
+                    "KNOWN_GAP" if gaps else "NO_KNOWN_GAP_IN_LATEST_CAPTURE"
+                ),
+                "source_capture_gaps": gaps,
                 "artifact_verification": {
                     "status": "NOT_VERIFIED_IN_THIS_RUN"
                 },
@@ -346,9 +424,30 @@ def build_manifest(
             f"{missing_anchors}. Refusing to emit an unverifiable manifest."
         )
 
+    scope_counts = {
+        "in_scope_rjsc": sum(
+            row["rjsc_scope_class"] == "IN_SCOPE_RJSC"
+            for row in scope_registry.values()
+        ),
+        "partial": sum(
+            row["rjsc_scope_class"] == "PARTIAL"
+            for row in scope_registry.values()
+        ),
+        "out_of_scope": sum(
+            row["rjsc_scope_class"] == "OUT_OF_SCOPE"
+            for row in scope_registry.values()
+        ),
+        "assessment_eligible": sum(
+            row["assessment_eligible"] is True
+            for row in scope_registry.values()
+        ),
+    }
+
     return {
         "manifest_version": 1,
         "jurisdiction": "BD",
+        "product_scope": "RJSC_ONLY_PRIVATE_LIMITED",
+        "scope_rule_counts": scope_counts,
         "canonical_rule_count": len(entries),
         "definition_hash_contract": DEFINITION_HASH_CONTRACT,
         "definition_hash_semantics": (
