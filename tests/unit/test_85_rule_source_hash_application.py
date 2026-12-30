@@ -45,6 +45,7 @@ def test_partial_capture_is_persisted_and_stale_hashes_are_not_current(tmp_path,
                         "url": captured_url if index == 1 else f"https://issuer.example/{index}.pdf"
                     }
                 },
+                "source_document_hash": "b" * 64,
                 "source_validation": {
                     "primary_source_url": captured_url if index == 1 else f"https://issuer.example/{index}.pdf",
                     "source_capture_sha256": "b" * 64,
@@ -152,7 +153,16 @@ def test_partial_capture_is_persisted_and_stale_hashes_are_not_current(tmp_path,
     assert updated_workpack["rules"][1]["source_validation"]["source_capture_sha256"] is None
     assert updated_workpack["rules"][1]["source_validation"]["historical_source_capture_sha256"] == "b" * 64
     assert updated_hashes["hash_coverage"] == "1/85"
-    assert updated_hashes["rules"] == [["R-001", "NEW-SOURCE"]]
+    # Every canonical rule keeps a row; an unmapped rule is explicitly null.
+    assert updated_hashes["rules"] == [["R-001", "NEW-SOURCE"]] + [
+        [f"R-{index:03d}", None] for index in range(2, 86)
+    ]
+    # No stale digest may survive at any level, and the status is the
+    # fail-closed value the workpack contract accepts.
+    for row in updated_workpack["rules"][1:]:
+        assert row["source_document_hash"] is None
+        assert row["source_validation"]["source_capture_status"] == "SOURCE_NOT_ARCHIVED"
+    assert updated_workpack["rules"][0]["source_document_hash"] == captured_digest
     assert len(updated_hashes["historical_rule_source_mappings"]) == 84
     assert updated_hashes["latest_capture"]["workflow_run_id"] == "12345"
     assert updated_hashes["latest_capture"]["status"] == "PRIMARY_SOURCE_HASH_CAPTURE_INCOMPLETE"
