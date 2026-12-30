@@ -15,7 +15,7 @@ import sqlalchemy as sa
 
 
 revision = "0151_sync_register_and_director_rule_metadata"
-down_revision = "0150_rjsc_filing_verification_provenance"
+down_revision = "0150_merge_rescue_and_rjsc_filing_heads"
 branch_labels = None
 depends_on = None
 
