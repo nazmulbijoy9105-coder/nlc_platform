@@ -7,18 +7,17 @@ from tools.validate_85_rule_source_scope_gate import validate_source_scope_gate
 
 def fixture_data():
     ids = [f"R-{index:03d}" for index in range(1, 85)] + ["INC-006"]
-    core_ids = set(ids[:28])
     scope = {
         "rules": [
             {
                 "rule_id": rule_id,
                 "scope_class": (
-                    "IN_SCOPE_RJSC" if rule_id in core_ids
-                    else "PARTIAL" if rule_id == "INC-006"
+                    "IN_SCOPE_RJSC" if index < 28
+                    else "PARTIAL" if index < 68 or rule_id == "INC-006"
                     else "OUT_OF_SCOPE"
                 ),
             }
-            for rule_id in ids
+            for index, rule_id in enumerate(ids)
         ]
     }
     mapped = [rule_id for rule_id in ids if rule_id != "INC-006"]
@@ -78,5 +77,5 @@ def test_failed_core_source_acquisition_blocks():
 def test_inc006_cannot_become_an_allowed_missing_core_rule():
     manifest, report, scope = fixture_data()
     scope["rules"][-1]["scope_class"] = "IN_SCOPE_RJSC"
-    with pytest.raises(ValueError, match="core RJSC rules without primary-source hashes"):
+    with pytest.raises(ValueError, match="scope registry must retain 28 core, 41 conditional and 16 excluded"):
         validate_source_scope_gate(manifest, report, scope)
