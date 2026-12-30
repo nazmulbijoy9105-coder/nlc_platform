@@ -243,3 +243,37 @@ def test_non_private_company_types_are_excluded_from_rjsc_assessment(company_typ
     assert output.score_breakdown.raw_total is None
     assert output.score_breakdown.risk_band == Severity.NOT_EVALUATED
     assert output.score_breakdown.override_reason == "COMPANY_TYPE_OUT_OF_SCOPE"
+
+
+
+def test_guard_failure_withholds_score_when_other_release_controls_are_open(monkeypatch):
+    import app.rule_engine.engine as engine_module
+
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda: True)
+    monkeypatch.setattr(
+        engine_module, "persisted_scoring_approval_snapshot_complete", lambda company: True
+    )
+    monkeypatch.setattr(
+        engine_module, "persisted_scoring_guard_complete", lambda company: False
+    )
+    company = CompanyProfile(
+        company_id="scoring-guard-failure-test",
+        company_name="Synthetic scoring guard failure test company",
+    )
+
+    result = NLCRuleEngine(today=date(2026, 12, 15))._calculate_score([], company)
+
+    assert result.final_score is None
+    assert result.raw_total is None
+    assert result.risk_band == Severity.NOT_EVALUATED
+
+
+def test_production_guard_rejects_missing_85_rule_catalogue_and_attestations():
+    import app.rule_engine.engine as engine_module
+
+    company = CompanyProfile(
+        company_id="scoring-guard-missing-inventory-test",
+        company_name="Synthetic missing inventory test company",
+    )
+    assert engine_module.persisted_scoring_guard_complete(company) is False
