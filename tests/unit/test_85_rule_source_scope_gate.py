@@ -6,7 +6,7 @@ from tools.validate_85_rule_source_scope_gate import validate_source_scope_gate
 
 
 def fixture_data():
-    ids = [f"R-{index:03d}" for index in range(1, 86)]
+    ids = [f"R-{index:03d}" for index in range(1, 85)] + ["INC-006"]
     core_ids = set(ids[:28])
     scope = {
         "rules": [
@@ -21,8 +21,6 @@ def fixture_data():
             for rule_id in ids
         ]
     }
-    # Replace one non-core ID with the actual conditional INC-006 identity.
-    scope["rules"][28]["rule_id"] = "INC-006"
     mapped = [rule_id for rule_id in ids if rule_id != "INC-006"]
     report = {
         "canonical_rule_count": 85,
@@ -79,6 +77,6 @@ def test_failed_core_source_acquisition_blocks():
 
 def test_inc006_cannot_become_an_allowed_missing_core_rule():
     manifest, report, scope = fixture_data()
-    scope["rules"][28]["scope_class"] = "IN_SCOPE_RJSC"
+    scope["rules"][-1]["scope_class"] = "IN_SCOPE_RJSC"
     with pytest.raises(ValueError, match="core RJSC rules without primary-source hashes"):
         validate_source_scope_gate(manifest, report, scope)
