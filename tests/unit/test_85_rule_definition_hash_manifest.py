@@ -148,6 +148,13 @@ def test_full_hash_ledger_keeps_private_limited_scope_and_capture_gaps_separate(
         .read_text(encoding="utf-8")
     )
     scope_by_id = {row["rule_id"]: row for row in scope["rules"]}
+    canonical_scope = json.loads(
+        (ROOT / "canonical_architecture/rjsc_scope_registry_v1.json")
+        .read_text(encoding="utf-8")
+    )
+    canonical_scope_by_id = {
+        row["rule_id"]: row for row in canonical_scope["rules"]
+    }
 
     assert manifest["product_scope"] == "RJSC_ONLY_PRIVATE_LIMITED"
     assert manifest["canonical_rule_count"] == 85
@@ -162,9 +169,17 @@ def test_full_hash_ledger_keeps_private_limited_scope_and_capture_gaps_separate(
             == scope_row["private_limited_applicability_status"]
         )
         assert entry["assessment_eligible"] is scope_row["assessment_eligible"]
+        assert entry["rjsc_scope_score_eligible"] is (
+            canonical_scope_by_id[rule_id]["score_eligible"]
+        )
         # Hash coverage is an engineering inventory, not product eligibility.
         assert SHA256_PATTERN.fullmatch(entry["definition_sha256"])
         assert SHA256_PATTERN.fullmatch(entry["source_sha256"])
+
+    assert sum(
+        entry["rjsc_scope_score_eligible"] is True
+        for entry in by_rule.values()
+    ) == 28
 
     inc006 = by_rule["INC-006"]
     assert inc006["source_sha256"] == (
