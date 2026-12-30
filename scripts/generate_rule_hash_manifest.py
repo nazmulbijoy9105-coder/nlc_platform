@@ -164,7 +164,7 @@ def main() -> int:
         print(f"ERROR: produced {len(manifest)} entries, expected exact 85-rule parity")
         return 1
 
-    expected = json.dumps(manifest, indent=2, sort_keys=True) + "\\n"
+    expected = json.dumps(manifest, indent=2, sort_keys=True) + "\n"
     if args.check:
         actual = OUT.read_text(encoding="utf-8") if OUT.exists() else None
         if actual != expected:
