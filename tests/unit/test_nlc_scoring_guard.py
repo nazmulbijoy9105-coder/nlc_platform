@@ -77,7 +77,8 @@ class ScoringGuardTests(unittest.TestCase):
             score_rules([sample()], "2025-02-01", lambda r, d: "PASS")["status"],
             "UNDETERMINED",
         )
-\n    def test_empty_ruleset_never_green(self):
+
+    def test_empty_ruleset_never_green(self):
         self.assertEqual(
             guarded_score([], "2025-02-01", lambda rule, day: "PASS")["status"],
             "UNDETERMINED",
@@ -127,7 +128,7 @@ class ScoringGuardTests(unittest.TestCase):
         rule["sources"][0]["supports_conclusion"] = False
         rehash(rule)
         self.assertEqual(
-            score_rules([rule], "2025-02-01", lambda r, d: "PASS")["status"],
+            guarded_score([rule], "2025-02-01", lambda r, d: "PASS")["status"],
             "UNDETERMINED",
         )
 
@@ -145,7 +146,7 @@ class ScoringGuardTests(unittest.TestCase):
             raise RuntimeError("failure")
 
         self.assertEqual(
-            score_rules([sample()], "2025-02-01", boom)["status"],
+            guarded_score([sample()], "2025-02-01", boom)["status"],
             "UNDETERMINED",
         )
 
