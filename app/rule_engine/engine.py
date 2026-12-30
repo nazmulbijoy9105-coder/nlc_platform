@@ -723,9 +723,10 @@ BLACK_OVERRIDE_RULES: set[str] = set()
 # Keep empty until those records exist.
 VERIFIED_RULE_IDS: frozenset[str] = frozenset()
 
-# Product catalogue: all 85 owner-approved rules remain available for deterministic
-# evaluation and visibility. Customer-facing scoring remains withheld until the explicit
-# release switch is enabled AND every RJSC-scoped product rule is source-verified.
+# The 85-rule engineering catalogue remains hash-complete. Product scoring is
+# limited to the 28 IN_SCOPE_RJSC rules; 41 PARTIAL rules are informational only
+# and 16 OUT_OF_SCOPE rules are excluded from the RJSC product entirely. The
+# persisted legal-approval and product-owner release gates remain independent.
 # Only the 28 explicitly IN_SCOPE_RJSC rules are eligible for product scoring.
 # The remaining 41 PARTIAL rules are informational/conditional only; the 16
 # OUT_OF_SCOPE rules are excluded. All 85 definitions remain in the hash ledger.
