@@ -98,6 +98,17 @@ def upgrade() -> None:
                 RETURN NEW;
             END IF;
 
+            IF NEW.filing_status = 'VERIFIED_FILED' AND TG_OP = 'INSERT' THEN
+                RAISE EXCEPTION 'A verified RJSC filing must originate from a reported filing'
+                    USING ERRCODE = '23514';
+            END IF;
+            IF NEW.filing_status = 'VERIFIED_FILED'
+               AND TG_OP = 'UPDATE'
+               AND OLD.filing_status <> 'REPORTED_FILED' THEN
+                RAISE EXCEPTION 'Only a reported RJSC filing can be promoted to verified'
+                    USING ERRCODE = '23514';
+            END IF;
+
             IF NEW.filing_status IN ('REPORTED_FILED', 'VERIFIED_FILED') THEN
                 IF NEW.filed_by IS NULL THEN
                     RAISE EXCEPTION 'A reported RJSC filing requires a recorded reporter identity'
