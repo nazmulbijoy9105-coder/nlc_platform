@@ -435,6 +435,9 @@ class TestComplianceService:
             "score": None,
             "risk_band": "NOT_EVALUATED",
             "scoring_data": "WITHHELD",
+            # Applicability is unresolved in this fixture; score publication
+            # remains disabled independently of that earlier gate.
+            "legal_evaluation_status": "NOT_EVALUATED_APPLICABILITY_UNRESOLVED",
             "engine_version": "test-engine-v1",
             "rjsc_scope_version": RJSC_SCOPE_VERSION,
             "scoring_spec_version": SCORING_SPEC_VERSION,
@@ -1486,6 +1489,23 @@ def test_rule_evaluator_scores_only_with_synthetic_persisted_legal_authorization
         "assess_proposition_application",
         lambda *_args, **_kwargs: {"status": "READY_FOR_RULE_EVALUATION"},
     )
+    # Synthetic applicability approval isolates the downstream evaluator
+    # path only; it does not establish a production legal conclusion.
+    from canonical_architecture import private_limited_applicability
+    monkeypatch.setattr(
+        private_limited_applicability,
+        "private_limited_rule_applicability",
+        lambda rule_id: {
+            "rule_id": rule_id,
+            "private_limited_applicability_status": "VERIFIED_APPLICABLE",
+            "assessment_eligible": rule_id == "AUD-001",
+        },
+    )
+    monkeypatch.setattr(
+        private_limited_applicability,
+        "is_private_limited_rule_assessment_eligible",
+        lambda rule_id: rule_id == "AUD-001",
+    )
     profile = engine_module.CompanyProfile(
         company_id="integration-counsel-gate",
         company_name="Counsel Gate Integration Ltd",
@@ -1495,6 +1515,7 @@ def test_rule_evaluator_scores_only_with_synthetic_persisted_legal_authorization
         first_auditor_appointment_evidence_ref="AUDITOR-SEARCH-INT-001",
         first_auditor_appointment_verified_at=date(2026, 11, 1),
         first_auditor_appointment_verified_by="integration-reviewer",
+        qualified_legal_reviewer_ids=frozenset({"integration-reviewer"}),
         verified_fact_keys=frozenset({"incorporation_date", "first_auditor_appointed"}),
         # This test's patched gate represents a synthetic persisted revision;
         # supply its proposition object explicitly rather than relying on the

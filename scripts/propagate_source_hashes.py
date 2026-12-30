@@ -110,8 +110,9 @@ def _populate_workpack_rule(rule: dict, source_id: str | None, src: dict | None)
             "source_url_declared", "source_url_captured",
         ):
             sv.pop(key, None)
-        # Keep an explicit unresolved state, but do not publish null digest or
-        # source-identity fields as if a rule had a captured artifact.
+        # An unresolved source has a status, not a digest placeholder.
+        # Absence of source_capture_sha256 prevents consumers from mistaking
+        # a null field for a captured artifact or a complete provenance row.
         sv["source_capture_status"] = UNRESOLVED
         sv["source_url_mismatch"] = False
         return "unresolved"
@@ -163,9 +164,12 @@ def _populate_authority_rule(ar: dict, source_id: str | None, src: dict | None) 
         for key in capture_fields:
             ar.pop(key, None)
         references = ar.get("source_references")
+        ar["source_capture_status"] = UNRESOLVED
+        references = ar.get("source_references")
         if isinstance(references, dict):
             for key in capture_fields:
                 references.pop(key, None)
+            # Preserve the unresolved state in the nested authority mirror.
             references["source_capture_status"] = UNRESOLVED
         return
 

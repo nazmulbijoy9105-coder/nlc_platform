@@ -89,6 +89,9 @@ jobs:
         run: |
           python -c "import app.api.admin; import app.main; print('app.api.admin and app.main imports OK')"
 
+      - name: Verify committed 85-rule definition-hash ledger
+        run: python scripts/generate_rule_hash_manifest.py --check
+
       - name: Export exact 85-rule canonical revision candidates
         run: |
           mkdir -p artifacts

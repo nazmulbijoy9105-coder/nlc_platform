@@ -5,8 +5,10 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def test_director_event_dates_have_independent_provenance_columns():
     model = (ROOT / "app/models/people.py").read_text(encoding="utf-8")
+    # 0146 is the consolidated migration that owns the provenance columns;
+    # 0148 is a terminal compatibility marker, not the schema owner.
     migration = (
-        ROOT / "alembic/versions/0148_director_event_date_provenance.py"
+        ROOT / "alembic/versions/0146_consolidated_deadline_provenance.py"
     ).read_text(encoding="utf-8")
 
     for prefix in ("appointment", "departure"):
@@ -34,7 +36,7 @@ def test_profile_builder_accepts_the_same_injected_evaluation_date():
     source = (ROOT / "app/services/company_service.py").read_text(encoding="utf-8")
 
     assert "as_of_date: date | None = None" in source
-    assert "assessment_date = as_of_date or date.today()" in source
+    assert "assessment_date = as_of_date or business_date_today()" in source
     assert "row.financial_year == assessment_date.year" in source
 
 
