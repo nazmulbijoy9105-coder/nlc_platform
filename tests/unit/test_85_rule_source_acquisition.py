@@ -58,6 +58,16 @@ class SourceAcquisitionTests(unittest.TestCase):
         self.assertNotIn("sha256", row)
         self.assertEqual(list(self.root.iterdir()), [])
 
+    def test_connection_reset_retries_full_budget(self):
+        self.opener.open.side_effect = OSError("connection reset by peer")
+        row = capture.acquire(self.item, self.root)
+        self.assertEqual(row["status"], "DOWNLOAD_FAILED")
+        self.assertEqual(row["attempts"], capture.MAX_ATTEMPTS)
+        self.assertEqual(self.opener.open.call_count, capture.MAX_ATTEMPTS)
+        self.assertEqual(self.sleep.call_count, capture.MAX_ATTEMPTS - 1)
+        self.assertNotIn("sha256", row)
+        self.assertEqual(list(self.root.iterdir()), [])
+
     def test_incomplete_chunked_response_can_recover_on_retry(self):
         truncated = self.response(None)
         truncated.headers["Transfer-Encoding"] = "chunked"
