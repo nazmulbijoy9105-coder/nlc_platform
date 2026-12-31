@@ -1988,7 +1988,31 @@ class TestVerdictRegression:
             incorporation_date=date(2019, 1, 1), agm_count=1,
             last_agm_date=date(2024, 1, 10), agm_held_this_cycle=False,
         )
-        output = rule_engine.evaluate(profile, today=date(2026, 10, 1))
+        from app.rule_engine.deadlines import (
+            DeadlineDefinition,
+            use_deadline_registry,
+        )
+
+        # Synthetic test-only definition: exercises the 15-month calculation.
+        # It is not a production legal approval or authenticated source record.
+        test_definition = DeadlineDefinition(
+            rule_id="AGM-002",
+            form="AGM",
+            anchor_event="last_agm_date",
+            deadline_days=None,
+            statutory_section="Section 81(1), Companies Act 1994 (Bangladesh)",
+            source_url="https://example.invalid/test-only/agm-002",
+            scope="RJSC_PRIVATE_LTD",
+            definition_version="TEST_ONLY_AGM002_15_MONTHS",
+            enabled=True,
+            source_sha256="a" * 64,
+            deadline_unit="MONTHS",
+            deadline_value=15,
+            event_type="SUBSEQUENT_AGM",
+        )
+        with use_deadline_registry((test_definition,)):
+            output = rule_engine.evaluate(profile, today=date(2026, 10, 1))
+
         assert_flag_triggered(output, "AGM-002")
         assert output.score_breakdown.risk_band.value not in ("RED", "BLACK")
 

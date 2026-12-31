@@ -44,12 +44,23 @@ def validate_source_scope_gate(
         rule_id for rule_id, row in scope_by_id.items()
         if row.get("scope_class") == "OUT_OF_SCOPE"
     }
+
     if (len(core_ids), len(partial_ids), len(out_of_scope_ids)) != (28, 41, 16):
         raise ValueError(
             "RJSC scope registry must retain 28 core, 41 conditional and 16 excluded rules"
         )
     if scope_by_id["INC-006"].get("scope_class") != "PARTIAL":
         raise ValueError("INC-006 must remain conditional PARTIAL, not universal RJSC scope")
+
+    # Once catalogue identity and scope classification are valid, require
+    # every core RJSC rule to have a primary-source hash.
+    mapped_for_core_check = report.get("rules_with_primary_source_hash", [])
+    if isinstance(mapped_for_core_check, list):
+        core_missing = sorted(core_ids - set(mapped_for_core_check))
+        if core_missing:
+            raise ValueError(
+                f"core RJSC rules without primary-source hashes={core_missing}"
+            )
 
     mapped_list = report.get("rules_with_primary_source_hash", [])
     missing_list = report.get("rules_missing_primary_source_hash", [])
