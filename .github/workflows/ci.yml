@@ -20,6 +20,14 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Reject unresolved merge conflict markers
+        run: |
+          set -euo pipefail
+          if git grep -n -E '^(<<<<<<<|=======|>>>>>>>)' -- .; then
+            echo "::error::Unresolved merge conflict markers remain in tracked files."
+            exit 1
+          fi
+
       - name: Install Ruff
         run: python -m pip install ruff==0.15.14
 
