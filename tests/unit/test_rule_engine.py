@@ -1222,6 +1222,10 @@ class TestScoreBanding:
     def test_unknown_finding_does_not_reduce_agm_module_score(
         self, monkeypatch, rule_engine, build_profile
     ):
+        # Synthetic scoring-guard approval; the guard is tested separately.
+        monkeypatch.setattr(
+            "app.rule_engine.engine.persisted_scoring_guard_complete", lambda _company: True
+        )
         """UNKNOWN evidence must not deduct points in an isolated release fixture."""
         rule_ids = frozenset({"AGM-001"})
         monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", rule_ids)
@@ -1603,6 +1607,10 @@ class TestEngineIntegrity:
         assert output.score_breakdown.override_applied is False
 
     def test_score_never_exceeds_100_with_no_flags(self, monkeypatch, rule_engine, build_profile):
+        # Synthetic scoring-guard approval; the guard is tested separately.
+        monkeypatch.setattr(
+            "app.rule_engine.engine.persisted_scoring_guard_complete", lambda _company: True
+        )
         """A complete, finding-free profile receives a score in an explicit controlled fixture."""
         import app.rule_engine.engine as engine_module
         monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
@@ -1979,7 +1987,12 @@ class TestVerdictRegression:
         assert_flag_not_triggered(output, "AGM-002")
 
     def test_two_year_agm_default_never_green(self, rule_engine, build_profile):
-        profile = build_profile(agm_count=1, last_agm_date=date(2024, 1, 10), agm_held_this_cycle=False)
+        # Pin incorporation: a date relative to today would bring the Section 81(1)
+        # first-AGM proviso into play and move the deadline.
+        profile = build_profile(
+            incorporation_date=date(2019, 1, 1), agm_count=1,
+            last_agm_date=date(2024, 1, 10), agm_held_this_cycle=False,
+        )
         output = rule_engine.evaluate(profile, today=date(2026, 10, 1))
         assert_flag_triggered(output, "AGM-002")
         assert output.score_breakdown.risk_band.value not in ("RED", "BLACK")
@@ -2032,6 +2045,10 @@ class TestVerdictRegression:
 def test_black_override_requires_separate_authorization(
     monkeypatch, build_profile
 ):
+    # Synthetic scoring-guard approval; the guard is tested separately.
+    monkeypatch.setattr(
+        "app.rule_engine.engine.persisted_scoring_guard_complete", lambda _company: True
+    )
     """A BLACK severity/flag marker alone cannot force a BLACK score."""
     import app.rule_engine.engine as engine_module
 

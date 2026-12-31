@@ -44,6 +44,10 @@ def test_rule_outside_product_scoring_allowlist_cannot_force_zero(monkeypatch):
 
 
 def test_product_allowlisted_black_override_requires_explicit_override_authorisation(monkeypatch):
+    # Synthetic scoring-guard approval; the guard is tested separately.
+    monkeypatch.setattr(
+        "app.rule_engine.engine.persisted_scoring_guard_complete", lambda _company: True
+    )
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(
         engine_module, "AUTHORIZED_BLACK_OVERRIDE_RULE_IDS", frozenset({"AGM-001"})
@@ -154,6 +158,10 @@ def test_pdf_requires_explicit_authorisation_for_black_override(monkeypatch):
 
 
 def test_product_release_scores_only_source_verified_product_findings(monkeypatch):
+    # Synthetic scoring-guard approval; the guard is tested separately.
+    monkeypatch.setattr(
+        "app.rule_engine.engine.persisted_scoring_guard_complete", lambda _company: True
+    )
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
