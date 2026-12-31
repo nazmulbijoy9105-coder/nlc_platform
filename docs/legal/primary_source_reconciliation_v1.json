@@ -15822,7 +15822,7 @@
     },
     {
       "source_id": "BD_BDLAWS_COMPANIES_ACT_1994",
-      "title": "কোম্পানী আইন, ১৯৯৪ (১৯৯৪ সনের ১৮ নং আইন)",
+      "title": "কোম্পানী আইন, ১৯৯৪ — BDLaws consolidated Bengali text, 18 December 2026 capture",
       "source_type": "OFFICIAL_CONSOLIDATED_BANGLA_TEXT",
       "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
       "capture_date": "2026-12-18",
@@ -15830,7 +15830,8 @@
       "bytes": 2030544,
       "content_type": "text/html;charset=UTF-8",
       "final_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-      "capture_status": "HISTORICAL_WHOLE_PAGE_CAPTURE_HASH_RECORDED_NOT_RECAPTURED_IN_THIS_TURN"
+      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "note": "Current source hash register capture. Separate from the 11 December historical capture below."
     },
     {
       "source_id": "SRC-b93cacbb37271cae",
@@ -16158,15 +16159,19 @@
     },
     {
       "source_id": "BD_DPP_SRO_321_LAW_1994",
-      "title": "SRO No. 321-Law/1994",
-      "source_type": "OFFICIAL_RJSC_FORM_OR_GUIDANCE",
+      "title": "S.R.O. No. 321-Law/94 — Companies Act commencement notice",
+      "source_type": "ORIGINAL_EXTRAORDINARY_GAZETTE_COMMENCEMENT_NOTICE",
       "url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
-      "capture_date": "2027-01-01",
-      "sha256": null,
-      "bytes": null,
+      "capture_date": "2026-12-18",
+      "sha256": "d6635802c5a1c18623cd3641d2e9905e81b4acdd57685ad1b56eeba3c3bc21ba",
+      "bytes": 73337,
       "content_type": null,
       "final_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
-      "capture_status": "LOCATOR_FOUND_BYTES_PENDING"
+      "capture_status": "BYTES_CAPTURED_HASH_RECORDED_IN_SOURCE_BINARY_MANIFEST_NOT_REVERIFIED_CURRENT_TURN",
+      "publication_date": "1994-11-14",
+      "notification_date": "1994-11-10",
+      "effective_date": "1994-12-01",
+      "note": "Gazette issue date is 14 November 1994 while notification date printed in the instrument is 10 November 1994; commencement is 1 December 1994."
     },
     {
       "source_id": "BD_ACT_7_2020",
@@ -16182,15 +16187,16 @@
     },
     {
       "source_id": "BD_DPP_COMPANIES_SECOND_AMENDMENT_2020_ACT_24",
-      "title": "২০২০ সনের ২৪ নং আইন—কোম্পানী (দ্বিতীয় সংশোধন) আইন, ২০২০",
-      "source_type": "ORIGINAL_EXTRAORDINARY_GAZETTE",
+      "title": "Companies (Second Amendment) Act, 2020 — Act No. 24 of 2020",
+      "source_type": "ORIGINAL_EXTRAORDINARY_GAZETTE_AMENDMENT_ACT",
       "url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
-      "capture_date": "2027-01-01",
-      "sha256": null,
-      "bytes": null,
+      "capture_date": "2026-12-18",
+      "sha256": "66634fe8f2d520585f39e89a87346898fc2e39daaa4f5cb38343582e37cb5d13",
+      "bytes": 205042,
       "content_type": null,
       "final_url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
-      "capture_status": "OFFICIAL_GAZETTE_PDF_OPENED_AND_TEXT_RENDERED; ORIGINAL_BYTES_NOT_DOWNLOADED_OR_HASHED"
+      "capture_status": "BYTES_CAPTURED_HASH_RECORDED_IN_SOURCE_BINARY_MANIFEST_NOT_REVERIFIED_CURRENT_TURN",
+      "publication_date": "2020-11-26"
     },
     {
       "source_id": "BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE",
@@ -16299,6 +16305,50 @@
       "content_type": null,
       "final_url": "https://www.dpp.gov.bd/upload_file/gazettes/63234_51897.pdf",
       "capture_status": "LOCATOR_FOUND_BYTES_PENDING"
+    },
+    {
+      "source_id": "BD_BDLAWS_COMPANIES_ACT_1994_HISTORICAL_2026_12_11",
+      "title": "Companies Act 1994 BDLaws historical HTML capture (11 December 2026)",
+      "source_type": "OFFICIAL_CONSOLIDATED_BANGLA_TEXT_HISTORICAL_CAPTURE",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "capture_date": "2026-12-11",
+      "sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "bytes": 2030544,
+      "capture_status": "BYTES_CAPTURED_HASH_REVERIFIED_FROM_LIBRARY_FILE_2027-01-01",
+      "note": "Materialized from the Library and SHA-256 independently recomputed in the current session; not original promulgation Gazette."
+    },
+    {
+      "source_id": "BD_DPP_COMPANIES_AMENDMENT_2020_ACT_7",
+      "title": "Companies (Amendment) Act, 2020 — Act No. 7 of 2020",
+      "source_type": "ORIGINAL_EXTRAORDINARY_GAZETTE_AMENDMENT_ACT",
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/35376_90868.pdf",
+      "publication_date": "2020-02-25",
+      "capture_date": "2026-12-18",
+      "sha256": "e77a7a1d045cdb7d8d234aa0be7acf70055181b8e666c709d808462c8f60dfb5",
+      "bytes": 107115,
+      "capture_status": "BYTES_CAPTURED_HASH_RECORDED_IN_SOURCE_BINARY_MANIFEST_NOT_REVERIFIED_CURRENT_TURN"
+    },
+    {
+      "source_id": "BD_DPP_FINANCIAL_REPORTING_ACT_2015_ACT_16",
+      "title": "Financial Reporting Act, 2015 — Act No. 16 of 2015",
+      "source_type": "ORIGINAL_EXTRAORDINARY_GAZETTE_FRAMEWORK_ACT",
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/14042_23447.pdf",
+      "publication_date": "2015-09-09",
+      "capture_date": "2026-12-18",
+      "sha256": "4521930145d4d1af972f12bce4e16d7b9c92393ef1993578f3270c3940e66242",
+      "bytes": 252664,
+      "capture_status": "BYTES_CAPTURED_HASH_RECORDED_IN_SOURCE_BINARY_MANIFEST_NOT_REVERIFIED_CURRENT_TURN"
+    },
+    {
+      "source_id": "BD_DPP_COMPANIES_ACT_1994_PROMULGATION_GAZETTE",
+      "title": "Companies Act, 1994 (Act XVIII of 1994) — original promulgation Gazette, 12 September 1994",
+      "source_type": "ORIGINAL_PROMULGATION_GAZETTE",
+      "url": null,
+      "publication_date": "1994-09-12",
+      "capture_date": null,
+      "sha256": null,
+      "capture_status": "NOT_RECOVERED_FROM_PRIOR_SOURCE_ARCHIVE",
+      "note": "Original Act promulgation Gazette was not present in the recovered source archive. Do not substitute the SRO 321-Law/94 commencement notice or the BDLaws consolidated text as the original promulgation Gazette."
     }
   ],
   "provision_extracts": [
@@ -16563,5 +16613,72 @@
     },
     "legal_applicability_verified": false,
     "note": "Scope classes are imported from the existing product boundary registry. PARTIAL is conditional, not blanket applicability. OUT_OF_SCOPE is a product-boundary disposition, not a finding that the company has no duties under the external law."
+  },
+  "source_gaps": [
+    {
+      "source_id": "BD_DPP_COMPANIES_ACT_1994_PROMULGATION_GAZETTE",
+      "status": "UNRESOLVED_PRIMARY_SOURCE_GAP",
+      "impact": "Original promulgation Gazette bytes and page-level citation unavailable; current consolidated text and commencement notice do not replace the original Gazette."
+    }
+  ],
+  "temporal_proposition_findings": [
+    {
+      "provision": "Companies Act 1994 s.81(1)-(2)",
+      "baseline_effective_from": "1994-12-01",
+      "current_text_status": "SOURCE_TEXT_CONFIRMED",
+      "amendment_status": "AMENDMENT_NEGATIVE_CHECK_OPEN",
+      "finding": "Current Bengali consolidated text states annual AGM in each English calendar year, maximum 15-month interval, first AGM within 18 months and conditional Registrar extension for subsequent AGMs. No specific amendment identified in examined instruments; full Gazette amendment index sweep remains open.",
+      "scope_note": "Do not approximate 15 calendar months as 456 or 548 days."
+    },
+    {
+      "provision": "Companies Act 1994 s.85(1)(a)-(b),(f)-(h)",
+      "amending_instrument": "Companies (Second Amendment) Act 2020, Act No.24 of 2020, s.5",
+      "effective_from": "2020-11-26",
+      "finding": "Notice period changed from fourteen to twenty-one days; additional notice-content clauses inserted. Preserve short-notice consent and accidental-omission/non-receipt provisions.",
+      "status": "AMENDMENT_SOURCE_CAPTURED_CLAUSE_LEVEL_REVIEW_REQUIRED"
+    },
+    {
+      "provision": "Companies Act 1994 s.85(2)(c)",
+      "amending_instrument": "Companies (Amendment) Act 2020, Act No.7 of 2020, s.8",
+      "effective_from": "2020-02-25",
+      "finding": "Seal-related wording deleted; distinct from the 14-to-21-day notice amendment in Act No.24 of 2020.",
+      "status": "AMENDMENT_SOURCE_CAPTURED_BENGALI_CLAUSE_CONCORDANCE_OPEN"
+    },
+    {
+      "provision": "Companies Act 1994 s.183(1)-(6)",
+      "baseline_effective_from": "1994-12-01",
+      "current_text_status": "SOURCE_TEXT_CONFIRMED",
+      "amendment_status": "AMENDMENT_NEGATIVE_CHECK_OPEN",
+      "finding": "Accounts preparation and presentation before AGM; preserve accounting-period variants, Registrar extension, audit and special permission dependencies. Do not merge s.183 with s.190."
+    },
+    {
+      "provision": "Companies Act 1994 s.190(1)",
+      "baseline_effective_from": "1994-12-01",
+      "current_text_status": "BASELINE_TEXT_CONFIRMED",
+      "finding": "Three copies and attachments filed within 30 days after accounts are laid at AGM; where no AGM is held, within 30 days after the latest lawful AGM date. s.190(2) non-adoption/reasons statement is a separate duty."
+    },
+    {
+      "provision": "Companies Act 1994 s.190(1A)",
+      "amending_instrument": "Financial Reporting Act 2015, Act No.16 of 2015, s.62(b)",
+      "effective_from": "2015-09-09",
+      "finding": "PIE financial statements cannot be furnished unless FRC s.40 standards are followed; PIE status must be separately evidenced. Not a blanket private-company rule.",
+      "status": "AMENDMENT_SOURCE_CAPTURED_PIE_CLASSIFICATION_REQUIRED"
+    },
+    {
+      "provision": "Companies Act 1994 ss.185(1A)-(1B), 212(5), 220(4)",
+      "amending_instrument": "Financial Reporting Act 2015, Act No.16 of 2015, s.62(a),(c),(d)",
+      "effective_from": "2015-09-09",
+      "finding": "PIE-specific presentation and auditor eligibility amendments; keep each section's distinct obligation and verify the applicable PIE criteria and FRC Gazette thresholds.",
+      "status": "AMENDMENT_SOURCE_CAPTURED_PIE_CLASSIFICATION_AND_THRESHOLD_HISTORY_OPEN"
+    }
+  ],
+  "primary_source_capture_summary": {
+    "manifest": "source_binary_manifest.json",
+    "prior_archive_capture_date": "2026-12-18",
+    "binary_files_recorded": 5,
+    "manifest_hashes_recovered": 5,
+    "original_act_promulgation_gazette_recovered": false,
+    "companies_act_historical_html_reverified_in_current_session": true,
+    "source_hashes_are_not_legal_approval": true
   }
 }
