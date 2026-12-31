@@ -43,7 +43,11 @@ def test_controlled_production_release_checks_security_closure_before_operations
         step for step in steps
         if step.get("name") == "Rehearse fresh install and 0144-to-0148 upgrade; then migrate production"
     )
-    assert "NLC_ATOMIC_MIGRATION_CHAIN=1 alembic upgrade head" in migration_step.get("run", "")
+    migration_run = migration_step.get("run", "")
+    assert "NLC_ATOMIC_MIGRATION_CHAIN=0 alembic upgrade 0144_revoke_audit_role_rls_helpers" in migration_run
+    assert "NLC_ATOMIC_MIGRATION_CHAIN=1 alembic upgrade 0148_director_event_date_provenance" in migration_run
+    assert "env -u NLC_ATOMIC_MIGRATION_CHAIN alembic upgrade head" in migration_run
+    assert "0153_merge_traceability_and_rjsc_filing_heads" in migration_run
 
     gate = steps[gate_index]
     assert not gate.get("continue-on-error")

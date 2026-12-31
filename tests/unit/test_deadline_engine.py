@@ -197,7 +197,7 @@ def test_deadline_table_hash_binds_direction_and_holiday_payload():
 def test_enabled_deadline_requires_explicit_trigger_day_and_holiday_policy():
     with pytest.raises(ValueError, match="calendar counting and holiday policy"):
         replace(row(), adjustment="NEXT_BUSINESS_DAY")
-    with pytest.raises(ValueError, match="calendar/holiday"):
+    with pytest.raises(ValueError, match="calendar counting and holiday policy"):
         replace(row(), exclude_trigger_day=False)
 
 
@@ -224,7 +224,6 @@ def rule_definition(rule_id: str, days: int, form: str, anchor: str, direction: 
         ("STR-001", 15, "Form VIII", "meeting_date", date(2026, 1, 16), date(2026, 1, 17)),
         ("AR-001", 21, "Schedule X", "agm_date", date(2026, 1, 22), date(2026, 1, 23)),
         ("OFF-001", 28, "Form VI", "change_date", date(2026, 1, 29), date(2026, 1, 30)),
-        ("DIR-007", 30, "Form IX", "appointment_date", date(2026, 1, 31), date(2026, 2, 1)),
         ("SH-001", 60, "Form XV", "allotment_date", date(2026, 3, 2), date(2026, 3, 3)),
         ("SH-003", 15, "Form IV", "capital_increase_date", date(2026, 1, 16), date(2026, 1, 17)),
         ("CAP-002", 21, "Form XVIII", "charge_creation_date", date(2026, 1, 22), date(2026, 1, 23)),
@@ -464,9 +463,10 @@ def test_annual_agm_rule_without_resolved_dual_period_definition_is_not_complian
     ) == DeadlineStatus.INSUFFICIENT_DATA
 
 
-def test_no_deadline_rule_is_prohibited_from_deadline_evaluation():
+@pytest.mark.parametrize("rule_id", ["MEM-001", "DIR-007"])
+def test_no_deadline_rule_is_prohibited_from_deadline_evaluation(rule_id):
     with pytest.raises(ValueError, match="no-deadline"):
-        evaluate("MEM-001", date(2026, 1, 1), date(2026, 1, 2), definitions=[])
+        evaluate(rule_id, date(2026, 1, 1), date(2026, 1, 2), definitions=[])
 
 
 @pytest.mark.parametrize(

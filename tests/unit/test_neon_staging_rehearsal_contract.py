@@ -17,7 +17,7 @@ def test_neon_rehearsal_is_pinned_to_non_default_nlc_platform2_staging():
     assert 'PROJECT_ID = "winter-river-11333171"' in script
     assert 'PARENT_BRANCH_ID = "br-sweet-grass-bi0r2b5e"' in script
     assert 'PARENT_BRANCH_NAME = "nlc-staging"' in script
-    assert 'EXPECTED_HEAD = "0149_sync_canonical_rule_definitions"' in script
+    assert 'EXPECTED_HEAD = "0153_merge_traceability_and_rjsc_filing_heads"' in script
     assert 'parent.get("default") is not False' in script
     assert 'os.environ.pop("DATABASE_URL", None)' in script
     assert 'os.environ["APP_DATABASE_URL"] = app_url' in script
@@ -32,7 +32,7 @@ def test_neon_rehearsal_is_pinned_to_non_default_nlc_platform2_staging():
     assert '"scoring_release_authorized": False' in script
 
 
-def test_0144_to_0149_upgrade_rehearsal_uses_one_atomic_migration_transaction():
+def test_0144_to_0148_is_atomic_and_later_revisions_commit_individually():
     env = (ROOT / "alembic/env.py").read_text(encoding="utf-8")
     upgrade = (ROOT / "scripts/rehearse_neon_staging_upgrade.py").read_text(
         encoding="utf-8"
@@ -40,7 +40,10 @@ def test_0144_to_0149_upgrade_rehearsal_uses_one_atomic_migration_transaction():
     assert 'NLC_ATOMIC_MIGRATION_CHAIN' in env
     assert 'transaction_per_migration=not _atomic_release_migration_chain()' in env
     assert 'os.environ["NLC_ATOMIC_MIGRATION_CHAIN"] = "1"' in upgrade
-    assert '"NLC_ATOMIC_MIGRATION_CHAIN"' in upgrade
+    assert 'os.environ["NLC_ATOMIC_MIGRATION_CHAIN"] = "0"' in upgrade
+    assert 'alembic_config, "0148_director_event_date_provenance"' in upgrade
+    assert 'alembic_config, "head"' in upgrade
+    assert "repeated_upgrade_heads" in upgrade
 
 
 def test_neon_fresh_install_and_upgrade_reject_nonempty_parent_children():
@@ -79,7 +82,7 @@ def test_neon_rehearsal_deletes_only_its_disposable_child():
     assert '"POST",' in script
     assert '"DELETE", f"{API_ROOT}/branches/{branch_id}"' in script
     assert 'PARENT_BRANCH_ID = "br-sweet-grass-bi0r2b5e"' in script
-    assert 'EXPECTED_HEAD = "0149_sync_canonical_rule_definitions"' in script
+    assert 'EXPECTED_HEAD = "0153_merge_traceability_and_rjsc_filing_heads"' in script
 
 
 def test_neon_roles_are_sql_created_without_neon_superuser_membership():
@@ -104,7 +107,10 @@ def test_neon_rehearsal_uses_fixed_in_process_migration_and_audit_calls():
     script = (ROOT / "scripts/rehearse_neon_staging_fresh_install.py").read_text(
         encoding="utf-8"
     )
-    assert "alembic_command.upgrade(alembic_config, \"head\")" in script
+    assert '"0144_revoke_audit_role_rls_helpers"' in script
+    assert '"0148_director_event_date_provenance"' in script
+    assert 'alembic_command.upgrade(alembic_config, "head")' in script
+    assert "repeated_upgrade_heads" in script
     assert "_current_alembic_heads(owner_url)" in script
     assert "audit_rule_parity.main()" in script
     assert "subprocess" not in script

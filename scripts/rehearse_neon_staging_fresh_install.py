@@ -30,7 +30,7 @@ from tools import audit_rule_parity
 PROJECT_ID = "winter-river-11333171"
 PARENT_BRANCH_ID = "br-sweet-grass-bi0r2b5e"
 PARENT_BRANCH_NAME = "nlc-staging"
-EXPECTED_HEAD = "0149_sync_canonical_rule_definitions"
+EXPECTED_HEAD = "0153_merge_traceability_and_rjsc_filing_heads"
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "artifacts" / "neon-staging-fresh-install-rehearsal.json"
 API_ROOT = f"https://console.neon.tech/api/v2/projects/{PROJECT_ID}"
@@ -485,7 +485,7 @@ def main() -> None:
 
         previous_env = {
             key: os.environ.get(key)
-            for key in ("DATABASE_URL", "APP_DATABASE_URL", "MIGRATION_DATABASE_URL", "ENVIRONMENT", "NLC_RLS_HMAC_SECRET")
+            for key in ("DATABASE_URL", "APP_DATABASE_URL", "MIGRATION_DATABASE_URL", "ENVIRONMENT", "NLC_RLS_HMAC_SECRET", "NLC_ATOMIC_MIGRATION_CHAIN")
         }
         previous_argv = sys.argv[:]
         previous_cwd = Path.cwd()
@@ -502,12 +502,50 @@ def main() -> None:
             )
             os.chdir(ROOT)
             alembic_config = Config(str(ROOT / "alembic.ini"))
+
+            # Bootstrap all historical revisions with per-migration commits.
+            # In particular, PostgreSQL requires enum additions such as
+            # risk_band.NOT_EVALUATED to commit before later revisions use them.
+            os.environ["NLC_ATOMIC_MIGRATION_CHAIN"] = "0"
+            alembic_command.upgrade(
+                alembic_config, "0144_revoke_audit_role_rls_helpers"
+            )
+            baseline_heads = asyncio.run(_current_alembic_heads(owner_url))
+            report["baseline_alembic_heads"] = baseline_heads
+            if baseline_heads != ["0144_revoke_audit_role_rls_helpers"]:
+                raise RuntimeError(
+                    f"Fresh install baseline reached {baseline_heads!r}, expected 0144."
+                )
+
+            # Only this specifically reviewed release segment is atomic.
+            os.environ["NLC_ATOMIC_MIGRATION_CHAIN"] = "1"
+            alembic_command.upgrade(
+                alembic_config, "0148_director_event_date_provenance"
+            )
+            release_chain_heads = asyncio.run(_current_alembic_heads(owner_url))
+            report["0144_to_0148_release_chain_heads"] = release_chain_heads
+            if release_chain_heads != ["0148_director_event_date_provenance"]:
+                raise RuntimeError(
+                    f"Atomic release segment reached {release_chain_heads!r}, expected 0148."
+                )
+
+            # Resume normal transaction-per-migration behavior for 0149 onward.
+            os.environ["NLC_ATOMIC_MIGRATION_CHAIN"] = "0"
             alembic_command.upgrade(alembic_config, "head")
             current_heads = asyncio.run(_current_alembic_heads(owner_url))
             report["alembic_heads"] = current_heads
             if current_heads != [EXPECTED_HEAD]:
                 raise RuntimeError(
                     f"Fresh Neon install reached {current_heads!r}, expected only {EXPECTED_HEAD}."
+                )
+
+            # Repeat the upgrade and require the exact same head.
+            alembic_command.upgrade(alembic_config, "head")
+            repeated_heads = asyncio.run(_current_alembic_heads(owner_url))
+            report["repeated_upgrade_heads"] = repeated_heads
+            if repeated_heads != [EXPECTED_HEAD]:
+                raise RuntimeError(
+                    f"Repeated fresh-install upgrade changed head: {repeated_heads!r}."
                 )
 
             async def _inventory_and_app_connectivity() -> dict:

@@ -245,6 +245,15 @@ def compare_type(context, inspected_column, metadata_column, inspected_type, met
     return None  # Use Alembic default comparison
 
 
+_ATOMIC_RELEASE_BASE = "0144_revoke_audit_role_rls_helpers"
+_ATOMIC_RELEASE_TARGET = "0148_director_event_date_provenance"
+
+
+def _require_atomic_release_target() -> None:
+    if context.get_revision_argument() != _ATOMIC_RELEASE_TARGET:
+        raise RuntimeError(f"Atomic release mode requires target {_ATOMIC_RELEASE_TARGET}.")
+
+
 def _atomic_release_migration_chain() -> bool:
     """Use one transaction only for the reviewed 0144-to-0148 release chain."""
     return os.environ.get("NLC_ATOMIC_MIGRATION_CHAIN", "").strip().lower() in {
@@ -260,6 +269,12 @@ def run_migrations_offline() -> None:
 
     Run: alembic upgrade head --sql > migration.sql
     """
+    if _atomic_release_migration_chain():
+        _require_atomic_release_target()
+        if context.get_starting_revision_argument() != _ATOMIC_RELEASE_BASE:
+            raise RuntimeError(
+                f"Atomic offline release mode requires an explicit {_ATOMIC_RELEASE_BASE} start."
+            )
     url = get_database_url()
     context.configure(
         url=url,
@@ -406,6 +421,13 @@ def preflight_historical_evidence_schema(connection: Connection) -> None:
 
 def do_run_migrations(connection: Connection) -> None:
     """Configure and run migrations using live connection."""
+    # SET ROLE is session-scoped in PostgreSQL, but SQLAlchemy 2.x starts an
+    # implicit transaction for this statement. Commit that setup transaction
+    # before Alembic opens its per-revision (or explicitly atomic) transaction.
+    # The role remains active across COMMIT; run_async_migrations resets it
+    # after the migration connection is finished.
+    connection.execute(text("SET ROLE nlc_migration_owner"))
+    connection.commit()
     context.configure(
         connection=connection,
         target_metadata=target_metadata,
@@ -417,6 +439,14 @@ def do_run_migrations(connection: Connection) -> None:
         include_schemas=True,
     )
     with context.begin_transaction():
+        if _atomic_release_migration_chain():
+            _require_atomic_release_target()
+            current_heads = context.get_context().get_current_heads()
+            if current_heads != (_ATOMIC_RELEASE_BASE,):
+                raise RuntimeError(
+                    f"Atomic release mode requires exact database baseline {_ATOMIC_RELEASE_BASE}; "
+                    f"found {current_heads!r}."
+                )
         context.run_migrations()
 
 

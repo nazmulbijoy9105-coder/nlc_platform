@@ -17,6 +17,74 @@ from app.rule_engine.engine import (
 from app.services.compliance_service import _applied_score_impacts
 from canonical_architecture.scoring_spec import CATEGORY_ORDER, category_for_rule
 from app.services.pdf_report_service import _render_score_reconciliation
+from canonical_architecture.legal_proposition import (
+    AuthorityReference,
+    QualifiedLegalProposition,
+    TemporalQualification,
+)
+
+
+def _source_backed_proposition(rule_id: str) -> QualifiedLegalProposition:
+    """A persisted, independently source-verified proposition per product rule.
+
+    ``_calculate_score`` runs the real ``nlc_rule_has_source`` predicate via
+    ``persisted_scoring_approval_snapshot_complete``, so a synthetic release
+    fixture must still supply genuinely source-backed propositions: locked
+    snapshot adjudication markers, a BD primary source with a digest and an
+    http(s) URI, and a sourced temporal version.
+    """
+    return QualifiedLegalProposition(
+        rule_id=rule_id,
+        revision=1,
+        schema_version="2026-12",
+        proposition_text="Synthetic source-backed proposition for scoring mechanics.",
+        validation_state="VALIDATED",
+        authority=AuthorityReference(
+            jurisdiction="BD",
+            instrument_title="Synthetic test instrument",
+            citation="Synthetic test citation",
+            official_uri="https://example.test/instrument",
+            source_record_ids=("source-record-001",),
+            source_sha256="a" * 64,
+            authentication_status="VERIFIED_PRIMARY_SOURCE",
+        ),
+        applicability={"mapping_status": "RESOLVED"},
+        conditions=(),
+        dependencies=(),
+        dependency_mapping_status="RESOLVED",
+        temporal=TemporalQualification(
+            publication_date=None,
+            commencement_date=None,
+            effective_from=None,
+            effective_to_exclusive=None,
+            interval_status="CURRENT",
+            rationale="Synthetic test fixture.",
+        ),
+        exceptions=(),
+        interpretive_uncertainty=(),
+        uncertainty_assessment_status="ASSESSED",
+        evidence_links=(),
+        contradictory_evidence=(),
+        contradiction_assessment_status="ASSESSED",
+        adjudication={
+            "_runtime_persisted": True,
+            "_runtime_latest_revision": True,
+            "_runtime_source_artifacts_verified": True,
+        },
+        temporal_versions=(
+            {
+                "version_id": "v1",
+                "source_record_id": "source-record-001",
+                "official_uri": "https://example.test/instrument",
+                "source_sha256": "a" * 64,
+                "transitional_status": "RESOLVED",
+                "legal_effect_status": "CONFIRMED_APPLIES",
+                "source_authentication_status": "VERIFIED_PRIMARY_SOURCE",
+                "effective_from": "2020-01-01",
+                "effective_to_exclusive": None,
+            },
+        ),
+    )
 
 
 @pytest.fixture(autouse=True)
@@ -78,10 +146,7 @@ def _profile(**overrides):
         "company_name": "Legal Gate Test Ltd",
         "company_type": "PRIVATE_LIMITED",
         "legal_proposition_registry": {
-            rule_id: SimpleNamespace(
-                rule_id=rule_id,
-                required_fact_keys=frozenset(),
-            )
+            rule_id: _source_backed_proposition(rule_id)
             for rule_id in engine_module.RJSC_IN_SCOPE_RULE_IDS
         },
         "qualified_legal_reviewer_ids": frozenset({"synthetic-reviewer"}),
@@ -291,6 +356,10 @@ def test_lifecycle_stage_ignores_unverified_or_unauthorized_severity_flags():
 
 
 def test_source_verified_product_authorized_black_override_is_honoured(monkeypatch):
+    # Synthetic scoring-guard approval; the guard is tested separately.
+    monkeypatch.setattr(
+        "app.rule_engine.engine.persisted_scoring_guard_complete", lambda _company: True
+    )
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(
@@ -534,7 +603,11 @@ def test_agm_quorum_remains_unknown_without_rule_authorization():
     assert "AGM-005" not in VERIFIED_RULE_IDS
 
 
-def test_unknown_red_finding_does_not_force_red_risk_band():
+def test_unknown_red_finding_does_not_force_red_risk_band(monkeypatch):
+    # Synthetic scoring-guard approval; the guard is tested separately.
+    monkeypatch.setattr(
+        "app.rule_engine.engine.persisted_scoring_guard_complete", lambda _company: True
+    )
     profile = _profile()
     unknown_red = ComplianceFlag(
         rule_id="AGM-005",
@@ -643,6 +716,10 @@ def test_section_94_verified_disqualification_is_not_automatic_black():
     assert "DEF-001" not in VERIFIED_RULE_IDS
 
 def test_released_score_uses_one_category_cap_formula_for_all_paths(monkeypatch):
+    # Synthetic scoring-guard approval; the guard is tested separately.
+    monkeypatch.setattr(
+        "app.rule_engine.engine.persisted_scoring_guard_complete", lambda _company: True
+    )
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(
         engine_module,
@@ -679,6 +756,7 @@ def test_released_score_uses_one_category_cap_formula_for_all_paths(monkeypatch)
     engine = NLCRuleEngine()
     breakdown = engine._calculate_score(flags, profile)
 
+        # Partial-scope INC-004 is excluded: AGM=30, DIR=15 and AUD=25; score=30.
     # AGM=30, DIR=15 and AUD=25 after category caps: final score is 30.
     assert breakdown.raw_total == 30
     assert breakdown.category_deductions == {
@@ -691,6 +769,10 @@ def test_released_score_uses_one_category_cap_formula_for_all_paths(monkeypatch)
 
 
 def test_pre_score_and_authoritative_raw_score_use_identical_category_caps(monkeypatch):
+    # Synthetic scoring-guard approval; the guard is tested separately.
+    monkeypatch.setattr(
+        "app.rule_engine.engine.persisted_scoring_guard_complete", lambda _company: True
+    )
     ids = frozenset({"AGM-001", "AGM-002", "INC-003"})
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", ids)
@@ -749,6 +831,9 @@ def test_short_agm_notice_with_verified_all_member_consent_is_not_authorized_as_
         ),
         today=date(2026, 11, 3),
     )
+    notice_flag = _flag(result, "AGM-003")
+    assert notice_flag.state == RuleState.UNKNOWN
+    assert notice_flag.score_impact == 0
     flag = _flag(result, "AGM-003")
     assert flag.state == RuleState.UNKNOWN
     assert flag.score_impact == 0
@@ -882,6 +967,10 @@ def test_score_hash_changes_when_evidence_inputs_change():
 
 
 def test_verified_absence_is_scored_but_unknown_is_not(monkeypatch):
+    # Synthetic scoring-guard approval; the guard is tested separately.
+    monkeypatch.setattr(
+        "app.rule_engine.engine.persisted_scoring_guard_complete", lambda _company: True
+    )
     ids = frozenset({"AGM-001"})
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", ids)
@@ -1089,6 +1178,10 @@ def test_product_scoring_is_withheld_while_source_verification_remains_empty(mon
 
 
 def test_black_severity_without_authorised_override_does_not_force_zero_score(monkeypatch):
+    # Synthetic scoring-guard approval; the guard is tested separately.
+    monkeypatch.setattr(
+        "app.rule_engine.engine.persisted_scoring_guard_complete", lambda _company: True
+    )
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"INC-003"}))
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"INC-003"}))
@@ -1368,6 +1461,10 @@ def test_subsequent_agm_violation_reports_statutory_deadline_and_basis_metadata(
 
 
 def test_verified_black_severity_without_override_authority_does_not_force_zero(monkeypatch):
+    # Synthetic scoring-guard approval; the guard is tested separately.
+    monkeypatch.setattr(
+        "app.rule_engine.engine.persisted_scoring_guard_complete", lambda _company: True
+    )
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
@@ -1482,6 +1579,10 @@ def test_claimed_satisfaction_filing_without_filing_date_is_unknown():
 
 
 def test_customer_score_components_reconcile_with_per_finding_api_allocations(monkeypatch):
+    # Synthetic scoring-guard approval; the guard is tested separately.
+    monkeypatch.setattr(
+        "app.rule_engine.engine.persisted_scoring_guard_complete", lambda _company: True
+    )
     rule_impacts = [
         ("AGM-001", 30), ("AUD-001", 25), ("AR-002", 20),
         ("DIR-001", 25), ("SH-001", 20), ("CAP-001", 15),

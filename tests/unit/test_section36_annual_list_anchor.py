@@ -42,7 +42,7 @@ def test_ar001_does_not_substitute_last_agm_for_first_or_only_ordinary_meeting()
     )
     assert finding.flag_code == "ANNUAL_LIST_ANCHOR_UNRESOLVED"
     assert finding.state.value == RuleState.UNKNOWN.value
-    assert finding.severity is Severity.NOT_EVALUATED
+    assert finding.severity == Severity.NOT_EVALUATED
     assert finding.score_impact == 0
     assert finding.detail["last_agm_date_not_used_as_proxy"] == "2025-12-15"
     assert finding.detail["section36_first_list_18_month_deadline_candidate"] == (
@@ -90,4 +90,4 @@ def test_ar001_uses_the_return_for_the_selected_calendar_year_agm_not_latest_ret
     # replaced with the most recently filed annual return.
     assert '"annual_list_filed": (' in service
     assert "annual_list_return.filed_date" in service
-    assert "latest_return.filed_date" not in service
+    assert "latest_return.filed_date" not in selection

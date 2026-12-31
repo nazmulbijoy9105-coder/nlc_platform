@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rehearse the 0144-to-0149 upgrade on a disposable child of pinned NLC staging.
+"""Rehearse the full current migration chain on a disposable child of pinned NLC staging.
 
 The parent branch is read-only. All role bootstrap, extensions, migrations and
 parity checks run on a temporary child that is deleted in the finally block.
@@ -30,7 +30,7 @@ from tools import audit_rule_parity
 PROJECT_ID = "winter-river-11333171"
 PARENT_BRANCH_ID = "br-sweet-grass-bi0r2b5e"
 PARENT_BRANCH_NAME = "nlc-staging"
-EXPECTED_HEAD = "0149_sync_canonical_rule_definitions"
+EXPECTED_HEAD = "0153_merge_traceability_and_rjsc_filing_heads"
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "artifacts" / "neon-staging-upgrade-rehearsal.json"
 API_ROOT = f"https://console.neon.tech/api/v2/projects/{PROJECT_ID}"
@@ -339,7 +339,7 @@ def main() -> None:
     endpoint_id = ""
     report = {
         "status": "RUNNING",
-        "rehearsal_type": "0144_to_0149_upgrade",
+        "rehearsal_type": "fresh_0144_to_current_head_upgrade",
         "project_id": PROJECT_ID,
         "parent_branch_id": PARENT_BRANCH_ID,
         "parent_branch_name": PARENT_BRANCH_NAME,
@@ -458,15 +458,40 @@ def main() -> None:
                 raise RuntimeError(
                     f"Upgrade rehearsal baseline is {baseline_heads!r}, expected 0144 only."
                 )
-            # Keep the intended release-chain atomicity for the actual 0144
-            # onward upgrade. Do not weaken the runtime lock/compatibility fence.
+            # Only the explicitly reviewed 0144-to-0148 release segment is
+            # atomic. Earlier history must commit enum additions before later
+            # revisions use them; later revisions retain normal per-migration
+            # transaction boundaries.
             os.environ["NLC_ATOMIC_MIGRATION_CHAIN"] = "1"
+            alembic_command.upgrade(
+                alembic_config, "0148_director_event_date_provenance"
+            )
+            release_chain_heads = asyncio.run(_current_alembic_heads(owner_url))
+            report["0144_to_0148_release_chain_heads"] = release_chain_heads
+            if release_chain_heads != ["0148_director_event_date_provenance"]:
+                raise RuntimeError(
+                    "Atomic release segment reached "
+                    f"{release_chain_heads!r}, expected exactly 0148."
+                )
+
+            os.environ["NLC_ATOMIC_MIGRATION_CHAIN"] = "0"
             alembic_command.upgrade(alembic_config, "head")
             current_heads = asyncio.run(_current_alembic_heads(owner_url))
             report["alembic_heads"] = current_heads
             if current_heads != [EXPECTED_HEAD]:
                 raise RuntimeError(
                     f"Neon upgrade reached {current_heads!r}, expected only {EXPECTED_HEAD}."
+                )
+
+            # A second full upgrade must be a no-op and leave the exact same
+            # revision marker. This catches non-idempotent revision side effects.
+            alembic_command.upgrade(alembic_config, "head")
+            repeated_heads = asyncio.run(_current_alembic_heads(owner_url))
+            report["repeated_upgrade_heads"] = repeated_heads
+            if repeated_heads != [EXPECTED_HEAD]:
+                raise RuntimeError(
+                    "Repeated upgrade changed or corrupted the migration head: "
+                    f"{repeated_heads!r}."
                 )
 
             from app.models.database import dispose_engine, verify_runtime_database_role

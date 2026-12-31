@@ -1,10 +1,10 @@
-name: DISABLED — NLC production release (0144 to 0148; verification required)
+name: DISABLED — NLC production release (0144 to 0152; verification required)
 
 on:
   workflow_dispatch:
     inputs:
       confirm_production_release:
-        description: Type APPLY_0148_AND_DEPLOY to authorize the controlled production release
+        description: Type APPLY_0152_AND_DEPLOY to authorize the controlled production release
         required: true
         type: string
       api_url:
@@ -25,8 +25,8 @@ concurrency:
 jobs:
   release:
     # Fail closed: this controlled workflow targets the selected winter-river
-    # Neon project and migration head 0148. It remains disabled until the empty-or-0144
-    # production baseline, matching backup, fresh-install rehearsal and live security gates pass.
+    # Neon project and migration head 0152. It remains disabled until the empty-or-0144
+    # production baseline, matching backup, fresh-install rehearsal, post-0148 migration rehearsal and live security gates pass.
     if: false
     runs-on: ubuntu-latest
     environment: production
@@ -117,8 +117,8 @@ jobs:
           CONFIRM_PRODUCTION_RELEASE: ${{ inputs.confirm_production_release }}
         run: |
           set -euo pipefail
-          if [[ "$CONFIRM_PRODUCTION_RELEASE" != "APPLY_0148_AND_DEPLOY" ]]; then
-            echo "::error::Type APPLY_0148_AND_DEPLOY exactly to authorize this production operation."
+          if [[ "$CONFIRM_PRODUCTION_RELEASE" != "APPLY_0152_AND_DEPLOY" ]]; then
+            echo "::error::Type APPLY_0152_AND_DEPLOY exactly to authorize this production operation."
             exit 1
           fi
           for key in NEON_API_KEY RENDER_API_KEY; do
@@ -345,7 +345,16 @@ jobs:
           curl --fail --silent --show-error --retry 5 --retry-connrefused \
             --retry-delay 3 --max-time 15 \
             "${API_URL%/}/api/v1/health/ready" >/dev/null
-          NLC_ATOMIC_MIGRATION_CHAIN=1 alembic upgrade head
+          # Empty databases first build the historical baseline with normal
+          # per-revision commits. Databases already at 0144 pass this as a no-op.
+          NLC_ATOMIC_MIGRATION_CHAIN=0 alembic upgrade 0144_revoke_audit_role_rls_helpers
+          # Atomicity is intentionally limited to the reviewed 0144–0148 chain.
+          NLC_ATOMIC_MIGRATION_CHAIN=1 alembic upgrade 0148_director_event_date_provenance
+          # All later revisions, including enum additions, use normal
+          # transaction_per_migration semantics.
+          env -u NLC_ATOMIC_MIGRATION_CHAIN alembic upgrade head
+          # Re-running the complete upgrade must be an idempotent no-op.
+          env -u NLC_ATOMIC_MIGRATION_CHAIN alembic upgrade head
           python - <<'PY'
           import asyncio, os, asyncpg
           from sqlalchemy.engine import make_url
@@ -360,8 +369,8 @@ jobs:
                       await conn.execute("SET ROLE nlc_migration_owner")
                   rows=await conn.fetch("SELECT version_num FROM public.alembic_version ORDER BY version_num")
                   heads=[str(row['version_num']) for row in rows]
-                  if heads != ['0148_director_event_date_provenance']:
-                      raise RuntimeError(f'Production DB did not reach exact 0148 head: {heads!r}')
+                  if heads != ['0153_merge_traceability_and_rjsc_filing_heads']:
+                      raise RuntimeError(f'Production DB did not reach exact 0152 head: {heads!r}')
               finally:
                   await conn.close()
           asyncio.run(main())
@@ -548,6 +557,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: nlc-production-release-0148-evidence
+          name: nlc-production-release-0152-evidence
           path: artifacts/*.json
           if-no-files-found: warn

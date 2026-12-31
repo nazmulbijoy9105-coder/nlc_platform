@@ -135,7 +135,7 @@ class ComplianceFlag:
     description: str
     statutory_basis: str
     rule_version: str = RULE_ENGINE_VERSION
-    triggered_date: date = field(default_factory=date.today)
+    triggered_date: date | None = None
     detail: Dict[str, Any] = field(default_factory=dict)
     resolved: bool = False
     is_black_override: bool = False
@@ -686,20 +686,21 @@ CAPITAL_INCREASE_NOTICE_DEADLINE_DAYS = 15  # Section 56: notice of increase
 SPECIAL_RESOLUTION_DEADLINE_DAYS = 15  # Companies Act 1994, Section 88 (15 days)
 
 REQUIRED_REGISTERS = [
-    "members", "charges", "transfers", "debentures",
+    "members", "directors", "charges", "transfers", "debentures",
     "minutes_agm", "minutes_board",
 ]
-# Director particulars are an RJSC filing event under Section 115, not an
-# internal register inferred from maintained_registers. DIR-001 evaluates
-# Form XII separately when a director appointment/change event exists.
-CORE_REGISTERS = ["members", "charges", "minutes_agm", "minutes_board"]
+# Section 115(1) requires the internal register of directors/managers; the
+# separate Section 115(2) particulars return (Form XII) is evaluated by DIR-001.
+# The internal register is therefore part of the core register inventory.
+CORE_REGISTERS = ["members", "directors", "charges", "minutes_agm", "minutes_board"]
 
 # Configured BLACK override candidates. A BLACK label alone is never sufficient:
 # the rule must also be in the product scoring allowlist and the finding must be
 # active, applicable, evidence-supported and a violation.
 # INC-003 is the only engine rule currently emitted with is_black_override=True
-# as a company-law finding. ESC-003 is an internal escalation surcharge, not a
-# source finding, and is intentionally excluded from PRODUCT_SCORING_RULE_IDS.
+# as a company-law finding. ESC-003 is catalogued in PRODUCT_SCORING_RULE_IDS
+# as an internal escalation surcharge, not a statutory source finding. Catalogue
+# membership grants neither legal approval nor BLACK override authorization.
 AUTHORIZED_BLACK_OVERRIDE_RULE_IDS: frozenset[str] = frozenset({"INC-003"})
 
 # Backward-compatible alias; never use this set to grant authorization.
@@ -927,13 +928,18 @@ def persisted_scoring_approval_snapshot_complete(company) -> bool:
     reviewer_ids = getattr(company, "qualified_legal_reviewer_ids", None)
     if not isinstance(registry, Mapping) or not registry or not reviewer_ids:
         return False
-    from canonical_architecture.legal_proposition import proposition_authorization_status
+    from canonical_architecture.legal_proposition import (
+        nlc_rule_has_source,
+        proposition_authorization_status,
+    )
 
     required_rule_ids = PRODUCT_SCORING_RULE_IDS.intersection(RJSC_IN_SCOPE_RULE_IDS)
     if not required_rule_ids:
         return False
     for rule_id in sorted(required_rule_ids):
         try:
+            if not nlc_rule_has_source(rule_id, registry.get(rule_id)):
+                return False
             approval = proposition_authorization_status(
                 rule_id,
                 qualified_legal_reviewer_ids=frozenset(reviewer_ids),
@@ -945,6 +951,180 @@ def persisted_scoring_approval_snapshot_complete(company) -> bool:
         if not isinstance(approval, dict) or approval.get("authorized") is not True:
             return False
     return True
+
+
+def persisted_scoring_guard_complete(company) -> bool:
+    """Require guard-specific approval and CI evidence before any GREEN release.
+
+    The legal proposition registry is loaded from the persisted, locked database
+    snapshot by ComplianceService. This adapter deliberately requires explicit
+    guard approval hashes and CI-generated logic-test attestations in that
+    persisted adjudication; it never manufactures either value. Until the
+    trusted loader verifies and sets the two runtime markers below, release is
+    intentionally blocked even if the legacy legal-approval gate is open.
+    """
+    try:
+        from app.rule_engine import nlc_scoring_guard
+        from canonical_architecture.legal_proposition import (
+            nlc_rule_has_source,
+            proposition_authorization_status,
+            temporal_resolution_for_company_evaluation,
+        )
+        from canonical_architecture.rjsc_scope import (
+            RJSC_IN_SCOPE_RULE_IDS,
+            RJSC_RULE_SCOPE,
+            assert_rjsc_scope_parity,
+        )
+        from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
+
+        assert_rjsc_scope_parity(STATUTORY_RULE_REGISTRY)
+        expected_inventory = frozenset(RJSC_RULE_SCOPE)
+        catalogue_versions = getattr(company, "catalogue_rule_versions", {}) or {}
+        catalogue_ids = frozenset(catalogue_versions)
+        active_catalogue_ids = frozenset(
+            rule_id
+            for rule_id, active in (
+                getattr(company, "catalogue_rule_active", {}) or {}
+            ).items()
+            if active is True
+        )
+        # Require every canonical 85-rule identity in the actual catalogue
+        # snapshot. Unknown active IDs are not silently ignored; inactive legacy
+        # rows may remain only as non-operative history.
+        if not expected_inventory.issubset(catalogue_ids):
+            return False
+        if any(
+            not isinstance(catalogue_versions.get(rule_id), str)
+            or not catalogue_versions[rule_id].strip()
+            for rule_id in expected_inventory
+        ):
+            return False
+        if active_catalogue_ids - expected_inventory:
+            return False
+
+        required_rule_ids = frozenset(
+            PRODUCT_SCORING_RULE_IDS.intersection(RJSC_IN_SCOPE_RULE_IDS)
+        )
+        if not required_rule_ids or not required_rule_ids.issubset(active_catalogue_ids):
+            return False
+
+        registry = getattr(company, "legal_proposition_registry", None)
+        reviewer_ids = frozenset(
+            getattr(company, "qualified_legal_reviewer_ids", ()) or ()
+        )
+        if not isinstance(registry, Mapping) or not reviewer_ids:
+            return False
+
+        logic_digest = nlc_scoring_guard.runtime_logic_digest(
+            __file__, nlc_scoring_guard.__file__
+        )
+        guard_rules = []
+        facts_dates = {}
+        for rule_id in sorted(required_rule_ids):
+            proposition = registry.get(rule_id)
+            if proposition is None or not nlc_rule_has_source(rule_id, proposition):
+                return False
+            authorization = proposition_authorization_status(
+                rule_id,
+                qualified_legal_reviewer_ids=reviewer_ids,
+                proposition_registry=registry,
+                require_persisted=True,
+            )
+            if not isinstance(authorization, dict) or authorization.get("authorized") is not True:
+                return False
+
+            temporal = temporal_resolution_for_company_evaluation(
+                proposition, company
+            )
+            selected_versions = temporal.get("selected_versions")
+            if (
+                temporal.get("status") != "SELECTED"
+                or not isinstance(selected_versions, list)
+                or len(selected_versions) != 1
+                or temporal.get("event_date_verification_status") != "VERIFIED"
+            ):
+                return False
+            selected_version = selected_versions[0]
+            event_date = temporal.get("event_date")
+            if not isinstance(event_date, str) or not event_date:
+                return False
+
+            authority = proposition.authority
+            adjudication = proposition.adjudication
+            reviewer_id = adjudication.get("reviewer_id")
+            # These runtime markers may only be set by the trusted persisted
+            # approval/CI-evidence loader after verifying reviewer approval and
+            # the CI-origin logic-test record. JSON supplied by a client is not
+            # a trusted attestation.
+            if (
+                adjudication.get("_runtime_scoring_guard_approval_verified") is not True
+                or adjudication.get("_runtime_ci_logic_tests_verified") is not True
+            ):
+                return False
+            source_support_attested = (
+                adjudication.get("source_support_attested") is True
+            )
+            guard_rules.append(
+                {
+                    "rule_id": rule_id,
+                    "rule_text": proposition.proposition_text,
+                    "logic": logic_digest,
+                    "effective_from": selected_version.get("effective_from"),
+                    "effective_to": selected_version.get("effective_to_exclusive"),
+                    "sources": [
+                        {
+                            "type": adjudication.get("source_type"),
+                            "pinpoint": authority.citation,
+                            "reviewer": reviewer_id,
+                            "supports_conclusion": source_support_attested,
+                            "source_sha256": selected_version.get("source_sha256"),
+                            "version": selected_version.get("version_id"),
+                            "applicability": dict(proposition.applicability),
+                        }
+                    ],
+                    "legal_analysis": adjudication.get("rationale"),
+                    "applicability": dict(proposition.applicability),
+                    "conditions": list(proposition.conditions),
+                    "exceptions": list(proposition.exceptions),
+                    "dependencies": list(proposition.dependencies),
+                    "required_fact_keys": list(proposition.required_fact_keys),
+                    "required_evidence_roles": list(proposition.required_evidence_roles),
+                    "event_date_mapping": dict(proposition.event_date_mapping or {}),
+                    "selected_version_id": selected_version.get("version_id"),
+                    "catalogue_rule_version": catalogue_versions.get(rule_id),
+                    "approval": {
+                        "status": adjudication.get("status"),
+                        "reviewer": reviewer_id,
+                        "hash": adjudication.get("scoring_guard_approval_hash"),
+                    },
+                    # These values must be persisted from trusted CI output.
+                    # Missing/untrusted client-supplied attestations fail closed.
+                    "logic_tests": adjudication.get(
+                        "scoring_guard_logic_test_attestations"
+                    ),
+                }
+            )
+            facts_dates[rule_id] = event_date
+
+        # NLCRuleEngine.evaluate has already run the domain evaluators. This
+        # callback validates the release evidence only; it does not replace or
+        # reinterpret the substantive compliance result.
+        def _already_evaluated(_rule, _event_date):
+            return "PASS"
+
+        result = nlc_scoring_guard.score_rules(
+            guard_rules,
+            facts_dates,
+            _already_evaluated,
+            expected_rule_ids=required_rule_ids,
+            inventory_rule_ids=expected_inventory,
+            expected_inventory_ids=expected_inventory,
+        )
+        return result.get("status") == "GREEN"
+    except Exception:
+        # Any missing selector, malformed proposition, digest error or runtime
+        # failure must prevent publication.
+        return False
 
 
 def legal_score_is_released() -> bool:
@@ -1152,13 +1332,6 @@ class NLCRuleEngine:
         second_source = second.get("source_reference")
         return bool(first_source and second_source and first_source == second_source)
 
-    @staticmethod
-    def _fact_has_evidence_context(company: CompanyProfile, fact_key: str) -> bool:
-        """Require a document or source reference for a verified fact."""
-        contexts = getattr(company, "verified_fact_context", {}) or {}
-        context = contexts.get(fact_key) or {}
-        return bool(context.get("document_id") or context.get("source_reference"))
-
     def evaluate(self, company: CompanyProfile, today: date | None = None) -> EngineOutput:
         """Evaluate a company profile. Thread-safety: create a fresh NLCRuleEngine() per call — self._flags is instance state."""
         self._flags = []
@@ -1265,6 +1438,12 @@ class NLCRuleEngine:
                     "candidate_state",
                     getattr(flag.state, "value", str(flag.state)),
                 )
+                detail.setdefault(
+                    "candidate_severity",
+                    getattr(flag.severity, "value", str(flag.severity)),
+                )
+                detail.setdefault("candidate_score_impact", flag.score_impact)
+                detail.setdefault("candidate_is_black_override", flag.is_black_override)
                 detail.update(
                     {
                         "scope_class": "PARTIAL",
@@ -1971,7 +2150,7 @@ class NLCRuleEngine:
                 and bool(c.audit_completion_verified_by)
             )
             warning = c.agm_scheduled_date
-            if self.today >= warning:
+            if self.today <= warning:
                 days_to = (c.agm_scheduled_date - self.today).days
                 if not audit_status_verified:
                     self._add_flag(ComplianceFlag(
@@ -2632,7 +2811,7 @@ class NLCRuleEngine:
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description="AGM date and notice dispatch date are not both verified from the same documentary event, or the notice date is future-dated; no notice defect is determined.",
-                    statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
+                    statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh)",
                     state=RuleState.UNKNOWN,
                     eval_state="UNKNOWN",
                 ))
@@ -2644,7 +2823,7 @@ class NLCRuleEngine:
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description="The effective-dated AGM notice deadline is unavailable or disabled; no notice defect is determined.",
-                    statutory_basis="Section 84, Companies Act 1994 (Bangladesh)",
+                    statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh)",
                     state=RuleState.UNKNOWN,
                     eval_state="UNKNOWN",
                 ))
@@ -2674,7 +2853,7 @@ class NLCRuleEngine:
                             f"notice period is {required_days} {period_label}, but written "
                             "consent from all members entitled to attend and vote has not been verified."
                         ),
-                        statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
+                        statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh)",
                         state=RuleState.UNKNOWN,
                         eval_state="UNKNOWN",
                         detail={
@@ -2698,7 +2877,7 @@ class NLCRuleEngine:
                             f"source-linked {required_days}-day notice requirement; "
                             "written short-notice consent is verified absent."
                         ),
-                        statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
+                        statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh)",
                         detail={
                             "notice_days_elapsed": notice_days,
                             "counted_days": clear_days,
@@ -2725,7 +2904,7 @@ class NLCRuleEngine:
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description="The effective-dated pre-AGM notice warning deadline is unavailable or disabled; no notice failure is inferred.",
-                    statutory_basis="Section 84, Companies Act 1994 (Bangladesh)",
+                    statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh)",
                     state=RuleState.UNKNOWN,
                     eval_state="UNKNOWN",
                 ))
@@ -2747,7 +2926,7 @@ class NLCRuleEngine:
                             f"{required_days}-day pre-AGM deadline; any written "
                             "short-notice consent has not been verified."
                         ),
-                        statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
+                        statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh)",
                         state=RuleState.UNKNOWN,
                         eval_state="UNKNOWN",
                         detail={"days_to_agm": days_rem, "required_days": required_days, "deadline": warn.isoformat()},
@@ -2764,7 +2943,7 @@ class NLCRuleEngine:
                             f"{required_days}-day pre-AGM deadline; written short-notice "
                             "consent is verified absent."
                         ),
-                        statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
+                        statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh)",
                         detail={"days_to_agm": days_rem, "required_days": required_days, "deadline": warn.isoformat(), "short_notice_consent": False},
                     ))
 
@@ -2857,6 +3036,126 @@ class NLCRuleEngine:
         # ordinary general meeting in the calendar year. last_agm_date is not
         # a safe substitute: it may be a later meeting or a prior-year event.
         verified = set(getattr(c, "verified_fact_keys", ()) or ())
+        # Reported backlog is a non-scoring review signal and is independent
+        # of the Section 36 applicability determination used by AR-001. Keep it
+        # visible even when share-capital evidence is unresolved; never infer a
+        # statutory default or strike-off consequence from the count alone.
+        if c.unfiled_returns_count is not None and c.unfiled_returns_count >= 2:
+            self._add_flag(ComplianceFlag(
+                rule_id="AR-002",
+                flag_code="ANNUAL_RETURN_BACKLOG_REVIEW_REQUIRED",
+                severity=Severity.NOT_EVALUATED,
+                score_impact=0,
+                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                description=(
+                    f"{c.unfiled_returns_count} annual returns are reported outstanding. "
+                    "This is an internal review signal only; backlog alone does not "
+                    "establish Registrar strike-off, dissolution or director liability."
+                ),
+                statutory_basis=(
+                    "Section 36 and Schedule X (annual-return duty); Section 346 "
+                    "governs a separate Registrar strike-off procedure."
+                ),
+                state=RuleState.REQUIRES_LAWYER_JUDGMENT,
+                eval_state="UNKNOWN",
+                is_black_override=False,
+                escalation_pending=True,
+                detail={"unfiled_count": c.unfiled_returns_count},
+            ))
+
+        if c.unfiled_returns_count is not None and c.unfiled_returns_count >= 3:
+            self._add_flag(ComplianceFlag(
+                rule_id="AR-003",
+                flag_code="ANNUAL_RETURN_BACKLOG_REVIEW_REQUIRED",
+                severity=Severity.NOT_EVALUATED,
+                score_impact=0,
+                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                description=(
+                    f"{c.unfiled_returns_count} annual returns are reported outstanding. "
+                    "A three-year backlog does not itself prove that RJSC has begun "
+                    "Section 346 proceedings, that the company is dissolved, or that "
+                    "a director has incurred a separate penalty."
+                ),
+                statutory_basis=(
+                    "Section 36 and Schedule X (annual-return duty); Section 346 "
+                    "requires separate Registrar grounds and statutory notice steps."
+                ),
+                state=RuleState.REQUIRES_LAWYER_JUDGMENT,
+                eval_state="UNKNOWN",
+                is_black_override=False,
+                escalation_pending=True,
+                detail={"unfiled_count": c.unfiled_returns_count},
+            ))
+
+        # Content-completeness review is independent of the annual-list deadline
+        # anchor. Preserve verified same-filing evidence findings even when the
+        # company's Section 36 applicability or AGM deadline remains unresolved.
+        if c.annual_return_filed and c.annual_return_content_complete is False:
+            verified = set(getattr(c, "verified_fact_keys", ()) or ())
+            filing_status_verified = "annual_return_filed" in verified
+            content_verified = "annual_return_content_complete" in verified
+            missing = [
+                label
+                for field_name, label in (
+                    ("schedule_x_attached", "Schedule X"),
+                    ("balance_sheet_attached", "Balance Sheet"),
+                    ("profit_loss_attached", "P&L Account"),
+                    ("directors_list_attached", "Directors List"),
+                    ("shareholders_list_attached", "Shareholders List"),
+                )
+                if field_name in verified and getattr(c, field_name, None) is False
+            ]
+            same_filing_evidence = self._facts_share_evidence_context(
+                c, "annual_return_filed", "annual_return_content_complete"
+            )
+            if filing_status_verified and content_verified and same_filing_evidence:
+                self._add_flag(ComplianceFlag(
+                    rule_id="AR-004",
+                    flag_code="ANNUAL_RETURN_VERIFIED_INCOMPLETE",
+                    severity=Severity.YELLOW,
+                    score_impact=8,
+                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                    description=(
+                        "Authenticated RJSC filing evidence and a verified content "
+                        "fact establish that the annual list/return is incomplete "
+                        "under Section 36 and Schedule X."
+                    ),
+                    statutory_basis="Section 36, Schedule X, Companies Act 1994 (Bangladesh)",
+                    state=RuleState.NON_COMPLIANT,
+                    eval_state="VIOLATION",
+                    detail={
+                        "missing": missing,
+                        "verified_fact_keys": sorted(
+                            verified.intersection({
+                                "annual_return_content_complete",
+                                "schedule_x_attached",
+                                "balance_sheet_attached",
+                                "profit_loss_attached",
+                                "directors_list_attached",
+                                "shareholders_list_attached",
+                            })
+                        ),
+                        "filing_status_fact_verified": True,
+                    },
+                ))
+            else:
+                self._add_flag(ComplianceFlag(
+                    rule_id="AR-004",
+                    flag_code="ANNUAL_RETURN_CONTENT_REQUIRES_VERIFICATION",
+                    severity=Severity.NOT_EVALUATED,
+                    score_impact=0,
+                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                    description=(
+                        "The profile reports incomplete annual-return content, but "
+                        "the filing receipt and content checklist are not both "
+                        "verified. This is an evidence-review prompt, not a breach."
+                    ),
+                    statutory_basis="Section 36, Schedule X, Companies Act 1994 (Bangladesh)",
+                    state=RuleState.UNKNOWN,
+                    eval_state="UNKNOWN",
+                    detail={"reported_missing": missing},
+                ))
+
         share_capital_verified = (
             "has_share_capital" in verified
             and self._fact_has_evidence_context(c, "has_share_capital")
@@ -3200,124 +3499,56 @@ class NLCRuleEngine:
                     eval_state="UNKNOWN",
                 ))
 
-        if c.unfiled_returns_count is not None and c.unfiled_returns_count >= 2:
-            self._add_flag(ComplianceFlag(
-                rule_id="AR-002",
-                flag_code="ANNUAL_RETURN_BACKLOG_REVIEW_REQUIRED",
-                severity=Severity.NOT_EVALUATED,
-                score_impact=0,
-                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                description=(
-                    f"{c.unfiled_returns_count} annual returns are reported outstanding. "
-                    "This is an internal review signal only; backlog alone does not "
-                    "establish Registrar strike-off, dissolution or director liability."
-                ),
-                statutory_basis=(
-                    "Section 36 and Schedule X (annual-return duty); Section 346 "
-                    "governs a separate Registrar strike-off procedure."
-                ),
-                state=RuleState.REQUIRES_LAWYER_JUDGMENT,
-                eval_state="UNKNOWN",
-                is_black_override=False,
-                escalation_pending=True,
-                detail={"unfiled_count": c.unfiled_returns_count},
-            ))
-
-        if c.unfiled_returns_count is not None and c.unfiled_returns_count >= 3:
-            self._add_flag(ComplianceFlag(
-                rule_id="AR-003",
-                flag_code="ANNUAL_RETURN_BACKLOG_REVIEW_REQUIRED",
-                severity=Severity.NOT_EVALUATED,
-                score_impact=0,
-                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                description=(
-                    f"{c.unfiled_returns_count} annual returns are reported outstanding. "
-                    "A three-year backlog does not itself prove that RJSC has begun "
-                    "Section 346 proceedings, that the company is dissolved, or that "
-                    "a director has incurred a separate penalty."
-                ),
-                statutory_basis=(
-                    "Section 36 and Schedule X (annual-return duty); Section 346 "
-                    "requires separate Registrar grounds and statutory notice steps."
-                ),
-                state=RuleState.REQUIRES_LAWYER_JUDGMENT,
-                eval_state="UNKNOWN",
-                is_black_override=False,
-                escalation_pending=True,
-                detail={"unfiled_count": c.unfiled_returns_count},
-            ))
-
-        if c.annual_return_filed and c.annual_return_content_complete is False:
-            verified = set(getattr(c, "verified_fact_keys", ()) or ())
-            filing_status_verified = "annual_return_filed" in verified
-            content_verified = "annual_return_content_complete" in verified
-            missing = [
-                label
-                for field_name, label in (
-                    ("schedule_x_attached", "Schedule X"),
-                    ("balance_sheet_attached", "Balance Sheet"),
-                    ("profit_loss_attached", "P&L Account"),
-                    ("directors_list_attached", "Directors List"),
-                    ("shareholders_list_attached", "Shareholders List"),
-                )
-                if field_name in verified and getattr(c, field_name, None) is False
-            ]
-            same_filing_evidence = self._facts_share_evidence_context(
-                c, "annual_return_filed", "annual_return_content_complete"
-            )
-            if filing_status_verified and content_verified and same_filing_evidence:
-                self._add_flag(ComplianceFlag(
-                    rule_id="AR-004",
-                    flag_code="ANNUAL_RETURN_VERIFIED_INCOMPLETE",
-                    severity=Severity.YELLOW,
-                    score_impact=8,
-                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description=(
-                        "Authenticated RJSC filing evidence and a verified content "
-                        "fact establish that the annual list/return is incomplete "
-                        "under Section 36 and Schedule X."
-                    ),
-                    statutory_basis="Section 36, Schedule X, Companies Act 1994 (Bangladesh)",
-                    state=RuleState.NON_COMPLIANT,
-                    eval_state="VIOLATION",
-                    detail={
-                        "missing": missing,
-                        "verified_fact_keys": sorted(
-                            verified.intersection({
-                                "annual_return_content_complete",
-                                "schedule_x_attached",
-                                "balance_sheet_attached",
-                                "profit_loss_attached",
-                                "directors_list_attached",
-                                "shareholders_list_attached",
-                            })
-                        ),
-                        "filing_status_fact_verified": True,
-                    },
-                ))
-            else:
-                self._add_flag(ComplianceFlag(
-                    rule_id="AR-004",
-                    flag_code="ANNUAL_RETURN_CONTENT_REQUIRES_VERIFICATION",
-                    severity=Severity.NOT_EVALUATED,
-                    score_impact=0,
-                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description=(
-                        "The profile reports incomplete annual-return content, but "
-                        "the filing receipt and content checklist are not both "
-                        "verified. This is an evidence-review prompt, not a breach."
-                    ),
-                    statutory_basis="Section 36, Schedule X, Companies Act 1994 (Bangladesh)",
-                    state=RuleState.UNKNOWN,
-                    eval_state="UNKNOWN",
-                    detail={"reported_missing": missing},
-                ))
 
 # ───────────────────────────────────────────────────────────────────
 # MODULE 4: DIRECTORS
 # ───────────────────────────────────────────────────────────────────
     def _run_director_rules(self, c: CompanyProfile) -> None:
         for change in c.director_changes:
+            # DIR-007 remains legally unresolved. The current source register
+            # contains conflicting section anchors for Form IX (s.92 versus
+            # s.93(2)); neither metadata hashes nor a candidate provision
+            # establish the operative duty. Do not run a deadline evaluator,
+            # infer a breach, or score this rule until authenticated source
+            # text and a persisted legal approval resolve the proposition.
+            if change.event_type == "appointment":
+                self._add_flag(ComplianceFlag(
+                    rule_id="DIR-007",
+                    flag_code="DIRECTOR_CONSENT_LEGAL_BASIS_UNRESOLVED",
+                    severity=Severity.NOT_EVALUATED,
+                    score_impact=0,
+                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                    description=(
+                        "Director-consent filing applicability and statutory "
+                        "deadline remain unresolved because the Form IX "
+                        "cross-reference and candidate statutory anchor conflict. "
+                        "No due date, breach, or score is determined pending "
+                        "authenticated operative text and persisted legal approval."
+                    ),
+                    statutory_basis=(
+                        "Companies Act 1994 (Bangladesh) — unresolved Section 92 / Section 93(2) proposition"
+                    ),
+                    detail={
+                        "director_id": change.director_id,
+                        "form": "Form IX",
+                        "candidate_form_reference_section": "Section 92",
+                        "candidate_statutory_deadline_section": "Section 93(2)",
+                        "legal_proposition_status": "RECONCILE",
+                        "source_authentication_status": "NOT_ESTABLISHED",
+                        "deadline_status": "NOT_EVALUATED",
+                        "consent_filed": change.consent_filed,
+                        "consent_status_verified": change.consent_verified is True,
+                        "consent_evidence_ref": change.consent_evidence_ref,
+                        "event_date": (
+                            change.event_date.isoformat()
+                            if change.event_date else None
+                        ),
+                        "score_impact": 0,
+                    },
+                    state=RuleState.UNKNOWN,
+                    eval_state="UNKNOWN",
+                ))
+
             if change.event_type == "appointment":
                 rule_id = "DIR-001"
                 event_type_resolved = True
@@ -3429,6 +3660,51 @@ class NLCRuleEngine:
                     eval_state="UNKNOWN",
                 ))
 
+            # Internal follow-up and cessation review does not depend on an
+            # approved statutory deadline. It requires a verified event date
+            # and verified Form XII absence, and remains zero-impact.
+            if (
+                change.form_filed is False
+                and change.form_filed_verified
+                and bool(change.form_filed_evidence_ref)
+            ):
+                if delay > 365:
+                    self._add_flag(ComplianceFlag(
+                        rule_id="DIR-003",
+                        flag_code="DIRECTOR_FILING_LONG_DELAY_INTERNAL_ESCALATION",
+                        severity=Severity.NOT_EVALUATED,
+                        score_impact=0,
+                        revenue_tier=RevenueTier.STRUCTURED_REGULARIZATION,
+                        description=(
+                            f"NLC internal follow-up threshold exceeded ({delay} days). "
+                            "This is a commercial escalation policy, not an additional "
+                            "statutory offence or daily penalty. The underlying filing "
+                            "duty and any consequence require separate legal review."
+                        ),
+                        statutory_basis="Section 115(2), Companies Act 1994 (Bangladesh); 365-day threshold is NLC policy only",
+                        detail={"director_id": change.director_id, "delay": delay, "policy_threshold_days": 365},
+                        state=RuleState.REQUIRES_LAWYER_JUDGMENT,
+                        eval_state="UNKNOWN",
+                    ))
+                if change.event_type in ("resignation", "removal", "death"):
+                    self._add_flag(ComplianceFlag(
+                        rule_id="DIR-004",
+                        flag_code="DIRECTOR_CESSATION_LEGAL_EFFECT_REVIEW",
+                        severity=Severity.NOT_EVALUATED,
+                        score_impact=0,
+                        revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                        description=(
+                            "Cessation particulars are reported late or unfiled. The "
+                            "effect on third-party reliance and any continuing liability "
+                            "requires case-specific legal review; non-filing alone does "
+                            "not automatically establish continuing director liability."
+                        ),
+                        statutory_basis="Section 115, Companies Act 1994 (Bangladesh)",
+                        detail={"director_id": change.director_id, "legal_review_required": True},
+                        state=RuleState.REQUIRES_LAWYER_JUDGMENT,
+                        eval_state="UNKNOWN",
+                    ))
+
             if (
                 rule_id is not None
                 and change.form_filed is False
@@ -3446,7 +3722,6 @@ class NLCRuleEngine:
                 else:
                     rule_id = "DIR-001"
                     flag_code = "FORM_XII_CHANGE_REQUIRES_REVIEW"
-
                 director_deadline = deadline_due_date_for_rule(
                     rule_id, change.event_date, event_type=CalendarEventType.FORM_XII
                 )
@@ -3496,138 +3771,6 @@ class NLCRuleEngine:
                     eval_state="VIOLATION",
                 ))
 
-                # >365 days is an NLC internal escalation threshold, not a
-                # separate statutory deadline or a continuing-offence rule.
-                if delay > 365:
-                    self._add_flag(ComplianceFlag(
-                        rule_id="DIR-003",
-                        flag_code="DIRECTOR_FILING_LONG_DELAY_INTERNAL_ESCALATION",
-                        severity=Severity.NOT_EVALUATED,
-                        score_impact=0,
-                        revenue_tier=RevenueTier.STRUCTURED_REGULARIZATION,
-                        description=(
-                            f"NLC internal follow-up threshold exceeded ({delay} days). "
-                            "This is a commercial escalation policy, not an additional "
-                            "statutory offence or daily penalty. The underlying filing "
-                            "duty and any consequence require separate legal review."
-                        ),
-                        statutory_basis="Section 115(2), Companies Act 1994 (Bangladesh); 365-day threshold is NLC policy only",
-                        detail={"director_id": change.director_id, "delay": delay, "policy_threshold_days": 365},
-                        state=RuleState.REQUIRES_LAWYER_JUDGMENT,
-                        eval_state="UNKNOWN",
-                    ))
-
-                if change.event_type in ("resignation", "removal", "death"):
-                    self._add_flag(ComplianceFlag(
-                        rule_id="DIR-004",
-                        flag_code="DIRECTOR_CESSATION_LEGAL_EFFECT_REVIEW",
-                        severity=Severity.NOT_EVALUATED,
-                        score_impact=0,
-                        revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                        description=(
-                            "Cessation particulars are reported late or unfiled. The "
-                            "effect on third-party reliance and any continuing liability "
-                            "requires case-specific legal review; non-filing alone does "
-                            "not automatically establish continuing director liability."
-                        ),
-                        statutory_basis="Section 115, Companies Act 1994 (Bangladesh)",
-                        detail={"director_id": change.director_id, "legal_review_required": True},
-                        state=RuleState.REQUIRES_LAWYER_JUDGMENT,
-                        eval_state="UNKNOWN",
-                    ))
-
-            # Section 93(2) consent is a distinct filing from Form XII. Do not
-            # infer it from form_filed; require its own verified status.
-            consent_deadline_status = evaluate_deadline(
-                "DIR-007",
-                change.event_date,
-                change.consent_filed_date,
-                evaluation_timestamp=self.today,
-                filing_absence_verified=(
-                    change.consent_filed is False
-                    and change.consent_verified
-                    and bool(change.consent_evidence_ref)
-                ),
-            )
-            if (
-                change.event_type == "appointment"
-                and change.consent_filed is not None
-                and change.consent_verified
-                and bool(change.consent_evidence_ref)
-                and consent_deadline_status == DeadlineStatus.INSUFFICIENT_DATA
-            ):
-                self._add_flag(ComplianceFlag(
-                    rule_id="DIR-007",
-                    flag_code="DIRECTOR_CONSENT_DEADLINE_NOT_EVALUATED",
-                    severity=Severity.NOT_EVALUATED,
-                    score_impact=0,
-                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description=(
-                        "Verified director consent filing status is recorded, but "
-                        "the source-linked Form IX deadline is unresolved. No "
-                        "statutory breach or score is assigned."
-                    ),
-                    statutory_basis=(
-                        "Section 93(2), Companies Act 1994 (Bangladesh); "
-                        "section 92/Form IX mapping requires review"
-                    ),
-                    detail={
-                        "director_id": change.director_id,
-                        "form": "Form IX",
-                        "deadline_status": consent_deadline_status.value,
-                        "consent_filed": change.consent_filed,
-                        "event_date": change.event_date.isoformat()
-                        if change.event_date
-                        else None,
-                        "consent_status_verified": True,
-                        "consent_evidence_ref": change.consent_evidence_ref,
-                    },
-                    state=RuleState.UNKNOWN,
-                    eval_state="UNKNOWN",
-                ))
-
-            if (
-                change.event_type == "appointment"
-                and change.consent_verified
-                and bool(change.consent_evidence_ref)
-                and consent_deadline_status == DeadlineStatus.VIOLATION
-            ):
-                consent_due_date = deadline_due_date_for_rule("DIR-007", change.event_date)
-                consent_definition = get_deadline_definition("DIR-007")
-                consent_period_value = (
-                    consent_definition.deadline_value
-                    if consent_definition and consent_definition.deadline_value is not None
-                    else consent_definition.deadline_days if consent_definition else None
-                )
-                consent_delay = (
-                    max(0, ((change.consent_filed_date or self.today) - consent_due_date).days)
-                    if consent_due_date is not None else 0
-                )
-                self._add_flag(ComplianceFlag(
-                    rule_id="DIR-007",
-                    flag_code="DIRECTOR_CONSENT_FILING_REQUIRES_REVIEW",
-                    severity=Severity.NOT_EVALUATED,
-                    score_impact=0,
-                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description=(
-                        f"Written director consent is reported outside the source-linked Form IX "
-                        f"deadline ({consent_delay} days overdue). The source-linked "
-                        "period and trigger must be reconciled with sections 92/93 "
-                        "and current RJSC Form IX instructions. "
-                        "No default is determined without authenticated filing evidence."
-                    ),
-                    statutory_basis="Section 93(2), Companies Act 1994 (Bangladesh); section 92/Form IX mapping requires review",
-                    detail={
-                        "director_id": change.director_id,
-                        "delay": consent_delay,
-                        "statutory_deadline": consent_due_date.isoformat() if consent_due_date else None,
-                        "form": "Form IX",
-                        "deadline_period_value": consent_period_value,
-                        "anchor_event": consent_definition.anchor_event if consent_definition else None,
-                    },
-                    state=RuleState.REQUIRES_LAWYER_JUDGMENT,
-                    eval_state="UNKNOWN",
-                ))
 
     # ───────────────────────────────────────────────────────────────────
     # MODULE 5: SHAREHOLDING
@@ -3957,13 +4100,13 @@ class NLCRuleEngine:
             for register_name, field_name in register_fields.items()
             if field_name in verified and getattr(c, field_name, None) is False
         }
-        core_names = {"members", "charges", "minutes_agm", "minutes_board"}
+        core_names = {"members", "directors", "charges", "minutes_agm", "minutes_board"}
         core_missing = sorted(core_names.intersection(verified_missing))
         non_core_missing = sorted(set(verified_missing) - core_names)
 
         if non_core_missing:
-            # The generic director-register inventory signal needs a separate
-            # proposition/evidence review; do not turn it into a scored breach.
+            # Non-core register labels have no universal statutory mapping here.
+            # Keep the aggregate inventory as a review prompt, not a breach.
             self._add_flag(ComplianceFlag(
                 rule_id="REG-001",
                 flag_code="STATUTORY_REGISTER_REVIEW_REQUIRED",
@@ -3988,6 +4131,8 @@ class NLCRuleEngine:
             parts = []
             if "members" in core_missing:
                 parts.append("Members register (Section 34 — internal)")
+            if "directors" in core_missing:
+                parts.append("Register of directors and managers (Section 115(1) — internal)")
             if "charges" in core_missing:
                 parts.append("Charges register (Section 174 — internal)")
             if "minutes_agm" in core_missing or "minutes_board" in core_missing:
@@ -4007,7 +4152,7 @@ class NLCRuleEngine:
                     "are included; legacy register inventories and missing uploads "
                     "do not establish absence."
                 ),
-                statutory_basis="Sections 34, 89, 174, Companies Act 1994 (Bangladesh)",
+                statutory_basis="Sections 34, 89, 115(1), 174, Companies Act 1994 (Bangladesh)",
                 state=RuleState.VERIFIED_ABSENT,
                 eval_state="VIOLATION",
                 detail={
@@ -5750,8 +5895,19 @@ class NLCRuleEngine:
         # Every in-scope product scoring rule needs a current persisted
         # approval before even internal score deductions are calculated.
         # This gate is independent of whether a rule emitted an adverse finding.
-        approval_snapshot_complete = persisted_scoring_approval_snapshot_complete(
+        release_switch_open = legal_score_is_released()
+        persisted_approval_complete = persisted_scoring_approval_snapshot_complete(
             company
+        )
+        scoring_guard_complete = (
+            not release_switch_open
+            or (
+                persisted_approval_complete
+                and persisted_scoring_guard_complete(company)
+            )
+        )
+        approval_snapshot_complete = (
+            persisted_approval_complete and scoring_guard_complete
         )
         # One eligibility filter and one category-cap implementation are
         # shared with the pre-escalation score to prevent calculation drift.
@@ -5790,8 +5946,12 @@ class NLCRuleEngine:
         reason = (
             None
             if release_authorized
+            else "LEGAL_SCORE_RELEASE_GATE_CLOSED"
+            if not release_switch_open
             else "LEGAL_APPROVAL_SNAPSHOT_INCOMPLETE"
-            if legal_score_is_released()
+            if not persisted_approval_complete
+            else "SCORING_GUARD_INCOMPLETE"
+            if not scoring_guard_complete
             else "LEGAL_SCORE_RELEASE_GATE_CLOSED"
         )
         final: int | None = raw if release_authorized else None
@@ -5838,7 +5998,7 @@ class NLCRuleEngine:
         )
 
         # Band = worst of (score-based band, highest active flag severity)
-        # Prevents false GREEN when a RED-severity rule fires (BLACK handled above)'t override
+        # Prevents false GREEN when an authorized RED finding is active; BLACK override is handled above.
         if release_authorized and not critical:
             severity_rank = {Severity.GREEN: 0, Severity.YELLOW: 1, Severity.RED: 2, Severity.BLACK: 3}
             max_flag_severity = Severity.GREEN
@@ -6318,7 +6478,10 @@ class NLCRuleEngine:
 
     def _add_flag(self, flag: ComplianceFlag) -> None:
         """Bind findings to the active catalogue and fail closed on identity drift."""
-        flag.triggered_date = self.today
+        # Evaluation time is the fallback, not a replacement for an
+        # explicitly supplied finding/event date.
+        if flag.triggered_date is None:
+            flag.triggered_date = self.today
         if self._catalogue_binding_required:
             version = self._rule_versions.get(flag.rule_id)
             active = self._rule_active.get(flag.rule_id)

@@ -26,12 +26,55 @@ PROJECT_ID = "rapid-bonus-26545234"
 PARENT_BRANCH_ID = "br-divine-glade-aovapmi5"
 DATABASE = "neondb"
 START_REVISION = "0112_runtime_acl_and_alembic_rls"
-HEAD_REVISION = "0132_merge_legal_traceability_and_candidate_ledger"
+HEAD_REVISION = "0153_merge_traceability_and_rjsc_filing_heads"
 AGM_MIGRATION_REVISION = "0125_reconcile_agm001_statutory_basis"
 AGM_PRE_0125_REVISION = "0124_restore_85_rule_catalogue_parity"
 AGM_POST_0125_REVISION = "0125_reconcile_agm001_statutory_basis"
 AGM_POST_0126_REVISION = "0126_score_independent_rescue_workflow"
 PREVIOUS_REVISION = "0122_rls_staff_scope_and_score_history"
+TRACEABILITY_TABLES = ("legal_rule_provisions", "legal_provision_amendments")
+# Substrings that must appear in each hardened constraint definition as
+# rendered by pg_get_constraintdef (parenthesization is PostgreSQL's own).
+_TRACEABILITY_CONSTRAINT_FRAGMENTS = {
+    "legal_rule_provisions": {
+        "ck_legal_rule_provision_legal_status": ("UNRESOLVED",),
+        "ck_legal_rule_provision_effective_interval": (
+            "effective_to IS NULL",
+            "effective_from IS NOT NULL",
+            "effective_to > effective_from",
+        ),
+        "ck_legal_rule_provision_exact_locator": ("btrim(section_number)",),
+        "ck_legal_rule_provision_text_hash": ("[0-9a-f]",),
+        "ck_legal_rule_provision_applicability_jsonb_array": (
+            "jsonb_typeof(applicability_conditions)",
+            "'array'",
+        ),
+        "ck_legal_rule_provision_exceptions_jsonb_array": (
+            "jsonb_typeof(exceptions)",
+            "'array'",
+        ),
+    },
+    "legal_provision_amendments": {
+        "ck_legal_provision_amendment_interval": (
+            "effective_to IS NULL",
+            "effective_from IS NOT NULL",
+            "effective_to > effective_from",
+        ),
+        "ck_legal_provision_amendment_text_hash": ("[0-9a-f]",),
+        "ck_legal_provision_amendment_text_hash_pair": (
+            "amended_text IS NULL",
+            "amended_text_sha256 IS NULL",
+        ),
+        "ck_legal_provision_amendment_transitional_jsonb_array": (
+            "jsonb_typeof(transitional_provisions)",
+            "'array'",
+        ),
+        "ck_legal_provision_amendment_savings_jsonb_array": (
+            "jsonb_typeof(savings_provisions)",
+            "'array'",
+        ),
+    },
+}
 HISTORICAL_TABLES = (
     "compliance_flags",
     "compliance_score_history",
@@ -61,7 +104,9 @@ LEGACY_FINGERPRINTS = {
          "paid_up_capital_bdt > 0 AND form_iii_filed == False AND days_since_incorporation > 28"),
     },
 }
-REPORT = Path("artifacts/neon-production-0112-to-0132.json")
+# Derive the evidence-report name from the rehearsed head so the release
+# evidence can never appear to stop before the last migrated revision.
+REPORT = Path(f"artifacts/neon-production-0112-to-{HEAD_REVISION.split('_')[0]}.json")
 
 
 
@@ -686,6 +731,210 @@ async def _postflight(
     }
 
 
+async def _legal_traceability_hardening_parity(conn: asyncpg.Connection) -> dict[str, Any]:
+    """Fail closed unless both append-only legal traceability tables carry
+    exactly the hardened production contract: forced RLS, the signed-read and
+    super-admin-insert policies for nlc_app_role, SELECT+INSERT-only grants,
+    the append-only and statement-level TRUNCATE guards, database-computed
+    text digests, the tightened evidence constraints, the stable chronology
+    and idempotency keys, and the expanded release-event vocabulary."""
+    hardening: dict[str, Any] = {}
+    for table in TRACEABILITY_TABLES:
+        rls = await conn.fetchrow(
+            "SELECT c.relrowsecurity AS rls, c.relforcerowsecurity AS force_rls "
+            "FROM pg_class c WHERE c.oid = $1::regclass",
+            f"public.{table}",
+        )
+        if rls is None or not rls["rls"] or not rls["force_rls"]:
+            raise RuntimeError(
+                f"{table} does not have forced RLS: {dict(rls) if rls else None!r}"
+            )
+
+        policies = {
+            row["policyname"]: row
+            for row in await conn.fetch(
+                "SELECT policyname, cmd, roles, qual, with_check FROM pg_policies "
+                "WHERE schemaname='public' AND tablename=$1",
+                table,
+            )
+        }
+        for policy_name, expected_cmd in (
+            (f"{table}_signed_read", "SELECT"),
+            (f"{table}_super_admin_insert", "INSERT"),
+        ):
+            policy = policies.get(policy_name)
+            if (
+                policy is None
+                or policy["cmd"] != expected_cmd
+                or list(policy["roles"] or []) != ["nlc_app_role"]
+            ):
+                raise RuntimeError(
+                    f"{table} is missing the {expected_cmd} RLS policy "
+                    f"{policy_name} scoped to nlc_app_role: {policy!r}"
+                )
+        if "nlc_current_user_context_valid()" not in (policies[f"{table}_signed_read"]["qual"] or ""):
+            raise RuntimeError(f"{table} signed-read policy lost its context-valid predicate")
+        insert_check = policies[f"{table}_super_admin_insert"]["with_check"] or ""
+        if (
+            "nlc_current_user_context_valid()" not in insert_check
+            or "nlc_current_user_is_super_admin()" not in insert_check
+            or "nlc_current_user_id()" not in insert_check
+        ):
+            raise RuntimeError(
+                f"{table} super-admin insert policy lost its actor-bound predicate"
+            )
+
+        grants = {
+            (row["grantee"], row["privilege_type"])
+            for row in await conn.fetch(
+                "SELECT grantee, privilege_type FROM information_schema.role_table_grants "
+                "WHERE table_schema='public' AND table_name=$1",
+                table,
+            )
+        }
+        if grants != {("nlc_app_role", "SELECT"), ("nlc_app_role", "INSERT")}:
+            raise RuntimeError(
+                f"{table} grants are not exactly SELECT+INSERT for nlc_app_role: "
+                f"{sorted(grants)!r}"
+            )
+
+        triggers = {
+            row["tgname"]: row["definition"]
+            for row in await conn.fetch(
+                "SELECT t.tgname, pg_get_triggerdef(t.oid) AS definition "
+                "FROM pg_trigger t WHERE t.tgrelid = $1::regclass AND NOT t.tgisinternal",
+                f"public.{table}",
+            )
+        }
+        if "BEFORE UPDATE OR DELETE" not in triggers.get(f"{table}_append_only", ""):
+            raise RuntimeError(f"{table} append-only trigger is missing or not BEFORE UPDATE OR DELETE")
+        truncate_guard = triggers.get(f"{table}_truncate_guard", "")
+        if "BEFORE TRUNCATE" not in truncate_guard or "FOR EACH STATEMENT" not in truncate_guard:
+            raise RuntimeError(f"{table} statement-level BEFORE TRUNCATE guard is missing")
+
+        hash_trigger_name = {
+            "legal_rule_provisions": "legal_rule_provisions_text_hash_guard",
+            "legal_provision_amendments": "legal_provision_amendments_text_hash_guard",
+        }[table]
+        if "BEFORE INSERT" not in triggers.get(hash_trigger_name, ""):
+            raise RuntimeError(
+                f"{table} database-computed digest trigger is missing: {hash_trigger_name}"
+            )
+
+        constraints = {
+            row["conname"]: row["definition"]
+            for row in await conn.fetch(
+                "SELECT c.conname, pg_get_constraintdef(c.oid, true) AS definition "
+                "FROM pg_constraint c WHERE c.conrelid = $1::regclass",
+                f"public.{table}",
+            )
+        }
+        for constraint_name, fragments in _TRACEABILITY_CONSTRAINT_FRAGMENTS[table].items():
+            definition = constraints.get(constraint_name)
+            if definition is None or any(fragment not in definition for fragment in fragments):
+                raise RuntimeError(
+                    f"{table} hardened constraint {constraint_name} is missing or "
+                    f"weakened: {definition!r}"
+                )
+        if "SUPPORTED" in constraints.get("ck_legal_rule_provision_legal_status", ""):
+            raise RuntimeError(
+                "legal_rule_provisions may again be created with a non-UNRESOLVED status"
+            )
+
+        sequence_column = await conn.fetchrow(
+            "SELECT is_identity FROM information_schema.columns "
+            "WHERE table_schema='public' AND table_name=$1 AND column_name='sequence_no'",
+            table,
+        )
+        if sequence_column is None or not sequence_column["is_identity"]:
+            raise RuntimeError(f"{table} is missing the identity sequence_no chronology key")
+        idempotency_column = await conn.fetchrow(
+            "SELECT data_type FROM information_schema.columns "
+            "WHERE table_schema='public' AND table_name=$1 "
+            "AND column_name='idempotency_key_sha256'",
+            table,
+        )
+        if idempotency_column is None or idempotency_column["data_type"] != "character varying":
+            raise RuntimeError(f"{table} is missing the idempotency_key_sha256 replay key")
+        indexes = {
+            row["indexname"]
+            for row in await conn.fetch(
+                "SELECT indexname FROM pg_indexes "
+                "WHERE schemaname='public' AND tablename=$1",
+                table,
+            )
+        }
+        for index_name in (f"ix_{table}_sequence", f"ix_{table}_idempotency"):
+            if index_name not in indexes:
+                raise RuntimeError(f"{table} is missing the {index_name} index")
+
+        hardening[table] = {
+            "forced_rls": True,
+            "policies": sorted(policies),
+            "grants": sorted(f"{grantee}:{privilege}" for grantee, privilege in grants),
+            "triggers": sorted(triggers),
+            "hardened_constraints": sorted(
+                _TRACEABILITY_CONSTRAINT_FRAGMENTS[table]
+            ),
+            "sequence_no_identity": True,
+            "idempotency_key": True,
+        }
+
+    provision_hash_fn = await conn.fetchval(
+        "SELECT pg_get_functiondef("
+        "'public.nlc_compute_legal_provision_text_hash()'::regprocedure)"
+    )
+    if (
+        not provision_hash_fn
+        or "sha256" not in provision_hash_fn
+        or "convert_to" not in provision_hash_fn
+        or "exact_text_sha256" not in provision_hash_fn
+    ):
+        raise RuntimeError(
+            "Provision digest trigger does not compute sha256 of the exact text"
+        )
+    amendment_hash_fn = await conn.fetchval(
+        "SELECT pg_get_functiondef("
+        "'public.nlc_compute_legal_amendment_text_hash()'::regprocedure)"
+    )
+    if (
+        not amendment_hash_fn
+        or "sha256" not in amendment_hash_fn
+        or "convert_to" not in amendment_hash_fn
+        or "amended_text_sha256" not in amendment_hash_fn
+    ):
+        raise RuntimeError(
+            "Amendment digest trigger does not compute sha256 of the amended text"
+        )
+
+    event_type_definition = await conn.fetchval(
+        "SELECT pg_get_constraintdef(c.oid, true) FROM pg_constraint c "
+        "WHERE c.conrelid='public.legal_rule_release_events'::regclass "
+        "AND c.conname='ck_legal_release_event_type'"
+    )
+    for event_type in ("RULE_PROVISION_MAPPED", "PROVISION_AMENDMENT_RECORDED"):
+        if not event_type_definition or event_type not in event_type_definition:
+            raise RuntimeError(
+                "Legal release-event vocabulary does not include the "
+                f"traceability event {event_type}"
+            )
+    event_shape_definition = await conn.fetchval(
+        "SELECT pg_get_constraintdef(c.oid, true) FROM pg_constraint c "
+        "WHERE c.conrelid='public.legal_rule_release_events'::regclass "
+        "AND c.conname='ck_legal_release_event_shape'"
+    )
+    if (
+        not event_shape_definition
+        or "RULE_PROVISION_MAPPED" not in event_shape_definition
+        or "PROVISION_AMENDMENT_RECORDED" not in event_shape_definition
+        or "source_id IS NOT NULL" not in event_shape_definition
+    ):
+        raise RuntimeError("Legal release-event shape lost its traceability branch")
+
+    hardening["release_event_vocabulary_expanded"] = True
+    return hardening
+
+
 async def _application_role_parity() -> dict[str, Any]:
     """Prove the runtime connection is distinct and cannot own or migrate schema."""
     raw = os.environ.get("APP_DATABASE_URL", "").strip()
@@ -962,6 +1211,7 @@ async def main() -> None:
         postflight = await _postflight(
             conn, before_tables, before_rules, agm001_before_0125
         )
+        traceability_hardening = await _legal_traceability_hardening_parity(conn)
         schema_after = await _schema_inventory(conn)
         rescue_plan_schema = await _rescue_plan_schema_parity(conn)
         application_role = await _application_role_parity()
@@ -1005,6 +1255,7 @@ async def main() -> None:
                 else {}
             ),
             **postflight,
+            "legal_traceability_hardening": traceability_hardening,
             "schema_inventory_before": schema_before,
             "schema_inventory_after": schema_after,
             "rescue_plan_schema_parity": rescue_plan_schema,

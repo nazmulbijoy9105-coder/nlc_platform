@@ -2,7 +2,9 @@ from datetime import date
 
 import pytest
 from canonical_architecture.rjsc_scope import (
+    RJSC_DEADLINE_RULE_IDS,
     RJSC_IN_SCOPE_RULE_IDS,
+    RJSC_NO_DEADLINE_RULE_IDS,
     RJSC_OUT_OF_SCOPE_RULE_IDS,
     RJSC_PARTIAL_RULE_IDS,
     RJSC_RULE_SCOPE,
@@ -14,7 +16,7 @@ from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
 
 
 def test_every_canonical_rule_has_exactly_one_versioned_rjsc_scope_classification():
-    assert RJSC_SCOPE_VERSION == "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.1"
+    assert RJSC_SCOPE_VERSION == "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2"
     assert len(RJSC_RULE_SCOPE) == 85
     assert_rjsc_scope_parity(STATUTORY_RULE_REGISTRY)
     assert RJSC_IN_SCOPE_RULE_IDS.isdisjoint(RJSC_PARTIAL_RULE_IDS)
@@ -22,6 +24,8 @@ def test_every_canonical_rule_has_exactly_one_versioned_rjsc_scope_classificatio
     assert RJSC_PARTIAL_RULE_IDS.isdisjoint(RJSC_OUT_OF_SCOPE_RULE_IDS)
     assert RJSC_IN_SCOPE_RULE_IDS | RJSC_PARTIAL_RULE_IDS | RJSC_OUT_OF_SCOPE_RULE_IDS == set(STATUTORY_RULE_REGISTRY)
     assert (len(RJSC_IN_SCOPE_RULE_IDS), len(RJSC_PARTIAL_RULE_IDS), len(RJSC_OUT_OF_SCOPE_RULE_IDS)) == (28, 41, 16)
+    assert "DIR-007" not in RJSC_DEADLINE_RULE_IDS
+    assert "DIR-007" in RJSC_NO_DEADLINE_RULE_IDS
 
 
 def test_out_of_scope_rules_are_not_eligible_for_any_rjsc_decision_gate():

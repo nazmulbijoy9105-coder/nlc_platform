@@ -1,6 +1,7 @@
 """Source-hash propagation refreshes and clears every derived capture field."""
 
 from scripts.propagate_source_hashes import (
+    UNRESOLVED,
     _populate_authority_rule,
     _populate_workpack_rule,
 )
@@ -83,7 +84,12 @@ def test_authority_capture_metadata_is_cleared_when_mapping_is_removed():
     assert authority["source_hash_status"] == "SOURCE_NOT_ARCHIVED"
     for field in CAPTURE_FIELDS:
         assert field not in authority
-        assert field not in authority["source_references"]
+        if field == "source_capture_sha256":
+            assert authority["source_references"][field] is None
+        elif field == "source_capture_status":
+            assert authority["source_references"][field] == UNRESOLVED
+        else:
+            assert field not in authority["source_references"]
 
 
 def test_workpack_capture_artifact_and_workflow_metadata_refresh_and_clear():

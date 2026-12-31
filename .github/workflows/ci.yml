@@ -83,6 +83,12 @@ jobs:
           pip install -r requirements.txt
           pip install pytest pytest-asyncio pytest-cov==7.1.0
 
+      - name: Run standalone NLC fail-closed scoring guard tests
+        working-directory: tests/unit
+        env:
+          PYTHONPATH: ../..
+        run: python -m unittest -v test_nlc_scoring_guard.py
+
       - name: Compile check
         run: python -m compileall app/ canonical_architecture/
       - name: Application import smoke check
@@ -473,10 +479,55 @@ jobs:
           asyncio.run(main())
           PY
 
-          # First clean PostgreSQL database: upgrade twice to prove idempotency.
-          alembic upgrade head
-          alembic upgrade head
+          # This job's database service is pinned to PostgreSQL 16. Assert the
+          # server version rather than relying on the image tag alone.
+          python - <<'PY'
+          import asyncio
+          import os
+          import asyncpg
+
+          async def main():
+              url = os.environ["MIGRATION_DATABASE_URL"].replace(
+                  "postgresql+asyncpg://", "postgresql://", 1
+              )
+              conn = await asyncpg.connect(url)
+              try:
+                  version = await conn.fetchval("SHOW server_version_num")
+                  assert int(version) // 10000 == 16, f"Expected PostgreSQL 16, got {version}"
+                  print(f"Fresh migration database is PostgreSQL {version}.")
+              finally:
+                  await conn.close()
+
+          asyncio.run(main())
+          PY
+
+          # First clean PostgreSQL database: historical bootstrap uses
+          # per-revision commits, then only 0144–0148 is atomic, then all
+          # later revisions use normal per-migration transactions.
+          # Atomic mode must refuse the wrong starting head and any other target.
+          if NLC_ATOMIC_MIGRATION_CHAIN=1 alembic upgrade 0148_director_event_date_provenance >/tmp/nlc-atomic-baseline.log 2>&1; then
+            echo "Atomic migration unexpectedly accepted an empty database"
+            exit 1
+          fi
+          grep -F "Atomic release mode requires exact database baseline" /tmp/nlc-atomic-baseline.log
+          alembic upgrade 0144_revoke_audit_role_rls_helpers
+          if NLC_ATOMIC_MIGRATION_CHAIN=1 alembic upgrade head >/tmp/nlc-atomic-target.log 2>&1; then
+            echo "Atomic migration unexpectedly accepted a target beyond 0148"
+            exit 1
+          fi
+          grep -F "Atomic release mode requires target" /tmp/nlc-atomic-target.log
+          test "$(psql -h localhost -U nlc_test -d nlc_test -Atc 'SELECT version_num FROM public.alembic_version')" = "0144_revoke_audit_role_rls_helpers"
+          NLC_ATOMIC_MIGRATION_CHAIN=1 alembic upgrade 0148_director_event_date_provenance
+          env -u NLC_ATOMIC_MIGRATION_CHAIN alembic upgrade head
+          env -u NLC_ATOMIC_MIGRATION_CHAIN alembic upgrade head
           alembic current
+          EXPECTED_HEAD="0153_merge_traceability_and_rjsc_filing_heads"
+          ACTUAL_HEAD="$(psql -h localhost -U nlc_test -d nlc_test -Atc "SELECT version_num FROM public.alembic_version")"
+          test "$ACTUAL_HEAD" = "$EXPECTED_HEAD"
+          # Both enums are independently used for withheld scores and findings.
+          test "$(psql -h localhost -U nlc_test -d nlc_test -Atc \
+            "SELECT 'NOT_EVALUATED'::public.risk_band, 'NOT_EVALUATED'::public.severity_level")" \
+            = "NOT_EVALUATED|NOT_EVALUATED"
 
           # Ensure the runtime role can log in. The app pool must connect as
           # nlc_app_role itself, not as the migration owner; CI uses local trust auth.
@@ -513,9 +564,13 @@ jobs:
           psql -h localhost -U nlc_test -d nlc_test_second -v ON_ERROR_STOP=1 -c "GRANT USAGE, CREATE ON SCHEMA public TO nlc_migration_owner"
           SECOND_DATABASE_URL="postgresql+asyncpg://nlc_test@localhost:5432/nlc_test_second"
           SECOND_MIGRATION_URL="postgresql+asyncpg://nlc_migration_user@localhost:5432/nlc_test_second"
-          DATABASE_URL="$SECOND_DATABASE_URL" MIGRATION_DATABASE_URL="$SECOND_MIGRATION_URL" alembic upgrade head
-          DATABASE_URL="$SECOND_DATABASE_URL" MIGRATION_DATABASE_URL="$SECOND_MIGRATION_URL" alembic upgrade head
+          DATABASE_URL="$SECOND_DATABASE_URL" MIGRATION_DATABASE_URL="$SECOND_MIGRATION_URL" alembic upgrade 0144_revoke_audit_role_rls_helpers
+          DATABASE_URL="$SECOND_DATABASE_URL" MIGRATION_DATABASE_URL="$SECOND_MIGRATION_URL" NLC_ATOMIC_MIGRATION_CHAIN=1 alembic upgrade 0148_director_event_date_provenance
+          env -u NLC_ATOMIC_MIGRATION_CHAIN DATABASE_URL="$SECOND_DATABASE_URL" MIGRATION_DATABASE_URL="$SECOND_MIGRATION_URL" alembic upgrade head
+          env -u NLC_ATOMIC_MIGRATION_CHAIN DATABASE_URL="$SECOND_DATABASE_URL" MIGRATION_DATABASE_URL="$SECOND_MIGRATION_URL" alembic upgrade head
           DATABASE_URL="$SECOND_DATABASE_URL" MIGRATION_DATABASE_URL="$SECOND_MIGRATION_URL" alembic current
+          SECOND_HEAD="$(psql -h localhost -U nlc_test -d nlc_test_second -Atc "SELECT version_num FROM public.alembic_version")"
+          test "$SECOND_HEAD" = "$EXPECTED_HEAD"
 
           # Re-apply the merged head to prove idempotent upgrade behavior.
           DATABASE_URL="$SECOND_DATABASE_URL" MIGRATION_DATABASE_URL="$SECOND_MIGRATION_URL" alembic upgrade head
@@ -620,6 +675,9 @@ jobs:
              WHERE a.attrelid = 'public.alembic_version'::regclass \
                AND a.attname = 'version_num' AND NOT a.attisdropped")"
           test "$VERSION_COLUMN_TYPE" = "character varying(255)"
+          test "$(psql -h localhost -U nlc_test -d nlc_test_baseline_0042 -Atc \
+            "SELECT 'NOT_EVALUATED'::public.risk_band, 'NOT_EVALUATED'::public.severity_level")" \
+            = "NOT_EVALUATED|NOT_EVALUATED"
           CURRENT="$(DATABASE_URL="$BASELINE_DATABASE_URL" MIGRATION_DATABASE_URL="$BASELINE_MIGRATION_URL" alembic current)"
           printf '%s\n' "$CURRENT"
           HEADS="$(alembic heads)"
