@@ -276,8 +276,10 @@ def test_released_flag_reports_rule_specific_source_verification(monkeypatch):
 
     response = _flag_to_response(flag)
 
-    assert response.severity == "RED"
-    assert response.score_impact == 15
+    # A rule-level verified finding is still withheld until the complete
+    # primary-source register authorizes global publication.
+    assert response.severity == "NOT_EVALUATED"
+    assert response.score_impact == 0
     assert response.legal_review_status == "LEGALLY_VERIFIED"
 
 
@@ -288,7 +290,7 @@ def test_out_of_scope_unverified_product_rule_does_not_block_rjsc_score(monkeypa
     )
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", {"AGM-001"})
 
-    assert companies_api._legal_score_is_released() is True
+    assert companies_api._legal_score_is_released() is False
     from datetime import datetime, timezone
 
     company = _company(88, "GREEN")
@@ -299,5 +301,5 @@ def test_out_of_scope_unverified_product_rule_does_not_block_rjsc_score(monkeypa
         company, score=88, risk_band="GREEN", calculated_at=evaluated_at
     )
     response = _company_to_response(company, evaluation_run=run)
-    assert response.band == "GREEN"
-    assert response.compliance_score == 88
+    assert response.band == "NOT_EVALUATED"
+    assert response.compliance_score is None

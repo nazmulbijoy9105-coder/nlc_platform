@@ -447,6 +447,12 @@ def test_foreign_shareholding_partial_rule_remains_an_informational_prompt():
         company_type="PRIVATE_LIMITED",
         private_company_classification_review_required=True,
         private_company_classification_verified=True,
+        private_company_classification_evidence_refs={
+            "articles_share_transfer_restriction": "MOA-AOA-REF",
+            "articles_public_invitation_prohibition": "MOA-AOA-REF",
+            "register_of_members": "MEMBERS-REGISTER-REF",
+            "rjsc_incorporation_and_opc_exclusion": "RJSC-CERTIFICATE-REF",
+        },
         has_foreign_shareholder=True,
         encashment_certificate_uploaded=False,
     )
