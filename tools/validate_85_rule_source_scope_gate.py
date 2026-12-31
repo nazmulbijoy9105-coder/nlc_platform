@@ -36,9 +36,6 @@ def validate_source_scope_gate(
         rule_id for rule_id, row in scope_by_id.items()
         if row.get("scope_class") == "IN_SCOPE_RJSC"
     }
-    if len(core_ids) != 28:
-        raise ValueError(f"Expected 28 core RJSC rules; found {len(core_ids)}")
-
     mapped_list = report.get("rules_with_primary_source_hash", [])
     missing_list = report.get("rules_missing_primary_source_hash", [])
     if not isinstance(mapped_list, list) or not isinstance(missing_list, list):
@@ -70,6 +67,8 @@ def validate_source_scope_gate(
         problems.append(f"RJSC rules with missing source URLs={product_missing}")
     if core_missing:
         problems.append(f"core RJSC rules without primary-source hashes={core_missing}")
+    if len(core_ids) != 28:
+        problems.append(f"Expected 28 core RJSC rules; found {len(core_ids)}")
     if unexpected_missing:
         problems.append(f"unexpected unmapped rule IDs={unexpected_missing}")
     if len(mapped_ids) < 84:
