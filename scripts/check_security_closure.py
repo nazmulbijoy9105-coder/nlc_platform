@@ -136,11 +136,6 @@ def audit_current_dependencies() -> tuple[bool, str]:
                 "pip_audit",
                 "-r",
                 str(REQUIREMENTS_PATH),
-                # Match the reviewed live-audit policy: this CVE is explicitly
-                # excluded pending an upstream fixed release. This is an
-                # accepted audit exception, not a claim that Pillow is patched.
-                "--ignore-vuln",
-                "CVE-2026-137940",
                 "--format",
                 "json",
             ],
