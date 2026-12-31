@@ -53,12 +53,6 @@ def _source_index(hash_register: dict) -> dict[str, dict]:
     idx: dict[str, dict] = {}
     for rec in hash_register.get("sources", []) or []:
         sid = rec.get("source_id")
-<<<<<<< HEAD
-        if sid and rec.get("sha256"):
-            previous = idx.get(sid)
-            if previous is not None and previous != rec:
-                raise ValueError(f"Conflicting source records share source_id: {sid}")
-=======
         digest = rec.get("sha256")
         capture_status = rec.get("capture_status")
         if (
@@ -69,7 +63,9 @@ def _source_index(hash_register: dict) -> dict[str, dict]:
             and isinstance(capture_status, str)
             and capture_status.startswith("BYTES_CAPTURED")
         ):
->>>>>>> origin/main
+            previous = idx.get(sid)
+            if previous is not None and previous != rec:
+                raise ValueError(f"Conflicting source records share source_id: {sid}")
             idx[sid] = rec
     # related_sources are not referenced by any rule per the diagnostic
     for rec in hash_register.get("related_sources", []) or []:
@@ -108,37 +104,15 @@ def _populate_workpack_rule(rule: dict, source_id: str | None, src: dict | None)
     """Write the 4 required fields + URL mismatch flag. Returns 'joined'/'unresolved'/'skipped'."""
     sv = rule.setdefault("source_validation", {})
 
-<<<<<<< HEAD
     # Always reconcile from the authoritative capture register. A populated
     # hash is not proof that its source ID, URL, status or authority mirror is current.
-
-    if src is None:
-        # Unresolved: INC-006 path. Clear every capture-derived field so a
-        # removed mapping cannot leave stale bytes, timestamps, URL mismatch
-        # details, or source identity visible as current provenance.
-=======
     if src is None:
         # Refresh every derived field from the current source mapping. A
         # removed/changed source must clear stale hashes and capture metadata.
->>>>>>> origin/main
         rule["source_document_hash"] = None
         rule["source_hash_source_id"] = None
         rule["source_hash_status"] = UNRESOLVED
         for key in (
-<<<<<<< HEAD
-            "source_capture_sha256",
-            "source_capture_url",
-            "source_capture_bytes",
-            "source_capture_content_type",
-            "source_capture_retrieved_at_utc",
-            "source_capture_source_id",
-        ):
-            sv.pop(key, None)
-        sv["source_capture_status"] = UNRESOLVED
-        sv["source_url_mismatch"] = False
-        sv.pop("source_url_declared", None)
-        sv.pop("source_url_captured", None)
-=======
             "source_capture_sha256", "source_capture_source_id",
             "source_capture_url", "source_capture_bytes",
             "source_capture_content_type", "source_capture_retrieved_at_utc",
@@ -150,7 +124,6 @@ def _populate_workpack_rule(rule: dict, source_id: str | None, src: dict | None)
         # source-identity fields as if a rule had a captured artifact.
         sv["source_capture_status"] = UNRESOLVED
         sv["source_url_mismatch"] = False
->>>>>>> origin/main
         return "unresolved"
 
     h = src["sha256"]
@@ -175,10 +148,7 @@ def _populate_workpack_rule(rule: dict, source_id: str | None, src: dict | None)
         sv["source_url_declared"] = declared
         sv["source_url_captured"] = captured
     else:
-<<<<<<< HEAD
         # A corrected URL mapping must not retain the prior mismatch details.
-=======
->>>>>>> origin/main
         sv.pop("source_url_declared", None)
         sv.pop("source_url_captured", None)
 
@@ -201,22 +171,8 @@ def _populate_authority_rule(ar: dict, source_id: str | None, src: dict | None) 
         ar["source_hash"] = None
         ar["source_hash_source_id"] = None
         ar["source_hash_status"] = UNRESOLVED
-<<<<<<< HEAD
         # Clear nested authority-register mirrors as well as the top-level
         # fields; unresolved sources must not retain apparently current hashes.
-        source_refs = ar.get("source_references")
-        if isinstance(source_refs, dict):
-            for key in (
-                "source_capture_sha256",
-                "source_capture_url",
-                "source_capture_bytes",
-                "source_capture_content_type",
-                "source_capture_retrieved_at_utc",
-                "source_capture_source_id",
-            ):
-                source_refs.pop(key, None)
-            source_refs["source_capture_status"] = UNRESOLVED
-=======
         for key in capture_fields:
             ar.pop(key, None)
         references = ar.get("source_references")
@@ -224,7 +180,6 @@ def _populate_authority_rule(ar: dict, source_id: str | None, src: dict | None) 
             for key in capture_fields:
                 references.pop(key, None)
             references["source_capture_status"] = UNRESOLVED
->>>>>>> origin/main
         return
 
     ar["source_hash"] = src["sha256"]
