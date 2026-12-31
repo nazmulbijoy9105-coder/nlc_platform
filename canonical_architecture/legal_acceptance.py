@@ -161,8 +161,14 @@ def validate(register: dict[str, Any], matrix: dict[str, Any]) -> tuple[list[str
             evidence = item.get("evidence_refs")
             contradictions = item.get("contradiction_refs")
             unavailable = item.get("unavailable_refs")
-            if not all(isinstance(value, list) for value in (evidence, contradictions, unavailable)):
-                errors.append(f"{rule_id}/{criterion}: evidence_refs, contradiction_refs and unavailable_refs must be arrays")
+            if (
+                not isinstance(evidence, list)
+                or not isinstance(contradictions, list)
+                or not isinstance(unavailable, list)
+            ):
+                errors.append(
+                    f"{rule_id}/{criterion}: evidence_refs, contradiction_refs and unavailable_refs must be arrays"
+                )
                 all_verified = False
                 continue
             if any(not _evidence_ref_valid(ref) for ref in evidence):

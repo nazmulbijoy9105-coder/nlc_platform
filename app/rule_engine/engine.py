@@ -1177,10 +1177,15 @@ class NLCRuleEngine:
         )
         classification_verified = (
             getattr(company, "private_company_classification_verified", False) is True
-            and all(isinstance(refs.get(key), str) and refs.get(key).strip() for key in (
-                "articles_share_transfer_restriction", "articles_public_invitation_prohibition",
-                "register_of_members", "rjsc_incorporation_and_opc_exclusion",
-            ))
+            and all(
+                isinstance(value, str) and bool(value.strip())
+                for value in (
+                    refs.get("articles_share_transfer_restriction"),
+                    refs.get("articles_public_invitation_prohibition"),
+                    refs.get("register_of_members"),
+                    refs.get("rjsc_incorporation_and_opc_exclusion"),
+                )
+            )
         )
         company_type_verified = classification_verified if review_required else company_type == "PRIVATE_LIMITED"
         return evaluate_company_deadline(
@@ -1217,13 +1222,12 @@ class NLCRuleEngine:
         classification_verified = (
             getattr(company, "private_company_classification_verified", False) is True
             and all(
-                isinstance(classification_refs.get(key), str)
-                and bool(classification_refs.get(key).strip())
-                for key in (
-                    "articles_share_transfer_restriction",
-                    "articles_public_invitation_prohibition",
-                    "register_of_members",
-                    "rjsc_incorporation_and_opc_exclusion",
+                isinstance(value, str) and bool(value.strip())
+                for value in (
+                    classification_refs.get("articles_share_transfer_restriction"),
+                    classification_refs.get("articles_public_invitation_prohibition"),
+                    classification_refs.get("register_of_members"),
+                    classification_refs.get("rjsc_incorporation_and_opc_exclusion"),
                 )
             )
         )

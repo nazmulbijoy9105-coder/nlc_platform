@@ -1,7 +1,8 @@
-"""Capture the distinct AUD-001 appointment-information receipt date."""
-from alembic import op
-import sqlalchemy as sa
+"""Retained revision marker: consolidated 0146 migration owns auditor event date.
 
+Revision ID: 0148_auditor_appointment_info_received_date
+Revises: 0147_evaluation_registry_deadline_hashes
+"""
 revision = "0148_auditor_appointment_info_received_date"
 down_revision = "0147_evaluation_registry_deadline_hashes"
 branch_labels = None
@@ -9,14 +10,11 @@ depends_on = None
 
 
 def upgrade() -> None:
-    op.add_column(
-        "companies",
-        sa.Column("auditor_appointment_info_received_date", sa.Date(), nullable=True),
-        schema="public",
-    )
+    # The consolidated 0146 migration already adds the company event-date column.
+    pass
 
 
 def downgrade() -> None:
     raise RuntimeError(
-        "0135 is forward-only: preserve captured appointment-information receipt dates."
+        "0148 is forward-only: preserve auditor appointment information dates."
     )

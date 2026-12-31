@@ -53,10 +53,23 @@ def test_consolidated_migration_chain_has_one_successor_per_revision():
     assert 'down_revision = "0148_director_event_date_provenance"' in canonical
 
     names = {path.name for path in MIGRATIONS.glob("*.py")}
-    assert "0148_auditor_appointment_info_received_date.py" not in names
-    assert "0149_director_event_date_provenance.py" not in names
+    assert "0148_auditor_appointment_info_received_date.py" in names
+    assert "0149_director_event_date_provenance.py" in names
     assert "0151_first_annual_list_provenance.py" not in names
     assert "0152_private_limited_company_boundary.py" not in names
+
+    # The retained competing branch revisions must be no-op markers; the
+    # consolidated 0146 migration owns these schema changes exactly once.
+    for filename in (
+        "0146_declarative_legal_deadline_table.py",
+        "0147_evaluation_registry_deadline_hashes.py",
+        "0148_auditor_appointment_info_received_date.py",
+        "0149_director_event_date_provenance.py",
+    ):
+        source = (MIGRATIONS / filename).read_text(encoding="utf-8")
+        upgrade = source.split("def upgrade", 1)[1].split("def downgrade", 1)[0]
+        assert "op.add_column" not in upgrade
+        assert "op.create_check_constraint" not in upgrade
 
 
 def test_0146_preserves_deadline_first_annual_list_and_director_provenance():
