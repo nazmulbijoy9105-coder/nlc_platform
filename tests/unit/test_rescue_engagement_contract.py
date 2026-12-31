@@ -20,6 +20,8 @@ def _db_result(value):
     result = MagicMock()
     result.scalar_one_or_none.return_value = value
     result.scalar_one.return_value = value
+    result.one_or_none.return_value = value
+    result.scalars.return_value.all.return_value = value
     return result
 
 
@@ -34,6 +36,36 @@ def _authorized_proposition_detail():
             "unresolved_temporal_issues": [],
         },
     }
+
+
+def _allow_test_lineage(monkeypatch, rule_id="REG-002"):
+    """Bypass legal adjudication only for these persistence-contract tests."""
+    import app.services.rescue_service as rescue_module
+
+    monkeypatch.setattr(
+        rescue_module,
+        "validate_rescue_engine_output",
+        lambda *args, **kwargs: frozenset({rule_id}),
+    )
+
+
+def _persisted_evaluation_run(company_id):
+    """Minimal persisted evaluation run that satisfies the lineage contract.
+
+    ``generate_rescue_plan`` refuses to persist a plan without the exact
+    persisted run that produced its findings: same company, a 64-character
+    outcome hash, a fact-provenance snapshot and a 64-character legal
+    proposition release version.
+    """
+    from types import SimpleNamespace
+
+    return SimpleNamespace(
+        id=uuid.uuid4(),
+        company_id=company_id,
+        score_hash="b" * 64,
+        fact_provenance_snapshot=[{"fact_key": "incorporation_date", "value": "2020-01-01"}],
+        legal_proposition_release_version="c" * 64,
+    )
 
 
 def test_generate_rescue_plan_accepts_engagement_id_parameter():
@@ -75,13 +107,15 @@ def test_rescue_audit_log_model_exists():
 @pytest.mark.asyncio
 async def test_generate_rescue_plan_passes_engagement_id_to_create(monkeypatch):
     """RES-011: the supplied engagement ID must reach plan persistence."""
+    _allow_test_lineage(monkeypatch)
     from app.services.rescue_service import RescueService
 
     db = MagicMock()
+    db.scalar = AsyncMock(return_value=True)
     from app.rule_engine import engine as engine_module
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
-    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AUD-003"}))
-    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AUD-003"}))
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"REG-002"}))
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"REG-002"}))
 
     db.refresh = AsyncMock()
     db.flush = AsyncMock()
@@ -105,7 +139,7 @@ async def test_generate_rescue_plan_passes_engagement_id_to_create(monkeypatch):
     # scalar_one() so the test still validates the create-contract.
     db.execute = AsyncMock(
         side_effect=[
-            _db_result(company_id),  # company row lock
+            _db_result((company_id, "PRIVATE_LIMITED")),  # company row lock
             _db_result(None),        # no active plan
             _db_result(None),        # deactivate any stale active plan
             _db_result(created_plan),  # eager reload
@@ -113,7 +147,7 @@ async def test_generate_rescue_plan_passes_engagement_id_to_create(monkeypatch):
     )
 
     flag = MagicMock()
-    flag.rule_id = "AUD-003"
+    flag.rule_id = "REG-002"
     flag.resolved = False
     flag.conditional_applies = True
     flag.state = "NON_COMPLIANT"
@@ -134,7 +168,7 @@ async def test_generate_rescue_plan_passes_engagement_id_to_create(monkeypatch):
     engine_output.company_id = company_id
     engine_output.flags = [flag]
     engine_output.rescue_sequence = [
-        {"title": "Test rescue step", "related_rules": ["AUD-003"]}
+        {"title": "Test rescue step", "related_rules": ["REG-002"]}
     ]
     engine_output.score_breakdown = MagicMock(
         final_score=50,
@@ -144,6 +178,7 @@ async def test_generate_rescue_plan_passes_engagement_id_to_create(monkeypatch):
     result = await svc.generate_rescue_plan(
         company_id=company_id,
         engine_output=engine_output,
+        evaluation_run=_persisted_evaluation_run(company_id),
         engagement_id=test_engagement_id,
     )
 
@@ -159,6 +194,7 @@ async def test_generate_rescue_plan_passes_engagement_id_to_create(monkeypatch):
 async def test_generate_rescue_plan_persists_score_independently_when_product_scoring_is_disabled(
     monkeypatch,
 ):
+    _allow_test_lineage(monkeypatch, "AGM-001")
     from app.rule_engine import engine as engine_module
     from app.services.rescue_service import RescueService
 
@@ -170,12 +206,15 @@ async def test_generate_rescue_plan_persists_score_independently_when_product_sc
     created_plan = MagicMock()
     created_plan.id = uuid.uuid4()
     db = MagicMock()
+    db.scalar = AsyncMock(return_value=True)
     db.flush = AsyncMock()
     db.refresh = AsyncMock()
     db.execute = AsyncMock(
         side_effect=[
-            _db_result(company_id),  # company row lock
+            _db_result((company_id, "PRIVATE_LIMITED")),  # company row lock
+            _db_result([]),  # no active legal-hold facts
             _db_result(None),        # no active plan
+            _db_result([]),  # no active legal-hold facts on locked recheck
             _db_result(None),        # deactivate any stale active plan
             _db_result(created_plan),  # eager reload
         ]
@@ -214,6 +253,7 @@ async def test_generate_rescue_plan_persists_score_independently_when_product_sc
     result = await svc.generate_rescue_plan(
         company_id=company_id,
         engine_output=engine_output,
+        evaluation_run=_persisted_evaluation_run(company_id),
     )
 
     assert result is created_plan
@@ -235,6 +275,7 @@ async def test_generate_rescue_plan_persists_score_independently_when_product_sc
 async def test_generate_rescue_plan_stores_score_only_when_evaluation_released_it(
     monkeypatch, score_withheld, expected_score, expected_band,
 ):
+    _allow_test_lineage(monkeypatch, "AGM-001")
     from app.rule_engine import engine as engine_module
     from app.services.rescue_service import RescueService
 
@@ -247,12 +288,15 @@ async def test_generate_rescue_plan_stores_score_only_when_evaluation_released_i
     created_plan = MagicMock()
     created_plan.id = uuid.uuid4()
     db = MagicMock()
+    db.scalar = AsyncMock(return_value=True)
     db.flush = AsyncMock()
     db.refresh = AsyncMock()
     db.execute = AsyncMock(
         side_effect=[
-            _db_result(company_id),  # company row lock
+            _db_result((company_id, "PRIVATE_LIMITED")),  # company row lock
+            _db_result([]),  # no active legal-hold facts
             _db_result(None),        # no active plan
+            _db_result([]),  # no active legal-hold facts on locked recheck
             _db_result(None),        # deactivate any stale active plan
             _db_result(created_plan),  # eager reload
         ]
@@ -291,6 +335,7 @@ async def test_generate_rescue_plan_stores_score_only_when_evaluation_released_i
     result = await svc.generate_rescue_plan(
         company_id=company_id,
         engine_output=engine_output,
+        evaluation_run=_persisted_evaluation_run(company_id),
         score_withheld=score_withheld,
     )
 

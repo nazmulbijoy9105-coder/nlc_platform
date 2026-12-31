@@ -98,7 +98,7 @@ class TestDirectorDisqualification:
         assert flag.state == RuleState.UNKNOWN
         assert flag.eval_state == "UNKNOWN"
         assert flag.detail["candidate_severity"] == Severity.RED.value
-        assert flag.detail["legal_validation_status"] == "PENDING_SOURCE_VERIFICATION_AND_OWNER_DISPOSITION"
+        assert flag.detail["scope_class"] == "PARTIAL"
         assert flag.is_black_override is False
         assert flag.score_impact == 0
         # P0 FIX: No "5 years" claim
@@ -426,7 +426,7 @@ class TestVerifiedAGMStatutoryDeadlines:
         )
         on_deadline = NLCRuleEngine().evaluate(profile, today=date(2025, 7, 31))
         after_deadline = NLCRuleEngine().evaluate(profile, today=date(2025, 8, 1))
-        assert _flag_by_id(on_deadline, "AGM-001") is None
+        assert _flag_by_id(on_deadline, "AGM-001").state == RuleState.UNKNOWN
         assert _flag_by_id(after_deadline, "AGM-001") is not None
 
     def test_DATE_006_subsequent_agm_enforces_calendar_year_and_15_month_cap(self):
@@ -474,8 +474,8 @@ def test_DEF_002_notice_count_alone_is_not_a_confirmed_statutory_breach():
     result = NLCRuleEngine().evaluate(profile, today=date(2026, 11, 3))
     flag = _flag_by_id(result, "DEF-002")
     assert flag is not None
-    assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
-    assert flag.detail["candidate_state"] == RuleState.REQUIRES_LAWYER_JUDGMENT.value
+    assert flag.state == RuleState.UNKNOWN
+    assert flag.detail["scope_class"] == "PARTIAL"
     assert flag.severity == Severity.NOT_EVALUATED
     assert flag.score_impact == 0
     assert "Case-specific" in flag.statutory_basis

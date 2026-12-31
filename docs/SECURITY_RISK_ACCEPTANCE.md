@@ -97,8 +97,8 @@ developer/security inventory toolchain in `requirements.txt` is not installed
 or copied into that image. Defusedxml 0.7.1 is not approved for production
 runtime use. It has been removed from the runtime manifest together with its
 unused CI/SBOM support pins, and the Dockerfile now fails if Defusedxml or its
-serialization/SBOM modules enter the production image. The package remains
-transitive only in the non-distributed CI security-audit toolchain. This is a
+serialization/SBOM modules enter the production image. The package is required transitively by the non-distributed CI security-audit
+toolchain and is pinned in `requirements.txt` for reproducibility. This is a
 production-artifact scope exclusion, not a license approval.
 
 1. **Pillow's bundled Brotli copy:** the production target is pinned to the
@@ -146,9 +146,9 @@ production-artifact scope exclusion, not a license approval.
    together with the CycloneDX/boolean support pins, have been removed from
    `requirements-runtime.txt`. The production Dockerfile installs only that
    runtime manifest and fails the image build if the Defusedxml, serializable,
-   CycloneDX or boolean modules are present. Defusedxml remains a transitive
-   dependency only in the non-distributed CI audit-tool environment through
-   pip-audit/CycloneDX; that environment is not copied into the customer image.
+   CycloneDX or boolean modules are present. Defusedxml is pinned for the non-distributed
+   CI audit-tool environment because pip-audit/CycloneDX requires it
+   transitively; that environment is not copied into the customer image.
    This closes the production distribution finding by exclusion, not by
    accepting or approving PSFL terms. Any future runtime reintroduction remains
    blocked pending a new explicit written license decision.

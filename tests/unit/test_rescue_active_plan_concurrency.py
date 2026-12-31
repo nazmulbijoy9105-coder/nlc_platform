@@ -42,12 +42,30 @@ def _allow_test_lineage(monkeypatch):
     )
 
 
+def _persisted_evaluation_run(company_id):
+    """Minimal persisted evaluation run that satisfies the lineage contract.
+
+    ``generate_rescue_plan`` refuses to persist a plan without the exact
+    persisted run that produced its findings: same company, a 64-character
+    outcome hash, a fact-provenance snapshot and a 64-character legal
+    proposition release version.
+    """
+    return SimpleNamespace(
+        id=uuid.uuid4(),
+        company_id=company_id,
+        score_hash="b" * 64,
+        fact_provenance_snapshot=[{"fact_key": "incorporation_date", "value": "2020-01-01"}],
+        legal_proposition_release_version="c" * 64,
+    )
+
+
 @pytest.mark.asyncio
 async def test_service_locks_company_before_check_and_create(monkeypatch):
     _allow_test_lineage(monkeypatch)
     company_id = uuid.uuid4()
     plan = SimpleNamespace(id=uuid.uuid4())
     db = MagicMock()
+    db.scalar = AsyncMock(return_value=True)
     statements = []
 
     async def execute(statement):
@@ -60,14 +78,20 @@ async def test_service_locks_company_before_check_and_create(monkeypatch):
     service._generate_rescue_plan = AsyncMock(return_value=plan)
 
     result = await service.generate_rescue_plan(
-        company_id, engine_output=SimpleNamespace(), score_withheld=True
+        company_id,
+        engine_output=SimpleNamespace(),
+        evaluation_run=_persisted_evaluation_run(company_id),
+        score_withheld=True,
     )
 
     assert result is plan
-    assert len(statements) == 5
+    assert len(statements) == 3  # company lock, legal-hold read, active-plan check
     lock_sql = str(statements[0].compile(dialect=postgresql.dialect()))
     assert "FROM companies" in lock_sql
     assert "FOR UPDATE" in lock_sql
+    db.scalar.assert_awaited_once()  # protected write fence is a scalar function call
+    active_sql = str(statements[2].compile(dialect=postgresql.dialect()))
+    assert "FROM rescue_plans" in active_sql
     service._generate_rescue_plan.assert_awaited_once()
     assert service._generate_rescue_plan.await_args.args[0] == company_id
 
@@ -78,12 +102,13 @@ async def test_service_rejects_second_active_plan_after_company_lock(monkeypatch
     company_id = uuid.uuid4()
     active_plan_id = uuid.uuid4()
     db = MagicMock()
+    db.scalar = AsyncMock(return_value=True)
     statements = []
     async def execute(statement):
         statements.append(statement)
         if len(statements) == 1:
             return _result((company_id, "PRIVATE_LIMITED"))
-        if len(statements) == 5:
+        if len(statements) == 3:
             return _result(active_plan_id)
         return _result(None)
 
@@ -93,13 +118,17 @@ async def test_service_rejects_second_active_plan_after_company_lock(monkeypatch
 
     with pytest.raises(ActiveRescuePlanExistsError, match=str(active_plan_id)):
         await service.generate_rescue_plan(
-            company_id, engine_output=SimpleNamespace(), score_withheld=True
+            company_id,
+            engine_output=SimpleNamespace(),
+            evaluation_run=_persisted_evaluation_run(company_id),
+            score_withheld=True,
         )
 
-    assert len(statements) == 5
+    assert len(statements) == 3
     assert "FOR UPDATE" in str(statements[0].compile(dialect=postgresql.dialect()))
-    assert "pg_advisory_xact_lock(918273646)" in str(statements[1])
-    assert "set_config('app.nlc_rescue_runtime'" in str(statements[2])
+    db.scalar.assert_awaited_once()
+    active_sql = str(statements[2].compile(dialect=postgresql.dialect()))
+    assert "FROM rescue_plans" in active_sql
     service._generate_rescue_plan.assert_not_awaited()
 
 
@@ -110,12 +139,13 @@ async def test_evaluation_can_replace_only_after_its_locked_stale_plan_decision(
     active_plan_id = uuid.uuid4()
     plan = SimpleNamespace(id=uuid.uuid4())
     db = MagicMock()
+    db.scalar = AsyncMock(return_value=True)
     statements = []
     async def execute(statement):
         statements.append(statement)
         if len(statements) == 1:
             return _result((company_id, "PRIVATE_LIMITED"))
-        if len(statements) == 5:
+        if len(statements) == 3:
             return _result(active_plan_id)
         return _result(None)
 
@@ -125,7 +155,10 @@ async def test_evaluation_can_replace_only_after_its_locked_stale_plan_decision(
     service._generate_rescue_plan = AsyncMock(return_value=plan)
 
     result = await service.generate_rescue_plan(
-        company_id, engine_output=SimpleNamespace(), score_withheld=True,
+        company_id,
+        engine_output=SimpleNamespace(),
+        evaluation_run=_persisted_evaluation_run(company_id),
+        score_withheld=True,
         replace_existing=True,
     )
 
@@ -225,6 +258,7 @@ def test_migration_creates_index_after_clean_preflight(monkeypatch):
 async def test_service_rejects_rescue_creation_for_non_private_company():
     company_id = uuid.uuid4()
     db = MagicMock()
+    db.scalar = AsyncMock(return_value=True)
     statements = []
 
     async def execute(statement):
@@ -237,7 +271,10 @@ async def test_service_rejects_rescue_creation_for_non_private_company():
 
     with pytest.raises(PermissionError, match="limited to private limited companies"):
         await service.generate_rescue_plan(
-            company_id, engine_output=SimpleNamespace(), score_withheld=True
+            company_id,
+            engine_output=SimpleNamespace(),
+            evaluation_run=_persisted_evaluation_run(company_id),
+            score_withheld=True,
         )
 
     assert len(statements) == 1
@@ -263,5 +300,11 @@ async def test_agm_court_order_or_counsel_hold_blocks_rescue_plan_creation(monke
     monkeypatch.setattr(rescue_module, "_assert_rescue_legal_holds_clear", blocked)
     with pytest.raises(PermissionError, match="court-order or counsel-review hold"):
         await service._generate_rescue_plan(
-            company_id, engine_output=engine_output, score_withheld=True,
+            company_id,
+            engine_output=engine_output,
+            evaluation_run_id=uuid.uuid4(),
+            evaluation_outcome_hash="b" * 64,
+            evidence_snapshot_hash="d" * 64,
+            legal_proposition_release_version=f"proposition-trace-sha256:{'c' * 64}",
+            score_withheld=True,
         )

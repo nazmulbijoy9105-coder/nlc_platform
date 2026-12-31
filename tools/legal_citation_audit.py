@@ -24,6 +24,7 @@ EXPECTED = {
     "AGM-005": ["Section 85(2)(b)"],
     "AGM-006": ["Section 89"],
     "AR-001": ["Section 36"],
+    # Inventory candidate only; runtime AUD-001 citations are audited below.
     "AUD-001": ["Section 210(6)"],
     "AUD-002": ["Section 183"],
     "AUD-005": ["Section 210(3)"],
@@ -32,7 +33,7 @@ EXPECTED = {
     "DIR-002": ["Section 115"],
     "DIR-004": ["Section 115"],
     "DIR-007": ["Section 93(2)", "Section 92"],
-    "REG-002": ["Sections 34, 89, 174"],
+    "REG-002": ["Sections 34, 89, 115(1), 174"],
     "SH-001": ["Section 151", "Form XV"],
     "SH-002": ["Section 158"],
     "CAP-001": ["Sections 53, 54 and 56"],
@@ -175,6 +176,23 @@ def main():
                     continue
                 if rid in OUT_OF_SCOPE:
                     print("SCOPE %-9s separate statute audit required at %s - %s" % (rid, loc, OUT_OF_SCOPE[rid])); scopes += 1
+                    continue
+                if rid == "AUD-001":
+                    # The catalogue's s.210(6) is a candidate, not a default
+                    # citation for an unresolved evaluation. The unit parity
+                    # gate also requires both of these declaration shapes.
+                    lines = {line.strip() for line in blob.splitlines()}
+                    bases = {line for line in lines if line.startswith("statutory_basis=")}
+                    if (bases == {'statutory_basis="Section 210, Companies Act 1994 (Bangladesh)",'}
+                            and "state=RuleState.UNKNOWN," in lines
+                            and 'eval_state="UNKNOWN",' in lines):
+                        print("REVIEW %-9s unresolved deadline; general Section 210 at %s" % (rid, loc)); scopes += 1
+                    elif (bases == {"statutory_basis=deadline_definition.statutory_section,"}
+                            and "state=RuleState.NON_COMPLIANT," in lines
+                            and 'eval_state="VIOLATION",' in lines):
+                        print("PASS  %-9s citation from selected deadline definition at %s" % (rid, loc)); passes += 1
+                    else:
+                        print("FAIL  %-9s expected general s.210 for UNKNOWN or the selected deadline citation for VIOLATION at %s" % (rid, loc)); fails += 1
                     continue
                 if rid not in EXPECTED:
                     print("WARN  %-9s unmapped Companies Act proposition at %s" % (rid, loc)); warns += 1

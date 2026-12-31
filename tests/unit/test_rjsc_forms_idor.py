@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import date
+from datetime import date, datetime, timezone
 
 import pytest
 
@@ -50,6 +50,7 @@ def client_view_headers(client_view_token) -> dict[str, str]:
     return {"Authorization": f"Bearer {client_view_token}"}
 
 class TestMarkFormFiledBasics:
+    """User-reported filing is not represented as independently verified."""
     @pytest.mark.asyncio
     async def test_401_without_auth_token(self, api_client, db_filing):
         resp = await api_client.patch(
@@ -109,7 +110,7 @@ class TestMarkFormFiledBasics:
         )
         assert resp.status_code == 200, f"Expected 200, got {resp.status_code}: {resp.text}"
         body = resp.json()
-        assert body["filing_status"] == "FILED"
+        assert body["filing_status"] == "REPORTED_FILED"
         assert body["filed_date"] == "2024-12-01"
         assert body["rjsc_receipt_number"] == "RJSC-RECEIPT-001"
 
@@ -147,3 +148,79 @@ class TestMarkFormFiledIDOR:
         assert resp.status_code in (403, 404), (
             f"Expected 403/404 for cross-tenant access, got {resp.status_code}"
         )
+
+
+    @pytest.mark.asyncio
+    async def test_reported_filing_is_not_verified_filing(self, api_client, db_filing, admin_headers):
+        resp = await api_client.patch(
+            f"/api/v1/rjsc-forms/{db_filing.id}/filed",
+            json={"filed_date": "2024-12-01"},
+            headers=admin_headers,
+        )
+        assert resp.status_code == 200, f"Expected 200, got {resp.status_code}: {resp.text}"
+        assert resp.json()["filing_status"] == "REPORTED_FILED"
+
+
+    @pytest.mark.asyncio
+    async def test_verified_filing_requires_approved_same_company_receipt(
+        self, api_client, db_filing, admin_headers, admin_token, super_admin_headers, super_admin_token, db
+    ):
+        from app.core.security import decode_token
+        from app.models.documents import Document
+        from app.models.database import set_rls_context
+        from app.models.enums import DocumentType
+        from sqlalchemy import text
+
+        payload = decode_token(super_admin_token)
+        reviewer_id = uuid.UUID(payload.get("user_id") or payload.get("sub"))
+        reported = await api_client.patch(
+            f"/api/v1/rjsc-forms/{db_filing.id}/filed",
+            json={"filed_date": "2026-12-01", "rjsc_receipt_number": "RJSC-2026-001"},
+            headers=admin_headers,
+        )
+        assert reported.status_code == 200
+        assert reported.json()["filing_status"] == "REPORTED_FILED"
+
+        # The PATCH request uses the shared test session and resets its signed
+        # actor context. Re-establish the reviewer identity after that request,
+        # on the exact transaction that inserts the approved receipt.
+        await set_rls_context(db, str(reviewer_id))
+        signed_actor = (
+            await db.execute(text("SELECT public.nlc_current_user_id()"))
+        ).scalar_one()
+        assert uuid.UUID(str(signed_actor)) == reviewer_id
+
+        receipt = Document(
+            company_id=uuid.UUID(str(db_filing.company_id)),
+            document_type=DocumentType.STATUTORY_NOTICE,
+            title="RJSC filing receipt",
+            s3_key="test/rjsc/receipt.pdf",
+            file_size_bytes=1024,
+            mime_type="application/pdf",
+            checksum_sha256="a" * 64,
+            ai_generated=False,
+            in_review_queue=False,
+            human_approved=True,
+            approved_by=reviewer_id,
+            approved_at=datetime.now(timezone.utc),
+            auto_sent_blocked=True,
+            is_client_visible=False,
+            created_by=reviewer_id,
+            is_active=True,
+        )
+        db.add(receipt)
+        await db.flush()
+
+        verified = await api_client.patch(
+            f"/api/v1/rjsc-forms/{db_filing.id}/verify",
+            json={"evidence_document_id": str(receipt.id)},
+            headers=super_admin_headers,
+        )
+        # Four-eyes guard: the evidence approver (reviewer_id) cannot
+        # independently verify the same filing. The service returns 422.
+        assert verified.status_code == 422, verified.text
+        assert "cannot independently verify" in verified.text
+
+        await db.refresh(db_filing)
+        assert db_filing.filing_status == "REPORTED_FILED"
+        assert db_filing.filing_evidence_document_id is None

@@ -10,6 +10,73 @@ from app.rule_engine.engine import (
     RuleState,
     Severity,
 )
+from canonical_architecture.legal_proposition import (
+    AuthorityReference,
+    QualifiedLegalProposition,
+    TemporalQualification,
+)
+
+
+def _source_backed_proposition(rule_id: str) -> QualifiedLegalProposition:
+    """A persisted, independently source-verified proposition for gate tests.
+
+    ``persisted_scoring_approval_snapshot_complete`` runs the real
+    ``nlc_rule_has_source`` predicate, so the synthetic registry must hold
+    genuinely source-backed propositions (locked snapshot markers, a BD
+    primary source and a sourced temporal version), not bare placeholders.
+    """
+    return QualifiedLegalProposition(
+        rule_id=rule_id,
+        revision=1,
+        schema_version="2026-12",
+        proposition_text="Synthetic source-backed proposition for release gating.",
+        validation_state="VALIDATED",
+        authority=AuthorityReference(
+            jurisdiction="BD",
+            instrument_title="Synthetic test instrument",
+            citation="Synthetic test citation",
+            official_uri="https://example.test/instrument",
+            source_record_ids=("source-record-001",),
+            source_sha256="a" * 64,
+            authentication_status="VERIFIED_PRIMARY_SOURCE",
+        ),
+        applicability={"mapping_status": "RESOLVED"},
+        conditions=(),
+        dependencies=(),
+        dependency_mapping_status="RESOLVED",
+        temporal=TemporalQualification(
+            publication_date=None,
+            commencement_date=None,
+            effective_from=None,
+            effective_to_exclusive=None,
+            interval_status="CURRENT",
+            rationale="Synthetic test fixture.",
+        ),
+        exceptions=(),
+        interpretive_uncertainty=(),
+        uncertainty_assessment_status="ASSESSED",
+        evidence_links=(),
+        contradictory_evidence=(),
+        contradiction_assessment_status="ASSESSED",
+        adjudication={
+            "_runtime_persisted": True,
+            "_runtime_latest_revision": True,
+            "_runtime_source_artifacts_verified": True,
+        },
+        temporal_versions=(
+            {
+                "version_id": "v1",
+                "source_record_id": "source-record-001",
+                "official_uri": "https://example.test/instrument",
+                "source_sha256": "a" * 64,
+                "transitional_status": "RESOLVED",
+                "legal_effect_status": "CONFIRMED_APPLIES",
+                "source_authentication_status": "VERIFIED_PRIMARY_SOURCE",
+                "effective_from": "2020-01-01",
+                "effective_to_exclusive": None,
+            },
+        ),
+    )
 
 
 def test_incomplete_persisted_approval_snapshot_withholds_score_even_if_switch_open(
@@ -63,7 +130,9 @@ def test_every_in_scope_product_rule_requires_current_persisted_approval(monkeyp
         company_id="all-rule-approval-test",
         company_name="Synthetic approval snapshot test company",
     )
-    company.legal_proposition_registry = {rule_id: object() for rule_id in required}
+    company.legal_proposition_registry = {
+        rule_id: _source_backed_proposition(rule_id) for rule_id in required
+    }
     company.qualified_legal_reviewer_ids = frozenset({"qualified-reviewer"})
     checked = []
 
@@ -94,7 +163,9 @@ def test_one_missing_or_expired_persisted_approval_blocks_all_scoring(monkeypatc
         company_id="incomplete-approval-test",
         company_name="Synthetic incomplete approval test company",
     )
-    company.legal_proposition_registry = {rule_id: object() for rule_id in required}
+    company.legal_proposition_registry = {
+        rule_id: _source_backed_proposition(rule_id) for rule_id in required
+    }
     company.qualified_legal_reviewer_ids = frozenset({"qualified-reviewer"})
     checked = []
 
@@ -172,3 +243,37 @@ def test_non_private_company_types_are_excluded_from_rjsc_assessment(company_typ
     assert output.score_breakdown.raw_total is None
     assert output.score_breakdown.risk_band == Severity.NOT_EVALUATED
     assert output.score_breakdown.override_reason == "COMPANY_TYPE_OUT_OF_SCOPE"
+
+
+
+def test_guard_failure_withholds_score_when_other_release_controls_are_open(monkeypatch):
+    import app.rule_engine.engine as engine_module
+
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda: True)
+    monkeypatch.setattr(
+        engine_module, "persisted_scoring_approval_snapshot_complete", lambda company: True
+    )
+    monkeypatch.setattr(
+        engine_module, "persisted_scoring_guard_complete", lambda company: False
+    )
+    company = CompanyProfile(
+        company_id="scoring-guard-failure-test",
+        company_name="Synthetic scoring guard failure test company",
+    )
+
+    result = NLCRuleEngine(today=date(2026, 12, 15))._calculate_score([], company)
+
+    assert result.final_score is None
+    assert result.raw_total is None
+    assert result.risk_band == Severity.NOT_EVALUATED
+
+
+def test_production_guard_rejects_missing_85_rule_catalogue_and_attestations():
+    import app.rule_engine.engine as engine_module
+
+    company = CompanyProfile(
+        company_id="scoring-guard-missing-inventory-test",
+        company_name="Synthetic missing inventory test company",
+    )
+    assert engine_module.persisted_scoring_guard_complete(company) is False

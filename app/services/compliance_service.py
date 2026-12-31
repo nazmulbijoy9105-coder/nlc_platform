@@ -1372,7 +1372,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 await rescue_svc.generate_rescue_plan(
                     company_id=company_id,
                     engine_output=output,
-                    **({"evaluation_run": evaluation_run} if evaluation_run is not None else {}),
+                    evaluation_run=evaluation_run,
                     assigned_staff_id=assigned_staff_id,
                     created_by=getattr(self, '_current_user_id', None),
                     engagement_id=None,  # RES-010: explicit linkage, populated by service

@@ -56,6 +56,10 @@ def test_85_rule_catalogue_matches_register_and_candidate_catalogue_not_approval
         for rule_id, _status, score_eligible in register_rows
         if score_eligible == "true"
     }
+    # Product scope is an applicability inventory, not legal approval.
+    # Legal scoring eligibility remains empty until each proposition is approved.
+    assert set(engine_module.PRODUCT_SCORING_RULE_IDS) == catalogue_ids
+    assert score_eligible_ids == approved_ids
     # This is the candidate catalogue, not the legal eligibility register.
     # Candidates may remain visible for evaluation while every score gate is closed.
     assert set(engine_module.PRODUCT_SCORING_RULE_IDS) == catalogue_ids
@@ -94,6 +98,9 @@ def test_verified_rule_id_allowlist_does_not_replace_runtime_proposition_authori
     assert len(matches) == 1
 
     finding = matches[0]
+    # The candidate evaluator may retain a raw audit disposition, but the
+    # absence of a persisted approval/reviewer/source/temporal gate means it
+    # cannot publish a statutory breach or create a rescue action.
     # Without persisted approval/reviewer/source/temporal authorization, even
     # an adverse-looking candidate must remain unknown and non-actionable.
     assert finding.detail.get("candidate_state") == "UNKNOWN"
